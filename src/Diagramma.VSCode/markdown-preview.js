@@ -1,7 +1,7 @@
 // In VS Code's Markdown preview: the buttons on each drawing, its size, and the large view. markdown.cjs wrote the drawings into the page.
 // What this adds to a block stands in a shadow root: VS Code changes the page in place while the text is typed, and does not see it there.
 (() => {
-    const base = document.currentScript.src, blocks = new WeakMap(), smallest = 0.1, largest = 8;
+    const base = document.currentScript.src, blocks = new WeakMap(), smallest = 0.1, largest = 8, margin = 6;
     let parts = null, large = null;
     const load = () => parts ??= Promise.all(['view', 'dom', 'icons'].map(name => import(new URL(`element/${name}.mjs`, base).href))).then(([{ DrawingView, readSvg }, { button }, { icon }]) => ({ DrawingView, readSvg, button, icon }));
 
@@ -32,7 +32,11 @@
         dialog[open] { display: block; }
         .pane { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; }
         .pane.is-panning { cursor: grabbing; }
-        .bar { position: absolute; top: 10px; right: 10px; align-items: center; }
+        /* A shade at each side where the drawing goes on. */
+        .pane::after { content: ""; position: absolute; inset: 0; pointer-events: none; --shade: color-mix(in srgb, currentColor 26%, transparent); background:
+            linear-gradient(to right, var(--shade), transparent) left / var(--left, 0) 100% no-repeat, linear-gradient(to left, var(--shade), transparent) right / var(--right, 0) 100% no-repeat,
+            linear-gradient(to bottom, var(--shade), transparent) top / 100% var(--top, 0) no-repeat, linear-gradient(to top, var(--shade), transparent) bottom / 100% var(--bottom, 0) no-repeat; }
+        .bar { position: absolute; top: 6px; right: 6px; align-items: center; }
         .bar span { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }`);
 
     const uriOf = host => host.dataset.uri ?? '';
@@ -55,7 +59,7 @@
             root.adoptedStyleSheets = [blockSheet];
             this.#stage = document.createElement('div');
             this.#stage.append(document.createElement('slot'));
-            this.#stage.addEventListener('click', event => { if (this.#opens && !event.target.closest?.('a')) this.open(); });
+            this.#stage.addEventListener('click', event => { if (this.#opens && !event.target.closest?.('a')) this.open(event); });
             this.#stage.addEventListener('keydown', event => { if ((event.key === 'Enter' || event.key === ' ') && event.target === this.#stage) { event.preventDefault(); this.open(); } });
             this.#bar = document.createElement('div');
             this.#bar.className = 'bar';
@@ -97,15 +101,17 @@
             this.update();
         }
 
-        async open() {
+        /** With a click it opens at the place that was clicked, otherwise at the start. */
+        async open(click = null) {
+            const box = this.svg.getBoundingClientRect(), place = click ? { x: (click.clientX - box.left) / box.width, y: (click.clientY - box.top) / box.height } : undefined;
             large ??= new Large(await load());
-            large.open(this.#host);
+            large.open(this.#host, place);
         }
     }
 
     /** One drawing over the whole preview, in the browser's top layer: the page below keeps its place, and gets the focus back. */
     class Large {
-        #dialog = document.createElement('dialog'); #view; #zoom = document.createElement('span'); #host = null; #shown = null; #readSvg; #steps;
+        #dialog = document.createElement('dialog'); #view; #zoom = document.createElement('span'); #host = null; #shown = null; #pane; #readSvg; #steps;
 
         constructor({ DrawingView, readSvg, button }) {
             this.#readSvg = readSvg;
@@ -116,16 +122,17 @@
             holder.className = 'drawing-holder';
             bar.className = 'bar';
             pane.append(holder);
+            this.#pane = pane;
             this.#view = new DrawingView(pane);
-            this.#steps = [button('left', 'Previous diagram (←)', () => this.#step(-1)), button('right', 'Next diagram (→)', () => this.#step(1))];
+            this.#steps = [button('left', 'Previous diagram (Page Up)', () => this.#step(-1)), button('right', 'Next diagram (Page Down)', () => this.#step(1))];
             bar.append(...this.#steps, button('minus', 'Smaller (−)', () => this.#view.zoomTo(this.#view.zoom / 1.25)), this.#zoom, button('plus', 'Larger (+)', () => this.#view.zoomTo(this.#view.zoom * 1.25)),
-                button('fit', 'Fit (0)', () => this.#view.fit()), button('actual', '100 % (1)', () => this.#view.zoomTo(1)), button('close', 'Close (Esc)', () => this.#dialog.close()));
+                button('fit', 'Show the whole diagram (0)', () => this.#view.fit()), button('actual', '100 % (1)', () => this.#view.zoomTo(1)), button('close', 'Close (Esc)', () => this.#dialog.close()));
             this.#dialog.setAttribute('aria-label', 'Diagram');
             this.#dialog.tabIndex = -1;
             this.#dialog.append(pane, bar);
             root.append(this.#dialog);
             document.body.append(outer);
-            this.#view.addEventListener('moved', () => { this.#zoom.textContent = `${Math.round(this.#view.zoom * 100)} %`; });
+            this.#view.addEventListener('moved', () => { this.#zoom.textContent = `${Math.round(this.#view.zoom * 100)} %`; this.#shade(); });
             pane.addEventListener('pointerdown', event => { if (event.button === 0) this.#view.startPan(event); });
             // Beside the drawing. The end of a drag is a click too.
             pane.addEventListener('click', event => {
@@ -138,14 +145,45 @@
 
         #all() { return [...document.querySelectorAll('.diagramma-block')].filter(host => host.querySelector(':scope > svg')); }
 
-        open(host) {
+        open(host, place = { x: 0, y: 0 }) {
             this.#host = host;
             if (!this.#dialog.open) {
                 document.documentElement.style.overflow = 'hidden';
                 this.#dialog.showModal();
             }
             this.#show();
-            this.#view.fit();
+            this.#enlarge(place);
+        }
+
+        /**
+         * Larger than on the page, by half at least. A drawing that is too large for the pane gets its own size or more, with `place` (a part of
+         * its width and height) in the middle; a smaller one grows until it fills the pane, up to three times.
+         */
+        #enlarge(place) {
+            const svg = this.#host.querySelector(':scope > svg'), { width, height } = svg.viewBox.baseVal, { clientWidth, clientHeight } = this.#pane;
+            const onPage = svg.getBoundingClientRect().width / width, fits = Math.min((clientWidth - 2 * margin) / width, (clientHeight - 2 * margin) / height);
+            this.#view.zoomTo(Math.min(largest, Math.max(fits < 1 ? 1 : Math.min(fits, 3), 1.5 * onPage)));
+            const box = this.#view.svg.getBoundingClientRect(), pane = this.#pane.getBoundingClientRect();
+            const to = (length, room, part) => length <= room ? (room - length) / 2 : Math.min(margin, Math.max(room - margin - length, room / 2 - part * length));
+            this.#view.pan(pane.left + to(box.width, clientWidth, place.x) - box.left, pane.top + to(box.height, clientHeight, place.y) - box.top);
+        }
+
+        /** How far the drawing goes on behind each side of the pane; negative where there is room. */
+        #beyond() {
+            const box = this.#view.svg.getBoundingClientRect(), pane = this.#pane.getBoundingClientRect();
+            return { left: pane.left - box.left, right: box.right - pane.right, top: pane.top - box.top, bottom: box.bottom - pane.bottom };
+        }
+
+        #shade() {
+            if (!this.#view.svg) return;
+            for (const [side, length] of Object.entries(this.#beyond())) this.#pane.style.setProperty(`--${side}`, length > 1 ? '18px' : '0');
+        }
+
+        /** An arrow key moves to what is behind that side, and not past the end. */
+        #move(side) {
+            const { clientWidth, clientHeight } = this.#pane, isAcross = side === 'left' || side === 'right';
+            const by = Math.min(this.#beyond()[side] + margin, (isAcross ? clientWidth : clientHeight) / 5);
+            if (by > 0) this.#view.pan(...isAcross ? [side === 'left' ? by : -by, 0] : [0, side === 'top' ? by : -by]);
         }
 
         update() {
@@ -176,7 +214,7 @@
 
         #key(event) {
             if (event.ctrlKey || event.metaKey || event.altKey) return;
-            const does = { ArrowLeft: () => this.#step(-1), ArrowRight: () => this.#step(1), '+': () => this.#view.zoomTo(this.#view.zoom * 1.25), '=': () => this.#view.zoomTo(this.#view.zoom * 1.25), '-': () => this.#view.zoomTo(this.#view.zoom / 1.25), 0: () => this.#view.fit(), 1: () => this.#view.zoomTo(1) }[event.key];
+            const does = { PageUp: () => this.#step(-1), PageDown: () => this.#step(1), ArrowLeft: () => this.#move('left'), ArrowRight: () => this.#move('right'), ArrowUp: () => this.#move('top'), ArrowDown: () => this.#move('bottom'), '+': () => this.#view.zoomTo(this.#view.zoom * 1.25), '=': () => this.#view.zoomTo(this.#view.zoom * 1.25), '-': () => this.#view.zoomTo(this.#view.zoom / 1.25), 0: () => this.#view.fit(), 1: () => this.#view.zoomTo(1) }[event.key];
             if (!does) return;
             event.preventDefault();
             event.stopPropagation();

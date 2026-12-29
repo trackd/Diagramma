@@ -30,8 +30,8 @@ type. While a block has a mistake, the last good drawing stays, with the mistake
 
 - **Buttons** come up over a drawing: smaller, larger, fit to width, and open large. The last one has the designer, copy and export. A size that you
   pick lasts until the preview is closed.
-- **Click a drawing** to see it large, over the preview. Turn the mouse wheel to zoom, drag to move, press ← and → for the other diagrams, and `Esc`
-  to go back. It fills the preview's own part of the window, not more: VS Code does not let a preview draw outside it.
+- **Click a drawing** to see it larger, over the preview, at the place that you clicked. A shaded side means that the drawing goes on there: drag or use
+  the arrow keys to move, turn the mouse wheel to zoom, and press `0` for the whole. Page Up and Page Down go to the other diagrams, and `Esc` goes back. It fills the preview's own part of the window, not more: VS Code does not let a preview draw outside it.
 - **In the text**, hold the mouse over a block to see its drawing there.
 
 | Setting | What it does |

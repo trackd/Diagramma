@@ -208,10 +208,10 @@ it('opens a drawing large by mouse and keys, goes to the next, and gives the foc
     const page = await openPreview(fences('flowchart LR\n  a[One] --> b[Two]', 'flowchart LR\n  c[Three]')), stage = page.locator('.diagramma-block .stage').first();
     await page.locator('.diagramma-block > svg').first().click();
     await until(async () => (await large(page))?.text === 'One', 'The large view');
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('PageDown');
     assert.equal((await large(page)).text, 'Three');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('PageDown');
+    await page.keyboard.press('PageUp');
     assert.equal((await large(page)).text, 'One');
     await page.keyboard.press('1');
     assert.equal((await large(page)).zoom, '100 %');
@@ -232,4 +232,40 @@ it('opens a drawing large by mouse and keys, goes to the next, and gives the foc
     assert.equal(await large(page), null);
     assert.ok(await stage.evaluate(stage => stage.getRootNode().activeElement === stage));
     assert.equal(at.panels.length, 1);
+});
+
+it('opens a drawing larger than it is on the page, at the place of the click', async () => {
+    at = await openExtension();
+    const chain = Array.from({ length: 14 }, (_, i) => `s${i}[Step number ${i}]`).join(' --> ');
+    const page = await openPreview(fences(`flowchart LR\n  ${chain}`, 'flowchart LR\n  a[One]')), svg = page.locator('.diagramma-block > svg');
+    // The scale on the page, the scale in the large view, and what lies behind each side of the pane.
+    const state = () => page.evaluate(() => {
+        const outer = [...document.body.children].find(node => node.shadowRoot?.querySelector('dialog')), pane = outer.shadowRoot.querySelector('.pane');
+        const drawing = pane.querySelector('.drawing-holder').shadowRoot.querySelector('svg').getBoundingClientRect(), room = pane.getBoundingClientRect();
+        return { width: drawing.width, left: room.left - drawing.left, right: drawing.right - room.right, room: room.width, shades: ['left', 'right'].map(side => pane.style.getPropertyValue(`--${side}`)) };
+    });
+    const wide = await svg.first().boundingBox();
+    await svg.first().click({ position: { x: wide.width / 2, y: wide.height / 2 } });
+    await until(() => large(page), 'The large view');
+    let now = await state();
+    assert.ok(parseInt((await large(page)).zoom, 10) >= 100 && now.width >= 1.5 * wide.width);
+    assert.ok(Math.abs(now.left - now.right) < 4, `The middle that was clicked: ${JSON.stringify(now)}`);
+    assert.deepEqual(now.shades, ['18px', '18px']);
+    // The arrow keys go to the end and no further.
+    for (let i = 0; i < 40; i++) await page.keyboard.press('ArrowRight');
+    now = await state();
+    assert.ok(now.right <= 0 && now.right > -10);
+    assert.deepEqual(now.shades, ['18px', '0']);
+    // A small one grows to three times at most; the whole of a large one is a key away.
+    const small = await svg.nth(1).boundingBox();
+    await page.keyboard.press('PageDown');
+    now = await state();
+    assert.ok(now.width >= 1.5 * small.width && now.left <= 0 && now.right <= 0);
+    await page.keyboard.press('PageUp');
+    // By keyboard it opens at the start.
+    now = await state();
+    assert.ok(now.left <= 0 && now.left > -10 && now.right > 0);
+    await page.keyboard.press('0');
+    now = await state();
+    assert.ok(now.left <= 0 && now.right <= 0);
 });
