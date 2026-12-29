@@ -10,6 +10,7 @@ import { Gallery } from './gallery.mjs';
 import { configured } from './highlight.mjs';
 import { fillIcons } from './icons.mjs';
 import { markup } from './markup.mjs';
+import { isLiveLink } from './live.mjs';
 import { Opener } from './open.mjs';
 import { DrawingView, readSvg } from './view.mjs';
 
@@ -70,7 +71,7 @@ export class DiagrammaEditor extends HTMLElement {
         this.#designer = new Designer(this.#shell, this.#view, (...change) => this.#applyEdit(...change), change => this.#attempt(change));
         const editor = this;
         this.#gallery = new Gallery(this.#shell, { get engine() { return editor.engine; }, address: path => this.#address(path) }, entry => this.#useTemplate(entry));
-        this.#opener = new Opener(this.#shell, found => this.#useOpened(found));
+        this.#opener = new Opener(this.#shell, found => this.#useOpened(found), (source, change) => this.engine.edit(source, change));
         this.#exporting = new ExportDialog(this.#shell, () => ({
             source: this.value, svg: this.#current ? this.#drawn.svg : '', name: this.name, broken: !this.#current, engine: this.engine, toLink: this.#link,
         }));
@@ -164,8 +165,8 @@ export class DiagrammaEditor extends HTMLElement {
     /** Puts the focus in the code, or on the drawing when the code is not shown. */
     focus() { if (this.codeView === 'csharp') { this.#showTab('csharp'); this.#csharp.focus(); } else if (this.#has('code')) { this.#showTab('code'); this.#code.focus(); } else this.#$('stage').focus({ preventScroll: true }); }
 
-    /** Opens files as if the reader had: one diagram goes into the editor, of several the reader picks. True when one was opened. */
-    open(...files) { return this.#opener.files(files); }
+    /** Opens files, or a link of Mermaid Live, as if the reader had: one diagram goes into the editor, of several the reader picks. True when one was opened. */
+    open(...things) { return typeof things[0] === 'string' ? this.#opener.link(things[0]) : this.#opener.files(things); }
 
     /** Opens `templates` or `export`, or goes to `code`, `csharp` or `drawing`. */
     show(panel) {
@@ -667,6 +668,14 @@ export class DiagrammaEditor extends HTMLElement {
         on('templates', 'click', () => this.#gallery.open());
         on('open', 'click', () => this.#opener.ask());
         this.#listenDrop(root);
+        // A link of Mermaid Live is no Mermaid: pasted alone, it means its diagram.
+        root.addEventListener('paste', event => {
+            if (!this.#opens || root.querySelector('dialog[open]') || event.target !== $('source') && event.target.matches?.('input, textarea')) return;
+            const text = event.clipboardData?.getData('text/plain') ?? '';
+            if (!isLiveLink(text)) return;
+            event.preventDefault();
+            void this.#opener.link(text);
+        }, true);
         on('export', 'click', () => this.#openExport());
         on('share', 'click', () => this.#copyLink());
         on('help', 'click', () => $('keys').showModal());

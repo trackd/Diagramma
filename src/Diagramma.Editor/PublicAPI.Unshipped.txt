@@ -4,6 +4,7 @@ Diagramma.Editor.CSharpProgram.Code.get -> string!
 Diagramma.Editor.CSharpProgram.Notes.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Diagramma.Editor.DiagramEdit
 Diagramma.Editor.DiagramEditor
+Diagramma.Editor.DiagramEditor.AddSettings(string! source, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>! settings) -> Diagramma.Editor.EditResult!
 Diagramma.Editor.DiagramEditor.Apply(string! source, Diagramma.Editor.DiagramEdit! edit) -> Diagramma.Editor.EditResult!
 Diagramma.Editor.DiagramEditor.DiagramEditor() -> void
 Diagramma.Editor.DiagramEditor.Dispose() -> void
@@ -76,6 +77,7 @@ Diagramma.Editor.DiagramValueKind.Number = 0 -> Diagramma.Editor.DiagramValueKin
 Diagramma.Editor.EditResult
 Diagramma.Editor.EditResult.Error.get -> string?
 Diagramma.Editor.EditResult.IsApplied.get -> bool
+Diagramma.Editor.EditResult.LeftOut.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Diagramma.Editor.EditResult.Selection.get -> Diagramma.Mermaid.Syntax.SourceSpan
 Diagramma.Editor.EditResult.Source.get -> string!
 static Diagramma.Editor.DiagramEdit.Add(string? label = null, string? kind = null, string? id = null, string? group = null, string? from = null, int? after = null) -> Diagramma.Editor.DiagramEdit!

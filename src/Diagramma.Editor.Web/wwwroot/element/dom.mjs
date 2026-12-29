@@ -98,8 +98,8 @@ export class Shell {
         }, content);
     }
 
-    /** A message for a moment; `action` is a node behind it, such as a button. */
-    toast(message, isError = false, action = null) {
+    /** A message for a moment, `time` in milliseconds; `action` is a node behind it, such as a button. */
+    toast(message, isError = false, action = null, time = isError ? 7000 : 2600) {
         if (!this.root.host.isConnected) return;
         const node = this.$('toast'), box = this.root.host.getBoundingClientRect();
         node.replaceChildren(message, ...action ? [action] : []);
@@ -108,7 +108,7 @@ export class Shell {
         node.style.bottom = `${Math.min(innerHeight - 90, Math.max(0, innerHeight - box.bottom) + 56)}px`;
         clearTimeout(this.#toastTimer);
         this.raise(node);
-        this.#toastTimer = setTimeout(() => this.hideToast(), isError ? 7000 : 2600);
+        this.#toastTimer = setTimeout(() => this.hideToast(), time);
     }
     hideToast() {
         clearTimeout(this.#toastTimer);

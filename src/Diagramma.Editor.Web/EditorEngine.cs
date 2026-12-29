@@ -233,16 +233,23 @@ public sealed partial class EditorEngine : IDisposable {
 
     /// <summary>Makes one change and gives the new source with what to select, or <c>{error}</c>.</summary>
     public byte[] Edit(string source, string edit) {
-        string? error;
+        string? error = null;
         JsonOutput json = _json;
         json.Start();
         try {
-            if (ReadEdit(edit, out error) is { } change) {
-                EditResult result = _editor.Apply(source, change);
-                error = result.Error;
-                if (result.IsApplied) {
-                    json.Text("source", result.Source);
-                    json.Span("select", result.Selection);
+            using var read = JsonDocument.Parse(edit);
+            JsonElement root = read.RootElement;
+            EditResult? result = root.TryGetProperty("op", out JsonElement op) && op.ValueKind == JsonValueKind.String && op.ValueEquals("settings")
+                ? _editor.AddSettings(source, Settings(root)) : ReadEdit(root, out error) is { } change ? _editor.Apply(source, change) : null;
+            error ??= result?.Error;
+            if (result is { IsApplied: true }) {
+                json.Text("source", result.Source);
+                json.Span("select", result.Selection);
+                if (result.LeftOut is { Count: > 0 } leftOut) {
+                    json.StartArray("leftOut");
+                    foreach (string name in leftOut)
+                        json.Text(name);
+                    json.EndArray();
                 }
             }
         }
@@ -254,9 +261,34 @@ public sealed partial class EditorEngine : IDisposable {
         return json.Finish();
     }
 
-    private static DiagramEdit? ReadEdit(string edit, out string? error) {
-        using var json = JsonDocument.Parse(edit);
-        JsonElement root = json.RootElement;
+    /// <summary>The settings in <c>settings</c>, an object with objects in it, by their names with dots. A list is no setting that can be written: its value is empty.</summary>
+    private static List<KeyValuePair<string, string>> Settings(JsonElement root) {
+        var found = new List<KeyValuePair<string, string>>();
+        if (root.TryGetProperty("settings", out JsonElement settings) && settings.ValueKind == JsonValueKind.Object)
+            Collect(settings, "", found);
+        return found;
+
+        // JsonDocument reads 64 levels at most.
+        static void Collect(JsonElement map, string outer, List<KeyValuePair<string, string>> found) {
+            foreach (JsonProperty entry in map.EnumerateObject()) {
+                if (found.Count == MaxSettings)
+                    return;
+                // A name that has a dot itself is none of Mermaid's.
+                string name = entry.Name.Length > MaxSettingName ? string.Concat(entry.Name.AsSpan(0, MaxSettingName), "…") : entry.Name.Contains('.') ? $"\"{entry.Name}\"" : entry.Name;
+                string key = outer.Length == 0 ? name : $"{outer}.{name}";
+                if (key.Length > 4 * MaxSettingName)
+                    key = string.Concat(key.AsSpan(0, 4 * MaxSettingName), "…");
+                if (entry.Value.ValueKind == JsonValueKind.Object && !key.EndsWith('…'))
+                    Collect(entry.Value, key, found);
+                else if (entry.Value.ValueKind != JsonValueKind.Null)
+                    found.Add(new(key, entry.Value.ValueKind switch { JsonValueKind.String => entry.Value.GetString()!, JsonValueKind.Array or JsonValueKind.Object => "", _ => entry.Value.GetRawText() }));
+            }
+        }
+    }
+
+    private const int MaxSettings = 300, MaxSettingName = 60;
+
+    private static DiagramEdit? ReadEdit(JsonElement root, out string? error) {
         // What is missing is an id, kind or index that no diagram has, and so gets the library's own message.
         string id = Text("id") ?? "", label = Text("label") ?? "", kind = Text("kind") ?? "";
         int index = Number("index") ?? -1;

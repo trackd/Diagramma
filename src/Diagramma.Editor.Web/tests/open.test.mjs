@@ -1,7 +1,8 @@
-// Opening what others made: files with diagrams.
+// Opening what others made: files with diagrams, and links of Mermaid Live.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
+import { deflateSync } from 'node:zlib';
 import { start } from './page.mjs';
 
 let site;
@@ -118,6 +119,61 @@ it('on another page the element says what was opened, and otherwise opens it its
         await one.open(file);
         return { opened, now, undone, kept: one.value, told, buttons: [one, two, three].map(editor => editor.shadowRoot.getElementById('open').hidden) };
     });
-    assert.deepEqual(seen, { opened: true, now: 'pie\n"B" : 2', undone: 'pie\n"A" : 1', kept: 'pie\n"A" : 1', told: Array(2).fill({ name: 'b', value: 'pie\n"B" : 2' }), buttons: [false, true, true] });
+    assert.deepEqual(seen, { opened: true, now: 'pie\n"B" : 2', undone: 'pie\n"A" : 1', kept: 'pie\n"A" : 1', told: Array(2).fill({ name: 'b', value: 'pie\n"B" : 2', leftOut: [] }), buttons: [false, true, true] });
+    await at.close();
+});
+
+const pako = state => `pako:${deflateSync(typeof state === 'string' ? state : JSON.stringify(state)).toString('base64url')}`;
+const base64 = state => `base64:${Buffer.from(JSON.stringify(state)).toString('base64url')}`;
+/** Pastes in the code, or on what has the focus there. */
+const paste = (page, text, id = 'source') => page.evaluate(([text, id]) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    return !inside.getElementById(id).dispatchEvent(new ClipboardEvent('paste', { bubbles: true, composed: true, cancelable: true, clipboardData: data }));
+}, [text, id]);
+
+it('a Mermaid Live link opens from the address, with its settings', async () => {
+    const at = await site.open({ hash: `#${pako({ code: flow, mermaid: '{\n  "theme": "forest",\n  "flowchart": {"curve": "step"}\n}', autoSync: true })}` }), { page } = at;
+    await nameIs(page, 'From Mermaid Live');
+    assert.equal(await at.source(), `---\nconfig:\n  theme: forest\n  flowchart:\n    curve: step\n---\n${flow}`);
+    await at.at('Beta');
+    assert.equal(new URL(page.url()).hash, '');
+    // Another one while the page is open; an older link has the settings as an object.
+    await page.evaluate(hash => { location.hash = hash; }, base64({ code: 'pie\n"Käse" : 1', mermaid: { theme: 'dark' } }));
+    await page.waitForFunction(() => inside.getElementById('source').value.includes('Käse'));
+    assert.equal(await at.source(), '---\nconfig:\n  theme: dark\n---\npie\n"Käse" : 1');
+    await at.close();
+});
+
+it('a pasted Mermaid Live link opens its diagram, and other text is pasted', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    assert.equal(await paste(page, 'see https://mermaid.live/edit#pako:eNo'), false);
+    assert.equal(await paste(page, 'https://example.org/#other'), false);
+    assert.equal(await paste(page, ` https://mermaid.live/edit#${pako({ code: 'pie\n"One" : 1' })}\n`), true);
+    await page.waitForFunction(() => inside.getElementById('source').value === 'pie\n"One" : 1');
+    assert.equal(await paste(page, `https://mermaid.ink/img/${pako({ code: 'pie\n"Two" : 1' })}?type=png`, 'stage'), true);
+    await page.waitForFunction(() => inside.getElementById('source').value === 'pie\n"Two" : 1');
+    await at.close();
+});
+
+it('a hostile Mermaid Live link sets only what Mermaid takes, and says what it left out', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    const bad = '{"code":"pie\\n\\"A\\" : 1","rough":true,"__proto__":{"polluted":1},"mermaid":"{\\"securityLevel\\":\\"loose\\",\\"__proto__\\":{\\"polluted\\":1},\\"constructor\\":{\\"prototype\\":{\\"polluted\\":1}},\\"<img src=x onerror=alert(1)>\\":1,\\"theme\\":\\"dark\\"}"}';
+    await paste(page, `#${pako(bad)}`);
+    const said = await toast(page);
+    for (const name of ['securityLevel', '__proto__.polluted', 'constructor.prototype.polluted', '<img src=x onerror=alert(1)>', 'hand-drawn']) assert.ok(said.includes(name), `${name}: ${said}`);
+    assert.equal(await at.source(), '---\nconfig:\n  theme: dark\n---\npie\n"A" : 1');
+    assert.deepEqual(await page.evaluate(() => [({}).polluted, inside.querySelector('#toast img')]), [undefined, null]);
+    for (const [link, says] of [
+        [pako(`{"code":"pie","x":"${'a'.repeat(3_000_000)}"}`), /damaged|too large/], [pako({ code: 'x'.repeat(50_001) }), /up to 50,000/], [pako({ code: 1 }), /damaged/], [pako('null'), /damaged/],
+        [pako('['.repeat(1_000_000)), /damaged/], ['pako:AAAA', /damaged/], ['base64:A', /damaged/], [pako({ code: '' }), /empty/],
+    ]) {
+        await page.evaluate(() => { inside.getElementById('toast').hidden = true; });
+        await paste(page, link);
+        assert.match(await toast(page), says);
+    }
+    await paste(page, pako({ code: 'pie\n"B" : 1', mermaid: '{theme' }));
+    await page.waitForFunction(() => inside.getElementById('source').value === 'pie\n"B" : 1');
+    assert.match(await toast(page), /all settings, which can’t be read/);
     await at.close();
 });

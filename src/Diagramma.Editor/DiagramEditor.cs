@@ -111,6 +111,66 @@ public sealed class DiagramEditor : IDisposable {
         }
     }
 
+    /// <summary>
+    /// Takes over settings that were kept beside a source, such as those of a Mermaid Live link, into its front matter. A setting that the source
+    /// has itself stays as it is there, as Mermaid reads it.
+    /// </summary>
+    /// <param name="source">The Mermaid source.</param>
+    /// <param name="settings">Each setting's name, with dots for nested ones (<c>flowchart.curve</c>), and its value.</param>
+    /// <returns>The new source; <see cref="EditResult.LeftOut"/> has the settings that Mermaid does not take from a diagram's text.</returns>
+    public EditResult AddSettings(string source, IEnumerable<KeyValuePair<string, string>> settings) {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(settings);
+        var leftOut = new List<string>();
+        string changed = source;
+        try {
+            Limit(source);
+            // The settings are somebody else's: each is tried by itself in a small diagram, and only one that is read without a remark is written.
+            var known = new List<KeyValuePair<string, string>>();
+            foreach (KeyValuePair<string, string> setting in settings) {
+                if (known.Count < MaxSettings && setting.Value.Length <= MaxSettingLength && setting.Key is not ("title" or "displayMode")
+                    && With(_reader.Parse(Probe), setting) is { } tried && _reader.Parse(tried).Diagnostics.IsEmpty)
+                    known.Add(setting);
+                else
+                    leftOut.Add(setting.Key);
+            }
+            MermaidDocument document = _reader.Parse(changed);
+            int errors = Errors(document);
+            foreach (KeyValuePair<string, string> setting in known) {
+                if (new ConfigEdit(document).Read(setting.Key).Length > 0)
+                    continue;
+                if (With(document, setting) is { } next && next.Length <= SecurityProfile.Strict.MaxSourceLength && Errors(document = _reader.Parse(next)) <= errors) {
+                    changed = next;
+                    continue;
+                }
+                leftOut.Add(setting.Key);
+                document = _reader.Parse(changed);
+            }
+            return new EditResult(changed, default(SourceSpan)) { LeftOut = leftOut.AsReadOnly() };
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException) {
+            return new EditResult(source, exception is EditException ? exception.Message : "These settings cannot be read.");
+        }
+    }
+
+    // A diagram has a handful; the source is read again for each.
+    private const int MaxSettings = 100, MaxSettingLength = 1000;
+
+    private const string Probe = "flowchart LR\na\n";
+
+    private static string? With(MermaidDocument document, KeyValuePair<string, string> setting) {
+        if (string.IsNullOrWhiteSpace(setting.Value))
+            return null;
+        try {
+            var config = new ConfigEdit(document);
+            config.Set(setting.Key, setting.Value);
+            return config.Finish().Source;
+        }
+        catch (EditException) {
+            return null;
+        }
+    }
+
     /// <summary>What is too long to draw is too long to change.</summary>
     private static void Limit(string source) {
         if (source.Length > SecurityProfile.Strict.MaxSourceLength)

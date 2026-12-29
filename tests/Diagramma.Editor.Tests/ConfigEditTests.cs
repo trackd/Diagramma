@@ -74,5 +74,35 @@ public sealed class ConfigEditTests {
     [InlineData("---\nconfig:\n  theme: dark\n---\npie", "theme.x", "x")]
     public void Refuses(string source, string key, string value) => Assert.StartsWith("error: ", Set(source, key, value), StringComparison.Ordinal);
 
+    [Theory]
+    [InlineData("pie", """{"theme":"dark"}""", "---\nconfig:\n  theme: dark\n---\npie", "")]
+    [InlineData("pie", """{"flowchart":{"curve":"step","nodeSpacing":40},"themeVariables":{"primaryColor":"#ff0000"}}""", "---\nconfig:\n  flowchart:\n    curve: step\n    nodeSpacing: 40\n  themeVariables:\n    primaryColor: \"#ff0000\"\n---\npie", "")]
+    [InlineData("---\nconfig:\n  theme: forest\n---\npie", """{"theme":"dark","pie":{"textPosition":0.5}}""", "---\nconfig:\n  theme: forest\n  pie:\n    textPosition: 0.5\n---\npie", "")]
+    [InlineData("%%{init: {'theme': 'base'}}%%\npie", """{"theme":"dark"}""", "%%{init: {'theme': 'base'}}%%\npie", "")]
+    [InlineData("pie", """{"securityLevel":"loose","nonsense":1,"title":"x","themeCSS":"a{}","flowchart":{"htmlLabels":true},"__proto__":{"theme":"dark"},"constructor":"x","a.b":1,"secure":[],"theme":null}""", "pie",
+        "securityLevel nonsense title themeCSS flowchart.htmlLabels __proto__.theme constructor \"a.b\" secure")]
+    [InlineData("pie", """{"fontFamily":"<img src=x onerror=alert(1)>","themeVariables":{"primaryColor":"red\n  theme: dark"}}""", "pie", "fontFamily themeVariables.primaryColor")]
+    [InlineData("pie", "[1]", "pie", "")]
+    public void AddSettings_TakesWhatMermaidReadsAndNamesTheRest(string source, string settings, string expected, string leftOut) {
+        Assert.Equal((expected, leftOut), AddSettings(source, settings));
+    }
+
+    [Fact]
+    public void AddSettings_AreBounded() {
+        (string source, string leftOut) = AddSettings("pie", "{" + string.Join(',', Enumerable.Range(0, 20_000).Select(i => $"\"{new string('k', 500)}{i}\":{i}")) + "}");
+        Assert.Equal("pie", source);
+        Assert.InRange(leftOut.Length, 1, 20_000);
+        string full = "pie\n" + new string('%', 49_990);
+        Assert.Equal((full, "theme"), AddSettings(full, """{"theme":"dark"}"""));
+        Assert.StartsWith("error: ", Page.Edit("pie", """{"op":"settings","settings":""" + string.Concat(Enumerable.Repeat("""{"a":""", 5000)) + "1" + new string('}', 5001)), StringComparison.Ordinal);
+    }
+
+    private static (string Source, string LeftOut) AddSettings(string source, string settings) {
+        using var engine = new EditorEngine();
+        using var answer = JsonDocument.Parse(engine.Edit(source, $$"""{"op":"settings","settings":{{settings}}}"""));
+        JsonElement root = answer.RootElement;
+        return (root.GetProperty("source").GetString()!, root.TryGetProperty("leftOut", out JsonElement left) ? string.Join(' ', left.EnumerateArray().Select(name => name.GetString())) : "");
+    }
+
     private static string Set(string source, string key, string? value) => Page.Edit(source, JsonSerializer.Serialize(new { op = "config", key, value }));
 }

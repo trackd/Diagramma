@@ -40,6 +40,9 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
 - **Look**: theme, look, layout, direction. They are written into the source's own front matter, so that the diagram looks the same in Mermaid.
 - **Open**: a button, or a drop on the editor, for `.mmd`, `.mermaid`, `.txt` and `.md` files, of all 35 types (`open.mjs`). The browser reads them; nothing is sent. Of several diagrams
   the reader picks one from a list. The element raises `open`, and our page makes a draft of it. The panel `open` turns it off, as in VS Code.
+- **Mermaid Live links** (`live.mjs`), of all types: `#pako:` and `#base64:`, pasted alone in the code or on the drawing, or behind our page's address. The link is read here and never
+  visited. Whoever made it is a stranger: at most 2,000,000 bytes unpacked, own properties only, and the settings go to C# as text. `DiagramEditor.AddSettings` tries each in a
+  small diagram and writes only those that Mermaid reads there without a remark; what the source says itself stays. The others are named in a message.
 - **Take away**: SVG, PNG (1x to 4x), terminal text (Unicode or ASCII, any width), sixel, kitty and iTerm2, the Mermaid source, C# that
   builds the same diagram with the fluent API, and a link that holds the diagram.
 - Drafts are kept in the browser. Light and dark follow the site. Everything can be done by keyboard, and it works on a phone.
@@ -58,6 +61,8 @@ Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in Ja
 | `terminal(source, protocol)` | the sixel, kitty or iTerm2 sequence |
 | `png(source, scale, background)` | the PNG's bytes |
 | `csharp(source)` | `{code, notes}`: the program, and what the builders have no call for |
+
+The edit `{op: 'settings', settings: {…}}` takes over the settings of a Mermaid Live link; its answer has `leftOut`, the names of those that were not.
 
 Edits: `add`, `connect`, `rename`, `kind`, `linkLabel`, `linkKind`, `reverse`, `group`, `color`, `delete`, `deleteLink`, `direction`, `config` (a front matter
 key and its value).

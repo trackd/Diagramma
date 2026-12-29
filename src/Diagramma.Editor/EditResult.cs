@@ -19,6 +19,9 @@ public sealed class EditResult {
     /// <summary>What to select in the new source: what the edit wrote. It can be empty.</summary>
     public SourceSpan Selection { get; }
 
+    /// <summary>The names of the settings that <see cref="DiagramEditor.AddSettings"/> did not take over; empty for every other edit.</summary>
+    public IReadOnlyList<string> LeftOut { get; internal init; } = [];
+
     /// <summary>Why the edit could not be made, in English for people; null when it was.</summary>
     public string? Error { get; }
 }

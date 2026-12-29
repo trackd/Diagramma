@@ -1,24 +1,9 @@
-// The diagram in the link's hash, which a browser never sends to a server: `#d=` and the deflated source as base64url.
-const prefix = '#d=';
-// More than this is no diagram: a small link can unpack to very much.
-const maxLength = 2_000_000;
+// The diagram in the link's hash, which a browser never sends to a server: `#d=` and the deflated source as base64url. Links of Mermaid Live
+// (`#pako:`, `#base64:`) are the element's to read.
+import { bytesOf, isLiveLink, maxUnpacked, pass } from './element/live.mjs';
 
-async function pass(bytes, stream, limit = Infinity) {
-    const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
-    const parts = [];
-    let length = 0;
-    for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        length += value.length;
-        if (length > limit) {
-            await reader.cancel();
-            throw new Error('The diagram in the link is too large.');
-        }
-        parts.push(value);
-    }
-    return new Uint8Array(await new Blob(parts).arrayBuffer());
-}
+const prefix = '#d=';
+const holds = hash => hash.startsWith(prefix) || isLiveLink(hash);
 
 export async function toLink(source) {
     const bytes = await pass(new TextEncoder().encode(source), new CompressionStream('deflate-raw'));
@@ -39,8 +24,7 @@ export async function toLink(source) {
 export async function fromHash(hash) {
     if (!hash.startsWith(prefix)) return null;
     try {
-        const binary = atob(hash.slice(prefix.length).replaceAll('-', '+').replaceAll('_', '/'));
-        const bytes = await pass(Uint8Array.from(binary, c => c.charCodeAt(0)), new DecompressionStream('deflate-raw'), maxLength);
+        const bytes = await pass(bytesOf(hash.slice(prefix.length)), new DecompressionStream('deflate-raw'), maxUnpacked);
         return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     } catch (error) {
         throw new Error('This link is damaged, so its diagram can’t be read.', { cause: error });
@@ -49,9 +33,9 @@ export async function fromHash(hash) {
 
 /** The hash that opened the page: the frame's own, or the one of the site's page around it. */
 export function openedHash() {
-    if (location.hash.startsWith(prefix)) return location.hash;
+    if (holds(location.hash)) return location.hash;
     try {
-        if (window.parent !== window && window.parent.location.hash.startsWith(prefix)) return window.parent.location.hash;
+        if (window.parent !== window && holds(window.parent.location.hash)) return window.parent.location.hash;
     } catch {
         // Another origin holds the page.
     }
@@ -62,7 +46,7 @@ export function openedHash() {
 export function clearHash() {
     for (const place of [window, window.parent]) {
         try {
-            if (place.location.hash.startsWith(prefix)) place.history.replaceState(null, '', place.location.pathname + place.location.search);
+            if (holds(place.location.hash)) place.history.replaceState(null, '', place.location.pathname + place.location.search);
         } catch {
             // Another origin holds the page.
         }

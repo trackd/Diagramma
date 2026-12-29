@@ -16,6 +16,7 @@ public sealed class HostileInputTests {
         """{"op":"group","id":"A1","label":"G"}""", """{"op":"group","id":"A1","group":"G"}""", """{"op":"group","id":"A1"}""", """{"op":"group","id":"G"}""", """{"op":"color","id":"A1","fill":"red"}""", """{"op":"delete","id":"A1"}""",
         """{"op":"delete","id":"G"}""", """{"op":"deleteLink","index":0}""", """{"op":"reverse","index":1}""", """{"op":"linkLabel","index":1,"label":"x"}""", """{"op":"linkKind","index":1,"kind":"-->"}""",
         """{"op":"direction","direction":"LR"}""", """{"op":"config","key":"theme","value":"dark"}""", """{"op":"config","key":"flowchart.curve","value":"linear"}""",
+        """{"op":"settings","settings":{"theme":"dark","flowchart":{"curve":"step"},"nonsense":{"a":[1]}}}""",
     ];
 
     [Theory]

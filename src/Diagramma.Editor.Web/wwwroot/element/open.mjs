@@ -1,5 +1,6 @@
 // Opens a reader's own files. They are read here, in the browser, and go nowhere.
 import { h } from './dom.mjs';
+import { readLiveLink } from './live.mjs';
 
 /** The most characters that are drawn (SecurityProfile.Strict); a file may have more around its diagrams. */
 const maxDiagram = 50_000;
@@ -70,12 +71,13 @@ async function readFile(file) {
 const kindOf = value => /^[ \t]*(?!%%|---)([A-Za-z][\w-]*)/m.exec(value.replace(/^\s*---[ \t]*\r?\n[\s\S]*?\n[ \t]*---[ \t]*(?:\r?\n|$)/, ''))?.[1] ?? '';
 
 export class Opener {
-    #shell; #use; #turn = 0;
+    #shell; #use; #edit; #turn = 0;
 
-    /** `use({name, value})` puts a diagram in the editor. */
-    constructor(shell, use) {
+    /** `use({name, value, leftOut})` puts a diagram in the editor; `edit(source, change)` is the engine's. */
+    constructor(shell, use, edit) {
         this.#shell = shell;
         this.#use = use;
+        this.#edit = edit;
     }
 
     /** Asks for a file. The browser shows its own dialog, and only after a click or a key. */
@@ -103,14 +105,39 @@ export class Opener {
         }
     }
 
-    #take({ name, value }) {
+    /** Opens the diagram of a Mermaid Live link. Its settings go into the front matter, as far as Mermaid takes them from there; the others are named. */
+    async link(text) {
+        const turn = ++this.#turn;
+        try {
+            const { code, settings, handDrawn } = await readLiveLink(text), leftOut = [];
+            let value = code;
+            if (value.length <= maxDiagram && value.trim()) {
+                let all = null;
+                try { all = JSON.parse(settings); } catch { leftOut.push('all settings, which can’t be read'); }
+                if (all !== null && typeof all === 'object') {
+                    // What another page made is passed on as text, never merged into an object here.
+                    const answer = await this.#edit(code, { op: 'settings', settings: all });
+                    if (answer.error) leftOut.push('all settings'); else { value = answer.source; leftOut.push(...answer.leftOut ?? []); }
+                }
+                if (handDrawn) leftOut.push('the hand-drawn look');
+            }
+            return turn === this.#turn && this.#take({ name: 'From Mermaid Live', value, leftOut });
+        } catch (error) {
+            if (turn === this.#turn) this.#shell.toast(error.message, true);
+            return false;
+        }
+    }
+
+    #take({ name, value, leftOut = [] }) {
         value = value.replace(/\r\n?/g, '\n');
         if (value.length > maxDiagram) {
             this.#shell.toast(`This diagram has ${value.length.toLocaleString('en')} characters. A diagram can have up to ${maxDiagram.toLocaleString('en')}.`, true);
             return false;
         }
         if (!value.trim()) { this.#shell.toast('This diagram is empty.', true); return false; }
-        this.#use({ name, value });
+        this.#use({ name, value, leftOut });
+        // Behind the page's own answer to the event, which may load another text.
+        if (leftOut.length) this.#shell.toast(`The diagram is open. Left out of its settings: ${leftOut.slice(0, 6).join(', ')}${leftOut.length > 6 ? ` and ${leftOut.length - 6} more` : ''}.`, false, null, 9000);
         return true;
     }
 

@@ -135,7 +135,7 @@ async function openLink() {
     clearHash();
     try {
         const text = await fromHash(hash);
-        if (text === null) return false;
+        if (text === null) return await editor.open(hash);
         openOrKeep('From a link', text);
         shell.say('The diagram from the link is open.');
         return true;

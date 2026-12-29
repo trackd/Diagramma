@@ -169,7 +169,7 @@ Only as properties:
 | `diagnostics` | The text was read | `value`, and `diagnostics`: a list with `severity`, `code` (a name), `id` (its number, such as `MD102`), `message`, `start`, `length`, `line` and `column` |
 | `elementselect` | The reader selected something in the drawing | `kind` (`element`, `group` or `link`), `id`, `start` and `length` in the text; null when nothing is selected |
 | `template` | The reader picked a template | `title`, `type` and `value`. After `preventDefault()` the editor leaves its text as it is |
-| `open` | The reader opened a file | `name` and `value`. After `preventDefault()` the editor leaves its text as it is |
+| `open` | The reader opened a file, or a Mermaid Live link | `name`, `value` and `leftOut`, the names of the link's settings that were not taken over. After `preventDefault()` the editor leaves its text as it is |
 | `save` | The reader saves an exported file | `name`, `type` and `data`. After `preventDefault()` there is no download |
 | `codewidth` | The reader moved the border between code and drawing | The width in percent |
 | `codeview` | The reader changed between Mermaid and C# | `mermaid`, `csharp` or `both` |
@@ -184,7 +184,7 @@ Only as properties:
 | `load(text)` | Opens another diagram, with a new undo list |
 | `undo()`, `redo()` | As the buttons |
 | `showPosition(start, length)` | Selects this place in the text, and what it draws, without taking the focus |
-| `open(file, …)` | Opens files as if the reader had chosen them; a promise that says whether a diagram was opened |
+| `open(file, …)`, `open(link)` | Opens files, or a Mermaid Live link (`#pako:…` or `#base64:…`, with or without what stands before it), as if the reader had; a promise that says whether a diagram was opened |
 | `show(panel)` | Goes to `code` or `drawing`, or opens `templates` or `export` |
 | `export(kind, options)` | Gives the diagram: `svg`, `text`, `terminal` or `mermaid` as a string, `png` as bytes, `csharp` as `code` and `notes` |
 | `settled()` | Waits until the drawing is of the text as it is now |
