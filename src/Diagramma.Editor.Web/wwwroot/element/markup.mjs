@@ -61,7 +61,7 @@ export const markup = `
             <span class="faint">Builds this diagram and follows every change. Read only.</span>
             <span class="space"></span>
             <button type="button" id="csharp-copy" class="main" title="Copy the C#" disabled><svg data-icon="copy"></svg>Copy</button>
-            <button type="button" id="csharp-save" class="quiet only-icon" aria-label="Save as .cs" title="Save as .cs, to run with dotnet run" disabled><svg data-icon="download"></svg></button>
+            <button type="button" id="csharp-save" class="quiet only-icon" aria-label="Save as .cs" title="Save as .cs" disabled><svg data-icon="download"></svg></button>
           </div>
           <p id="csharp-message" class="csharp-message" role="status" hidden></p>
           <details id="csharp-notes" class="csharp-notes" hidden><summary></summary><ul></ul></details>
