@@ -1,15 +1,31 @@
-// netwasm-<engine> <file.mmd> [N]: renders the file N times inside the WebAssembly module and prints a JSON line with
-// the first-render time and the warm per-render median, measured inside the module.
+// The engine as a JavaScript module: render(source) is what a page calls, the SVG handed over as a JavaScript string;
+// measure(source, n) times n renders inside the module, without that hand-over, and gives {firstMs, warmMedianMs, n, outputLength} as JSON.
 using System.Diagnostics;
-using Diagramma.Benchmarks;
+using System.Runtime.InteropServices.JavaScript;
 
-string source = args.Length > 0 ? (args[0].Contains('\n') ? args[0] : File.ReadAllText(args[0])) : "flowchart TD\nA[Start] --> B[End]";
-int n = args.Length > 1 ? int.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 10;
-var engine = Engine.All[0];
-long t0 = Stopwatch.GetTimestamp();
-var output = engine.Render(source);
-double first = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
-var times = new double[n];
-for (int i = 0; i < n; i++) { long t = Stopwatch.GetTimestamp(); GC.KeepAlive(engine.Render(source)); times[i] = Stopwatch.GetElapsedTime(t).TotalMilliseconds; }
-Array.Sort(times);
-Console.WriteLine($"{{\"engine\":\"{engine.Name}\",\"firstMs\":{first:F3},\"warmMedianMs\":{(n > 0 ? times[n / 2] : 0):F3},\"n\":{n},\"outputLength\":{output.Svg?.Length ?? output.Pixels}}}");
+namespace Diagramma.Benchmarks;
+
+public static partial class Program {
+    private static readonly Engine Drawer = Engine.All[0];
+
+    public static void Main() { }
+
+    [JSExport("render")]
+    public static string Render(string source) => Drawer.Render(source).Svg ?? "";
+
+    [JSExport("measure")]
+    public static string Measure(string source, int n) {
+        long start = Stopwatch.GetTimestamp();
+        RenderOutput output = Drawer.Render(source);
+        double first = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        var times = new double[n];
+        for (int i = 0; i < n; i++) {
+            long t = Stopwatch.GetTimestamp();
+            GC.KeepAlive(Drawer.Render(source));
+            times[i] = Stopwatch.GetElapsedTime(t).TotalMilliseconds;
+        }
+        Array.Sort(times);
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"{{\"firstMs\":{first:F3},\"warmMedianMs\":{(n > 0 ? times[n / 2] : 0):F3},\"n\":{n},\"outputLength\":{output.Svg?.Length ?? output.Pixels}}}");
+    }
+}

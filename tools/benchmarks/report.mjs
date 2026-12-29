@@ -3,6 +3,7 @@
 import {readFile, writeFile, readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {pngTables} from './png.mjs';
+import {textTables} from './wasm-texts.mjs';
 import {cache, versions} from './versions.mjs';
 import {correctnessTables} from './correctness.mjs';
 
@@ -160,6 +161,10 @@ if (wasm) {
   const ins = [...new Set(browser.flatMap(b => b.renders.map(r => r.input)))];
   table(['Build', ...ins], browser.map(b => [b.build, ...ins.map(i => render(b, i))]));
 }
+
+// What a new text costs in the browser (wasm-texts.mjs), Mermaid 13 and Diagramma in one page.
+const texts = await load(`wasm-texts${quick}.json`);
+if (texts) lines.push(...textTables(texts));
 
 // The PNG axis (png.mjs): present when its results are.
 lines.push(...await pngTables(quick));

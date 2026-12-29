@@ -18,6 +18,7 @@ dependencies, and the competitors are referenced only from these projects. The d
 | `js/` | `package.json` and lockfile: mermaid 13.0.0, @mermaid-js/mermaid-cli 12.2.0 with Puppeteer and Chrome, pele, beautiful-mermaid. `engines.mjs` also hosts merman's WASI module under `node:wasi`. |
 | `run.mjs` | `support` runs the JS and native engines. `perf` covers JS in-process timing and V8-sampled allocation, the native CLIs, and the .NET probes for cold start. |
 | `wasm.mjs` | The browser build modes in headless Chrome (start-up, per-render time, heap), plus payload sizes for every build. |
+| `wasm-texts.mjs` | The like-for-like race in the browser, run by `wasm.mjs`: the same text again, one label changed per call, new texts, and the first drawing after loading. Mermaid 13 keeps the analysis of a text it has drawn; `wasm.mjs`' own rows draw one text again and again and so time that memory. |
 | `png.mjs` | The PNG axis: `perf` (cold start per .NET engine with a PNG path, Mermaid through a browser, native CLIs) and `guard` (the "draws the diagram" check). See [PNG](#png). |
 | `correctness.mjs` | Every engine's drawing against Mermaid 13's, in one browser under one set of rules, which its header writes down. `counters.json` says how an engine marks its shapes and links; `correctness.test.mjs` tests the rules (`node --test`). |
 | `sheets.mjs` | One picture per diagram type: the median source as every .NET engine and Mermaid 13 draw it, with the scores above, to check the numbers by eye. |
@@ -56,8 +57,10 @@ for e in diagramma mermaider chartforgex meziantou canvasnet; do
   # needs the wasm-tools workload (machine-wide install, elevated):
   # dotnet publish tools/benchmarks/dotnet/Wasm -c Release -p:Engine=$e -p:RunAOTCompilation=true -o tools/benchmarks/.cache/publish/wasm-aot-$e
   # NetWasm 0.18.1 (third-party SDK; dotnet/NetWasm/nuget.config restores it from nuget.org only):
-  dotnet publish tools/benchmarks/dotnet/NetWasm -c Release -p:Engine=$e -p:NetWasmPublishTarget=browser -o tools/benchmarks/.cache/publish/netwasm-$e
+  dotnet publish tools/benchmarks/dotnet/NetWasm -c Release -p:Engine=$e -o tools/benchmarks/.cache/publish/netwasm-$e
 done
+# The live editor's own module, for wasm-texts.mjs:
+dotnet publish src/Diagramma.Editor.Web -c Release -o tools/benchmarks/.cache/publish/editor
 ```
 
 ## Run
@@ -80,7 +83,7 @@ BENCH_CORPUS=... BENCH_ENGINES=diagramma,mermaider,meziantou BENCH_INPUTS=flowch
 
 For a dry run, pass `--quick` to `run.mjs` and `wasm.mjs`, `--job Dry` to BenchmarkDotNet, and `--inputs=` to pick the
 inputs. `--engines=` limits `run.mjs` to some engines. `wasm.mjs --builds=a,b --no-mermaid` re-measures only some
-published builds. `report.mjs` takes Diagramma rows re-timed at a later head from `.cache/results-after/` (same layout as
+published builds, and `wasm.mjs --texts-only --modules=label=path/to/Module.mjs,...` races any builds of the module against Mermaid 13. `report.mjs` takes Diagramma rows re-timed at a later head from `.cache/results-after/` (same layout as
 `results/`) and shows the earlier Diagramma rows as `diagramma-before`.
 
 ## PNG

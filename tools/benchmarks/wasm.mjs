@@ -1,5 +1,8 @@
 // Build-mode comparison in the browser, plus payload sizes for every build.
 //   node tools/benchmarks/wasm.mjs [--quick] [--inputs=a,b]
+// Two parts. The first draws ONE text again and again, which Mermaid 13 answers partly from the analysis it kept: its figure there is not
+// the price of a new text. The second (wasm-texts.mjs, alone with --texts-only) draws the same text, a text with one label changed per call,
+// and new texts, all engines in one page, turn about: that is the like-for-like race.
 // For each published browser-wasm build under .cache/publish/wasm-{interp,aot}-<engine>/wwwroot: serve it locally,
 // open it in the same headless Chrome as Mermaid, and record start-up (navigation to the runtime being ready, cold
 // cache, and the runtime's own create/getAssemblyExports time), per-render time measured inside the page, and memory
@@ -7,11 +10,12 @@
 // Payload = the sum of brotli (quality 11) and gzip (level 9) sizes of the files the build ships, computed here so
 // every row uses the same compressor; the JIT/AOT rows compress the published directory the same way.
 import {createServer} from 'node:http';
-import {readFile, readdir, stat, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, readdir, stat, writeFile} from 'node:fs/promises';
 import {brotliCompressSync, gzipSync, constants} from 'node:zlib';
 import path from 'node:path';
 import {getBrowser, closeBrowser, cache} from './js/engines.mjs';
 import {versions} from './versions.mjs';
+import {measureTexts} from './wasm-texts.mjs';
 
 const quick = process.argv.includes('--quick');
 const inputsFilter = process.argv.find(a => a.startsWith('--inputs='))?.slice(9).split(',');
@@ -97,7 +101,24 @@ async function measure(label, root, extra, inputs) {
   return row;
 }
 
+// The second part. Modules: the published benchmark module and editor, or --modules=label=file,...; a label that starts with "editor" has
+// the editor's render(source, options) with its JSON, any other the benchmark module's render(source).
+async function texts(chosen) {
+  const given = process.argv.find(a => a.startsWith('--modules='))?.slice(10).split(',').map(m => ({label: m.slice(0, m.indexOf('=')), file: m.slice(m.indexOf('=') + 1)}));
+  const engines = [{label: 'mermaid13', file: path.join(import.meta.dirname, 'js/node_modules/mermaid/dist/mermaid.min.js')}, ...given ?? [
+    {label: 'diagramma', file: path.join(publish, 'netwasm-diagramma/browser/netwasm-diagramma.mjs')},
+    {label: 'editor', file: path.join(publish, 'editor/browser/Editor.mjs')},
+  ]];
+  for (const e of engines) await stat(e.file);
+  const sources = await Promise.all(chosen.map(async i => ({...i, source: await readFile(path.join(corpus, 'perf', i.name + '.mmd'), 'utf8')})));
+  const measured = {date: new Date().toISOString(), ...await measureTexts(await getBrowser(), engines, sources, quick)};
+  await mkdir(path.join(cache, 'results'), {recursive: true});
+  await writeFile(path.join(cache, 'results', `wasm-texts${quick ? '-quick' : ''}.json`), JSON.stringify(measured, null, 2));
+}
+
 let inputs = JSON.parse(await readFile(path.join(corpus, 'perf.json'), 'utf8'));
+await texts(inputs.filter(i => inputsFilter ? inputsFilter.includes(i.name) : i.size === 'bench' || /^(flowchart|sequence|class)-large$/.test(i.name)));
+if (process.argv.includes('--texts-only')) { await closeBrowser(); process.exit(); }
 inputs = inputs.filter(i => inputsFilter ? inputsFilter.includes(i.name) : i.size === 'bench');
 const out = {date: new Date().toISOString(), payloads: [], browser: []};
 
@@ -115,22 +136,18 @@ console.log('mermaid13 done');
 const merman = path.join(cache, 'merman-wasi/merman-sdk-wasi-standard-wasm32-wasip1/lib');
 out.payloads.push({build: `merman ${versions.merman} merman_wasi.wasm (WASI, Node host)`, ...await payload(merman)});
 
-// NetWasm (a third-party toolchain): its browser publish exposes run({arguments, stdout}), which instantiates the
-// component and runs Main once. Main renders the source n times and prints first and warm times measured inside the
-// module, so per-render time excludes instantiation; the run() wall time is reported beside it.
+// NetWasm (a third-party toolchain): a JavaScript module whose measure() renders n times and times each render inside the
+// module, so per-render time leaves out handing the SVG to JavaScript. What a page pays, hand-over included, is in the
+// second part (wasm-texts.mjs).
 const netwasmPage = name => '<!doctype html><html><body><script type="module">\n'
-  + "import {run} from './" + name + ".mjs';\n"
-  + 'window.__internal = async (source, quick) => {\n'
-  + '  const lines = []; const t = performance.now();\n'
-  + "  const r = await run({arguments: [source, quick ? '10' : '30'], stdout: l => lines.push(l)});\n"
-  + '  const wall = performance.now() - t;\n'
-  + "  if (r.completionKind !== 'normal') return {ok: false, error: JSON.stringify(r.primaryFailure).slice(0, 300)};\n"
-  + "  const j = JSON.parse(lines.find(l => l.startsWith('{')));\n"
-  + '  return {ok: true, firstMs: j.firstMs, n: j.n, batchMeanMs: [j.warmMedianMs], runWallMs: wall, outLength: j.outputLength, usedJsHeap: performance.memory?.usedJSHeapSize};\n'
-  + '};\n'
   + 'const t0 = performance.now();\n'
-  + "const r = await run({arguments: ['flowchart TD\\nA --> B', '0'], stdout: () => {}});\n"
-  + "window.__startup = {runtimeMs: performance.now() - t0, navigationToReadyMs: performance.now(), engine: '" + name + "', completion: r.completionKind};\n"
+  + "const module = await (await import('./" + name + ".mjs')).open();\n"
+  + '  window.__internal = async (source, quick) => {\n'
+  + '  const t = performance.now(), j = JSON.parse(module.measure(source, quick ? 10 : 30));\n'
+  + '  return {ok: true, firstMs: j.firstMs, n: j.n, batchMeanMs: [j.warmMedianMs], runWallMs: performance.now() - t, outLength: j.outputLength, usedJsHeap: performance.memory?.usedJSHeapSize};\n'
+  + '};\n'
+  + "module.render('flowchart TD\\nA --> B');\n"
+  + "window.__startup = {runtimeMs: performance.now() - t0, navigationToReadyMs: performance.now(), engine: '" + name + "'};\n"
   + '</script></body></html>';
 
 async function fetchedPayload(root, fetched) {

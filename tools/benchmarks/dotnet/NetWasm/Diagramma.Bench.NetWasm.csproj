@@ -2,7 +2,8 @@
   <!-- NetWasm (a third-party .NET-to-WebAssembly toolchain, not Microsoft's browser-wasm) build of one engine.
        Restores from nuget.org only (nuget.config). -->
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
     <TargetFramework>net10.0-netwasm</TargetFramework>
     <Engine Condition="'$(Engine)' == ''">diagramma</Engine>
     <AssemblyName>netwasm-$(Engine)</AssemblyName>
