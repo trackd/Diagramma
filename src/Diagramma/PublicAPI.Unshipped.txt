@@ -3980,6 +3980,8 @@ Diagramma.Layout.ReferencePolicy.Checked = 1 -> Diagramma.Layout.ReferencePolicy
 Diagramma.Layout.ReferencePolicy.None = 2 -> Diagramma.Layout.ReferencePolicy
 Diagramma.Layout.SecurityProfile
 Diagramma.Layout.SecurityProfile.<Clone>$() -> Diagramma.Layout.SecurityProfile!
+Diagramma.Layout.SecurityProfile.AllowedHosts.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Diagramma.Layout.SecurityProfile.AllowedHosts.init -> void
 Diagramma.Layout.SecurityProfile.Bidi.get -> Diagramma.Layout.BidiPolicy
 Diagramma.Layout.SecurityProfile.Bidi.init -> void
 Diagramma.Layout.SecurityProfile.Deadline.get -> System.TimeSpan?

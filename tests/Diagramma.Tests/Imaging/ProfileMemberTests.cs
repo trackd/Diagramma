@@ -40,6 +40,8 @@ public sealed partial class ProfileMemberTests {
             return member.Name == nameof(SecurityProfile.MaxRasterPixels) ? [1L, 1_000L, long.MaxValue] : [0L, 1_000L, long.MaxValue];
         if (type == typeof(TimeSpan))
             return [null, TimeSpan.FromTicks(1), TimeSpan.FromHours(1)];
+        if (type == typeof(IReadOnlyList<string>))
+            return [null, HostList.Of([]), HostList.Of(["example.com", "mailto:"])];
         throw new InvalidOperationException($"{member.Name} is a {type.Name}: say here which values to try.");
     }
 

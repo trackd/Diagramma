@@ -25,6 +25,7 @@ internal ref struct SvgWriter : IGeometrySink {
     private readonly string? _accessibleTitle, _accessibleDescription;
     private readonly PixelScene? _interactionScene;
     private readonly bool _relativeLinksOnly;
+    private readonly HostList? _hosts;
     private readonly float _interactionScale;
     private readonly bool _interactions, _dataAst;
     private readonly BidiPolicy _bidi;
@@ -72,6 +73,7 @@ internal ref struct SvgWriter : IGeometrySink {
         _span = default;
         _interactions = !options.DisableInteractions;
         _bidi = options.Bidi;
+        _hosts = options.Hosts;
         _dataAst = interactionScene?.ClassNames?.AstIds is not null;
         if (cssScene is not null) {
             _classes = cssScene.ClassNames;
@@ -158,10 +160,10 @@ internal ref struct SvgWriter : IGeometrySink {
     /// <c>&lt;title&gt;</c>; nothing when the URL is refused. The library never fetches it.
     /// </summary>
     internal void DrawLabelImage(Layout.Pixels.PixelLabelImage image, Vector2 min, Vector2 max) {
-        if (max.X <= min.X || max.Y <= min.Y || SvgLinks.CheckImage(image.Href, _relativeLinksOnly) is not { } href)
+        if (max.X <= min.X || max.Y <= min.Y || SvgLinks.CheckImage(image.Href, _relativeLinksOnly, _hosts) is not { } href)
             return;
         OpenGeometryAfterLabels();
-        string? target = _interactions && image.Link is { } link ? SvgLinks.Check(link.Url, _relativeLinksOnly) : null;
+        string? target = _interactions && image.Link is { } link ? SvgLinks.Check(link.Url, _relativeLinksOnly, _hosts) : null;
         if (target is not null) {
             OpenLink(target, image.Link!);
             (_labelLinks ??= []).Add((min, max, target, image.Link!));
@@ -605,7 +607,7 @@ internal ref struct SvgWriter : IGeometrySink {
             Write("<g dominant-baseline=\"central\">\n"u8);
             _part = Part.Labels;
         }
-        string? href = label.Link is { } link ? SvgLinks.Check(link.Url, _relativeLinksOnly) : null;
+        string? href = label.Link is { } link ? SvgLinks.Check(link.Url, _relativeLinksOnly, _hosts) : null;
         bool anchored = href is not null && _interactions;
         if (anchored) {
             OpenLink(href!, label.Link!);
@@ -801,7 +803,7 @@ internal ref struct SvgWriter : IGeometrySink {
                     continue;
                 links ??= new string?[scene.Parts.Count];
                 if (part.Link is { } link)
-                    links[index] = SvgLinks.Check(link.Url, _relativeLinksOnly);
+                    links[index] = SvgLinks.Check(link.Url, _relativeLinksOnly, _hosts);
                 _hasInteractions |= links[index] is not null || part.Tooltip is not null;
             }
         }

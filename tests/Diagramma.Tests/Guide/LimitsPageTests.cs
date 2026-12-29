@@ -23,6 +23,7 @@ public sealed class LimitsPageTests {
             ["MaxRasterPixels"] = static p => Number(p.MaxRasterPixels),
             ["Deadline"] = static p => p.Deadline is { } deadline ? deadline.TotalSeconds.ToString(CultureInfo.InvariantCulture) : "no limit",
             ["Links"] = static p => $"`{p.Links}`",
+            ["AllowedHosts"] = static p => p.AllowedHosts is { } hosts ? string.Join(", ", hosts) : "all",
             ["KeepUncheckedLinks"] = static p => p.KeepUncheckedLinks ? "yes" : "no",
             ["KeepCallbacks"] = static p => p.KeepCallbacks ? "yes" : "no",
             ["References"] = static p => $"`{p.References}`",

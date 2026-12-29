@@ -13,9 +13,9 @@ internal static class SvgLinks {
     private static readonly Regex Mermaid = new(@"#(?:([a-zA-Z]{2,8})|([0-9]{1,10}));", Options);
     private static readonly Regex EscapedSpace = new(@"(?:\\|%5[cC])(?:%(?:6[eE]|72|74)|[nrt])", Options);
 
-    internal static string? Check(string url, bool relativeOnly) {
+    internal static string? Check(string url, bool relativeOnly, Layout.HostList? hosts = null) {
         string? kept = Unwrap(url, false), decoded = Unwrap(url, true);
-        return !string.IsNullOrEmpty(kept) && decoded is not null && Allowed(kept, relativeOnly) && Allowed(decoded, relativeOnly) ? EncodeFormats(kept) : null;
+        return !string.IsNullOrEmpty(kept) && decoded is not null && Allowed(kept, relativeOnly) && Allowed(decoded, relativeOnly) && On(hosts, url, kept, decoded) ? EncodeFormats(kept) : null;
     }
 
     /// <summary>
@@ -23,14 +23,18 @@ internal static class SvgLinks {
     /// <paramref name="relativeOnly"/>, as at <c>stricter</c>), or be a <c>data:image</c> png, jpeg, gif or webp; never SVG, which
     /// can script. Returns the URL to write, with what could hide a scheme taken off, or null when it is refused.
     /// </summary>
-    internal static string? CheckImage(string url, bool relativeOnly) {
+    internal static string? CheckImage(string url, bool relativeOnly, Layout.HostList? hosts = null) {
         string? kept = Unwrap(url, false), decoded = Unwrap(url, true);
         if (string.IsNullOrEmpty(kept) || decoded is null)
             return null;
         if (IsImageData(kept) && IsImageData(decoded))
             return kept;
-        return Allowed(kept, relativeOnly, mailto: false) && Allowed(decoded, relativeOnly, mailto: false) ? kept : null;
+        return Allowed(kept, relativeOnly, mailto: false) && Allowed(decoded, relativeOnly, mailto: false) && On(hosts, url, kept, decoded) ? kept : null;
     }
+
+    /// <summary>Whether the list, if there is one, has the host of the URL however it is read: as written, which a host may use, as kept and as decoded.</summary>
+    private static bool On(Layout.HostList? hosts, string url, string kept, string decoded) =>
+        hosts is null || hosts.Allows(url) && hosts.Allows(kept) && hosts.Allows(decoded);
 
     // `^data:image/(?:png|jpeg|gif|webp)(?:;base64)?,` without `<` or `>` (url-policy.ts, isImageDataUrl).
     private static bool IsImageData(string url) {

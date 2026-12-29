@@ -312,6 +312,8 @@ names; null is `Standard`, which draws exactly what no profile draws.
   says how many links that is. 130,000,000 steps take about 1.5 s.
 - `References = Checked` asks the icon resolver only for a name or `pack:name` of `[A-Za-z0-9_-]`, and the image resolver only
   for a URL the image check keeps with no `..` segment and no IP-literal host; `None` calls neither.
+- `AllowedHosts` holds for links and images in SVG, `ScenePart.Link` (also with `KeepUncheckedLinks`) and the image resolver, under every
+  `References`. The URL is read three ways, as written, as kept and as decoded, and each must name a listed host. ASCII only, no user name.
 - `HonourDiagramConfig = false` leaves the front matter `config` and `%%{init}%%` unread: theme, numbers, fonts and layout keys.
 - A source over `MaxSourceLength` is `SourceOverSecurityLimit` (MD372), refused before it is copied or read; an arrange or a text call past
   `Deadline` is `DeadlineExceeded` (MD373). Both are limit codes (`LIMIT`). `ArrangeText` throws them; to read the reason without an

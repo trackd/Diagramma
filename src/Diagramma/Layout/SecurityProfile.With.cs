@@ -5,7 +5,7 @@ namespace Diagramma.Layout;
 
 public sealed partial record SecurityProfile {
     private const string Names = $"{nameof(MaxSourceLength)}, {nameof(MaxOutputLength)}, {nameof(MaxRasterPixels)}, {nameof(Deadline)}, "
-        + $"{nameof(Links)}, {nameof(KeepUncheckedLinks)}, {nameof(KeepCallbacks)}, {nameof(References)}, {nameof(HonourDiagramConfig)}, {nameof(Bidi)}";
+        + $"{nameof(Links)}, {nameof(AllowedHosts)}, {nameof(KeepUncheckedLinks)}, {nameof(KeepCallbacks)}, {nameof(References)}, {nameof(HonourDiagramConfig)}, {nameof(Bidi)}";
 
     /// <summary>
     /// This profile with other settings, for a language without C#'s <c>with</c>. In PowerShell:
@@ -32,6 +32,7 @@ public sealed partial record SecurityProfile {
         "MAXRASTERPIXELS" => this with { MaxRasterPixels = Whole(nameof(MaxRasterPixels), value, long.MaxValue) },
         "DEADLINE" => this with { Deadline = Time(nameof(Deadline), value) },
         "LINKS" => this with { Links = Choice<LinkPolicy>(nameof(Links), value) },
+        "ALLOWEDHOSTS" => this with { AllowedHosts = Hosted(nameof(AllowedHosts), value) },
         "KEEPUNCHECKEDLINKS" => this with { KeepUncheckedLinks = Flag(nameof(KeepUncheckedLinks), value) },
         "KEEPCALLBACKS" => this with { KeepCallbacks = Flag(nameof(KeepCallbacks), value) },
         "REFERENCES" => this with { References = Choice<ReferencePolicy>(nameof(References), value) },
@@ -80,6 +81,20 @@ public sealed partial record SecurityProfile {
         // By its name and not by Enum.TryParse, which takes numbers and lists too.
         int index = Text(value) is { } text ? Array.FindIndex(names, known => known.Equals(text, StringComparison.OrdinalIgnoreCase)) : -1;
         return index >= 0 ? Enum.Parse<TEnum>(names[index]) : throw Wrong(name, value, "one of " + string.Join(", ", names));
+    }
+
+    /// <summary>One text or a list of them: PowerShell makes an <c>object[]</c> of a list, and one text of a list of one.</summary>
+    private static List<string>? Hosted(string name, object? value) {
+        if (value is null)
+            return null;
+        if (Text(value) is { } one)
+            return [one];
+        if (value is IDictionary || value is not IEnumerable list)
+            throw Wrong(name, value, "a list of hosts, or null for all");
+        List<string> hosts = [];
+        foreach (object? item in list)
+            hosts.Add(Text(item) ?? throw Wrong(name, item, "a list of texts"));
+        return hosts;
     }
 
     private static ArgumentException Wrong(string name, object? value, string wanted) =>

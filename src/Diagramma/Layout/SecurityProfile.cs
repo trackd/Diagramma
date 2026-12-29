@@ -108,6 +108,26 @@ public sealed partial record SecurityProfile {
 
     /// <summary>Output: the links SVG keeps. <see cref="SvgOptions.RelativeLinksOnly"/> and <see cref="SvgOptions.DisableInteractions"/> narrow it further.</summary>
     public LinkPolicy Links { get; init; }
+    /// <summary>
+    /// Input and output: the hosts that a link or an image may name, such as <c>contoso.com</c>, or <c>*.contoso.com</c> for its sub-domains
+    /// without itself; null, the default, for every host. It takes away from <see cref="Links"/> and <see cref="References"/> and adds nothing.
+    /// A URL that it does not allow is in no output, is dropped from <see cref="ScenePart.Link"/> whatever <see cref="KeepUncheckedLinks"/>
+    /// says, and reaches no image resolver.
+    /// </summary>
+    /// <remarks>
+    /// Relative URLs and pictures written into the diagram (<c>data:image</c>) name no host and stay; <c>mailto</c> links are dropped unless
+    /// the list has <c>mailto:</c>. Case, a port and one dot at the end do not matter. Dropped whatever the list says is a URL that readers may take
+    /// for different hosts: with a user name, a backslash, an escape or a letter outside ASCII in the host (list and write such a name in its
+    /// <c>xn--</c> form), an IPv6 address, an empty host, or without the two slashes. The list is copied. Two profiles on one drawing allow
+    /// what both allow.
+    /// </remarks>
+    /// <exception cref="ArgumentException">An entry is no host, such as <c>http://contoso.com</c>, <c>contoso.com:80</c>, <c>*</c> or an empty text.</exception>
+    public IReadOnlyList<string>? AllowedHosts {
+        get => _hosts;
+        init => _hosts = value is null ? null : HostList.Of(value);
+    }
+    private readonly HostList? _hosts;
+    internal HostList? Hosts => _hosts;
     /// <summary>Input: whether <see cref="ScenePart.Link"/> keeps a URL that <see cref="SceneLink.TryGetSafeUrl"/> refuses under <see cref="Links"/>; false drops it.</summary>
     public bool KeepUncheckedLinks { get; init; } = true;
     /// <summary>Input: whether <see cref="ScenePart.Callbacks"/> keeps the <c>click … call</c> callbacks for the host to dispatch.</summary>
@@ -164,11 +184,12 @@ public sealed partial record SecurityProfile {
     internal static long OutputCap(SecurityProfile? scene, SecurityProfile? output) =>
         Math.Min(scene is { MaxOutputLength: > 0 } ? scene.MaxOutputLength : long.MaxValue, output is { MaxOutputLength: > 0 } ? output.MaxOutputLength : long.MaxValue);
 
-    /// <summary>The SVG options under this profile's <see cref="Links"/> and <see cref="Bidi"/>, on top of what they say themselves.</summary>
+    /// <summary>The SVG options under this profile's <see cref="Links"/>, <see cref="AllowedHosts"/> and <see cref="Bidi"/>, on top of what they say themselves.</summary>
     internal SvgOptions Apply(in SvgOptions svg) {
         bool relative = svg.RelativeLinksOnly || Links == LinkPolicy.RelativeOnly, none = svg.DisableInteractions || Links == LinkPolicy.None;
         BidiPolicy bidi = Strictness(Bidi) > Strictness(svg.Bidi) ? Bidi : svg.Bidi;
-        return relative == svg.RelativeLinksOnly && none == svg.DisableInteractions && bidi == svg.Bidi ? svg
-            : svg with { RelativeLinksOnly = relative, DisableInteractions = none, Bidi = bidi };
+        HostList? hosts = HostList.Both(svg.Hosts, _hosts);
+        return relative == svg.RelativeLinksOnly && none == svg.DisableInteractions && bidi == svg.Bidi && ReferenceEquals(hosts, svg.Hosts) ? svg
+            : svg with { RelativeLinksOnly = relative, DisableInteractions = none, Bidi = bidi, Hosts = hosts };
     }
 }

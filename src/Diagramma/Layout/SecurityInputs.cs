@@ -12,24 +12,30 @@ internal static class SecurityInputs {
     internal static LayoutSettings Narrow(in LayoutSettings options, SecurityProfile security) => security.References switch {
         ReferencePolicy.None => options with { ImageResolver = null, IconResolver = null, Security = null },
         ReferencePolicy.Checked => options with {
-            ImageResolver = options.ImageResolver is { } images ? new CheckedImages(images, security.Links == LinkPolicy.RelativeOnly) : null,
+            ImageResolver = options.ImageResolver is { } images ? new CheckedImages(images, security.Links == LinkPolicy.RelativeOnly, security.Hosts, plain: true) : null,
             IconResolver = options.IconResolver is { } icons ? new CheckedIcons(icons) : null,
             Security = null,
         },
+        _ when security.Hosts is not null && options.ImageResolver is { } images =>
+            options with { ImageResolver = new CheckedImages(images, relativeOnly: false, security.Hosts, plain: false), Security = null },
         _ => options with { Security = null },
     };
 
     /// <summary>Drops the links and callbacks the profile does not keep, and applies its BiDi policy to the parts' text.</summary>
     internal static void Filter(PixelScene scene, SecurityProfile security) {
         scene.Security = security;
-        if (security.KeepUncheckedLinks && security.KeepCallbacks && security.Bidi is BidiPolicy.Default or BidiPolicy.Keep)
+        if (security.Hosts is null && security.KeepUncheckedLinks && security.KeepCallbacks && security.Bidi is BidiPolicy.Default or BidiPolicy.Keep)
             return;
         bool relativeOnly = security.Links == LinkPolicy.RelativeOnly;
         // Label links were checked as they were read, so only a narrower policy drops more of them.
         if (!security.KeepUncheckedLinks && security.Links is LinkPolicy.None or LinkPolicy.RelativeOnly)
             scene.MapLabelLinks(security.Links, static (_, links, label) => links == LinkPolicy.None || Imaging.SvgLinks.Check(label.Link!.Url, relativeOnly: true) is null ? null : label.Link);
+        if (security.Hosts is { } allowed)
+            scene.MapLabelLinks(allowed, static (_, hosts, label) => Imaging.SvgLinks.Check(label.Link!.Url, relativeOnly: false, hosts) is null ? null : label.Link);
         scene.MapParts(part => {
             ScenePart kept = part;
+            if (security.Hosts is { } hosts && part.Link is { } named && Imaging.SvgLinks.Check(named.Url, relativeOnly: false, hosts) is null)
+                kept = kept with { Link = null };
             if (!security.KeepUncheckedLinks && part.Link is { } link && (security.Links == LinkPolicy.None || !link.TryGetSafeUrl(relativeOnly, out _)))
                 kept = kept with { Link = null };
             if (!security.KeepCallbacks && part.Callbacks.Count > 0)
@@ -46,13 +52,14 @@ internal static class SecurityInputs {
 
     /// <summary>
     /// An image lookup that is asked only for a URL the image check keeps (relative only when <paramref name="relativeOnly"/>), with
-    /// no <c>..</c> segment and no IP-literal host, as written and decoded: the host's URL reader may decode it.
+    /// no <c>..</c> segment and no IP-literal host, as written and decoded: the host's URL reader may decode it. Without
+    /// <paramref name="plain"/>, for any URL that the check and <paramref name="hosts"/> keep.
     /// </summary>
-    private sealed class CheckedImages(IDiagramImageResolver inner, bool relativeOnly) : IDiagramImageResolver {
+    private sealed class CheckedImages(IDiagramImageResolver inner, bool relativeOnly, HostList? hosts, bool plain) : IDiagramImageResolver {
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image) {
             image = default;
             string url = reference.ToString();
-            return SvgLinks.CheckImage(url, relativeOnly) is { } kept && kept == url && Plain(url) && Plain(SvgLinks.Decoded(url)) && inner.TryResolve(reference, span, out image);
+            return SvgLinks.CheckImage(url, relativeOnly, hosts) is { } kept && (!plain || kept == url && Plain(url) && Plain(SvgLinks.Decoded(url))) && inner.TryResolve(reference, span, out image);
         }
 
         private static bool Plain(string url) {

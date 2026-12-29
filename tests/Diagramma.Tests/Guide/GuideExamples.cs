@@ -417,6 +417,24 @@ public sealed class GuideExamples : IDisposable {
     }
 
     [Fact]
+    public void KeepLinksToYourOwnHosts() {
+        // example: KeepLinksToYourOwnHosts
+        SecurityProfile mine = SecurityProfile.Strict with { AllowedHosts = ["contoso.com", "*.contoso.com"] };
+
+        string source = """
+            flowchart LR
+            A[Ours] --> B[Theirs]
+            click A href "https://www.contoso.com/start"
+            click B href "https://contoso.com.example.net/start"
+            """;
+        string svg = MermaidDiagram.ToSvg(source, layout: new PixelLayoutOptions { Security = mine });
+        Console.WriteLine(svg.Contains("www.contoso.com"));
+        Console.WriteLine(svg.Contains("example.net"));
+        // end
+        OnPage("limits-and-security.md");
+    }
+
+    [Fact]
     public void TellALimit() {
         // example: TellALimit
         using var context = new MermaidParserContext();

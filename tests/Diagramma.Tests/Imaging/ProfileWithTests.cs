@@ -12,6 +12,7 @@ public sealed class ProfileWithTests {
         ["MaxRasterPixels"] = 9,
         ["Deadline"] = TimeSpan.FromSeconds(3),
         ["Links"] = "none",
+        ["AllowedHosts"] = new object[] { "contoso.com" },
         ["KeepUncheckedLinks"] = false,
         ["KeepCallbacks"] = false,
         ["References"] = ReferencePolicy.None,

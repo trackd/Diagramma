@@ -56,6 +56,7 @@ If you set no profile, you get `Standard`.
 | `MaxRasterPixels` | pixels of a PNG or terminal image | 16,777,216 | 16,777,216 | 4,194,304 |
 | `Deadline` | seconds that a layout may take | no limit | 2 | 1 |
 | `Links` | links in an SVG | `Mermaid13` | `Mermaid13` | `RelativeOnly` |
+| `AllowedHosts` | the hosts that links and images may name | all | all | all |
 | `KeepUncheckedLinks` | whether your program is given links that an SVG leaves out | yes | no | no |
 | `KeepCallbacks` | whether your program is given the functions that a click names | yes | no | no |
 | `References` | which icons and images your program is asked for | `Any` | `Checked` | `None` |
@@ -64,6 +65,7 @@ If you set no profile, you get `Standard`.
 
 - **Links:** `Mermaid13` keeps `http`, `https`, `mailto` and relative links. `RelativeOnly` keeps relative links alone. An SVG
   never has a `javascript:` link, with or without a profile.
+- **Hosts:** see [Links to your own hosts only](#links-to-your-own-hosts-only).
 - **References:** `Checked` asks for an icon only by a plain name. It asks for an image only if the address is a web address
   without `..` and without a bare IP address, or a picture written into the diagram itself. `None` never asks.
 - **Reading direction:** such characters can make a text look like something else. `Isolate` keeps their effect inside their own
@@ -82,6 +84,42 @@ SecurityProfile mine = SecurityProfile.Strict with { MaxSourceLength = 10_000, R
 ```
 
 PowerShell has no `with`. Call [`With`](powershell.md#diagrams-from-strangers) there, with the settings in a hashtable.
+
+### Links to your own hosts only
+
+`AllowedHosts` keeps the links and images of the hosts that you list, and drops all others:
+
+```csharp
+using Diagramma.Layout;
+using Diagramma.Mermaid;
+
+SecurityProfile mine = SecurityProfile.Strict with { AllowedHosts = ["contoso.com", "*.contoso.com"] };
+
+string source = """
+    flowchart LR
+    A[Ours] --> B[Theirs]
+    click A href "https://www.contoso.com/start"
+    click B href "https://contoso.com.example.net/start"
+    """;
+string svg = MermaidDiagram.ToSvg(source, layout: new PixelLayoutOptions { Security = mine });
+Console.WriteLine(svg.Contains("www.contoso.com"));
+Console.WriteLine(svg.Contains("example.net"));
+```
+
+It prints:
+
+```text
+True
+False
+```
+
+- `contoso.com` is that host alone. `*.contoso.com` is every host below it, but not `contoso.com` itself.
+- Any port will do. Write an entry without `https://`, a port or a path; another entry is an error.
+- Relative links stay, unless `Links` is `None`. So do pictures that are written into the diagram.
+- `mailto` links are dropped. Add `mailto:` to the list to keep them.
+- A link that hides its host is dropped even when the host is in the list, such as one with a user name (`https://me@contoso.com`).
+  So is an IPv6 address, and a name with letters outside a-z: put its `xn--` form in the list and in the link.
+- An empty list leaves relative links only.
 
 ## How large a diagram may get
 
