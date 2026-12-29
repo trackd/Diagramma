@@ -132,6 +132,15 @@ public sealed class ControlCharacterTests {
     [InlineData("flow\u001b]0;Zq\achart LR\nA")]
     public void DecodedValue_PrintsNoControlCharacter(string source) => Check(source, source, images: true);
 
+    [Theory]
+    [InlineData("json\n{\"a\\u009b\": \"b\\u0085\"}")]
+    [InlineData("yaml\n\"a\\x9b\": \"b\\x85\"")]
+    public void DataInText_ShowsItsControlCharactersEscaped(string source) {
+        string text = MermaidDiagram.ToText(source);
+        Assert.Contains("a\\u009b", text, StringComparison.Ordinal);
+        Assert.Contains("b\\u0085", text, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Builders_PrintNoControlCharacter() {
         foreach (string character in (string[])["\x1b", "\u009b", "\a", "\x7f", "\r", "\u0085"])

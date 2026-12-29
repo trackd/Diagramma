@@ -108,15 +108,15 @@ internal sealed partial class JsonLowering {
             var rows = new List<string[]>(box.Rows.Count);
             // A value of several lines takes a table row a line, its key on the first (a table cell is one line).
             foreach (Row row in box.Rows) {
-                string key = row.Key;
-                foreach (Range line in row.Display.AsSpan().Split('\n')) {
-                    rows.Add([key, row.Display[line]]);
+                string key = InCells(row.Key), display = InCells(row.Display);
+                foreach (Range line in display.AsSpan().Split('\n')) {
+                    rows.Add([key, display[line]]);
                     key = string.Empty;
                 }
             }
             nodes.Add(new Node(box.Path) {
                 // A table's rows follow its name, a line each (GraphLayout.TableHeader).
-                Label = rows.Count > 0 ? string.Concat(box.Title, new string('\n', rows.Count)) : box.Title,
+                Label = rows.Count > 0 ? string.Concat(InCells(box.Title), new string('\n', rows.Count)) : InCells(box.Title),
                 Shape = ShapeKind.Entity,
                 Table = rows.Count > 0 ? rows : null,
             });
@@ -130,6 +130,20 @@ internal sealed partial class JsonLowering {
             return false;
         return Diagramma.Layout.GraphLayout.Arrange(nodes, edges, DiagramDirections.Keyword(direction).AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
             || document.Fail(renderer._boxes[0].Value.Node.Span, DiagnosticCode.LayoutFailed);
+    }
+
+    /// <summary>A text for a terminal, which reads U+0080 to U+009F as controls too: escaped as the others are. A picture has them as they are.</summary>
+    private static string InCells(string text) {
+        if (text.AsSpan().IndexOfAnyInRange('\u0080', '\u009f') < 0)
+            return text;
+        var escaped = new StringBuilder(text.Length + 8);
+        foreach (char unit in text) {
+            if (unit is >= '\u0080' and <= '\u009f')
+                escaped.Append(CultureInfo.InvariantCulture, $"\\u{(int)unit:x4}");
+            else
+                escaped.Append(unit);
+        }
+        return escaped.ToString();
     }
 
     /// <summary>The boxes and the edges between them, from the root; the views and styles first.</summary>
