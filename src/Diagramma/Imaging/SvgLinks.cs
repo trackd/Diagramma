@@ -79,6 +79,9 @@ internal static class SvgLinks {
     private static bool IsFormat(string text, int index) =>
         Rune.TryGetRuneAt(text, index, out Rune rune) && Rune.GetUnicodeCategory(rune) == UnicodeCategory.Format;
 
+    /// <summary>A kept URL with its percent, entity and Mermaid codes decoded, as a URL reader may see it.</summary>
+    internal static string Decoded(string url) => Unwrap(url, true) ?? "";
+
     private static string? Unwrap(string text, bool deep) {
         text = Controls(deep ? Percent(text) : text).Trim();
         for (int round = 0; round < 32; round++) {

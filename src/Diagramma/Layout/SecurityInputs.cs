@@ -46,13 +46,13 @@ internal static class SecurityInputs {
 
     /// <summary>
     /// An image lookup that is asked only for a URL the image check keeps (relative only when <paramref name="relativeOnly"/>), with
-    /// no <c>..</c> segment and no IP-literal host.
+    /// no <c>..</c> segment and no IP-literal host, as written and decoded: the host's URL reader may decode it.
     /// </summary>
     private sealed class CheckedImages(IDiagramImageResolver inner, bool relativeOnly) : IDiagramImageResolver {
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image) {
             image = default;
             string url = reference.ToString();
-            return SvgLinks.CheckImage(url, relativeOnly) is { } kept && kept == url && Plain(url) && inner.TryResolve(reference, span, out image);
+            return SvgLinks.CheckImage(url, relativeOnly) is { } kept && kept == url && Plain(url) && Plain(SvgLinks.Decoded(url)) && inner.TryResolve(reference, span, out image);
         }
 
         private static bool Plain(string url) {
@@ -66,10 +66,11 @@ internal static class SecurityInputs {
                 if (path[segment] is "..")
                     return false;
             int scheme = url.IndexOf("://", StringComparison.Ordinal);
+            // "http:host" and "http:/host" name a host too for some URL readers.
             if (scheme < 0)
-                return true;
+                return !url.StartsWith("http:", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("https:", StringComparison.OrdinalIgnoreCase);
             ReadOnlySpan<char> host = url.AsSpan(scheme + 3);
-            int end = host.IndexOfAny('/', '?', '#');
+            int end = host.IndexOfAny(@"/\?#");
             host = end < 0 ? host : host[..end];
             int at = host.LastIndexOf('@');
             host = host[(at + 1)..];
@@ -77,11 +78,28 @@ internal static class SecurityInputs {
                 return false;
             int colon = host.LastIndexOf(':');
             host = colon < 0 ? host : host[..colon];
-            // A host of digits and dots (and hex forms such as 0x7f.1) is an address, not a name.
-            return !host.IsEmpty && host.ContainsAnyExcept(s_addressCharacters) && !(host.StartsWith("0x", StringComparison.OrdinalIgnoreCase) && !host.Contains('-'));
+            return Named(host);
         }
 
-        private static readonly SearchValues<char> s_addressCharacters = SearchValues.Create("0123456789.");
+        /// <summary>Whether a host is a name: its last part is no number, which makes a host an address (the URL standard, "ends in a number").</summary>
+        private static bool Named(ReadOnlySpan<char> host) {
+            // The full stops of other scripts divide a host as "." does.
+            if (host.ContainsAny('\u3002', '\uff0e', '\uff61'))
+                return false;
+            host = host.TrimEnd('.');
+            ReadOnlySpan<char> last = host[(host.LastIndexOf('.') + 1)..];
+            if (last.IsEmpty || !last.ContainsAnyExcept(s_digits) || last.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (!System.Text.Ascii.IsValid(last)) {
+                // A URL reader folds the digits of other scripts to ASCII; no top-level domain in another script holds a digit.
+                foreach (System.Text.Rune rune in last.EnumerateRunes())
+                    if (System.Text.Rune.GetNumericValue(rune) >= 0)
+                        return false;
+            }
+            return true;
+        }
+
+        private static readonly SearchValues<char> s_digits = SearchValues.Create("0123456789");
     }
 
     /// <summary>An icon lookup that is asked only for a name or <c>pack:name</c> of letters, digits, <c>_</c> and <c>-</c>.</summary>

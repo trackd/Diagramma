@@ -140,6 +140,44 @@ public sealed class SecurityProfileTests {
         Assert.Equal(icons.Split(',', StringSplitOptions.RemoveEmptyEntries).Order(), iconResolver.Asked.Distinct().Order());
     }
 
+    /// <summary>
+    /// The host's URL reader has the last word on what an address is: a missing slash, a backslash for one, a hexadecimal part, digits of
+    /// another script and escaped dots all name an address or a folder above, as Kroki's CVE-2026-102356 reached its own network.
+    /// </summary>
+    [Theory]
+    [InlineData("http:/169.254.169.254/x.png")]
+    [InlineData("http:169.254.169.254/x.png")]
+    [InlineData("http://169.254.169.254\\@example.com/x.png")]
+    [InlineData("http://127.0.0x0.1/x.png")]
+    [InlineData("http://0x7f000001/x.png")]
+    [InlineData("http://2130706433/x.png")]
+    [InlineData("http://127.0.0.1./x.png")]
+    [InlineData("http://[::1]/x.png")]
+    [InlineData("http://\uff11\uff12\uff17.0.0.\uff11/x.png")]
+    [InlineData("http://127\u30020\u30020\u30021/x.png")]
+    [InlineData("http://%31%32%37.0.0.1/x.png")]
+    [InlineData("a/%2e%2e/%2E%2e/x.png")]
+    [InlineData("a/.%2e/x.png")]
+    public void CheckedImages_AddressInAnotherSpelling_IsNotAskedFor(string url) {
+        var images = new Images();
+        Arrange($"flowchart LR\nB@{{ img: \"{url.Replace("\\", "\\\\", StringComparison.Ordinal)}\" }}", new PixelLayoutOptions {
+            ImageLabels = true, ImageResolver = images, Security = SecurityProfile.Strict,
+        });
+        Assert.Empty(images.Asked);
+    }
+
+    [Theory]
+    [InlineData("https://example.com/a..b/x.png")]
+    [InlineData("https://1.example.com:8080/x.png")]
+    [InlineData("https://xn--e1afmkfd.xn--p1ai/x.png")]
+    [InlineData("https://0xbeef.example/x.png")]
+    [InlineData("pictures/x.png?size=1.5")]
+    public void CheckedImages_PlainName_IsAskedFor(string url) {
+        var images = new Images();
+        Arrange($"flowchart LR\nB@{{ img: \"{url}\" }}", new PixelLayoutOptions { ImageLabels = true, ImageResolver = images, Security = SecurityProfile.Strict });
+        Assert.Equal(url, Assert.Single(images.Asked.Distinct()));
+    }
+
     [Fact]
     public void HonourDiagramConfig_False_DrawsWithTheHostsOptionsAlone() {
         const string configured = "---\nconfig:\n  theme: dark\n  flowchart:\n    nodeSpacing: 300\n---\nflowchart LR\nA --> B";
