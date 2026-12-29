@@ -54,9 +54,45 @@ export class DrawingView extends EventTarget {
         this.#parts = parts;
         this.#lines = [];
         this.#linesRead = false;
+        this.#words = null;
         if (first || this.#fits) this.fit(); else this.#apply();
     }
-    #linesRead = false; #natural = null;
+    #linesRead = false; #natural = null; #words = null;
+
+    /** Places to click that the engine gave no part for. */
+    add(parts) { this.#parts = [...this.#parts, ...parts]; }
+
+    /** The drawing's words with the boxes around them, each line on its own. */
+    words() {
+        if (this.#words || !this.#svg) return this.#words ?? [];
+        const back = this.#svg.getScreenCTM()?.inverse();
+        return this.#words = !back ? [] : [...this.#svg.querySelectorAll('text')].slice(0, 5000).flatMap(node => {
+            const text = node.textContent.trim(), box = text && node.getBoundingClientRect();
+            return box && box.width ? [{ text, ...between(back, box) }] : [];
+        });
+    }
+
+    /** The whole drawing in the pane. */
+    get bounds() { return { x: this.#x, y: this.#y, w: this.#size.width * this.#zoom, h: this.#size.height * this.#zoom }; }
+
+    /** The largest filled path that lies in a part: its outline, the way from its own places to the drawing's, and its box. Null without one. */
+    shapeIn(part) {
+        const toScreen = this.#svg?.getScreenCTM(), back = toScreen?.inverse();
+        let best = null, most = 0;
+        if (back) for (const shape of this.#svg.querySelectorAll('path')) {
+            const matrix = shape.getScreenCTM();
+            if (!matrix || getComputedStyle(shape).fill === 'none') continue;
+            const box = between(back, shape.getBoundingClientRect());
+            if (box.w * box.h > most && holds(part, box)) { most = box.w * box.h; best = { d: shape.getAttribute('d'), to: back.multiply(matrix), box }; }
+        }
+        return best;
+    }
+
+    /** What an SVG transform says to draw such an outline over the pane. */
+    transformOf({ to }) {
+        const zoom = this.#zoom;
+        return `matrix(${[to.a * zoom, to.b * zoom, to.c * zoom, to.d * zoom, (to.e - this.#offset.x) * zoom + this.#x, (to.f - this.#offset.y) * zoom + this.#y].join(' ')})`;
+    }
 
     clear() {
         this.#shadow.replaceChildren();
@@ -121,8 +157,7 @@ export class DrawingView extends EventTarget {
         for (const shape of [...this.#svg.querySelectorAll('path')].reverse()) {
             const matrix = shape.getScreenCTM();
             if (!matrix || getComputedStyle(shape).fill === 'none' || !shape.isPointInFill(at.matrixTransform(matrix.inverse()))) continue;
-            const box = shape.getBoundingClientRect(), a = new DOMPoint(box.left, box.top).matrixTransform(back), b = new DOMPoint(box.right, box.bottom).matrixTransform(back);
-            const found = parts.find(part => holds(part, { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }));
+            const box = between(back, shape.getBoundingClientRect()), found = parts.find(part => holds(part, box));
             if (found) return found;
         }
         return null;
@@ -268,7 +303,7 @@ export class DrawingView extends EventTarget {
             return;
         }
         const pan = this.#panning;
-        if (!pan || pan.id !== event.pointerId) return;
+        if (!pan || pan.ended || pan.id !== event.pointerId) return;
         const x = event.clientX - pan.x, y = event.clientY - pan.y;
         if (!pan.moved && Math.hypot(x, y) < 4) return;
         pan.moved = true;
@@ -284,6 +319,7 @@ export class DrawingView extends EventTarget {
         if (this.#panning?.id === event.pointerId) {
             // The click that follows asks whether this was a pan.
             const pan = this.#panning;
+            pan.ended = true;
             setTimeout(() => { if (this.#panning === pan) this.#panning = null; });
             this.#pane.classList.remove('is-panning');
         }
@@ -303,6 +339,12 @@ function distance(p, a, b) {
     const x = b.x - a.x, y = b.y - a.y, length = x * x + y * y;
     const t = length ? Math.max(0, Math.min(1, ((p.x - a.x) * x + (p.y - a.y) * y) / length)) : 0;
     return Math.hypot(p.x - a.x - t * x, p.y - a.y - t * y);
+}
+
+// A box on the screen in the drawing's own places.
+function between(back, box) {
+    const a = new DOMPoint(box.left, box.top).matrixTransform(back), b = new DOMPoint(box.right, box.bottom).matrixTransform(back);
+    return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
 }
 
 const holds = (outer, inner) => inner.x >= outer.x - 2 && inner.y >= outer.y - 2 && inner.x + inner.w <= outer.x + outer.w + 2 && inner.y + inner.h <= outer.y + outer.h + 2;

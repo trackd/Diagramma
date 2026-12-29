@@ -11,6 +11,8 @@ const can = { rename: 1, remove: 2, add: 4, up: 8, down: 16 };
 const messages = { sequence: 'Message', class: 'Relation', state: 'Transition', er: 'Relation' };
 
 const isFlow = type => type === 'flowchart' || type === 'swimlane';
+const contains = (outer, inner) => !!inner && inner.x >= outer.x - 2 && inner.y >= outer.y - 2 && inner.x + inner.w <= outer.x + outer.w + 2 && inner.y + inner.h <= outer.y + outer.h + 2;
+const overlap = (box, x, y, w, h) => Math.max(0, Math.min(box.x + box.w, x + w) - Math.max(box.x, x)) * Math.max(0, Math.min(box.y + box.h, y + h) - Math.max(box.y, y));
 const centre = part => ({ x: part.x + part.w / 2, y: part.y + part.h / 2 });
 
 export class Designer extends EventTarget {
@@ -83,6 +85,8 @@ export class Designer extends EventTarget {
         this.#paused = false;
         this.#model = model;
         this.#parts = parts;
+        this.#shapeOf = new Map();
+        this.#inTheWay = null;
         this.#join();
         for (const thing of this.items ? this.#elements() : this.#things()) thing.range = rangeOf(thing, source);
         if (paused || type !== model?.type || this.#palette.hidden === (this.editable || this.items)) this.#showPalette();
@@ -161,9 +165,35 @@ export class Designer extends EventTarget {
             const left = this.#parts.filter(part => part.length > 0 && (!exact.has(`${part.start} ${part.length}`) || (pair(exact.get(`${part.start} ${part.length}`), part), false)));
             const inside = left.filter(part => !first.has(part.start) || (pair(first.get(part.start), part), false));
             for (const part of inside) { const element = this.#around(part.start, part.length); if (element) pair(element, part); }
+            // Links that the engine gives no place in the text for are drawn in the order they are written.
+            const bare = this.#parts.filter(part => part.kind === 'edge' && part.length === 0), open = this.#elements().filter(e => e.kind === 'link' && !this.#partOf.has(e));
+            if (bare.length === open.length) open.forEach((element, i) => pair(element, bare[i]));
+            this.#joinWords(pair);
         } else {
             for (const part of this.#parts) pair({ partOnly: true, id: part.id, partKind: part.kind, label: part.id, span: { start: part.start, length: part.length } }, part);
         }
+    }
+
+    // The engine gives no part for a section, an axis or a title. Its words in the drawing are one, unless they are those of another statement.
+    #joinWords(pair) {
+        const words = this.#view.words(), taken = new Set(), made = [];
+        if (!words.length || words.length > 3000) return;
+        const same = text => plain(text).replace(/\s+/g, '').toLowerCase();
+        const places = new Map();
+        for (const word of words) places.set(same(word.text), [...places.get(same(word.text)) ?? [], word]);
+        const owned = [...this.#partOf].map(([thing, part]) => [same(thing.label), part]);
+        for (const element of this.#elements()) {
+            // The names in a union are those of its sets, which have parts.
+            if (this.#partOf.has(element) || !element.label || element.kind === 'name') continue;
+            const label = same(element.label);
+            const word = places.get(label)?.find(w => !taken.has(w) && !owned.some(([text, part]) => text === label && contains(part, w)));
+            if (!word) continue;
+            taken.add(word);
+            const part = { kind: 'node', id: element.id, start: element.span.start, length: element.span.length, x: word.x, y: word.y, w: word.w, h: word.h };
+            made.push(part);
+            pair(element, part);
+        }
+        if (made.length) this.#view.add(made);
     }
 
     #things() { return [...this.#partOf.keys()]; }
@@ -233,6 +263,14 @@ export class Designer extends EventTarget {
             const node = document.createElementNS(ns, 'polyline');
             node.setAttribute('points', line.map(p => this.#view.toPane(p.x, p.y)).map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
             node.setAttribute('class', `${name} is-line`);
+            return [node];
+        }
+        const shape = this.#shapes(part);
+        if (shape) {
+            const node = document.createElementNS(ns, 'path');
+            node.setAttribute('d', shape.d);
+            node.setAttribute('transform', this.#view.transformOf(shape));
+            node.setAttribute('class', `${name} is-shape`);
             return [node];
         }
         const box = this.#view.boxOf(part), node = document.createElementNS(ns, 'rect'), room = 4;
@@ -750,15 +788,53 @@ export class Designer extends EventTarget {
         this.#placeTools();
     }
 
+    // Beside the selection, where it covers least of the drawing: above, below, right or left, else at the drawing's edge.
     #placeTools() {
         const part = this.#selected && this.#partOf.get(this.#selected);
         if (this.#tools.hidden) return;
         if (!part || this.#drag) { this.#tools.style.visibility = 'hidden'; return; }
         this.#tools.style.visibility = '';
-        const box = this.#view.boxOf(part), { offsetWidth, offsetHeight } = this.#tools, { clientWidth, clientHeight } = this.#stage;
-        const above = box.y - offsetHeight - 26, y = above >= 6 ? above : box.y + box.h + 26;
-        this.#tools.style.left = `${Math.max(6, Math.min(box.x + box.w / 2 - offsetWidth / 2, clientWidth - offsetWidth - 6))}px`;
-        this.#tools.style.top = `${Math.max(6, Math.min(y, clientHeight - offsetHeight - 6))}px`;
+        const { offsetWidth: w, offsetHeight: h } = this.#tools, { clientWidth, clientHeight } = this.#stage, edge = 6;
+        const inside = (at, size, room) => Math.max(edge, Math.min(at, room - size - edge));
+        // A box has handles around it; a link and a statement have none.
+        const box = this.#view.boxOf(this.#shapes(part)?.box ?? part), gap = this.editable && !this.#isLink(this.#selected) ? 26 : 10;
+        const middle = box.x + (box.w - w) / 2, level = box.y + (box.h - h) / 2, { x, y, w: width, h: height } = this.#view.bounds;
+        const places = [[middle, box.y - h - gap], [middle, box.y + box.h + gap], [box.x + box.w + gap, level], [box.x - w - gap, level],
+            [box.x + box.w - w, box.y - h - gap], [box.x, box.y - h - gap], [box.x + box.w - w, box.y + box.h + gap], [box.x, box.y + box.h + gap],
+            [middle, y - h - edge], [middle, y + height + edge], [x + width + edge, level], [x - w - edge, level]];
+        let best = null, least = Infinity;
+        const covered = this.#obstacles().map(o => this.#view.boxOf(o));
+        // Moving the drawing keeps the side that was chosen, as long as it has room there.
+        const kept = this.#side?.part === part && this.#side.zoom === this.#view.zoom && this.#side.width === w ? this.#side.place : -1;
+        places.forEach(([left, top], place) => {
+            const l = inside(left, w, clientWidth), t = inside(top, h, clientHeight);
+            let cost = place / 2 + (Math.abs(l + w / 2 - box.x - box.w / 2) + Math.abs(t + h / 2 - box.y - box.h / 2)) / 12;
+            if (place === kept && l === left && t === top) cost -= 60;
+            cost += overlap(box, l, t, w, h) / 4;
+            // A small thing that is hidden is missed as much as a large one.
+            for (const o of covered) { const hidden = overlap(o, l, t, w, h); if (hidden > 4) cost += 12 + hidden / 12; }
+            if (cost < least) { least = cost; best = { place, l, t }; }
+        });
+        this.#side = { part, zoom: this.#view.zoom, width: w, place: best.place };
+        this.#tools.style.left = `${best.l}px`;
+        this.#tools.style.top = `${best.t}px`;
+    }
+    #side = null; #inTheWay = null; #shapeOf = new Map();
+
+    // What a reader wants to see and click: words, and the boxes that don't hold the selection.
+    #obstacles() {
+        if (this.#inTheWay?.parts === this.#parts && this.#inTheWay.selected === this.#selected) return this.#inTheWay.boxes;
+        const own = this.#partOf.get(this.#selected);
+        const boxes = [...this.#view.words(), ...this.#parts.filter(p => p !== own && p.kind !== 'edge' && p.kind !== 'group' && !contains(p, own)).map(p => this.#shapes(p)?.box ?? p)].slice(0, 3000);
+        this.#inTheWay = { parts: this.#parts, selected: this.#selected, boxes };
+        return boxes;
+    }
+
+    // A slice's part holds its row of the legend too: the slice itself is the shape to outline.
+    #shapes(part) {
+        if (this.#model?.type !== 'pie' || part.kind === 'edge') return null;
+        if (!this.#shapeOf.has(part)) this.#shapeOf.set(part, this.#view.shapeIn(part));
+        return this.#shapeOf.get(part);
     }
 
     #shapeMenu(anchor, current, choose) {

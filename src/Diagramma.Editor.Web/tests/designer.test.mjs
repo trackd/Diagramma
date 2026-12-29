@@ -320,3 +320,47 @@ it('never has its panel over the drawing, at any width', async () => {
         await at.close();
     }
 });
+
+// The words that the toolbar lies over, but for those of the selection.
+const covered = (page, own) => page.evaluate(own => {
+    const tools = inside.getElementById('tools').getBoundingClientRect();
+    return [...inside.querySelector('.drawing-holder').shadowRoot.querySelectorAll('text')].filter(text => {
+        const box = text.getBoundingClientRect();
+        return text.textContent.trim() !== own && box.left < tools.right && box.right > tools.left && box.top < tools.bottom && box.bottom > tools.top;
+    }).map(text => text.textContent.trim());
+}, own);
+
+for (const [type, source, word] of [
+    ['pie', 'pie showData\n  title Bill\n  "Computing" : 42\n  "Databases" : 26\n  "Storage" : 10\n', 'Databases [26]'],
+    ['kanban', 'kanban\n  a[Ready]\n    b[Search]\n    c[Lists]\n  d[Doing]\n    e[Export]\n', 'Search'],
+    ['git', 'gitGraph\n  commit id: "one"\n  commit id: "two"\n  branch side\n  commit id: "three"\n', 'one'],
+    ['timeline', 'timeline\n  title Month\n  Day 1 : Keys\n  Week 1 : Buddy\n  Week 2 : Shadow\n', 'Week 1'],
+]) it(`${type}: the toolbar leaves the words beside the selection free`, async () => {
+    const at = await site.open({ source }), { page } = at;
+    await at.click(word);
+    await page.waitForSelector('#tools:not([hidden])');
+    assert.deepEqual(await covered(page, word), []);
+    await at.close();
+});
+
+it('pie: the outline is that of the slice, not of the slice and its row of the legend', async () => {
+    const at = await site.open({ source: 'pie\n  "A" : 60\n  "B" : 40\n' }), { page } = at;
+    await at.click('B');
+    const { mark, legend } = await page.evaluate(() => {
+        const words = [...inside.querySelector('.drawing-holder').shadowRoot.querySelectorAll('text')].find(t => t.textContent.trim() === 'B');
+        return { mark: inside.querySelector('.marks path.selected').getBoundingClientRect().right, legend: words.getBoundingClientRect().left };
+    });
+    assert.ok(mark < legend, `${mark} < ${legend}`);
+    await at.close();
+});
+
+for (const [name, source, word, label] of [
+    ['a section of a gantt', 'gantt\n  dateFormat YYYY-MM-DD\n  section Before\n  Backup : a, 2027-05-08, 3d\n  section After\n  Watch : b, after a, 3d\n', 'After', 'After'],
+    ['a category of a chart', 'xychart\n  x-axis [jan, feb]\n  bar [3, 5]\n', 'feb', 'feb'],
+    ['an axis of a quadrant chart', 'quadrantChart\n  x-axis Low --> High\n  y-axis Cheap --> Dear\n  A: [0.3, 0.6]\n', 'Low', 'Low'],
+]) it(`${name} is selected by its words`, async () => {
+    const at = await site.open({ source }), { page } = at;
+    await at.click(word);
+    assert.equal(await page.locator('#details textarea').first().inputValue(), label);
+    await at.close();
+});
