@@ -89,7 +89,9 @@ internal ref struct SankeySyntaxParser {
     /// </summary>
     private readonly bool IsForeign(int i) {
         char c = _text[i];
-        if (_source[_jison.Span(i, i + 1, _source.Length).Start] != c)
+        // What an entity at the end of the source becomes can have its place past the last character.
+        int start = _jison.Span(i, i + 1, _source.Length).Start;
+        if (start >= _source.Length || _source[start] != c)
             return false;
         if (char.IsSurrogate(c)) {
             return char.IsHighSurrogate(c)

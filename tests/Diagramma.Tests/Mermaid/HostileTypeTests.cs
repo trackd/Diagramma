@@ -146,6 +146,9 @@ public sealed class HostileTypeTests {
     // double.Parse threw FormatException; the size is read from the lexed text, as Mermaid removes directives first.
     [InlineData("venn-beta\nset A[l]:9%%{i}%%9set B[\"\"]:4", DiagnosticCode.None, -1)]
     [InlineData("venn-beta\nset A:9%%{i}%%9", DiagnosticCode.None, -1)]
+    // Fuzzing (libFuzzer, seed 20261229): an entity at the end of the source had its place past the last character, and the check whether it
+    // was written as itself threw IndexOutOfRangeException.
+    [InlineData("sankey\na,b %% c,2&#27;", DiagnosticCode.InvalidLink, 18)]
     public void SurvivesEveryStage(string source, DiagnosticCode code, int at) {
         Diagnostic[] diagnostics = HostileInput.EveryStage(source);
         if (at < 0) {
