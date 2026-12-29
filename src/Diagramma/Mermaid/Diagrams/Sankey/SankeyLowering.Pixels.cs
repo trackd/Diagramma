@@ -6,17 +6,18 @@ namespace Diagramma.Mermaid.Diagrams.Sankey;
 internal static partial class SankeyLowering {
     private static bool Draw(MermaidDocument document, PixelChart chart, List<Node> nodes, List<Flow> flows) {
         // Mermaid 13 has one sankey layout in every theme (600 by 400, justified columns, labels beside the bars); the theme gives only colours.
-        var content = new FlowContent { MermaidGradient = true, Mermaid13 = true };
+        var look = new SankeyLook();
+        var content = new FlowContent { Look = look };
         (string? linkColor, SourceSpan span, Dictionary<string, string> nodeColors) = SankeyConfiguration.SankeyColors(document);
         if (linkColor is not null) {
             switch (linkColor) {
                 case "gradient": break;
-                case "source": content.LinkColor = MermaidLinkColor.Source; break;
-                case "target": content.LinkColor = MermaidLinkColor.Target; break;
+                case "source": look.LinkColor = SankeyLinkColor.Source; break;
+                case "target": look.LinkColor = SankeyLinkColor.Target; break;
                 default:
                     if (StyleDirectives.StyleRegistry.Color(linkColor, out TextColor color)) {
-                        content.LinkColor = MermaidLinkColor.Fixed;
-                        content.FixedLinkColor = color.Paint;
+                        look.LinkColor = SankeyLinkColor.Fixed;
+                        look.FixedLinkColor = color.Paint;
                     }
                     else
                         document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
@@ -33,10 +34,10 @@ internal static partial class SankeyLowering {
                     document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
             }
             if (byName.Count > 0) {
-                content.NodeColors = new int?[nodes.Count];
+                look.NodeColors = new int?[nodes.Count];
                 for (int i = 0; i < nodes.Count; i++) {
                     if (byName.TryGetValue(Flowchart.AgentflowLabelLines.WithoutEnd(SyntaxReader.Folded(nodes[i].Name)), out int color))
-                        content.NodeColors[i] = color;
+                        look.NodeColors[i] = color;
                 }
             }
         }
@@ -55,22 +56,22 @@ internal static partial class SankeyLowering {
             if (!read || !LabelMarkup.Styled(lines))
                 continue;
             MermaidLabelText.SpaceTabs(lines);
-            content.Labels ??= [.. new List<PixelTextLine>?[nodes.Count]];
-            content.Labels[i] = lines;
+            look.Labels ??= [.. new List<PixelTextLine>?[nodes.Count]];
+            look.Labels[i] = lines;
         }
         foreach (Flow flow in flows)
             content.Flows.Add(new ChartFlow(flow.From, flow.To, flow.Value));
         try {
             var geometry = SankeyConfiguration.SankeySize(document);
             int width = geometry.Width ?? 600, height = geometry.Height ?? 400;
-            content.MermaidNodeWidth = geometry.NodeWidth;
-            content.MermaidNodePadding = geometry.NodePadding;
+            look.NodeWidth = geometry.NodeWidth;
+            look.NodePadding = geometry.NodePadding;
             var labels = SankeyConfiguration.SankeyLabels(document);
-            content.MermaidShowValues = labels.ShowValues;
-            content.MermaidPrefix = labels.Prefix ?? string.Empty;
-            content.MermaidSuffix = labels.Suffix ?? string.Empty;
-            content.MermaidAlignment = SankeyConfiguration.SankeyAlignment(document);
-            content.MermaidOutlinedLabels = SankeyConfiguration.SankeyOutlinedLabels(document);
+            look.ShowValues = labels.ShowValues;
+            look.Prefix = labels.Prefix ?? string.Empty;
+            look.Suffix = labels.Suffix ?? string.Empty;
+            look.Alignment = SankeyConfiguration.SankeyAlignment(document);
+            look.OutlinedLabels = SankeyConfiguration.SankeyOutlinedLabels(document);
             if (chart.Options.AvailableWidth is float available)
                 width = Math.Min(width, (int)Math.Clamp(MathF.Ceiling(available), 1, 16384)); // A wider page leaves the drawing its own width, as in 13.0.0.
             int first = chart.Scene.PartCount;

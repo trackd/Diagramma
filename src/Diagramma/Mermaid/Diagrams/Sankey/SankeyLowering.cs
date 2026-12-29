@@ -151,7 +151,7 @@ internal static partial class SankeyLowering {
             node.Input = node.Y + ((node.Total - node.Incoming) / maximum * scale / 2);
             node.Output = node.Y + ((node.Total - node.Outgoing) / maximum * scale / 2);
             string text = showValues ?? true
-                ? string.Create(culture, $"{i + 1}. {Shown(node)}: {prefix}{Diagramma.Charts.FlowContent.MermaidTotal(node.Total, culture)}{suffix}")
+                ? string.Create(culture, $"{i + 1}. {Shown(node)}: {prefix}{Diagramma.Charts.FlowContent.SankeyTotal(node.Total, culture)}{suffix}")
                 : string.Create(culture, $"{i + 1}. {Shown(node)}");
             if (!List(text, i))
                 return false;

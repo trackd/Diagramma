@@ -36,7 +36,6 @@ internal sealed partial class ChartView {
     private int _barCount;
     private bool _stacked;
 
-    /// <summary>A series' points as they were when it was arranged.</summary>
     /// <summary>The series shown, in order.</summary>
     private Plotted[] Shown() {
         var shown = new List<Plotted>(_series.Length);
@@ -47,13 +46,6 @@ internal sealed partial class ChartView {
         return [.. shown];
     }
 
-    private static string[] Seconds(List<(double, string)> names) {
-        var seconds = new string[names.Count];
-        for (int i = 0; i < seconds.Length; i++)
-            seconds[i] = names[i].Item2;
-        return seconds;
-    }
-
     private bool AnyThreshold(Func<ChartThreshold, bool> match) {
         for (int i = 0; i < _model.Thresholds.Count; i++) {
             if (match(_model.Thresholds[i]))
@@ -62,6 +54,7 @@ internal sealed partial class ChartView {
         return false;
     }
 
+    /// <summary>A series' points as they were when it was arranged.</summary>
     private sealed class Plotted {
         private double[] _from = [], _to = [], _spareX = [], _spareY = [];
         internal ChartSeries Source = null!;
@@ -74,6 +67,8 @@ internal sealed partial class ChartView {
         internal BoxSummary Box;
         internal ChartKind Kind;
         internal bool Shown;
+        /// <summary>The scene parts of the series and of its first value, or -1.</summary>
+        internal int GroupPart = -1, FirstPart = -1;
 
         internal void Reset(ChartSeries source, int color) {
             (Source, Color, Kind, Shown) = (source, color, source.Kind, source.Visible);
@@ -104,8 +99,16 @@ internal sealed partial class ChartView {
         internal double Base(int i) => From is null ? 0 : From[i];
     }
 
+    private readonly XyChartLook? _xyLook;
+    private readonly PieLook _pieLook;
+    private readonly RadarLook _radarLook;
+
+    /// <summary>The annotations that found no free place, by index, when <see cref="ChartModel.PlaceNotes"/> is set; null when all did.</summary>
+    internal List<int>? OmittedNotes { get; private set; }
+
     private ChartView(ChartModel model, PixelChart chart) {
         _model = model;
+        (_xyLook, _pieLook, _radarLook) = (model.Look as XyChartLook, model.Look as PieLook ?? PieLook.None, model.Look as RadarLook ?? RadarLook.None);
         _chart = chart;
         (_x, _y) = (_ownX, _ownY) = (new AxisScale(model.XAxis), new AxisScale(model.YAxis));
     }
@@ -118,8 +121,12 @@ internal sealed partial class ChartView {
             for (int i = kept; i < _series.Length; i++)
                 _series[i] = new Plotted();
         }
-        for (int i = 0; i < _series.Length; i++)
+        for (int i = 0; i < _series.Length; i++) {
             _series[i].Reset(_model.Series[i], _model.Series[i].Color ?? _chart.SeriesColor(i));
+            if (_model.Parts is { } parts)
+                (_series[i].GroupPart, _series[i].FirstPart) = parts.Series[i];
+        }
+        OmittedNotes?.Clear();
         (_horizontal, _content, _hole) = (_model.Horizontal, _model.Content is not null, _model.InnerRadius);
         _stacked = _model.Stacking != ChartStacking.None;
         (_x, _y) = (_ownX, _ownY);
@@ -336,7 +343,7 @@ internal sealed partial class ChartView {
             pad = spacing / 2;
         }
         // Points fill the plot's width, so the ends of X stay where the data's are.
-        _x.Fit(low, high, pad, 8, nice: false, reversible: _model.CartesianSource);
+        _x.Fit(low, high, pad, 8, nice: false, reversible: _model.ReversibleAxes);
         double slots = category ? Math.Max(1, categories) : _barCount == 0 ? 1 : Math.Max(1, (Math.Abs(_x.Span) / spacing) + (_model.XAxis.Minimum is null || _model.XAxis.Maximum is null ? 0 : 1));
         _barHalf = (float)(0.35 / slots);
         if (_stacked) {
@@ -370,7 +377,7 @@ internal sealed partial class ChartView {
             throw Wrong("Percentages need a linear Y axis.");
         if (_stacked && logarithmic)
             throw Wrong("A logarithmic Y axis cannot show stacks.");
-        _y.Fit(low, high, 0, 8, reversible: _model.CartesianSource);
+        _y.Fit(low, high, 0, 8, reversible: _model.ReversibleAxes);
     }
 
     private readonly Dictionary<double, (double Up, double Down, double Sum, int Present)> _totals = [];
@@ -464,31 +471,42 @@ internal sealed partial class ChartView {
         _y.Fit(_model.YAxis.Scale == ChartScale.Logarithmic ? Math.Min(1, Math.Max(1, most)) : 0, Math.Max(1, most), 0, 8);
     }
 
+    // The axis of box plots, kept so another update allocates nothing.
+    private readonly List<string> _boxNames = [];
+    private ChartAxis? _boxAxis;
+    private AxisScale? _boxScale;
+
     private void Boxes() {
         double low = double.PositiveInfinity, high = double.NegativeInfinity;
         int at = 0;
-        var names = new List<(double, string)>();
-        foreach (Plotted series in Shown()) {
-            var kept = new List<double>(series.Count);
+        _boxNames.Clear();
+        foreach (Plotted series in _series) {
+            if (!series.Shown)
+                continue;
+            (double[] places, double[] values) = series.Spare(series.Count);
+            int kept = 0;
             foreach (double value in series.Y.AsSpan(0, Math.Min(series.Count, series.Y.Length))) {
                 if (double.IsFinite(_y.Transform(value)))
-                    kept.Add(value);
+                    values[kept++] = value;
             }
-            double[] values = [.. kept];
-            Array.Sort(values);
-            names.Add((at, series.Source.Name ?? (at + 1).ToString(CultureInfo.InvariantCulture)));
+            _boxNames.Add(series.Source.Name ?? (at + 1).ToString(CultureInfo.InvariantCulture));
             // Kept in order, so the points beyond the whiskers are at its ends.
-            (series.Y, series.Count) = (values, values.Length);
-            series.X = new double[Math.Max(1, values.Length)];
-            Array.Fill(series.X, at++);
-            if (values.Length == 0)
+            Span<double> sorted = values.AsSpan(0, kept);
+            sorted.Sort();
+            Array.Fill(places, at++);
+            series.Swap();
+            series.Count = kept;
+            if (kept == 0)
                 continue;
-            series.Box = ChartStatistics.Summarize(values);
-            (low, high) = (Math.Min(low, values[0]), Math.Max(high, values[^1]));
+            series.Box = ChartStatistics.Summarize(sorted);
+            (low, high) = (Math.Min(low, sorted[0]), Math.Max(high, sorted[^1]));
         }
-        _x = new AxisScale(new ChartAxis { Title = _model.XAxis.Title, Scale = ChartScale.Category, Categories = [.. Seconds(names)] }, names.Count);
+        _boxAxis ??= new ChartAxis { Scale = ChartScale.Category, Categories = _boxNames };
+        _boxAxis.Title = _model.XAxis.Title;
+        _x = _boxScale ??= new AxisScale(_boxAxis);
+        _x.Reset(_boxAxis, at);
         _x.Fit(0, 0, 0, 8);
-        _barHalf = 0.25f / Math.Max(1, names.Count);
+        _barHalf = 0.25f / Math.Max(1, at);
         _y.Fit(low, high, 0, 8);
     }
 
@@ -505,10 +523,10 @@ internal sealed partial class ChartView {
             : new(Between.Lerp(_left, _right, fx), Between.Lerp(_bottom, _top, fy));
     }
 
-    private bool ReverseHorizontalX => _horizontal && _model.CartesianSource && !_x.IsCategory;
+    private bool ReverseHorizontalX => _horizontal && _model.ReversibleAxes && !_x.IsCategory;
 
     /// <summary>Zero, or the end of the axis nearest to it.</summary>
-    private double Baseline => _y.Scale == ChartScale.Logarithmic || _model.CartesianSource && (_y.Minimum >= 0 || _y.Maximum < 0)
+    private double Baseline => _y.Scale == ChartScale.Logarithmic || _model.ReversibleAxes && (_y.Minimum >= 0 || _y.Maximum < 0)
         ? 0 : Math.Clamp(_y.Fraction(0), 0, 1);
 
     /// <summary>A bar's corners, inside the plot. Empty for a gap and for one outside.</summary>
@@ -516,8 +534,8 @@ internal sealed partial class ChartView {
         double value = _y.Fraction(series.Top(index)), from = series.From is null ? Baseline : _y.Fraction(series.From[index]), x = _x.Fraction(series.X[index]);
         if (!double.IsFinite(value) || !double.IsFinite(from) || !double.IsFinite(x))
             return default;
-        double width = 2.0 * _barHalf / (_model.MermaidCartesian ? 1 : Math.Max(1, _barCount));
-        double start = x - _barHalf + (_model.MermaidCartesian ? 0 : width * Math.Max(0, series.Bar));
+        double width = 2.0 * _barHalf / (_xyLook is not null ? 1 : Math.Max(1, _barCount));
+        double start = x - _barHalf + (_xyLook is not null ? 0 : width * Math.Max(0, series.Bar));
         double low = Math.Clamp(start, 0, 1), high = Math.Clamp(start + width, 0, 1);
         Vector2 a = PlaceAt(low, Math.Clamp(from, 0, 1)), b = PlaceAt(high, Math.Clamp(value, 0, 1));
         return (Vector2.Min(a, b), Vector2.Max(a, b));
@@ -528,7 +546,7 @@ internal sealed partial class ChartView {
         double x = _x.Fraction(series.X[index]), y = _y.Fraction(series.Top(index));
         if (!double.IsFinite(x) || !double.IsFinite(y))
             return new(float.NaN);
-        if (!_model.MermaidCartesian && series.Kind is (ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall)) {
+        if (_xyLook is null && series.Kind is (ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall)) {
             double width = 2.0 * _barHalf / Math.Max(1, _barCount);
             x = x - _barHalf + (width * (Math.Max(0, series.Bar) + 0.5));
         }

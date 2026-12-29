@@ -74,10 +74,6 @@ internal enum ChartStacking : byte {
 
 /// <summary>One series: values, and how they are drawn.</summary>
 internal sealed class ChartSeries {
-    // Mermaid's source parts follow the value order, without a second lookup table.
-    internal int SourcePartFirst { get; set; } = -1;
-    internal int SourceGroupPart { get; set; } = -1;
-
     /// <summary>Creates a series.</summary>
     public ChartSeries(ChartData data, ChartKind kind = ChartKind.Line, string? name = null) {
         ArgumentNullException.ThrowIfNull(data);
@@ -152,20 +148,25 @@ internal sealed record ChartThreshold(double Value, string? Label = null, bool O
 internal sealed record ChartBand(double From, double To, int Color);
 
 /// <summary>Text at a point of the plot.</summary>
-internal sealed record ChartAnnotation(double X, double Y, string Text, int? Color = null) {
-    /// <summary>The retained source point for Mermaid captions; absent for general annotations.</summary>
-    internal int SourcePart { get; init; } = -1;
-    internal bool SourceLabelOmitted { get; set; }
-}
+internal sealed record ChartAnnotation(double X, double Y, string Text, int? Color = null);
 
 /// <summary>
 /// A chart: series on two axes. Mermaid's xychart becomes one, and a host can build one from its own data.
 /// <see cref="Arrange(in ChartOptions)"/> makes the drawing; the model can then change and be arranged again.
 /// </summary>
 internal sealed class ChartModel {
-    internal int SourceAxisPartFirst { get; set; } = -1;
-    internal CartesianTypography? Typography { get; init; }
-    internal float? PlotReservedSpacePercent { get; init; }
+    /// <summary>What a Mermaid diagram's configuration and theme say about it; null for a host's chart.</summary>
+    internal ChartLook? Look { get; init; }
+    /// <summary>The scene parts its areas are recorded for, when it is drawn from a source.</summary>
+    internal ChartSourceParts? Parts { get; init; }
+    /// <summary>Lets an axis whose minimum is above its maximum run backwards.</summary>
+    internal bool ReversibleAxes { get; init; }
+    /// <summary>Leaves out the tick labels that would stand too close to others.</summary>
+    internal bool ThinTicks { get; init; }
+    /// <summary>Looks for a free place for each annotation, and leaves out one that has none (<see cref="ChartView.OmittedNotes"/>).</summary>
+    internal bool PlaceNotes { get; init; }
+    /// <summary>Where bars have their values.</summary>
+    internal ValueLabels ValueLabels { get; init; }
     /// <summary>The heading.</summary>
     public string? Title { get; set; }
     /// <summary>The heading's styled runs, when the source styles it.</summary>
@@ -194,35 +195,6 @@ internal sealed class ChartModel {
     public int? Rings { get; set; }
     /// <summary>Draws a radar's rings from spoke to spoke instead of round.</summary>
     public bool PolygonRings { get; set; }
-    internal bool MermaidRadar { get; init; }
-    internal float? MermaidRadarAxisScaleFactor { get; init; }
-    internal float? MermaidRadarAxisLabelFactor { get; init; }
-    internal float? MermaidRadarCurveTension { get; init; }
-    internal Layout.Pixels.RadarCanvas? MermaidRadarCanvas { get; init; }
-    /// <summary>Mermaid 13's radar tokens: stroke widths, opacities, the axis and legend font sizes and the legend swatch.</summary>
-    internal RadarPaint MermaidRadarPaint { get; init; } = RadarPaint.Default;
-    /// <summary>Mermaid's radar <c>min</c> and <c>max</c>, which place a value by <see cref="ChartView.RadarShare"/>, even when <c>max</c> is not above <c>min</c>.</summary>
-    internal (double Minimum, double Maximum)? MermaidRadarRange { get; init; }
-    internal bool MermaidPie { get; init; }
-    /// <summary>The lines of each slice's name that draws styled runs, by slice; null for one that is plain text, or when all are.</summary>
-    internal IReadOnlyList<List<Layout.Pixels.PixelTextLine>?>? MermaidPieLabels { get; init; }
-    /// <summary>The lines of a title that draws styled runs, or null.</summary>
-    internal List<Layout.Pixels.PixelTextLine>? MermaidPieTitle { get; init; }
-    internal float MermaidPieTextPosition { get; init; } = 0.75f;
-    internal string MermaidPieLegendPosition { get; init; } = "right";
-    /// <summary>Mermaid's <c>highlightSlice</c>: the slice drawn opaque and 1.05 times as large about the centre, or -1.</summary>
-    internal int MermaidPieHighlight { get; init; } = -1;
-    /// <summary>The author's <c>pieOpacity</c> for the slices; unset, the theme family's (0.7 classic, opaque tints otherwise).</summary>
-    internal float? MermaidPieOpacity { get; init; }
-    /// <summary>The author's pie outlines: <c>pieStroke&lt;n&gt;</c>, <c>pieEmptyStrokeColor</c> and <c>pieLegendStrokeWidth</c>.</summary>
-    internal PiePaint MermaidPiePaint { get; init; } = PiePaint.None;
-    internal CartesianFeatures CartesianFlags { get; init; }
-    internal bool MermaidCartesian => (CartesianFlags & CartesianFeatures.Modern) != 0;
-    // Source semantics are independent of the selected visual appearance.
-    internal bool CartesianSource => (CartesianFlags & CartesianFeatures.Source) != 0;
-    internal bool CartesianDataLabels => (CartesianFlags & CartesianFeatures.DataLabels) != 0;
-    internal bool CartesianOutsideDataLabels => (CartesianFlags & CartesianFeatures.OutsideDataLabels) != 0;
-    internal bool ShowTitle { get; init; } = true;
     /// <summary>Adds the values to the legend of a pie, gauge or radial bars, and to the cells of a heatmap or Marimekko chart.</summary>
     public bool ShowValues { get; set; }
     /// <summary>Lines across the plot.</summary>
@@ -247,8 +219,8 @@ internal sealed class ChartModel {
     public ChartView Arrange() => Arrange(new ChartOptions());
 }
 
-[Flags]
-internal enum CartesianFeatures : byte { None = 0, Source = 1, Modern = 2, DataLabels = 4, OutsideDataLabels = 8 }
+/// <summary>Where bars have their values.</summary>
+internal enum ValueLabels : byte { None, Inside, Outside }
 
 /// <summary>How a <see cref="ChartModel"/> is laid out. Distances are pixels before <see cref="RasterOptions.Scale"/>.</summary>
 internal readonly record struct ChartOptions {

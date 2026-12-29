@@ -8,20 +8,20 @@ internal static partial class GanttLowering {
     /// <summary>A gantt chart is a <see cref="ScheduleContent"/> once its dates are worked out.</summary>
     private static bool Draw(MermaidDocument document, PixelChart chart, List<Task> tasks, string? title, List<PixelTextLine>? titleRuns, string axisFormat, AxisSettings axis, DateTime minimum, DateTime maximum, DateTime now) {
         var content = new ScheduleContent {
-            Mermaid13 = true,
-            Narrow = axis.UseWidth is null && chart.Options.AvailableWidth < 1200,
-            D3Ticks = true,
-            Label = time => GanttFormats.Axis(time, axisFormat, chart.Options.Culture),
+            Look = new() {
+                Narrow = axis.UseWidth is null && chart.Options.AvailableWidth < 1200,
+                Label = time => GanttFormats.Axis(time, axisFormat, chart.Options.Culture),
+                CurrentTime = axis.Today ? now : null,
+                CurrentTimeInk = new RgbaColor(axis.TodayColor, (byte)MathF.Round(axis.TodayOpacity * axis.TodayStrokeOpacity * 255)),
+                CurrentTimeWidth = axis.TodayWidth,
+                Metrics = axis.Metrics,
+            },
             TopAxis = axis.Top,
             Compact = axis.Compact,
             Every = axis.Every,
             WeekStart = axis.WeekStart,
-            CurrentTime = axis.Today ? now : null,
-            CurrentTimeInk = new RgbaColor(axis.TodayColor, (byte)MathF.Round(axis.TodayOpacity * axis.TodayStrokeOpacity * 255)),
-            CurrentTimeWidth = axis.TodayWidth,
             Excluded = axis.Excluded,
             Unit = axis.Unit,
-            Metrics = axis.Metrics,
         };
         // The axis runs over the schedule's ends; a bar is drawn to its render end, never before its start.
         if (minimum <= maximum)

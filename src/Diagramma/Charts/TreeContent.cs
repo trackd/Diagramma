@@ -53,13 +53,9 @@ internal sealed class TreeContent : ChartContent {
     /// <summary>Frames of a flame graph whose name has this in it stand out.</summary>
     public string? Search { get; set; }
 
-    internal bool MermaidTreemap { get; init; }
-    internal float? MermaidPadding { get; init; }
-    internal float? MermaidNodeWidth { get; init; }
-    internal float? MermaidNodeHeight { get; init; }
-    internal bool? MermaidShowValues { get; init; }
-    internal TreemapValueFormat? MermaidValueFormat { get; init; }
-    internal TreemapPaint? MermaidPaint { get; init; }
+    /// <summary>What a Mermaid treemap's configuration and theme say; null for a host's.</summary>
+    internal TreemapLook? Look { get; init; }
+    private bool HasLook => Look is not null;
 
     private double[] Totals() {
         var totals = new double[Items.Count];
@@ -89,7 +85,7 @@ internal sealed class TreeContent : ChartContent {
             try {
                 Treemap(canvas, totals);
             }
-            catch (InsufficientExecutionStackException) when (!MermaidTreemap) {
+            catch (InsufficientExecutionStackException) when (!HasLook) {
                 throw new ArgumentException("A hierarchy nests too deeply to be drawn as a treemap.");
             }
         }
@@ -126,22 +122,22 @@ internal sealed class TreeContent : ChartContent {
                 last[parent] = i;
             }
         }
-        if (MermaidTreemap)
+        if (HasLook)
             root = TreemapTiling.Sort(root, first, next, totals);
         var inherited = new SceneStyle[Items.Count];
         var section = new int[Items.Count];
         for (int i = 0, count = 0; i < Items.Count; i++) {
             int parent = Items[i].Parent;
-            inherited[i] = !MermaidTreemap && parent >= 0 ? inherited[parent].Merge(Items[i].Style) : Items[i].Style;
+            inherited[i] = !HasLook && parent >= 0 ? inherited[parent].Merge(Items[i].Style) : Items[i].Style;
             // Leaves take their section's color, so a section reads as one.
             section[i] = first[i] >= 0 || parent < 0 ? count++ : section[parent];
         }
-        TreemapPaint paint = MermaidPaint.GetValueOrDefault();
-        bool painted = MermaidPaint.HasValue;
+        TreemapPaint paint = (Look?.Paint).GetValueOrDefault();
+        bool painted = Look?.Paint is not null;
         if (painted)
             PaletteSlots(root, first, next, totals, section);
-        float wantedWidth = MermaidNodeWidth is > 0 ? MermaidNodeWidth.Value * 10 : MermaidTreemap ? chart.Em(62.5f) : chart.Em(70);
-        bool fitting = MermaidTreemap && !canvas.HasWidth && MermaidNodeWidth is not > 0 &&
+        float wantedWidth = Look?.NodeWidth is > 0 ? Look.NodeWidth.Value * 10 : HasLook ? chart.Em(62.5f) : chart.Em(70);
+        bool fitting = HasLook && !canvas.HasWidth && Look?.NodeWidth is not > 0 &&
             chart.Options.AvailableWidth is { } available && float.IsFinite(available) && available > 0 &&
             available < wantedWidth + chart.Margin * 2;
         if (fitting)
@@ -157,8 +153,8 @@ internal sealed class TreeContent : ChartContent {
         float top = painted
             ? canvas.Begin(chart.Em(4), titleFont, bold: false, color: paint.TitleColor, wrapWidth: fitting ? wantedWidth : float.PositiveInfinity)
             : canvas.Begin(chart.Em(4), wrapWidth: fitting ? wantedWidth : float.PositiveInfinity),
-            header = MermaidTreemap ? chart.Em(25f / 16) : chart.Line, pad = MermaidPadding ?? chart.Em(0.4f);
-        if (MermaidTreemap && maximum <= 0) {
+            header = HasLook ? chart.Em(25f / 16) : chart.Line, pad = Look?.Padding ?? chart.Em(0.4f);
+        if (HasLook && maximum <= 0) {
             // Without an area there is nothing to draw: its title alone, on a small blank canvas.
             canvas.Finish(chart.Margin * 2, top + chart.Margin);
             return;
@@ -168,10 +164,10 @@ internal sealed class TreeContent : ChartContent {
             top += edge;
         else if (painted && !canvas.HasHeight)
             top += chart.Em(50f / 16) - (titleFont.LineHeight / 2) - chart.Margin;
-        bool showValues = MermaidShowValues ?? true;
+        bool showValues = Look?.ShowValues ?? true;
         // Past 20 leaves Mermaid fits leaf labels by its complex profile (packages/diagram-treemap/src/layout/layout.ts:174).
         bool complex = false;
-        if (MermaidTreemap) {
+        if (HasLook) {
             int leaves = 0;
             for (int i = 0; i < Items.Count; i++)
                 leaves += first[i] < 0 ? 1 : 0;
@@ -179,8 +175,8 @@ internal sealed class TreeContent : ChartContent {
         }
         // Mermaid's canvas is nodeWidth × nodeHeight tenfold (1000 × 400); its hidden root keeps the section padding on three
         // sides and the header band plus the padding on top, which the drawing's bounds then crop.
-        float roomWidth = (MermaidNodeWidth is > 0 ? MermaidNodeWidth.Value * 10 : chart.Em(62.5f)) - chart.Em(1.25f),
-            roomHeight = (MermaidNodeHeight is > 0 ? MermaidNodeHeight.Value * 10 : chart.Em(25)) - chart.Em(2.8125f);
+        float roomWidth = (Look?.NodeWidth is > 0 ? Look.NodeWidth.Value * 10 : chart.Em(62.5f)) - chart.Em(1.25f),
+            roomHeight = (Look?.NodeHeight is > 0 ? Look.NodeHeight.Value * 10 : chart.Em(25)) - chart.Em(2.8125f);
         // Mermaid scales its drawing down to a narrower page; a fitted one is tiled at Mermaid's width, so it is arranged
         // alike, then narrowed to the page, its labels kept at their size. Narrowed by more than half, its thin cells would
         // lose their labels, so a page that narrow is tiled at its own width.
@@ -189,14 +185,14 @@ internal sealed class TreeContent : ChartContent {
             roomWidth = wantedWidth;
         if (roomWidth < tilingWidth / 2)
             tilingWidth = roomWidth;
-        Vector2 room = MermaidTreemap
+        Vector2 room = HasLook
             ? canvas.Room(top, roomWidth, roomHeight)
             : canvas.Room(top, chart.Em(50), chart.Em(30));
         // Mermaid's d3 treemap: `paddingInner` leaves half the padding around every cell, and a section keeps its padding
         // on three sides and its header band plus the padding on top (packages/diagram-treemap/src/layout/tiles.ts:170-206).
-        double inner = (MermaidPadding ?? chart.Em(0.625f)) / 2, sectionPad = chart.Em(0.625f);
+        double inner = (Look?.Padding ?? chart.Em(0.625f)) / 2, sectionPad = chart.Em(0.625f);
         double tiling = fitting && tilingWidth > 0 ? tilingWidth : room.X, narrowing = room.X / tiling;
-        TreemapTiling.Cell[]? cells = maximum > 0 && MermaidTreemap ? new TreemapTiling.Cell[Items.Count] : null;
+        TreemapTiling.Cell[]? cells = maximum > 0 && HasLook ? new TreemapTiling.Cell[Items.Count] : null;
         if (cells is not null)
             Squarify(root, margin - inner, top - inner, margin + tiling + inner, top + room.Y + inner);
         else if (maximum > 0)
@@ -207,7 +203,7 @@ internal sealed class TreeContent : ChartContent {
         void Place(int index, double x0, double y0, double x1, double y1, TreemapTiling.Cell? cell = null) {
             // d3 rounds every edge once the tiling is done (`round(true)`), from the unrounded edges.
             float x = Snap(Across(x0), margin), y = Snap(y0, top),
-                w = MermaidTreemap ? Snap(Across(x1), margin) - x : (float)(x1 - x0), h = MermaidTreemap ? Snap(y1, top) - y : (float)(y1 - y0);
+                w = HasLook ? Snap(Across(x1), margin) - x : (float)(x1 - x0), h = HasLook ? Snap(y1, top) - y : (float)(y1 - y0);
             SceneStyle style = inherited[index];
             // A painted treemap's slot is its section's; -1 is a leaf directly on the page, which takes no slot.
             int slot = painted ? section[index] : -1;
@@ -216,7 +212,7 @@ internal sealed class TreeContent : ChartContent {
                 : first[index] >= 0 ? paint.SectionFill[slot] : paint.LeafFill[slot];
             if (w < 1 || h < 1)
                 return;
-            string total = showValues ? MermaidValueFormat?.Format(totals[index], chart.Options.Culture) ?? PixelChart.Number(totals[index], chart.Options.Culture) : string.Empty;
+            string total = showValues ? Look?.ValueFormat?.Format(totals[index], chart.Options.Culture) ?? PixelChart.Number(totals[index], chart.Options.Culture) : string.Empty;
             LabelDecoration decoration = style.Decoration ?? LabelDecoration.None;
             string label = Items[index].Name;
             if (cell is { } hit)
@@ -226,7 +222,7 @@ internal sealed class TreeContent : ChartContent {
             if (first[index] >= 0) {
                 bool named = h > header * 2 && w > chart.Em(3);
                 float headingHeight = header;
-                byte alpha = painted ? style.FillOpacity ?? paint.SectionFillAlpha : MermaidTreemap ? style.FillOpacity ?? 153 : style.Fill.IsDefault ? (byte)50 : (byte)255;
+                byte alpha = painted ? style.FillOpacity ?? paint.SectionFillAlpha : HasLook ? style.FillOpacity ?? 153 : style.Fill.IsDefault ? (byte)50 : (byte)255;
                 // What is left of the style: its opacity over the fill's own is the fill's alpha above, and an authored stroke-opacity is in place of the theme's.
                 var sectionStart = chart.Scene.Recorded;
                 SceneStyle look = style with { FillOpacity = null };
@@ -239,11 +235,11 @@ internal sealed class TreeContent : ChartContent {
                     chart.Outline(x, y, w, h, style.Stroke.IsDefault ? fill : style.Stroke.Paint, style.LineWidth(1), pattern: style.StrokeDash);
                 chart.Scene.Fade(sectionStart, look);
                 if (named) {
-                    int color = !style.Color.IsDefault ? style.Color.Paint : painted ? paint.SectionLabel[slot] : MermaidTreemap ? chart.Options.Theme?.Text ?? PixelScene.Foreground : style.Fill.IsDefault ? PixelScene.Foreground : PixelChart.Contrast(fill);
-                    LabelFont nameFont = MermaidTreemap ? chart.Font with { Size = chart.Em(0.75f) } : chart.Font;
-                    LabelFont valueFont = MermaidTreemap ? chart.Font with { Size = chart.Em(0.625f) } : chart.Font;
+                    int color = !style.Color.IsDefault ? style.Color.Paint : painted ? paint.SectionLabel[slot] : HasLook ? chart.Options.Theme?.Text ?? PixelScene.Foreground : style.Fill.IsDefault ? PixelScene.Foreground : PixelChart.Contrast(fill);
+                    LabelFont nameFont = HasLook ? chart.Font with { Size = chart.Em(0.75f) } : chart.Font;
+                    LabelFont valueFont = HasLook ? chart.Font with { Size = chart.Em(0.625f) } : chart.Font;
                     LabelDecoration nameLook = style.Decorate(LabelDecoration.Bold), valueLook = style.Decorate(LabelDecoration.Italic);
-                    if (MermaidTreemap) {
+                    if (HasLook) {
                         // The author's size, as far as the header has room for it.
                         nameFont = style.Font(nameFont, chart.Font.Size / 16);
                         if (nameFont.Size > header && style.FontSize != 0)
@@ -255,19 +251,19 @@ internal sealed class TreeContent : ChartContent {
                     // Mermaid's header is one line high: a label of several lines or styled runs keeps its first line, and a name wider
                     // than the header, less the room it leaves its total, is cut, with `...` after it in both (layout.ts sectionLabel,
                     // sectionOf; text.ts truncateWithWidth, truncateBlock). A page narrower than the drawing wraps the name instead.
-                    float px = chart.Em(1f / 16), nameInset = MermaidTreemap ? 6 * px : pad, valueInset = MermaidTreemap ? 10 * px : pad;
-                    float nameRoom = MermaidTreemap ? MathF.Max(15 * px, w - ((total.Length > 0 && !fitting ? 56 : 12) * px)) : w - (pad * 2);
+                    float px = chart.Em(1f / 16), nameInset = HasLook ? 6 * px : pad, valueInset = HasLook ? 10 * px : pad;
+                    float nameRoom = HasLook ? MathF.Max(15 * px, w - ((total.Length > 0 && !fitting ? 56 : 12) * px)) : w - (pad * 2);
                     bool bold = (nameLook & LabelDecoration.Bold) != 0;
-                    PixelText? heading = MermaidTreemap && (Items[index].Runs is not null || label.Contains('\n', StringComparison.Ordinal))
+                    PixelText? heading = HasLook && (Items[index].Runs is not null || label.Contains('\n', StringComparison.Ordinal))
                         ? HeaderLine(Items[index].Runs, label, nameFont, nameRoom) : null;
-                    float name = heading?.Size.X ?? (MermaidTreemap ? nameFont.Measure(label, bold) : chart.Width(label, true)), value = valueFont.Measure(total);
+                    float name = heading?.Size.X ?? (HasLook ? nameFont.Measure(label, bold) : chart.Width(label, true)), value = valueFont.Measure(total);
                     bool one = heading is not null || !label.Contains('\n', StringComparison.Ordinal);
                     if (heading is not null) {
                         if (name + nameInset <= w)
                             chart.Block(heading, x + nameInset, y + (header / 2) - (heading.Size.Y / 2), GeometryAnchor.Start, color, nameLook);
                     }
                     else if (one && name <= nameRoom && name + nameInset <= w) {
-                        if (MermaidTreemap)
+                        if (HasLook)
                             chart.Put(label, nameFont, x + nameInset, y + (header / 2), name, color, nameLook);
                         else
                             chart.Text(label, x + pad, y + (header / 2), color: color, bold: true);
@@ -280,16 +276,16 @@ internal sealed class TreeContent : ChartContent {
                                 lineHeight: nameFont.LineHeight);
                         }
                     }
-                    else if (MermaidTreemap && Shorten(label, nameFont, bold, nameRoom) is { } shown && nameFont.Measure(shown, bold) is var cut && cut + nameInset <= w)
+                    else if (HasLook && Shorten(label, nameFont, bold, nameRoom) is { } shown && nameFont.Measure(shown, bold) is var cut && cut + nameInset <= w)
                         chart.Put(shown, nameFont, x + nameInset, y + (header / 2), cut, color, nameLook);
-                    if (showValues && (MermaidTreemap && !fitting ? value + valueInset <= w : one && name + value + (pad * 4) <= w)) {
-                        if (MermaidTreemap)
+                    if (showValues && (HasLook && !fitting ? value + valueInset <= w : one && name + value + (pad * 4) <= w)) {
+                        if (HasLook)
                             chart.Put(total, valueFont, x + w - valueInset - value, y + (header / 2), value, color, valueLook);
                         else
                             chart.Text(total, x + w - pad, y + (header / 2), GeometryAnchor.End, color);
                     }
                 }
-                if (MermaidTreemap) {
+                if (HasLook) {
                     double side = sectionPad - inner, cx0 = x0 + side, cy0 = y0 + headingHeight + sectionPad - inner, cx1 = x1 - side, cy1 = y1 - side;
                     if (cx1 < cx0)
                         cx0 = cx1 = (cx0 + cx1) / 2;
@@ -303,31 +299,31 @@ internal sealed class TreeContent : ChartContent {
                 return;
             }
             // Mermaid's cells are already inset by half the padding.
-            float space = MermaidTreemap ? 0 : MathF.Min(MermaidPadding ?? 1, MathF.Min(w, h) / 8);
-            byte leafAlpha = painted ? style.FillOpacity ?? paint.LeafFillAlpha : MermaidTreemap ? style.FillOpacity ?? 77 : (byte)255;
+            float space = HasLook ? 0 : MathF.Min(Look?.Padding ?? 1, MathF.Min(w, h) / 8);
+            byte leafAlpha = painted ? style.FillOpacity ?? paint.LeafFillAlpha : HasLook ? style.FillOpacity ?? 77 : (byte)255;
             var leafStart = chart.Scene.Recorded;
             if (!onPage || !style.Fill.IsDefault)
                 chart.Fill(x + space, y + space, w - (space * 2), h - (space * 2), fill, leafAlpha);
-            if (MermaidTreemap || !style.Stroke.IsDefault) {
+            if (HasLook || !style.Stroke.IsDefault) {
                 int stroke = !style.Stroke.IsDefault ? style.Stroke.Paint : !painted ? chart.Color(section[index]) : onPage ? paint.PageLeafStroke : paint.LeafStroke[slot];
-                chart.Outline(x + space, y + space, w - (space * 2), h - (space * 2), stroke, style.LineWidth(painted ? paint.LeafStrokeWidth : MermaidTreemap ? 3 : 1),
+                chart.Outline(x + space, y + space, w - (space * 2), h - (space * 2), stroke, style.LineWidth(painted ? paint.LeafStrokeWidth : HasLook ? 3 : 1),
                     pattern: style.StrokeDash);
             }
             chart.Scene.Fade(leafStart, style with { FillOpacity = null });
             // Mermaid 13 leaves the words of a faded cell as they are.
             int ink = !style.Color.IsDefault ? style.Color.Paint : painted ? onPage ? paint.PageLeafLabel : paint.LeafLabel[slot]
-                : MermaidTreemap ? chart.Options.Theme?.Text ?? PixelScene.Foreground : PixelChart.Contrast(fill);
+                : HasLook ? chart.Options.Theme?.Text ?? PixelScene.Foreground : PixelChart.Contrast(fill);
             // A treemap narrowed to its page keeps its labels at their size, so there a label of the simple profile shrinks to
             // its narrowed leaf, and one with no room is wrapped into it.
-            if (MermaidTreemap && (Items[index].Runs is not null || label.Contains('\n', StringComparison.Ordinal))) {
+            if (HasLook && (Items[index].Runs is not null || label.Contains('\n', StringComparison.Ordinal))) {
                 BlockLeaf(Items[index].Runs, label, total, x, y, w, h, space, ink, decoration, style.FontSize);
                 return;
             }
-            if (MermaidTreemap && !label.Contains('\n', StringComparison.Ordinal) && (complex || !fitting)) {
+            if (HasLook && !label.Contains('\n', StringComparison.Ordinal) && (complex || !fitting)) {
                 Leaf(label, total, x, y, w, h, space, ink, decoration, style.More, style.FontSize);
                 return;
             }
-            if (MermaidTreemap && !label.Contains('\n', StringComparison.Ordinal)) {
+            if (HasLook && !label.Contains('\n', StringComparison.Ordinal)) {
                 LabelFont face = style.More?.Apply(chart.Font) ?? chart.Font;
                 float measured = face.Measure(label);
                 // Mermaid fits a leaf's label and its value (0.6 of it, 2 px below) inside 4 px of padding, shrinking the label
@@ -584,9 +580,9 @@ internal sealed class TreeContent : ChartContent {
             }
         }
 
-        double Across(double value) => MermaidTreemap ? margin + ((value - margin) * narrowing) : value;
+        double Across(double value) => HasLook ? margin + ((value - margin) * narrowing) : value;
 
-        float Snap(double value, float origin) => MermaidTreemap ? (float)(Math.Floor(value - origin + 0.5) + origin) : (float)value;
+        float Snap(double value, float origin) => HasLook ? (float)(Math.Floor(value - origin + 0.5) + origin) : (float)value;
 
         // Mermaid's cells come without d3's `paddingInner`, half the padding off every side.
         void Squarify(int from, double x0, double y0, double x1, double y1) {

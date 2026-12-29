@@ -20,9 +20,10 @@ internal sealed record QuadrantItem(string Name, double X, double Y) {
 internal sealed class QuadrantContent : ChartContent {
     // Mermaid 13: an axis or quadrant label wraps at 0.9 of its span (diagram-quadrant layout/layout.ts WRAP_RATIO, D809).
     private const float WrapRatio = 0.9f;
-    internal int SourcePartFirst { get; set; } = -1;
-    internal bool MermaidSource { get; init; }
-    internal QuadrantMetrics? SourceMetrics { get; init; }
+    /// <summary>What a Mermaid quadrant chart's configuration says; null for a host's.</summary>
+    internal QuadrantLook? Look { get; init; }
+    internal ChartSourceParts? Parts { get; init; }
+    private bool HasLook => Look is not null;
     /// <summary>The points.</summary>
     public IList<QuadrantItem> Items { get; } = [];
     /// <summary>The quarters' names: top right, top left, bottom left, bottom right.</summary>
@@ -42,44 +43,44 @@ internal sealed class QuadrantContent : ChartContent {
                 throw new ArgumentException("A quadrant chart's points are from 0 to 1 both ways.");
         }
         canvas.Name = (_, i) => Items[i].Name;
-        if (MermaidSource && !canvas.HasWidth && !canvas.HasHeight) {
+        if (HasLook && !canvas.HasWidth && !canvas.HasHeight) {
             DrawMermaid(canvas);
             return;
         }
-        QuadrantMetrics? metrics = SourceMetrics;
+        QuadrantMetrics? metrics = Look?.Metrics;
         float gap = chart.Em(0.5f);
         LabelFont? titleFont = metrics?.TitleFontSize is float titleSize ? chart.Font with { Size = titleSize }
-            : MermaidSource ? chart.Font with { Size = chart.Em(1.25f) } : null;
-        float top = canvas.Begin(chart.Em(8), titleFont, bold: !MermaidSource,
-            color: MermaidSource ? chart.Options.Theme?.QuadrantTitle : null, padding: metrics?.TitlePadding);
+            : HasLook ? chart.Font with { Size = chart.Em(1.25f) } : null;
+        float top = canvas.Begin(chart.Em(8), titleFont, bold: !HasLook,
+            color: HasLook ? chart.Options.Theme?.QuadrantTitle : null, padding: metrics?.TitlePadding);
         LabelFont xFont = chart.Font with { Size = metrics?.XAxisFontSize ?? chart.Font.Size };
         LabelFont yFont = chart.Font with { Size = metrics?.YAxisFontSize ?? chart.Font.Size };
         LabelFont quadrantFont = chart.Font with { Size = metrics?.QuadrantFontSize ?? chart.Font.Size };
-        LabelFont pointFont = chart.Font with { Size = metrics?.PointFontSize ?? chart.Em(MermaidSource ? 0.75f : 1) };
+        LabelFont pointFont = chart.Font with { Size = metrics?.PointFontSize ?? chart.Em(HasLook ? 0.75f : 1) };
         float xPadding = metrics?.XAxisPadding ?? gap / 2, yPadding = metrics?.YAxisPadding ?? gap;
         float maxRadius = 0;
         for (int i = 0; i < Items.Count; i++) {
             QuadrantItem item = Items[i];
-            float reach = (item.Radius ?? metrics?.PointRadius ?? chart.Em(MermaidSource ? 0.3125f : 0.32f)) + (item.StrokeWidth ?? (item.Stroke is null ? 0 : 1)) / 2;
+            float reach = (item.Radius ?? metrics?.PointRadius ?? chart.Em(HasLook ? 0.3125f : 0.32f)) + (item.StrokeWidth ?? (item.Stroke is null ? 0 : 1)) / 2;
             maxRadius = i == 0 ? reach : Folds.Max(maxRadius, reach);
         }
-        float borderReach = (metrics?.ExternalBorderWidth ?? (MermaidSource ? 2 : 1.25f)) / 2;
+        float borderReach = (metrics?.ExternalBorderWidth ?? (HasLook ? 2 : 1.25f)) / 2;
         float plotPadding = (metrics?.Padding ?? 0) + MathF.Max(0, MathF.Max(maxRadius, borderReach) - chart.Margin);
         bool yRight = metrics?.YAxisPosition == QuadrantAxisPosition.Right;
-        bool xTop = Items.Count == 0 && (metrics?.XAxisPosition == QuadrantAxisPosition.Top || MermaidSource && metrics?.XAxisPosition != QuadrantAxisPosition.Bottom);
+        bool xTop = Items.Count == 0 && (metrics?.XAxisPosition == QuadrantAxisPosition.Top || HasLook && metrics?.XAxisPosition != QuadrantAxisPosition.Bottom);
         PixelText low = Wrap(YAxis.Low, yFont, chart.Em(8)), high = Wrap(YAxis.High, yFont, chart.Em(8));
-        float beside = MermaidSource
+        float beside = HasLook
             ? MathF.Max(YAxis.Low.Length == 0 ? 0 : low.Size.Y, YAxis.High.Length == 0 ? 0 : high.Size.Y)
             : MathF.Max(low.Size.X, high.Size.X);
         if (beside > 0)
             beside += metrics?.YAxisPadding.HasValue == true ? yPadding * 2 : gap;
-        float half = chart.Em(MermaidSource ? 14.5f : 16);
-        float halfHeight = chart.Em(MermaidSource ? 13.25f : 16);
+        float half = chart.Em(HasLook ? 14.5f : 16);
+        float halfHeight = chart.Em(HasLook ? 13.25f : 16);
         if (metrics is { } configured && !canvas.HasWidth && !canvas.HasHeight) {
             float minimumWidth = chart.Em(4), minimumHeight = chart.Em(4);
             for (int quarter = 0; quarter < Quarters.Count; quarter++) {
                 string name = Quarters[quarter];
-                PixelText text = Wrap(name, quadrantFont, chart.Em(8), !MermaidSource);
+                PixelText text = Wrap(name, quadrantFont, chart.Em(8), !HasLook);
                 minimumWidth = MathF.Max(minimumWidth, text.Size.X + gap * 2);
                 minimumHeight = MathF.Max(minimumHeight, text.Size.Y + gap * 2);
             }
@@ -90,7 +91,7 @@ internal sealed class QuadrantContent : ChartContent {
                 minimumHeight = MathF.Max(minimumHeight, text.Size.Y + maxRadius * 2 + (configured.PointTextPadding ?? 1) + gap * 2);
             }
             minimumWidth = MathF.Max(minimumWidth, MathF.Max(Wrap(XAxis.Low, xFont, chart.Em(8)).Size.X, Wrap(XAxis.High, xFont, chart.Em(8)).Size.X) + gap);
-            if (MermaidSource)
+            if (HasLook)
                 minimumHeight = MathF.Max(minimumHeight, MathF.Max(high.Size.X, low.Size.X / (YAxis.High.Length == 0 ? 2 : 1)));
             half = MathF.Max(minimumWidth, configured.Width.HasValue ? (configured.Width.Value - chart.Margin * 2 - beside - plotPadding * 2) / 2 : half);
             float axisHeight = MathF.Max(Wrap(XAxis.Low, xFont, half - gap).Size.Y, Wrap(XAxis.High, xFont, half - gap).Size.Y) + (XAxis.Low.Length == 0 && XAxis.High.Length == 0 ? 0 : xPadding * 2);
@@ -109,19 +110,19 @@ internal sealed class QuadrantContent : ChartContent {
         }
         // Mermaid 13 wraps an axis label at 0.9 of its span: its half when the axis has an end label, else the whole side
         // (diagram-quadrant layout/layout.ts WRAP_RATIO, xAxisLabels, yAxisLabels).
-        if (MermaidSource && named) {
+        if (HasLook && named) {
             float yWrap = MathF.Max(1, (YAxis.High.Length == 0 ? halfHeight * 2 : halfHeight) * WrapRatio);
             (low, high) = (Wrap(YAxis.Low, yFont, yWrap), Wrap(YAxis.High, yFont, yWrap));
             beside = MathF.Max(YAxis.Low.Length == 0 ? 0 : low.Size.Y, YAxis.High.Length == 0 ? 0 : high.Size.Y);
             if (beside > 0)
                 beside += metrics?.YAxisPadding.HasValue == true ? yPadding * 2 : gap;
         }
-        float xWrap = MermaidSource ? MathF.Max(1, (XAxis.High.Length == 0 ? half * 2 : half) * WrapRatio) : MathF.Max(1, half - gap);
+        float xWrap = HasLook ? MathF.Max(1, (XAxis.High.Length == 0 ? half * 2 : half) * WrapRatio) : MathF.Max(1, half - gap);
         PixelText near = Wrap(XAxis.Low, xFont, xWrap), far = Wrap(XAxis.High, xFont, xWrap);
         float xAxisHeight = named && (XAxis.Low.Length > 0 || XAxis.High.Length > 0) ? MathF.Max(near.Size.Y, far.Size.Y) + xPadding * 2 : 0;
         top += plotPadding + (xTop ? xAxisHeight : 0);
         float axisBottomOverhang = 0;
-        if (MermaidSource && named) {
+        if (HasLook && named) {
             float highCenter = halfHeight / 2;
             float lowCenter = YAxis.High.Length == 0 ? (halfHeight * 2) - (low.Size.X / 2) : halfHeight * 1.5f;
             float highWidth = YAxis.High.Length == 0 ? 0 : high.Size.X;
@@ -136,22 +137,22 @@ internal sealed class QuadrantContent : ChartContent {
         var placed = new List<(float X, float Y, float Width, float Height)>();
         for (int i = 0; i < 4; i++) {
             float x = left + (i is 0 or 3 ? half : 0), y = top + (i >= 2 ? halfHeight : 0);
-            int fill = MermaidSource ? chart.Options.Theme?.QuadrantFills?[i] ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff }) : chart.Color(i == 0 ? 4 : i == 1 ? 0 : i == 2 ? 6 : 1);
-            chart.Fill(x, y, half, halfHeight, fill, MermaidSource ? (byte)255 : (byte)45);
-            if (SourcePartFirst >= 0)
-                chart.Scene.Area(SourcePartFirst + i, new(x, y), new(x + half, y + halfHeight));
+            int fill = HasLook ? chart.Options.Theme?.QuadrantFills?[i] ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff }) : chart.Color(i == 0 ? 4 : i == 1 ? 0 : i == 2 ? 6 : 1);
+            chart.Fill(x, y, half, halfHeight, fill, HasLook ? (byte)255 : (byte)45);
+            if (Parts is { AxisFirst: var first })
+                chart.Scene.Area(first + i, new(x, y), new(x + half, y + halfHeight));
             if (named) {
-                PixelText label = Wrap(Quarters[i], quadrantFont, MermaidSource ? half * WrapRatio : half - (gap * 2), !MermaidSource);
-                float textTop = MermaidSource && Items.Count == 0 ? y + ((halfHeight - label.Size.Y) / 2)
-                    : y + (metrics?.QuadrantTopPadding ?? (MermaidSource ? chart.Em(5f / 16) : gap));
+                PixelText label = Wrap(Quarters[i], quadrantFont, HasLook ? half * WrapRatio : half - (gap * 2), !HasLook);
+                float textTop = HasLook && Items.Count == 0 ? y + ((halfHeight - label.Size.Y) / 2)
+                    : y + (metrics?.QuadrantTopPadding ?? (HasLook ? chart.Em(5f / 16) : gap));
                 Paint(label, x + (half / 2), textTop, GeometryAnchor.Middle,
-                    color: MermaidSource ? QuadrantTextColor(chart, i) : PixelScene.Foreground,
-                    decoration: MermaidSource ? LabelDecoration.None : LabelDecoration.Bold);
+                    color: HasLook ? QuadrantTextColor(chart, i) : PixelScene.Foreground,
+                    decoration: HasLook ? LabelDecoration.None : LabelDecoration.Bold);
                 if (quadrantFont.Size > 0)
                     placed.Add((x + half / 2, textTop, label.Size.X, label.Size.Y));
             }
         }
-        if (MermaidSource) {
+        if (HasLook) {
             DiagramTheme? theme = chart.Options.Theme;
             chart.Outline(left, top, half * 2, halfHeight * 2, theme?.QuadrantExternalBorder ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground, metrics?.ExternalBorderWidth * 0.8f ?? 1.6f);
             // Unset, both borders are primaryBorderColor (diagram-quadrant theme/table.ts): classic #c7c7f1, forest #abb594, neutral #d4d4d4.
@@ -174,8 +175,8 @@ internal sealed class QuadrantContent : ChartContent {
         for (int i = 0; i < Items.Count; i++) {
             QuadrantItem item = Items[i];
             float x = left + ((float)item.X * half * 2), y = bottom - ((float)item.Y * halfHeight * 2);
-            float radius = item.Radius ?? metrics?.PointRadius ?? chart.Em(MermaidSource ? 0.3125f : 0.32f), width = item.StrokeWidth ?? (item.Stroke is null ? 0 : 1);
-            int color = item.Color ?? (MermaidSource ? (chart.Options.Theme is { } pointTheme ? pointTheme.QuadrantPoint ?? pointTheme.Text : PixelScene.Foreground) : chart.Color(i));
+            float radius = item.Radius ?? metrics?.PointRadius ?? chart.Em(HasLook ? 0.3125f : 0.32f), width = item.StrokeWidth ?? (item.Stroke is null ? 0 : 1);
+            int color = item.Color ?? (HasLook ? (chart.Options.Theme is { } pointTheme ? pointTheme.QuadrantPoint ?? pointTheme.Text : PixelScene.Foreground) : chart.Color(i));
             chart.Scene.FillEllipse(new(x, y), new(radius), color);
             if (width > 0)
                 chart.Scene.StrokeEllipse(new(x, y), new(radius), item.Stroke ?? color, width);
@@ -186,8 +187,8 @@ internal sealed class QuadrantContent : ChartContent {
             if (!named)
                 continue;
             // Mermaid 13 does not wrap a point's label.
-            PixelText text = Wrap(item.Name, pointFont, MermaidSource ? float.PositiveInfinity : half);
-            if (MermaidSource) {
+            PixelText text = Wrap(item.Name, pointFont, HasLook ? float.PositiveInfinity : half);
+            if (HasLook) {
                 // Mermaid 13 hangs a point's label pointTextPadding (5) below the point's centre, centred on it, wherever other
                 // labels are (diagram-quadrant layout/layout.ts points). Mermaid lets a label near the edge run off the chart,
                 // where the browser clips it (render/render.ts, D224); here it stays in the square, so it is read whole.
@@ -211,13 +212,13 @@ internal sealed class QuadrantContent : ChartContent {
             textY = Math.Clamp(textY, top, MathF.Max(top, bottom - text.Size.Y));
             for (int line = 0; line < text.Lines.Count; line++)
                 placed.Add((textX, textY + (line * lineHeight), text.Lines[line].Width, lineHeight));
-            Paint(text, textX, textY, GeometryAnchor.Middle, MermaidSource ? chart.Options.Theme?.QuadrantPointText ?? PixelScene.Foreground : PixelScene.Foreground);
+            Paint(text, textX, textY, GeometryAnchor.Middle, HasLook ? chart.Options.Theme?.QuadrantPointText ?? PixelScene.Foreground : PixelScene.Foreground);
         }
         float under = plotPadding;
         if (named) {
-            int yColor = MermaidSource ? chart.Options.Theme?.QuadrantYAxisText ?? PixelScene.Foreground : PixelScene.Foreground;
-            int xColor = MermaidSource ? chart.Options.Theme?.QuadrantXAxisText ?? PixelScene.Foreground : PixelScene.Foreground;
-            if (MermaidSource) {
+            int yColor = HasLook ? chart.Options.Theme?.QuadrantYAxisText ?? PixelScene.Foreground : PixelScene.Foreground;
+            int xColor = HasLook ? chart.Options.Theme?.QuadrantXAxisText ?? PixelScene.Foreground : PixelScene.Foreground;
+            if (HasLook) {
                 VerticalAxis(high, top + (halfHeight / 2));
                 // A lone start label runs up from the square's foot (layout.ts yAxisLabels: start-anchored, turned -90).
                 VerticalAxis(low, YAxis.High.Length == 0 ? top + (halfHeight * 2) - (low.Size.X / 2) : top + (halfHeight * 1.5f));
@@ -230,7 +231,7 @@ internal sealed class QuadrantContent : ChartContent {
             float axisTop = xTop ? top - plotPadding - xAxisHeight + xPadding : bottom + plotPadding + xPadding;
             // Mermaid 13 (diagram-quadrant layout.ts xAxisLabels): with an end label both are centred in their halves; a lone
             // start label is start-anchored at the square's left edge.
-            if (MermaidSource && XAxis.High.Length == 0)
+            if (HasLook && XAxis.High.Length == 0)
                 Paint(near, left, axisTop, GeometryAnchor.Start, xColor);
             else
                 Paint(near, left + (half * (XAxis.High.Length == 0 ? 1 : 0.5f)), axisTop, GeometryAnchor.Middle, xColor);
@@ -274,7 +275,7 @@ internal sealed class QuadrantContent : ChartContent {
     /// </summary>
     private void DrawMermaid(ContentCanvas canvas) {
         PixelChart chart = canvas.Chart;
-        QuadrantMetrics m = SourceMetrics ?? default;
+        QuadrantMetrics m = Look?.Metrics ?? default;
         // Mermaid 13's defaults are pixels at its 16 px font (diagram-quadrant generated/config-defaults.ts); an unset one scales
         // with the chart's font, and a configured one is taken as written.
         float width = m.Width ?? Px(500), height = m.Height ?? Px(500), padding = m.Padding ?? Px(5), titlePadding = m.TitlePadding ?? Px(10);
@@ -361,8 +362,8 @@ internal sealed class QuadrantContent : ChartContent {
         for (int i = 0; i < 4; i++) {
             float x = left + (i is 0 or 3 ? halfW : 0), y = top + (i >= 2 ? halfH : 0);
             chart.Fill(x, y, halfW, halfH, theme?.QuadrantFills?[i] ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff }));
-            if (SourcePartFirst >= 0)
-                chart.Scene.Area(SourcePartFirst + i, new(x, y), new(x + halfW, y + halfH));
+            if (Parts is { AxisFirst: var first })
+                chart.Scene.Area(first + i, new(x, y), new(x + halfW, y + halfH));
         }
         // The outer lines meet at the corners by overhanging half their stroke (layout.ts borders), as one outlined rectangle's
         // do; the scene widens a stroke by 1.25, so each width is written at 0.8.

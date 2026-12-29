@@ -20,10 +20,10 @@ internal static partial class GitLowering {
     /// (<c>gitBranchLabelBkgN</c>) where the branch keeps its slot's colour, the slot's pale fill on a light theme, its outline
     /// mixed into the page at 16 % on a dark one.
     /// </summary>
-    private static int IndigoLabelFill(DiagramTheme theme, in Charts.GitPaint paint, int branch, int color) {
+    private static int IndigoLabelFill(DiagramTheme theme, in GitPaint paint, int branch, int color) {
         // Seven label slots go round the branches after the first (render/paint.ts slot): the ninth branch takes slot 1 again,
         // its authored fill or its tint (13.0.0 fills the ninth box with --_gbk1, as the second).
-        int label = ((branch - 1) % Charts.GitPaint.BranchLabelSlots) + 1;
+        int label = ((branch - 1) % GitPaint.BranchLabelSlots) + 1;
         if (paint.BranchLabelFill(label) is { } authored)
             return authored;
         SceneStyle slot = theme.SlotStyle(label);
@@ -37,7 +37,7 @@ internal static partial class GitLowering {
     /// A lane per branch. Links leave a lane at a commit and run along the other: branching off at the parent, merging at the
     /// child. They turn only at commits, so text beside a commit (rather than under it) is never in their way.
     /// </summary>
-    private static bool Draw(PixelChart chart, List<Branch> branches, List<Commit> commits, string direction, Charts.GitPaint paint, GitConfiguration.GitSettings settings, string? title) {
+    private static bool Draw(PixelChart chart, List<Branch> branches, List<Commit> commits, string direction, GitPaint paint, GitConfiguration.GitSettings settings, string? title) {
         int[] order = LaneOrder(branches);
         for (int i = 0; i < order.Length; i++)
             branches[order[i]].Lane = i;
@@ -656,7 +656,7 @@ internal static partial class GitLowering {
                 return (theme.NodeFill, nodeColors ? theme.OutlineInk(mainInk) : mainInk);
             if (bordered)
                 return (!nodeColors ? color : indigo ? IndigoLabelFill(theme, paint, branch, color)
-                    : paint.BranchLabelFill(((branch - 1) % Charts.GitPaint.BranchLabelSlots) + 1) ?? (dark ? theme.NodeFill : color), color);
+                    : paint.BranchLabelFill(((branch - 1) % GitPaint.BranchLabelSlots) + 1) ?? (dark ? theme.NodeFill : color), color);
             return nodeColors ? (theme.NodeFill, theme.OutlineInk(mainInk)) : (color, null);
         }
 

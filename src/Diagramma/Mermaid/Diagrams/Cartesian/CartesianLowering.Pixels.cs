@@ -18,12 +18,14 @@ internal static partial class CartesianLowering {
             Title = string.IsNullOrEmpty(title) ? chart.Caption : title,
             Horizontal = horizontal,
             // Mermaid 13 has one xychart layout in every theme; the theme picks only colours and fonts.
-            CartesianFlags = CartesianFeatures.Source | CartesianFeatures.Modern
-                | (visibility.ShowDataLabels is true ? CartesianFeatures.DataLabels : CartesianFeatures.None)
-                | (visibility.OutsideDataLabels is true ? CartesianFeatures.OutsideDataLabels : CartesianFeatures.None),
-            Typography = visibility.Typography,
-            PlotReservedSpacePercent = visibility.PlotReservedSpacePercent,
-            ShowTitle = visibility.ShowTitle ?? true,
+            Look = new XyChartLook {
+                Typography = visibility.Typography, PlotReservedSpacePercent = visibility.PlotReservedSpacePercent ?? 50, ShowTitle = visibility.ShowTitle ?? true,
+            },
+            Parts = new(),
+            ReversibleAxes = true,
+            ThinTicks = true,
+            PlaceNotes = true,
+            ValueLabels = visibility.ShowDataLabels is not true ? ValueLabels.None : visibility.OutsideDataLabels is true ? ValueLabels.Outside : ValueLabels.Inside,
             ShowLegend = visibility.ShowLegend ?? true
         };
         (model.XAxis.Title, model.YAxis.Title) = (xAxis.Title, yAxis.Title);
@@ -71,8 +73,7 @@ internal static partial class CartesianLowering {
                 Marker = (item.Kind != SeriesKind.Line || item.Values.Length != 1) ? ChartMarker.None : ChartMarker.Automatic,
             };
             int group = chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Name ?? string.Empty, sourceSpan: document.Row(item.SourceRow).Span);
-            plot.SourceGroupPart = group;
-            plot.SourcePartFirst = chart.Scene.PartCount;
+            model.Parts.Series.Add((group, chart.Scene.PartCount));
             int point = 0;
             for (int child = document.Row(item.SourceRow).FirstChild; child >= 0; child = document.Row(child).NextSibling) {
                 string? caption = null;
@@ -85,7 +86,8 @@ internal static partial class CartesianLowering {
                 int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, caption ?? item.Name ?? string.Empty, from: group, sourceSpan: document.Row(child).Span);
                 if (!string.IsNullOrEmpty(caption) && point < item.Values.Length) {
                     double position = categorical && !historic ? point : x.Span[point];
-                    model.Annotations.Add(new(position, item.Values.Span[point], caption) { SourcePart = part });
+                    model.Annotations.Add(new(position, item.Values.Span[point], caption));
+                    model.Parts.Notes.Add(part);
                 }
                 point++;
             }
@@ -104,13 +106,12 @@ internal static partial class CartesianLowering {
                 float floor = MathF.Min(width > 0 ? width : chart.Em(40), captionWidth * (horizontal ? 1 : model.Annotations.Count) + chart.Em(4));
                 available = MathF.Max(available.Value, floor);
             }
-            ChartView.Draw(model, chart, width, height, out int labels, available);
-            for (int i = 0; i < model.Annotations.Count; i++) {
-                ChartAnnotation note = model.Annotations[i];
-                if (note.SourceLabelOmitted && chart.Scene.SourceSpanOf(note.SourcePart) is { } span)
+            ChartView view = ChartView.Draw(model, chart, width, height, out int labels, available);
+            foreach (int note in view.OmittedNotes ?? []) {
+                if (chart.Scene.SourceSpanOf(model.Parts.Notes[note]) is { } span)
                     WarnOnce(document, span, DiagnosticCode.NotRendered);
             }
-            if (model.CartesianDataLabels && labels == 0 && series.Any(static item => item.Kind == SeriesKind.Bar)) {
+            if (model.ValueLabels != ValueLabels.None && labels == 0 && series.Any(static item => item.Kind == SeriesKind.Bar)) {
                 bool reported = false;
                 foreach (Diagnostic diagnostic in document.Diagnostics)
                     reported |= diagnostic.Severity == DiagnosticSeverity.Warning && diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Span == visibility.DataLabelSpan;

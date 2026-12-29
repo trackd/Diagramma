@@ -19,13 +19,16 @@ internal static partial class PieLowering {
             if (find && highlighted < 0 && names[i] == highlight)
                 highlighted = i;
         }
-        var model = new ChartModel { Title = title, MermaidPieTitle = titleRuns, MermaidPieLabels = labels, ShowValues = showData, MermaidPie = true, InnerRadius = hole, MermaidPieTextPosition = textPosition, MermaidPieLegendPosition = legendPosition,
-            MermaidPieOpacity = PieConfiguration.PieOpacity(document, chart.Options), MermaidPiePaint = PieConfiguration.PiePaint(document, chart.Options), MermaidPieHighlight = highlighted };
+        var model = new ChartModel { Title = title, ShowValues = showData, InnerRadius = hole, Parts = new(), Look = new PieLook {
+            Title = titleRuns, Labels = labels, TextPosition = textPosition, LegendPosition = legendPosition, Highlight = highlighted,
+            Opacity = PieConfiguration.PieOpacity(document, chart.Options), Paint = PieConfiguration.PiePaint(document, chart.Options),
+        } };
         (model.XAxis.Scale, model.XAxis.Categories) = (ChartScale.Category, names);
         int first = chart.Scene.PartCount;
         foreach (var slice in slices)
             chart.Scene.Part(ScenePartKind.Node, string.Empty, slice.Label, sourceSpan: slice.Span);
-        model.Series.Add(new ChartSeries(ChartData.From(values), ChartKind.Pie) { SourcePartFirst = first });
+        model.Series.Add(new ChartSeries(ChartData.From(values), ChartKind.Pie));
+        model.Parts.Series.Add((-1, first));
         ChartView.Draw(model, chart);
         return true;
     }

@@ -58,10 +58,10 @@ internal static class GitConfiguration {
     /// classic without a theme), then the author's variables over it.
     /// An unreadable value warns and leaves its entry to the family.
     /// </summary>
-    internal static Charts.GitPaint GitPaint(MermaidDocument document, in LayoutSettings options) {
+    internal static GitPaint GitPaint(MermaidDocument document, in LayoutSettings options) {
         DiagramTheme? theme = options.Theme;
         Found? found = options.UseSourceTheme && HasConfiguration(document) ? Read(document) : null;
-        var paint = Charts.GitPaint.For(theme?.Tokens.Family ?? ThemeFamily.Classic);
+        var paint = Git.GitPaint.For(theme?.Tokens.Family ?? ThemeFamily.Classic);
         // Mermaid 13's default and dark themes and the redux-color ones have a border palette (borderColorArray).
         paint.BorderPalette = theme?.ReduxColorSlots == true;
         if (found is null)
@@ -128,7 +128,7 @@ internal static class GitConfiguration {
             return true;
         }
 
-        static bool BranchLabel(string key, string value, int background, ref Charts.GitPaint paint) {
+        static bool BranchLabel(string key, string value, int background, ref GitPaint paint) {
             if (!key.StartsWith("gitBranchLabelBkg", StringComparison.Ordinal))
                 return true;
             ReadOnlySpan<char> digits = key.AsSpan("gitBranchLabelBkg".Length);

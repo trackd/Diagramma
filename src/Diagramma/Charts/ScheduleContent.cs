@@ -46,10 +46,6 @@ internal enum ScheduleUnit : byte {
 
 /// <summary>Tasks along time: a gantt chart. A hit's value is how many days its task takes.</summary>
 internal sealed class ScheduleContent : ChartContent {
-    /// <summary>How often this thread's drawings held a marker's label against another's, for tests.</summary>
-    [ThreadStatic]
-    internal static long t_markerLooks;
-
     // Steps between axis ticks, in hours.
     // Mermaid 13's gantt.* defaults (diagram-gantt layout/metrics.ts GANTT_METRICS).
     /// <summary>The points of a milestone's rounded outline: four corners of <see cref="MilestoneArc"/> steps each.</summary>
@@ -81,6 +77,31 @@ internal sealed class ScheduleContent : ChartContent {
     /// <summary>The smallest letters a narrow chart writes.</summary>
     private const float SmallestName = 8;
 
+    /// <summary>
+    /// Moves a marker's label down to the first free place among those before it, and adds it to them. In order of their tops one
+    /// look at each is enough: a label moved below one is below every one before it too. Returns how many it looked at.
+    /// </summary>
+    internal static int PlaceMarkerLabel(List<(Vector2 Min, Vector2 Max)> placed, ref Vector2 min, Vector2 size, float gap) {
+        int looks = 0;
+        Vector2 max = min + size;
+        foreach (var occupied in placed) {
+            looks++;
+            if (!(min.X < occupied.Max.X + gap && max.X > occupied.Min.X - gap))
+                continue;
+            if (!(max.Y > occupied.Min.Y - gap))
+                break;
+            if (min.Y < occupied.Max.Y + gap) {
+                min.Y = occupied.Max.Y + gap;
+                max = min + size;
+            }
+        }
+        int place = placed.Count;
+        while (place > 0 && placed[place - 1].Min.Y > min.Y)
+            place--;
+        placed.Insert(place, (min, max));
+        return looks;
+    }
+
     private enum NameSide : byte { None, Inside, After, Before }
     /// <summary>Where a task's name stands by its bar, its letters' size, its width, and its lines unless it is one plain line.</summary>
     private readonly record struct NamePlace(NameSide Side, float Size, float Width, PixelText? Block) {
@@ -109,24 +130,14 @@ internal sealed class ScheduleContent : ChartContent {
     public ScheduleUnit Unit { get; set; } = ScheduleUnit.Day;
     /// <summary>The first day of a week.</summary>
     public DayOfWeek WeekStart { get; set; } = DayOfWeek.Monday;
-    /// <summary>How Mermaid's axis format writes a date.</summary>
-    internal Func<DateTime, string>? Label { get; set; }
-    internal DateTime? CurrentTime { get; set; }
-    internal RgbaColor CurrentTimeInk { get; set; } = new(0xff0000);
-    internal float CurrentTimeWidth { get; set; } = 2;
+    /// <summary>What a Mermaid gantt's configuration says; null for a host's.</summary>
+    internal GanttLook? Look { get; init; }
+    private bool HasLook => Look is not null;
+    private bool Narrow => Look is { Narrow: true };
+    private GanttMetrics Metrics => Look?.Metrics ?? GanttMetrics.Default;
     internal IReadOnlyList<(DateTime Start, DateTime End)>? Excluded { get; set; }
-    internal bool Mermaid13 { get; set; }
-    /// <summary>
-    /// The host's width is less than Mermaid 13's own 1,200 px, which has no rule for one: the title and the section names wrap to
-    /// their room, a task's name stands where it can be read (<see cref="NamePlace"/>), and the grid stops at a name beside its bar.
-    /// </summary>
-    internal bool Narrow { get; set; }
-    /// <summary>The bar, padding, font and section metrics of a Mermaid 13 chart (<c>gantt.*</c>).</summary>
-    internal GanttMetrics Metrics { get; set; } = GanttMetrics.Default;
     /// <summary>Mermaid 13 draws a tick, its grid line and its label, at 0.8 opacity (diagram-gantt render/metrics.ts <c>tickOpacity</c>).</summary>
     private const byte TickAlpha = 204;
-    /// <summary>Ticks where Mermaid's d3 time axis puts them (<see cref="TimeTicks"/>), not as many as the labels allow.</summary>
-    internal bool D3Ticks { get; set; }
 
     internal override void Draw(ContentCanvas canvas) {
         PixelChart chart = canvas.Chart;
@@ -156,12 +167,12 @@ internal sealed class ScheduleContent : ChartContent {
         if (minimum > maximum)
             throw new ArgumentException("A schedule's minimum must be before its maximum.");
         double ticks = maximum == minimum ? TimeSpan.TicksPerSecond : (maximum - minimum).Ticks;
-        LabelFont? titleFont = Mermaid13 ? chart.Font with { Size = chart.Font.Size * (18f / 16) } : null;
-        float gap = chart.Em(0.5f), margin = chart.Margin, row = Mermaid13 ? Metrics.BarHeight + Metrics.BarGap : chart.Line + chart.Em(0.5f), top = canvas.Begin(chart.Line * 4, titleFont, !Mermaid13, color: chart.Options.Theme?.Title, wrapWidth: Narrow ? MathF.Max(1, canvas.Width - (margin * 2)) : float.PositiveInfinity);
-        LabelFont taskFont = Mermaid13 ? chart.Font with { Size = chart.Font.Size * (Metrics.FontSize / 16) } : chart.Font;
-        LabelFont sectionFont = Mermaid13 ? chart.Font with { Size = chart.Font.Size * (Metrics.SectionFontSize / 16) } : chart.Font;
-        LabelFont dateFont = Mermaid13 ? chart.Font with { Size = chart.Font.Size * (10f / 16) } : chart.Font;
-        if (Mermaid13) {
+        LabelFont? titleFont = HasLook ? chart.Font with { Size = chart.Font.Size * (18f / 16) } : null;
+        float gap = chart.Em(0.5f), margin = chart.Margin, row = HasLook ? Metrics.BarHeight + Metrics.BarGap : chart.Line + chart.Em(0.5f), top = canvas.Begin(chart.Line * 4, titleFont, !HasLook, color: chart.Options.Theme?.Title, wrapWidth: Narrow ? MathF.Max(1, canvas.Width - (margin * 2)) : float.PositiveInfinity);
+        LabelFont taskFont = HasLook ? chart.Font with { Size = chart.Font.Size * (Metrics.FontSize / 16) } : chart.Font;
+        LabelFont sectionFont = HasLook ? chart.Font with { Size = chart.Font.Size * (Metrics.SectionFontSize / 16) } : chart.Font;
+        LabelFont dateFont = HasLook ? chart.Font with { Size = chart.Font.Size * (10f / 16) } : chart.Font;
+        if (HasLook) {
             // Mermaid 13 sets the title's last baseline on titleTopMargin, whatever the rows below (diagram-gantt layout/parts.ts
             // titleOf); a title of several lines grows upward and the bounds with it. Its middle sits about 0.35 em above it.
             float above = titleFont is null ? 0 : chart.SetTitleBottom(Metrics.TitleTopMargin - (titleFont.Value.Size * 0.35f));
@@ -189,22 +200,22 @@ internal sealed class ScheduleContent : ChartContent {
         Vector2 room = canvas.Room(top, 0, float.PositiveInfinity);
         // Mermaid 13 draws every section name at sectionX 10, however wide (diagram-gantt layout/parts.ts sectionsOf); the
         // plain chart leaves out names wider than half its room.
-        if (!Mermaid13 && canvas.HasWidth && sections + (gap * 2) > room.X / 2)
+        if (!HasLook && canvas.HasWidth && sections + (gap * 2) > room.X / 2)
             sections = 0;
         bool dated = !canvas.HasHeight || room.Y > chart.Line * 3;
         // In Mermaid 13 the top axis writes its dates in the room over the rows (diagram-gantt layout/parts.ts axesOf).
-        bool raised = TopAxis && dated && !Mermaid13;
+        bool raised = TopAxis && dated && !HasLook;
         if (raised)
             top += chart.Line + gap;
         float left = margin + (sections > 0 ? sections + (gap * 2) : 0), bottom = top;
         float width = canvas.HasWidth ? MathF.Max(1, room.X - (left - margin)) : chart.Em(48);
-        if (Mermaid13 && canvas.HasWidth && room.X + (margin * 2) > Metrics.LeftPadding + Metrics.RightPadding) {
+        if (HasLook && canvas.HasWidth && room.X + (margin * 2) > Metrics.LeftPadding + Metrics.RightPadding) {
             left = Metrics.LeftPadding;
             width = room.X + (margin * 2) - Metrics.LeftPadding - Metrics.RightPadding;
         }
         float right = left + width;
         if (canvas.HasWidth && (firstMilestone || lastMilestone)) {
-            float radius = Mermaid13 ? Metrics.BarHeight * GanttMilestoneScale / 2 * MathF.Sqrt(2) : (chart.Line / 2) - 1;
+            float radius = HasLook ? Metrics.BarHeight * GanttMilestoneScale / 2 * MathF.Sqrt(2) : (chart.Line / 2) - 1;
             if (firstMilestone)
                 left = MathF.Max(left, (Narrow && sections > 0 ? GanttSectionX + sections + GanttSectionGap : margin) + radius);
             if (lastMilestone)
@@ -213,7 +224,7 @@ internal sealed class ScheduleContent : ChartContent {
         }
         // Mermaid 13 puts a label right of its bar unless it would pass the chart's width less half the left padding, which
         // is 37.5 past the axis's end (diagram-gantt layout/bars.ts labelOf, metrics labelRightRoom).
-        float labelEdge = Mermaid13 && canvas.HasWidth && room.X + (margin * 2) > Metrics.LeftPadding + Metrics.RightPadding
+        float labelEdge = HasLook && canvas.HasWidth && room.X + (margin * 2) > Metrics.LeftPadding + Metrics.RightPadding
             ? room.X + (margin * 2) - ((GanttLabelRightRoom - 1) * Metrics.LeftPadding) : float.NaN;
         float floor = canvas.HasHeight ? MathF.Max(top + 1, room.Y + canvasTop() - (dated ? (gap / 2) + chart.Line : 0)) : float.PositiveInfinity;
 
@@ -222,7 +233,7 @@ internal sealed class ScheduleContent : ChartContent {
         var tops = new float[tasks.Length];
         // Each task's section style slot: its section's index modulo numberSectionStyles (diagram-gantt layout/rows.ts).
         var slots = new int[tasks.Length];
-        List<(float Top, float Height, int Color)>? bands = Mermaid13 ? [] : null;
+        List<(float Top, float Height, int Color)>? bands = HasLook ? [] : null;
         int band = 0;
         float nameEnd = float.NegativeInfinity;
         // Where the names stand in a narrow chart, and how high that makes each row.
@@ -242,24 +253,24 @@ internal sealed class ScheduleContent : ChartContent {
             int[] lanes = Lanes(i, next);
             int laneCount = Math.Max(1, Folds.Max(lanes) + 1);
             float height = places is null ? laneCount * row : RowsOf(i, lanes, laneCount);
-            if (!Mermaid13)
+            if (!HasLook)
                 height = MathF.Max(height, sections > 0 || !canvas.HasWidth ? name.Size.Y + gap : 0);
             else if (tasks[i].Section.Length > 0) {
                 height = MathF.Max(height, name.Size.Y + (Narrow ? 0 : MathF.Max(-row, 2 * (nameEnd - bottom))));
                 nameEnd = bottom + ((height + name.Size.Y) / 2) + GanttBandOffset;
             }
             float shown = MathF.Min(height, floor - bottom);
-            if (Mermaid13 && shown > 0)
+            if (HasLook && shown > 0)
                 bands!.Add((bottom, shown, ((band % Metrics.NumberSectionStyles) switch { 0 => chart.Options.Theme?.GanttSection, 2 => chart.Options.Theme?.GanttSection2, < GanttStyledSlots => chart.Options.Theme?.GanttAlternateSection, _ => chart.Options.Theme?.Text }) ?? chart.Color(band)));
             if (sections > 0 && shown > 0) {
-                if (!Mermaid13)
+                if (!HasLook)
                     chart.Fill(margin, bottom, right - margin, shown, chart.Color(band), band % 2 == 0 ? (byte)40 : (byte)22);
                 // Mermaid 13 styles section slots 0 to 3; a name in a higher slot takes the text color (render/paint.ts).
                 int sectionColor = (band % Metrics.NumberSectionStyles < GanttStyledSlots ? chart.Options.Theme?.Title : chart.Options.Theme?.Text) ?? PixelScene.Foreground;
-                if (name.Size.Y <= shown + (Mermaid13 && !canvas.HasHeight ? row : 0)) {
-                    if (Mermaid13 && name.IsStyled)
+                if (name.Size.Y <= shown + (HasLook && !canvas.HasHeight ? row : 0)) {
+                    if (HasLook && name.IsStyled)
                         chart.Block(name, GanttSectionX, bottom + ((shown - name.Size.Y) / 2), color: sectionColor, leftAligned: true);
-                    else if (Mermaid13) {
+                    else if (HasLook) {
                         float y = bottom + ((shown - name.Size.Y) / 2) + (sectionFont.Size / 2);
                         foreach ((string text, float lineWidth) in name.Lines) {
                             chart.Put(text, sectionFont, GanttSectionX, y, lineWidth, sectionColor);
@@ -286,7 +297,7 @@ internal sealed class ScheduleContent : ChartContent {
         // grid, and the excluded days under it, start gridLineStartPadding down and end on the bottom axis, topPadding above
         // the chart's foot; the today line runs from titleTopMargin to titleTopMargin above the foot.
         float plotTop = top + GanttBandOffset;
-        float gridTop = Mermaid13 ? plotTop - Metrics.TopPadding + Metrics.GridLineStartPadding : top, gridBottom = Mermaid13 ? bottom + GanttBandOffset : bottom;
+        float gridTop = HasLook ? plotTop - Metrics.TopPadding + Metrics.GridLineStartPadding : top, gridBottom = HasLook ? bottom + GanttBandOffset : bottom;
         // Mermaid 13 draws the excluded days first, under the grid and the bands (diagram-gantt render/render.ts).
         DrawExclusions();
 
@@ -322,12 +333,12 @@ internal sealed class ScheduleContent : ChartContent {
         foreach (DateTime time in Ticks()) {
             float x = At(time);
             string text = Text(time, Every > 0 ? Unit switch { ScheduleUnit.Month => 24 * 28, ScheduleUnit.Week or ScheduleUnit.Day => 24, ScheduleUnit.Hour or ScheduleUnit.Minute => 1, _ => 0.001 } : step);
-            if (Mermaid13)
+            if (HasLook)
                 GridLine(x, MathF.Max(0, Narrow && TopAxis && dated ? plotTop - GanttTickPadding : gridTop), new RgbaColor(chart.Options.Theme?.GanttGrid ?? 0xd3d3d3, TickAlpha));
             else
                 chart.Rule(x, top, x, bottom);
             // Mermaid 13 labels every tick, the same date again on ticks hours apart (diagram-gantt layout/ticks.ts tickLabel).
-            if (dated && (Mermaid13 || text != previous)) {
+            if (dated && (HasLook || text != previous)) {
                 float half = dateFont.Measure(text) / 2, middle = MathF.Max(x, margin + half);
                 // In Mermaid 13's frame the last label may reach into the right padding, as Mermaid's does.
                 if (canvas.HasWidth)
@@ -335,16 +346,16 @@ internal sealed class ScheduleContent : ChartContent {
                 // Ticks of a set interval may be closer than their labels: a label that would overlap the one before is left
                 // out, which in Mermaid 13 is only where Mermaid's labels overlap too.
                 if (middle - half > after && !(canvas.HasWidth && half * 2 > room.X)) {
-                    TextAt(text, dateFont, middle, bottom + (gap / 2) + (chart.Line / 2), GeometryAnchor.Middle, alpha: Mermaid13 ? TickAlpha : null);
+                    TextAt(text, dateFont, middle, bottom + (gap / 2) + (chart.Line / 2), GeometryAnchor.Middle, alpha: HasLook ? TickAlpha : null);
                     if (TopAxis)
-                        TextAt(text, dateFont, middle, Mermaid13 ? plotTop - GanttTickPadding - (dateFont.Size * 0.35f) : top - (gap / 2) - (chart.Line / 2), GeometryAnchor.Middle, alpha: Mermaid13 ? TickAlpha : null);
+                        TextAt(text, dateFont, middle, HasLook ? plotTop - GanttTickPadding - (dateFont.Size * 0.35f) : top - (gap / 2) - (chart.Line / 2), GeometryAnchor.Middle, alpha: HasLook ? TickAlpha : null);
                     end = MathF.Max(end, middle + half);
-                    after = middle + half + (Narrow ? GanttNarrowEdge : Mermaid13 ? 0 : gap / 2);
+                    after = middle + half + (Narrow ? GanttNarrowEdge : HasLook ? 0 : gap / 2);
                 }
             }
             previous = text;
         }
-        if (Mermaid13) {
+        if (HasLook) {
             foreach ((float bandTop, float height, int color) in bands!)
                 chart.Fill(0, bandTop, MathF.Min(right + (GanttBandRightTrim * Metrics.RightPadding), room.X + (margin * 2)), height, color, 51);
         }
@@ -361,27 +372,27 @@ internal sealed class ScheduleContent : ChartContent {
             if (Vertical(task))
                 continue;
             // Mermaid 13's axis runs to the last end, so a task that ends before it starts may start past it: it stands on its edge.
-            if (tops[i] + RowOf(i) > floor + 0.5f || task.End < minimum || (task.Start > maximum && !Mermaid13))
+            if (tops[i] + RowOf(i) > floor + 0.5f || task.End < minimum || (task.Start > maximum && !HasLook))
                 continue;
-            float a = At(task.Start > maximum ? maximum : task.Start), b = At(task.End > maximum && task.Start > maximum ? maximum : task.End), middle = tops[i] + (RowOf(i) / 2), half = Mermaid13 ? Metrics.BarHeight / 2 : (chart.Line / 2) - 1;
+            float a = At(task.Start > maximum ? maximum : task.Start), b = At(task.End > maximum && task.Start > maximum ? maximum : task.End), middle = tops[i] + (RowOf(i) / 2), half = HasLook ? Metrics.BarHeight / 2 : (chart.Line / 2) - 1;
             bool milestone = Milestone(task);
             // Mermaid 13 styles slots 0 to 3; a bar in a higher slot takes the text color and no outline (render/paint.ts barColours).
-            bool styled = !Mermaid13 || slots[i] < GanttStyledSlots;
+            bool styled = !HasLook || slots[i] < GanttStyledSlots;
             int color = styled ? ColorOf(task) : task.Color ?? chart.Options.Theme?.Text ?? PixelScene.Foreground;
             int border = BorderOf(task) ?? color;
             if (milestone) {
-                float radius = Mermaid13 ? Metrics.BarHeight * GanttMilestoneScale / 2 * MathF.Sqrt(2) : half;
+                float radius = HasLook ? Metrics.BarHeight * GanttMilestoneScale / 2 * MathF.Sqrt(2) : half;
                 // Mermaid 13 centres a milestone's square on the middle of its span (diagram-gantt/src/layout/bars.ts:61-62).
-                if (Mermaid13)
+                if (HasLook)
                     a = b = (a + b) / 2;
                 Vector2[] diamond = [new(a, middle - radius), new(a + radius, middle), new(a, middle + radius), new(a - radius, middle)];
                 // Mermaid 13's square keeps the bar's 3 px corners (`rx`/`ry`, layout/bars.ts:209), turned and scaled with it.
-                ReadOnlySpan<Vector2> outline = Mermaid13 ? RoundedMilestone(new Vector2(a, middle), Metrics.BarHeight * GanttMilestoneScale / 2, GanttBarRadius * GanttMilestoneScale, rounded) : diamond;
+                ReadOnlySpan<Vector2> outline = HasLook ? RoundedMilestone(new Vector2(a, middle), Metrics.BarHeight * GanttMilestoneScale / 2, GanttBarRadius * GanttMilestoneScale, rounded) : diamond;
                 chart.Scene.FillPolygon(outline, color);
                 // The bar's 2 px stroke, scaled with the square by `scale(0.8)` (render/render.ts:240-249, layout/metrics.ts:109,140).
-                if (Mermaid13 && styled)
+                if (HasLook && styled)
                     chart.Scene.StrokePolygon(outline, border, GanttBarStroke * GanttMilestoneScale);
-                if (Mermaid13)
+                if (HasLook)
                     canvas.Add(diamond, First + i, (task.End - task.Start).TotalDays);
                 a -= radius;
                 b += radius;
@@ -394,31 +405,31 @@ internal sealed class ScheduleContent : ChartContent {
                 // Bars on one line of a compact chart may touch.
                 float drawn = MathF.Max(1, b - a - (Compact ? 1 : 0));
                 chart.Fill(a, middle - half, drawn, half * 2, color, radius: 3);
-                if (Mermaid13 && styled)
+                if (HasLook && styled)
                     chart.Outline(a, middle - half, drawn, half * 2, border, 2, 3);
                 // What is done is a darker strip along the bar's foot.
                 if (task.Progress is > 0 and var done)
                     chart.Fill(a, middle + (half * 0.5f), drawn * (float)done, half * 0.5f, 0x000000, 90, 2);
             }
-            if (!milestone || !Mermaid13)
+            if (!milestone || !HasLook)
                 canvas.Add(a, middle - half, b - a, half * 2, First + i, (task.End - task.Start).TotalDays);
             // In the bar; else right of it; else left; else right, making the drawing wider.
-            float text = Mermaid13 ? 0 : taskFont.Measure(task.Name);
+            float text = HasLook ? 0 : taskFont.Measure(task.Name);
             bool doneOrActive = (task.Status & (ScheduleTaskStatus.Done | ScheduleTaskStatus.Active)) != 0;
-            int insideColor = Mermaid13 && chart.Options.Theme is { } theme
+            int insideColor = HasLook && chart.Options.Theme is { } theme
                 ? !styled ? theme.Text
-                : doneOrActive ? theme.GanttTaskTextDark ?? (Mermaid13 ? PixelChart.ReadableOn(theme.Text, color) : PixelChart.Contrast(color))
+                : doneOrActive ? theme.GanttTaskTextDark ?? (HasLook ? PixelChart.ReadableOn(theme.Text, color) : PixelChart.Contrast(color))
                     : (task.Status & ScheduleTaskStatus.Critical) != 0 ? theme.GanttCriticalText ?? theme.Text : theme.GanttTaskText ?? theme.Text
                 : PixelChart.Contrast(color);
             // Outside an unstyled slot's bar a label takes taskTextDarkColor (render/paint.ts labelColour).
-            int outsideColor = Mermaid13 && !styled ? chart.Options.Theme is { } plain ? plain.GanttTaskTextDark ?? plain.Text : PixelScene.Foreground
-                : Mermaid13 && (task.Status & ScheduleTaskStatus.Active) != 0 && (task.Status & ScheduleTaskStatus.Done) == 0
-                ? insideColor : Mermaid13 ? chart.Options.Theme?.GanttTaskTextOutside ?? PixelScene.Foreground : PixelScene.Foreground;
-            LabelDecoration outsideDecoration = Mermaid13 && milestone ? LabelDecoration.Italic : LabelDecoration.None, insideDecoration = LabelDecoration.None;
+            int outsideColor = HasLook && !styled ? chart.Options.Theme is { } plain ? plain.GanttTaskTextDark ?? plain.Text : PixelScene.Foreground
+                : HasLook && (task.Status & ScheduleTaskStatus.Active) != 0 && (task.Status & ScheduleTaskStatus.Done) == 0
+                ? insideColor : HasLook ? chart.Options.Theme?.GanttTaskTextOutside ?? PixelScene.Foreground : PixelScene.Foreground;
+            LabelDecoration outsideDecoration = HasLook && milestone ? LabelDecoration.Italic : LabelDecoration.None, insideDecoration = LabelDecoration.None;
             // A clickable label is bold and #003163 in every theme, after a styled done task's outside label (render/paint.ts
             // labelColour, layout/bars.ts labelOf), and measured bold. That blue is lost on a dark page: a dark theme takes a light
             // one, and in a bar too light for it the bar's own text colour (deliberate-differences.json).
-            if (Mermaid13 && task.Clickable) {
+            if (HasLook && task.Clickable) {
                 bool dark = chart.Options.Theme?.IsDark == true;
                 int link = dark ? GanttClickableTextOnDark : GanttClickableText;
                 (insideDecoration, outsideDecoration) = (LabelDecoration.Bold, outsideDecoration | LabelDecoration.Bold);
@@ -427,7 +438,7 @@ internal sealed class ScheduleContent : ChartContent {
                 if (!styled || dark || (task.Status & ScheduleTaskStatus.Done) == 0)
                     outsideColor = link;
             }
-            if (Mermaid13) {
+            if (HasLook) {
                 PlaceName(task, i, a, b, middle, milestone, insideColor, insideDecoration, outsideColor, outsideDecoration);
                 continue;
             }
@@ -451,29 +462,28 @@ internal sealed class ScheduleContent : ChartContent {
                 TextAt(part, taskFont, a + (gap / 2), middle, color: insideColor, decoration: insideDecoration);
             }
         }
-        if (CurrentTime is { } now && now >= minimum && now <= maximum && bottom > top) {
+        if (Look is { CurrentTime: { } now } look && now >= minimum && now <= maximum && bottom > top) {
             float x = At(now);
-            if (Mermaid13)
-                chart.Scene.StrokeLine(new(x, plotTop - Metrics.TopPadding + Metrics.TitleTopMargin), new(x, gridBottom + Metrics.TopPadding - Metrics.TitleTopMargin), CurrentTimeInk, CurrentTimeWidth);
+            if (HasLook)
+                chart.Scene.StrokeLine(new(x, plotTop - Metrics.TopPadding + Metrics.TitleTopMargin), new(x, gridBottom + Metrics.TopPadding - Metrics.TitleTopMargin), look.CurrentTimeInk, look.CurrentTimeWidth);
             else
-                chart.Scene.StrokeLine(new(x, top), new(x, bottom), CurrentTimeInk, CurrentTimeWidth);
+                chart.Scene.StrokeLine(new(x, top), new(x, bottom), look.CurrentTimeInk, look.CurrentTimeWidth);
         }
-        float footer = Mermaid13 && !canvas.HasHeight ? Metrics.TopPadding + GanttBandOffset : (dated ? (gap / 2) + chart.Line : 0) + margin;
+        float footer = HasLook && !canvas.HasHeight ? Metrics.TopPadding + GanttBandOffset : (dated ? (gap / 2) + chart.Line : 0) + margin;
         // A small `topPadding` leaves the dates under the plot no room of its own; the canvas keeps them, as Mermaid 13's does.
-        if (Mermaid13 && dated)
+        if (HasLook && dated)
             footer = MathF.Max(footer, GanttBandOffset + (chart.Line * 1.25f));
         List<(Vector2 Min, Vector2 Max)>? markerLabels = null;
-        long looks = 0;
-        float reach = Mermaid13 ? end : end + margin;
+        float reach = HasLook ? end : end + margin;
         for (int i = 0; i < tasks.Length; i++) {
             ScheduleItem task = tasks[i];
             if (!Vertical(task) || task.Start < minimum || task.Start > maximum)
                 continue;
             float x = At(task.Start);
             // Mermaid 13 strokes a marker, and writes its label, in vertLineColor at vertFontSize 15 (render/paint.ts, layout/metrics.ts).
-            int color = task.Color ?? (Mermaid13 ? chart.Options.Theme?.GanttVertical : null) ?? BorderOf(task) ?? ColorOf(task);
+            int color = task.Color ?? (HasLook ? chart.Options.Theme?.GanttVertical : null) ?? BorderOf(task) ?? ColorOf(task);
             // Mermaid 13 runs a marker from the grid's top to 2 × barHeight past the rows (layout/bars.ts, vertOverhang).
-            float markerTop = Mermaid13 ? gridTop : top, markerBottom = Mermaid13 ? gridTop + (bottom - top) + (2 * Metrics.BarHeight) : bottom;
+            float markerTop = HasLook ? gridTop : top, markerBottom = HasLook ? gridTop + (bottom - top) + (2 * Metrics.BarHeight) : bottom;
             // In a narrow chart it leaves the row of dates free, which stand closer there.
             float dates = bottom + (gap / 2) + ((chart.Line + dateFont.LineHeight) / 2);
             if (Narrow && dated && markerBottom > dates) {
@@ -481,41 +491,22 @@ internal sealed class ScheduleContent : ChartContent {
                 chart.Scene.StrokeLine(new(x, dates), new(x, markerBottom), color, 2);
             }
             else
-                chart.Scene.StrokeLine(new(x, markerTop), new(x, markerBottom), color, Mermaid13 ? 2 : 1.5f);
+                chart.Scene.StrokeLine(new(x, markerTop), new(x, markerBottom), color, HasLook ? 2 : 1.5f);
             canvas.Add(x - 1, markerTop, 2, markerBottom - markerTop, First + i, (task.End - task.Start).TotalDays);
-            LabelFont markerFont = Mermaid13 ? chart.Font with { Size = chart.Font.Size * (GanttVerticalFontSize / 16) } : taskFont;
+            LabelFont markerFont = HasLook ? chart.Font with { Size = chart.Font.Size * (GanttVerticalFontSize / 16) } : taskFont;
             float markerRoom = MathF.Max(1, right - left);
             PixelText label = NameBlock(task, markerFont, markerRoom) ?? new PixelText(task.Name.AsMemory(), markerFont, markerRoom, false);
             // Its label is centred on the marker, past the axis if need be, and the drawing widens to hold it (layout/bars.ts).
-            float labelLeft = Mermaid13 ? MathF.Max(0, x - label.Size.X / 2) : Math.Clamp(x - label.Size.X / 2, left, MathF.Max(left, right - label.Size.X));
+            float labelLeft = HasLook ? MathF.Max(0, x - label.Size.X / 2) : Math.Clamp(x - label.Size.X / 2, left, MathF.Max(left, right - label.Size.X));
             Vector2 labelMin = new(labelLeft, bottom + (dated ? chart.Line + gap : gap));
+            _ = PlaceMarkerLabel(markerLabels ??= [], ref labelMin, label.Size, gap);
             Vector2 labelMax = labelMin + label.Size;
-            // Down to the first free place. In order of their tops one look at each is enough: a label moved below one is below
-            // every one before it too.
-            markerLabels ??= [];
-            foreach (var occupied in markerLabels) {
-                looks++;
-                if (!(labelMin.X < occupied.Max.X + gap && labelMax.X > occupied.Min.X - gap))
-                    continue;
-                if (!(labelMax.Y > occupied.Min.Y - gap))
-                    break;
-                if (labelMin.Y < occupied.Max.Y + gap) {
-                    labelMin.Y = occupied.Max.Y + gap;
-                    labelMax = labelMin + label.Size;
-                }
-            }
-            int place = markerLabels.Count;
-            while (place > 0 && markerLabels[place - 1].Min.Y > labelMin.Y)
-                place--;
-            markerLabels.Insert(place, (labelMin, labelMax));
-            t_markerLooks += looks;
-            looks = 0;
-            chart.Block(label, labelMin.X, labelMin.Y, color: Mermaid13 ? color : PixelScene.Foreground, lineHeight: label.Font.LineHeight);
+            chart.Block(label, labelMin.X, labelMin.Y, color: HasLook ? color : PixelScene.Foreground, lineHeight: label.Font.LineHeight);
             canvas.Add(labelMin.X, labelMin.Y, label.Size.X, label.Size.Y, First + i, (task.End - task.Start).TotalDays);
             footer = MathF.Max(footer, labelMax.Y + margin - bottom);
             reach = MathF.Max(reach, labelMax.X);
         }
-        canvas.Finish(reach, bottom + footer, Mermaid13);
+        canvas.Finish(reach, bottom + footer, HasLook);
 
         // Mermaid 13's label rule (diagram-gantt layout/bars.ts labelOf): inside a bar it is no wider than, else labelGap right of
         // it, else, where that would pass the chart's width, left of it. A milestone's bar is its square. Lines are centred on
@@ -664,11 +655,11 @@ internal sealed class ScheduleContent : ChartContent {
         }
 
         PixelText SectionText(string section, IReadOnlyList<PixelTextLine>? runs) => runs is not null
-            ? new PixelText(runs, sectionFont, sectionRoom, !Mermaid13, Mermaid13 ? sectionFont.Size : null, breakSections)
-            : Mermaid13 ? new PixelText(section.AsMemory(), sectionFont, sectionRoom, false, sectionFont.Size, breakSections) : chart.Wrap(section, chart.Em(9), true);
+            ? new PixelText(runs, sectionFont, sectionRoom, !HasLook, HasLook ? sectionFont.Size : null, breakSections)
+            : HasLook ? new PixelText(section.AsMemory(), sectionFont, sectionRoom, false, sectionFont.Size, breakSections) : chart.Wrap(section, chart.Em(9), true);
 
         void TextAt(string text, LabelFont font, float x, float y, GeometryAnchor anchor = GeometryAnchor.Start, int color = PixelScene.Foreground, LabelDecoration decoration = LabelDecoration.None, byte? alpha = null) {
-            if (!Mermaid13) {
+            if (!HasLook) {
                 chart.Text(text, x, y, anchor, color);
                 return;
             }
@@ -677,7 +668,7 @@ internal sealed class ScheduleContent : ChartContent {
                 color == PixelScene.Foreground ? chart.Options.Theme?.Text ?? color : color, decoration, alpha: alpha);
         }
 
-        string Text(DateTime time, double hoursApart) => Label is not null ? Label(time)
+        string Text(DateTime time, double hoursApart) => Look is not null ? Look.Label(time)
             : time.ToString(DateFormat ?? (hoursApart >= 24 * 365 ? "yyyy" : hoursApart >= 24 * 28 ? "MMM yyyy" : hoursApart >= 24 ? "d" : hoursApart >= 1 / 60.0 ? "t" : "T"), chart.Options.Culture ?? CultureInfo.CurrentCulture);
 
         // Each task's line in its section: its own, or in a compact chart the first one that is free when it starts, which
@@ -687,7 +678,7 @@ internal sealed class ScheduleContent : ChartContent {
             var free = new List<float>();
             int ordinary = 0;
             (DateTime Start, int Index)[]? order = null;
-            if (Compact && Mermaid13) {
+            if (Compact && HasLook) {
                 order = new (DateTime, int)[to - from];
                 for (int i = from; i < to; i++)
                     order[i - from] = (tasks[i].Start, i);
@@ -711,7 +702,7 @@ internal sealed class ScheduleContent : ChartContent {
                     text = places[i].Width;
                     (inside, before) = (places[i].Side == NameSide.Inside, places[i].Side == NameSide.Before);
                 }
-                else if (Mermaid13) {
+                else if (HasLook) {
                     text = NameBlock(task, taskFont, float.PositiveInfinity)?.Size.X ?? taskFont.Measure(task.Name, task.Clickable);
                     inside = text <= (Milestone(task) ? Metrics.BarHeight : b - a);
                     before = !inside && Before(a, b, text);
@@ -721,7 +712,7 @@ internal sealed class ScheduleContent : ChartContent {
                     inside = !Milestone(task) && text + (gap * 2) <= b - a;
                     before = !inside && Before(a, b, text);
                 }
-                float half = Milestone(task) ? Mermaid13 ? Metrics.BarHeight * GanttMilestoneScale / 2 * MathF.Sqrt(2) : chart.Line / 2 : 0, start = before ? a - half - gap - text : a - half, stop = inside || before ? b + half : b + half + gap + text;
+                float half = Milestone(task) ? HasLook ? Metrics.BarHeight * GanttMilestoneScale / 2 * MathF.Sqrt(2) : chart.Line / 2 : 0, start = before ? a - half - gap - text : a - half, stop = inside || before ? b + half : b + half + gap + text;
                 int lane = free.FindIndex(until => until <= start + 0.01f);
                 if (lane < 0) {
                     lane = free.Count;
@@ -734,7 +725,7 @@ internal sealed class ScheduleContent : ChartContent {
         }
 
         IEnumerable<DateTime> Ticks() {
-            if (D3Ticks) {
+            if (HasLook) {
                 var d3 = new List<DateTime>();
                 TimeTicks.Add(d3, minimum, maximum, Every, (TimeTicks.Unit)Unit, WeekStart);
                 return d3;
@@ -749,7 +740,7 @@ internal sealed class ScheduleContent : ChartContent {
 
         // A label that is not in its bar goes left of it when it would pass the edge on the right and there is room on the left.
         bool Before(float a, float b, float text) =>
-            Mermaid13 && !float.IsNaN(labelEdge) ? b + text > labelEdge && a - GanttLabelGap - text >= 0
+            HasLook && !float.IsNaN(labelEdge) ? b + text > labelEdge && a - GanttLabelGap - text >= 0
                 : (float.IsNaN(labelEdge) ? b + gap + text > right : b + text > labelEdge) && a - gap - text >= left;
 
         static bool Vertical(ScheduleItem task) => (task.Status & ScheduleTaskStatus.Vertical) != 0;
@@ -768,7 +759,7 @@ internal sealed class ScheduleContent : ChartContent {
             : (task.Status & ScheduleTaskStatus.Done) != 0 ? theme.GanttDoneBorder : theme.GanttTaskBorder;
 
         // Where all begins and ends at one instant, Mermaid 13's scale has it in the middle.
-        float At(DateTime time) => Mermaid13 && maximum == minimum ? left + (width / 2) : left + (float)((time - minimum).Ticks / ticks * width);
+        float At(DateTime time) => HasLook && maximum == minimum ? left + (width / 2) : left + (float)((time - minimum).Ticks / ticks * width);
     }
 
     /// <summary>Ticks every so many units, or null when there would be more than anyone could read.</summary>

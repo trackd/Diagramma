@@ -8,10 +8,12 @@ internal static partial class TreemapLowering {
     /// <summary>A treemap is a <see cref="TreeContent"/>: the entries' totals are added up there as they are here.</summary>
     private static bool Draw(PixelChart chart, string? title, List<PixelTextLine>? titleRuns, List<Node> nodes, List<(List<PixelTextLine>? Runs, string? Key)> labelRuns, List<Entry> entries, TreemapConfiguration.TreemapMetrics geometry, TreemapPaint? paint) {
         var content = new TreeContent {
-            MermaidTreemap = true, MermaidPadding = geometry.Padding, // 0 is 13.0.0's canvas of 960 by 500 (layout/metrics.ts `fallbackWidth`).
-            MermaidNodeWidth = geometry.NodeWidth is 0 ? 96 : geometry.NodeWidth,
-            MermaidNodeHeight = geometry.NodeHeight is 0 ? 50 : geometry.NodeHeight, MermaidShowValues = geometry.ShowValues,
-            MermaidValueFormat = geometry.ValueFormat ?? TreemapValueFormat.Default, MermaidPaint = paint,
+            Look = new() {
+                Padding = geometry.Padding, // 0 is 13.0.0's canvas of 960 by 500 (layout/metrics.ts `fallbackWidth`).
+                NodeWidth = geometry.NodeWidth is 0 ? 96 : geometry.NodeWidth,
+                NodeHeight = geometry.NodeHeight is 0 ? 50 : geometry.NodeHeight, ShowValues = geometry.ShowValues,
+                ValueFormat = geometry.ValueFormat ?? TreemapValueFormat.Default, Paint = paint,
+            },
         };
         for (int i = 0; i < nodes.Count; i++)
             content.Items.Add(new TreeItem(nodes[i].Label, entries[i].Parent, entries[i].Value ?? 0) { Style = nodes[i].Style, Runs = labelRuns[i].Runs, Key = labelRuns[i].Key });

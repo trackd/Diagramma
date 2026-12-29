@@ -1,4 +1,4 @@
-namespace Diagramma.Charts;
+namespace Diagramma.Mermaid.Diagrams.Git;
 
 /// <summary>
 /// The geometry tokens and label colours of a Mermaid 13 git graph that the theme's shared colours do not carry: its family's

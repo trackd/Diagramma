@@ -78,17 +78,17 @@ public sealed class ChartConfigurationTests {
                 Assert.Equal(["Source", "First", "Second", "Finish"], content.Places);
                 Assert.Equal([new ChartFlow(0, 1, 8), new ChartFlow(0, 2, 4), new ChartFlow(1, 3, 8), new ChartFlow(2, 3, 4)], content.Flows);
                 if (Authored("nodeWidth") && expected.TryGetProperty("nodeWidth", out var nodeWidth))
-                    Assert.Equal(nodeWidth.GetSingle(), content.MermaidNodeWidth);
+                    Assert.Equal(nodeWidth.GetSingle(), content.Look!.NodeWidth);
                 if (Authored("nodePadding") && expected.TryGetProperty("nodePadding", out var padding))
-                    Assert.Equal(padding.GetSingle(), content.MermaidNodePadding);
+                    Assert.Equal(padding.GetSingle(), content.Look!.NodePadding);
                 if (Authored("showValues") && expected.TryGetProperty("showValues", out var show))
-                    Assert.Equal(show.GetBoolean(), content.MermaidShowValues);
+                    Assert.Equal(show.GetBoolean(), content.Look!.ShowValues);
                 if (Authored("prefix") && expected.TryGetProperty("prefix", out var prefix))
-                    Assert.Equal(prefix.GetString(), content.MermaidPrefix);
+                    Assert.Equal(prefix.GetString(), content.Look!.Prefix);
                 if (Authored("suffix") && expected.TryGetProperty("suffix", out var suffix))
-                    Assert.Equal(suffix.GetString(), content.MermaidSuffix);
+                    Assert.Equal(suffix.GetString(), content.Look!.Suffix);
                 if (Authored("nodeAlignment") && expected.TryGetProperty("nodeAlignment", out var alignment))
-                    Assert.Equal(alignment.GetString(), content.MermaidAlignment);
+                    Assert.Equal(alignment.GetString(), content.Look!.Alignment);
             }
         }
     }

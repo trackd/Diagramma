@@ -1,3 +1,4 @@
+using Diagramma.Charts;
 using System.Linq;
 using System.Numerics;
 using Diagramma.Layout.Pixels;

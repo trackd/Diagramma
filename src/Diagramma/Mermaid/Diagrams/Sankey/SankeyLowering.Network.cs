@@ -26,7 +26,7 @@ internal static partial class SankeyLowering {
         suffix ??= string.Empty;
         string[] labels = new string[nodes.Count], values = new string[flows.Count];
         for (int i = 0; i < nodes.Count; i++)
-            labels[i] = showValues ?? true ? Shown(nodes[i]) + " " + prefix + FlowContent.MermaidTotal(nodes[i].Total, culture) + suffix : Shown(nodes[i]);
+            labels[i] = showValues ?? true ? Shown(nodes[i]) + " " + prefix + FlowContent.SankeyTotal(nodes[i].Total, culture) + suffix : Shown(nodes[i]);
         for (int i = 0; i < flows.Count; i++)
             values[i] = prefix + flows[i].Value.ToString("G", culture) + suffix;
         // Stations in layer order, then node order.

@@ -8,7 +8,7 @@ namespace Diagramma.Mermaid.Diagrams.Packet;
 internal static partial class PacketLowering {
     /// <summary>Mermaid 13's packet: its bit numbers, labels and title at the theme's sizes, and each field in its slot's paints where the theme colors slots.</summary>
     private static bool Draw(PixelChart chart, List<(int Start, int End, string Label)> fields, List<SourceSpan> spans, string? title, PacketConfiguration.PacketSettings settings,
-        in Charts.PacketPaint look) {
+        in PacketPaint look) {
         int bitsPerRow = settings.BitsPerRow ?? 32;
         bool showBits = settings.ShowBits ?? true, descending = settings.Descending ?? false;
         // Without a theme the inks are the host's; Mermaid's light entry draws them black (diagram-packet theme/table.ts).
@@ -198,11 +198,11 @@ internal static partial class PacketLowering {
     /// Field <paramref name="field"/>'s fill and stroke: its palette slot's where slots are colored (an authored slot paint, else the
     /// one authored fill or stroke, else the tinted family's slot), otherwise the one fill and stroke.
     /// </summary>
-    private static (int Fill, int Stroke) Paints(DiagramTheme? theme, in Charts.PacketPaint paint, int field) {
+    private static (int Fill, int Stroke) Paints(DiagramTheme? theme, in PacketPaint paint, int field) {
         int single = theme?.PacketBlockFill ?? 0xefefef, outline = theme?.PacketBlockStroke ?? (theme is null ? PixelScene.Foreground : 0);
         if (!paint.SlotColored)
             return (single, outline);
-        int slot = field % Charts.PacketPaint.Slots;
+        int slot = field % PacketPaint.Slots;
         if (!paint.Tinted)
             return (paint.SlotFill(slot) ?? single, paint.SlotStroke(slot) ?? outline);
         SceneStyle style = theme!.SlotStyle(field);

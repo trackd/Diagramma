@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Globalization;
 using System.Text;
 using Diagramma.Imaging;
@@ -127,12 +128,14 @@ public class HostileGrowthTests {
     [Fact]
     public void GanttMarkers_AreHeldOnceAgainstEachOther() {
         const int Count = 400;
-        using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse(Lines("gantt\ndateFormat YYYY-MM-DD\nsection S\ntask :t, 2024-01-01, 30d", Count, i => I($"v{i} :vert, v{i}, 2024-01-15, 0d")));
-        Diagramma.Charts.ScheduleContent.t_markerLooks = 0;
-        Assert.NotNull(MermaidDiagram.Arrange(document));
-        // At most each pair once, in each of the passes that a drawing makes.
-        Assert.InRange(Diagramma.Charts.ScheduleContent.t_markerLooks, Count, Count * Count);
+        List<(Vector2 Min, Vector2 Max)> placed = [];
+        for (int i = 0; i < Count; i++) {
+            Vector2 min = default;
+            int looks = Diagramma.Charts.ScheduleContent.PlaceMarkerLabel(placed, ref min, new(40, 15), 6);
+            Assert.InRange(looks, 0, i);
+            Assert.Equal(i * 21, min.Y);
+        }
+        Assert.Equal(Count, placed.Count);
     }
 
     /// <summary>

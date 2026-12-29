@@ -150,7 +150,7 @@ public sealed class QuadrantConfigurationTests {
     public void ZeroFontsAndRadius_HidePaintWithoutLosingPointMetadataOrBreakingCpuRendering(bool modern) {
         var actual = Lower(Init("\"titleFontSize\":0,\"xAxisLabelFontSize\":0,\"yAxisLabelFontSize\":0,\"quadrantLabelFontSize\":0,\"pointLabelFontSize\":0,\"pointRadius\":0"), modern);
         Assert.DoesNotContain(actual.Builder.Labels, label => label.FontSize > 0);
-        var content = new QuadrantContent { SourceMetrics = new QuadrantMetrics { PointRadius = 0, PointFontSize = 0 } };
+        var content = new QuadrantContent { Look = new() { Metrics = new QuadrantMetrics { PointRadius = 0, PointFontSize = 0 } } };
         content.Items.Add(new QuadrantItem("A", 0.25, 0.75));
         content.Items.Add(new QuadrantItem("B", 0.75, 0.25));
         var view = ChartView.Create(new ChartModel { Content = content }, new ChartOptions());

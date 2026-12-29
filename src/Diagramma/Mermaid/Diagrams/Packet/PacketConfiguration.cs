@@ -47,8 +47,8 @@ internal static class PacketConfiguration {
     /// and dark themes tint each field in its palette slot; the other families, redux-color too, draw every field in the one fill and stroke. An
     /// unreadable value warns and leaves its entry to the theme.
     /// </summary>
-    internal static Charts.PacketPaint PacketPaint(MermaidDocument document, in LayoutSettings options) {
-        var paint = Charts.PacketPaint.For(options.Theme is { Tokens.Family: ThemeFamily.Indigo });
+    internal static PacketPaint PacketPaint(MermaidDocument document, in LayoutSettings options) {
+        var paint = Packet.PacketPaint.For(options.Theme is { Tokens.Family: ThemeFamily.Indigo });
         if (!options.UseSourceTheme || !HasConfiguration(document))
             return paint;
         Found found = Read(document);
@@ -93,7 +93,7 @@ internal static class PacketConfiguration {
             return true;
         }
 
-        static bool Slot(string key, string value, int background, ref Charts.PacketPaint paint) {
+        static bool Slot(string key, string value, int background, ref PacketPaint paint) {
             int? color = null;
             if (VariableSlot(key, "packetBlockFill", out int slot)) {
                 if (!VariableColor(value, background, ref color))

@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Diagramma.Charts;
+namespace Diagramma.Mermaid.Diagrams.Packet;
 
 /// <summary>
 /// The sizes and per-slot paints of a Mermaid 13 packet (its theme table, <c>diagram-packet/src/theme/table.ts</c>) that the

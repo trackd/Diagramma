@@ -6,29 +6,12 @@ namespace Diagramma.Charts;
 /// <summary>An amount that goes from one place to another, by their indexes.</summary>
 internal readonly record struct ChartFlow(int From, int To, double Value);
 
-internal enum MermaidLinkColor : byte { Gradient, Source, Target, Fixed }
-
 /// <summary>Flows between places, as wide as they are large: a Sankey diagram. A hit's series is 0 for a flow and 1 for a place.</summary>
 internal sealed class FlowContent : ChartContent {
-    internal bool MermaidGradient { get; set; }
-    internal bool Mermaid13 { get; set; }
-    internal float? MermaidNodeWidth { get; set; }
-    internal float? MermaidNodePadding { get; set; }
-    internal bool? MermaidShowValues { get; set; }
-    /// <summary>
-    /// Mermaid 13's <c>labelStyle: outlined</c>: a node's label goes left of it in the layers before the one holding the
-    /// largest node, right of it from there on (instead of by which half of the canvas the node is in).
-    /// </summary>
-    internal bool MermaidOutlinedLabels { get; set; }
-    internal string MermaidPrefix { get; set; } = string.Empty;
-    internal string MermaidSuffix { get; set; } = string.Empty;
-    internal string? MermaidAlignment { get; set; }
-    internal MermaidLinkColor LinkColor { get; set; }
-    internal int FixedLinkColor { get; set; }
-    internal int?[]? NodeColors { get; set; }
-    private static readonly int[] MermaidColors = [0x4e79a7, 0xf28e2c, 0xe15759, 0x76b7b2, 0x59a14f, 0xedc949, 0xaf7aa1, 0xff9da7, 0x9c755f, 0xbab0ab];
-    /// <summary>The styled lines of the labels that have any (tags, line breaks, a markdown string), by place; null where the name is the label.</summary>
-    internal List<List<PixelTextLine>?>? Labels { get; set; }
+    /// <summary>What a Mermaid sankey's configuration says; null for a host's.</summary>
+    internal SankeyLook? Look { get; init; }
+    private bool HasLook => Look is not null;
+    private static readonly int[] SankeyColors = [0x4e79a7, 0xf28e2c, 0xe15759, 0x76b7b2, 0x59a14f, 0xedc949, 0xaf7aa1, 0xff9da7, 0x9c755f, 0xbab0ab];
     /// <summary>The places' names.</summary>
     public IList<string> Places { get; } = [];
     /// <summary>What goes between them, not in circles.</summary>
@@ -85,7 +68,7 @@ internal sealed class FlowContent : ChartContent {
     }
 
     /// <summary>A node's total as Mermaid 13's sankey writes it after the name: rounded to two decimals (layout.ts <c>valueText</c>).</summary>
-    internal static string MermaidTotal(double value, CultureInfo culture) =>
+    internal static string SankeyTotal(double value, CultureInfo culture) =>
         (value <= double.MaxValue / 100 ? Math.Floor((value * 100) + 0.5) / 100 : value).ToString("G", culture);
 
     /// <summary>
@@ -126,11 +109,11 @@ internal sealed class FlowContent : ChartContent {
         PixelChart chart = canvas.Chart;
         int count = Places.Count;
         int[]? colors = null;
-        if (MermaidGradient && NodeColors is not null) {
+        if (Look is { NodeColors: { } nodeColors }) {
             colors = new int[count];
             int paletteIndex = 0;
             for (int i = 0; i < count; i++)
-                colors[i] = NodeColors[i] ?? MermaidColors[paletteIndex++ % MermaidColors.Length];
+                colors[i] = nodeColors[i] ?? SankeyColors[paletteIndex++ % SankeyColors.Length];
         }
         double[] incoming = new double[count], outgoing = new double[count];
         var connections = new GraphConnection[Flows.Count];
@@ -152,7 +135,7 @@ internal sealed class FlowContent : ChartContent {
                 throw new ArgumentException("Flows cannot go in circles.");
             layers = Math.Max(layers, ranks[flow.To] + 1);
         }
-        Align(ranks, layers, connections, MermaidAlignment ?? (Mermaid13 ? "justify" : "left"));
+        Align(ranks, layers, connections, Look?.Alignment ?? (HasLook ? "justify" : "left"));
         double Total(int i) => Math.Max(incoming[i], outgoing[i]);
         double maximum = 0;
         for (int i = 0; i < count; i++)
@@ -160,12 +143,12 @@ internal sealed class FlowContent : ChartContent {
         if (double.IsInfinity(maximum))
             throw new ArgumentException("A place's total is too large.");
         canvas.Name = (series, i) => series == 1 ? Places[i] : Places[Flows[i].From] + " → " + Places[Flows[i].To];
-        float top = canvas.Begin(chart.Em(6)), bar = MermaidNodeWidth ?? (Mermaid13 ? 10 : chart.Em(0.8f)), pad = chart.Em(1.7f), gap = Mermaid13 ? 6 : chart.Em(0.4f), wrap = chart.Em(10), margin = chart.Margin;
-        if (Mermaid13) {
+        float top = canvas.Begin(chart.Em(6)), bar = Look?.NodeWidth ?? (HasLook ? 10 : chart.Em(0.8f)), pad = chart.Em(1.7f), gap = HasLook ? 6 : chart.Em(0.4f), wrap = chart.Em(10), margin = chart.Margin;
+        if (HasLook) {
             top -= margin;
             margin = 0;
         }
-        if (maximum == 0 && !MermaidGradient) {
+        if (maximum == 0 && !HasLook) {
             Vector2 empty = canvas.Room(top, chart.Em(20), chart.Em(10));
             canvas.Finish(empty.X + (margin * 2), top + empty.Y + margin);
             return;
@@ -179,34 +162,34 @@ internal sealed class FlowContent : ChartContent {
         var totals = new double[layers];
         var counts = new int[layers];
         var widths = new float[layers];
-        bool showValues = MermaidShowValues ?? true;
-        bool sourceLabels = Mermaid13 || MermaidShowValues.HasValue || MermaidPrefix.Length > 0 || MermaidSuffix.Length > 0;
+        bool showValues = Look?.ShowValues ?? true;
+        bool sourceLabels = HasLook;
         for (int i = 0; i < count; i++) {
             double value = Total(i);
             string label = sourceLabels ? showValues
-                ? Places[i] + " " + MermaidPrefix + MermaidTotal(value, DisplayCulture.OrInvariant(chart.Options.Culture)) + MermaidSuffix
+                ? Places[i] + " " + Look?.Prefix + SankeyTotal(value, DisplayCulture.OrInvariant(chart.Options.Culture)) + Look?.Suffix
                 : Places[i]
-                : Places[i] + (MermaidGradient ? " " : "\n") + PixelChart.Number(value, chart.Options.Culture);
-            if (Mermaid13 && Labels?[i] is { Count: > 0 } lines) {
+                : Places[i] + (HasLook ? " " : "\n") + PixelChart.Number(value, chart.Options.Culture);
+            if (Look?.Labels?[i] is { Count: > 0 } lines) {
                 // The value follows the label's last line, and takes no style from it (diagram-sankey layout/layout.ts nodeLabel).
                 if (showValues)
                     lines[^1].Runs.Add(new(label[Places[i].Length..]));
                 texts[i] = new PixelText(lines, chart.Font with { Size = chart.Font.Size * (14f / 16) }, float.PositiveInfinity, false);
             }
             else
-                texts[i] = Mermaid13 ? new PixelText(label.AsMemory(), chart.Font with { Size = chart.Font.Size * (14f / 16) }, float.PositiveInfinity, false) : chart.Wrap(label, wrap);
+                texts[i] = HasLook ? new PixelText(label.AsMemory(), chart.Font with { Size = chart.Font.Size * (14f / 16) }, float.PositiveInfinity, false) : chart.Wrap(label, wrap);
             totals[ranks[i]] += Total(i) / maximum;
             counts[ranks[i]]++;
             widths[ranks[i]] = MathF.Max(widths[ranks[i]], texts[i].Size.X);
         }
         Vector2 room = canvas.Room(top, 0, chart.Em(22));
-        if (Mermaid13) {
+        if (HasLook) {
             room = new(MathF.Max(1, canvas.Width), MathF.Max(1, canvas.Height - top));
             bar = MathF.Min(bar, room.X / layers);
         }
         // Without room for labels there are none.
         float least = layers * chart.Em(1.5f), labels = Folds.Sum(widths) + (layers * gap * 2) + least;
-        if (!Mermaid13 && ((canvas.HasWidth && room.X < labels) || (canvas.HasHeight && Folds.Max(counts) * ((chart.Line * 2) + gap) > room.Y))) {
+        if (!HasLook && ((canvas.HasWidth && room.X < labels) || (canvas.HasHeight && Folds.Max(counts) * ((chart.Line * 2) + gap) > room.Y))) {
             named = false;
             Array.Clear(widths);
         }
@@ -221,15 +204,15 @@ internal sealed class FlowContent : ChartContent {
                 central = ranks[i];
             }
         }
-        bool outlined = MermaidOutlinedLabels && Mermaid13 && named && layers > 1;
+        bool outlined = Look is { OutlinedLabels: true } && HasLook && named && layers > 1;
         // Mermaid keeps its 400 px plot however many nodes share a column, writing their labels over each other; the plot grows instead
         // so each label keeps its own line, and the view box follows (below).
-        float plot = Mermaid13 && named ? MathF.Max(room.Y, Folds.Max(counts) * chart.Font.Size * (14f / 16)) : room.Y, between = Mermaid13 && layers > 1 ? MathF.Max(0, (room.X - bar) / (layers - 1) - bar)
+        float plot = HasLook && named ? MathF.Max(room.Y, Folds.Max(counts) * chart.Font.Size * (14f / 16)) : room.Y, between = HasLook && layers > 1 ? MathF.Max(0, (room.X - bar) / (layers - 1) - bar)
             : canvas.HasWidth && layers > 1 ? MathF.Max(1, (room.X - (bar * layers) - Folds.Sum(widths) - (named ? ((layers * 2) - 1) * gap : 0)) / (layers - 1)) : chart.Em(7);
         if (!named)
             pad = MathF.Min(pad, plot / (Folds.Max(counts) * 4));
-        float stackGap = Mermaid13 || MermaidNodePadding.HasValue ? MathF.Min((MermaidNodePadding ?? 12) + (Mermaid13 && showValues ? 15 : 0), MathF.Max(0, (plot - Folds.Max(counts)) / Math.Max(1, Folds.Max(counts) - 1)))
-            : MermaidGradient && named ? 12 : named ? gap : pad;
+        float stackGap = HasLook || Look?.NodePadding is not null ? MathF.Min((Look?.NodePadding ?? 12) + (HasLook && showValues ? 15 : 0), MathF.Max(0, (plot - Folds.Max(counts)) / Math.Max(1, Folds.Max(counts) - 1)))
+            : HasLook && named ? 12 : named ? gap : pad;
         // A node takes at least its label's height, so labels of one column never touch.
         double scale = 0;
         foreach (double total in totals) {
@@ -240,16 +223,16 @@ internal sealed class FlowContent : ChartContent {
         }
         for (int i = 0; i < layers; i++) {
             if (totals[i] > 0)
-                scale = Math.Min(scale, Math.Max(canvas.HasHeight ? 1 : chart.Em(4), plot - ((MermaidGradient ? stackGap : pad) * (counts[i] - 1))) / totals[i]);
+                scale = Math.Min(scale, Math.Max(canvas.HasHeight ? 1 : chart.Em(4), plot - ((HasLook ? stackGap : pad) * (counts[i] - 1))) / totals[i]);
         }
         var columns = new float[layers];
         for (int i = 1; i < layers; i++)
-            columns[i] = columns[i - 1] + bar + (Mermaid13 ? 0 : widths[i - 1] + (named ? gap * 2 : 0)) + between;
+            columns[i] = columns[i - 1] + bar + (HasLook ? 0 : widths[i - 1] + (named ? gap * 2 : 0)) + between;
         float lead = 0, trail = 0;
-        if (Mermaid13 && named && layers > 1) {
+        if (HasLook && named && layers > 1) {
             float halo = outlined ? 2 : 0;
             for (int i = 0; i < count; i++) {
-                if (MermaidOutlinedLabels ? ranks[i] < central : margin + columns[ranks[i]] >= room.X / 2)
+                if (Look is { OutlinedLabels: true } ? ranks[i] < central : margin + columns[ranks[i]] >= room.X / 2)
                     lead = MathF.Max(lead, gap + texts[i].Size.X + halo - columns[ranks[i]]);
                 else
                     trail = MathF.Max(trail, columns[ranks[i]] + bar + gap + texts[i].Size.X + halo - room.X);
@@ -260,7 +243,7 @@ internal sealed class FlowContent : ChartContent {
         float height;
         double[] ys = new double[count], inputs = new double[count], outputs = new double[count];
         double[]? starts = null, ends = null;
-        if (Mermaid13) {
+        if (HasLook) {
             // Mermaid 13 places nodes and links by its d3-sankey port, with nodePadding plus 15 for the values (diagram-sankey
             // layout/layout.ts:128-136, layout/d3-sankey.ts).
             double[] values = new double[count], bottoms = new double[count];
@@ -268,7 +251,7 @@ internal sealed class FlowContent : ChartContent {
                 values[i] = Total(i);
             starts = new double[Flows.Count];
             ends = new double[Flows.Count];
-            double ky = D3SankeyLayout.Lay(count, layers, ranks, Flows, values, top, top + plot, (MermaidNodePadding ?? 12) + (showValues ? 15 : 0),
+            double ky = D3SankeyLayout.Lay(count, layers, ranks, Flows, values, top, top + plot, (Look?.NodePadding ?? 12) + (showValues ? 15 : 0),
                 ys, bottoms, starts, ends);
             scale = ky * maximum;
             height = plot;
@@ -305,7 +288,7 @@ internal sealed class FlowContent : ChartContent {
         long labelSteps = 0;
         // The nodes column by column, each from its top, and where each column ends in them.
         int[] order = [], columnEnd = [];
-        if (Mermaid13 && named) {
+        if (HasLook && named) {
             labelY = new float[count];
             order = new int[count];
             columnEnd = new int[layers];
@@ -437,9 +420,9 @@ internal sealed class FlowContent : ChartContent {
             ChartFlow flow = Flows[f];
             float size = (float)(flow.Value / maximum * scale), left = margin + columns[ranks[flow.From]] + bar, right = margin + columns[ranks[flow.To]];
             var points = new Vector2[66];
-            if (Mermaid13)
+            if (HasLook)
                 Ribbon(points, new(left, (float)starts![f] + (size / 2)), new(right, (float)ends![f] + (size / 2)), MathF.Max(1, size) / 2);
-            for (int i = 0; i <= 32 && !Mermaid13; i++) {
+            for (int i = 0; i <= 32 && !HasLook; i++) {
                 float t = i / 32f, u = 1 - t, middle = (left + right) / 2;
                 float x = (u * u * u * left) + (3 * u * t * middle) + (t * t * t * right);
                 float y = Between.Lerp((float)outputs[flow.From], (float)inputs[flow.To], t * t * (3 - (2 * t)));
@@ -451,18 +434,18 @@ internal sealed class FlowContent : ChartContent {
                 if (point.Y - (top + height) is > 0 and < 0.01f)
                     point.Y = top + height;
             }
-            if (MermaidGradient && LinkColor == MermaidLinkColor.Gradient)
+            if (Look is { LinkColor: SankeyLinkColor.Gradient })
                 chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), new(Color(flow.From), 128), new(Color(flow.To), 128)), multiply: true);
-            else if (MermaidGradient)
-                chart.Scene.FillPolygon(points, new RgbaColor(LinkColor switch {
-                    MermaidLinkColor.Source => Color(flow.From),
-                    MermaidLinkColor.Target => Color(flow.To),
-                    _ => FixedLinkColor,
+            else if (HasLook)
+                chart.Scene.FillPolygon(points, new RgbaColor(Look?.LinkColor switch {
+                    SankeyLinkColor.Source => Color(flow.From),
+                    SankeyLinkColor.Target => Color(flow.To),
+                    _ => Look?.FixedLinkColor ?? 0,
                 }, 128), multiply: true);
             else
                 chart.Scene.FillPolygon(points, new RgbaColor(Color(flow.From), 100));
             canvas.Add(points, f, flow.Value);
-            if (!Mermaid13) {
+            if (!HasLook) {
                 outputs[flow.From] += size;
                 inputs[flow.To] += size;
             }
@@ -483,7 +466,7 @@ internal sealed class FlowContent : ChartContent {
                     chart.Block(texts[i], textX, labelY![i] - (labelFont.LineHeight / 2), color: chart.Options.Theme?.Text ?? PixelScene.Foreground, leftAligned: true);
                     labelBottom = MathF.Max(labelBottom, labelY[i] - (labelFont.LineHeight / 2) + texts[i].Size.Y);
                 }
-                else if (Mermaid13) {
+                else if (HasLook) {
                     float y = labelY![i];
                     foreach ((string text, float width) in texts[i].Lines) {
                         chart.Put(text, labelFont, textX, y, width, chart.Options.Theme?.Text ?? PixelScene.Foreground);
@@ -496,7 +479,7 @@ internal sealed class FlowContent : ChartContent {
             }
         }
         // The page's colour behind a label that a bar of the next column leaves too faint to read; the bands are half as strong.
-        for (int i = 0; Mermaid13 && named && i < count; i++) {
+        for (int i = 0; HasLook && named && i < count; i++) {
             float textX = TextX(i), textTop = labelY![i] - (labelFont.LineHeight / 2);
             if (OverFaintBar(ranks[i], textX, textTop, texts[i].Size))
                 chart.Fill(textX - 2, textTop, texts[i].Size.X + 4, texts[i].Size.Y, chart.Options.Theme!.Background, 150, 2);
@@ -512,9 +495,9 @@ internal sealed class FlowContent : ChartContent {
         float TextX(int i) {
             float x = margin + columns[ranks[i]];
             // The side is the one the room was made for, whatever the plot moved right for it.
-            bool before = MermaidOutlinedLabels ? ranks[i] < central : Mermaid13 ? x - lead >= room.X / 2 : ranks[i] == layers - 1;
-            return MermaidGradient && layers > 1 && before
-                ? (Mermaid13 ? x - gap - texts[i].Size.X : MathF.Max(margin, x - gap - texts[i].Size.X))
+            bool before = Look is { OutlinedLabels: true } ? ranks[i] < central : HasLook ? x - lead >= room.X / 2 : ranks[i] == layers - 1;
+            return HasLook && layers > 1 && before
+                ? (HasLook ? x - gap - texts[i].Size.X : MathF.Max(margin, x - gap - texts[i].Size.X))
                 : x + bar + gap;
         }
 
@@ -541,14 +524,14 @@ internal sealed class FlowContent : ChartContent {
         }
 
         // d3 can put an empty node on the plot's foot; its hairline stays inside the plot.
-        float NodeTop(int i, float size) => Mermaid13 ? MathF.Min((float)ys[i], top + height - size) : (float)ys[i];
+        float NodeTop(int i, float size) => HasLook ? MathF.Min((float)ys[i], top + height - size) : (float)ys[i];
 
         float Slot(int i) {
             float size = (float)(Total(i) / maximum * scale);
             return MathF.Max(size, named ? texts[i].Size.Y : 0);
         }
         int Color(int i) => colors is not null ? colors[i]
-            : MermaidGradient ? MermaidColors[i % MermaidColors.Length] : Palette.ChartColors[i % Palette.ChartColors.Length];
+            : HasLook ? SankeyColors[i % SankeyColors.Length] : Palette.ChartColors[i % Palette.ChartColors.Length];
     }
 
     /// <summary>

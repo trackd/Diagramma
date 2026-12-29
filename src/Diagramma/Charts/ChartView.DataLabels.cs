@@ -8,12 +8,12 @@ internal sealed partial class ChartView {
     private const float ValueLabelGap = 4;
 
     private int BarValueLabels() {
-        if (!_model.CartesianSource || !_model.CartesianDataLabels)
+        if (_model.ValueLabels == ValueLabels.None)
             return 0;
         // Mermaid 13's sizing: each bar fits its own size (FittedValueSize); the labels share the smallest of them, leaving
         // out the stubs (under 8 px on a bar thick enough for 8 px) unless every bar is one, capped at the value axis font.
         // A bar whose own size is under the shared one puts its label outside.
-        float cap = MathF.Max(1, MathF.Floor(_model.Typography?.Y.LabelFontSize ?? (_chart.Font.Size * (14f / 16))));
+        float cap = MathF.Max(1, MathF.Floor(_xyLook?.Typography?.Y.LabelFontSize ?? (_chart.Font.Size * (14f / 16))));
         float pooled = float.PositiveInfinity, stubs = float.PositiveInfinity;
         Buffer32<char> bufferStorage = default;
         Span<char> buffer = bufferStorage;
@@ -49,7 +49,7 @@ internal sealed partial class ChartView {
                 float fitted = FittedValueSize(bar, length, out _);
                 if (fitted <= 0)
                     continue;
-                bool outside = _model.CartesianOutsideDataLabels || fitted < size;
+                bool outside = _model.ValueLabels == ValueLabels.Outside || fitted < size;
                 ReadOnlySpan<char> text = buffer[..length];
                 float width = font.Measure(text);
                 Vector2 extent = new(width, height);
@@ -206,5 +206,5 @@ internal sealed partial class ChartView {
 
     /// <summary>A value in its bar: Mermaid 13 writes it in the theme's text colour (diagram-xychart theme/table.ts), where that reads on the bar.</summary>
     private int InkOn(int fill, DiagramTheme? theme) =>
-        _model.MermaidCartesian && theme is not null ? PixelChart.ReadableOn(theme.Text, fill) : PixelChart.ReadableContrast(fill);
+        _xyLook is not null && theme is not null ? PixelChart.ReadableOn(theme.Text, fill) : PixelChart.ReadableContrast(fill);
 }

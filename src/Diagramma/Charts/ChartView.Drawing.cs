@@ -9,7 +9,7 @@ internal sealed partial class ChartView {
     private const float MinimumPlot = 24;
 
     private int Draw(in ChartOptions options, float? availableWidth = null) {
-        bool axes = _model.ShowAxes, legend = _model.ShowLegend, title = _model.ShowTitle;
+        bool axes = _model.ShowAxes, legend = _model.ShowLegend, title = _xyLook?.ShowTitle ?? true;
         while (!(_radial ? LayoutRadial(options, axes, legend, title) : Layout(options, axes, legend, title))) {
             if (legend)
                 legend = false;
@@ -26,8 +26,8 @@ internal sealed partial class ChartView {
         }
         ChartOptions effective = options;
         float naturalWidth = MathF.Max(options.Width > 0 ? options.Width : _right + _end + _chart.Margin, _chart.TitleWidth + 2 * _chart.Margin);
-        if (_model.CartesianSource && availableWidth is float available && naturalWidth > available
-            && (!_model.CartesianDataLabels || _barCount == 0)) {
+        if (_xyLook is not null && availableWidth is float available && naturalWidth > available
+            && (_model.ValueLabels == ValueLabels.None || _barCount == 0)) {
             var candidate = options with { Width = Math.Max(1, (int)MathF.Ceiling(available)) };
             ChartAxisParts across = _layoutAcrossHidden, up = _layoutUpHidden;
             bool hadLegend = _layoutLegend, hadAbove = _above is not null, hadBelow = _below is not null;
@@ -82,27 +82,27 @@ internal sealed partial class ChartView {
     /// <summary>Places the plot. False when a given size leaves it too little room and there is something to give up.</summary>
     private bool Layout(in ChartOptions options, bool axes, bool legend, bool title) {
         PixelChart chart = _chart;
-        if (_model.MermaidCartesian) {
+        if (_xyLook is not null) {
             _x.SetOuterPadding(0);
             _y.SetOuterPadding(0);
         }
         float margin = chart.Margin, gap = chart.Em(0.5f);
-        CartesianTypography? typography = _model.Typography;
+        CartesianTypography? typography = _xyLook?.Typography;
         LabelFont? titleFont = typography?.TitleFontSize is { } authoredTitle ? chart.Font with { Size = authoredTitle }
-            : _model.MermaidCartesian ? chart.Font with { Size = chart.Font.Size * (20f / 16) } : null;
-        _titleTop = chart.Begin(title ? _model.Title : null, titleFont, !_model.MermaidCartesian,
-            color: _model.MermaidCartesian ? chart.Options.Theme?.XyChartTitle ?? chart.Options.Theme?.Text : null,
-            lineHeight: titleFont?.LineHeight, padding: typography?.TitlePadding ?? (_model.MermaidCartesian ? chart.Em(0.625f) : null),
-            emptyHeight: _model.MermaidCartesian ? 0 : null, showTitle: title,
-            wrapWidth: _model.CartesianSource && options.Width > 0 ? MathF.Max(1, options.Width - (2 * margin)) : float.PositiveInfinity);
-        float? reserved = _model.CartesianSource ? _model.PlotReservedSpacePercent ?? (_model.MermaidCartesian ? 50 : null) : null;
-        float innerWidth = MathF.Max(1, options.Width - (_model.MermaidCartesian ? 0 : margin * 2));
-        float innerHeight = MathF.Max(1, options.Height - (_model.MermaidCartesian ? 0 : margin * 2));
+            : _xyLook is not null ? chart.Font with { Size = chart.Font.Size * (20f / 16) } : null;
+        _titleTop = chart.Begin(title ? _model.Title : null, titleFont, _xyLook is null,
+            color: _xyLook is not null ? chart.Options.Theme?.XyChartTitle ?? chart.Options.Theme?.Text : null,
+            lineHeight: titleFont?.LineHeight, padding: typography?.TitlePadding ?? (_xyLook is not null ? chart.Em(0.625f) : null),
+            emptyHeight: _xyLook is not null ? 0 : null, showTitle: title,
+            wrapWidth: _xyLook is not null && options.Width > 0 ? MathF.Max(1, options.Width - (2 * margin)) : float.PositiveInfinity);
+        float? reserved = _xyLook?.PlotReservedSpacePercent;
+        float innerWidth = MathF.Max(1, options.Width - (_xyLook is not null ? 0 : margin * 2));
+        float innerHeight = MathF.Max(1, options.Height - (_xyLook is not null ? 0 : margin * 2));
         float axisWidthRoom = reserved.HasValue && options.Width > 0 ? innerWidth * (1 - reserved.Value / 100) : float.PositiveInfinity;
         float axisHeightRoom = reserved.HasValue && options.Height > 0 ? innerHeight * (1 - reserved.Value / 100) : float.PositiveInfinity;
         // Mermaid 13 measures the title on one line (layout/text.ts: width Infinity) when it asks whether the title fits in
         // what the plot's reserved share leaves (layout.ts allotSpace, Title.calculateSpace).
-        float titleNeed = _model.MermaidCartesian && _titleTop > 0 && titleFont is { } oneLine
+        float titleNeed = _xyLook is not null && _titleTop > 0 && titleFont is { } oneLine
             ? MathF.Min(_titleTop, oneLine.LineHeight + (2 * (typography?.TitlePadding ?? chart.Em(0.625f)))) : _titleTop;
         if (reserved.HasValue && titleNeed > axisHeightRoom)
             _titleTop = chart.Begin(null, emptyHeight: 0, showTitle: false);
@@ -118,7 +118,7 @@ internal sealed partial class ChartView {
             acrossTitle = null;
         if ((upHidden & ChartAxisParts.Title) != 0)
             upTitle = null;
-        bool categories = _x.IsCategory || (!_model.MermaidCartesian && _model.XAxis.Ticks is not null);
+        bool categories = _x.IsCategory || (_xyLook is null && _model.XAxis.Ticks is not null);
         int rows = Rows;
         int points = categories ? Math.Max(1, _x.IsCategory ? _x.Slots : _model.XAxis.Ticks!.Count) : 8;
         float fixedHeight = options.Height - _titleTop - margin;
@@ -133,13 +133,13 @@ internal sealed partial class ChartView {
         }
         float wrapUp = (horizontal && categories) || rows > 0 ? chart.Em(10) : float.PositiveInfinity;
         WrapAll(_upTicks, _upTexts, wrapUp, (upHidden & ChartAxisParts.Labels) == 0, upType.LabelFontSize);
-        if (_model.MermaidCartesian && axes && !string.IsNullOrEmpty(upTitle)) {
+        if (_xyLook is not null && axes && !string.IsNullOrEmpty(upTitle)) {
             LabelFont font = AxisTitleFont(upType.TitleFontSize);
             // Mermaid 13 draws the title on one line; it wraps here to stay on the canvas, and on a chart too short to hold
             // two letters a line it breaks between words only, rather than one letter a line.
             float room = fixedHeight - (chart.Line * 2);
             float available = options.Height > 0 ? room >= font.Size * 2 ? room : WidestWord(upTitle, font) : chart.Em(22);
-            _above = _model.CartesianSource ? chart.WrapBounded(upTitle, font, available)
+            _above = _xyLook is not null ? chart.WrapBounded(upTitle, font, available)
                 : chart.Wrap(upTitle, font, available);
         }
         else
@@ -154,20 +154,20 @@ internal sealed partial class ChartView {
         float labels = Largest(_upTexts).X;
         float upLine = axes ? AxisLineDepth(upType, upHidden) : 0;
         float upTick = axes ? AxisTickDepth(upType, upHidden) : 0;
-        _left = _model.MermaidCartesian && axes
+        _left = _xyLook is not null && axes
             ? upLine + upTick + (labels > 0 ? labels + (2 * (upType.LabelPadding ?? 5)) : 0)
             : MathF.Ceiling(margin + upLine + upTick + (labels > 0 ? labels + (2 * (upType.LabelPadding ?? (gap / 2))) : 0));
-        if (_model.MermaidCartesian && _above is not null)
+        if (_xyLook is not null && _above is not null)
             _left += _above.Size.Y + (2 * (upType.TitlePadding ?? 5));
         float widest = 0;
         foreach ((_, string label) in _acrossTicks)
             widest = MathF.Max(widest, AxisLabelFont(acrossType.LabelFontSize).Measure(label));
-        _end = _model.MermaidCartesian || !axes || across.IsCategory ? 0 : widest / 2;
-        _right = options.Width > 0 ? (_model.MermaidCartesian && axes ? options.Width : MathF.Floor(options.Width - margin - _end))
+        _end = _xyLook is not null || !axes || across.IsCategory ? 0 : widest / 2;
+        _right = options.Width > 0 ? (_xyLook is not null && axes ? options.Width : MathF.Floor(options.Width - margin - _end))
             : _left + MathF.Ceiling(horizontal || !categories ? chart.Em(36) : Math.Clamp(points * (MathF.Min(widest, chart.Em(8)) + gap), chart.Em(36), chart.Em(150)));
         // Mermaid 13 sets its legend right of the plot when it fits beside the plot's reserved share, and drops it whole when not.
         _sideLegend = default;
-        bool side = _model.MermaidCartesian && legend && rows == 0 && options.Width > 0 && options.Height > 0;
+        bool side = _xyLook is not null && legend && rows == 0 && options.Width > 0 && options.Height > 0;
         if (side) {
             Vector2 size = SideLegend(0, 0, false);
             float share = (reserved ?? 50) / 100;
@@ -193,9 +193,9 @@ internal sealed partial class ChartView {
             while (_every < _acrossTexts.Count && most > (step * _every) - (categories && !horizontal ? 2 : gap))
                 _every++;
         }
-        if (!_model.MermaidCartesian)
+        if (_xyLook is null)
             _above = axes && !string.IsNullOrEmpty(upTitle) ? AxisTitle(upTitle, upType.TitleFontSize, plotWidth, true) : null;
-        if (reserved.HasValue && !_model.MermaidCartesian && _above is not null) {
+        if (reserved.HasValue && _xyLook is null && _above is not null) {
             float need = _above.Size.Y + 2 * upType.TitlePadding.GetValueOrDefault();
             if (need <= axisHeightRoom)
                 axisHeightRoom -= need;
@@ -205,12 +205,12 @@ internal sealed partial class ChartView {
             }
         }
         _below = axes && !string.IsNullOrEmpty(acrossTitle) ? AxisTitle(acrossTitle, acrossType.TitleFontSize, plotWidth,
-            !_model.MermaidCartesian) : null;
+            _xyLook is null) : null;
         if (reserved.HasValue && axes) {
             acrossHidden = ReserveAxis(acrossType, acrossHidden, axisHeightRoom, AcrossLabelSize.Y, _below?.Size.Y ?? 0);
             if ((acrossHidden & ChartAxisParts.Labels) != 0) {
                 _acrossTexts.Clear();
-                _right = options.Width > 0 && !_model.MermaidCartesian ? MathF.Floor(options.Width - margin) : _right + _end;
+                _right = options.Width > 0 && _xyLook is null ? MathF.Floor(options.Width - margin) : _right + _end;
                 _end = 0;
                 plotWidth = _right - _left;
             }
@@ -219,34 +219,32 @@ internal sealed partial class ChartView {
         }
         _footer = _acrossTexts.Count == 0 ? 0 : (gap / 2) + AcrossLabelSize.Y;
         float acrossSpace = _footer + (_below is null ? 0 : _below.Size.Y + (2 * (acrossType.TitlePadding ?? (gap / 4))));
-        if (!_model.MermaidCartesian && _acrossTexts.Count > 0 && acrossType.LabelPadding is { } labelPadding)
+        if (_xyLook is null && _acrossTexts.Count > 0 && acrossType.LabelPadding is { } labelPadding)
             acrossSpace += (2 * labelPadding) - (gap / 2);
-        bool acrossTop = _model.MermaidCartesian && horizontal && axes;
+        bool acrossTop = _xyLook is not null && horizontal && axes;
         float acrossLine = axes ? AxisLineDepth(acrossType, acrossHidden) : 0;
         float acrossTick = axes ? AxisTickDepth(acrossType, acrossHidden) : 0;
-        if (_model.MermaidCartesian)
+        if (_xyLook is not null)
             acrossSpace = acrossLine + acrossTick + (_acrossTexts.Count == 0 ? 0 : AcrossLabelSize.Y + (2 * (acrossType.LabelPadding ?? 5)))
                 + (_below is null ? 0 : _below.Size.Y + (2 * (acrossType.TitlePadding ?? 5)));
         else
             acrossSpace += acrossLine + acrossTick;
-        float axisTopGap = !_model.MermaidCartesian && axes ? (reserved.HasValue ? margin : chart.Line / 2) : 0;
-        if (!_model.MermaidCartesian && _above is not null && upType.TitlePadding is { } upPadding)
+        float axisTopGap = _xyLook is null && axes ? (reserved.HasValue ? margin : chart.Line / 2) : 0;
+        if (_xyLook is null && _above is not null && upType.TitlePadding is { } upPadding)
             axisTopGap += 2 * upPadding;
-        _top = MathF.Ceiling(_titleTop + (_model.MermaidCartesian ? 0 : _above?.Size.Y ?? 0) + (acrossTop ? acrossSpace : 0) + axisTopGap);
+        _top = MathF.Ceiling(_titleTop + (_xyLook is not null ? 0 : _above?.Size.Y ?? 0) + (acrossTop ? acrossSpace : 0) + axisTopGap);
         float legendHeight = !legend || side ? 0 : rows > 0 ? HeatLegend(0, 0, 0, false) : Legend(plotWidth, 0, 0, false);
         _layoutLegend = side ? _sideLegend.X > 0 : legend && (!reserved.HasValue || legendHeight <= MathF.Max(0, axisHeightRoom - acrossSpace));
         _layoutAcrossHidden = acrossHidden;
         _layoutUpHidden = upHidden;
         float under = (acrossTop ? 0 : acrossSpace) + (_layoutLegend && !side ? legendHeight : 0);
-        if (_model.CartesianSource && !_model.MermaidCartesian && axes)
-            under = MathF.Max(under, Largest(_upTexts).Y / 2);
-        _bottom = options.Height > 0 ? (_model.MermaidCartesian && axes ? options.Height - under : MathF.Floor(options.Height - margin - under))
+        _bottom = options.Height > 0 ? (_xyLook is not null && axes ? options.Height - under : MathF.Floor(options.Height - margin - under))
             : _top + MathF.Ceiling(horizontal ? MathF.Max(chart.Em(18), (_x.IsCategory ? _x.Slots : categories ? points : 0) * chart.Line * 1.4f) : rows > 0 ? Math.Clamp(rows * chart.Line * 1.4f, chart.Em(6), chart.Em(60)) : chart.Em(22));
         if (_bottom - _top < MinimumPlot && options.Height > 0 && (axes || legend || title))
             return false;
         _right = MathF.Max(_right, _left + 1);
         _bottom = MathF.Max(_bottom, _top + 1);
-        if (_model.MermaidCartesian && axes) {
+        if (_xyLook is not null && axes) {
             float width = _right - _left, height = _bottom - _top;
             Vector2 acrossSize = AcrossLabelSize, upSize = Largest(_upTexts);
             float xLength = horizontal ? height : width, yLength = horizontal ? width : height;
@@ -271,7 +269,7 @@ internal sealed partial class ChartView {
             _y.SetOuterPadding(yPad / yLength);
         }
         _upEvery = 1;
-        if (_model.CartesianSource && !up.IsCategory) {
+        if (_model.ThinTicks && !up.IsCategory) {
             for (int i = 1; i < _upTexts.Count; i++) {
                 float distance = (float)Math.Abs(up.Fraction(_upTicks[i].Value) - up.Fraction(_upTicks[i - 1].Value)) * (_bottom - _top);
                 float needed = (_upTexts[i].Size.Y + _upTexts[i - 1].Size.Y) / 2;
@@ -279,7 +277,7 @@ internal sealed partial class ChartView {
                     _upEvery = Math.Max(_upEvery, (int)MathF.Min(_upTexts.Count, MathF.Ceiling((needed + chart.Em(0.125f)) / distance)));
             }
         }
-        if (_model.CartesianSource && options.Height > 0
+        if (_model.ThinTicks && options.Height > 0
             && TickOverlap(false) > 0.01f && (axes || legend || title))
             return false;
         return true;
@@ -326,28 +324,28 @@ internal sealed partial class ChartView {
         LabelFont font = AxisLabelFont(fontSize);
         foreach ((_, string label) in ticks) {
             float line = font.LineHeight;
-            texts.Add(_model.CartesianSource ? _chart.WrapBounded(label, font, width, lineHeight: line)
+            texts.Add(_xyLook is not null ? _chart.WrapBounded(label, font, width, lineHeight: line)
                 : _chart.Wrap(label, font, width, lineHeight: line));
         }
     }
 
-    private PixelText AxisTitle(string title, float? authored, float width, bool bold) => _model.CartesianSource
+    private PixelText AxisTitle(string title, float? authored, float width, bool bold) => _xyLook is not null
         ? _chart.WrapBounded(title, AxisTitleFont(authored), width, bold)
         : _chart.Wrap(title, AxisTitleFont(authored), width, bold);
 
-    private LabelFont AxisLabelFont(float? authored) => _chart.Font with { Size = authored ?? (_model.MermaidCartesian ? _chart.Font.Size * (14f / 16) : _chart.Font.Size) };
+    private LabelFont AxisLabelFont(float? authored) => _chart.Font with { Size = authored ?? (_xyLook is not null ? _chart.Font.Size * (14f / 16) : _chart.Font.Size) };
     private LabelFont AxisTitleFont(float? authored) => _chart.Font with { Size = authored ?? _chart.Font.Size };
 
     private float AxisLineDepth(CartesianAxisTypography type, ChartAxisParts hidden) =>
-        (hidden & ChartAxisParts.Line) != 0 ? 0 : type.AxisLineWidth ?? (_model.MermaidCartesian ? 2 : 0);
+        (hidden & ChartAxisParts.Line) != 0 ? 0 : type.AxisLineWidth ?? (_xyLook is not null ? 2 : 0);
 
     private float AxisTickDepth(CartesianAxisTypography type, ChartAxisParts hidden) =>
-        (hidden & ChartAxisParts.Ticks) != 0 ? 0 : type.TickLength ?? (_model.MermaidCartesian ? 5 : 0);
+        (hidden & ChartAxisParts.Ticks) != 0 ? 0 : type.TickLength ?? (_xyLook is not null ? 5 : 0);
 
     // Recorded widths are multiples of RasterOptions.LineWidth (1.25 by default).
     private static float AxisStroke(float? authored, float fallback) => authored is { } width ? width * 0.8f : fallback;
 
-    private float AcrossRotation => _horizontal ? 0 : _model.Typography?.X.LabelRotation ?? 0;
+    private float AcrossRotation => _horizontal ? 0 : _xyLook?.Typography?.X.LabelRotation ?? 0;
     private Vector2 AcrossLabelSize => RotatedSize(Largest(_acrossTexts), AcrossRotation);
 
     private static Vector2 RotatedSize(Vector2 size, float angle) {
@@ -374,7 +372,7 @@ internal sealed partial class ChartView {
     /// down. Drawn or only measured; returns its size, zero without a named plot.
     /// </summary>
     private Vector2 SideLegend(float left, float top, bool draw) {
-        float size = _model.Typography?.LegendFontSize ?? 14, padding = _model.Typography?.LegendPadding ?? 10;
+        float size = _xyLook?.Typography?.LegendFontSize ?? 14, padding = _xyLook?.Typography?.LegendPadding ?? 10;
         float marker = size * 0.75f, markerGap = size * 0.35f;
         LabelFont font = _chart.Font with { Size = size };
         DiagramTheme? theme = _chart.Options.Theme;
@@ -414,15 +412,15 @@ internal sealed partial class ChartView {
 
     /// <summary>The legend's entries, in rows from its corner, drawn or only measured. Returns its height.</summary>
     private float Legend(float width, float left, float top, bool draw) {
-        LabelFont font = _chart.Font with { Size = _model.Typography?.LegendFontSize ?? _chart.Font.Size };
-        float padding = _model.Typography?.LegendPadding ?? _chart.Em(0.5f);
+        LabelFont font = _chart.Font with { Size = _xyLook?.Typography?.LegendFontSize ?? _chart.Font.Size };
+        float padding = _xyLook?.Typography?.LegendPadding ?? _chart.Em(0.5f);
         float x = 0, y = 0, rowHeight = 0;
         bool any = false;
         foreach (Plotted series in _series) {
             if (!series.Shown || string.IsNullOrEmpty(series.Source.Name) || series.Kind == ChartKind.BoxPlot)
                 continue;
             float available = MathF.Max(1, width - (font.Size * 2));
-            PixelText text = _model.CartesianSource ? _chart.WrapBounded(series.Source.Name, font, available) : _chart.Wrap(series.Source.Name, font, available);
+            PixelText text = _xyLook is not null ? _chart.WrapBounded(series.Source.Name, font, available) : _chart.Wrap(series.Source.Name, font, available);
             float needs = text.Size.X + (font.Size * 1.3f);
             if (!any) {
                 y += padding;
@@ -434,11 +432,11 @@ internal sealed partial class ChartView {
                 rowHeight = 0;
             }
             if (draw)
-                _chart.Legend(text, left + x, top + y, series.Color, _model.MermaidCartesian ? _chart.Options.Theme?.XyChartLegendText ?? PixelScene.Foreground : PixelScene.Foreground);
+                _chart.Legend(text, left + x, top + y, series.Color, _xyLook is not null ? _chart.Options.Theme?.XyChartLegendText ?? PixelScene.Foreground : PixelScene.Foreground);
             x += needs + font.Size;
             rowHeight = MathF.Max(rowHeight, text.Size.Y);
         }
-        return any ? y + rowHeight + (_model.Typography?.LegendPadding is not null ? padding : 0) : 0;
+        return any ? y + rowHeight + (_xyLook?.Typography?.LegendPadding is not null ? padding : 0) : 0;
     }
 
     private int Paint(in ChartOptions options, bool axes, bool legend) {
@@ -447,7 +445,7 @@ internal sealed partial class ChartView {
         float margin = chart.Margin, gap = chart.Em(0.5f);
         float frameWidth = options.Width > 0 ? options.Width : _right + margin;
         bool horizontal = _horizontal;
-        DiagramTheme? theme = _model.MermaidCartesian ? chart.Options.Theme : null;
+        DiagramTheme? theme = _xyLook is not null ? chart.Options.Theme : null;
         int fallback = theme?.Text ?? PixelScene.Foreground;
         int acrossTitle = (horizontal ? theme?.XyChartYAxisTitle : theme?.XyChartXAxisTitle) ?? fallback;
         int acrossLabel = (horizontal ? theme?.XyChartYAxisLabel : theme?.XyChartXAxisLabel) ?? fallback;
@@ -460,21 +458,21 @@ internal sealed partial class ChartView {
         AxisScale across = horizontal ? _y : _x, up = horizontal ? _x : _y;
         ChartAxisParts acrossHidden = _layoutAcrossHidden;
         ChartAxisParts upHidden = _layoutUpHidden;
-        CartesianAxisTypography acrossType = (horizontal ? _model.Typography?.Y : _model.Typography?.X) ?? default;
-        CartesianAxisTypography upType = (horizontal ? _model.Typography?.X : _model.Typography?.Y) ?? default;
+        CartesianAxisTypography acrossType = (horizontal ? _xyLook?.Typography?.Y : _xyLook?.Typography?.X) ?? default;
+        CartesianAxisTypography upType = (horizontal ? _xyLook?.Typography?.X : _xyLook?.Typography?.Y) ?? default;
         float upLineSpace = AxisLineDepth(upType, upHidden);
         float upTickSpace = AxisTickDepth(upType, upHidden);
         float acrossLineSpace = AxisLineDepth(acrossType, acrossHidden);
         float acrossTickSpace = AxisTickDepth(acrossType, acrossHidden);
-        bool categories = _x.IsCategory || (!_model.MermaidCartesian && _model.XAxis.Ticks is not null);
-        float upTickWidth = AxisStroke(upType.TickWidth, _model.MermaidCartesian ? 1.6f : 0.8f);
-        float acrossTickWidth = AxisStroke(acrossType.TickWidth, _model.MermaidCartesian ? 1.6f : 0.8f);
-        float upAxisWidth = AxisStroke(upType.AxisLineWidth, _model.MermaidCartesian ? 1.6f : 1);
-        float acrossAxisWidth = AxisStroke(acrossType.AxisLineWidth, _model.MermaidCartesian ? 1.6f : 1);
-        bool acrossTop = _model.MermaidCartesian && horizontal;
+        bool categories = _x.IsCategory || (_xyLook is null && _model.XAxis.Ticks is not null);
+        float upTickWidth = AxisStroke(upType.TickWidth, _xyLook is not null ? 1.6f : 0.8f);
+        float acrossTickWidth = AxisStroke(acrossType.TickWidth, _xyLook is not null ? 1.6f : 0.8f);
+        float upAxisWidth = AxisStroke(upType.AxisLineWidth, _xyLook is not null ? 1.6f : 1);
+        float acrossAxisWidth = AxisStroke(acrossType.AxisLineWidth, _xyLook is not null ? 1.6f : 1);
+        bool acrossTop = _xyLook is not null && horizontal;
         int rows = Rows;
         if (_above is not null) {
-            if (_model.MermaidCartesian) {
+            if (_xyLook is not null) {
                 float scale = _above.Size.X > 0 ? MathF.Min(1, (_bottom - _top) / _above.Size.X) : 1;
                 LabelFont font = _above.Font with { Size = _above.Font.Size * scale };
                 float x = (upType.TitlePadding ?? 5) + (font.LineHeight / 2), y = (_top + _bottom) / 2;
@@ -508,14 +506,14 @@ internal sealed partial class ChartView {
             float y = horizontal && !ReverseHorizontalX ? Between.Lerp(_top, _bottom, (float)at) : Between.Lerp(_bottom, _top, (float)at);
             if (upTickSpace > 0 && upTickWidth > 0)
                 chart.Scene.StrokeLine(new(_left - upLineSpace - upTickSpace, y), new(_left - upLineSpace, y), upTick, upTickWidth);
-            if (!_model.MermaidCartesian && !horizontal && (upHidden & ChartAxisParts.Ticks) == 0 && upTickWidth > 0)
+            if (_xyLook is null && !horizontal && (upHidden & ChartAxisParts.Ticks) == 0 && upTickWidth > 0)
                 chart.Scene.StrokeLine(new(_left, y), new(_right, y), PixelChart.Quiet, upTickWidth);
             if ((upHidden & ChartAxisParts.Labels) != 0)
                 continue;
             // Names of rows lower than a line are thinned out.
             if (rows > 0 && i % Math.Max(1, (int)MathF.Ceiling(Largest(_upTexts).Y / ((_bottom - _top) / rows) - 0.01f)) != 0)
                 continue;
-            TickText(_upTexts[i], _left - upLineSpace - upTickSpace - (upType.LabelPadding ?? (_model.MermaidCartesian ? 5 : gap)), y - (_upTexts[i].Size.Y / 2), GeometryAnchor.End, upLabel);
+            TickText(_upTexts[i], _left - upLineSpace - upTickSpace - (upType.LabelPadding ?? (_xyLook is not null ? 5 : gap)), y - (_upTexts[i].Size.Y / 2), GeometryAnchor.End, upLabel);
         }
         float end = 0;
         for (int i = 0; i < _acrossTicks.Count; i++) {
@@ -527,7 +525,7 @@ internal sealed partial class ChartView {
                 float y = acrossTop ? _top - acrossLineSpace : _bottom + acrossLineSpace;
                 chart.Scene.StrokeLine(new(x, y), new(x, y + (acrossTop ? -acrossTickSpace : acrossTickSpace)), acrossTick, acrossTickWidth);
             }
-            if (!_model.MermaidCartesian && (horizontal || !categories) && (acrossHidden & ChartAxisParts.Ticks) == 0 && acrossTickWidth > 0)
+            if (_xyLook is null && (horizontal || !categories) && (acrossHidden & ChartAxisParts.Ticks) == 0 && acrossTickWidth > 0)
                 chart.Scene.StrokeLine(new(x, _top), new(x, _bottom), PixelChart.Quiet, acrossTickWidth);
             if ((acrossHidden & ChartAxisParts.Labels) != 0 || i % _every != 0)
                 continue;
@@ -535,8 +533,8 @@ internal sealed partial class ChartView {
             // End labels of a numeric axis sit at the plot's corners, inside the drawing.
             float middle = across.IsCategory ? x : Math.Clamp(x, MathF.Min(_left, margin + reach), _right + margin + _end);
             float labelTop = acrossTop ? _top - acrossLineSpace - acrossTickSpace - (acrossType.LabelPadding ?? 5) - _acrossTexts[i].Size.Y
-                : _bottom + acrossLineSpace + acrossTickSpace + (acrossType.LabelPadding ?? (_model.MermaidCartesian ? 5 : gap / 2));
-            if (_model.MermaidCartesian && options.Width > 0)
+                : _bottom + acrossLineSpace + acrossTickSpace + (acrossType.LabelPadding ?? (_xyLook is not null ? 5 : gap / 2));
+            if (_xyLook is not null && options.Width > 0)
                 middle = MathF.Min(middle, options.Width - reach); // the canvas keeps its size, so a long last label moves in
             TickText(_acrossTexts[i], MathF.Max(middle, reach), labelTop, GeometryAnchor.Middle, acrossLabel, AcrossRotation);
             end = MathF.Max(end, middle + reach - _right);
@@ -552,23 +550,21 @@ internal sealed partial class ChartView {
             if ((acrossHidden & ChartAxisParts.Line) == 0 && acrossAxisWidth > 0)
                 chart.Scene.StrokeLine(new(_left, y), new(_right, y), acrossLine, acrossAxisWidth);
         }
-        float under = _bottom + (acrossTop ? 0 : _model.MermaidCartesian && axes
+        float under = _bottom + (acrossTop ? 0 : _xyLook is not null && axes
             ? acrossLineSpace + acrossTickSpace + (_acrossTexts.Count == 0 ? 0 : (2 * (acrossType.LabelPadding ?? 5)) + AcrossLabelSize.Y)
             : _footer + (axes ? acrossLineSpace + acrossTickSpace : 0) + (_acrossTexts.Count > 0 && acrossType.LabelPadding is { } p ? (2 * p) - (gap / 2) : 0));
         if (_below is not null) {
-            chart.Block(_below, (_left + _right) / 2, acrossTop ? _titleTop + (acrossType.TitlePadding ?? 5) : under + (acrossType.TitlePadding ?? (_model.MermaidCartesian ? 5 : gap / 2)), GeometryAnchor.Middle, acrossTitle,
-                _model.MermaidCartesian ? LabelDecoration.None : LabelDecoration.Bold, lineHeight: _below.Font.LineHeight);
+            chart.Block(_below, (_left + _right) / 2, acrossTop ? _titleTop + (acrossType.TitlePadding ?? 5) : under + (acrossType.TitlePadding ?? (_xyLook is not null ? 5 : gap / 2)), GeometryAnchor.Middle, acrossTitle,
+                _xyLook is not null ? LabelDecoration.None : LabelDecoration.Bold, lineHeight: _below.Font.LineHeight);
             if (!acrossTop)
-                under += _below.Size.Y + (2 * (acrossType.TitlePadding ?? (_model.MermaidCartesian ? 5 : gap / 4)));
+                under += _below.Size.Y + (2 * (acrossType.TitlePadding ?? (_xyLook is not null ? 5 : gap / 4)));
         }
         if (legend && _sideLegend.X > 0)
             SideLegend(_right, _top + MathF.Max((_bottom - _top - _sideLegend.Y) / 2, 0), true);
         else if (legend)
             under += rows > 0 ? HeatLegend(_left, under, _right - _left, true) : Legend(_right - _left, _left, under, true);
-        if (_model.CartesianSource && !_model.MermaidCartesian && axes)
-            under = MathF.Max(under, _bottom + Largest(_upTexts).Y / 2);
         chart.Finish(options.Width > 0 ? options.Width : _right + MathF.Max(_end, end) + margin, options.Height > 0 ? options.Height : under + margin,
-            _model.MermaidCartesian && axes ? (_left + _right) / 2 : null);
+            _xyLook is not null && axes ? (_left + _right) / 2 : null);
         if (options.Width > 0 || options.Height > 0)
             chart.Resize(options.Width > 0 ? options.Width : chart.Size.X, options.Height > 0 ? options.Height : chart.Size.Y);
         return valueLabels;
@@ -592,7 +588,7 @@ internal sealed partial class ChartView {
                 }
                 return;
             }
-            if (!_model.MermaidCartesian || text.IsStyled) {
+            if (_xyLook is null || text.IsStyled) {
                 chart.Block(text, x, top, anchor, color, lineHeight: text.Font.LineHeight);
                 return;
             }
@@ -644,11 +640,11 @@ internal sealed partial class ChartView {
                     _chart.Scene.FillRectangle(min + (_horizontal ? new Vector2(0, inset) : new(inset, 0)), max - (_horizontal ? new Vector2(0, inset) : new(inset, 0)), 0,
                         new RgbaColor(series.Kind == ChartKind.Waterfall ? WaterfallColor(series, i) : series.Color));
                     // xyChartBarStrokeWidth and xyChartBarStrokeColor outline a bar in any theme; 0 draws none.
-                    float outline = _model.MermaidCartesian ? _chart.Options.Theme?.XyChartBarStrokeWidth ?? _chart.Options.Theme?.Tokens.XyChartBarStrokeWidth ?? 0 : 0;
+                    float outline = _xyLook is not null ? _chart.Options.Theme?.XyChartBarStrokeWidth ?? _chart.Options.Theme?.Tokens.XyChartBarStrokeWidth ?? 0 : 0;
                     if (outline > 0)
                         _chart.Scene.StrokeRectangle(min, max, 0, _chart.Options.Theme?.XyChartBarStroke ?? series.Color, outline * 0.8f);
-                    if (series.Source.SourcePartFirst >= 0)
-                        _chart.Scene.Area(series.Source.SourcePartFirst + i, min, max);
+                    if (series.FirstPart >= 0)
+                        _chart.Scene.Area(series.FirstPart + i, min, max);
                 }
             }
         }
@@ -670,11 +666,11 @@ internal sealed partial class ChartView {
                     Brackets(series);
                     break;
             }
-            if (series.Source.SourcePartFirst >= 0 && series.Kind == ChartKind.Line) {
+            if (series.FirstPart >= 0 && series.Kind == ChartKind.Line) {
                 for (int i = 0; i < series.Count; i++) {
                     Vector2 at = Point(series, i);
                     if (float.IsFinite(at.X) && Inside(at))
-                        _chart.Scene.Area(series.Source.SourcePartFirst + i, at - new Vector2(3), at + new Vector2(3));
+                        _chart.Scene.Area(series.FirstPart + i, at - new Vector2(3), at + new Vector2(3));
                 }
             }
             if (series.Kind is not (ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall))
@@ -781,8 +777,8 @@ internal sealed partial class ChartView {
     private void Emit(Plotted series) {
         if (_clipped.Count > 1) {
             _chart.Scene.StrokePolyline(CollectionsMarshal.AsSpan(_clipped), series.Color, series.Source.LineWidth, series.Source.Dashed);
-            if (series.Source.SourceGroupPart >= 0)
-                _chart.Scene.Line(series.Source.SourceGroupPart, [.. _clipped]);
+            if (series.GroupPart >= 0)
+                _chart.Scene.Line(series.GroupPart, [.. _clipped]);
         }
         _clipped.Clear();
     }
@@ -913,17 +909,16 @@ internal sealed partial class ChartView {
         Span<Vector2> placements = placementBuffer[..16];
         for (int i = 0; i < _model.Annotations.Count; i++) {
             ChartAnnotation note = _model.Annotations[i];
-            note.SourceLabelOmitted = false;
             Vector2 at = Place(note.X, note.Y);
             if (!double.IsFinite(_x.Fraction(note.X)) || !double.IsFinite(_y.Fraction(note.Y)) || !Inside(at))
                 continue;
-            float wrapWidth = note.SourcePart >= 0 ? MathF.Min(_chart.Em(12), MathF.Max(1, _right - _left - 8)) : _chart.Em(12);
+            float wrapWidth = _model.PlaceNotes ? MathF.Min(_chart.Em(12), MathF.Max(1, _right - _left - 8)) : _chart.Em(12);
             // A word longer than a line is broken in a point's label: whole it would find no place, or be wider than the plot.
-            PixelText text = note.SourcePart >= 0 ? _chart.WrapBounded(note.Text, _chart.Font, wrapWidth) : _chart.Wrap(note.Text, wrapWidth);
+            PixelText text = _model.PlaceNotes ? _chart.WrapBounded(note.Text, _chart.Font, wrapWidth) : _chart.Wrap(note.Text, wrapWidth);
             float y = at.Y - text.Size.Y - 2 < _top ? at.Y + 2 : at.Y - text.Size.Y - 2, reach = text.Size.X / 2;
             // One wider than the plot is centred on it.
             float center = reach * 2 > _right - _left ? (_left + _right) / 2 : Math.Clamp(at.X, _left + reach, _right - reach);
-            if (note.SourcePart >= 0) {
+            if (_model.PlaceNotes) {
                 y += y > at.Y ? 2 : -2;
                 placements[0] = new(center - reach, y);
                 placements[1] = new(center - reach, at.Y + 4);
@@ -981,14 +976,14 @@ internal sealed partial class ChartView {
                     }
                 }
                 if (!placed) {
-                    note.SourceLabelOmitted = true;
+                    (OmittedNotes ??= []).Add(i);
                     continue;
                 }
                 (pointLabels ??= []).Add((new(center - reach, y), new(center + reach, y + text.Size.Y)));
             }
             Vector2 corner = new(center - reach, y);
             int captionInk = note.Color ?? ink;
-            if (note.SourcePart >= 0 && CaptionBar(corner, corner + text.Size, out bool within) is int fill) {
+            if (_model.PlaceNotes && CaptionBar(corner, corner + text.Size, out bool within) is int fill) {
                 // No ink reads on a bar and beside it: there the caption stands on the page's colour.
                 if (!within && _chart.Options.Theme is { } page)
                     _chart.Fill(corner.X - 1, corner.Y, text.Size.X + 2, text.Size.Y, page.XyChartBackground ?? page.Background, radius: 2);
@@ -997,8 +992,8 @@ internal sealed partial class ChartView {
                     captionInk = _chart.Options.Theme is null ? InkOn(fill, null) : PixelChart.ReadableOn(ink, fill, 3);
             }
             _chart.Block(text, center, y, GeometryAnchor.Middle, captionInk);
-            if (note.SourcePart >= 0)
-                _chart.Scene.Area(note.SourcePart, new(center - reach, y), new(center + reach, y + text.Size.Y));
+            if (_model.Parts is { } parts)
+                _chart.Scene.Area(parts.Notes[i], new(center - reach, y), new(center + reach, y + text.Size.Y));
         }
     }
 

@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Diagrams.Pie;
+namespace Diagramma.Charts;
 
 /// <summary>
 /// Mermaid 13's pie shares (<c>pieSum</c>, D226): a value's share is <c>value / unit / sum</c> over every section, where

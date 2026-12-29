@@ -3,7 +3,6 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Diagramma.Layout;
 using Diagramma.Layout.Pixels;
-using Diagramma.Mermaid.Diagrams.Pie;
 
 namespace Diagramma.Charts;
 
@@ -26,7 +25,7 @@ internal sealed partial class ChartView {
     private bool IsRadar => _series[First].Kind == ChartKind.Radar;
 
     /// <summary>A plain radar needs a polygon; a Mermaid radar is drawn with any number of axes, as Mermaid draws it.</summary>
-    private int MinSpokes => _model.MermaidRadar ? 0 : 3;
+    private int MinSpokes => _model.Look is RadarLook ? 0 : 3;
 
     /// <summary>
     /// Mermaid's <c>relativeRadius</c> as a part of the radius: the value clamped to [min, max] (to max when max is below min),
@@ -120,12 +119,12 @@ internal sealed partial class ChartView {
         // Of the largest, so the total of large values is finite.
         for (int i = 0; i < series.Count && largest > 0; i++)
             total += double.IsFinite(series.Y[i]) ? series.Y[i] / largest : 0;
-        bool modernPie = _model.MermaidPie;
+        bool modernPie = _model.Look is PieLook;
         // A Mermaid pie writes its shares as Mermaid 13 computes them, over the plain sum of the values, and leaves out the
         // slices under 1%.
-        _pieShares = _model.MermaidPie ? new double[series.Count] : [];
+        _pieShares = _model.Look is PieLook ? new double[series.Count] : [];
         double visible = 0;
-        if (_model.MermaidPie && total > 0) {
+        if (_model.Look is PieLook && total > 0) {
             (double unit, double whole) = PieShares.Total(series.Y.AsSpan(0, series.Count));
             for (int i = 0; i < series.Count; i++) {
                 _pieShares[i] = PieShares.Share(series.Y[i], unit, whole);
@@ -181,13 +180,13 @@ internal sealed partial class ChartView {
         PixelChart chart = _chart;
         float margin = chart.Margin;
         // A Mermaid pie or radar has Mermaid 13's one layout whatever the theme; the theme gives only its colours.
-        _modernPie = _model.MermaidPie;
-        _modernRadar = _model.MermaidRadar;
+        _modernPie = _model.Look is PieLook;
+        _modernRadar = _model.Look is RadarLook;
         if (_modernRadar)
             return LayoutMermaidRadar(axes, legend, title);
         if (_modernPie) {
-            LabelFont font = PieFont(_model.MermaidPiePaint.LegendSize, 17);
-            LabelFont titleFont = PieFont(_model.MermaidPiePaint.TitleSize, 25);
+            LabelFont font = PieFont(_pieLook.Paint.LegendSize, 17);
+            LabelFont titleFont = PieFont(_pieLook.Paint.TitleSize, 25);
             _entries = legend ? Entries() : [];
             _pieLegendWidth = 0;
             _pieLegendRuns = legend ? StyledEntries(font) : null;
@@ -200,7 +199,7 @@ internal sealed partial class ChartView {
                 foreach (Range line in text.AsSpan().Split('\n'))
                     _pieLegendWidth = MathF.Max(_pieLegendWidth, font.Measure(text[line]));
             }
-            string position = _model.MermaidPieLegendPosition;
+            string position = _pieLook.LegendPosition;
             // Mermaid 13 (diagram-pie layout/layout.ts legendColumns): a row is 22 px and taller by its label's extra lines;
             // a legend taller than the pie's circle breaks into columns of the circle's height, except over the pie.
             (_pieLegendColumn, _pieLegendTop) = (new int[_entries.Count], new float[_entries.Count]);
@@ -227,7 +226,7 @@ internal sealed partial class ChartView {
             float titleWidth = MathF.Max(PieCanvas, availableWidth) - chart.Margin * 2;
             float titleWrap = title && availableWidth > 0 && !string.IsNullOrEmpty(heading) && titleFont.Measure(heading) > titleWidth
                 ? MathF.Max(titleFont.Size, titleWidth) : float.PositiveInfinity;
-            _titleTop = chart.Begin(title ? _model.Title : null, titleFont, false, columns > 1 ? _center.X : PieMiddle, 20, chart.Options.Theme?.PieTitle ?? chart.Options.Theme?.Text, wrapWidth: titleWrap, runs: title ? _model.MermaidPieTitle : null);
+            _titleTop = chart.Begin(title ? _model.Title : null, titleFont, false, columns > 1 ? _center.X : PieMiddle, 20, chart.Options.Theme?.PieTitle ?? chart.Options.Theme?.Text, wrapWidth: titleWrap, runs: title ? _pieLook.Title : null);
             // The title's last line has its baseline at 25 (layout.ts titleBox: titleY, extra lines grow up), and the drawing grows
             // above by what passes its top.
             float titleExtra = 0;
@@ -258,7 +257,7 @@ internal sealed partial class ChartView {
                 float middle = columns > 1 ? _center.X : PieMiddle, reach = chart.TitleWidth / 2;
                 (least.X, _radialSize.X) = (MathF.Min(0, middle - reach), MathF.Max(_radialSize.X, middle + reach));
             }
-            if (_model.MermaidPieTextPosition > 1)
+            if (_pieLook.TextPosition > 1)
                 IncludeShares(ref least);
             if (least != Vector2.Zero) {
                 (_center, _legendAt, _radialSize, _pieTitleShift) = (_center - least, _legendAt - least, _radialSize - least, -least.X);
@@ -328,8 +327,8 @@ internal sealed partial class ChartView {
     /// </summary>
     private bool LayoutMermaidRadar(bool axes, bool legend, bool title) {
         PixelChart chart = _chart;
-        RadarCanvas canvas = _model.MermaidRadarCanvas ?? RadarCanvas.Mermaid;
-        RadarPaint paint = _model.MermaidRadarPaint;
+        RadarCanvas canvas = _radarLook.Canvas ?? RadarCanvas.Mermaid;
+        RadarPaint paint = _radarLook.Paint;
         LabelFont font = RadarAxisFont, legendFont = RadarLegendFont;
         LabelFont titleFont = chart.Options.Theme?.Tokens.Font(chart.Font) ?? chart.Font;
         _entries = legend ? Entries() : [];
@@ -345,7 +344,7 @@ internal sealed partial class ChartView {
                 for (int i = 0; i < _spokes; i++)
                     Disc(_center + (Direction(i) * _radius), ringStroke);
         }
-        float axisLength = _radius * (_model.MermaidRadarAxisScaleFactor ?? 1), labelRadius = (_radius * (_model.MermaidRadarAxisLabelFactor ?? 1.05f)) + 4;
+        float axisLength = _radius * (_radarLook.AxisScaleFactor ?? 1), labelRadius = (_radius * (_radarLook.AxisLabelFactor ?? 1.05f)) + 4;
         for (int i = 0; i < _spokes; i++) {
             Disc(_center, paint.AxisStrokeWidth / 2);
             Disc(_center + (Direction(i) * axisLength), paint.AxisStrokeWidth / 2);
@@ -361,7 +360,7 @@ internal sealed partial class ChartView {
             Box(_spokeBoxes[i], size);
         }
         // A curve's Bézier segments stay inside the hull of their points and control points.
-        float tension = _model.MermaidRadarCurveTension ?? 0.17f, curveStroke = paint.CurveStrokeWidth / 2;
+        float tension = _radarLook.CurveTension ?? 0.17f, curveStroke = paint.CurveStrokeWidth / 2;
         foreach (Plotted series in _series) {
             bool whole = series.Shown && _spokes > 0;
             for (int i = 0; i < _spokes && whole; i++)
@@ -463,7 +462,7 @@ internal sealed partial class ChartView {
 
     /// <summary>Widens a Mermaid pie's box, from <paramref name="low"/> to <see cref="_radialSize"/>, to the shares written outside its circle.</summary>
     private void IncludeShares(ref Vector2 low) {
-        LabelFont font = PieFont(_model.MermaidPiePaint.SectionSize, 17);
+        LabelFont font = PieFont(_pieLook.Paint.SectionSize, 17);
         Buffer16<char> buffer = default;
         Span<char> text = buffer;
         for (int i = 0; i < _pieShares.Length; i++) {
@@ -471,17 +470,17 @@ internal sealed partial class ChartView {
             if (end <= start)
                 continue;
             float half = font.Measure(text[..PieShares.Format(_pieShares[i], text)]) / 2;
-            Vector2 anchor = _center + (Turn((start + end) / 2) * (_radius * _model.MermaidPieTextPosition));
+            Vector2 anchor = _center + (Turn((start + end) / 2) * (_radius * _pieLook.TextPosition));
             low = Vector2.Min(low, new(anchor.X - half, anchor.Y - font.Ascent));
             _radialSize = Vector2.Max(_radialSize, new(anchor.X + half, anchor.Y - font.Ascent + font.LineHeight));
         }
     }
 
     /// <summary>A modern radar's spoke names, at <c>radarAxisLabelFontSize</c> (12 px of a 16 px font unless set).</summary>
-    private LabelFont RadarAxisFont => _chart.Font with { Size = _chart.Font.Size * _model.MermaidRadarPaint.AxisLabelFontSize / 16 };
+    private LabelFont RadarAxisFont => _chart.Font with { Size = _chart.Font.Size * _radarLook.Paint.AxisLabelFontSize / 16 };
 
     /// <summary>A modern radar's legend names, at <c>radarLegendFontSize</c>.</summary>
-    private LabelFont RadarLegendFont => _chart.Font with { Size = _chart.Font.Size * _model.MermaidRadarPaint.LegendFontSize / 16 };
+    private LabelFont RadarLegendFont => _chart.Font with { Size = _chart.Font.Size * _radarLook.Paint.LegendFontSize / 16 };
     // The redux and neo families keep the classic slices, faded with black outlines, whatever their palette (diagram-pie theme/table.ts).
     private bool ModernPieSlots => _modernPie && _chart.Options.Theme is { Tokens.Family: ThemeFamily.Indigo };
     private float _pieLegendWidth;
@@ -511,7 +510,7 @@ internal sealed partial class ChartView {
         Plotted first = _series[First];
         if (IsRadar) {
             foreach (Plotted series in _series) {
-                if (series.Shown && (series.Source.Name is { Length: > 0 } || _model.MermaidRadar && series.Source.Name is not null))
+                if (series.Shown && (series.Source.Name is { Length: > 0 } || _model.Look is RadarLook && series.Source.Name is not null))
                     entries.Add((series.Source.Name!, series.Color));
             }
             return entries;
@@ -554,7 +553,7 @@ internal sealed partial class ChartView {
 
     /// <summary>The Mermaid pie's legend entries whose names draw styled runs, laid out with their values; null when none does.</summary>
     private PixelText?[]? StyledEntries(LabelFont font) {
-        if (_model.MermaidPieLabels is not { } labels)
+        if (_pieLook.Labels is not { } labels)
             return null;
         var entries = new PixelText?[_entries.Count];
         Plotted first = _series[First];
@@ -574,7 +573,7 @@ internal sealed partial class ChartView {
 
     private void PaintRadial(in ChartOptions options) {
         PixelChart chart = _chart;
-        int sourceFirst = _series[First].Kind == ChartKind.Pie ? _series[First].Source.SourcePartFirst : -1;
+        int sourceFirst = _series[First].Kind == ChartKind.Pie ? _series[First].FirstPart : -1;
         if (sourceFirst >= 0) {
             int areas = _entries.Count;
             for (int i = 0; i < _series[First].Count; i++) {
@@ -598,7 +597,7 @@ internal sealed partial class ChartView {
         chart.Scene.MarksAt = chart.Scene.Count;
         float y = _legendAt.Y;
         if (_modernPie) {
-            LabelFont font = PieFont(_model.MermaidPiePaint.LegendSize, 17);
+            LabelFont font = PieFont(_pieLook.Paint.LegendSize, 17);
             for (int i = 0; i < _entries.Count; i++) {
                 (string text, int color) = _entries[i];
                 float x = _legendAt.X + (_pieLegendColumn[i] * ((2 * PieLegendRow) + _pieLegendWidth));
@@ -607,7 +606,7 @@ internal sealed partial class ChartView {
                 // classic) where the slot has one, else in its fill at the SVG default 1 px; the scene widens strokes by 1.25.
                 chart.Fill(x, y, PieSwatch, PieSwatch, color, ModernPieSlots ? SlotAlpha(i) : (byte)255);
                 RgbaColor? own = OwnStroke(i);
-                float legendStroke = own is not null ? (_model.MermaidPiePaint.LegendStrokeWidth ?? (ModernPieSlots ? 1.5f : 1)) * 0.8f : 0.8f;
+                float legendStroke = own is not null ? (_pieLook.Paint.LegendStrokeWidth ?? (ModernPieSlots ? 1.5f : 1)) * 0.8f : 0.8f;
                 chart.Scene.StrokeRectangle(new(x, y), new(x + PieSwatch, y + PieSwatch), 0, own ?? new RgbaColor(color), legendStroke);
                 // A label of several lines keeps its first line where a one-line label sits; the rest follow a line apart.
                 float textWidth = 0, lineY = y + (PieSwatch / 2);
@@ -632,7 +631,7 @@ internal sealed partial class ChartView {
         else if (_modernRadar) {
             // Mermaid steps a row by 20 px whatever the swatch and font size, and hangs the name from the row's top.
             LabelFont font = RadarLegendFont;
-            RadarPaint paint = _model.MermaidRadarPaint;
+            RadarPaint paint = _radarLook.Paint;
             float box = paint.LegendBoxSize;
             foreach ((string text, int color) in _entries) {
                 chart.Fill(_legendAt.X, y, box, box, color, RadarPaint.Alpha(paint.CurveOpacity));
@@ -695,21 +694,21 @@ internal sealed partial class ChartView {
             else
                 Ring(hole * scale, _radius * scale, start, end, new RgbaColor(color, SliceAlpha(i, true)));
             // The slice's area is its ring's outline, worked out when a hit test or an interaction region asks for it.
-            if (series.Source.SourcePartFirst >= 0)
-                _chart.Scene.Area(series.Source.SourcePartFirst + i, new RingOutline(_center, hole * scale, _radius * scale, start, end));
+            if (series.FirstPart >= 0)
+                _chart.Scene.Area(series.FirstPart + i, new RingOutline(_center, hole * scale, _radius * scale, start, end));
         }
         Buffer16<char> percentageBuffer = default;
         Span<char> percentage = percentageBuffer;
         Vector2 lastSpot = default, firstSpot = default;
         float lastWidth = 0, firstWidth = 0;
-        LabelFont percentageFont = _modernPie ? PieFont(_model.MermaidPiePaint.SectionSize, 17) : _chart.Font;
+        LabelFont percentageFont = _modernPie ? PieFont(_pieLook.Paint.SectionSize, 17) : _chart.Font;
         for (int i = 0; i < series.Count; i++) {
             (double start, double end) = Slice(i);
             double share = end - start, sweep = share * Math.Tau;
             if (share <= 0)
                 continue;
             int written;
-            if (_model.MermaidPie)
+            if (_model.Look is PieLook)
                 written = PieShares.Format(_pieShares[i], percentage);
             else {
                 (share * 100).TryFormat(percentage, out written, "0.#", DisplayCulture.OrInvariant(_chart.Options.Culture));
@@ -717,7 +716,7 @@ internal sealed partial class ChartView {
             }
             ReadOnlySpan<char> caption = percentage[..written];
             float textWidth = percentageFont.Measure(caption);
-            float at = _modernPie ? _radius * _model.MermaidPieTextPosition : hole == 0 ? _radius * 0.72f : (hole + _radius) / 2;
+            float at = _modernPie ? _radius * _pieLook.TextPosition : hole == 0 ? _radius * 0.72f : (hole + _radius) / 2;
             // Mermaid 13 writes every drawn slice's share, however narrow. Here a share is left out only where its level box
             // would run into the last share written (or, at the end of the circle, the first). The other appearances write a
             // share only where it fits inside its slice, at the radius it is written at.
@@ -746,25 +745,25 @@ internal sealed partial class ChartView {
             bWidth > 0 && MathF.Abs(a.X - b.X) < (aWidth + bWidth) / 2 && MathF.Abs(a.Y - b.Y) < percentageFont.LineHeight;
         bool empty = series.Count == 0 || _ends[^1] == 0;
         // A slice's outline is drawn at the slice's opacity (render.ts: the path's `opacity` is pieOpacity, 0.7 unless set).
-        byte outlineAlpha = _model.MermaidPieOpacity is { } opacity ? (byte)MathF.Round(opacity * 255, MidpointRounding.AwayFromZero) : (byte)179;
+        byte outlineAlpha = _pieLook.Opacity is { } opacity ? (byte)MathF.Round(opacity * 255, MidpointRounding.AwayFromZero) : (byte)179;
         // A theme's slices can be as pale as its background, so they have outlines.
         if (_chart.Options.Theme is null && !empty)
             return;
-        PiePaint paint = _model.MermaidPiePaint;
+        PiePaint paint = _pieLook.Paint;
         if (ModernPieSlots) {
             // Mermaid 13's indigo family hides the outer circle but for an empty pie, which takes pieEmptyStrokeColor
             // (the author's outer circle colour, else nodeBorder).
             int? outerColor = _chart.Options.Theme?.PieOuterStroke;
             RgbaColor outerInk = empty ? paint.EmptyStroke ?? new RgbaColor(outerColor ?? _chart.Options.Theme!.NodeStroke)
                 : new RgbaColor(outerColor ?? 0, outerColor is null ? (byte)0 : (byte)255);
-            _chart.Scene.StrokeEllipse(_center, new(_radius + ((_model.MermaidPiePaint.OuterStrokeWidth ?? 2) / 2)), outerInk, OuterStroke);
+            _chart.Scene.StrokeEllipse(_center, new(_radius + ((_pieLook.Paint.OuterStrokeWidth ?? 2) / 2)), outerInk, OuterStroke);
             for (int i = 0; i < series.Count; i++) {
                 (double start, double end) = Slice(i);
                 if (end <= start)
                     continue;
                 RgbaColor own = OwnStroke(i)!.Value;
                 // An authored pieOpacity fades the whole slice, its outline too; the family's own slices are opaque.
-                if (_model.MermaidPieOpacity is { } faded && i != _model.MermaidPieHighlight)
+                if (_pieLook.Opacity is { } faded && i != _pieLook.Highlight)
                     own = own with { Alpha = (byte)MathF.Round(own.Alpha * faded, MidpointRounding.AwayFromZero) };
                 SliceOutline(i, start, end, own, Scale(i));
             }
@@ -772,7 +771,7 @@ internal sealed partial class ChartView {
         }
         if (_modernPie) {
             int outer = _chart.Options.Theme?.PieOuterStroke ?? 0x000000;
-            _chart.Scene.StrokeEllipse(_center, new(_radius + ((_model.MermaidPiePaint.OuterStrokeWidth ?? 2) / 2)), empty && paint.EmptyStroke is { } emptyInk ? emptyInk : new RgbaColor(outer), OuterStroke);
+            _chart.Scene.StrokeEllipse(_center, new(_radius + ((_pieLook.Paint.OuterStrokeWidth ?? 2) / 2)), empty && paint.EmptyStroke is { } emptyInk ? emptyInk : new RgbaColor(outer), OuterStroke);
             // An empty pie draws only its outer circle (render.ts: no slices).
             if (!empty)
                 _chart.Scene.StrokeEllipse(_center, new(_radius), new RgbaColor(_chart.Options.Theme?.PieStroke ?? 0x000000, outlineAlpha), SliceStroke);
@@ -794,7 +793,7 @@ internal sealed partial class ChartView {
                 SliceOutline(i, start, end, own with { Alpha = (byte)((own.Alpha * SliceAlpha(i, false) + 127) / 255) }, Scale(i));
         }
         // The highlighted slice keeps its outline where it stands out of the circle.
-        if (_model.MermaidPieHighlight is var lit && lit >= 0 && lit < series.Count && !(_modernPie && OwnStroke(lit) is not null)) {
+        if (_pieLook.Highlight is var lit && lit >= 0 && lit < series.Count && !(_modernPie && OwnStroke(lit) is not null)) {
             (double start, double end) = Slice(lit);
             if (end > start)
                 SliceOutline(lit, start, end, new RgbaColor(_modernPie ? _chart.Options.Theme?.PieStroke ?? 0x000000 : PixelScene.Foreground), HighlightScale);
@@ -817,22 +816,22 @@ internal sealed partial class ChartView {
     /// the author's <c>pieStrokeColor</c>, then the slot's colour; <see langword="null"/> where the slot has none (classic).
     /// </summary>
     private RgbaColor? OwnStroke(int i) =>
-        _model.MermaidPiePaint.Stroke(i) is { } own ? own
+        _pieLook.Paint.Stroke(i) is { } own ? own
         : ModernPieSlots ? new RgbaColor(_chart.Options.Theme?.PieStroke ?? _chart.PieColor(i)) : null;
 
     /// <summary>Mermaid's <c>highlightSlice</c> scale about the centre (packages/diagram-pie/src/layout/metrics.ts:16-17).</summary>
     private const float HighlightScale = 1.05f;
 
-    private float Scale(int i) => i == _model.MermaidPieHighlight ? HighlightScale : 1;
+    private float Scale(int i) => i == _pieLook.Highlight ? HighlightScale : 1;
 
     /// <summary>Mermaid's 2 px slice outlines, at the width written: the scene widens strokes by 1.25.</summary>
     private const float PieStroke = 1.6f;
 
     /// <summary>The slices' outline in scene units: <c>pieStrokeWidth</c> where authored (a CSS pixel is 0.8), else 2 px.</summary>
-    private float SliceStroke => _model.MermaidPiePaint.StrokeWidth is { } width ? width * 0.8f : PieStroke;
+    private float SliceStroke => _pieLook.Paint.StrokeWidth is { } width ? width * 0.8f : PieStroke;
 
     /// <summary>The outer circle's outline in scene units: <c>pieOuterStrokeWidth</c> where authored, else 2 px.</summary>
-    private float OuterStroke => _model.MermaidPiePaint.OuterStrokeWidth is { } width ? width * 0.8f : PieStroke;
+    private float OuterStroke => _pieLook.Paint.OuterStrokeWidth is { } width ? width * 0.8f : PieStroke;
 
     /// <summary>A modern pie font: the authored CSS size, else Mermaid 13's (17 or 25 px of a 16 px font).</summary>
     private LabelFont PieFont(float? authored, float size) => _chart.Font with { Size = authored ?? _chart.Font.Size * (size / 16) };
@@ -843,11 +842,11 @@ internal sealed partial class ChartView {
     /// </summary>
     private byte SliceAlpha(int i, bool ring) {
         // A highlighted slice is opaque (v12's `.highlighted { opacity: 1 }`): its fill as the theme paints it, without pieOpacity.
-        if (i == _model.MermaidPieHighlight)
+        if (i == _pieLook.Highlight)
             return _modernPie && ModernPieSlots ? SlotAlpha(i) : (byte)255;
         if (!_modernPie)
             return 255;
-        if (_model.MermaidPieOpacity is not { } opacity)
+        if (_pieLook.Opacity is not { } opacity)
             return ModernPieSlots ? SlotAlpha(i) : (byte)179;
         return (byte)MathF.Round(opacity * (ModernPieSlots ? SlotAlpha(i) : 255), MidpointRounding.AwayFromZero);
     }
@@ -919,26 +918,26 @@ internal sealed partial class ChartView {
             return;
         int graticule = _modernRadar ? _chart.Options.Theme?.RadarGraticule ?? 0xdedede : 0xdedede;
         int rings = _model.Rings ?? 5;
-        RadarPaint paint = _model.MermaidRadarPaint;
+        RadarPaint paint = _radarLook.Paint;
         float ringWidth = _modernRadar ? RadarPaint.Stroke(paint.GraticuleStrokeWidth) : 0.8f;
         RgbaColor ringFill = new(graticule, _modernRadar ? RadarPaint.Alpha(paint.GraticuleOpacity) : (byte)77);
         for (int ring = 1; ring <= rings; ring++) {
             float at = _radius * ring / rings;
             if (!_model.PolygonRings) {
-                if (_model.MermaidRadar)
+                if (_model.Look is RadarLook)
                     _chart.Scene.FillEllipse(_center, new(at), ringFill);
-                _chart.Scene.StrokeEllipse(_center, new(at), _model.MermaidRadar ? new RgbaColor(graticule) : PixelChart.Quiet, ringWidth);
+                _chart.Scene.StrokeEllipse(_center, new(at), _model.Look is RadarLook ? new RgbaColor(graticule) : PixelChart.Quiet, ringWidth);
                 continue;
             }
             _run.Clear();
             for (int i = 0; i < _spokes; i++)
                 _run.Add(_center + (Direction(i) * at));
-            if (_model.MermaidRadar)
+            if (_model.Look is RadarLook)
                 _chart.Scene.FillPolygon(CollectionsMarshal.AsSpan(_run), ringFill);
-            _chart.Scene.StrokePolygon(CollectionsMarshal.AsSpan(_run), _model.MermaidRadar ? new RgbaColor(graticule) : PixelChart.Quiet, ringWidth);
+            _chart.Scene.StrokePolygon(CollectionsMarshal.AsSpan(_run), _model.Look is RadarLook ? new RgbaColor(graticule) : PixelChart.Quiet, ringWidth);
         }
         for (int i = 0; i < _spokes; i++) {
-            Vector2 tip = _center + (Direction(i) * _radius * (_model.MermaidRadarAxisScaleFactor ?? 1));
+            Vector2 tip = _center + (Direction(i) * _radius * (_radarLook.AxisScaleFactor ?? 1));
             if (_modernRadar)
                 _chart.Scene.StrokeLine(_center, tip, _chart.Options.Theme is { } axisTheme ? axisTheme.RadarAxis ?? axisTheme.Line : PixelScene.Foreground, RadarPaint.Stroke(paint.AxisStrokeWidth));
             else
@@ -949,8 +948,8 @@ internal sealed partial class ChartView {
                 // Each line centred in the label's box, as Mermaid writes a middle-anchored label.
                 LabelFont font = RadarAxisFont;
                 Vector2 corner = _spokeBoxes[i], size = _spokeTexts[i].Size;
-                if (_model.SourceAxisPartFirst >= 0)
-                    _chart.Scene.Area(_model.SourceAxisPartFirst + i, corner, corner + size);
+                if (_model.Parts is { AxisFirst: >= 0 and var axisFirst })
+                    _chart.Scene.Area(axisFirst + i, corner, corner + size);
                 // A spoke an axisScaleFactor carries through its own label is masked behind it, so the label can be read.
                 Vector2 middle = corner + (size / 2);
                 if (Vector2.Distance(_center, tip) >= Vector2.Distance(_center, middle) - Vector2.Dot(Vector2.Abs(Direction(i)), size / 2))
@@ -969,9 +968,6 @@ internal sealed partial class ChartView {
                 continue;
             }
             Vector2 text = _center + Label(i, _radius);
-            Vector2 reach = _spokeTexts[i].Size / 2;
-            if (_model.SourceAxisPartFirst >= 0)
-                _chart.Scene.Area(_model.SourceAxisPartFirst + i, text - reach, text + reach);
             _chart.Block(_spokeTexts[i], text.X, text.Y - (_spokeTexts[i].Size.Y / 2), GeometryAnchor.Middle);
         }
         foreach (Plotted series in _series) {
@@ -984,12 +980,12 @@ internal sealed partial class ChartView {
                     _run.Add(at);
             }
             if (_run.Count == _spokes) {
-                if (_model.MermaidRadar && !_model.PolygonRings)
+                if (_model.Look is RadarLook && !_model.PolygonRings)
                     RoundRadarCurve();
                 _chart.Scene.FillPolygon(CollectionsMarshal.AsSpan(_run), new RgbaColor(series.Color, _modernRadar ? RadarPaint.Alpha(paint.CurveOpacity) : (byte)60));
                 _chart.Scene.StrokePolygon(CollectionsMarshal.AsSpan(_run), series.Color, _modernRadar ? RadarPaint.Stroke(paint.CurveStrokeWidth) : series.Source.LineWidth);
-                if (series.Source.SourceGroupPart >= 0)
-                    _chart.Scene.Area(series.Source.SourceGroupPart, [.. _run]);
+                if (series.GroupPart >= 0)
+                    _chart.Scene.Area(series.GroupPart, [.. _run]);
             }
             else {
                 // A missing value leaves the outline open, and nothing to fill.
@@ -1003,8 +999,8 @@ internal sealed partial class ChartView {
             for (int i = 0; i < _spokes; i++) {
                 Vector2 at = Vertex(series, i);
                 bool alone = !float.IsFinite(Vertex(series, (i + 1) % _spokes).X) && !float.IsFinite(Vertex(series, (i + _spokes - 1) % _spokes).X);
-                if (float.IsFinite(at.X) && series.Source.SourcePartFirst >= 0)
-                    _chart.Scene.Area(series.Source.SourcePartFirst + i, at - new Vector2(3), at + new Vector2(3));
+                if (float.IsFinite(at.X) && series.FirstPart >= 0)
+                    _chart.Scene.Area(series.FirstPart + i, at - new Vector2(3), at + new Vector2(3));
                 if (float.IsFinite(at.X) && (marked || alone))
                     _chart.Scene.FillEllipse(at, new(_chart.Em(0.2f)), series.Color);
             }
@@ -1014,7 +1010,7 @@ internal sealed partial class ChartView {
     private void RoundRadarCurve() {
         Vector2[] vertices = [.. _run];
         _run.Clear();
-        float tension = _model.MermaidRadarCurveTension ?? 0.17f;
+        float tension = _radarLook.CurveTension ?? 0.17f;
         for (int i = 0; i < vertices.Length; i++) {
             Vector2 a = vertices[i], b = vertices[(i + 1) % vertices.Length];
             Vector2 c1 = a + ((b - vertices[(i + vertices.Length - 1) % vertices.Length]) * tension);
@@ -1030,7 +1026,7 @@ internal sealed partial class ChartView {
     /// <summary>How far out a radar value is, as a part of the radius; NaN for a value that is not drawn.</summary>
     private double Part(Plotted series, int i) =>
         i >= series.Count || double.IsNaN(series.Y[i]) ? double.NaN
-        : _model.MermaidRadarRange is var (minimum, maximum) ? RadarShare(series.Y[i], minimum, maximum)
+        : _radarLook.Range is var (minimum, maximum) ? RadarShare(series.Y[i], minimum, maximum)
         : _y.Fraction(series.Y[i]);
 
     private Vector2 Vertex(Plotted series, int i) {
