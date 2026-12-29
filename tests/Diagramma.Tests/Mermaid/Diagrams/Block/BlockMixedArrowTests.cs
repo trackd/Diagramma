@@ -9,7 +9,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Block;
 public sealed class BlockMixedArrowTests {
     private static BlockMention Arrow(MermaidDocument document) {
         foreach (BlockMention mention in document.Descendants<BlockMention>())
-            if (mention.Arrow != BlockArrowDirection.None)
+            if (mention.Arrow is not null)
                 return mention;
         throw new InvalidOperationException("Missing block arrow.");
     }

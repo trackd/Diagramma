@@ -9,4 +9,16 @@ internal static class BuilderParts {
             parts.Add(null); // another kind of builder may stand for some of them
         return parts[container] ??= make(diagram, container);
     }
+
+    /// <summary>A <c>style</c> statement for each name.</summary>
+    internal static void Style(MermaidSource source, MermaidStyle style, ReadOnlySpan<string> names) {
+        if (style.IsDefault)
+            return;
+        foreach (string name in names) {
+            string id = source.Names.Use(name).Id!;
+            source.Tail.Write("style ");
+            source.Tail.Write(id);
+            style.WriteTo(source.Tail);
+        }
+    }
 }

@@ -122,4 +122,17 @@ public sealed class UsecaseMarkerTests {
         Assert.Equal(one.Y + 16, two.Y, 0.5f);
         Assert.InRange(two.X, 240, 290);
     }
+
+    [Fact]
+    public void EntityCodesOfAStereotype_AreRead() =>
+        Assert.Contains("\u00ABa & <b> <br>\u00BB", MermaidDiagram.ArrangeText("usecase\nactor A <<a #amp; #lt;b#gt; <br> >>")!.ToText(CellCharset.Unicode), StringComparison.Ordinal);
+
+    /// <summary>Mermaid 13 reads the entity codes of a label before it looks for tags and breaks in it. An escaped tag stays text all the same.</summary>
+    [Theory]
+    [InlineData("#lt;b#gt;x#60;/b#62;", "<b>x</b>")]
+    [InlineData("#amp;lt#59;b#amp;gt#59;", "<b>")]
+    [InlineData("a #35;lt; b", "a #lt; b")]
+    [InlineData("a#amp;#35;92#59;nb", "a\\nb")]
+    public void EntityCodesOfALabel_AreReadBeforeItsTags(string label, string drawn) =>
+        Assert.Contains($" {drawn} ", MermaidDiagram.ArrangeText($"usecase\nA(\"{label}\")")!.ToText(CellCharset.Unicode), StringComparison.Ordinal);
 }

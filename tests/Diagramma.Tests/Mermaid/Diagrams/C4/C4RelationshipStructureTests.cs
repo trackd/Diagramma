@@ -211,4 +211,12 @@ public sealed class C4RelationshipStructureTests {
 
     private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(modern)));
+
+    [Fact]
+    public void AnAliasOfAnElementAndABoundary_IsTheElementsInText() {
+        const string source = "C4Context\nBoundary(box, \"Outer\") {\nSystem(web, \"Web\")\n}\nSystem(END, \"Mail\")\nRel(web, END, \"Sends\")";
+        Assert.Equal(Text("mail"), Text("box"));
+
+        static string Text(string alias) => MermaidDiagram.ArrangeText(source.Replace("END", alias, StringComparison.Ordinal))!.ToText(CellCharset.Unicode);
+    }
 }

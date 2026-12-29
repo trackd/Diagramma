@@ -5,6 +5,9 @@ namespace Diagramma.Mermaid;
 /// <summary>A subgraph, box or other element that holds elements. The first one is the diagram itself.</summary>
 internal struct SourceContainer {
     internal string? Label;
+
+    /// <summary>What the source calls it, where its content has to say so.</summary>
+    internal string? Id;
     internal bool IsMarkdown;
 
     /// <summary>Whether Mermaid rejects it when nothing is in it.</summary>

@@ -6,9 +6,13 @@ using Diagramma.Charts;
 using Diagramma.Editor;
 using Diagramma.Imaging;
 using Diagramma.Layout;
+using Diagramma.Mermaid.Diagrams.Architecture;
+using Diagramma.Mermaid.Diagrams.Block;
+using Diagramma.Mermaid.Diagrams.C4;
 using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 using Diagramma.Mermaid.Diagrams.Radar;
+using Diagramma.Mermaid.Diagrams.Requirement;
 
 namespace Diagramma.Tests.Guide;
 
@@ -537,6 +541,61 @@ public sealed class GuideExamples : IDisposable {
             .Depends("Guest", "Tea")
             .Depends("Tea", "Kettle", "hot water")
             .Evolve("Kettle", 0.62);
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildBoxesAndGroups() {
+        // example: BuildBoxesAndGroups
+        var process = MermaidDiagram.Swimlane()
+            .Subgraph("Shop", shop => shop.Nodes("Order", "Pay"))
+            .Subgraph("Warehouse", warehouse => warehouse.Nodes("Pack", "Ship"))
+            .Edge("Order", "Pay")
+            .Edge("Pay", "Pack")
+            .Edge("Pack", "Ship");
+
+        var rack = MermaidDiagram.Block(columns: 3)
+            .Block("Router", span: 3)
+            .Blocks("web 1", "web 2")
+            .Block("Orders", shape: BlockShape.Cylinder)
+            .Edge("Router", "Orders");
+
+        var cloud = MermaidDiagram.Architecture()
+            .Group("API", api => api
+                .Service("web", "Web", "server")
+                .Service("db", "Orders", "database"))
+            .Edge("web", ArchitecturePort.Right, "db", ArchitecturePort.Left, ArchitectureArrows.End);
+
+        var needs = MermaidDiagram.Requirements()
+            .Requirement("Keep orders", "No order is lost", id: "1.1", risk: RequirementRisk.High, verify: RequirementMethod.Test)
+            .Element("Orders", "database")
+            .Relation("Orders", "Keep orders", RequirementRelationKind.Satisfies);
+
+        var systems = MermaidDiagram.C4(C4DiagramKind.Container)
+            .Person("user", "Customer", "Buys things")
+            .Boundary("shop", "Shop", shop => shop
+                .Container("web", "Web shop", technology: "C#", description: "Takes orders")
+                .ContainerDatabase("orders", "Orders", technology: "PostgreSQL"))
+            .System("mail", "Mail", external: true)
+            .Relation("user", "web", "Orders", technology: "HTTPS")
+            .Relation("web", "orders", "Writes")
+            .Relation("web", "mail", "Sends");
+
+        var uses = MermaidDiagram.UseCase()
+            .Actors("Customer", "Guest")
+            .Boundary("Shop", shop => shop.UseCases("Browse", "Order", "Pay"))
+            .Edge("Customer", "Order")
+            .Edge("Guest", "Browse")
+            .Include("Order", "Pay");
+
+        var agents = MermaidDiagram.Agentflow()
+            .Flow("review", "Review agent", review => review
+                .Input("diff", "The diff").Task("read", "Read it").Tool("lint", "Run linter").Decision("ok", "Clean?").Reference("guide", "Style guide"))
+            .Edge("diff", "read").Edge("read", "lint").Edge("lint", "ok")
+            .Failure("lint", "read")
+            .Consults("read", "guide")
+            .Metadata("review", ("model", "claude-opus"), ("instruction", "Be brief."));
         // end
         OnPage("builders.md");
     }

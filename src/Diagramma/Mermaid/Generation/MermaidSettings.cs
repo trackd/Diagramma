@@ -75,7 +75,7 @@ public sealed record MermaidSettings {
     public float? FontSize { get; init; }
 
     /// <summary>
-    /// How lines bend in a flowchart (<c>flowchart.curve</c>) or a state diagram (<c>state.curve</c>). Other types do not have it, and
+    /// How lines bend in a flowchart (<c>flowchart.curve</c>, <c>swimlane.curve</c>) or a state diagram (<c>state.curve</c>). Other types do not have it, and
     /// it is not written for them. Diagramma draws it in both.
     /// </summary>
     public MermaidCurve? Curve { get; init; }
@@ -100,6 +100,7 @@ internal static class SourceSettings {
     /// <summary>Writes the front matter, or nothing when there is neither a title nor a setting this diagram type has.</summary>
     internal static void Write(TextBufferWriter output, string keyword, string? title, MermaidSettings? settings) {
         string? section = keyword.StartsWith("flowchart", StringComparison.Ordinal) ? "flowchart"
+            : keyword.StartsWith("swimlane", StringComparison.Ordinal) ? "swimlane"
             : keyword.StartsWith("stateDiagram", StringComparison.Ordinal) ? "state" : null;
         bool curve = settings?.Curve is not null && section is not null;
         bool variables = settings is not null && (settings.FontSize is not null || settings.ThemeVariables is { Count: > 0 });

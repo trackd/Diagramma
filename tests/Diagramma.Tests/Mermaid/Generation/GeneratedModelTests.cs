@@ -1,13 +1,17 @@
 using System.Text.Json;
+using Diagramma.Mermaid.Diagrams.Architecture;
+using Diagramma.Mermaid.Diagrams.Block;
+using Diagramma.Mermaid.Diagrams.C4;
 using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Git;
 using Diagramma.Mermaid.Diagrams.Mindmap;
+using Diagramma.Mermaid.Diagrams.Radar;
+using Diagramma.Mermaid.Diagrams.Requirement;
+using Diagramma.Mermaid.Diagrams.Wardley;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 using Diagramma.Rendering;
-using Diagramma.Mermaid.Diagrams.Radar;
-using Diagramma.Mermaid.Diagrams.Wardley;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 
@@ -24,7 +28,7 @@ public class GeneratedModelTests {
         ":::c", "~T~", "https://a.example/b?c=d&e=f", "note right of", "[*]", "---", "", " ", "accTitle: x", "click A", "default", "0", "o", "100%",
     ];
 
-    private static readonly string[] s_types = ["flowchart", "sequence", "class", "state", "entity", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml", "git", "quadrant", "radar", "sankey", "packet", "venn", "cynefin", "wardley"];
+    private static readonly string[] s_types = ["flowchart", "sequence", "class", "state", "entity", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml", "git", "quadrant", "radar", "sankey", "packet", "venn", "cynefin", "wardley", "swimlane", "block", "architecture", "requirement", "c4", "usecase", "agentflow"];
 
     public static TheoryData<string> Types() => [.. s_types];
 
@@ -376,6 +380,124 @@ public class GeneratedModelTests {
                 _ = pipeline.Component("early", 0.1, (3, 4)).Component("late", 0.8);
                 return (chart.Flow("N0", "late", flow: WardleyFlow.Backward).Annotation("why", 0.4, 0.4).AnnotationList(0.1, 0.1), parts);
             }
+            case "swimlane": {
+                FlowchartBuilder chart = MermaidDiagram.Swimlane(DiagramDirection.LeftToRight);
+                parts.AddRange(["One", "Two"]);
+                for (int i = 0; i < nodes; i++) {
+                    _ = chart.InSubgraph(i % 2 == 0 ? "One" : "Two").Node(Name(i));
+                    if (i > 0) {
+                        (string from, string to) = Line(random.Next(i), i);
+                        _ = chart.Edge(from, to);
+                    }
+                }
+                return (chart.Style(Look(), Name(0)), parts);
+            }
+            case "block": {
+                BlockBuilder chart = MermaidDiagram.Block(columns: 3), inner = chart.InGroup("Outer", 2, "Outer group", span: 2);
+                BlockShape[] shapes = Enum.GetValues<BlockShape>();
+                BlockArrowDirection[] ways = Enum.GetValues<BlockArrowDirection>();
+                parts.Add("Outer");
+                for (int i = 0; i < nodes; i++) {
+                    BlockBuilder at = random.Next(2) == 0 ? chart : inner;
+                    _ = random.Next(3) == 0 ? at.Space().Arrow(Name(i), "way", ways[random.Next(ways.Length)]) : at.Block(Name(i), $"block {i}", shapes[random.Next(shapes.Length)], random.Next(1, 4));
+                }
+                _ = inner.Block("last");
+                for (int i = 1; i < nodes; i++) {
+                    (string from, string to) = Line(random.Next(i), i);
+                    FlowchartArrow arrow = new() { Line = (FlowchartEdgeStroke)random.Next(3), Start = (FlowchartArrowHead)random.Next(4), End = (FlowchartArrowHead)random.Next(4) };
+                    _ = chart.Edge(from, to, random.Next(2) == 0 ? default : (MermaidLabel)$"edge {i}", arrow);
+                }
+                return (chart.Style(Look(), Name(0)), parts);
+            }
+            case "architecture": {
+                ArchitectureBuilder chart = MermaidDiagram.Architecture(), inner = chart.InGroup("Outer", "Outer group", "cloud").InGroup("Inner");
+                ArchitecturePort[] sides = Enum.GetValues<ArchitecturePort>();
+                parts.AddRange(["Outer", "Inner"]);
+                for (int i = 0; i < nodes; i++) {
+                    ArchitectureBuilder at = random.Next(3) switch { 0 => chart, 1 => chart.InGroup("Outer"), _ => inner };
+                    _ = random.Next(4) == 0 ? at.Junction(Name(i)) : at.Service(Name(i), $"service {i}", random.Next(2) == 0 ? null : "database");
+                }
+                for (int i = 1; i < nodes; i++) {
+                    var arrows = (ArchitectureArrows)random.Next(4);
+                    int other = random.Next(i);
+                    // The drawing says that a line leads to its only arrowhead.
+                    _ = arrows == ArchitectureArrows.Start ? Line(i, other) : Line(other, i);
+                    _ = chart.Edge(Name(other), sides[random.Next(4)], Name(i), sides[random.Next(4)], arrows, random.Next(2) == 0 ? default : (MermaidLabel)$"edge {i}");
+                }
+                return (chart, parts);
+            }
+            case "requirement": {
+                RequirementBuilder chart = MermaidDiagram.Requirements(DiagramDirection.LeftToRight);
+                for (int i = 0; i < nodes; i++) {
+                    _ = random.Next(3) == 0 ? chart.Element(Name(i), "part", document: "doc") : chart.Requirement(Name(i), $"text {i}", $"{i}.1",
+                        (RequirementRisk)random.Next(3), (RequirementMethod)random.Next(4), (RequirementKind)random.Next(6));
+                    if (i > 0) {
+                        (string from, string to) = Line(random.Next(i), i);
+                        _ = chart.Relation(from, to, (RequirementRelationKind)random.Next(7));
+                    }
+                }
+                return (chart.Style(Look(), Name(0)), parts);
+            }
+            case "c4": {
+                C4Builder chart = MermaidDiagram.C4((C4DiagramKind)random.Next(5)), inner = chart.InBoundary("Outer", "Outer boundary", "SYSTEM").InDeploymentNode("Inner", description: "A machine");
+                parts.AddRange(["Outer", "Inner"]);
+                for (int i = 0; i < nodes; i++) {
+                    C4Builder at = i switch { 0 => chart, 1 => chart.InBoundary("Outer"), 2 => inner, _ => random.Next(3) switch { 0 => chart, 1 => chart.InBoundary("Outer"), _ => inner } };
+                    bool external = random.Next(2) == 0;
+                    _ = random.Next(5) switch {
+                        0 => at.Person(Name(i), $"person {i}", "someone", external),
+                        1 => at.SystemQueue(Name(i), $"system {i}", external: external),
+                        2 => at.Container(Name(i), $"container {i}", "C#", "does things", external),
+                        3 => at.ContainerDatabase(Name(i), description: "keeps things", external: external),
+                        _ => at.Component(Name(i), technology: "F#", external: external),
+                    };
+                    if (i > 0) {
+                        var kind = (C4RelationKind)random.Next(7);
+                        int other = random.Next(i);
+                        _ = kind == C4RelationKind.Back ? Line(i, other) : Line(other, i);
+                        _ = chart.Relation($"N{other}", $"N{i}", $"relation {i}", random.Next(2) == 0 ? default : (MermaidLabel)"HTTPS", kind);
+                    }
+                }
+                var colors = new MermaidStyle { Fill = Ink(), Stroke = Ink(), Text = random.Next(0x1000000) };
+                return (chart.Style(colors, Name(0)).RelationStyle("N0", "N1", new MermaidStyle { Stroke = 0x123456 }, moveY: -10), parts);
+            }
+            case "usecase": {
+                UseCaseBuilder chart = MermaidDiagram.UseCase(), shop = chart.InBoundary("Shop", "The shop", package: true);
+                parts.Add("Shop");
+                FlowchartArrow[] arrows = [default, FlowchartArrow.Open, new() { End = FlowchartArrowHead.Circle }, new() { End = FlowchartArrowHead.Cross }, new() { Length = 3, Style = new MermaidStyle { Stroke = 0x123456 } }];
+                for (int i = 0; i < nodes; i++) {
+                    UseCaseBuilder at = i == 0 || random.Next(2) == 0 ? shop : chart;
+                    _ = i % 2 == 0 ? at.Actor(Name(i), $"actor {i}", (UseCaseFigure)random.Next(3), stereotype: random.Next(2) == 0 ? null : "human")
+                        : at.UseCase(Name(i), $"case {i}", rectangle: random.Next(2) == 0);
+                    if (i == 0)
+                        continue;
+                    int other = random.Next(i);
+                    (string from, string to) = Line(other, i);
+                    _ = (i - other) % 2 != 0 ? chart.Edge(from, to, random.Next(2) == 0 ? default : (MermaidLabel)$"line {i}", arrows[random.Next(arrows.Length)])
+                        : i % 2 == 0 || random.Next(3) == 0 ? chart.Inherits(from, to) : random.Next(2) == 0 ? chart.Include(from, to) : chart.Extend(from, to);
+                }
+                return (chart.Style(Look(), Name(1)), parts);
+            }
+            case "agentflow": {
+                AgentflowBuilder chart = MermaidDiagram.Agentflow(), agent = chart.InFlow("agent", "An agent"), inner = agent.InFlow("inner", direction: DiagramDirection.LeftToRight);
+                parts.Add("agent");
+                AgentflowBuilder[] places = [chart, agent, inner];
+                for (int i = 0; i < nodes; i++) {
+                    AgentflowBuilder at = i == 0 ? inner : places[random.Next(3)];
+                    string label = $"step {i}";
+                    _ = random.Next(7) switch {
+                        0 => at.Input(Name(i), label, value: "[1]"), 1 => at.Tool(Name(i), label, "a :: B", "C", "d.e"), 2 => at.Decision(Name(i), label), 3 => at.Reference(Name(i), label),
+                        4 => at.Action(Name(i), label), 5 => at.Connector(Name(i), label, "http"), _ => at.Task(Name(i), label),
+                    };
+                    if (i == 0)
+                        continue;
+                    (string from, string to) = Line(random.Next(i), i);
+                    MermaidLabel text = random.Next(2) == 0 ? default : (MermaidLabel)$"line {i}";
+                    MermaidStyle style = random.Next(3) == 0 ? new MermaidStyle { Stroke = 0x123456 } : default;
+                    _ = random.Next(3) switch { 0 => chart.Edge(from, to, text, 1 + random.Next(3), style), 1 => chart.Failure(from, to, text, 1 + random.Next(3), style), _ => chart.Consults(from, to, text, 1 + random.Next(3), style) };
+                }
+                return (chart.Style(Look(), Name(0)).Metadata("agent", ("model", "m"), ("a key", "x: }")), parts);
+            }
             default: {
                 XyChartBuilder chart = MermaidDiagram.XyChart().XAxis("across", "a", "b", "c").YAxis("up", 0, 9);
                 return (chart.Bar("Bars", 1, 2, 3).Line("Lines", 3, 2, 1), parts);
@@ -526,6 +648,28 @@ public class GeneratedModelTests {
                 WardleyBuilder chart = MermaidDiagram.Wardley().Anchor(first, 0.9, 0.3).Component(second, 0.4, 0.6).Depends(first, second, Label()).Note(Label(), 0.2, 0.2).Annotation(Label(), 0.3, 0.8).AnnotationList(0.1, 0.5);
                 return (chart.Pipeline(second, line => line.Component("c" + Label(), 0.2).Component("d", 0.7)), labels);
             }
+            case "swimlane":
+                return (MermaidDiagram.Swimlane().Subgraph("lane", Label(), lane => lane.Node(Name(0), Label()).Decision(Name(1), Label())).Edge(Name(0), Name(1), Label()), labels);
+            case "block":
+                return (MermaidDiagram.Block().Block(Name(0), "a" + Label()).Block(Name(1), "b" + Label(), BlockShape.Rounded).Arrow(Name(2), "c" + Label())
+                    .Group(Name(3), group => group.Block(Name(4), "d" + Label()), "e" + Label()).Edge(Name(0), Name(1), "f" + Label()), labels);
+            case "architecture":
+                return (MermaidDiagram.Architecture().Service(Name(0), "a" + Label()).Service(Name(1), "b" + Label(), "server").Service(Name(2), "c" + Label(), iconText: "d" + Label())
+                    .Group(Name(3), "e" + Label(), group => group.Service(Name(4), "f" + Label())).Edge(Name(0), ArchitecturePort.Right, Name(1), ArchitecturePort.Left, label: "g" + Label()), labels);
+            case "requirement":
+                return (MermaidDiagram.Requirements().Requirement("a" + Label(), "b" + Label(), "c" + Label()).Element("d" + Label(), "e" + Label(), "f" + Label())
+                    .Relation("a" + labels[0], "d" + labels[3], RequirementRelationKind.Traces), labels);
+            case "c4":
+                return (MermaidDiagram.C4(C4DiagramKind.Container).Person(Name(0), "a" + Label(), "b" + Label())
+                    .Boundary(Name(1), "c" + Label(), boundary => boundary.Container(Name(2), "d" + Label(), "e" + Label(), "f" + Label()), type: "g" + Label())
+                    .Relation(Name(0), Name(2), "h" + Label(), "i" + Label()), labels);
+            case "usecase":
+                return (MermaidDiagram.UseCase().Actor(Name(0), "a" + Label(), stereotype: "b" + Label()).UseCase(Name(1), "c" + Label(), rectangle: true)
+                    .Boundary(Name(2), "d" + Label(), boundary => boundary.UseCase(Name(3), "e" + Label())).Edge(Name(0), Name(1), "f" + Label()).Note(Name(1), "g" + Label())
+                    .Table("data", ("h" + Label(), "i" + Label())), labels);
+            case "agentflow":
+                return (MermaidDiagram.Agentflow().Input(Name(0), "a" + Label()).Tool(Name(1), "b" + Label(), parameters: "a :: }").Connector(Name(2), "c" + Label(), endpoint: "%% \"x\"")
+                    .Flow(Name(3), "d" + Label(), flow => flow.Decision(Name(4), "e" + Label())).Edge(Name(0), Name(1), "f" + Label()).Consults(Name(1), Name(2), "g" + Label()), labels);
             default: {
                 XyChartBuilder chart = MermaidDiagram.XyChart().XAxis(Label(), "a", "b").YAxis(Label(), 0, 9);
                 return (chart.Bar("Bars", random.Next(1, 9), random.Next(1, 9)), labels);

@@ -15,7 +15,7 @@ namespace Diagramma.Editor.Tests;
 /// <summary>The C# the editor writes for each source is compiled and run, and its diagram has to mean the same.</summary>
 public sealed partial class CSharpTests {
     private const string TrustedAssemblies = "TRUSTED_PLATFORM_ASSEMBLIES";
-    private static readonly string[] BuilderTypes = ["flowchart", "sequence", "class", "state", "er", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml", "git", "quadrant", "radar", "sankey", "packet", "venn", "cynefin", "wardley"];
+    private static readonly string[] BuilderTypes = ["flowchart", "sequence", "class", "state", "er", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml", "git", "quadrant", "radar", "sankey", "packet", "venn", "cynefin", "wardley", "swimlane", "block", "architecture", "requirement", "c4", "usecase", "agentflow"];
     private static readonly Lazy<Program[]> Programs = new(Compile);
 
     /// <summary>What differs and why. Anything else is a fault, and one that no longer happens has to go.</summary>
@@ -27,6 +27,7 @@ public sealed partial class CSharpTests {
         ["railroad Templates/railroad/date.mmd"] = ("missing: ; added: Date", "Mermaid draws no title for a railroad diagram. The builder's names the drawing for screen readers."),
         ["railroad Templates/railroad/query.mmd"] = ("missing: ; added: Search", "The same."),
         ["xychart features 2"] = ("missing: one; added: ", "The builder has no labels for values. Raw has those of a later series; the first is needed as a call, and a comment says what it lost."),
+        ["venn features 0"] = ("missing: Region     A  Two words  C  Size             Text; added: Region     A  Two_words  C  Size             Text", "The text output names a set in the head of its table by its id, which has no blank in the program."),
     };
 
     private sealed record Program(string Name, string Type, string Source, string Code, string[] Notes) {
@@ -61,6 +62,13 @@ public sealed partial class CSharpTests {
     [InlineData("venn")]
     [InlineData("cynefin")]
     [InlineData("wardley")]
+    [InlineData("swimlane")]
+    [InlineData("block")]
+    [InlineData("architecture")]
+    [InlineData("requirement")]
+    [InlineData("c4")]
+    [InlineData("usecase")]
+    [InlineData("agentflow")]
     public void Program_BuildsTheSameDiagram(string type) {
         var faults = new List<string>();
         var known = new HashSet<string>(Known.Keys.Where(key => key.StartsWith(type + " ", StringComparison.Ordinal)), StringComparer.Ordinal);
@@ -212,8 +220,11 @@ public sealed partial class CSharpTests {
         foreach (Element box in model.Elements.Concat(model.Groups))
             // A builder says `Box<T>` with a label.
             lines.Add($"{Name(box.Id)} [{(model.Type == "class" ? box.Label.Split('<')[0] : box.Label)}] {box.Kind} in {Name(box.Group ?? "")}");
-        foreach (Link link in model.Links)
-            lines.Add(Relation(link));
+        foreach (Link link in model.Links) {
+            // Nothing can be called `connectors` in an agentflow, and an edge to it is not drawn.
+            if (model.Type != "agentflow" || (link.From != "connectors" && link.To != "connectors"))
+                lines.Add(Relation(link));
+        }
         return lines;
 
         // `a --* b` and `b *-- a` are one relation, and so are two spellings of one cardinality.
@@ -227,10 +238,10 @@ public sealed partial class CSharpTests {
                 char[] turned = [.. kind.Reverse().Select(c => c switch { '<' => '>', '>' => '<', _ => c })];
                 (from, kind, to) = (to, new string(turned), from);
             }
-            return $"{from} {kind} {to}: {link.Label}";
+            return $"{from} {kind} {to}: {link.Label.Trim()}";
         }
 
-        string Name(string id) => id.StartsWith("box@", StringComparison.Ordinal) ? "box" + model.Groups.FindIndex(group => group.Id == id) : id.StartsWith("[*]", StringComparison.Ordinal) ? id : NoId().Replace(id, "_").Trim('_').Replace("namespace_", "", StringComparison.Ordinal);
+        string Name(string id) => id.StartsWith("box@", StringComparison.Ordinal) ? "box" + model.Groups.FindIndex(group => group.Id == id) : id.StartsWith("[*]", StringComparison.Ordinal) ? id : NoId().Replace(id.Length > 0 && char.IsAsciiDigit(id[0]) ? "n" + id : id, "_").Trim('_').Replace("namespace_", "", StringComparison.Ordinal);
     }
 
     /// <summary>The words and the colours of the drawing, which have what the model has not: members, notes, classes and styles.</summary>
@@ -247,7 +258,7 @@ public sealed partial class CSharpTests {
             found.AddRange(text.Groups[1].Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         found.AddRange(Colors().Matches(svg).Select(color => color.Value).Distinct());
         // A chart is its places too, and its text output has them.
-        if (type is not ("flowchart" or "sequence" or "class" or "state" or "er" or "eventmodeling")) // an event model's text output has the numbers of the source
+        if (type is not ("flowchart" or "swimlane" or "sequence" or "class" or "state" or "er" or "eventmodeling")) // an event model's text output has the numbers of the source
             // The text output lists the details of a card in the order of the source.
             found.AddRange(EditorEngine.Text(source, 120, false).Split(type == "kanban" ? [' ', '\n'] : ['\n']));
         // Mermaid turns the quotes in a written tag.
@@ -274,15 +285,20 @@ public sealed partial class CSharpTests {
         using var engine = new EditorEngine();
         var programs = new List<Program>();
         var trees = new List<SyntaxTree>();
+        var unread = new List<string>();
         foreach ((string name, string type, string source) in (IEnumerable<(string, string, string)>)[.. Corpus.All, .. BuilderTypes.SelectMany(Own)]) {
-            if (Corpus.Parse(source).HasErrors)
+            if (Corpus.Parse(source) is { HasErrors: true } faulty) {
+                if (name.StartsWith("features", StringComparison.Ordinal))
+                    unread.Add($"{type} {name}: {faulty.Diagnostics[0]}");
                 continue;
+            }
             using var answer = JsonDocument.Parse(engine.CSharp(source));
             string code = answer.RootElement.GetProperty("code").GetString()!;
             string[] notes = [.. answer.RootElement.GetProperty("notes").EnumerateArray().Select(note => note.GetString()!)];
             trees.Add(CSharpSyntaxTree.ParseText(Method(code, programs.Count), new CSharpParseOptions(LanguageVersion.Latest), name));
             programs.Add(new(name, type, source, code, notes));
         }
+        Assert.True(unread.Count == 0, "Cannot be read:\n" + string.Join("\n", unread));
         MetadataReference[] references = [.. ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path))];
         var compilation = CSharpCompilation.Create("Programs", trees, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
         using var assembly = new MemoryStream();

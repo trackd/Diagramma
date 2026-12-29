@@ -354,7 +354,7 @@ internal static class C4Lowering {
                     if (edges.Count >= maxEdges)
                         return document.FailOnce(current.Span, DiagnosticCode.TooManyEdges, Cap.Edges(maxEdges, "relations", maxEdges < MaxRelationships));
                     var kind = (C4RelationKind)document.Data<C4CallData>(row).Kind;
-                    bool indexed = kind == C4RelationKind.RelIndex;
+                    bool indexed = kind == C4Arguments.IndexedRelation;
                     int first = indexed ? 1 : 0;
                     SceneStyle authored = default;
                     MermaidLabelText relationName = default, relationType = default, relationDescription = default;
@@ -432,11 +432,11 @@ internal static class C4Lowering {
                         (richLabels ??= []).Add(new(~edges.Count, inline, null));
                     }
                     // A loop has no way to go: in cells, two ports would lead it round the element.
-                    char fromPort = !pixels && from == to ? '\0' : kind switch { C4RelationKind.RelUp => 'T', C4RelationKind.RelDown => 'B', C4RelationKind.RelLeft => 'L', C4RelationKind.RelRight => 'R', _ => '\0' };
+                    char fromPort = !pixels && from == to ? '\0' : kind switch { C4RelationKind.Up => 'T', C4RelationKind.Down => 'B', C4RelationKind.Left => 'L', C4RelationKind.Right => 'R', _ => '\0' };
                     char toPort = fromPort switch { 'T' => 'B', 'B' => 'T', 'L' => 'R', 'R' => 'L', _ => '\0' };
                     if (fromPort is 'L' or 'R')
                         direction = "LR";
-                    if (kind == C4RelationKind.RelBack)
+                    if (kind == C4RelationKind.Back)
                         (from, to) = (to, from);
                     if (pixels) {
                         Vector2 offset = new(C4Arguments.Offset(document, relationshipFields[(int)Role.OffsetX]), C4Arguments.Offset(document, relationshipFields[(int)Role.OffsetY]));
@@ -444,9 +444,9 @@ internal static class C4Lowering {
                             (labelOffsets ??= []).Add((edges.Count, offset));
                     }
                     edges.Add(new(from, to, label, true, false) {
-                        FromArrow = kind == C4RelationKind.BiRel, FromPort = fromPort, ToPort = toPort,
+                        FromArrow = kind == C4RelationKind.TwoWay, FromPort = fromPort, ToPort = toPort,
                         // In pixels a line runs as it is written, a Rel_Back's arrowhead at its start.
-                        ReverseRanking = pixels ? kind == C4RelationKind.RelBack : fromPort is 'T' or 'L', SourceSpan = current.Span,
+                        ReverseRanking = pixels ? kind == C4RelationKind.Back : fromPort is 'T' or 'L', SourceSpan = current.Span,
                         PixelFont = C4Fonts.Resolve(C4Configuration.C4MessageFontIndex, fontSizes, fontFamilies, fontWeights, fonts),
                         Style = pixels
                             ? new SceneStyle(Stroke: TextColor.Of(inks.Relation), Color: TextColor.Of(inks.Label)).Merge(authored) with { Fill = inks.Tag }
@@ -570,6 +570,9 @@ internal static class C4Lowering {
 
         if (args.Count > maximum)
             return document.FailOnce(current.Span, DiagnosticCode.NotRendered);
+        // The cells find a relation's ends by their ids, and an alias that an element and a boundary share is the element's.
+        if (!pixels && block && structure.Enabled && structure.Find(document, args[0]) != structure.Owner(row))
+            args[0] += '\n';
         int parent = -1;
         int depth = 0;
         for (int ancestor = current.Parent; document.Row(ancestor).Kind != SyntaxKind.C4Diagram; ancestor = document.Row(ancestor).Parent) {

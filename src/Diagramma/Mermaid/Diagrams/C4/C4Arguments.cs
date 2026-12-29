@@ -271,6 +271,9 @@ internal static class C4Arguments {
         _ => string.Empty,
     };
 
+    /// <summary>A <c>RelIndex</c>, which is a <c>Rel</c> with a number before its ends.</summary>
+    internal const C4RelationKind IndexedRelation = (C4RelationKind)7;
+
     /// <summary>Native fixed-slot consumers ignore trailing arguments and the deployment sprite slot, even when named.</summary>
     internal static bool Consumed(SyntaxKind syntax, byte kind, int ordinal) => syntax switch {
         SyntaxKind.C4Element => ordinal < ((C4ElementKind)kind >= C4ElementKind.Container ? 7 : 6),
@@ -279,7 +282,7 @@ internal static class C4Arguments {
             C4BoundaryKind.Boundary => ordinal < 5,
             _ => ordinal < 7 && ordinal != 4,
         },
-        SyntaxKind.C4Relationship => ordinal < ((C4RelationKind)kind == C4RelationKind.RelIndex ? 9 : 8),
+        SyntaxKind.C4Relationship => ordinal < ((C4RelationKind)kind == C4Arguments.IndexedRelation ? 9 : 8),
         SyntaxKind.C4Style => ordinal < ((C4StyleKind)kind == C4StyleKind.UpdateRelStyle ? 6 : 10),
         _ => false,
     };
@@ -294,13 +297,13 @@ internal static class C4Arguments {
 
     internal static C4RelationKind RelationshipKind(MermaidDocument document, ReadOnlySpan<SourceSpan> fields, C4RelationKind fallback) =>
         fields[(int)Role.Type].Start == 0 ? fallback : RawValue(document, fields[(int)Role.Type]) switch {
-            "birel" => C4RelationKind.BiRel,
-            "rel_b" => C4RelationKind.RelBack,
-            "rel_u" => C4RelationKind.RelUp,
-            "rel_d" => C4RelationKind.RelDown,
-            "rel_l" => C4RelationKind.RelLeft,
-            "rel_r" => C4RelationKind.RelRight,
-            _ => C4RelationKind.Rel, // Both native renderers normalize unknown kinds to an ordinary end-arrow relation.
+            "birel" => C4RelationKind.TwoWay,
+            "rel_b" => C4RelationKind.Back,
+            "rel_u" => C4RelationKind.Up,
+            "rel_d" => C4RelationKind.Down,
+            "rel_l" => C4RelationKind.Left,
+            "rel_r" => C4RelationKind.Right,
+            _ => C4RelationKind.OneWay, // Both native renderers normalize unknown kinds to an ordinary end-arrow relation.
         };
 
     private static bool TryKind(ReadOnlySpan<char> value, out C4ElementKind kind) {
@@ -404,7 +407,7 @@ internal static class C4Arguments {
     /// <summary>The written values of a relationship's two ends. False for one without its label, which Mermaid drops.</summary>
     internal static bool Ends(MermaidDocument document, int row, out SourceSpan from, out SourceSpan to) {
         int child = document.Row(row).FirstChild;
-        if (child >= 0 && (C4RelationKind)document.Table<C4CallData>().Items[document.Row(row).Payload].Kind == C4RelationKind.RelIndex)
+        if (child >= 0 && (C4RelationKind)document.Table<C4CallData>().Items[document.Row(row).Payload].Kind == C4Arguments.IndexedRelation)
             child = document.Row(child).NextSibling;
         from = Next(document, ref child);
         to = Next(document, ref child);
@@ -503,7 +506,7 @@ internal static class C4Arguments {
                 _ => Role.Count,
             };
         if (syntax == SyntaxKind.C4Relationship) {
-            if ((C4RelationKind)kind == C4RelationKind.RelIndex) {
+            if ((C4RelationKind)kind == C4Arguments.IndexedRelation) {
                 if (ordinal == 0)
                     return Role.Index;
                 ordinal--;

@@ -3,9 +3,10 @@
 A builder makes a diagram from your code and your data. You don't write any Mermaid, and no text you pass in can break the
 diagram: quotes, brackets and line breaks are drawn as they are.
 
-All builders start at `MermaidDiagram`: `Flowchart`, `Sequence`, `ClassDiagram`, `StateDiagram`, `EntityDiagram`, `Gantt`,
-`Timeline`, `Journey`, `Kanban`, `Mindmap`, `TreeView`, `Treemap`, `Ishikawa`, `PieChart`, `XyChart`, `GitGraph`, `Quadrant`,
-`Radar`, `Sankey`, `Packet`, `Venn`, `Cynefin`, `Wardley`, `EventModeling`, `Railroad`, `Json` and `ZenUml`. The folder
+All builders start at `MermaidDiagram`: `Flowchart`, `Swimlane`, `Sequence`, `ClassDiagram`, `StateDiagram`, `EntityDiagram`,
+`Block`, `Architecture`, `Requirements`, `C4`, `UseCase`, `Agentflow`, `Gantt`, `Timeline`, `Journey`, `Kanban`, `GitGraph`,
+`EventModeling`, `ZenUml`, `Mindmap`, `TreeView`, `Treemap`, `Ishikawa`, `PieChart`, `XyChart`, `Quadrant`, `Radar`,
+`Sankey`, `Packet`, `Venn`, `Cynefin`, `Wardley`, `Railroad` and `Json`. The folder
 [samples/diagrams](https://github.com/trackd/diagramma/tree/main/samples/diagrams) has a small program for each type, which
 `dotnet run` starts as it is. The [editor](editor.md) also turns Mermaid text into a C# program.
 
@@ -399,6 +400,73 @@ var tea = MermaidDiagram.Wardley()
 - Add the sets of a Venn diagram before their union.
 - On a Wardley map, **visibility comes before evolution**, as in Mermaid. In a chart that would be y before x, so name the
   arguments.
+
+## Boxes, groups and edges
+
+These work like the flowchart. A swimlane diagram is a flowchart whose outer subgraphs are lanes. A block diagram is a grid
+that you set out yourself: it fills up row by row, in the order of your calls. In an architecture diagram, each edge says at
+which side it leaves and enters, and that places the services. A requirement diagram shows which parts meet which needs.
+A C4 diagram has people, systems, containers and components; name the arguments when several texts follow each other.
+A use case diagram shows who does what with a system; `Include`, `Extend` and `Inherits` join its parts.
+An agentflow shows agents and what they use: `Edge` is the usual way, `Failure` the one after an error, and `Consults` a look into a document.
+`Metadata` says what is not drawn, for programs that read the diagram.
+
+```csharp
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Architecture;
+using Diagramma.Mermaid.Diagrams.Block;
+using Diagramma.Mermaid.Diagrams.C4;
+using Diagramma.Mermaid.Diagrams.Requirement;
+
+var process = MermaidDiagram.Swimlane()
+    .Subgraph("Shop", shop => shop.Nodes("Order", "Pay"))
+    .Subgraph("Warehouse", warehouse => warehouse.Nodes("Pack", "Ship"))
+    .Edge("Order", "Pay")
+    .Edge("Pay", "Pack")
+    .Edge("Pack", "Ship");
+
+var rack = MermaidDiagram.Block(columns: 3)
+    .Block("Router", span: 3)
+    .Blocks("web 1", "web 2")
+    .Block("Orders", shape: BlockShape.Cylinder)
+    .Edge("Router", "Orders");
+
+var cloud = MermaidDiagram.Architecture()
+    .Group("API", api => api
+        .Service("web", "Web", "server")
+        .Service("db", "Orders", "database"))
+    .Edge("web", ArchitecturePort.Right, "db", ArchitecturePort.Left, ArchitectureArrows.End);
+
+var needs = MermaidDiagram.Requirements()
+    .Requirement("Keep orders", "No order is lost", id: "1.1", risk: RequirementRisk.High, verify: RequirementMethod.Test)
+    .Element("Orders", "database")
+    .Relation("Orders", "Keep orders", RequirementRelationKind.Satisfies);
+
+var systems = MermaidDiagram.C4(C4DiagramKind.Container)
+    .Person("user", "Customer", "Buys things")
+    .Boundary("shop", "Shop", shop => shop
+        .Container("web", "Web shop", technology: "C#", description: "Takes orders")
+        .ContainerDatabase("orders", "Orders", technology: "PostgreSQL"))
+    .System("mail", "Mail", external: true)
+    .Relation("user", "web", "Orders", technology: "HTTPS")
+    .Relation("web", "orders", "Writes")
+    .Relation("web", "mail", "Sends");
+
+var uses = MermaidDiagram.UseCase()
+    .Actors("Customer", "Guest")
+    .Boundary("Shop", shop => shop.UseCases("Browse", "Order", "Pay"))
+    .Edge("Customer", "Order")
+    .Edge("Guest", "Browse")
+    .Include("Order", "Pay");
+
+var agents = MermaidDiagram.Agentflow()
+    .Flow("review", "Review agent", review => review
+        .Input("diff", "The diff").Task("read", "Read it").Tool("lint", "Run linter").Decision("ok", "Clean?").Reference("guide", "Style guide"))
+    .Edge("diff", "read").Edge("read", "lint").Edge("lint", "ok")
+    .Failure("lint", "read")
+    .Consults("read", "guide")
+    .Metadata("review", ("model", "claude-opus"), ("instruction", "Be brief."));
+```
 
 ## Get the result
 

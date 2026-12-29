@@ -419,11 +419,26 @@ internal sealed class UsecaseLowering {
         bool markdown = (form & TextForm.Markdown) != 0;
         if (markdown)
             written = string.Join('\n', MermaidText.WithoutComments(written).ToString().Split('\n', StringSplitOptions.TrimEntries));
+        written = Shown(written);
         _markdown ??= MermaidLabelText.MarkdownAlwaysOn(_document, "usecase", byDefault: false);
         (text, var styled) = MermaidLabelText.ReadText(_document, span, written, _markdown.Value && !name, markdownString: markdown);
         if (_pixels)
             runs = styled;
         return ValidDiagramLabel(text, literal: true) || Fail(span, DiagnosticCode.InvalidLabelText);
+    }
+
+    /// <summary>
+    /// A text with its entity codes read, which Mermaid 13 does before it looks for tags and breaks in it (diagram-usecase
+    /// parser/text.ts shown): <c>#amp;lt;</c> is a <c>&lt;</c>. Only an escaped tag, <c>#lt;b#gt;</c>, stays the text it is, where Mermaid
+    /// 13 makes a tag of it and loses the text. A <c>#</c> that is left is no code any more.
+    /// </summary>
+    private static ReadOnlySpan<char> Shown(ReadOnlySpan<char> written) {
+        if (!written.Contains('#') || !written.Contains(';'))
+            return written;
+        string source = written.ToString().Replace("#lt;", "#amp;lt;", StringComparison.Ordinal).Replace("#gt;", "#amp;gt;", StringComparison.Ordinal)
+            .Replace("#60;", "#amp;lt;", StringComparison.Ordinal).Replace("#62;", "#amp;gt;", StringComparison.Ordinal);
+        string shown = EventModeling.EventModelingData.DecodeEntities(source);
+        return shown.Contains('#') ? shown.Replace("#", "#35;", StringComparison.Ordinal).Replace("&#35;", "&#", StringComparison.Ordinal) : shown;
     }
 
     /// <summary>An unquoted label without the directives the parser cut from it.</summary>
@@ -468,7 +483,7 @@ internal sealed class UsecaseLowering {
             symbol.Blank = label is { Length: 0 } && element.Label.Length > 0;
         }
         if (element.HasStereotype) {
-            symbol.Stereotype = element.Stereotype.ToString();
+            symbol.Stereotype = EventModeling.EventModelingData.DecodeEntities(element.Stereotype); // drawn as written but for its entity codes
             if (!ValidDiagramLabel(symbol.Stereotype, literal: true))
                 return Fail(element.StereotypeSpan, DiagnosticCode.InvalidLabelText);
         }

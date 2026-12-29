@@ -1,4 +1,7 @@
 using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Architecture;
+using Diagramma.Mermaid.Diagrams.Block;
+using Diagramma.Mermaid.Diagrams.C4;
 using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Entity;
@@ -8,9 +11,10 @@ using Diagramma.Mermaid.Diagrams.Gantt;
 using Diagramma.Mermaid.Diagrams.Git;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 using Diagramma.Mermaid.Diagrams.Radar;
+using Diagramma.Mermaid.Diagrams.Requirement;
 using Diagramma.Mermaid.Diagrams.Sequence;
-using Diagramma.Mermaid.Diagrams.ZenUml;
 using Diagramma.Mermaid.Diagrams.Wardley;
+using Diagramma.Mermaid.Diagrams.ZenUml;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
@@ -131,7 +135,7 @@ internal static class CSharpNames {
     public const string Packet = nameof(MermaidDiagram.Packet), PacketField = nameof(PacketBuilder.Field);
 
     // Venn diagrams.
-    public const string Venn = nameof(MermaidDiagram.Venn), Set = nameof(VennBuilder.Set), Union = nameof(VennBuilder.Union), VennText = nameof(VennPartBuilder.Text), VennTexts = nameof(VennPartBuilder.Texts), SizeArgument = "size";
+    public const string ContentArgument = "content", Venn = nameof(MermaidDiagram.Venn), Set = nameof(VennBuilder.Set), Union = nameof(VennBuilder.Union), VennText = nameof(VennPartBuilder.Text), VennTexts = nameof(VennPartBuilder.Texts), SizeArgument = "size";
 
     // Cynefin diagrams.
     public const string Cynefin = nameof(MermaidDiagram.Cynefin), Items = nameof(CynefinBuilder.Items), CynefinTransition = nameof(CynefinBuilder.Transition);
@@ -141,6 +145,28 @@ internal static class CSharpNames {
     public const string MapFlow = nameof(WardleyBuilder.Flow), Evolve = nameof(WardleyBuilder.Evolve), MapNote = nameof(WardleyBuilder.Note), Accelerator = nameof(WardleyBuilder.Accelerator), Deaccelerator = nameof(WardleyBuilder.Deaccelerator);
     public const string MapAnnotation = nameof(WardleyBuilder.Annotation), AnnotationList = nameof(WardleyBuilder.AnnotationList), Stages = nameof(WardleyBuilder.Stages), Size = nameof(WardleyBuilder.Size), EvolutionArgument = "evolution";
     public const string InertiaArgument = "inertia", LabelOffsetArgument = "labelOffset", DashedArgument = "dashed", FlowArgument = "flow", NumberArgument = "number";
+
+    // Boxes and lines.
+    public const string Swimlane = nameof(MermaidDiagram.Swimlane), Block = nameof(MermaidDiagram.Block);
+    public const string Blocks = nameof(BlockBuilder.Blocks), BlockArrow = nameof(BlockBuilder.Arrow), Space = nameof(BlockBuilder.Space);
+    public const string ColumnsArgument = "columns", SpanArgument = "span", DirectionArgument = "direction";
+    public const string Architecture = nameof(MermaidDiagram.Architecture), Service = nameof(ArchitectureBuilder.Service), Services = nameof(ArchitectureBuilder.Services), Junction = nameof(ArchitectureBuilder.Junction);
+    public const string Requirements = nameof(MermaidDiagram.Requirements), Requirement = nameof(RequirementBuilder.Requirement), Element = nameof(RequirementBuilder.Element), Elements = nameof(RequirementBuilder.Elements);
+    public const string DocumentArgument = "document", IdArgument = "id", RiskArgument = "risk", VerifyArgument = "verify";
+    public const string C4 = nameof(MermaidDiagram.C4), Person = nameof(C4Builder.Person), System = nameof(C4Builder.System), SystemDatabase = nameof(C4Builder.SystemDatabase), SystemQueue = nameof(C4Builder.SystemQueue);
+    public const string Container = nameof(C4Builder.Container), ContainerDatabase = nameof(C4Builder.ContainerDatabase), ContainerQueue = nameof(C4Builder.ContainerQueue);
+    public const string ComponentDatabase = nameof(C4Builder.ComponentDatabase), ComponentQueue = nameof(C4Builder.ComponentQueue);
+    public const string Boundary = nameof(C4Builder.Boundary), DeploymentNode = nameof(C4Builder.DeploymentNode), RelationStyle = nameof(C4Builder.RelationStyle);
+    public const string TechnologyArgument = "technology", DescriptionArgument = "description", ExternalArgument = "external", MoveXArgument = "moveX", MoveYArgument = "moveY";
+    public const string ShapesPerRowArgument = "shapesPerRow", BoundariesPerRowArgument = "boundariesPerRow";
+    public const string UseCase = nameof(UseCaseBuilder.UseCase), UseCases = nameof(UseCaseBuilder.UseCases), Actors = nameof(UseCaseBuilder.Actors), Table = nameof(UseCaseBuilder.Table);
+    public const string Include = nameof(UseCaseBuilder.Include), Extend = nameof(UseCaseBuilder.Extend), Note = nameof(UseCaseBuilder.Note);
+    public const string FigureArgument = "figure", BusinessArgument = "business", RectangleArgument = "rectangle", PackageArgument = "package";
+    public const string Agentflow = nameof(MermaidDiagram.Agentflow), Flow = nameof(AgentflowBuilder.Flow), Input = nameof(AgentflowBuilder.Input), Inputs = nameof(AgentflowBuilder.Inputs), Tool = nameof(AgentflowBuilder.Tool), Tools = nameof(AgentflowBuilder.Tools);
+    public const string Action = nameof(AgentflowBuilder.Action), Actions = nameof(AgentflowBuilder.Actions), References = nameof(AgentflowBuilder.References), Connector = nameof(AgentflowBuilder.Connector);
+    public const string Failure = nameof(AgentflowBuilder.Failure), Consults = nameof(AgentflowBuilder.Consults), Metadata = nameof(AgentflowBuilder.Metadata);
+    public const string AlignRow = nameof(ArchitectureBuilder.AlignRow), AlignColumn = nameof(ArchitectureBuilder.AlignColumn);
+    public const string IconTextArgument = "iconText", FromGroupArgument = "fromGroup", ToGroupArgument = "toGroup";
 
     // By hand: WebAssembly knows a type's name only from a file beside it, which may not have come.
     private static readonly Dictionary<Type, (string Name, string Namespace)> s_types = new() {
@@ -168,6 +194,17 @@ internal static class CSharpNames {
         [typeof(WardleyStrategy)] = (nameof(WardleyStrategy), "Diagramma.Mermaid.Diagrams.Wardley"),
         [typeof(Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow)] = (nameof(Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow), "Diagramma.Mermaid.Diagrams.Wardley"),
         [typeof(KanbanPriority)] = (nameof(KanbanPriority), "Diagramma.Mermaid"),
+        [typeof(BlockShape)] = (nameof(BlockShape), "Diagramma.Mermaid.Diagrams.Block"),
+        [typeof(BlockArrowDirection)] = (nameof(BlockArrowDirection), "Diagramma.Mermaid.Diagrams.Block"),
+        [typeof(ArchitecturePort)] = (nameof(ArchitecturePort), "Diagramma.Mermaid.Diagrams.Architecture"),
+        [typeof(ArchitectureArrows)] = (nameof(ArchitectureArrows), "Diagramma.Mermaid"),
+        [typeof(RequirementKind)] = (nameof(RequirementKind), "Diagramma.Mermaid.Diagrams.Requirement"),
+        [typeof(RequirementRelationKind)] = (nameof(RequirementRelationKind), "Diagramma.Mermaid.Diagrams.Requirement"),
+        [typeof(RequirementRisk)] = (nameof(RequirementRisk), "Diagramma.Mermaid"),
+        [typeof(RequirementMethod)] = (nameof(RequirementMethod), "Diagramma.Mermaid"),
+        [typeof(C4DiagramKind)] = (nameof(C4DiagramKind), "Diagramma.Mermaid.Diagrams.C4"),
+        [typeof(C4RelationKind)] = (nameof(C4RelationKind), "Diagramma.Mermaid.Diagrams.C4"),
+        [typeof(UseCaseFigure)] = (nameof(UseCaseFigure), "Diagramma.Mermaid"),
         [typeof(MermaidBuilder)] = (nameof(MermaidBuilder), "Diagramma.Mermaid"),
         [typeof(ZenUmlParticipantKind)] = (nameof(ZenUmlParticipantKind), "Diagramma.Mermaid.Diagrams.ZenUml"),
         [typeof(RgbaColor)] = (nameof(RgbaColor), "Diagramma.Rendering"),

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Diagramma.Imaging;
+using Diagramma.Mermaid.Diagrams.C4;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Mermaid;
@@ -130,6 +131,44 @@ public static class MermaidDiagram {
     /// <summary>Starts a Wardley map. Places on it are given as <b>visibility before evolution</b>.</summary>
     /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
     public static WardleyBuilder Wardley(MermaidSettings? settings = null) => With(new WardleyBuilder(), settings);
+
+    /// <summary>Starts a swimlane diagram: a flowchart whose outer subgraphs are lanes, one for each team, person or system.</summary>
+    /// <param name="direction">The direction the edges flow in.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static FlowchartBuilder Swimlane(DiagramDirection direction = DiagramDirection.TopToBottom, MermaidSettings? settings = null) => With(new FlowchartBuilder(direction, "swimlane "), settings);
+
+    /// <summary>Starts a block diagram, whose blocks stand in a grid in the order they are added.</summary>
+    /// <param name="columns">The columns of the grid; 0 for a single row.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static BlockBuilder Block(int columns = 0, MermaidSettings? settings = null) => With(new BlockBuilder(columns), settings);
+
+    /// <summary>Starts an architecture diagram: services in groups, joined at their sides.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static ArchitectureBuilder Architecture(MermaidSettings? settings = null) => With(new ArchitectureBuilder(), settings);
+
+    /// <summary>Starts a requirement diagram: requirements, the elements that meet them, and how they relate.</summary>
+    /// <param name="direction">The direction the relations flow in.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static RequirementBuilder Requirements(DiagramDirection direction = DiagramDirection.TopToBottom, MermaidSettings? settings = null) => With(new RequirementBuilder(direction), settings);
+
+    /// <summary>Starts a C4 diagram: people, systems, containers and components, and how they relate.</summary>
+    /// <param name="kind">What it is about; the relations of a dynamic one are numbered.</param>
+    /// <param name="direction">Whether the elements fill rows or columns, and from which side.</param>
+    /// <param name="shapesPerRow">How many elements stand in a row; Mermaid's 4 when 0.</param>
+    /// <param name="boundariesPerRow">How many boundaries stand in a row; Mermaid's 2 when 0.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static C4Builder C4(C4DiagramKind kind = C4DiagramKind.Context, DiagramDirection direction = DiagramDirection.TopToBottom, int shapesPerRow = 0, int boundariesPerRow = 0, MermaidSettings? settings = null) =>
+        With(new C4Builder(kind, direction, shapesPerRow, boundariesPerRow), settings);
+
+    /// <summary>Starts a use case diagram: actors, what they do with a system, and how that hangs together.</summary>
+    /// <param name="direction">The direction the lines flow in.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static UseCaseBuilder UseCase(DiagramDirection direction = DiagramDirection.LeftToRight, MermaidSettings? settings = null) => With(new UseCaseBuilder(direction), settings);
+
+    /// <summary>Starts an agentflow: agents, the steps they take, and the tools and documents they use.</summary>
+    /// <param name="direction">The direction the edges flow in.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static AgentflowBuilder Agentflow(DiagramDirection direction = DiagramDirection.TopToBottom, MermaidSettings? settings = null) => With(new AgentflowBuilder(direction), settings);
 
     private static TBuilder With<TBuilder>(TBuilder builder, MermaidSettings? settings) where TBuilder : MermaidBuilder {
         if (settings is not null)

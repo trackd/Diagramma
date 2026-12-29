@@ -1,4 +1,5 @@
 using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Agentflow;
 using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.Flowchart;
@@ -38,12 +39,14 @@ internal sealed class SourceModel {
         if (Diagram.IsDefault)
             return;
         Collect(Diagram);
-        if (!Editable)
+        if (!Editable && Type != "agentflow")
             return;
         foreach (SyntaxNode node in Nodes)
             Add(node);
         if (Type is "flowchart" or "swimlane")
             Direction = Name(Diagram.As<FlowchartDiagram>().Direction);
+        else if (Type == "agentflow")
+            Direction = Name(Diagram.As<AgentflowDiagram>().Direction);
         else if (Type != "sequence" && Direction.Length == 0)
             Direction = "TB";
     }
@@ -74,11 +77,11 @@ internal sealed class SourceModel {
         switch (node.Kind) {
             case SyntaxKind.FlowchartSubgraph: {
                 FlowchartNode named = node.As<FlowchartSubgraph>().AsNode;
-                AddGroup(new(named.Id.ToString(), Decode(named.Label), "group", GroupOf(node.Parent), node.Span, named.HasLabel ? named.LabelSpan : default, node));
+                AddGroup(new(named.Id.ToString(), Label(named), "group", Type == "agentflow" ? FlowOf(node.As<AgentflowNode>()) : GroupOf(node.Parent), node.Span, named.HasLabel ? named.LabelSpan : default, node));
                 break;
             }
             case SyntaxKind.FlowchartNode when node.As<FlowchartNode>() is { IsSubgraph: false } box:
-                AddElement(new(box.Id.ToString(), Decode(box.Label), Kinds.Name(box.Shape), GroupOf(node.Parent), box.IdSpan, box.HasLabel ? box.LabelSpan : default, node));
+                AddElement(new(box.Id.ToString(), Label(box), Kinds.Name(box.Shape), Type == "agentflow" ? FlowOf(node.As<AgentflowNode>()) : GroupOf(node.Parent), box.IdSpan, box.HasLabel ? box.LabelSpan : default, node));
                 break;
             case SyntaxKind.FlowchartEdge: {
                 var edge = node.As<FlowchartEdge>();
@@ -175,6 +178,9 @@ internal sealed class SourceModel {
     private void Add(ReadOnlySpan<char> from, ReadOnlySpan<char> to, ReadOnlySpan<char> label, string kind, SourceSpan operatorSpan, SourceSpan labelSpan, SyntaxNode node) =>
         Links.Add(new(Links.Count, from.Trim('"').ToString(), to.Trim('"').ToString(), Decode(label), kind, node.Span, operatorSpan, labelSpan, node));
 
+    // An agentflow's label can also be a value of its metadata, with the escapes of YAML.
+    private string Label(FlowchartNode box) => Decode(Type == "agentflow" ? box.Node.As<AgentflowNode>().GetLabelText() : box.Label);
+
     private void AddElement(Element element) {
         _elementAt.TryAdd(element.Id, Elements.Count);
         Elements.Add(element);
@@ -189,6 +195,10 @@ internal sealed class SourceModel {
         if (_elementAt.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(id, out int at))
             Elements[at] = change(Elements[at]);
     }
+
+    /// <summary>The flow that a step of an agentflow belongs to: the one that mentions it first, or the one around it where nothing is drawn.</summary>
+    public static string? FlowOf(AgentflowNode step) =>
+        step.TryGetParent(out AgentflowNode flow) ? flow.Id.ToString() : step.TryGetCollapsedInto(out _) ? GroupOf(step.Node.Parent) : null;
 
     private static string? GroupOf(SyntaxNode node) {
         for (; !node.IsDefault; node = node.Parent) {

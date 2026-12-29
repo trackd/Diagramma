@@ -34,7 +34,7 @@ internal static class ControlText {
         });
 
     /// <summary>C0, C1 and DEL, the first of <see cref="Hidden"/>.</summary>
-    private static readonly SearchValues<char> s_controls = SearchValues.Create(Hidden().AsSpan(0, 65));
+    internal static readonly SearchValues<char> Controls = SearchValues.Create(Hidden().AsSpan(0, 65));
 
     /// <summary>
     /// An accessible title or description without its control characters: a line break of any kind is a line feed, a tab a space, and
@@ -42,7 +42,7 @@ internal static class ControlText {
     /// </summary>
     [return: NotNullIfNotNull(nameof(text))]
     internal static string? Accessible(string? text) {
-        if (text is null || text.AsSpan().IndexOfAny(s_controls) is not (>= 0 and int first))
+        if (text is null || text.AsSpan().IndexOfAny(Controls) is not (>= 0 and int first))
             return text;
         char[] kept = ArrayPool<char>.Shared.Rent(text.Length);
         text.AsSpan(0, first).CopyTo(kept);
@@ -53,7 +53,7 @@ internal static class ControlText {
                 kept[length++] = ' ';
             else if (c == '\r' ? i + 1 == text.Length || text[i + 1] != '\n' : c == '\n')
                 kept[length++] = '\n';
-            else if (!s_controls.Contains(c))
+            else if (!Controls.Contains(c))
                 kept[length++] = c;
         }
         string result = new(kept, 0, length);

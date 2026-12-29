@@ -21,6 +21,24 @@ internal static class SourceLinks {
     /// <summary>What an unsafe URL becomes, as in Mermaid's own sanitizer.</summary>
     internal const string Blank = "about:blank";
 
+    /// <summary>Writes the statement that makes a node a link.</summary>
+    internal static void Click(MermaidSource source, string name, string url, string? tooltip, MermaidLinkTarget target) {
+        CheckTarget(target);
+        ArgumentNullException.ThrowIfNull(url);
+        string id = source.Names.Use(name).Id!;
+        SourceText output = source.Tail;
+        output.Write("click ");
+        output.Write(id);
+        output.Write(" href ");
+        Quoted(output, url);
+        if (tooltip is not null) {
+            output.Write(' ');
+            SourceWriter.Quoted(output, tooltip, isMarkdown: false, TextPlace.Flowchart);
+        }
+        Target(output, target);
+        output.Write('\n');
+    }
+
     /// <summary>
     /// Writes the URL in quotes. A URL that the SVG writer would not keep, such as <c>javascript:</c> in any spelling, becomes
     /// <see cref="Blank"/>. What could end the statement or be read as Mermaid syntax is percent-encoded, which a browser

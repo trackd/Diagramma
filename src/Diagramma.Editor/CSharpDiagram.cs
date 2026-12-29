@@ -42,7 +42,7 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
     public static string Write(MermaidDocument document, CSharpCode code) {
         var model = new SourceModel(document);
         CSharpDiagram? diagram = model.Type switch {
-            "flowchart" => new CSharpFlowchart(model, code),
+            "flowchart" or "swimlane" => new CSharpFlowchart(model, code),
             "sequence" => new CSharpSequence(model, code),
             "class" => new CSharpClasses(model, code),
             "state" => new CSharpStates(model, code),
@@ -69,11 +69,17 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
             "venn" => new CSharpVenn(model, code),
             "cynefin" => new CSharpCynefin(model, code),
             "wardley" => new CSharpWardley(model, code),
+            "block" => new CSharpBlocks(model, code),
+            "architecture" => new CSharpArchitecture(model, code),
+            "requirement" => new CSharpRequirements(model, code),
+            "agentflow" => new CSharpAgentflow(model, code),
+            "usecase" => new CSharpUseCases(model, code),
+            "c4" when model.Diagram.Kind == SyntaxKind.C4Diagram => new CSharpC4(model, code),
             _ => null,
         };
         code.Using<MermaidBuilder>();
         if (diagram is null) {
-            code.Note($"There is no builder for this type ({model.Type}), so the program draws the Mermaid source.");
+            code.Note($"There is no builder for this type ({(model.Diagram.Kind == SyntaxKind.C4BetaDiagram ? "c4-beta" : model.Type)}), so the program draws the Mermaid source.");
             return code.FinishSource(document.Source);
         }
         diagram.WriteSettings();
@@ -136,6 +142,10 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
         string text = Text(Decode(label));
         return IsMarkdown(form) || (readsMarkdown && label.ContainsAny('*', '_', '`')) ? $"{CSharpNames.Markdown}({text})" : text;
     }
+
+    /// <summary>A label of a type whose tree keeps the backticks of a markdown string in the text.</summary>
+    protected static string QuotedLabel(ReadOnlySpan<char> label, TextForm form) =>
+        form == TextForm.Quoted && label is ['`', .. var inner, '`'] ? Label(inner, form | TextForm.Markdown) : Label(label, form);
 
     /// <summary>Writes the author's comments that stand before a place in the source and were not written yet.</summary>
     protected void Comments(int before) {
@@ -225,6 +235,27 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
         return $"{CSharpNames.Of<T>().Name}.{value}";
     }
 
+    /// <summary>How an edge looks, with a style if it has one; empty for the usual arrow.</summary>
+    protected string Arrow(FlowchartArrow arrow, string? style) {
+        string? name = arrow == default ? "" : arrow == FlowchartArrow.Dotted ? nameof(FlowchartArrow.Dotted) : arrow == FlowchartArrow.Thick ? nameof(FlowchartArrow.Thick)
+            : arrow == FlowchartArrow.Open ? nameof(FlowchartArrow.Open) : arrow == FlowchartArrow.TwoWay ? nameof(FlowchartArrow.TwoWay)
+            : arrow == FlowchartArrow.Invisible ? nameof(FlowchartArrow.Invisible) : null;
+        if (name is not null && style is null)
+            return name.Length == 0 ? "" : $"{CSharpNames.Arrow}.{name}";
+        var parts = new List<string>();
+        if (arrow.Line != FlowchartEdgeStroke.Normal)
+            parts.Add($"{CSharpNames.ArrowLine} = {Of(arrow.Line)}");
+        if (arrow.Start != FlowchartArrowHead.None)
+            parts.Add($"{CSharpNames.ArrowStart} = {Of(arrow.Start)}");
+        if (arrow.End != FlowchartArrowHead.Arrow)
+            parts.Add($"{CSharpNames.ArrowEnd} = {Of(arrow.End)}");
+        if (arrow.Length != 1)
+            parts.Add(string.Create(CultureInfo.InvariantCulture, $"{CSharpNames.ArrowLength} = {arrow.Length}"));
+        if (style is not null)
+            parts.Add($"{CSharpNames.ArrowStyle} = {style}");
+        return $"new {CSharpNames.Arrow} {{ {string.Join(", ", parts)} }}";
+    }
+
     /// <summary>The id the builder gives a name in the source it writes.</summary>
     protected string Id(string name) {
         if (_known != Names.Count) {
@@ -242,6 +273,9 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
         }
         return _ids.GetValueOrDefault(name, name);
     }
+
+    /// <summary>The builder's name of what a style, a class or a link names.</summary>
+    protected virtual string NameAt(SourceSpan span) => span.Of(Model.Document.Source).ToString();
 
     protected bool IsKnown(string name) => _names.Contains(name);
 
@@ -300,14 +334,14 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
             }
             case SyntaxKind.StyleStatement: {
                 var style = node.As<StyleStatement>();
-                if (Model.Type != "flowchart" || !TryStyle(style.Declarations, out string? given) || !AllKnown(style.Targets)) {
-                    RawStatement($"style {Ids(style.Targets)} {style.Value}", Model.Type == "flowchart"
-                        ? "MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles." : "Only the flowchart's builder has a call for style: Raw has the others.");
+                if (Model.Type is not ("flowchart" or "swimlane" or "block" or "requirement" or "usecase" or "agentflow") || !TryStyle(style.Declarations, out string? given) || !AllKnown(style.Targets)) {
+                    RawStatement($"style {Ids(style.Targets)} {style.Value}", Model.Type is "flowchart" or "swimlane" or "block" or "requirement" or "usecase" or "agentflow"
+                        ? "MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles." : "This type's builder has no call for style: Raw has it.");
                     return true;
                 }
                 var names = new List<string?> { given };
                 foreach (SourceSpan name in style.Targets)
-                    names.Add(Text(name.Of(Model.Document.Source).ToString()));
+                    names.Add(Text(NameAt(name)));
                 Code.Call(CSharpNames.Style, names.ToArray());
                 return true;
             }
@@ -360,13 +394,13 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
     protected string Ids(NameList names) {
         var ids = new List<string>();
         foreach (SourceSpan name in names)
-            ids.Add(Id(name.Of(Model.Document.Source).ToString()));
+            ids.Add(Id(NameAt(name)));
         return string.Join(',', ids);
     }
 
     private bool AllKnown(NameList names) {
         foreach (SourceSpan name in names) {
-            if (!IsKnown(name.Of(Model.Document.Source).ToString()))
+            if (!IsKnown(NameAt(name)))
                 return false;
         }
         return true;
@@ -496,10 +530,11 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
                     }
                     taken = inner.Count == 0;
                     break;
-                case "flowchart" or "state" when setting.Key == section && setting.Children is { } inner:
+                case "flowchart" or "swimlane" or "state" when (setting.Key == section || (setting.Key == "flowchart" && section == "swimlane")) && setting.Children is { } inner:
                     int found = inner.FindIndex(entry => entry.Key == "curve");
                     if (found >= 0 && Enum.TryParse(inner[found].Text, ignoreCase: true, out MermaidCurve line) && char.IsAsciiLetter(inner[found].Text[0])) {
-                        curve = $"{CSharpNames.Curve} = {Of(line)}";
+                        if (setting.Key == section || curve is null) // a swimlane's own curve wins over that of flowcharts
+                            curve = $"{CSharpNames.Curve} = {Of(line)}";
                         inner.RemoveAt(found);
                     }
                     taken = inner.Count == 0;

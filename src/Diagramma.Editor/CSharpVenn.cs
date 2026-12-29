@@ -92,7 +92,8 @@ internal sealed class CSharpVenn(SourceModel model, CSharpCode code) : CSharpDia
             else
                 Code.Call(CSharpNames.VennText, Text(words), color);
         }
-        Code.Close(string.Join(", ", new List<string?> { size, style }.FindAll(argument => argument is not null)));
+        string rest = string.Join(", ", new List<string?> { size, style }.FindAll(argument => argument is not null));
+        Code.Close(rest, lambdaName: shown.Length == 0 && rest.Length > 0 ? CSharpNames.ContentArgument : "");
     }
 
     /// <summary>The style of a part, as far as the builder has one; Raw gets the rest.</summary>

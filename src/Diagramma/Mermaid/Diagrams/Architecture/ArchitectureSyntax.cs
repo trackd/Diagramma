@@ -4,7 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 namespace Diagramma.Mermaid.Diagrams.Architecture;
 
 /// <summary>The side of a service or junction an <see cref="ArchitectureEdge"/> attaches to.</summary>
-[Experimental(Experiments.SyntaxTrees)]
 public enum ArchitecturePort : byte {
     /// <summary>Left.</summary>
     Left,

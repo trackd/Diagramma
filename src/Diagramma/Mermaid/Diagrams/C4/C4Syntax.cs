@@ -2,18 +2,17 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Diagramma.Mermaid.Diagrams.C4;
 
-/// <summary>The header of a <see cref="C4Diagram"/>.</summary>
-[Experimental(Experiments.SyntaxTrees)]
+/// <summary>What a C4 diagram is about.</summary>
 public enum C4DiagramKind : byte {
-    /// <summary>Context.</summary>
+    /// <summary>The people and systems around one system.</summary>
     Context,
-    /// <summary>Container.</summary>
+    /// <summary>The applications and stores of a system.</summary>
     Container,
-    /// <summary>Component.</summary>
+    /// <summary>The parts of a container.</summary>
     Component,
-    /// <summary>Dynamic.</summary>
+    /// <summary>How parts work together step by step: its relations are numbered.</summary>
     Dynamic,
-    /// <summary>Deployment.</summary>
+    /// <summary>What runs on which machine.</summary>
     Deployment,
 }
 
@@ -83,25 +82,22 @@ public enum C4BoundaryKind : byte {
     NodeRight,
 }
 
-/// <summary>The macro of a <see cref="C4Relationship"/>.</summary>
-[Experimental(Experiments.SyntaxTrees)]
+/// <summary>Where a C4 relation has its arrowheads, or which way it goes.</summary>
 public enum C4RelationKind : byte {
-    /// <summary>Rel.</summary>
-    Rel,
-    /// <summary>Bi rel.</summary>
-    BiRel,
-    /// <summary>Rel back.</summary>
-    RelBack,
-    /// <summary>Rel up.</summary>
-    RelUp,
-    /// <summary>Rel down.</summary>
-    RelDown,
-    /// <summary>Rel left.</summary>
-    RelLeft,
-    /// <summary>Rel right.</summary>
-    RelRight,
-    /// <summary>Rel index.</summary>
-    RelIndex,
+    /// <summary>An arrowhead at its end.</summary>
+    OneWay,
+    /// <summary>An arrowhead at both ends.</summary>
+    TwoWay,
+    /// <summary>An arrowhead at its start.</summary>
+    Back,
+    /// <summary>An arrowhead at its end, and leaves at the top in text output.</summary>
+    Up,
+    /// <summary>An arrowhead at its end, and leaves at the bottom in text output.</summary>
+    Down,
+    /// <summary>An arrowhead at its end, and leaves at the left in text output.</summary>
+    Left,
+    /// <summary>An arrowhead at its end, and leaves at the right in text output.</summary>
+    Right,
 }
 
 /// <summary>The macro of a <see cref="C4Style"/>.</summary>
@@ -249,7 +245,9 @@ public readonly struct C4Relationship : ISyntaxNode<C4Relationship> {
     public SyntaxNode Node { get; }
     private ref C4CallData Data => ref Node.Data<C4CallData>();
     /// <summary>Which <see cref="C4RelationKind"/> this is.</summary>
-    public C4RelationKind Kind => (C4RelationKind)Data.Kind;
+    public C4RelationKind Kind => HasIndex ? C4RelationKind.OneWay : (C4RelationKind)Data.Kind;
+    /// <summary>Whether it is a <c>RelIndex</c>, whose first argument is a number.</summary>
+    public bool HasIndex => (C4RelationKind)Data.Kind == C4Arguments.IndexedRelation;
     /// <summary>Where <see cref="Macro"/> is written in the source.</summary>
     public SourceSpan MacroSpan => Data.Macro;
     /// <summary>The text of <see cref="MacroSpan"/>, undecoded.</summary>

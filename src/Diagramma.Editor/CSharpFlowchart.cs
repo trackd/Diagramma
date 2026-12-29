@@ -6,11 +6,11 @@ using Diagramma.Mermaid.Syntax;
 namespace Diagramma.Editor;
 
 /// <summary>A flowchart as C#: the nodes in their subgraphs, the edges, then colours and links.</summary>
-internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
+internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     // The place of each edge in the source the builder writes, which has those of Raw behind all others.
     private readonly Dictionary<SyntaxNode, int> _edges = [];
 
-    protected override string Factory => $"{CSharpNames.Flowchart}({Direction()})";
+    protected override string Factory => $"{(Model.Type == "swimlane" ? CSharpNames.Swimlane : CSharpNames.Flowchart)}({Direction()})";
 
     private readonly HashSet<int> _linked = Lines(model, SyntaxKind.FlowchartEdge);
 
@@ -22,10 +22,14 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
     }
 
     protected override void Write() {
-        Elements(Model.Diagram);
+        Elements();
         var raw = new List<Link>();
         int count = 0;
         foreach (Link link in Model.Links) {
+            if (!IsKnown(link.From) || !IsKnown(link.To)) {
+                Code.Lost("Nothing can be called 'connectors' in an agentflow, and Mermaid draws no edge to it.");
+                continue;
+            }
             var edge = link.Node.As<FlowchartEdge>();
             if (!edge.IdSpan.IsEmpty || (edge.HasLabel && IsMarkup(edge.Label)))
                 raw.Add(link);
@@ -59,7 +63,12 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
 
     /// <summary>Whether the edge is an arrow without a text.</summary>
     private bool IsPlain(Link link, Dictionary<int, string> styles) =>
-        _edges.ContainsKey(link.Node) && !styles.ContainsKey(link.Index) && link.Node.As<FlowchartEdge>() is var edge && (!edge.HasLabel || edge.Label.IsEmpty) && Look(edge) == default;
+        HasPath && _edges.ContainsKey(link.Node) && !styles.ContainsKey(link.Index) && link.Node.As<FlowchartEdge>() is var edge && (!edge.HasLabel || edge.Label.IsEmpty) && Look(edge) == default;
+
+    /// <summary>Whether the builder has a call for arrows in a row.</summary>
+    protected virtual bool HasPath => true;
+
+    protected virtual void Elements() => Elements(Model.Diagram);
 
     private void Elements(SyntaxNode parent) {
         foreach (SyntaxNode node in parent.Children()) {
@@ -103,7 +112,7 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
         : Decode(box.Label) is var label && !box.Id.SequenceEqual(label) ? Text(label) : "";
 
     /// <summary>What only <c>@{…}</c> can say of a node: a label with tags, an image, an icon, a size.</summary>
-    private void Labels(Element box) {
+    protected virtual void Labels(Element box) {
         var node = box.Node.As<FlowchartNode>();
         var said = new List<string>();
         foreach (SyntaxNode child in box.Node.Children()) {
@@ -123,36 +132,20 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
             Raw(classes, "The builders have no call for classDef and class: Raw has them.");
     }
 
-    private const string Tags = "A builder writes a label as text: Raw has those with tags, icons and formulas.";
+    protected const string Tags = "A builder writes a label as text: Raw has those with tags, icons and formulas.";
 
     private static string Value(FlowchartNodeProperty property) => property.HasQuotedValue ? $"\"{property.Value.Trim('"')}\"" : property.Value.ToString();
 
-    private void Edge(Link link, string? style) {
+    protected static string Label(Link link) {
         var edge = link.Node.As<FlowchartEdge>();
-        string label = !edge.HasLabel || edge.Label.IsEmpty ? "" : IsMarkdown(edge.LabelForm) ? $"{CSharpNames.Markdown}({Text(Decode(edge.Label))})" : Text(link.Label);
-        string arrow = Arrow(edge, style);
-        Code.Call(CSharpNames.Edge, Text(link.From), Text(link.To), label, arrow.Length > 0 && label.Length == 0 ? $"{CSharpNames.ArrowArgument}: {arrow}" : arrow);
+        return !edge.HasLabel || edge.Label.IsEmpty ? "" : IsMarkdown(edge.LabelForm) ? $"{CSharpNames.Markdown}({Text(Decode(edge.Label))})" : Text(link.Label);
     }
 
-    private string Arrow(FlowchartEdge edge, string? style) {
-        FlowchartArrow arrow = Look(edge);
-        string? name = arrow == default ? "" : arrow == FlowchartArrow.Dotted ? nameof(FlowchartArrow.Dotted) : arrow == FlowchartArrow.Thick ? nameof(FlowchartArrow.Thick)
-            : arrow == FlowchartArrow.Open ? nameof(FlowchartArrow.Open) : arrow == FlowchartArrow.TwoWay ? nameof(FlowchartArrow.TwoWay)
-            : arrow == FlowchartArrow.Invisible ? nameof(FlowchartArrow.Invisible) : null;
-        if (name is not null && style is null)
-            return name.Length == 0 ? "" : $"{CSharpNames.Arrow}.{name}";
-        var parts = new List<string>();
-        if (arrow.Line != FlowchartEdgeStroke.Normal)
-            parts.Add($"{CSharpNames.ArrowLine} = {Of(arrow.Line)}");
-        if (arrow.Start != FlowchartArrowHead.None)
-            parts.Add($"{CSharpNames.ArrowStart} = {Of(arrow.Start)}");
-        if (arrow.End != FlowchartArrowHead.Arrow)
-            parts.Add($"{CSharpNames.ArrowEnd} = {Of(arrow.End)}");
-        if (arrow.Length != 1)
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"{CSharpNames.ArrowLength} = {arrow.Length}"));
-        if (style is not null)
-            parts.Add($"{CSharpNames.ArrowStyle} = {style}");
-        return $"new {CSharpNames.Arrow} {{ {string.Join(", ", parts)} }}";
+    protected virtual void Edge(Link link, string? style) {
+        var edge = link.Node.As<FlowchartEdge>();
+        string label = Label(link);
+        string arrow = Arrow(Look(edge), style);
+        Code.Call(CSharpNames.Edge, Text(link.From), Text(link.To), label, arrow.Length > 0 && label.Length == 0 ? $"{CSharpNames.ArrowArgument}: {arrow}" : arrow);
     }
 
     private static FlowchartArrow Look(FlowchartEdge edge) => new() {
@@ -192,7 +185,7 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
         return styles;
     }
 
-    private void Statement(SyntaxNode node, Dictionary<int, string> styles) {
+    protected virtual void Statement(SyntaxNode node, Dictionary<int, string> styles) {
         if (node.Kind is SyntaxKind.LinkStyle or SyntaxKind.StyleStatement or SyntaxKind.Click)
             Comments(node);
         if (node.Kind == SyntaxKind.LinkStyle)

@@ -3,7 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 namespace Diagramma.Mermaid.Diagrams.Requirement;
 
 /// <summary>The block keyword of a <see cref="RequirementDefinition"/>.</summary>
-[Experimental(Experiments.SyntaxTrees)]
 public enum RequirementKind : byte {
     /// <summary>Requirement.</summary>
     Requirement,
@@ -39,7 +38,6 @@ public enum RequirementFieldKind : byte {
 }
 
 /// <summary>The relationship type between the two dashes of a <see cref="RequirementRelationship"/>.</summary>
-[Experimental(Experiments.SyntaxTrees)]
 public enum RequirementRelationKind : byte {
     /// <summary>Contains.</summary>
     Contains,

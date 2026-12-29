@@ -58,7 +58,7 @@ public sealed class C4SyntaxTests {
         Assert.True(bank.IsClosed);
         Assert.Equal([SyntaxKind.C4Argument, SyntaxKind.C4Argument, SyntaxKind.C4Element, SyntaxKind.C4Element], Kinds(bank.Node));
         Assert.EndsWith("}", bank.Node.Text.ToString(), StringComparison.Ordinal);
-        Assert.Equal([C4RelationKind.Rel, C4RelationKind.RelIndex, C4RelationKind.BiRel], All<C4Relationship>(document).Select(relation => relation.Kind));
+        Assert.Equal([(C4RelationKind.OneWay, false), (C4RelationKind.OneWay, true), (C4RelationKind.TwoWay, false)], All<C4Relationship>(document).Select(relation => (relation.Kind, relation.HasIndex)));
         List<C4Style> styles = All<C4Style>(document);
         Assert.Equal([C4StyleKind.UpdateElementStyle, C4StyleKind.UpdateRelStyle, C4StyleKind.UpdateLayoutConfig], styles.Select(style => style.Kind));
         List<C4Argument> named = [.. All<C4Argument>(document).Where(argument => argument.IsNamed)];

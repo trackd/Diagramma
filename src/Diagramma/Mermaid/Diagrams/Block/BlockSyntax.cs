@@ -4,10 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Diagramma.Mermaid.Diagrams.Block;
 
 /// <summary>The delimiters around a <see cref="BlockNode"/>'s label.</summary>
-[Experimental(Experiments.SyntaxTrees)]
 public enum BlockShape : byte {
-    /// <summary>No delimiters: the node keeps its earlier label and shape.</summary>
-    None,
     /// <summary><c>[label]</c>.</summary>
     Rectangle,
     /// <summary><c>(label)</c>.</summary>
@@ -39,10 +36,7 @@ public enum BlockShape : byte {
 }
 
 /// <summary>The directions of a block arrow, <c>id&lt;["label"]&gt;(right)</c>.</summary>
-[Experimental(Experiments.SyntaxTrees)]
 public enum BlockArrowDirection : byte {
-    /// <summary>None.</summary>
-    None,
     /// <summary>Up.</summary>
     Up,
     /// <summary>Down.</summary>
@@ -77,7 +71,7 @@ public enum BlockArrowDirection : byte {
 
 // Keep the public enum's existing values while combining finite direction tokens.
 internal static class BlockArrows {
-    internal static BlockArrowDirection FromMask(int mask) => mask switch {
+    internal static BlockArrowDirection? FromMask(int mask) => mask switch {
         1 => BlockArrowDirection.Up,
         2 => BlockArrowDirection.Down,
         3 => BlockArrowDirection.UpDown,
@@ -93,10 +87,10 @@ internal static class BlockArrows {
         13 => BlockArrowDirection.UpLeftRight,
         14 => BlockArrowDirection.DownLeftRight,
         15 => BlockArrowDirection.All,
-        _ => BlockArrowDirection.None,
+        _ => null,
     };
 
-    internal static int Mask(BlockArrowDirection direction) => direction switch {
+    internal static int Mask(BlockArrowDirection? direction) => direction switch {
         BlockArrowDirection.Up => 1,
         BlockArrowDirection.Down => 2,
         BlockArrowDirection.UpDown => 3,
@@ -115,7 +109,7 @@ internal static class BlockArrows {
         _ => 0,
     };
 
-    internal static bool IsMixed(BlockArrowDirection direction) => direction >= BlockArrowDirection.UpLeft;
+    internal static bool IsMixed(BlockArrowDirection? direction) => direction >= BlockArrowDirection.UpLeft;
 }
 
 // ----- side-table rows (internal storage) -----
@@ -138,7 +132,7 @@ internal struct BlockCompositeData {
     public bool IsClosed;
     /// <summary>The header's label, as <see cref="BlockNodeData.Label"/>; empty when not written.</summary>
     public SourceSpan Label;
-    public BlockShape Shape;
+    public BlockShape? Shape;
 }
 
 internal struct BlockNodeData {
@@ -150,10 +144,10 @@ internal struct BlockNodeData {
     public SourceSpan ColumnsValue;
     /// <summary>The 1-based column of the span's start.</summary>
     public int Columns;
-    /// <summary>The shape the delimiters around the label give.</summary>
-    public BlockShape Shape;
-    /// <summary>The direction of a block arrow, or <see cref="BlockArrowDirection.None"/> for other shapes.</summary>
-    public BlockArrowDirection Arrow;
+    /// <summary>The shape the delimiters around the label give; null without them, where the node keeps its earlier label and shape.</summary>
+    public BlockShape? Shape;
+    /// <summary>The direction of a block arrow, null for other shapes.</summary>
+    public BlockArrowDirection? Arrow;
 }
 
 internal struct BlockSpaceData {
@@ -241,6 +235,12 @@ public readonly struct BlockComposite : ISyntaxNode<BlockComposite> {
     public int Columns => Data.Columns;
     /// <summary>True when it is closed.</summary>
     public bool IsClosed => Data.IsClosed;
+    /// <summary>The title, without quotes or markdown backticks; empty when none was written.</summary>
+    public SourceSpan LabelSpan => TextForms.Inner(Node.Document, Data.Label, TextForm.Quoted | TextForm.Markdown);
+    /// <summary>The text of <see cref="LabelSpan"/>, undecoded.</summary>
+    public ReadOnlySpan<char> Label => Node.Document.Text(LabelSpan);
+    /// <summary>How the title was delimited.</summary>
+    public TextForm LabelForm => TextForms.Of(Node.Document, Data.Label, TextForm.Quoted | TextForm.Markdown);
 
     static bool ISyntaxNode<BlockComposite>.Accepts(SyntaxKind kind) => kind == SyntaxKind.BlockComposite;
     static BlockComposite ISyntaxNode<BlockComposite>.Create(SyntaxNode node) => new(node);
@@ -284,18 +284,18 @@ public readonly struct BlockMention : ISyntaxNode<BlockMention> {
     public SourceSpan IdSpan => Data.Id;
     /// <summary>The text of <see cref="IdSpan"/>, undecoded.</summary>
     public ReadOnlySpan<char> Id => Node.Document.Text(Data.Id);
-    /// <summary>The shape the delimiters around the label give.</summary>
-    public BlockShape Shape => Data.Shape;
-    /// <summary>The label inside the shape delimiters, without quotes or markdown backticks; empty when <see cref="Shape"/> is <see cref="BlockShape.None"/>.</summary>
+    /// <summary>The shape the delimiters around the label give; null without them, where the node keeps its earlier label and shape.</summary>
+    public BlockShape? Shape => Data.Shape;
+    /// <summary>The label inside the shape delimiters, without quotes or markdown backticks; empty when <see cref="Shape"/> is null.</summary>
     public SourceSpan LabelSpan => TextForms.Inner(Node.Document, Data.Label, TextForm.Quoted | TextForm.Markdown);
     /// <summary>The text of <see cref="LabelSpan"/>, undecoded.</summary>
     public ReadOnlySpan<char> Label => Node.Document.Text(LabelSpan);
     /// <summary>How the label was delimited.</summary>
     public TextForm LabelForm => TextForms.Of(Node.Document, Data.Label, TextForm.Quoted | TextForm.Markdown);
     /// <summary>True when the label was written.</summary>
-    public bool HasLabel => Data.Shape != BlockShape.None;
-    /// <summary>The direction of a block arrow, or <see cref="BlockArrowDirection.None"/> for other shapes.</summary>
-    public BlockArrowDirection Arrow => Data.Arrow;
+    public bool HasLabel => Data.Shape is not null;
+    /// <summary>The direction of a block arrow, null for other shapes.</summary>
+    public BlockArrowDirection? Arrow => Data.Arrow;
     /// <summary>The authored arrow direction list, without its parentheses.</summary>
     public SourceSpan ArrowDirectionsSpan => Data.ArrowDirections;
     /// <summary>The text of <see cref="ArrowDirectionsSpan"/>, undecoded.</summary>

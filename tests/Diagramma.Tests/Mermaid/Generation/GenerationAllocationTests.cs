@@ -1,3 +1,4 @@
+using Diagramma.Mermaid.Diagrams.Requirement;
 using System.Buffers;
 using System.Globalization;
 using Diagramma.Mermaid.Diagrams.Cynefin;
@@ -165,6 +166,45 @@ public sealed class GenerationAllocationTests {
                 wardley.Component(name, 0.5, 0.25, WardleyStrategy.Buy, inertia: true, (1, 2)).Depends("root", name, "needs").Evolve(name, 0.5);
                 last = name;
             }
+        }, warmup: 256));
+        Assert.All(all, builder => GeneratedDiagram.Parse(builder));
+    }
+
+    [Fact]
+    public void BoxesAndLines_AreBuiltAgainForNothing() {
+        var lanes = MermaidDiagram.Swimlane();
+        var blocks = MermaidDiagram.Block(columns: 3);
+        var services = MermaidDiagram.Architecture();
+        var requirements = MermaidDiagram.Requirements(DiagramDirection.LeftToRight);
+        var systems = MermaidDiagram.C4(shapesPerRow: 3);
+        var uses = MermaidDiagram.UseCase();
+        var agents = MermaidDiagram.Agentflow();
+        MermaidBuilder[] all = [lanes, blocks, services, requirements, systems, uses, agents];
+        Assert.Equal(0, Allocations.Measure(() => {
+            foreach (MermaidBuilder builder in all)
+                builder.Clear();
+            FlowchartBuilder lane = lanes.InSubgraph("group");
+            BlockBuilder group = blocks.InGroup("group", 2, "A group");
+            blocks.Group("other", static other => other.Space().Arrow("arrow", "x"), span: 2);
+            ArchitectureBuilder cloud = services.InGroup("cloud", "A group", "cloud");
+            cloud.Junction("middle");
+            AgentflowBuilder agent = agents.Input("ask", value: "now").Connector("api", "An API", "http").Collapse("agent").InFlow("agent", "The agent");
+            UseCaseBuilder desk = uses.Actor("clerk", "A clerk", UseCaseFigure.Hollow).InBoundary("desk", "The desk");
+            C4Builder shop = systems.InBoundary("shop", "A shop", type: "SYSTEM");
+            foreach (string name in s_names) {
+                cloud.Service(name, "A service", "server").Edge(name, ArchitecturePort.Right, "middle", ArchitecturePort.Left, ArchitectureArrows.End, "goes");
+                requirements.Requirement(name, "What it says", "1.1", RequirementRisk.High, RequirementMethod.Test).Relation(name, "n1", RequirementRelationKind.Traces);
+                shop.Container(name, "A container", technology: "C#", description: "Does things").Relation(name, "n1", "calls", "HTTPS");
+                agent.Tool(name, "Does it", parameters: "a :: B", connector: "api.call").Edge("ask", name, "does", style: new MermaidStyle { Stroke = 0xff }).Metadata(name, ("retry", "2"));
+                desk.UseCase(name, "Does it", stereotype: "main").Edge("clerk", name, "does", new FlowchartArrow { Style = new MermaidStyle { Stroke = 0xff } }).Note(name, "Often");
+                lane.Node(name);
+                group.Block(name, "A block", span: 2).Edge(name, "arrow", "goes", FlowchartArrow.Dotted);
+            }
+            blocks.Style(new MermaidStyle { Fill = 0xffe0e0 }, "n1");
+            services.AlignRow("n1", "n2");
+            uses.Include("n1", "n2").Table("order", ("id", "7"), ("line", "a"), ("line", "b"));
+            systems.Style(new MermaidStyle { Fill = 0xffe0e0 }, "n1").RelationStyle("n1", "n1", moveY: -10);
+            requirements.Element("part", "software").Style(new MermaidStyle { Fill = 0xffe0e0, Dashed = true }, "n1");
         }, warmup: 256));
         Assert.All(all, builder => GeneratedDiagram.Parse(builder));
     }

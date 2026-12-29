@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Diagrams.Flowchart;
 
 namespace Diagramma.Mermaid;
 
-/// <summary>Builds a flowchart: nodes, the edges between them, and subgraphs. Start with <see cref="MermaidDiagram.Flowchart"/>.</summary>
+/// <summary>Builds a flowchart: nodes, the edges between them, and subgraphs. Start with <see cref="MermaidDiagram.Flowchart"/>, or with <see cref="MermaidDiagram.Swimlane"/> to draw the outer subgraphs as lanes.</summary>
 /// <remarks>
 /// Nodes and subgraphs are known by their name. The label is what they show; without one they show their name. An edge may
 /// come before the nodes it names, but each of them has to be added before the flowchart is written. A node in a subgraph is
@@ -19,7 +19,7 @@ public sealed class FlowchartBuilder : MermaidBuilder {
     private List<FlowchartBuilder?>? _subgraphs;
     private int _edges;
 
-    internal FlowchartBuilder(DiagramDirection direction) : base("flowchart ", s_syntax) {
+    internal FlowchartBuilder(DiagramDirection direction, string keyword = "flowchart ") : base(keyword, s_syntax) {
         _flowchart = this;
         Direction = direction;
         Start();
@@ -251,14 +251,7 @@ public sealed class FlowchartBuilder : MermaidBuilder {
     /// <param name="style">The colours and lines.</param>
     /// <param name="names">The names of the nodes and subgraphs.</param>
     public FlowchartBuilder Style(MermaidStyle style, params ReadOnlySpan<string> names) {
-        if (style.IsDefault)
-            return this;
-        foreach (string name in names) {
-            string id = Source.Names.Use(name).Id!;
-            Source.Tail.Write("style ");
-            Source.Tail.Write(id);
-            style.WriteTo(Source.Tail);
-        }
+        BuilderParts.Style(Source, style, names);
         return this;
     }
 
@@ -278,20 +271,7 @@ public sealed class FlowchartBuilder : MermaidBuilder {
     /// <param name="tooltip">What a browser shows when the pointer rests on it; none when left out.</param>
     /// <param name="target">Where a browser opens it.</param>
     public FlowchartBuilder Link(string name, string url, string? tooltip = null, MermaidLinkTarget target = MermaidLinkTarget.Default) {
-        SourceLinks.CheckTarget(target);
-        ArgumentNullException.ThrowIfNull(url);
-        string id = Source.Names.Use(name).Id!;
-        SourceText output = Source.Tail;
-        output.Write("click ");
-        output.Write(id);
-        output.Write(" href ");
-        SourceLinks.Quoted(output, url);
-        if (tooltip is not null) {
-            output.Write(' ');
-            SourceWriter.Quoted(output, tooltip, isMarkdown: false, TextPlace.Flowchart);
-        }
-        SourceLinks.Target(output, target);
-        output.Write('\n');
+        SourceLinks.Click(Source, name, url, tooltip, target);
         return this;
     }
 
@@ -303,7 +283,7 @@ public sealed class FlowchartBuilder : MermaidBuilder {
         Source.Elements.Write('\n');
     }
 
-    private static (string Open, string Close) Brackets(FlowchartNodeShape shape) => shape switch {
+    internal static (string Open, string Close) Brackets(FlowchartNodeShape shape) => shape switch {
         FlowchartNodeShape.Rectangle => ("[", "]"),
         FlowchartNodeShape.Rounded => ("(", ")"),
         FlowchartNodeShape.Stadium => ("([", "])"),
@@ -369,7 +349,7 @@ public sealed class FlowchartBuilder : MermaidBuilder {
         _ => throw new ArgumentOutOfRangeException(nameof(shape)),
     };
 
-    private static void Check(in FlowchartArrow arrow) {
+    internal static void Check(in FlowchartArrow arrow) {
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)arrow.Line, (int)FlowchartEdgeStroke.Invisible, nameof(arrow));
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)arrow.Start, (int)FlowchartArrowHead.Cross, nameof(arrow));
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)arrow.End, (int)FlowchartArrowHead.Cross, nameof(arrow));
@@ -377,7 +357,7 @@ public sealed class FlowchartBuilder : MermaidBuilder {
             throw new ArgumentException("An edge has no fill; use Stroke for the line and Text for the label.", nameof(arrow));
     }
 
-    private static void WriteArrow(SourceText output, in FlowchartArrow arrow) {
+    internal static void WriteArrow(SourceText output, in FlowchartArrow arrow) {
         bool invisible = arrow.Line == FlowchartEdgeStroke.Invisible, headless = arrow.End == FlowchartArrowHead.None;
         if (!invisible)
             WriteHead(output, arrow.Start, "<");

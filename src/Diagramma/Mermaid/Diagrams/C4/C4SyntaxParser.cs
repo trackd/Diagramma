@@ -761,14 +761,14 @@ internal ref struct C4SyntaxParser {
 
         kind = SyntaxKind.C4Relationship;
         int relation = macro switch {
-            "Rel" => (int)C4RelationKind.Rel,
-            "BiRel" => (int)C4RelationKind.BiRel,
-            "Rel_Back" => (int)C4RelationKind.RelBack,
-            "Rel_U" or "Rel_Up" => (int)C4RelationKind.RelUp,
-            "Rel_D" or "Rel_Down" => (int)C4RelationKind.RelDown,
-            "Rel_L" or "Rel_Left" => (int)C4RelationKind.RelLeft,
-            "Rel_R" or "Rel_Right" => (int)C4RelationKind.RelRight,
-            "RelIndex" => (int)C4RelationKind.RelIndex,
+            "Rel" => (int)C4RelationKind.OneWay,
+            "BiRel" => (int)C4RelationKind.TwoWay,
+            "Rel_Back" => (int)C4RelationKind.Back,
+            "Rel_U" or "Rel_Up" => (int)C4RelationKind.Up,
+            "Rel_D" or "Rel_Down" => (int)C4RelationKind.Down,
+            "Rel_L" or "Rel_Left" => (int)C4RelationKind.Left,
+            "Rel_R" or "Rel_Right" => (int)C4RelationKind.Right,
+            "RelIndex" => (int)C4Arguments.IndexedRelation,
             _ => -1,
         };
         if (relation >= 0) {

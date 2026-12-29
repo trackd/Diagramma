@@ -111,7 +111,8 @@ internal sealed class CSharpCode {
     /// <summary>Ends the lambda; an argument can stand behind it.</summary>
     /// <param name="argument">The argument.</param>
     /// <param name="parameterName">Its name, if a call without the lambda needs that.</param>
-    public void Close(string argument = "", string parameterName = "") {
+    /// <param name="lambdaName">The name of the lambda's own argument, if one before it is left out.</param>
+    public void Close(string argument = "", string parameterName = "", string lambdaName = "") {
         Flush();
         (int at, string parameter) = _open.Pop();
         if (_open.Count == 0) {
@@ -127,6 +128,8 @@ internal sealed class CSharpCode {
                 _calls.Length--;
             _calls.Append(" { }");
         }
+        if (lambdaName.Length > 0)
+            _calls.Insert(at - (2 * parameter.Length) - " => ".Length, $"{lambdaName}: ");
         if (argument.Length > 0)
             _calls.Append(", ").Append(argument);
         _calls.Append(')');

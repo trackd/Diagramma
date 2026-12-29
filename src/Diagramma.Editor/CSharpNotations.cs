@@ -195,8 +195,6 @@ internal sealed class CSharpRailroad(SourceModel model, CSharpCode code) : CShar
 
     private static string Shown(RailroadElement element) {
         ReadOnlySpan<char> text = element.Text;
-        if (element.Kind == RailroadElementKind.Special)
-            return Decode(text);
         var read = new StringBuilder(text.Length);
         for (int i = 0; i < text.Length; i++) {
             char c = text[i];
@@ -205,6 +203,8 @@ internal sealed class CSharpRailroad(SourceModel model, CSharpCode code) : CShar
             read.Append(c is '\n' or '\r' or '\t' ? ' ' : c);
         }
         string shown = read.ToString();
+        if (element.Kind == RailroadElementKind.Special)
+            return Decode(shown);
         return shown.Contains('#', StringComparison.Ordinal) && !shown.Contains('<', StringComparison.Ordinal) ? Decode(shown) : shown;
     }
 }

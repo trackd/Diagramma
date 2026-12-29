@@ -132,12 +132,9 @@ internal sealed partial class JsonLowering {
             || document.Fail(renderer._boxes[0].Value.Node.Span, DiagnosticCode.LayoutFailed);
     }
 
-    private static readonly SearchValues<char> s_highControls = SearchValues.Create(
-        "\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087\u0088\u0089\u008a\u008b\u008c\u008d\u008e\u008f\u0090\u0091\u0092\u0093\u0094\u0095\u0096\u0097\u0098\u0099\u009a\u009b\u009c\u009d\u009e\u009f");
-
     /// <summary>A text for a terminal, which reads U+0080 to U+009F as controls too: escaped as the others are. A picture has them as they are.</summary>
     private static string InCells(string text) {
-        if (!text.AsSpan().ContainsAny(s_highControls))
+        if (!text.AsSpan().ContainsAny(Diagramma.Text.ControlText.Controls))
             return text;
         var escaped = new StringBuilder(text.Length + 8);
         foreach (char unit in text) {

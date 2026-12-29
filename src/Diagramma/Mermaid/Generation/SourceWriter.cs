@@ -10,7 +10,7 @@ namespace Diagramma.Mermaid;
 internal enum TextPlace : byte {
     Flowchart, Markdown, Sequence, Entity, Pie, Class, ClassMember, State, Gantt, XyChart, Link,
     Mindmap, MindmapMarkdown, ColonMarkdown, Timeline, TimelineEvent, Journey, JourneyPerson, Item, TreeView, Treemap, Ishikawa,
-    Data, Railroad, Git, Quadrant, Radar, Packet, Venn, Cynefin, Wardley, WardleyLink,
+    Data, Railroad, Git, Quadrant, Radar, Packet, Venn, Cynefin, Wardley, WardleyLink, UseCase, UseCaseMarkdown,
 }
 
 /// <summary>
@@ -27,6 +27,7 @@ internal static class SourceWriter {
 
     /// <summary>What is never syntax in any place. Most texts hold nothing else, and this set is much faster to search for.</summary>
     private static readonly SearchValues<char> s_plain = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ,.()/?!='{}");
+    private static readonly SearchValues<char> s_jsonPlain = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ,.()/!?='_-:");
     private static readonly string[] s_ganttWords = [
         "gantt", "section", "title", "call", "href", "dateFormat", "axisFormat", "excludes", "includes", "todayMarker", "tickInterval", "weekday", "weekend", "click", "inclusiveEndDates",
         "topAxis", "accTitle", "accDescr",
@@ -58,7 +59,7 @@ internal static class SourceWriter {
         if (text.Length == 0)
             output.Write(' ');
         else
-            Text(output, text, isMarkdown ? TextPlace.Markdown : place);
+            Text(output, text, !isMarkdown ? place : place == TextPlace.UseCase ? TextPlace.UseCaseMarkdown : TextPlace.Markdown);
         output.Write(isMarkdown ? "`\"" : "\"");
     }
 
@@ -218,7 +219,7 @@ internal static class SourceWriter {
             TextPlace.Ishikawa => s_ishikawaWords,
             _ => null,
         };
-        bool markdown = IsMarkdown(place);
+        bool markdown = IsMarkdown(place), twice = place is TextPlace.UseCase or TextPlace.UseCaseMarkdown;
         if (!blankEnds && syntax is null && words is null && place != TextPlace.TreeView && text.Length < ShortestDirection && text.IndexOfAnyExcept(s_plain) < 0) {
             output.Write(text);
             return;
@@ -251,7 +252,7 @@ internal static class SourceWriter {
             }
             if (list && value is ('-' or '+') && IsLineStart(text, at)) {
                 output.Write(text[start..at]);
-                output.Write(value == '-' ? "#45;" : "#43;");
+                Code(output, value == '-' ? "#45;" : "#43;", twice);
                 start = at + 1;
                 continue;
             }
@@ -306,13 +307,27 @@ internal static class SourceWriter {
             if (written is null)
                 continue;
             output.Write(text[start..at]);
-            output.Write(written);
+            Code(output, written, twice && value is not ('"' or '#' or ';' or '%'));
             start = at + 1;
         }
         output.Write(text[start..]);
     }
 
-    private static bool IsMarkdown(TextPlace place) => place is TextPlace.Markdown or TextPlace.MindmapMarkdown or TextPlace.ColonMarkdown;
+    /// <summary>
+    /// An entity code. A use case diagram reads the codes before it reads tags and breaks in a label, so there one of these is
+    /// written as the code of a character reference: <c>&lt;</c> as <c>#amp;lt#59;</c>.
+    /// </summary>
+    private static void Code(SourceText output, string code, bool twice) {
+        if (!twice || code[0] != '#') {
+            output.Write(code);
+            return;
+        }
+        output.Write(char.IsAsciiDigit(code[1]) ? "#amp;#35;" : "#amp;");
+        output.Write(code.AsSpan(1, code.Length - 2));
+        output.Write("#59;");
+    }
+
+    private static bool IsMarkdown(TextPlace place) => place is TextPlace.Markdown or TextPlace.MindmapMarkdown or TextPlace.ColonMarkdown or TextPlace.UseCaseMarkdown;
 
     private static bool StartsWithWord(ReadOnlySpan<char> text, string[] words) {
         foreach (string word in words) {
@@ -386,6 +401,21 @@ internal static class SourceWriter {
                 output.Write(value);
         }
         output.Write("\"\n");
+    }
+
+    /// <summary>A text inside <c>@{…}</c>, in quotes as JSON and YAML have them. What Mermaid's lexer or preprocessing could read is written as <c>\uXXXX</c>.</summary>
+    internal static void JsonString(SourceText output, ReadOnlySpan<char> text) {
+        output.Write('"');
+        Span<char> digits = stackalloc char[4];
+        while (text.IndexOfAnyExcept(s_jsonPlain) is >= 0 and int at) {
+            output.Write(text[..at]);
+            output.Write("\\u");
+            _ = ((int)text[at]).TryFormat(digits, out _, "x4", CultureInfo.InvariantCulture);
+            output.Write(digits);
+            text = text[(at + 1)..];
+        }
+        output.Write(text);
+        output.Write('"');
     }
 
     /// <summary>A number without an exponent, which Mermaid does not read. The shortest form has one only for very large and small numbers.</summary>

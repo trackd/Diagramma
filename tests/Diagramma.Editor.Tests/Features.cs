@@ -36,7 +36,7 @@ internal static class Features {
             flowchart TB
               1a[Start] --> a.b{ok?}
               a.b --o|"two words"| c[(Store)]
-              c x--x d(["Pill \"x\""])
+              c x--x d(["Pill #quot;x#quot;"])
               d ~~~ e>flag]
               e ----> f[["Say 'hi' & go"]]
               f <-.-> 1a
@@ -51,7 +51,7 @@ internal static class Features {
               style g1 fill:none,stroke:#0f0
               style c fill:gold,stroke:#333,color:rgb(1,2,3)
               h["line one<br>line two"] --> i["C:\temp\x"] --> j["漢字 #quot;q#quot; 🎉"]
-              click h "https://example.com/?a=1&b=2" "See \"it\"" _blank
+              click h "https://example.com/?a=1&b=2" "See #quot;it#quot;" _blank
               click i href "https://example.com"
             """,
             """
@@ -108,7 +108,7 @@ internal static class Features {
               critical c
                 1a->>X: a<br/>b
               option o
-                1a->>X: #quot;q#quot;; done
+                1a->>X: #quot;q#quot;#59; done
               end
               break stop
                 X->>1a: x
@@ -321,8 +321,8 @@ internal static class Features {
               CUSTOMER }|..o| "DELIVERY-ADDRESS" : uses
               CUSTOMER ||--o{ ORDER : places
               ORDER }o--|| CUSTOMER : ""
-              A }o--o{ B : many
-              A ||--|| B : one
+              A }o--o{ B : "many"
+              A ||--|| B : "one"
               A ||--|{ B : "one or more"
               CUSTOMER {
                 string name
@@ -429,7 +429,7 @@ internal static class Features {
                   ::icon(fa fa-book)
                   %% two of them
                   Long history
-                  "Quoted (text)"
+                  q["Quoted (text)"]
                 a[Square]
                   b(Round)
                   c))Bang((
@@ -547,11 +547,11 @@ internal static class Features {
             railroad
             %% numbers
             number = sequence(optional(choice(terminal("+"), terminal("-"))), oneOrMore(nonterminal("digit"))) ;
-            digit = choice(terminal("0"), sequence(terminal("\"), special("any \"digit\"")), zeroOrMore(sequence(nonterminal("a"), nonterminal("b")))) ;
+            digit = choice(terminal("0"), sequence(terminal("\\"), special("any \"digit\"")), zeroOrMore(sequence(nonterminal("a"), nonterminal("b")))) ;
             """,
             """
             railroad-peg-beta
-            list <- &"[" item ("," item)* !. / [a-z]+ ;
+            list <- &"[" item ("," item)* !. / word+ ;
             """,
             """
             railroad-ebnf-beta
@@ -747,7 +747,7 @@ internal static class Features {
                 text t3
               union C,A
               union A,"Two words",C["All"]
-              text C late["Added late"]
+            text C late["Added late"]
               style A fill:#7777ff, stroke:#4444aa, stroke-width:4px
               style t1 color:#ff0000
               style C color:#112233, fill-opacity:0.5
@@ -823,6 +823,238 @@ internal static class Features {
                 component "A" [0.3]
                 component "C" [0.6]
               }
+            """,
+        ],
+        "swimlane" => [
+            """
+            ---
+            config:
+              flowchart: {curve: linear}
+              swimlane: {curve: step}
+            ---
+            swimlane-beta LR
+              %% who does what
+              subgraph sales [Sales team]
+                lead([Lead]) --> quote[(Quotes)]
+                subgraph inner
+                  x
+                end
+              end
+              subgraph finance
+                review{Fine?}
+              end
+              quote -.->|ask| review
+              style sales fill:#ff0000
+              linkStyle 1 stroke:#00ff00
+            """,
+        ],
+        "block" => [
+            """
+            block
+              columns 3
+              a["One"] b:2
+              %% the way down
+              down<["go"]>(down, x) space:2
+              block:g["Two"]:2
+                columns 2
+                c("`**m**`") d(["a &amp; b"])
+                a -- "yes" --> c
+              end
+              block
+                e[/"lean"/]
+                f
+              end
+              c -. "no" x-.-o d
+              b <==> e
+              b["<b>Late</b>"]
+              classDef hot fill:#ff0000
+              class a,b hot
+              style c fill:#00ff00,opacity:0.5
+              style d stroke:#0000ff
+            """,
+            """
+            block-beta
+              x --> y
+              x{{"Hexagon"}} --> z
+              block:y
+                columns 1
+                x --- z
+              end
+              z<["`*z*`"]>(y)
+            """,
+        ],
+        "architecture" => [
+            """
+            architecture-beta
+              title Shop
+              %% where it runs
+              group api(cloud)[API]
+              group inner in api
+              service db(database)["The &amp; data"] in inner
+              service web(server)[Web] in api
+              service raw "`**txt**`"[Text] in api
+              junction mid in api
+              service out(internet)[Out]
+              service bare
+              db:L -- R:web
+              web:T <-["calls"]-> B:mid
+              out:R --> L:web{group}
+              raw:R -[ plain ]- L:mid
+              bare{group}:B --> T:out
+              align row web db
+              align column out bare
+            """,
+        ],
+        "requirement" => [
+            """
+            requirementDiagram
+              direction LR
+              %% what counts
+              requirement keep_data {
+                id: 1.1
+                text: "Keep the &amp; data"
+                risk: high
+                verifymethod: Test
+                risk: low
+              }
+              performanceRequirement "is fast":::hot {
+                text: "`in **1** s`"
+              }
+              element "the store" {
+                type: software
+                docref: "docs/store"
+              }
+              element tests {
+              }
+              "the store" - satisfies -> keep_data
+              keep_data <- verifies - tests
+              style "the store" fill:#ff0000,stroke-width:3px
+              style tests opacity:1
+              classDef hot fill:#00ff00
+              class tests hot
+            """,
+        ],
+        "c4" => [
+            """
+            C4Dynamic
+              title Bank
+              direction LR
+              %% who
+              Person(user, "Customer", "Has &amp; uses an account")
+              Person_Ext(guest, "guest")
+              Enterprise_Boundary(bank, "Bank") {
+                direction TB
+                System(net, "Net bank", "")
+                %% inside
+                System_Boundary(core, "Core") {
+                  Container(web, "`Web **shop**`", "C#", "Takes orders")
+                  ContainerDb_Ext(db, "Data", "", "Keeps #quot;it#quot;")
+                  ContainerQueue(q, "Jobs", "SQS")
+                }
+              }
+              Boundary(bank2, "Other", "firm") {
+                Component(part, "Part", $descr="Named", $techn="F#")
+                ComponentDb(part2, "Part 2")
+              }
+              Rel(user, web, "Uses", "HTTPS")
+              BiRel(web, db, "Reads")
+              Rel_Back(q, part, "Takes", "AMQP")
+              Rel_U(guest, bank, "Looks at")
+              UpdateElementStyle(web, $fontColor="red", $bgColor="#ffeecc", $borderColor="#000")
+              UpdateElementStyle(q, $shape="EightSidedShape()")
+              UpdateElementStyle(bank2, $borderColor="blue")
+              UpdateRelStyle(user, web, $textColor="green", $lineColor="green", $offsetY="-20", $offsetX="5")
+              UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+            """,
+            """
+            C4Deployment
+              Deployment_Node(host, "Server", "Ubuntu", "In the cellar") {
+                Node(box, "Box") {
+                  Container(web, "Web")
+                }
+              }
+              System_Ext(box, "Mail")
+              Rel(web, box, "Sends <b>mail</b>")
+            """,
+        ],
+        "usecase" => [
+            """
+            usecase
+              direction TB
+              %% who
+              actor Customer, Guest("A guest")
+              actor Boss@{ type: hollow, business: true } <<Human>>:::hot
+              actor Robot("Robot &amp; co")@{ icon: "fa:robot" }
+              actor Clerk
+              Clerk@{ type: awesome }
+              systemBoundary Shop["The shop"]@{ type: package }
+                %% inside
+                Browse("Look around") <<main>>
+                Pay[Pay]
+                Audit("Audit")@{ business: true }
+              end
+              systemBoundary "Back office"
+                "Send goods"
+              end
+              json order@{ "id": 7, "lines": ["a", "b"], "to": { "city": "Oslo", "x": [], "deep": [{ "k": null }] } }
+              Customer --> Browse
+              Customer -- "`pays **now**`" ---> Pay
+              Guest e1@--o Browse
+              Clerk <-- Audit
+              Boss -- sees -- Audit
+              Clerk e2@--> "Send goods"
+              Browse ..> : include Pay
+              Audit ..> : extend Pay
+              Guest --|> Customer
+              Customer --> order
+              note for Pay "By #amp;lt#59;card#amp;gt#59; #35;1 a#amp;#35;92#59;n"
+              style Shop fill:#ff0000,stroke-width:3px
+              style e2 stroke:#00ff00
+              style Clerk opacity:0.5
+              classDef hot fill:#00ff00
+              class Pay,Guest hot
+            """,
+        ],
+        "agentflow" => [
+            """
+            agentflow LR
+              %% what tools talk to
+              connector git["Git host"]
+              git@{ protocol: "http", endpoint: "https://git.example/api" }
+              global
+                guide["Style guide"]@{ shape: refdoc }
+              end
+              flow review["Review agent"]
+                direction TB
+                diff["The diff"]@{ shape: input, value: "a &amp; b" }
+                %% reads
+                read["`Read **it**`"]@{ shape: task, retry: 2, tags: [a, b] }
+                lint["Run <i>lint</i>"]@{ shape: tool, params: "path :: String", connectorRef: "git.lint" }
+                lint:::hot
+                lint@{ params: "file :: String", retry: 1 }
+                lint@{ retry: 3 }
+                flow inner
+                  deep --> deeper
+                end
+                ok{"Clean?"}
+                diff --> read --> lint ---> ok
+                read -.- guide
+                lint --x|"not #quot;now#quot;"| read
+              end
+              review@{ model: "claude", instruction: "Be kind: read it all." }
+              later
+              flow post["Afterwards"]
+                later --> send@{ shape: action, label: "Send" }
+              end
+              post@{ view: collapsed }
+              ok -- "`yes, **all**`" --> later
+              ok e1@--> git
+              e1@{ animate: true }
+              click diff href "https://example.org" "Look" _blank
+              style review fill:#ff0000,stroke-width:3px
+              linkStyle 0 stroke:#00ff00
+              classDef hot fill:#00ff00
+              class ok hot
             """,
         ],
         _ => [],

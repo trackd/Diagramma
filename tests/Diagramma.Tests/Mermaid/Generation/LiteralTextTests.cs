@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Cynefin;
+using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Tests.Mermaid.Generation;
@@ -93,6 +94,38 @@ public sealed class LiteralTextTests {
         yield return ("group", MermaidDiagram.Treemap().Group(text, group => group.Leaf("a", 5)));
         yield return ("effect", MermaidDiagram.Ishikawa(text).Cause("a"));
         yield return ("cause", MermaidDiagram.Ishikawa("a").Cause(text, cause => cause.Cause(text)));
+        yield return ("lane", MermaidDiagram.Swimlane().Subgraph(text, lane => lane.Node(text + "1")));
+        yield return ("block", MermaidDiagram.Block().Block(text));
+        yield return ("block arrow", MermaidDiagram.Block().Arrow(text));
+        yield return ("block group", MermaidDiagram.Block().Group("g", group => group.Block("a"), text));
+        yield return ("block edge", MermaidDiagram.Block().Blocks("a", "b").Edge("a", "b", text));
+        yield return ("service", MermaidDiagram.Architecture().Service(text));
+        yield return ("icon text", MermaidDiagram.Architecture().Service("a", iconText: text));
+        yield return ("architecture group", MermaidDiagram.Architecture().Group(text, group => group.Service(text + "1")));
+        yield return ("architecture edge", MermaidDiagram.Architecture().Services("a", "b").Edge("a", ArchitecturePort.Right, "b", ArchitecturePort.Left, label: text));
+        yield return ("requirement", MermaidDiagram.Requirements().Requirement(text));
+        yield return ("requirement text", MermaidDiagram.Requirements().Requirement("a", text));
+        yield return ("requirement id", MermaidDiagram.Requirements().Requirement("a", id: text));
+        yield return ("element type", MermaidDiagram.Requirements().Element("a", text));
+        yield return ("element document", MermaidDiagram.Requirements().Element("a", document: text));
+        yield return ("person", MermaidDiagram.C4().Person(text));
+        yield return ("person description", MermaidDiagram.C4().Person("a", description: text));
+        yield return ("container technology", MermaidDiagram.C4().Container("a", technology: text));
+        yield return ("boundary", MermaidDiagram.C4().Boundary(text, boundary => boundary.System("a")));
+        yield return ("boundary type", MermaidDiagram.C4().Boundary("b", "B", boundary => boundary.System("a"), type: text));
+        yield return ("deployment node description", MermaidDiagram.C4().DeploymentNode("b", "B", node => node.System("a"), description: text));
+        yield return ("c4 relation", MermaidDiagram.C4().Systems("a", "b").Relation("a", "b", text));
+        yield return ("c4 relation technology", MermaidDiagram.C4().Systems("a", "b").Relation("a", "b", "x", text));
+        yield return ("actor", MermaidDiagram.UseCase().Actor(text));
+        yield return ("use case", MermaidDiagram.UseCase().UseCase(text, rectangle: true));
+        yield return ("system boundary", MermaidDiagram.UseCase().Boundary(text, boundary => boundary.Actor("a")));
+        yield return ("use case line", MermaidDiagram.UseCase().Actors("a", "b").Edge("a", "b", text));
+        yield return ("use case line back", MermaidDiagram.UseCase().Actors("a", "b").Edge("a", "b", text, new FlowchartArrow { Start = FlowchartArrowHead.Circle, End = FlowchartArrowHead.None }));
+        yield return ("use case note", MermaidDiagram.UseCase().Actors("a").Note("a", text));
+        yield return ("agentflow task", MermaidDiagram.Agentflow().Task(text));
+        yield return ("agentflow connector", MermaidDiagram.Agentflow().Connector(text));
+        yield return ("agentflow flow", MermaidDiagram.Agentflow().Flow(text, flow => flow.Task("a")));
+        yield return ("agentflow edge", MermaidDiagram.Agentflow().Tasks("a", "b").Failure("a", "b", text));
 
         yield return ("data", MermaidDiagram.EventModeling().Ui("a", text));
         yield return ("terminal", MermaidDiagram.Railroad().Rule("a", rule => rule.Terminal(text)));

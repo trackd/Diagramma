@@ -58,9 +58,9 @@ internal static partial class BlockLowering {
         internal int Y;
         internal int Width;
         internal int Height;
-        internal BlockArrowDirection Directions;
+        internal BlockArrowDirection? Directions;
         internal char Arrow => Directions switch {
-            BlockArrowDirection.None => '\0',
+            null => '\0',
             BlockArrowDirection.Down or BlockArrowDirection.UpDown => '▼',
             BlockArrowDirection.Up => '▲',
             BlockArrowDirection.Left => '◀',
@@ -383,7 +383,7 @@ internal static partial class BlockLowering {
         if (!Find(document, data.Id, nodes, ids, out int index, maximum))
             return false;
         Node node = nodes[index];
-        if (node.SourceSpan == data.Id || data.Shape != BlockShape.None || data.Arrow != BlockArrowDirection.None)
+        if (node.SourceSpan == data.Id || data.Shape is not null || data.Arrow is not null)
             node.SourceSpan = document.Row(row).Span;
         for (int child = document.Row(row).FirstChild; child >= 0; child = document.Row(child).NextSibling) {
             ref SyntaxRow decoration = ref document.Row(child);
@@ -447,7 +447,7 @@ internal static partial class BlockLowering {
             }
         }
 
-        if (data.Shape != BlockShape.None) {
+        if (data.Shape is not null) {
             LabelWarnings.CheckWritten(document, data.Label);
             string label = LabelMarkup.Decode(document, chart, Cooked(document.Text(data.Label)));
             if (pixels && label.Length > maximumLabelLength)
@@ -480,10 +480,10 @@ internal static partial class BlockLowering {
             group.Items.Add(item);
         }
         // Written again with a shape, an arrow is that shape.
-        if (data.Shape != BlockShape.None)
-            item.Directions = BlockArrowDirection.None;
+        if (data.Shape is not null)
+            item.Directions = null;
 
-        if (data.Arrow != BlockArrowDirection.None) {
+        if (data.Arrow is not null) {
             LabelWarnings.CheckWritten(document, data.ArrowLabel);
             string label = LabelMarkup.Decode(document, chart, Cooked(document.Text(data.ArrowLabel)));
             if (pixels && label.Length > maximumLabelLength)
@@ -675,7 +675,7 @@ internal static partial class BlockLowering {
             if (item.Children is { } children) {
                 Draw(children, node.X + (Frame / 2), node.Y + 2 + item.TitleRows, canvas);
             }
-            else if (item.Directions != BlockArrowDirection.None) {
+            else if (item.Directions is not null) {
                 // A block arrow: a head in the middle of each side it names, as in Mermaid 13's text.
                 int mask = BlockArrows.Mask(item.Directions);
                 int cx = node.X + (item.DrawWidth / 2), cy = node.Y + (item.Height / 2);

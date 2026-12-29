@@ -37,6 +37,157 @@ Diagramma.Mermaid.Diagrams.Git.GitCommitType.Highlight = 2 -> Diagramma.Mermaid.
 Diagramma.Mermaid.Diagrams.Git.GitCommitType.Normal = 0 -> Diagramma.Mermaid.Diagrams.Git.GitCommitType
 Diagramma.Mermaid.Diagrams.Git.GitCommitType.Reverse = 1 -> Diagramma.Mermaid.Diagrams.Git.GitCommitType
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitMerge.HasType.get -> bool
+
+Diagramma.Mermaid.AgentflowBuilder
+Diagramma.Mermaid.AgentflowBuilder.Action(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? connector = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Actions(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Actions<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Collapse(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Connector(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? protocol = null, string? endpoint = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Consults(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int length = 1, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Decision(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Decisions(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Decisions<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Edge(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int length = 1, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Edges<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Failure(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int length = 1, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Flow(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.AgentflowBuilder!>! content, Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Flow(string! name, System.Action<Diagramma.Mermaid.AgentflowBuilder!>! content, Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Flows<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.AgentflowBuilder!, T>! content) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.InFlow(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Input(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? value = null, string? example = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Inputs(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Inputs<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Link(string! name, string! url, string? tooltip = null, Diagramma.Mermaid.MermaidLinkTarget target = Diagramma.Mermaid.MermaidLinkTarget.Default) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Metadata(string! name, params System.ReadOnlySpan<(string! Key, string! Value)> values) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Reference(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.References(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.References<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Task(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Tasks(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Tasks<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Tool(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? parameters = null, string? returns = null, string? connector = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Tools(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Tools<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.ArchitectureArrows
+Diagramma.Mermaid.ArchitectureArrows.Both = Diagramma.Mermaid.ArchitectureArrows.Start | Diagramma.Mermaid.ArchitectureArrows.End -> Diagramma.Mermaid.ArchitectureArrows
+Diagramma.Mermaid.ArchitectureArrows.End = 2 -> Diagramma.Mermaid.ArchitectureArrows
+Diagramma.Mermaid.ArchitectureArrows.None = 0 -> Diagramma.Mermaid.ArchitectureArrows
+Diagramma.Mermaid.ArchitectureArrows.Start = 1 -> Diagramma.Mermaid.ArchitectureArrows
+Diagramma.Mermaid.ArchitectureBuilder
+Diagramma.Mermaid.ArchitectureBuilder.AlignColumn(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.AlignRow(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Edge(string! from, Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort fromPort, string! to, Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort toPort, Diagramma.Mermaid.ArchitectureArrows arrows = Diagramma.Mermaid.ArchitectureArrows.None, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), bool fromGroup = false, bool toGroup = false) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Edges<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort fromPort = Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Right, Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort toPort = Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Left, Diagramma.Mermaid.ArchitectureArrows arrows = Diagramma.Mermaid.ArchitectureArrows.None, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Group(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.ArchitectureBuilder!>! content) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Group(string! name, Diagramma.Mermaid.MermaidLabel label, string? icon, System.Action<Diagramma.Mermaid.ArchitectureBuilder!>! content) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Group(string! name, System.Action<Diagramma.Mermaid.ArchitectureBuilder!>! content) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Groups<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.ArchitectureBuilder!, T>! content) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.InGroup(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? icon = null) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Junction(string! name) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Service(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? icon = null, Diagramma.Mermaid.MermaidLabel iconText = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Services(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Services<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? icon = null) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.BlockBuilder
+Diagramma.Mermaid.BlockBuilder.Arrow(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection direction = Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Right, int span = 1) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Block(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Diagrams.Block.BlockShape shape = Diagramma.Mermaid.Diagrams.Block.BlockShape.Rectangle, int span = 1) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Blocks(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Blocks<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, Diagramma.Mermaid.Diagrams.Block.BlockShape>? shape = null, System.Func<T, int>? span = null) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Edge(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.FlowchartArrow arrow = default(Diagramma.Mermaid.FlowchartArrow)) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Edges<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, string?>? label = null, System.Func<T, Diagramma.Mermaid.FlowchartArrow>? arrow = null) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Group(string! name, System.Action<Diagramma.Mermaid.BlockBuilder!>! content, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int span = 1) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Group(string! name, int columns, System.Action<Diagramma.Mermaid.BlockBuilder!>! content, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int span = 1) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Groups<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.BlockBuilder!, T>! content, int columns = 0, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.InGroup(string! name, int columns = 0, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int span = 1) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Space(int columns = 1) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.C4Builder
+Diagramma.Mermaid.C4Builder.Boundaries<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.C4Builder!, T>! content) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Boundary(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.C4Builder!>! content, Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Boundary(string! name, System.Action<Diagramma.Mermaid.C4Builder!>! content) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Component(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.ComponentDatabase(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.ComponentQueue(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Components(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Components<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? technology = null, System.Func<T, string?>? description = null) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Container(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.ContainerDatabase(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.ContainerQueue(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Containers(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Containers<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? technology = null, System.Func<T, string?>? description = null) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.DeploymentNode(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.C4Builder!>! content, Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.DeploymentNode(string! name, System.Action<Diagramma.Mermaid.C4Builder!>! content) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.InBoundary(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.InDeploymentNode(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.People(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.People<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? description = null) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Person(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Relation(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Diagrams.C4.C4RelationKind kind = Diagramma.Mermaid.Diagrams.C4.C4RelationKind.OneWay) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.RelationStyle(string! from, string! to, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle), int moveX = 0, int moveY = 0) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Relations<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, string?>? label = null, System.Func<T, string?>? technology = null, Diagramma.Mermaid.Diagrams.C4.C4RelationKind kind = Diagramma.Mermaid.Diagrams.C4.C4RelationKind.OneWay) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.System(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.SystemDatabase(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.SystemQueue(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Systems(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Systems<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? description = null) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
+Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Bottom = 3 -> Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
+Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Left = 0 -> Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
+Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Right = 1 -> Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
+Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Top = 2 -> Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.All = 14 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Down = 1 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.DownLeft = 8 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.DownLeftRight = 13 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.DownRight = 9 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Left = 2 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.LeftRight = 5 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Right = 3 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Up = 0 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpDown = 4 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpDownLeft = 10 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpDownRight = 11 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpLeft = 6 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpLeftRight = 12 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpRight = 7 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
+[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockComposite.Label.get -> System.ReadOnlySpan<char>
+[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockComposite.LabelForm.get -> Diagramma.Mermaid.Syntax.TextForm
+[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockComposite.LabelSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
+[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.Arrow.get -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection?
+[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.Shape.get -> Diagramma.Mermaid.Diagrams.Block.BlockShape?
+Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Asymmetric = 13 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Circle = 11 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Cylinder = 9 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Diamond = 2 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.DoubleCircle = 10 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Hexagon = 3 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.LeanLeft = 5 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.LeanRight = 4 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Rectangle = 0 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Rounded = 1 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Stadium = 12 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Subroutine = 8 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.Trapezoid = 6 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.Block.BlockShape.TrapezoidAlternate = 7 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
+Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
+Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Component = 2 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
+Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Container = 1 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
+Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Context = 0 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
+Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Deployment = 4 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
+Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Dynamic = 3 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
+Diagramma.Mermaid.Diagrams.C4.C4RelationKind
+Diagramma.Mermaid.Diagrams.C4.C4RelationKind.Back = 2 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
+Diagramma.Mermaid.Diagrams.C4.C4RelationKind.Down = 4 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
+Diagramma.Mermaid.Diagrams.C4.C4RelationKind.Left = 5 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
+Diagramma.Mermaid.Diagrams.C4.C4RelationKind.OneWay = 0 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
+Diagramma.Mermaid.Diagrams.C4.C4RelationKind.Right = 6 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
+Diagramma.Mermaid.Diagrams.C4.C4RelationKind.TwoWay = 1 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
+Diagramma.Mermaid.Diagrams.C4.C4RelationKind.Up = 3 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
+[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Relationship.HasIndex.get -> bool
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Bang = 4 -> Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Circle = 3 -> Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
@@ -89,6 +240,23 @@ Diagramma.Mermaid.GitGraphBuilder.Commits<T>(System.Collections.Generic.IEnumera
 Diagramma.Mermaid.GitGraphBuilder.InBranch(string! name, int? order = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.Merge(string! branch, string? id = null, string? tag = null, Diagramma.Mermaid.Diagrams.Git.GitCommitType? kind = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.Merge(string! branch, string? id, System.ReadOnlySpan<string!> tags, Diagramma.Mermaid.Diagrams.Git.GitCommitType? kind = null) -> Diagramma.Mermaid.GitGraphBuilder!
+
+Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.DesignConstraint = 5 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.Element = 6 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.FunctionalRequirement = 1 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.InterfaceRequirement = 2 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.PerformanceRequirement = 3 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.PhysicalRequirement = 4 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.Requirement = 0 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Contains = 0 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Copies = 1 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Derives = 2 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Refines = 5 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Satisfies = 3 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Traces = 6 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
+Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Verifies = 4 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
 Diagramma.Mermaid.IshikawaBuilder
 Diagramma.Mermaid.IshikawaBuilder.Cause(string! text) -> Diagramma.Mermaid.IshikawaBuilder!
 Diagramma.Mermaid.IshikawaBuilder.Cause(string! text, System.Action<Diagramma.Mermaid.IshikawaBuilder!>! causes) -> Diagramma.Mermaid.IshikawaBuilder!
@@ -163,6 +331,25 @@ Diagramma.Mermaid.RadarBuilder.Range(double min = 0, double? max = null) -> Diag
 Diagramma.Mermaid.SankeyBuilder
 Diagramma.Mermaid.SankeyBuilder.Flow(string! from, string! to, double value) -> Diagramma.Mermaid.SankeyBuilder!
 Diagramma.Mermaid.SankeyBuilder.Flows<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, TValue>! value) -> Diagramma.Mermaid.SankeyBuilder!
+
+Diagramma.Mermaid.RequirementBuilder
+Diagramma.Mermaid.RequirementBuilder.Element(string! name, Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel document = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementBuilder.Elements(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementBuilder.Elements<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? type = null, System.Func<T, string?>? document = null) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementBuilder.Relation(string! from, string! to, Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind kind) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementBuilder.Relations<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind kind) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementBuilder.Requirement(string! name, Diagramma.Mermaid.MermaidLabel text = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel id = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.RequirementRisk? risk = null, Diagramma.Mermaid.RequirementMethod? verify = null, Diagramma.Mermaid.Diagrams.Requirement.RequirementKind kind = Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.Requirement) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementBuilder.Requirements<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? text = null, System.Func<T, string?>? id = null, System.Func<T, Diagramma.Mermaid.RequirementRisk?>? risk = null, System.Func<T, Diagramma.Mermaid.RequirementMethod?>? verify = null, Diagramma.Mermaid.Diagrams.Requirement.RequirementKind kind = Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.Requirement) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementMethod
+Diagramma.Mermaid.RequirementMethod.Analysis = 0 -> Diagramma.Mermaid.RequirementMethod
+Diagramma.Mermaid.RequirementMethod.Demonstration = 1 -> Diagramma.Mermaid.RequirementMethod
+Diagramma.Mermaid.RequirementMethod.Inspection = 2 -> Diagramma.Mermaid.RequirementMethod
+Diagramma.Mermaid.RequirementMethod.Test = 3 -> Diagramma.Mermaid.RequirementMethod
+Diagramma.Mermaid.RequirementRisk
+Diagramma.Mermaid.RequirementRisk.High = 2 -> Diagramma.Mermaid.RequirementRisk
+Diagramma.Mermaid.RequirementRisk.Low = 0 -> Diagramma.Mermaid.RequirementRisk
+Diagramma.Mermaid.RequirementRisk.Medium = 1 -> Diagramma.Mermaid.RequirementRisk
 Diagramma.Mermaid.TimelineBuilder
 Diagramma.Mermaid.TimelineBuilder.InSection(string! title) -> Diagramma.Mermaid.TimelineBuilder!
 Diagramma.Mermaid.TimelineBuilder.Period(Diagramma.Mermaid.MermaidLabel name, params System.ReadOnlySpan<Diagramma.Mermaid.MermaidLabel> events) -> Diagramma.Mermaid.TimelineBuilder!
@@ -250,6 +437,31 @@ Diagramma.Mermaid.WardleyBuilder.Stages(params System.ReadOnlySpan<string!> name
 Diagramma.Mermaid.WardleyPipelineBuilder
 Diagramma.Mermaid.WardleyPipelineBuilder.Component(string! name, double evolution, (int X, int Y)? labelOffset = null) -> Diagramma.Mermaid.WardleyPipelineBuilder!
 Diagramma.Mermaid.WardleyPipelineBuilder.Components<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, TValue>! evolution) -> Diagramma.Mermaid.WardleyPipelineBuilder!
+
+Diagramma.Mermaid.UseCaseBuilder
+Diagramma.Mermaid.UseCaseBuilder.Actor(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.UseCaseFigure figure = Diagramma.Mermaid.UseCaseFigure.Stick, string? icon = null, string? stereotype = null, bool business = false) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Actors(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Actors<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Boundaries<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.UseCaseBuilder!, T>! content) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Boundary(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.UseCaseBuilder!>! content, bool package = false) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Boundary(string! name, System.Action<Diagramma.Mermaid.UseCaseBuilder!>! content) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Edge(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.FlowchartArrow arrow = default(Diagramma.Mermaid.FlowchartArrow)) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Edges<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, string?>? label = null, Diagramma.Mermaid.FlowchartArrow arrow = default(Diagramma.Mermaid.FlowchartArrow)) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Extend(string! addition, string! useCase) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.InBoundary(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), bool package = false) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Include(string! useCase, string! part) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Inherits(string! child, string! parent) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Note(string! name, Diagramma.Mermaid.MermaidLabel text) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Table(string! name, params System.ReadOnlySpan<(string! Key, string! Value)> rows) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Table<T>(string! name, System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! key, System.Func<T, string?>! value) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.UseCase(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? stereotype = null, bool rectangle = false, bool business = false) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.UseCases(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.UseCases<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseFigure
+Diagramma.Mermaid.UseCaseFigure.Filled = 2 -> Diagramma.Mermaid.UseCaseFigure
+Diagramma.Mermaid.UseCaseFigure.Hollow = 1 -> Diagramma.Mermaid.UseCaseFigure
+Diagramma.Mermaid.UseCaseFigure.Stick = 0 -> Diagramma.Mermaid.UseCaseFigure
 override Diagramma.Charts.ChartHit.GetHashCode() -> int
 Diagramma.Charts.ChartHit.Index.get -> int
 Diagramma.Charts.ChartHit.Position.get -> System.Numerics.Vector2
@@ -353,6 +565,11 @@ Diagramma.Charts.TimeSeries.Window.get -> System.TimeSpan?
 static Diagramma.Mermaid.MermaidDiagram.EventModeling(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.EventModelingBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Cynefin(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.CynefinBuilder!
 static Diagramma.Mermaid.MermaidDiagram.GitGraph(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, string! mainBranch = "main", Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.GitGraphBuilder!
+
+static Diagramma.Mermaid.MermaidDiagram.Agentflow(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.AgentflowBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Architecture(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.ArchitectureBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Block(int columns = 0, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.BlockBuilder!
+static Diagramma.Mermaid.MermaidDiagram.C4(Diagramma.Mermaid.Diagrams.C4.C4DiagramKind kind = Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Context, Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, int shapesPerRow = 0, int boundariesPerRow = 0, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.C4Builder!
 static Diagramma.Mermaid.MermaidDiagram.Ishikawa(string! effect, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.IshikawaBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Journey(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.JourneyBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Json(string! json, Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.JsonBuilder!
@@ -363,12 +580,17 @@ static Diagramma.Mermaid.MermaidDiagram.Packet(Diagramma.Mermaid.MermaidSettings
 static Diagramma.Mermaid.MermaidDiagram.Quadrant(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.QuadrantBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Radar(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RadarBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Sankey(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.SankeyBuilder!
+
+static Diagramma.Mermaid.MermaidDiagram.Requirements(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RequirementBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Swimlane(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.FlowchartBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Timeline(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TimelineBuilder!
 static Diagramma.Mermaid.MermaidDiagram.TreeView(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TreeViewBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Treemap(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TreemapBuilder!
 static Diagramma.Mermaid.MermaidDiagram.ZenUml(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.ZenUmlBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Venn(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.VennBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Wardley(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.WardleyBuilder!
+
+static Diagramma.Mermaid.MermaidDiagram.UseCase(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.UseCaseBuilder!
 ~override Diagramma.Charts.ChartHit.Equals(object obj) -> bool
 ~override Diagramma.Charts.ChartHit.ToString() -> string
 Diagramma.Imaging.FrameRenderer
@@ -787,11 +1009,6 @@ Diagramma.Mermaid.ClassRelationKind.Link = 6 -> Diagramma.Mermaid.ClassRelationK
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitectureJunction.Node.get -> Diagramma.Mermaid.Syntax.SyntaxNode
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitectureJunction.Parent.get -> System.ReadOnlySpan<char>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitectureJunction.ParentSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Bottom = 3 -> Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Left = 0 -> Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Right = 1 -> Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Top = 2 -> Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitectureService
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitectureService.ArchitectureService() -> void
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitectureService.HasIcon.get -> bool
@@ -808,23 +1025,6 @@ Diagramma.Mermaid.ClassRelationKind.Link = 6 -> Diagramma.Mermaid.ClassRelationK
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitectureService.Title.get -> System.ReadOnlySpan<char>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitectureService.TitleForm.get -> Diagramma.Mermaid.Syntax.TextForm
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Architecture.ArchitectureService.TitleSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.All = 15 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Down = 2 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.DownLeft = 9 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.DownLeftRight = 14 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.DownRight = 10 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Left = 3 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.LeftRight = 6 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.None = 0 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Right = 4 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Up = 1 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpDown = 5 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpDownLeft = 11 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpDownRight = 12 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpLeft = 7 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpLeftRight = 13 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.UpRight = 8 -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockColumns
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockColumns.BlockColumns() -> void
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockColumns.Count.get -> int
@@ -861,7 +1061,6 @@ Diagramma.Mermaid.ClassRelationKind.Link = 6 -> Diagramma.Mermaid.ClassRelationK
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockEdge.ToEnd.get -> Diagramma.Mermaid.Diagrams.Flowchart.FlowchartArrowHead
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockEdge.ToSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.Arrow.get -> Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.ArrowDirections.get -> System.ReadOnlySpan<char>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.ArrowDirectionsSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.ArrowLabel.get -> System.ReadOnlySpan<char>
@@ -878,7 +1077,6 @@ Diagramma.Mermaid.ClassRelationKind.Link = 6 -> Diagramma.Mermaid.ClassRelationK
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.LabelForm.get -> Diagramma.Mermaid.Syntax.TextForm
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.LabelSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.Node.get -> Diagramma.Mermaid.Syntax.SyntaxNode
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.Shape.get -> Diagramma.Mermaid.Diagrams.Block.BlockShape
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockMention.TryGetTarget(out Diagramma.Mermaid.Diagrams.Block.BlockNode target) -> bool
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockNode
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockNode.BlockNode() -> void
@@ -893,22 +1091,6 @@ Diagramma.Mermaid.ClassRelationKind.Link = 6 -> Diagramma.Mermaid.ClassRelationK
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockProperty.Node.get -> Diagramma.Mermaid.Syntax.SyntaxNode
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockProperty.Value.get -> System.ReadOnlySpan<char>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockProperty.ValueSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Asymmetric = 14 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Circle = 12 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Cylinder = 10 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Diamond = 3 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.DoubleCircle = 11 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Hexagon = 4 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.LeanLeft = 6 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.LeanRight = 5 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.None = 0 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Rectangle = 1 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Rounded = 2 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Stadium = 13 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Subroutine = 9 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.Trapezoid = 7 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockShape.TrapezoidAlternate = 8 -> Diagramma.Mermaid.Diagrams.Block.BlockShape
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockSpace
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockSpace.BlockSpace() -> void
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Block.BlockSpace.Columns.get -> int
@@ -1063,12 +1245,6 @@ Diagramma.Mermaid.ClassRelationKind.Link = 6 -> Diagramma.Mermaid.ClassRelationK
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Diagram.Kind.get -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Diagram.Node.get -> Diagramma.Mermaid.Syntax.SyntaxNode
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Diagram.TryFindElement(System.ReadOnlySpan<char> alias, out Diagramma.Mermaid.Syntax.SyntaxNode element) -> bool
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Component = 2 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Container = 1 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Context = 0 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Deployment = 4 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4DiagramKind.Dynamic = 3 -> Diagramma.Mermaid.Diagrams.C4.C4DiagramKind
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Element
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Element.Alias.get -> System.ReadOnlySpan<char>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Element.AliasSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
@@ -1101,15 +1277,6 @@ Diagramma.Mermaid.ClassRelationKind.Link = 6 -> Diagramma.Mermaid.ClassRelationK
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4ElementKind.SystemExt = 3 -> Diagramma.Mermaid.Diagrams.C4.C4ElementKind
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4ElementKind.SystemQueue = 6 -> Diagramma.Mermaid.Diagrams.C4.C4ElementKind
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4ElementKind.SystemQueueExt = 7 -> Diagramma.Mermaid.Diagrams.C4.C4ElementKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4RelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4RelationKind.BiRel = 1 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4RelationKind.Rel = 0 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4RelationKind.RelBack = 2 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4RelationKind.RelDown = 4 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4RelationKind.RelIndex = 7 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4RelationKind.RelLeft = 5 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4RelationKind.RelRight = 6 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4RelationKind.RelUp = 3 -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Relationship
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Relationship.C4Relationship() -> void
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.C4.C4Relationship.Kind.get -> Diagramma.Mermaid.Diagrams.C4.C4RelationKind
@@ -2143,22 +2310,6 @@ Diagramma.Mermaid.Diagrams.Gantt.GanttTags.Vertical = 16 -> Diagramma.Mermaid.Di
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementFieldKind.Text = 1 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementFieldKind
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementFieldKind.Type = 4 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementFieldKind
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementFieldKind.VerifyMethod = 3 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementFieldKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.DesignConstraint = 5 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.Element = 6 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.FunctionalRequirement = 1 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.InterfaceRequirement = 2 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.PerformanceRequirement = 3 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.PhysicalRequirement = 4 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.Requirement = 0 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Contains = 0 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Copies = 1 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Derives = 2 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Refines = 5 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Satisfies = 3 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Traces = 6 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind.Verifies = 4 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationship
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationship.From.get -> System.ReadOnlySpan<char>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationship.FromSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan

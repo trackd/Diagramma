@@ -41,7 +41,7 @@ public sealed class BlockSyntaxTests {
         Assert.Equal(3, All<BlockColumns>(document)[0].Count);
         List<BlockMention> nodes = All<BlockMention>(document);
         Assert.Equal(["a", "b", "c", "arrow", "a", "c", "b"], nodes.Select(node => node.Id.ToString()));
-        Assert.Equal([BlockShape.Rectangle, BlockShape.Circle, BlockShape.Hexagon, BlockShape.None, BlockShape.None, BlockShape.None, BlockShape.None], nodes.Select(node => node.Shape));
+        Assert.Equal((BlockShape?[])[BlockShape.Rectangle, BlockShape.Circle, BlockShape.Hexagon, null, null, null, null], nodes.Select(node => node.Shape));
         Assert.Equal(("A", TextForm.Quoted), (nodes[0].Label.ToString(), nodes[0].LabelForm));
         Assert.Equal(["a", "b", "c", "arrow"], All<BlockNode>(document).Select(node => node.Id.ToString()));
         Assert.True(nodes[4].TryGetTarget(out BlockNode target) && target.Node == nodes[0].Node && !nodes[4].IsFirst);

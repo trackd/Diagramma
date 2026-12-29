@@ -33,7 +33,9 @@ public readonly record struct MermaidStyle {
 
     internal bool IsDefault => this == default;
 
-    internal void WriteTo(SourceText output) {
+    /// <param name="output">Where to.</param>
+    /// <param name="dashes">The pattern of a dashed line.</param>
+    internal void WriteTo(SourceText output, string dashes = "5 5") {
         char separator = ' ';
         WriteColor(output, ref separator, "fill:", _fill);
         WriteColor(output, ref separator, "stroke:", _stroke);
@@ -47,7 +49,8 @@ public readonly record struct MermaidStyle {
         }
         if (Dashed) {
             output.Write(separator);
-            output.Write("stroke-dasharray:5 5");
+            output.Write("stroke-dasharray:");
+            output.Write(dashes);
             separator = ',';
         }
         if (Bold) {
