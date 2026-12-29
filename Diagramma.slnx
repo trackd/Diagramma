@@ -4,10 +4,12 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Diagramma/Diagramma.csproj" />
+    <Project Path="src/Diagramma.Cli/Diagramma.Cli.csproj" />
     <Project Path="src/Diagramma.Editor/Diagramma.Editor.csproj" />
     <Project Path="src/Diagramma.PowerShell/Diagramma.PowerShell.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Diagramma.Cli.Tests/Diagramma.Cli.Tests.csproj" />
     <Project Path="tests/Diagramma.Editor.Tests/Diagramma.Editor.Tests.csproj" />
     <Project Path="tests/Diagramma.Tests/Diagramma.Tests.csproj" />
   </Folder>

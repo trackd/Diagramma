@@ -52,6 +52,7 @@ internal static class Records {
                 IDictionary table when type == typeof(IReadOnlyDictionary<string, string>) => Texts(table),
                 IDictionary table when property.GetValue(record) is { } inner => With(inner, table, parameter),
                 string color when type == typeof(int) && color.StartsWith('#') => Color(color, parameter),
+                string page when type == typeof(Diagramma.Rendering.RgbaColor) => page.Equals("Transparent", StringComparison.OrdinalIgnoreCase) ? Diagramma.Rendering.RgbaColor.Transparent : new(Color(page, parameter)),
                 string culture when type == typeof(CultureInfo) => CultureInfo.GetCultureInfo(culture, predefinedOnly: true),
                 string zone when type == typeof(TimeZoneInfo) => TimeZoneInfo.FindSystemTimeZoneById(zone),
                 _ => LanguagePrimitives.ConvertTo(value, type, CultureInfo.InvariantCulture),
@@ -82,7 +83,6 @@ internal static class Records {
 
     /// <summary>A colour as a number: <c>#rgb</c>, <c>#rrggbb</c> or one of CSS's names.</summary>
     internal static int Color(string text, string parameter) =>
-        Diagramma.Text.TextColor.TryParse(text, out Diagramma.Text.TextColor hex) && hex.Rgb is { } rgb ? rgb
-            : System.Drawing.Color.FromName(text) is { IsKnownColor: true, IsSystemColor: false, A: 255 } named ? named.ToArgb() & 0xffffff
+        Colors.TryRead(text, out int rgb) ? rgb
             : throw new SettingException($"Invalid{parameter}Color", $"-{parameter}: '{Names.Clean(text)}' is not a colour. Write it as '#ff8800', '#f80' or a CSS name such as 'orange'.", text);
 }

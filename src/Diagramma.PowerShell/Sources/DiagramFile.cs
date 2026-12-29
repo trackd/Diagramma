@@ -16,8 +16,8 @@ internal static class DiagramFile {
             throw new IOException($"'{Names.Clean(path)}' is larger than {MaxLength / 1024 / 1024} MB, which no diagram is.");
         using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
         string text = reader.ReadToEnd(), name = Path.GetFileNameWithoutExtension(path);
-        return Path.GetExtension(path).ToUpperInvariant() is ".MD" or ".MARKDOWN" or ".MDOWN" or ".MKD"
-            ? [.. Markdown.Diagrams(text).Select(block => new Diagram(block.Source, name, path, block.Line))]
+        return Markdown.IsMarkdown(path)
+            ? [.. Markdown.Diagrams(text).Select(block => new Diagram(block.Source, name, path, block.Line + 2))]
             : [new Diagram(text, name, path)];
     }
 

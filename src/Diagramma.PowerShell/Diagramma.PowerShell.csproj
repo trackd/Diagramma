@@ -17,5 +17,7 @@
     <ProjectReference Include="../Diagramma/Diagramma.csproj" />
     <ProjectReference Include="../Diagramma.Editor/Diagramma.Editor.csproj" />
     <Using Include="System.Management.Automation" />
+    <Compile Include="../Shared/*.cs" LinkBase="Shared" />
+    <Using Include="Diagramma.Shared" />
   </ItemGroup>
 </Project>

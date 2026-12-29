@@ -1,6 +1,6 @@
-namespace Diagramma.PowerShell;
+namespace Diagramma.Shared;
 
-/// <summary>Finds what a mistyped name was meant to be.</summary>
+/// <summary>Names from people and from data: what a mistyped one was meant to be, and how one can be printed.</summary>
 internal static class Names {
     internal static string? Nearest(string name, IEnumerable<string> known) {
         string? best = null;

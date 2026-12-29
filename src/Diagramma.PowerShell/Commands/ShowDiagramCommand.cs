@@ -1,5 +1,6 @@
 using System.Management.Automation.Host;
 using Diagramma.Charts;
+using Diagramma.Imaging;
 using Diagramma.Rendering;
 
 namespace Diagramma.PowerShell;
@@ -59,12 +60,10 @@ public sealed class ShowDiagramCommand : DrawingCommand {
     private static DiagramFormat Detect() {
         if (Console.IsOutputRedirected)
             return DiagramFormat.Text;
-        string? term = Environment.GetEnvironmentVariable("TERM"), program = Environment.GetEnvironmentVariable("TERM_PROGRAM");
-        // tmux and screen keep pictures to themselves.
-        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("TMUX")) || term?.StartsWith("screen", StringComparison.Ordinal) == true)
-            return DiagramFormat.Text;
-        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("KITTY_WINDOW_ID")) || term is "xterm-kitty" or "xterm-ghostty" || program is "ghostty")
-            return DiagramFormat.Kitty;
-        return program is "iTerm.app" or "WezTerm" ? DiagramFormat.ITerm2 : DiagramFormat.Text;
+        return Terminal.Pictures() switch {
+            ImageProtocol.Kitty => DiagramFormat.Kitty,
+            ImageProtocol.ITerm2 => DiagramFormat.ITerm2,
+            _ => DiagramFormat.Text,
+        };
     }
 }

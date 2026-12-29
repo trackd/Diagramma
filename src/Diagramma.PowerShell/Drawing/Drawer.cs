@@ -27,7 +27,7 @@ internal sealed class Drawer : IDisposable {
         int? page = background is null ? null : Records.Color(background, "Background");
         // A theme that is asked for wins over one in the diagram.
         _layout = _theme is null ? options.Layout : options.Layout with { Theme = _theme.Theme, UseSourceTheme = false };
-        _layout = _layout with { AvailableWidth = width ?? options.Layout.AvailableWidth, Security = profile ?? options.Layout.Security, Background = page ?? options.Layout.Background };
+        _layout = _layout with { AvailableWidth = width ?? options.Layout.AvailableWidth, Security = profile ?? options.Layout.Security, Background = page is { } painted ? new(painted) : options.Layout.Background };
         RasterOptions raster = options.Image.Raster;
         if (scale is { } times)
             raster = raster with { Scale = times };

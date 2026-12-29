@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The command line, a .NET tool. Its commands: docs/guide/command-line.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Diagramma.Cli</RootNamespace>
+    <PackageId>Diagramma.Cli</PackageId>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>diagramma</ToolCommandName>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Draws Mermaid diagrams on the command line, as SVG, PNG or text, without a browser. Takes the options of Mermaid's own mmdc.</Description>
+    <PackageTags>mermaid;diagram;cli;markdown;svg</PackageTags>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- A short run: ready code at once is worth more than the best code later. -->
+    <TieredPGO>false</TieredPGO>
+    <IncludeSymbols>false</IncludeSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <ProjectReference Include="../Diagramma/Diagramma.csproj" />
+    <ProjectReference Include="../Diagramma.Editor/Diagramma.Editor.csproj" />
+    <Compile Include="../Shared/*.cs" LinkBase="Shared" />
+    <Using Include="Diagramma.Shared" />
+    <!-- An example of each type, for diagramma mcp: those of the live editor. -->
+    <EmbeddedResource Include="../Diagramma.Editor.Web/wwwroot/element/templates/**/*.mmd" LinkBase="Examples" LogicalName="example/$([System.String]::new('%(RecursiveDir)').Replace('\','/'))%(Filename)" />
+    <InternalsVisibleTo Include="Diagramma.Cli.Tests" />
+  </ItemGroup>
+</Project>
