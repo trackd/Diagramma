@@ -93,6 +93,16 @@ it('designs a file: one change by mouse, undo, save', async () => {
     await until(async () => (await inside(frame, 'editor.value')).includes('Beta'), 'Undo');
     await page.keyboard.press(`${control}+Shift+z`);
     await until(async () => (await inside(frame, 'editor.value')).includes('Gamma'), 'Redo');
+    // Undo right after typing in the code takes the word back, and nothing else.
+    // A narrow panel has the code behind its tab.
+    await inside(frame, "root.querySelector('#tab-code').click()");
+    await inside(frame, "root.querySelector('#source').focus() ?? root.querySelector('#source').setSelectionRange(9999, 9999)");
+    await page.keyboard.type('%% word');
+    await page.keyboard.press(`${control}+z`);
+    await until(async () => (await inside(frame, 'editor.value')).endsWith('%% '), 'Undo of the word');
+    await page.keyboard.press(`${control}+z`);
+    await until(async () => !(await inside(frame, 'editor.value')).includes('%%'), 'Undo of the rest');
+    assert.ok((await inside(frame, 'editor.value')).includes('Gamma'));
     await page.keyboard.press(`${control}+s`);
     const saved = await until(async () => { const now = await text('plan.mmd'); return now !== before && now; }, 'The saved file');
     assert.match(saved, /^flowchart LR\r\n  a\[Alpha\] --> b\["?Gamma"?\]\r\n$/);
