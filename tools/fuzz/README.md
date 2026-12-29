@@ -55,6 +55,7 @@ wait
 | Date | Build | Workers | Time | Runs | exec/s | Features | Corpus | Peak RSS | Findings |
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-23 | 93351844 (lane/security-2), `ImageLabels` on | 2, seeds 20261224 and 20261225, 8,764 seeds | 3,902 s each | 538,708 + 535,920 = 1,074,628 | 138 + 137 | 328,040 / 328,133 | 21,391 files | 150 / 151 MB | none: no crash, no timeout over 10 s, no RSS over 1,024 MB, no refused image URL at the resolver |
+| 2026-12-29 | lane/security with the `sankey` fix that the run before it asked for | 1, seed 20261229, 8,353 seeds with the advisories' inputs | 901 s | 422,847 | 469 | 337,577 | 12,760 files | 146 MB | none; the run before, 50,086 inputs, ended at an `IndexOutOfRangeException` in the reader of `sankey` |
 
 `cov: 2` is how libfuzzer-dotnet reports SharpFuzz's edge map; the feature count (`ft`) is the coverage that grows.
 The three crashes fixed on lane/security-2 (an empty boxed treeView description, a directive inside a venn size, a
