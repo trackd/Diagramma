@@ -432,6 +432,24 @@ public sealed partial class GuideExamples : IDisposable {
     }
 
     [Fact]
+    public void BuildTablesFromTypes() {
+        // example: BuildTablesFromTypes
+        var tables = MermaidDiagram.EntityDiagram().TypesFrom(typeof(Order));
+        Console.WriteLine(tables.ToMermaid());
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void ChooseTypes() {
+        // example: ChooseTypes
+        var near = TypeGraph.From([typeof(Order)], depth: 1).Where(type => !type.IsEnum);
+        var part = MermaidDiagram.ClassDiagram().Types(near);
+        // end
+        Assert.Contains("class OrderLine", part.ToMermaid(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void BuildTrees() {
         // example: BuildTrees
         var map = MermaidDiagram.Mindmap("Product", MindmapNodeShape.Circle)

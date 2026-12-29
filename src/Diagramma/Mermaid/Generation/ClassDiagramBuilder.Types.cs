@@ -1,48 +1,17 @@
-using System.Collections;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using Diagramma.Mermaid.Diagrams.Class;
 
 namespace Diagramma.Mermaid;
 
 public sealed partial class ClassDiagramBuilder {
-    private const DynamicallyAccessedMemberTypes Shown =
-        DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.Interfaces;
-    private const BindingFlags Own = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+    private const DynamicallyAccessedMemberTypes Shown = TypeMembers.Shown;
 
     private readonly record struct TypeRelation(string From, ClassRelationKind Kind, bool IsMany);
 
     // Of the types added so far: what they are called, and the types they wait for a line to.
     private Dictionary<Type, string>? _types;
     private Dictionary<Type, List<TypeRelation>>? _awaited;
-
-    /// <summary>The members of a type that are shown: those that a caller chose, and also the ones that are not public if it asked for them.</summary>
-    private readonly record struct Choice(Func<MemberInfo, bool>? Members, bool NonPublic) {
-        private const string Kept = "Without NonPublic only public members are asked for, which the type keeps; the documentation says that trimming can remove the others.";
-
-        private bool Shows(MemberInfo member) => !(NonPublic && member.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)) && (Members is not { } shows || shows(member));
-
-        [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = Kept)]
-        internal FieldInfo[] Fields([DynamicallyAccessedMembers(Shown)] Type type) => Array.FindAll(NonPublic ? type.GetFields(Own | BindingFlags.NonPublic) : type.GetFields(Own), Shows);
-
-        [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = Kept)]
-        internal PropertyInfo[] Properties([DynamicallyAccessedMembers(Shown)] Type type) => Array.FindAll(NonPublic ? type.GetProperties(Own | BindingFlags.NonPublic) : type.GetProperties(Own), Shows);
-
-        [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = Kept)]
-        internal MethodInfo[] Methods([DynamicallyAccessedMembers(Shown)] Type type) => Array.FindAll(NonPublic ? type.GetMethods(Own | BindingFlags.NonPublic) : type.GetMethods(Own), Shows);
-    }
-
-    private static ClassMemberVisibility Visibility(FieldAttributes field) => (field & FieldAttributes.FieldAccessMask) switch {
-        FieldAttributes.Public => ClassMemberVisibility.Public,
-        FieldAttributes.Family or FieldAttributes.FamORAssem => ClassMemberVisibility.Protected,
-        FieldAttributes.Assembly or FieldAttributes.FamANDAssem => ClassMemberVisibility.Package,
-        _ => ClassMemberVisibility.Private,
-    };
-
-    // The two enums have one numbering for access.
-    private static ClassMemberVisibility Visibility(MethodInfo method) => Visibility((FieldAttributes)(method.Attributes & MethodAttributes.MemberAccessMask));
 
     /// <summary>
     /// Adds a class for a C# type: its public properties, fields and methods, or the values of an enum. Lines join it to the types
@@ -63,7 +32,7 @@ public sealed partial class ClassDiagramBuilder {
     public ClassDiagramBuilder Type([DynamicallyAccessedMembers(Shown)] Type type, Func<MemberInfo, bool>? members = null, bool nonPublic = false) {
         ArgumentNullException.ThrowIfNull(type);
         Source.Containers.Check(Container);
-        var choice = new Choice(members, nonPublic);
+        var choice = new TypeMembers(members, nonPublic);
         Dictionary<Type, string> types = _diagram._types ??= [];
         string name = TypeNames.Of(type);
         if (types.ContainsValue(name) && !types.ContainsKey(type))
@@ -71,18 +40,13 @@ public sealed partial class ClassDiagramBuilder {
         if (type.IsEnum)
             Enumeration(name, Enum.GetNames(type));
         else
-            Members(Open(name, name), type, choice);
+            ClassMembers.Add(Open(name, name), type, choice);
         types.Add(type, name);
 
-        if (type.BaseType is { } parent && parent != typeof(object) && parent != typeof(ValueType) && parent != typeof(Enum) && parent != typeof(MulticastDelegate))
+        if (TypeMembers.Base(type) is { } parent)
             Relate(name, parent, ClassRelationKind.Inheritance);
-        Type[] interfaces = type.IsEnum ? [] : type.GetInterfaces();
-        foreach (Type implemented in interfaces) {
-            // Only those it names itself, not what they or its base class bring.
-            if (implemented.IsAssignableFrom(type.BaseType) || Array.Exists(interfaces, other => other != implemented && implemented.IsAssignableFrom(other)))
-                continue;
+        foreach (Type implemented in TypeMembers.Interfaces(type))
             Relate(name, implemented, type.IsInterface ? ClassRelationKind.Inheritance : ClassRelationKind.Implementation);
-        }
         if (!type.IsEnum)
             Holds(name, type, choice);
 
@@ -114,69 +78,18 @@ public sealed partial class ClassDiagramBuilder {
         return this;
     }
 
-    private static void Members(ClassBuilder added, [DynamicallyAccessedMembers(Shown)] Type type, Choice choice) {
-        bool isDelegate = type.IsSubclassOf(typeof(Delegate));
-        if (Kind(type, isDelegate) is { } kind)
-            added.Annotation(kind);
-        foreach (FieldInfo field in choice.Fields(type)) {
-            if (!field.IsSpecialName)
-                added.Attribute(field.Name, TypeNames.Of(field), Visibility(field.Attributes), classifier: field.IsStatic ? ClassMemberClassifier.Static : ClassMemberClassifier.None);
-        }
-        foreach (PropertyInfo property in choice.Properties(type)) {
-            ParameterInfo[] index = property.GetIndexParameters();
-            MethodInfo accessor = (property.GetMethod ?? property.SetMethod)!;
-            added.Attribute(index.Length == 0 ? property.Name : $"this[{TypeNames.Of(index)}]", TypeNames.Of(property),
-                Visibility(accessor), Classifier(accessor, type));
-        }
-        foreach (MethodInfo method in choice.Methods(type)) {
-            if (method.IsSpecialName || method.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false) || method.GetBaseDefinition().DeclaringType == typeof(object)
-                || (isDelegate && method.Name != "Invoke"))
-                continue;
-            string name = method.IsGenericMethod ? $"{method.Name}<{string.Join(", ", method.GetGenericArguments().Select(TypeNames.Of))}>" : method.Name;
-            added.Method(name, method.ReturnType == typeof(void) ? null : TypeNames.Of(method.ReturnParameter), TypeNames.Of(method.GetParameters()), Visibility(method), Classifier(method, type));
-        }
-    }
-
-    private static string? Kind([DynamicallyAccessedMembers(Shown)] Type type, bool isDelegate) =>
-        type.IsInterface ? "interface"
-        : isDelegate ? "delegate"
-        : type.IsAbstract && type.IsSealed ? "static"
-        : type.IsAbstract ? "abstract"
-        : type.IsValueType ? "struct"
-        : type.GetMethod("<Clone>$") is not null ? "record" : null;
-
-    // Everything in an interface is abstract, which says nothing there.
-    private static ClassMemberClassifier Classifier(MethodInfo method, Type type) =>
-        method.IsStatic ? ClassMemberClassifier.Static : method.IsAbstract && !type.IsInterface ? ClassMemberClassifier.Abstract : ClassMemberClassifier.None;
+    /// <summary>
+    /// Adds a class for each of these C# types and for the types that they lead to, except those of .NET itself: to an <c>Owner</c> with a
+    /// <c>List&lt;Pet&gt;</c> also <c>Pet</c>. It is short for <c>Types(TypeGraph.From(types))</c>, which can also stop earlier or leave types out.
+    /// </summary>
+    /// <param name="types">The types to start at. A type may come once in a diagram, so give them all in one call.</param>
+    [RequiresUnreferencedCode("Trimming cannot see which members of these types to keep. Use Type<T>() for each type.")]
+    public ClassDiagramBuilder TypesFrom(params ReadOnlySpan<Type> types) => Types(TypeGraph.From(types));
 
     /// <summary>One line to each type that fields and properties hold, however many of them do.</summary>
-    private void Holds(string name, [DynamicallyAccessedMembers(Shown)] Type type, Choice choice) {
-        var held = new List<(Type Type, bool IsMany)>();
-        foreach (FieldInfo field in choice.Fields(type))
-            Held(field.FieldType, isMany: false, held);
-        foreach (PropertyInfo property in choice.Properties(type))
-            Held(property.PropertyType, isMany: false, held);
-        foreach ((Type other, bool isMany) in held)
+    private void Holds(string name, [DynamicallyAccessedMembers(Shown)] Type type, TypeMembers choice) {
+        foreach ((Type other, bool isMany) in choice.Held(type))
             Relate(name, other, ClassRelationKind.Association, isMany);
-    }
-
-    private static void Held(Type type, bool isMany, List<(Type Type, bool IsMany)> held) {
-        if (type.IsArray) {
-            Held(type.GetElementType()!, isMany: true, held);
-            return;
-        }
-        if (type.IsGenericParameter || type.IsPointer || type.IsByRef)
-            return;
-        int at = held.FindIndex(other => other.Type == type);
-        if (at < 0)
-            held.Add((type, isMany));
-        else if (isMany)
-            held[at] = (type, true);
-        else
-            return;
-        isMany |= typeof(IEnumerable).IsAssignableFrom(type);
-        foreach (Type argument in type.GenericTypeArguments)
-            Held(argument, isMany, held);
     }
 
     private void Relate(string from, Type to, ClassRelationKind kind, bool isMany = false) {

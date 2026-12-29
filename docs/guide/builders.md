@@ -220,7 +220,40 @@ class OrderLine {
 Order --> "#42;" OrderLine
 ```
 
-`Types(…)` takes a list, such as all types of a namespace. In a trimmed program use `Type<T>()`: trimming then keeps the members.
+`TypesFrom` finds the types itself: it adds the one you name, what its members hold, its base class and its interfaces, and so on, but
+none of .NET. The builder for entity relationship diagrams has it too:
+
+```csharp
+using Diagramma.Mermaid;
+
+var tables = MermaidDiagram.EntityDiagram().TypesFrom(typeof(Order));
+Console.WriteLine(tables.ToMermaid());
+```
+
+```text
+erDiagram
+"Order" {
+  int Id PK
+  `DateTime?` Paid
+}
+"OrderLine" {
+  string Product
+  decimal Price
+}
+"Order" ||--o{ "OrderLine" : "Lines"
+```
+
+The key is the property with a `[Key]` attribute, or else `Id` or `OrderId`. To stop earlier, or to leave types out, call
+`TypeGraph.From` and give the result to `Types`:
+
+```csharp
+using Diagramma.Mermaid;
+
+var near = TypeGraph.From([typeof(Order)], depth: 1).Where(type => !type.IsEnum);
+var part = MermaidDiagram.ClassDiagram().Types(near);
+```
+
+`Types(…)` takes a list, such as all types of a namespace. In a trimmed program use `Type<T>()` in place of these: trimming then keeps the members.
 
 Choose the members with a condition, and show those that are not public with `nonPublic`:
 

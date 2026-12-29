@@ -41,6 +41,7 @@ Diagramma.Mermaid.ClassDiagramBuilder.Type(System.Type! type, System.Func<System
 Diagramma.Mermaid.ClassDiagramBuilder.Type<T>(System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types, System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Types(params System.ReadOnlySpan<System.Type!> types) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.TypesFrom(params System.ReadOnlySpan<System.Type!> types) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.CynefinBuilder
 Diagramma.Mermaid.CynefinBuilder.Items(Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind domain, params System.ReadOnlySpan<string!> items) -> Diagramma.Mermaid.CynefinBuilder!
 Diagramma.Mermaid.CynefinBuilder.Items<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind>! domain, System.Func<T, string!>! text) -> Diagramma.Mermaid.CynefinBuilder!
@@ -227,6 +228,8 @@ Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind.Entity = 4 -> Diagramma.
 Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind.Participant = 0 -> Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind
 Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind.Queue = 7 -> Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind
 Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind.Starter = 8 -> Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind
+Diagramma.Mermaid.EntityDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types, System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> Diagramma.Mermaid.EntityDiagramBuilder!
+Diagramma.Mermaid.EntityDiagramBuilder.TypesFrom(params System.ReadOnlySpan<System.Type!> types) -> Diagramma.Mermaid.EntityDiagramBuilder!
 Diagramma.Mermaid.EventModelingBuilder
 Diagramma.Mermaid.EventModelingBuilder.Command(string! step, string? data = null, string? name = null, params System.ReadOnlySpan<string!> from) -> Diagramma.Mermaid.EventModelingBuilder!
 Diagramma.Mermaid.EventModelingBuilder.Event(string! step, string? data = null, string? name = null, params System.ReadOnlySpan<string!> from) -> Diagramma.Mermaid.EventModelingBuilder!
@@ -399,6 +402,7 @@ Diagramma.Mermaid.TreemapBuilder.Groups<T>(System.Collections.Generic.IEnumerabl
 Diagramma.Mermaid.TreemapBuilder.InGroup(string! label, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.TreemapBuilder!
 Diagramma.Mermaid.TreemapBuilder.Leaf(string! label, double value, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.TreemapBuilder!
 Diagramma.Mermaid.TreemapBuilder.Leaves<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! label, System.Func<T, TValue>! value) -> Diagramma.Mermaid.TreemapBuilder!
+Diagramma.Mermaid.TypeGraph
 Diagramma.Mermaid.ZenUmlBuilder
 Diagramma.Mermaid.ZenUmlBuilder.Actor(string! name, string? label = null) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Call(string? from, string! to, string! call, System.Action<Diagramma.Mermaid.ZenUmlBuilder!>? body = null, string? returns = null) -> Diagramma.Mermaid.ZenUmlBuilder!
@@ -636,6 +640,8 @@ static Diagramma.Mermaid.MermaidDiagram.Wardley(Diagramma.Mermaid.MermaidSetting
 
 static Diagramma.Mermaid.MermaidDiagram.UseCase(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.UseCaseBuilder!
 static Diagramma.Rendering.RgbaColor.Transparent.get -> Diagramma.Rendering.RgbaColor
+static Diagramma.Mermaid.TypeGraph.From(System.Collections.Generic.IEnumerable<System.Type!>! types, int? depth = null, System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> System.Collections.Generic.IEnumerable<System.Type!>!
+static Diagramma.Mermaid.TypeGraph.From(params System.ReadOnlySpan<System.Type!> types) -> System.Collections.Generic.IEnumerable<System.Type!>!
 ~override Diagramma.Charts.ChartHit.Equals(object obj) -> bool
 ~override Diagramma.Charts.ChartHit.ToString() -> string
 Diagramma.Imaging.FrameRenderer
