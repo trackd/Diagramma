@@ -73,6 +73,30 @@ The names are Mermaid's `themeVariables`. The `base` theme works out the other c
 Don't write `$theme.NodeFill = ...`. PowerShell allows it, but a built-in theme such as `Mermaid13` is shared, so every later drawing in the
 same session would change too.
 
+## Diagrams from strangers
+
+Set a [security profile](limits-and-security.md) when the text comes from outside. `With` takes the settings that you want to
+change and gives you a profile of your own:
+
+```powershell
+$strict = [Diagramma.Layout.SecurityProfile]::Strict.With(@{
+    MaxSourceLength = 10000
+    Links           = 'None'
+})
+$layout = [Diagramma.Layout.PixelLayoutOptions]@{ Security = $strict }
+$picture = [Diagramma.Mermaid.MermaidDiagram]::Arrange("flowchart LR`nA --> B", $layout)
+Set-Content -Path safe.svg -Value $renderer.RenderSvg($picture)
+"$($strict.MaxSourceLength) characters, links: $($strict.Links)"
+```
+
+It prints:
+
+```text
+10000 characters, links: None
+```
+
+A wrong name or value is an error that says what is allowed.
+
 ## Build a diagram from data
 
 [Builders](builders.md) work too, and their results need no options. A call returns the builder, so send it to `$null` when you

@@ -4002,6 +4002,7 @@ Diagramma.Layout.SecurityProfile.MaxSourceLength.init -> void
 Diagramma.Layout.SecurityProfile.References.get -> Diagramma.Layout.ReferencePolicy
 Diagramma.Layout.SecurityProfile.References.init -> void
 Diagramma.Layout.SecurityProfile.SecurityProfile() -> void
+Diagramma.Layout.SecurityProfile.With(System.Collections.IDictionary! settings) -> Diagramma.Layout.SecurityProfile!
 Diagramma.Mermaid.Syntax.DiagnosticCode.DeadlineExceeded = 373 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.InvalidMenuData = 374 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.StylePropertyDropped = 390 -> Diagramma.Mermaid.Syntax.DiagnosticCode

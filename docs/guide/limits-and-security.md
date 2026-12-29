@@ -81,6 +81,8 @@ using Diagramma.Layout;
 SecurityProfile mine = SecurityProfile.Strict with { MaxSourceLength = 10_000, References = ReferencePolicy.None };
 ```
 
+PowerShell has no `with`. Call [`With`](powershell.md#diagrams-from-strangers) there, with the settings in a hashtable.
+
 ## How large a diagram may get
 
 Every diagram has limits, with or without a profile. For pictures, these are settings of `PixelLayoutOptions` that you can raise

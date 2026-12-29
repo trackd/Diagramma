@@ -57,24 +57,32 @@ public enum ReferencePolicy : byte {
 /// still apply on top of <see cref="Links"/>. A scene keeps the profile it was laid out under, and what writes it applies that
 /// profile's output limits as well as its own, the stricter of each. Nothing in a source changes a profile. See docs/guide/limits-and-security.md.
 /// <para>
+/// To change a setting, write <c>SecurityProfile.Strict with { MaxSourceLength = 10_000 }</c>, or call <see cref="With"/> from a language
+/// without <c>with</c>. Each read of <see cref="Standard"/>, <see cref="Strict"/> and <see cref="Stricter"/> gives an instance of its
+/// own, equal to the others.
+/// </para>
+/// <para>
 /// With or without a profile, a source that nests deeper than the calling thread's stack holds is refused with
 /// <see cref="Mermaid.Syntax.DiagnosticCode.NestingTooDeep"/>. .NET keeps 128 KB in reserve for that, so a thread with a small stack, such as 256 KB,
 /// refuses deep nesting sooner than the caps say; a larger stack avoids it.
 /// </para>
 /// </remarks>
-public sealed record SecurityProfile {
+public sealed partial record SecurityProfile {
+    // Each call makes a new one: PowerShell sets an init property of any object it holds, and one set on a shared instance would
+    // change the profile of everything else in the process.
+
     /// <summary>
     /// Today's behaviour: Mermaid 13's links, every reference, the source's configuration, no caps beyond the library's. A cell layout
     /// (<see cref="LayoutMode.Cells"/>) takes at most 13,000,000 steps to route its links.
     /// </summary>
-    public static SecurityProfile Standard { get; } = new();
+    public static SecurityProfile Standard => new();
 
     /// <summary>
     /// Mermaid 13's <c>strict</c> with resource caps: unchecked links and callbacks are dropped from the scene, BiDi controls are
     /// isolated, sources over 50,000 characters (Mermaid's <c>maxTextSize</c>) and SVG over 10 MB are refused, references
     /// are checked, and a drawing that took over 2 s is refused (<see cref="Deadline"/>). A cell layout takes at most 4,000,000 steps to route its links.
     /// </summary>
-    public static SecurityProfile Strict { get; } = new() {
+    public static SecurityProfile Strict => new() {
         KeepUncheckedLinks = false,
         KeepCallbacks = false,
         Bidi = BidiPolicy.Isolate,
@@ -88,7 +96,7 @@ public sealed record SecurityProfile {
     /// Mermaid 13's <c>stricter</c> and more: relative links only, BiDi controls dropped, SVG over 2 MB and rasters over
     /// 4 megapixels refused, no resolver called, the source's configuration not read, and a drawing that took over 1 s refused.
     /// </summary>
-    public static SecurityProfile Stricter { get; } = Strict with {
+    public static SecurityProfile Stricter => Strict with {
         Links = LinkPolicy.RelativeOnly,
         Bidi = BidiPolicy.Strip,
         MaxOutputLength = 2_000_000,
