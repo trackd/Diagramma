@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace Diagramma.Editor.Tests;
@@ -24,12 +25,19 @@ internal static class Page {
 
     public static JsonElement Render(string source, string options = "") {
         using var engine = new EditorEngine();
-        return Read(engine.Render(source, options));
+        return Drawn(engine.Render(source, options));
+    }
+
+    /// <summary>The answer of a drawing as one object: the JSON on its last line, with the SVG before it as <c>svg</c>.</summary>
+    public static JsonElement Drawn(byte[] answer) {
+        int end = answer.AsSpan().LastIndexOf((byte)'\n');
+        string svg = Encoding.UTF8.GetString(answer.AsSpan(0, end)), json = Encoding.UTF8.GetString(answer.AsSpan(end + 1));
+        return Read(Encoding.UTF8.GetBytes($"{json[..^1]},\"svg\":\"{JsonEncodedText.Encode(svg)}\"}}"));
     }
 
     public static string Text(this JsonElement element, string name) => element.GetProperty(name).GetString()!;
 
-    private static JsonElement Read(string json) {
+    private static JsonElement Read(byte[] json) {
         using var document = JsonDocument.Parse(json);
         return document.RootElement.Clone();
     }

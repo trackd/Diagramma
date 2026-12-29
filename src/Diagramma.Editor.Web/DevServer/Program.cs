@@ -33,8 +33,8 @@ app.MapPost("/engine/{call}", async (string call, HttpRequest request) => {
         return Results.BadRequest(exception.Message);
     }
     return answer switch {
-        string text => Results.Text(text, call is "text" or "terminal" ? "text/plain" : "application/json"),
-        byte[] bytes => Results.Bytes(bytes, "image/png"),
+        string text => Results.Text(text),
+        byte[] bytes => Results.Bytes(bytes, call == "png" ? "image/png" : "text/plain; charset=utf-8"),
         _ => Results.NotFound(),
     };
 });

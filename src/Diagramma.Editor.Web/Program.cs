@@ -9,13 +9,13 @@ public static partial class Program {
     public static void Main() { }
 
     [JSExport("render")]
-    public static string Render(string source, string options) => Engine.Render(source, options);
+    public static byte[] Render(string source, string options) => Engine.Render(source, options);
 
     [JSExport("model")]
-    public static string Model(string source) => Engine.Model(source);
+    public static byte[] Model(string source) => Engine.Model(source);
 
     [JSExport("edit")]
-    public static string Edit(string source, string edit) => Engine.Edit(source, edit);
+    public static byte[] Edit(string source, string edit) => Engine.Edit(source, edit);
 
     [JSExport("text")]
     public static string Text(string source, int width, bool ascii) => EditorEngine.Text(source, width, ascii);
@@ -27,5 +27,5 @@ public static partial class Program {
     public static byte[] Png(string source, int scale, string background) => Engine.Png(source, scale, background);
 
     [JSExport("csharp")]
-    public static string CSharp(string source) => Engine.CSharp(source);
+    public static byte[] CSharp(string source) => Engine.CSharp(source);
 }

@@ -1,78 +1,189 @@
 using System.Buffers;
-using System.Globalization;
+using System.Buffers.Text;
 using System.Text;
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor.Web;
 
-/// <summary>Writes the JSON the page gets. Half of a surrogate pair stays what it was, so that a source comes back unchanged.</summary>
-internal sealed class JsonOutput : IDisposable {
-    // The page takes this as JSON only, never as HTML, so quotes and angle brackets need no \u form.
-    private static readonly JsonWriterOptions Options = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, SkipValidation = true };
-    private readonly ArrayBufferWriter<byte> _buffer = new(4096);
+/// <summary>
+/// Writes the JSON the page gets, UTF-8 on one line, into memory that the next call uses again. Half of a surrogate pair stays what it was,
+/// so that a source comes back unchanged. The page takes this as JSON only, never as HTML, so angle brackets need no \u form.
+/// </summary>
+internal sealed class JsonOutput : IBufferWriter<byte> {
+    private byte[] _text = new byte[4096];
+    private int _length;
+    private bool _follows;
 
-    public JsonOutput() => Writer = new Utf8JsonWriter(_buffer, Options);
+    /// <summary>Begins an answer: one object.</summary>
+    public void Start() {
+        Clear();
+        Open((byte)'{');
+    }
 
-    public Utf8JsonWriter Writer { get; }
+    /// <summary>Forgets what is written. Other text may come first now, and <see cref="StartLine"/> after it.</summary>
+    public void Clear() => (_length, _follows) = (0, false);
+
+    /// <summary>Begins the object on a line of its own, below the text before it.</summary>
+    public void StartLine() {
+        Raw("\n"u8);
+        Open((byte)'{');
+    }
+
+    public void StartObject() {
+        Separate();
+        Open((byte)'{');
+    }
+
+    public void StartObject(string name) {
+        Name(name);
+        Open((byte)'{');
+    }
+
+    public void EndObject() => Close((byte)'}');
+
+    public void StartArray(string name) {
+        Name(name);
+        Open((byte)'[');
+    }
+
+    public void EndArray() => Close((byte)']');
 
     public void Text(string name, ReadOnlySpan<char> value) {
-        Writer.WritePropertyName(name);
-        Text(value);
+        Name(name);
+        Quote(value);
     }
 
     public void Text(ReadOnlySpan<char> value) {
-        if (!HasLoneSurrogate(value)) {
-            Writer.WriteStringValue(value);
-            return;
-        }
-        var raw = new StringBuilder(value.Length + 16).Append('"');
-        for (int i = 0; i < value.Length; i++) {
-            char c = value[i];
-            if (char.IsHighSurrogate(c) && i + 1 < value.Length && char.IsLowSurrogate(value[i + 1]))
-                raw.Append(c).Append(value[++i]);
-            else if (c is '"' or '\\')
-                raw.Append('\\').Append(c);
-            else if (c < ' ' || char.IsSurrogate(c))
-                raw.Append(CultureInfo.InvariantCulture, $"\\u{(int)c:x4}");
-            else
-                raw.Append(c);
-        }
-        Writer.WriteRawValue(raw.Append('"').ToString(), skipInputValidation: true);
+        Separate();
+        Quote(value);
+        _follows = true;
+    }
+
+    public void Number(string name, int value) {
+        Name(name);
+        Digits(value);
+    }
+
+    public void Boolean(string name, bool value) {
+        Name(name);
+        Raw(value ? "true"u8 : "false"u8);
+    }
+
+    public void Null(string name) {
+        Name(name);
+        Raw("null"u8);
     }
 
     public void Span(string name, SourceSpan span) {
-        Writer.WriteStartObject(name);
+        StartObject(name);
         Range(span);
-        Writer.WriteEndObject();
+        EndObject();
     }
 
     public void Range(SourceSpan span) {
-        Writer.WriteNumber("start", span.Start);
-        Writer.WriteNumber("length", span.Length);
+        Number("start", span.Start);
+        Number("length", span.Length);
     }
 
-    /// <summary>A coordinate; two decimals are finer than a pixel at 4x.</summary>
-    public void Coordinate(string name, float value) =>
-        Writer.WriteNumber(name, float.IsFinite(value) ? Math.Round((decimal)Math.Clamp(value, -1e9f, 1e9f), 2) : 0);
-
-    public string Finish() {
-        Writer.Flush();
-        return Encoding.UTF8.GetString(_buffer.WrittenSpan);
-    }
-
-    public void Dispose() => Writer.Dispose();
-
-    private static bool HasLoneSurrogate(ReadOnlySpan<char> value) {
-        int at = value.IndexOfAnyInRange('\uD800', '\uDFFF');
-        for (; at >= 0 && at < value.Length; at++) {
-            if (!char.IsSurrogate(value[at]))
-                continue;
-            if (!char.IsHighSurrogate(value[at]) || at + 1 == value.Length || !char.IsLowSurrogate(value[at + 1]))
-                return true;
-            at++;
+    /// <summary>A number with two decimals: for a coordinate, finer than a pixel at 4x.</summary>
+    public void Decimal(string name, double value) {
+        Name(name);
+        long hundredths = double.IsFinite(value) ? (long)Math.Round(Math.Clamp(value, -1e9, 1e9) * 100) : 0;
+        if (hundredths < 0) {
+            Raw("-"u8);
+            hundredths = -hundredths;
         }
-        return false;
+        Digits(hundredths / 100);
+        int rest = (int)(hundredths % 100);
+        if (rest == 0)
+            return;
+        Span<byte> end = Room(3);
+        (end[0], end[1], end[2]) = ((byte)'.', (byte)('0' + (rest / 10)), (byte)('0' + (rest % 10)));
+        _length += 3;
+    }
+
+    /// <summary>Ends the answer, and gives it.</summary>
+    public byte[] Finish() {
+        EndObject();
+        return _text.AsSpan(0, _length).ToArray();
+    }
+
+    void IBufferWriter<byte>.Advance(int count) => _length += count;
+    Memory<byte> IBufferWriter<byte>.GetMemory(int sizeHint) {
+        Room(Math.Max(sizeHint, 1));
+        return _text.AsMemory(_length);
+    }
+    Span<byte> IBufferWriter<byte>.GetSpan(int sizeHint) => Room(Math.Max(sizeHint, 1));
+
+    private void Open(byte bracket) {
+        Room(1)[0] = bracket;
+        _length++;
+        _follows = false;
+    }
+
+    private void Close(byte bracket) {
+        Room(1)[0] = bracket;
+        _length++;
+        _follows = true;
+    }
+
+    private void Separate() {
+        if (_follows)
+            Raw(","u8);
+    }
+
+    private void Name(string name) {
+        Separate();
+        Span<byte> room = Room(name.Length + 3);
+        room[0] = (byte)'"';
+        Encoding.UTF8.GetBytes(name, room[1..]);
+        (room[name.Length + 1], room[name.Length + 2]) = ((byte)'"', (byte)':');
+        _length += name.Length + 3;
+        _follows = true;
+    }
+
+    private void Quote(ReadOnlySpan<char> value) {
+        // Every letter may need a \u form of six bytes.
+        Span<byte> room = Room((value.Length * 6) + 2);
+        int at = 0;
+        room[at++] = (byte)'"';
+        for (int i = 0; i < value.Length; i++) {
+            char c = value[i];
+            if (c is '"' or '\\') {
+                room[at++] = (byte)'\\';
+                room[at++] = (byte)c;
+            }
+            else if (c is >= ' ' and < '\u0080')
+                room[at++] = (byte)c;
+            else if (c >= '\u0080' && Rune.DecodeFromUtf16(value[i..], out Rune rune, out int letters) == OperationStatus.Done) {
+                at += rune.EncodeToUtf8(room[at..]);
+                i += letters - 1;
+            }
+            else {
+                (room[at], room[at + 1], room[at + 2], room[at + 3]) = ((byte)'\\', (byte)'u', Hex(c >> 12), Hex(c >> 8));
+                (room[at + 4], room[at + 5]) = (Hex(c >> 4), Hex(c));
+                at += 6;
+            }
+        }
+        room[at++] = (byte)'"';
+        _length += at;
+
+        static byte Hex(int digit) => "0123456789abcdef"u8[digit & 15];
+    }
+
+    private void Digits(long value) {
+        Utf8Formatter.TryFormat(value, Room(20), out int written);
+        _length += written;
+    }
+
+    private void Raw(ReadOnlySpan<byte> text) {
+        text.CopyTo(Room(text.Length));
+        _length += text.Length;
+    }
+
+    private Span<byte> Room(int count) {
+        if (_text.Length - _length < count)
+            Array.Resize(ref _text, Math.Max(_text.Length * 2, _length + count));
+        return _text.AsSpan(_length);
     }
 }

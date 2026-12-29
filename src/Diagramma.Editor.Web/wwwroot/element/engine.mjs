@@ -1,11 +1,19 @@
 // The calls to C#: the WebAssembly module in a worker, so that typing never waits for a drawing, or on the page's own thread where a worker
 // can't start. docs/internal/live-editor.md has the contract.
 
+import { answerOf } from './answer.mjs';
+
 // One call at a time, the most urgent first. A newer call with the same key takes the place of the one that still waits.
 export const Urgent = 0, Normal = 1, Idle = 2;
 
 export class StaleError extends Error {
     constructor() { super('A newer call took its place.'); }
+}
+
+/** The answer of `render`: the SVG as it is, and the JSON on the last line. */
+function readDrawing(answer) {
+    const end = answer.lastIndexOf('\n');
+    return { ...JSON.parse(answer.slice(end + 1)), svg: answer.slice(0, end) };
 }
 
 export class Engine {
@@ -20,7 +28,7 @@ export class Engine {
         this.#call = call;
     }
 
-    render(source, settings = {}, options) { return this.#json('render', [source, JSON.stringify(settings)], options); }
+    async render(source, settings = {}, options) { return readDrawing(await this.#ask('render', [source, JSON.stringify(settings)], options)); }
     model(source, options) { return this.#json('model', [source], options); }
     edit(source, change) { return this.#json('edit', [source, JSON.stringify(change)], { urgency: Urgent }); }
     text(source, width, ascii, options) { return this.#ask('text', [source, width, ascii], options); }
@@ -80,7 +88,7 @@ export class Engine {
             const editor = await (await import(new URL('./browser/Editor.mjs', this.#base).href)).open();
             const end = () => { Promise.resolve(editor.close()).catch(() => { }); };
             if (turn === this.#turn) this.#end = end; else end();
-            return async (name, args) => editor[name](...args);
+            return async (name, args) => answerOf(name, editor[name](...args));
         }
     }
 

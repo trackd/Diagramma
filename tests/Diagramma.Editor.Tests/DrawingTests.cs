@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text;
 using System.Text.Json;
 using Xunit;
 
@@ -88,5 +89,34 @@ public sealed class DrawingTests {
     public void Model_HasTheLookOfTheSource() {
         JsonElement model = Page.Model("---\nconfig:\n  theme: dark # night\n  look: \"handDrawn\"\n---\n%%{init: {'layout': 'elk'}}%%\nflowchart LR\nA");
         Assert.Equal(("dark", "handDrawn", "elk"), (model.Text("theme"), model.Text("look"), model.Text("layout")));
+    }
+
+    [Theory]
+    [InlineData("flowchart LR\n  A[\"One\"] --> B\n  subgraph S\n    C\n  end\n")]
+    [InlineData("stateDiagram-v2\n  [*] --> Idle\n  Idle --> [*]\n")]
+    [InlineData("sequenceDiagram\n  A->>B: Hi\n")]
+    [InlineData("flowchart LR\n  A[open\n")]
+    public void Model_IsTheSameAfterTheDrawing(string source) {
+        // The page asks for both of every text, so the engine reads it once.
+        byte[] alone, after, other;
+        using (var engine = new EditorEngine())
+            alone = engine.Model(source);
+        using (var engine = new EditorEngine()) {
+            engine.Render(source, "");
+            after = engine.Model(source);
+            other = engine.Model("flowchart LR\n  X\n");
+        }
+        Assert.Equal(alone, after);
+        Assert.Contains("\"X\"", Encoding.UTF8.GetString(other), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Json_KeepsEveryCharacter() {
+        string label = "a\\ \u0001\t<é日本> 😀 \ud83d";
+        using var engine = new EditorEngine();
+        string answer = Encoding.UTF8.GetString(engine.Edit("flowchart LR\n  A[One]\n  %% " + label + "\n  A --> B\n", """{"op":"rename","id":"A","label":"Two"}"""));
+        Assert.DoesNotContain('\n', answer);
+        // Half of a pair is no text that a JSON reader for .NET gives back; JavaScript's does.
+        Assert.Contains("a\\\\ \\u0001\\u0009<é日本> 😀 \\ud83d", answer, StringComparison.Ordinal);
     }
 }

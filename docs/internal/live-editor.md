@@ -40,11 +40,12 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
 
 ## Calls between the page and C#
 
-Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in JavaScript.
+Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in JavaScript. From the module, JSON and SVG come as UTF-8 bytes, which
+`element/answer.mjs` decodes: a .NET string is copied letter by letter, 0.5 ms for 200 KB.
 
 | Call | Gives |
 |---|---|
-| `render(source, optionsJson)` | `{type, svg, width, height, ms, diagnostics: [{severity, code, id, start, length, line, column, message}], parts: [{id, kind, start, length, x, y, w, h}]}` |
+| `render(source, optionsJson)` | the SVG as it is (nothing when there is no drawing), and on the last line the JSON: `{type, width, height, ms, diagnostics: [{severity, code, id, start, length, line, column, message}], parts: [{id, kind, start, length, x, y, w, h}]}` |
 | `model(source)` | `{type, editable, direction, groups, elements: [{id, label, kind, group, span, labelSpan}], links: [{index, from, to, label, kind, span}], kinds, linkKinds}` |
 | `edit(source, editJson)` | `{source, select: {start, length}}`, or `{error}` when the edit cannot be made |
 | `text(source, width, ascii)` | the terminal text |

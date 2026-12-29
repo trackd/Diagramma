@@ -53,8 +53,11 @@ window.__open = async (label, address) => {
     let n = 0;
     window.__engines[label] = async s => { const d = document.createElement('div'); d.style.width = '800px'; document.body.append(d); try { return (await mermaid.render('d' + (n++), s, d)).svg; } finally { d.remove(); } };
   } else {
-    const module = await (await import(address)).open();
-    window.__engines[label] = label.startsWith('editor') ? s => JSON.parse(module.render(s, '')).svg : s => module.render(s);
+    const module = await (await import(address)).open(), utf8 = new TextDecoder();
+    const read = answer => typeof answer === 'string' ? answer : utf8.decode(answer);
+    // The editor's answer: the SVG, and on the last line its JSON.
+    const drawing = answer => { const end = answer.lastIndexOf('\\n'); window.__last = JSON.parse(answer.slice(end + 1)); return window.__last.svg ?? answer.slice(0, end); };
+    window.__engines[label] = label.startsWith('editor') ? s => drawing(read(module.render(s, ''))) : s => read(module.render(s));
   }
 };
 // One call at a time, as a page makes them; the text exists before the clock starts.

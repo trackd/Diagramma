@@ -272,7 +272,7 @@ public sealed partial class CSharpTests {
     }
 
     /// <summary>Whatever the text in a diagram is, the program is C#. Whether it compiles is for the sources that make sense.</summary>
-    internal static string ReadsAsCSharp(string json) {
+    internal static string ReadsAsCSharp(byte[] json) {
         using var answer = JsonDocument.Parse(json);
         string code = answer.RootElement.GetProperty("code").GetString()!;
         Assert.DoesNotContain(answer.RootElement.GetProperty("notes").EnumerateArray(), note => note.GetString()!.Contains("could not be written", StringComparison.Ordinal));
@@ -323,8 +323,7 @@ public sealed partial class CSharpTests {
     /// <summary>The words and the colours of the drawing, which have what the model has not: members, notes, classes and styles.</summary>
     private static List<string> Drawing(string type, string source) {
         using var engine = new EditorEngine();
-        using var answer = JsonDocument.Parse(engine.Render(source, ""));
-        string svg = answer.RootElement.GetProperty("svg").GetString()!
+        string svg = Page.Drawn(engine.Render(source, "")).Text("svg")
             .Replace("fill=\"#000000\" fill-opacity=\"0\"", "", StringComparison.Ordinal); // what nobody sees
         var found = new List<string>();
         // The builder's title also names the drawing for screen readers; a `title` statement does not in every type.

@@ -109,12 +109,12 @@ public sealed class HostileInputTests {
         using var engine = new EditorEngine();
         foreach (string source in (string[])["flowchart LR\nA --> B", "sequenceDiagram\nA->>B: x", "pie\n\"a\": 1", ""]) {
             Answers(engine.Edit(source, json), "source", "error");
-            Answers(engine.Render(source, json), "svg", "svg");
+            Assert.NotNull(Page.Drawn(engine.Render(source, json)).Text("svg"));
         }
         Answers(engine.Edit("flowchart LR\nA", string.Concat(Enumerable.Repeat("[", 100_000))), "error", "error");
-        Answers(engine.Render("flowchart LR\nA", string.Concat(Enumerable.Repeat("{\"a\":", 100_000))), "svg", "svg");
+        Assert.NotNull(Page.Drawn(engine.Render("flowchart LR\nA", string.Concat(Enumerable.Repeat("{\"a\":", 100_000)))).Text("svg"));
         Answers(engine.Edit(null!, null!), "error", "error");
-        Answers(engine.Render(null!, null!), "svg", "svg");
+        Assert.NotNull(Page.Drawn(engine.Render(null!, null!)).Text("svg"));
     }
 
     private static string Repeat(string start, Func<int, string> line, int length) {
@@ -132,7 +132,7 @@ public sealed class HostileInputTests {
         using var engine = new EditorEngine();
         string kind = $"{source.Length} {source.AsSpan(0, 12).Trim()} {name}";
         Time("model", () => Answers(engine.Model(source), "type", "type"));
-        Time("render", () => Answers(engine.Render(source, ""), "svg", "svg"));
+        Time("render", () => Assert.NotNull(Page.Drawn(engine.Render(source, "")).Text("svg")));
         foreach (string edit in Edits)
             Time(edit, () => Answers(engine.Edit(source, edit), "source", "error"));
         Time("csharp", () => Answers(engine.CSharp(source), "code", "code"));
@@ -156,7 +156,7 @@ public sealed class HostileInputTests {
 
     private static void All(EditorEngine engine, string source, string[] edits) {
         Answers(engine.Model(source), "type", "type");
-        Answers(engine.Render(source, ""), "svg", "svg");
+        Assert.NotNull(Page.Drawn(engine.Render(source, "")).Text("svg"));
         foreach (string edit in edits)
             Answers(engine.Edit(source, edit), "source", "error");
         CSharpTests.ReadsAsCSharp(engine.CSharp(source));
@@ -164,8 +164,8 @@ public sealed class HostileInputTests {
         Assert.NotNull(engine.Terminal(source, "sixel"));
     }
 
-    private static void Answers(string json, string name, string other) {
+    private static void Answers(byte[] json, string name, string other) {
         using var answer = JsonDocument.Parse(json);
-        Assert.True(answer.RootElement.TryGetProperty(name, out _) || answer.RootElement.TryGetProperty(other, out _), json);
+        Assert.True(answer.RootElement.TryGetProperty(name, out _) || answer.RootElement.TryGetProperty(other, out _), Encoding.UTF8.GetString(json));
     }
 }

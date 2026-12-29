@@ -4,6 +4,12 @@ const { MessageChannel, receiveMessageOnPort, Worker } = require('node:worker_th
 
 const calls = new Set(['render', 'model', 'edit', 'text', 'terminal', 'png', 'csharp']);
 
+/** The answer to `render` is the SVG as it is, and the JSON on the last line. */
+const drawingOf = answer => {
+    const end = answer.lastIndexOf('\n');
+    return { ...JSON.parse(answer.slice(end + 1)), svg: answer.slice(0, end) };
+};
+
 class Engine {
     #file; #worker = null; #open = new Map(); #last = 0;
 
@@ -26,7 +32,7 @@ class Engine {
      */
     renderNow(source, settings, wait, late) {
         const { port1, port2 } = new MessageChannel(), signal = new Int32Array(new SharedArrayBuffer(4));
-        const read = ({ value, error }) => error === undefined ? JSON.parse(value) : null;
+        const read = ({ value, error }) => error === undefined ? drawingOf(value) : null;
         const worker = this.#worker ??= this.#start();
         worker.postMessage({ name: 'render', args: [source, JSON.stringify(settings)], port: port2, signal }, [port2]);
         if (wait > 0) Atomics.wait(signal, 0, 0, wait);
@@ -48,7 +54,7 @@ class Engine {
         return null;
     }
 
-    async render(source, settings = {}) { return JSON.parse(await this.call('render', [source, JSON.stringify(settings)])); }
+    async render(source, settings = {}) { return drawingOf(await this.call('render', [source, JSON.stringify(settings)])); }
 
     dispose() { this.#end(this.#worker, new Error('The engine has stopped.')); }
 

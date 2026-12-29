@@ -11,7 +11,8 @@ using Diagramma.Rendering;
 namespace Diagramma.Editor.Web;
 
 /// <summary>
-/// What the page calls: strings in, strings or bytes out, and never an exception. docs/internal/live-editor.md has the contract.
+/// What the page calls: strings in, strings or bytes out, and never an exception. JSON and SVG go out as the bytes of their UTF-8, which
+/// a browser reads many times faster than a .NET string. docs/internal/live-editor.md has the contract.
 /// One engine serves one thread: it keeps the memory of the reader and of the renderer for the next call.
 /// </summary>
 public sealed partial class EditorEngine : IDisposable {
@@ -20,18 +21,25 @@ public sealed partial class EditorEngine : IDisposable {
     private readonly MermaidParserContext _reader = new();
     private readonly DiagramEditor _editor = new();
     private readonly ImageRenderer _images = new();
+    private readonly JsonOutput _json = new();
+    // The source that _reader read last, and what it gave. A page asks for the model of what it has just drawn.
+    private string? _drawnSource;
+    private MermaidDocument? _drawn;
 
     public void Dispose() {
         _reader.Dispose();
         _editor.Dispose();
     }
 
-    /// <summary>Draws the source. <paramref name="options"/> is <c>{theme?, width?, security?}</c>, or empty.</summary>
-    public string Render(string source, string options) {
+    /// <summary>
+    /// Draws the source. <paramref name="options"/> is <c>{theme?, width?, security?}</c>, or empty. The answer is the SVG as it is,
+    /// or nothing, and on the line after it the JSON: nobody need write or read the SVG as a JSON string, with all its quotes.
+    /// </summary>
+    public byte[] Render(string source, string options) {
         long started = Stopwatch.GetTimestamp();
-        using var json = new JsonOutput();
-        json.Writer.WriteStartObject();
-        string type = "", svg = "";
+        JsonOutput json = _json;
+        json.Clear();
+        string type = "";
         PixelScene? scene = null;
         MermaidDocument? document = null;
         Diagnostic? refused = null;
@@ -41,27 +49,26 @@ public sealed partial class EditorEngine : IDisposable {
             if (security.MaxSourceLength > 0 && source.Length > security.MaxSourceLength)
                 refused = new Diagnostic(DiagnosticSeverity.Error, SourceSpan.Empty, DiagnosticCode.SourceTooLarge);
             else {
+                (_drawnSource, _drawn) = (null, null);
                 document = _reader.Parse(source);
+                (_drawnSource, _drawn) = (source, document);
                 type = Name(document.Type);
                 scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = width, Security = security });
-                if (scene is not null) {
-                    var output = new ImageOptions { Security = security };
-                    if (_images.TryRenderSvg(scene, out string? written, output))
-                        svg = written;
-                    else
-                        (scene, failure) = (null, "The drawing is larger than the limits allow.");
-                }
+                if (scene is not null)
+                    _images.WriteSvg(scene, json, new ImageOptions { Security = security });
             }
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
-            (scene, svg, failure) = (null, "", exception.Message);
+            // A part of the SVG may be written.
+            json.Clear();
+            (scene, failure) = (null, exception.Message);
         }
         (int Width, int Height) size = scene?.GetSize() ?? default;
+        json.StartLine();
         json.Text("type", type);
-        json.Text("svg", svg);
-        json.Writer.WriteNumber("width", size.Width);
-        json.Writer.WriteNumber("height", size.Height);
-        json.Writer.WriteStartArray("diagnostics");
+        json.Number("width", size.Width);
+        json.Number("height", size.Height);
+        json.StartArray("diagnostics");
         if (refused is { } limit)
             WriteDiagnostic(json, limit.Severity, limit.Code, default, 1, 1, limit.Message);
         if (document is not null) {
@@ -75,23 +82,22 @@ public sealed partial class EditorEngine : IDisposable {
         }
         if (failure is not null)
             WriteDiagnostic(json, DiagnosticSeverity.Error, null, default, 1, 1, failure);
-        json.Writer.WriteEndArray();
-        json.Writer.WriteStartArray("parts");
+        json.EndArray();
+        json.StartArray("parts");
         if (scene is not null)
             WriteParts(json, scene, type == "state" ? DiagramModel.From(document!) : null);
-        json.Writer.WriteEndArray();
-        json.Writer.WriteNumber("ms", Math.Round((decimal)Stopwatch.GetElapsedTime(started).TotalMilliseconds, 2));
-        json.Writer.WriteEndObject();
+        json.EndArray();
+        json.Decimal("ms", Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         return json.Finish();
     }
 
     /// <summary>What the designer shows and changes: groups, elements and links with their places in the source, and the kinds there are.</summary>
-    public string Model(string source) {
-        DiagramModel model = _editor.Read(source);
-        using var json = new JsonOutput();
-        json.Writer.WriteStartObject();
+    public byte[] Model(string source) {
+        DiagramModel model = ReadModel(source);
+        JsonOutput json = _json;
+        json.Start();
         json.Text("type", Name(model.Type));
-        json.Writer.WriteBoolean("editable", model.IsEditable);
+        json.Boolean("editable", model.IsEditable);
         json.Text("direction", model.Direction switch {
             DiagramDirection.TopToBottom => "TB",
             DiagramDirection.BottomToTop => "BT",
@@ -104,52 +110,64 @@ public sealed partial class EditorEngine : IDisposable {
         json.Text("layout", model.LayoutEngine);
         Write(json, "groups", model.Groups);
         Write(json, "elements", model.Elements);
-        json.Writer.WriteStartArray("links");
+        json.StartArray("links");
         foreach (DiagramLink link in model.Links) {
-            json.Writer.WriteStartObject();
-            json.Writer.WriteNumber("index", link.Index);
+            json.StartObject();
+            json.Number("index", link.Index);
             json.Text("from", link.From);
             json.Text("to", link.To);
             json.Text("label", link.Label);
             json.Text("kind", link.Kind);
             json.Span("span", link.Span);
             json.Span("labelSpan", link.LabelSpan);
-            json.Writer.WriteEndObject();
+            json.EndObject();
         }
-        json.Writer.WriteEndArray();
+        json.EndArray();
         Write(json, "kinds", model.ElementKinds);
         Write(json, "linkKinds", model.LinkKinds);
-        json.Writer.WriteEndObject();
         return json.Finish();
     }
 
+    private DiagramModel ReadModel(string source) {
+        // What the strict profile finds too long has no model, however it was drawn.
+        if (_drawn is not null && source == _drawnSource && source.Length <= SecurityProfile.Strict.MaxSourceLength) {
+            try {
+                return DiagramModel.From(_drawn);
+            }
+            catch (Exception exception) when (exception is not OutOfMemoryException) {
+                // The editor gives what it gives for a source without a model.
+            }
+        }
+        return _editor.Read(source);
+    }
+
     private static void Write(JsonOutput json, string name, IReadOnlyList<DiagramElement> elements) {
-        json.Writer.WriteStartArray(name);
+        json.StartArray(name);
         foreach (DiagramElement element in elements) {
-            json.Writer.WriteStartObject();
+            json.StartObject();
             json.Text("id", element.Id);
             json.Text("label", element.Label);
             json.Text("kind", element.Kind);
             if (element.Group is null)
-                json.Writer.WriteNull("group");
+                json.Null("group");
             else
                 json.Text("group", element.Group);
             json.Span("span", element.Span);
             json.Span("labelSpan", element.LabelSpan);
-            json.Writer.WriteEndObject();
+            json.EndObject();
         }
-        json.Writer.WriteEndArray();
+        json.EndArray();
     }
 
     private static void Write(JsonOutput json, string name, IReadOnlyList<DiagramKind> kinds) {
-        json.Writer.WriteStartArray(name);
+        json.StartArray(name);
         foreach (DiagramKind kind in kinds) {
-            json.Writer.WriteStartObject();
+            json.StartObject();
             json.Text("id", kind.Id);
             json.Text("name", kind.Name);
-            json.Writer.WriteEndObject();
+            json.EndObject();
         }
-        json.Writer.WriteEndArray();
+        json.EndArray();
     }
 
     /// <summary>The name the page knows a type by.</summary>
@@ -160,10 +178,10 @@ public sealed partial class EditorEngine : IDisposable {
     };
 
     /// <summary>Makes one change and gives the new source with what to select, or <c>{error}</c>.</summary>
-    public string Edit(string source, string edit) {
+    public byte[] Edit(string source, string edit) {
         string? error;
-        using var json = new JsonOutput();
-        json.Writer.WriteStartObject();
+        JsonOutput json = _json;
+        json.Start();
         try {
             if (ReadEdit(edit, out error) is { } change) {
                 EditResult result = _editor.Apply(source, change);
@@ -179,7 +197,6 @@ public sealed partial class EditorEngine : IDisposable {
         }
         if (error is not null)
             json.Text("error", error);
-        json.Writer.WriteEndObject();
         return json.Finish();
     }
 
@@ -282,16 +299,15 @@ public sealed partial class EditorEngine : IDisposable {
     }
 
     /// <summary>The C# program that builds the diagram, with notes on what the builders have no call for: <c>{code, notes}</c>.</summary>
-    public string CSharp(string source) {
+    public byte[] CSharp(string source) {
         CSharpProgram program = _editor.WriteCSharp(source);
-        using var json = new JsonOutput();
-        json.Writer.WriteStartObject();
+        JsonOutput json = _json;
+        json.Start();
         json.Text("code", program.Code);
-        json.Writer.WriteStartArray("notes");
+        json.StartArray("notes");
         foreach (string note in program.Notes)
             json.Text(note);
-        json.Writer.WriteEndArray();
-        json.Writer.WriteEndObject();
+        json.EndArray();
         return json.Finish();
     }
 
@@ -330,31 +346,31 @@ public sealed partial class EditorEngine : IDisposable {
     }
 
     private static void WriteDiagnostic(JsonOutput json, DiagnosticSeverity severity, DiagnosticCode? code, SourceSpan span, int line, int column, string message) {
-        json.Writer.WriteStartObject();
+        json.StartObject();
         json.Text("severity", severity switch { DiagnosticSeverity.Error => "error", DiagnosticSeverity.Warning => "warning", _ => "info" });
         json.Text("code", code is { } known ? known.ToString() : "Failed");
         json.Text("id", code is { } numbered ? string.Create(CultureInfo.InvariantCulture, $"MD{(int)numbered}") : "");
         json.Range(span);
-        json.Writer.WriteNumber("line", line);
-        json.Writer.WriteNumber("column", column);
+        json.Number("line", line);
+        json.Number("column", column);
         json.Text("message", message);
-        json.Writer.WriteEndObject();
+        json.EndObject();
     }
 
     private static void WriteParts(JsonOutput json, PixelScene scene, DiagramModel? states) {
         for (int i = 0; i < scene.Parts.Count; i++) {
             ScenePart part = scene.Parts[i];
             (System.Numerics.Vector2 min, System.Numerics.Vector2 max) = scene.PartBounds(i);
-            json.Writer.WriteStartObject();
+            json.StartObject();
             // A start or an end has no id in the drawing; the model gives it one.
             json.Text("id", part is { Id.Length: 0, Kind: ScenePartKind.Node } && states?.FindElement(scene, i) is { } marker ? marker.Id : part.Id);
             json.Text("kind", part.Kind switch { ScenePartKind.Edge => "edge", ScenePartKind.Group => "group", ScenePartKind.Note => "note", _ => "node" });
             json.Range(part.SourceSpan ?? default);
-            json.Coordinate("x", min.X);
-            json.Coordinate("y", min.Y);
-            json.Coordinate("w", max.X - min.X);
-            json.Coordinate("h", max.Y - min.Y);
-            json.Writer.WriteEndObject();
+            json.Decimal("x", min.X);
+            json.Decimal("y", min.Y);
+            json.Decimal("w", max.X - min.X);
+            json.Decimal("h", max.Y - min.Y);
+            json.EndObject();
         }
     }
 }

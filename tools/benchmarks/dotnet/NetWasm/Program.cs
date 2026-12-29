@@ -1,5 +1,5 @@
-// The engine as a JavaScript module: render(source) is what a page calls, the SVG handed over as a JavaScript string;
-// measure(source, n) times n renders inside the module, without that hand-over, and gives {firstMs, warmMedianMs, n, outputLength} as JSON.
+// The engine as a JavaScript module: render(source) is what a page calls, the SVG handed over as UTF-8 for its TextDecoder (NetWasm copies a
+// .NET string in pieces with String.fromCharCode, which takes 0.13 ms for 50 KB, 30 times as long); measure(source, n) times n renders inside the module, without that hand-over, and gives {firstMs, warmMedianMs, n, outputLength} as JSON.
 using System.Diagnostics;
 using System.Runtime.InteropServices.JavaScript;
 
@@ -11,7 +11,7 @@ public static partial class Program {
     public static void Main() { }
 
     [JSExport("render")]
-    public static string Render(string source) => Drawer.Render(source).Svg ?? "";
+    public static byte[] Render(string source) => System.Text.Encoding.UTF8.GetBytes(Drawer.Render(source).Svg ?? "");
 
     [JSExport("measure")]
     public static string Measure(string source, int n) {
