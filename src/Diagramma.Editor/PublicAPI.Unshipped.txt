@@ -17,6 +17,7 @@ Diagramma.Editor.DiagramElement.Kind.get -> string!
 Diagramma.Editor.DiagramElement.Label.get -> string!
 Diagramma.Editor.DiagramElement.LabelSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
 Diagramma.Editor.DiagramElement.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
+Diagramma.Editor.DiagramElement.Values.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Editor.DiagramValue!>!
 Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.AddAfter = 4 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.Connect = 32 -> Diagramma.Editor.DiagramElementActions
@@ -54,6 +55,18 @@ Diagramma.Editor.DiagramModel.Links.get -> System.Collections.Generic.IReadOnlyL
 Diagramma.Editor.DiagramModel.Look.get -> string!
 Diagramma.Editor.DiagramModel.Theme.get -> string!
 Diagramma.Editor.DiagramModel.Type.get -> Diagramma.Mermaid.Syntax.DiagramType?
+Diagramma.Editor.DiagramValue
+Diagramma.Editor.DiagramValue.Kind.get -> Diagramma.Editor.DiagramValueKind
+Diagramma.Editor.DiagramValue.Maximum.get -> double
+Diagramma.Editor.DiagramValue.Minimum.get -> double
+Diagramma.Editor.DiagramValue.Name.get -> string!
+Diagramma.Editor.DiagramValue.Number.get -> double
+Diagramma.Editor.DiagramValue.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
+Diagramma.Editor.DiagramValue.Text.get -> string!
+Diagramma.Editor.DiagramValueKind
+Diagramma.Editor.DiagramValueKind.Date = 1 -> Diagramma.Editor.DiagramValueKind
+Diagramma.Editor.DiagramValueKind.Duration = 2 -> Diagramma.Editor.DiagramValueKind
+Diagramma.Editor.DiagramValueKind.Number = 0 -> Diagramma.Editor.DiagramValueKind
 Diagramma.Editor.EditResult
 Diagramma.Editor.EditResult.Error.get -> string?
 Diagramma.Editor.EditResult.IsApplied.get -> bool
@@ -75,4 +88,5 @@ static Diagramma.Editor.DiagramEdit.ReverseLink(int index) -> Diagramma.Editor.D
 static Diagramma.Editor.DiagramEdit.SetColors(string! id, string? fill = null, string? stroke = null, string? text = null) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.SetConfig(string! key, string? value) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.SetDirection(Diagramma.Mermaid.Syntax.DiagramDirection direction) -> Diagramma.Editor.DiagramEdit!
+static Diagramma.Editor.DiagramEdit.SetValues(string! id, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! values) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramModel.From(Diagramma.Mermaid.Syntax.MermaidDocument! document) -> Diagramma.Editor.DiagramModel!

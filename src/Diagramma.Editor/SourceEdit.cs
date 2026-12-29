@@ -21,6 +21,7 @@ internal sealed record EditRequest(string Op) {
     public string? Key { get; init; }
     public string? Value { get; init; }
     public string? Sides { get; init; }
+    public IReadOnlyDictionary<string, string>? Values { get; init; }
     public int Index { get; init; } = -1;
     /// <summary>In a sequence diagram: the message to write behind, or -1 for before the first.</summary>
     public int? After { get; init; }

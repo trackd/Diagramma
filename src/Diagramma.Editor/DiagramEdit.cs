@@ -77,6 +77,14 @@ public sealed class DiagramEdit {
     /// <param name="id">The element, whose <see cref="DiagramElement.Actions"/> has <see cref="DiagramElementActions.MoveDown"/>.</param>
     public static DiagramEdit MoveDown(string id) => new(new("moveDown") { Id = id });
 
+    /// <summary>Gives some of the values of an element, and leaves the others as they are written.</summary>
+    /// <param name="id">The element.</param>
+    /// <param name="values">
+    /// By <see cref="DiagramValue.Name"/>, as the source writes them. A date can also be ISO 8601 (<c>2026-01-31</c>, <c>2026-01-31T08:30</c>) whatever
+    /// the form of the chart is, and a duration a number of seconds (<c>86400s</c>), which is written in the unit that it had.
+    /// </param>
+    public static DiagramEdit SetValues(string id, IReadOnlyDictionary<string, string> values) => new(new("values") { Id = id, Values = values });
+
     /// <summary>Changes the text on a link.</summary>
     /// <param name="index">A <see cref="DiagramLink.Index"/>.</param>
     /// <param name="label">The new text; empty for none.</param>

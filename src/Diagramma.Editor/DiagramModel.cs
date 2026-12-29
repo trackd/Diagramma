@@ -23,8 +23,8 @@ public sealed class DiagramModel {
         };
         var config = new ConfigEdit(source.Document);
         (Theme, Look, LayoutEngine) = (config.Read("theme"), config.Read("look"), config.Read("layout"));
-        Elements = Copy(source.Elements);
-        Groups = Copy(source.Groups);
+        Elements = Copy(source.Elements, source.Document.Source);
+        Groups = Copy(source.Groups, source.Document.Source);
         var links = new DiagramLink[source.Links.Count];
         for (int i = 0; i < links.Length; i++)
             links[i] = new DiagramLink(source.Links[i]);
@@ -169,10 +169,10 @@ public sealed class DiagramModel {
 
     private static bool Holds(SourceSpan span, int offset) => !span.IsEmpty && offset >= span.Start && offset <= span.End;
 
-    private static System.Collections.ObjectModel.ReadOnlyCollection<DiagramElement> Copy(List<Element> elements) {
+    private static System.Collections.ObjectModel.ReadOnlyCollection<DiagramElement> Copy(List<Element> elements, string source) {
         var copies = new DiagramElement[elements.Count];
         for (int i = 0; i < copies.Length; i++)
-            copies[i] = new DiagramElement(elements[i]);
+            copies[i] = new DiagramElement(elements[i], source);
         return Array.AsReadOnly(copies);
     }
 }

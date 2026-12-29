@@ -17,6 +17,8 @@ internal readonly record struct Element(string Id, string Label, string Kind, st
     public DiagramElementActions Actions { get; init; }
     /// <summary>What it is when the type has no elements and links of its own.</summary>
     public Item Item { get; init; }
+    /// <summary>The numbers and dates that it has; null for none.</summary>
+    public List<ItemValue>? Values { get; init; }
 }
 
 /// <summary>A link, message, relation or transition. Its index counts them in the order of the source.</summary>
@@ -108,7 +110,7 @@ internal sealed class SourceModel {
             }
             string label = Items.Text(node) ?? Decode(text.IsEmpty ? item.Id.Of(Document.Source) : text.Of(Document.Source));
             SourceSpan span = Items.Statement(Document.Source, node, !shared.Contains(node.Index));
-            AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions | (Offers.IsEnd(item.Kind) ? DiagramElementActions.Connect : 0), Item = item });
+            AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions | (Offers.IsEnd(item.Kind) ? DiagramElementActions.Connect : 0), Item = item, Values = Editor.Values.Of(node, Document.Source) is { Count: > 0 } values ? values : null });
         }
         if (Type is "treeview" or "ishikawa" or "venn") {
             // Here a node ends with its line, and what is in it follows.

@@ -4,8 +4,11 @@ namespace Diagramma.Editor;
 
 /// <summary>A box, participant, class, state or entity of a diagram, or a group of them.</summary>
 public sealed class DiagramElement {
-    internal DiagramElement(in Element element) =>
+    internal DiagramElement(in Element element, string source) {
         (Id, Label, Kind, Group, Span, LabelSpan, Actions) = (element.Id, element.Label, element.Kind, element.Group, element.Span, element.LabelSpan, element.Actions);
+        if (element.Values is { } values)
+            Values = values.ConvertAll(value => new DiagramValue(value, source));
+    }
 
     /// <summary>
     /// What edits name it by: its id in the source. What Mermaid gives no id has one here: <c>[*]start</c> and <c>[*]end</c> for the
@@ -32,4 +35,7 @@ public sealed class DiagramElement {
 
     /// <summary>What edits it takes in a type without links (<see cref="DiagramModel.HasLinks"/>); none in the others, where the type says.</summary>
     public DiagramElementActions Actions { get; }
+
+    /// <summary>The numbers, dates and durations that its statement has, which <see cref="DiagramEdit.SetValues"/> changes.</summary>
+    public IReadOnlyList<DiagramValue> Values { get; } = [];
 }

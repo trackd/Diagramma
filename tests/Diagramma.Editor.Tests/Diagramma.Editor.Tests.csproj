@@ -16,7 +16,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
     <ProjectReference Include="../../src/Diagramma.Editor/Diagramma.Editor.csproj" />
     <!-- The page's calls, which are of the WebAssembly project. -->
-    <Compile Include="../../src/Diagramma.Editor.Web/EditorEngine.cs;../../src/Diagramma.Editor.Web/JsonOutput.cs" LinkBase="Web" />
+    <Compile Include="../../src/Diagramma.Editor.Web/EditorEngine.cs;../../src/Diagramma.Editor.Web/JsonOutput.cs;../../src/Diagramma.Editor.Web/Grips.cs" LinkBase="Web" />
     <Using Include="Diagramma.Editor.Web" />
     <None Include="../Diagramma.Tests/Fixtures/mermaid.md;../Diagramma.Tests/Fixtures/Comparison/*.mmd" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../samples/diagrams/*.cs" LinkBase="Samples" CopyToOutputDirectory="PreserveNewest" />

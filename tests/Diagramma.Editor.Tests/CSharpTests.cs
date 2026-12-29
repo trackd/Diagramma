@@ -183,7 +183,7 @@ public sealed partial class CSharpTests {
             var line = new MermaidStyle { Stroke = 0x00aa00 };
             var hot = new MermaidStyle { Fill = 0xff0000, Text = 0xffffff };
             var big = new MermaidStyle { Fill = 0xffff00, StrokeWidth = 4 };
-            var diagram = 
+            var diagram
             """, code, StringComparison.Ordinal);
         Assert.Contains("""
                 .Style(hot, "A", "B", "C", "D")

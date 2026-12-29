@@ -85,7 +85,7 @@ public sealed partial class EditorEngine : IDisposable {
         json.EndArray();
         json.StartArray("parts");
         if (scene is not null)
-            WriteParts(json, scene, type == "state" ? DiagramModel.From(document!) : null);
+            WriteParts(json, scene, type == "state" ? DiagramModel.From(document!) : null, Grips.Read(scene, document!));
         json.EndArray();
         json.Decimal("ms", Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         return json.Finish();
@@ -158,6 +158,23 @@ public sealed partial class EditorEngine : IDisposable {
             json.Span("labelSpan", element.LabelSpan);
             if (element.Actions != DiagramElementActions.None)
                 json.Number("actions", (int)element.Actions);
+            if (element.Values.Count > 0) {
+                json.StartArray("values");
+                foreach (DiagramValue value in element.Values) {
+                    json.StartObject();
+                    json.Text("name", value.Name);
+                    json.Text("kind", value.Kind switch { DiagramValueKind.Date => "date", DiagramValueKind.Duration => "duration", _ => "number" });
+                    json.Text("text", value.Text);
+                    if (double.IsFinite(value.Number))
+                        json.Text("number", value.Number.ToString("R", CultureInfo.InvariantCulture));
+                    if (double.IsFinite(value.Minimum))
+                        json.Text("min", value.Minimum.ToString("R", CultureInfo.InvariantCulture));
+                    if (double.IsFinite(value.Maximum))
+                        json.Text("max", value.Maximum.ToString("R", CultureInfo.InvariantCulture));
+                    json.EndObject();
+                }
+                json.EndArray();
+            }
             json.EndObject();
         }
         json.EndArray();
@@ -224,6 +241,7 @@ public sealed partial class EditorEngine : IDisposable {
             "color" => DiagramEdit.SetColors(id, Text("fill"), Text("stroke"), Text("color")),
             "delete" => DiagramEdit.Delete(id),
             "addAfter" => DiagramEdit.AddAfter(id, label),
+            "values" => DiagramEdit.SetValues(id, Texts("values")),
             "moveUp" => DiagramEdit.MoveUp(id),
             "moveDown" => DiagramEdit.MoveDown(id),
             "deleteLink" => DiagramEdit.DeleteLink(index),
@@ -234,6 +252,15 @@ public sealed partial class EditorEngine : IDisposable {
         if (found is null)
             error = op == "direction" ? "There is no such direction." : "There is no such edit.";
         return found;
+
+        Dictionary<string, string> Texts(string name) {
+            var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (root.TryGetProperty(name, out JsonElement found) && found.ValueKind == JsonValueKind.Object) {
+                foreach (JsonProperty text in found.EnumerateObject())
+                    texts[text.Name] = text.Value.ValueKind == JsonValueKind.String ? text.Value.GetString()! : text.Value.GetRawText();
+            }
+            return texts;
+        }
 
         static DiagramDirection? Direction(string? name) => name switch {
             "TB" or "TD" => DiagramDirection.TopToBottom,
@@ -364,7 +391,7 @@ public sealed partial class EditorEngine : IDisposable {
         json.EndObject();
     }
 
-    private static void WriteParts(JsonOutput json, PixelScene scene, DiagramModel? states) {
+    private static void WriteParts(JsonOutput json, PixelScene scene, DiagramModel? states, Grips? grips) {
         for (int i = 0; i < scene.Parts.Count; i++) {
             ScenePart part = scene.Parts[i];
             (System.Numerics.Vector2 min, System.Numerics.Vector2 max) = scene.PartBounds(i);
@@ -377,6 +404,7 @@ public sealed partial class EditorEngine : IDisposable {
             json.Decimal("y", min.Y);
             json.Decimal("w", max.X - min.X);
             json.Decimal("h", max.Y - min.Y);
+            grips?.Write(json, i);
             json.EndObject();
         }
     }
