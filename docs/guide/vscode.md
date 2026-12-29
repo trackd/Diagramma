@@ -55,8 +55,8 @@ connect them, double-click to rename, and change shapes and colours. The rest of
 
 Like the preview, it is light or dark as VS Code is. What you export from it is the diagram without that: light, or in the theme that it names.
 
-It is the same file as in the text editor. Undo, save and source control work as you are used to. When you type in the designer's code, each
-letter is one step to undo; for longer texts the text editor is nicer. To go back, use **View: Reopen Editor With…**.
+It is the same file as in the text editor. Undo, save and source control work as you are used to. What you type in the designer's code is
+undone word by word. To go back, use **View: Reopen Editor With…**.
 
 For one block of a Markdown file, pick **Open in the Designer** from the buttons on its drawing, or run the command with the cursor in the block. The
 rest of the file stays as it is.

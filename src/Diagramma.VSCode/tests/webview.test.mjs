@@ -97,7 +97,7 @@ it('designs a file with small changes of its text, one by one', async () => {
     assert.match(document.getText(), /^%% Ours\r\nflowchart LR\r\n  a\[Alpha\] --> b\["?Gamma"?\]\r\n$/);
     assert.equal(document.version, 2);
     assert.equal(at.lastEdit.range.start.line, 2);
-    // Quick typing in the code: every key is its own change, in order.
+    // Quick typing in the code, in order.
     await inside(page, "root.querySelector('#source').focus() ?? root.querySelector('#source').setSelectionRange(99, 99)");
     await page.keyboard.type('  b --> c[Third one]\nc --> d', { delay: 0 });
     await until(() => document.getText().endsWith('\r\n  b --> c[Third one]\r\n  c --> d'), 'The typed text');
@@ -108,6 +108,51 @@ it('designs a file with small changes of its text, one by one', async () => {
     await shows(page, 'Before');
     await new Promise(resolve => setTimeout(resolve, 200));
     assert.equal(document.version, version + 1);
+    assert.deepEqual(at.errors, []);
+});
+
+it('gives VS Code what is typed in runs, and loses nothing of it', async () => {
+    at = await openExtension({ browser });
+    const document = at.open('plan.mmd', 'flowchart LR\n  a[Alpha]\n'), page = await (await design(document)).draw();
+    const atEnd = () => inside(page, "root.querySelector('#source').focus() ?? root.querySelector('#source').setSelectionRange(9999, 9999)");
+    const steps = from => [...document.undone.slice(from), document.getText()].map(text => text.slice('flowchart LR\n  a[Alpha]\n'.length));
+    await shows(page, 'Alpha');
+    await atEnd();
+    // A word is one step, and the next word another.
+    await page.keyboard.type('%% two words');
+    await until(() => document.getText().endsWith('words'), 'The pause after typing');
+    assert.deepEqual(steps(0), ['', '%% ', '%% two ', '%% two words']);
+    // Deletions are a run of their own, by Backspace and by Delete.
+    let from = document.undone.length;
+    for (let i = 0; i < 5; i++) await page.keyboard.press('Backspace');
+    await page.keyboard.type('x');
+    await until(() => document.getText().endsWith('two x'), 'The letter');
+    assert.deepEqual(steps(from), ['%% two words', '%% two ', '%% two x']);
+    from = document.undone.length;
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowLeft');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Delete');
+    await until(() => document.getText().endsWith('%% x'), 'Delete');
+    assert.equal(document.undone.length, from + 1);
+    // Undo right after typing: the document has the letters before it is asked to undo.
+    await atEnd();
+    await page.keyboard.type('yz');
+    await page.keyboard.press('Control+z');
+    await until(() => at.opened.some(([command]) => command === 'undo'), 'Undo');
+    assert.match(document.getText(), /xyz$/);
+    // Leaving the code, saving, and a change by mouse send it at once too.
+    await page.keyboard.type('1');
+    await page.keyboard.press('Control+s');
+    await until(() => document.saved?.endsWith('xyz1'), 'Saving');
+    await page.keyboard.type('2');
+    await inside(page, "root.querySelector('#source').blur()");
+    await until(() => document.getText().endsWith('xyz12'), 'Leaving the code');
+    await atEnd();
+    await page.keyboard.type('3');
+    await click(page, 'Alpha');
+    await page.keyboard.press('Delete');
+    await until(() => !document.getText().includes('Alpha'), 'The change by mouse');
+    assert.match(document.getText(), /xyz123$/);
+    assert.equal(await inside(page, 'editor.value'), document.getText());
     assert.deepEqual(at.errors, []);
 });
 

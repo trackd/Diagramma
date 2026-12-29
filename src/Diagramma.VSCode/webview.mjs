@@ -38,7 +38,54 @@ let version = 0, isWaiting = false;
 const changes = [];
 const whenSent = [];
 /** Resolves when the document has every change, or has refused one. */
-const allSent = () => isWaiting || changes.length ? new Promise(resolve => whenSent.push(resolve)) : Promise.resolve();
+const allSent = () => { sendTyped(); return isWaiting || changes.length ? new Promise(resolve => whenSent.push(resolve)) : Promise.resolve(); };
+
+// Each change is one step in VS Code's undo list. Letters typed in one go are held back for a moment and sent as one: a word, or a run of deletions.
+const pause = 400;
+/** `from`, `to` and `text` are the change so far, `end` is where the last letter went in the text as it is now. */
+let typed = null, timer = 0;
+
+function sendTyped() {
+    clearTimeout(timer);
+    if (!typed) return;
+    const { from, to, text } = typed;
+    typed = null;
+    changes.push({ from, to, text });
+    sendNext();
+}
+
+/** Whether a change was one with what is held back; then that has it now. */
+function joined({ start, length, text, from, to }) {
+    if (!typed) return false;
+    if (text !== '') {
+        // The next letter of the word, or the space behind it.
+        if (typed.text === '' || length || start !== typed.end || /\s$/.test(typed.text) && /^\S/.test(text)) return false;
+        typed.text += text;
+        typed.end += text.length;
+        return true;
+    }
+    if (typed.text !== '') return false;
+    if (start + length === typed.end) {
+        // Backspace: what stands before it is still at the same place.
+        typed.from = from;
+        typed.end = start;
+        return true;
+    }
+    // Delete: the letters behind move up, so on one line the end is as much further.
+    if (start !== typed.end || from.line !== to.line || typed.from.line !== typed.to.line) return false;
+    typed.to = { line: typed.to.line, character: typed.to.character + length };
+    return true;
+}
+
+function hold(change) {
+    if (!joined(change)) {
+        sendTyped();
+        const { from, to, text, start } = change;
+        typed = { from, to, text, end: start + text.length };
+    }
+    clearTimeout(timer);
+    timer = setTimeout(sendTyped, pause);
+}
 
 function sendNext() {
     if (isWaiting) return;
@@ -65,11 +112,13 @@ const does = {
         // The document is right. What was changed here meanwhile stood on a text that is gone.
         isWaiting = false;
         changes.length = 0;
+        typed = null;
         does.document(message);
         editor.shell.toast(reason, true);
         sendNext();
     },
     document({ text, key, position, name, readOnly, ...message }) {
+        sendTyped();
         // The answer to the change on its way comes after this, and brings the text again when the change could not be made.
         if (isWaiting || changes.length) return;
         version = message.version;
@@ -92,18 +141,30 @@ if (isPreview) {
 } else {
     // The undo list is the document's.
     editor.noUndo = true;
-    editor.addEventListener('change', ({ detail: { from, to, text } }) => {
+    editor.addEventListener('change', ({ detail }) => {
+        const { from, to, text } = detail;
+        // A new line, and a paste or a tool that writes for the person, is a step of its own.
+        if (detail.isTyped && text.length <= 2 && !text.includes('\n')) { hold(detail); return; }
+        sendTyped();
         changes.push({ from, to, text });
         sendNext();
     });
-    // Ctrl+S: a name that is still being typed goes into the file too. VS Code would save before it has it.
+    // Whoever leaves the page may close, save or undo from a menu.
+    addEventListener('blur', sendTyped);
+    editor.addEventListener('focusout', sendTyped);
+    addEventListener('pagehide', sendTyped);
+    // Ctrl+S, and undo and redo while a change is on its way: VS Code would do them before it has the change. Any other key of its own finds the change sent.
     addEventListener('keydown', async event => {
-        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 's') return;
+        if (!event.ctrlKey && !event.metaKey && !event.altKey && !/^F\d/.test(event.key)) return;
+        const key = event.key.toLowerCase(), isCommand = (event.ctrlKey || event.metaKey) && !event.altKey;
+        const isSave = isCommand && !event.shiftKey && key === 's', isUndo = isCommand && (key === 'z' || key === 'y');
+        const isLate = typed || isWaiting || changes.length > 0;
+        if (!isSave && !(isUndo && isLate)) { sendTyped(); return; }
         event.preventDefault();
         event.stopImmediatePropagation();
-        await editor.finish();
+        if (isSave) await editor.finish();
         await allSent();
-        vscode.postMessage({ kind: 'saveDocument' });
+        vscode.postMessage({ kind: isSave ? 'saveDocument' : key === 'y' || event.shiftKey ? 'redo' : 'undo' });
     }, { capture: true });
     // A page in VS Code has no downloads.
     editor.addEventListener('save', event => {

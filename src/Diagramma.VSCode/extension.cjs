@@ -289,6 +289,7 @@ class Designer {
             if (message.kind === 'ready') return send();
             if (message.kind === 'edit') return edit(message);
             if (message.kind === 'saveDocument') return document.save();
+            if (message.kind === 'undo' || message.kind === 'redo') return vscode.commands.executeCommand(message.kind);
             if (message.kind === 'save') return saveFile(document, message.name, message.data);
         });
         const changes = vscode.workspace.onDidChangeTextDocument(event => {

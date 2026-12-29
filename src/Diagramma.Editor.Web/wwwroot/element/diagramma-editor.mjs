@@ -542,7 +542,7 @@ export class DiagrammaEditor extends HTMLElement {
             if (!$('find').hidden) this.#find(0, false);
             if (!this.#outside) {
                 const { start, length, text } = difference(old, value);
-                this.#tell('change', { value, start, length, text, from: placeOf(old, start), to: placeOf(old, start + length) });
+                this.#tell('change', { value, start, length, text, from: placeOf(old, start), to: placeOf(old, start + length), isTyped: reason === 'type' });
                 // The page may have answered with a text of its own.
                 if (this.value !== value) return;
             }
