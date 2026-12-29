@@ -51,6 +51,16 @@ internal static class SecurityInputs {
     }
 
     /// <summary>
+    /// Whether an SVG may name the image at <paramref name="url"/>, which the image check kept, since whoever opens the SVG fetches it.
+    /// Under <see cref="ReferencePolicy.None"/> only a picture written into the diagram, which fetches nothing.
+    /// </summary>
+    internal static bool Allows(ReferencePolicy references, string url) => references switch {
+        ReferencePolicy.None => url.StartsWith("data:", StringComparison.OrdinalIgnoreCase),
+        ReferencePolicy.Checked => CheckedImages.Plain(url) && CheckedImages.Plain(SvgLinks.Decoded(url)),
+        _ => true,
+    };
+
+    /// <summary>
     /// An image lookup that is asked only for a URL the image check keeps (relative only when <paramref name="relativeOnly"/>), with
     /// no <c>..</c> segment and no IP-literal host, as written and decoded: the host's URL reader may decode it. Without
     /// <paramref name="plain"/>, for any URL that the check and <paramref name="hosts"/> keep.
@@ -59,10 +69,10 @@ internal static class SecurityInputs {
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image) {
             image = default;
             string url = reference.ToString();
-            return SvgLinks.CheckImage(url, relativeOnly, hosts) is { } kept && (!plain || kept == url && Plain(url) && Plain(SvgLinks.Decoded(url))) && inner.TryResolve(reference, span, out image);
+            return SvgLinks.CheckImage(url, relativeOnly, hosts) is { } kept && (!plain || kept == url && Allows(ReferencePolicy.Checked, url)) && inner.TryResolve(reference, span, out image);
         }
 
-        private static bool Plain(string url) {
+        internal static bool Plain(string url) {
             if (url.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
                 return true;
             ReadOnlySpan<char> path = url.AsSpan();

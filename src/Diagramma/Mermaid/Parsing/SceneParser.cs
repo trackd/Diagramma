@@ -146,6 +146,7 @@ internal static partial class SceneParser {
         private readonly long _steps = Layout.GraphLayout.Router.t_renderSteps;
         private readonly BidiPolicy _bidi = BidiText.t_cells;
         private readonly WorkWatch.Scope _watch;
+        private readonly ReferencePolicy _references = LabelImages.t_references;
 
         public ProfileScope(SecurityProfile security) {
             _deadline = security.Deadline;
@@ -154,6 +155,7 @@ internal static partial class SceneParser {
             if (security.Deadline is not null)
                 Layout.GraphLayout.Router.t_renderSteps = Layout.GraphLayout.Router.StrictRenderSteps;
             BidiText.t_cells = security.Bidi;
+            LabelImages.t_references = security.References;
         }
 
         public bool Expired => _deadline is { } deadline && System.Diagnostics.Stopwatch.GetElapsedTime(_start) > deadline;
@@ -163,6 +165,7 @@ internal static partial class SceneParser {
             Layout.GraphLayout.Router.t_renderSteps = _steps;
             BidiText.t_cells = _bidi;
             _watch.Dispose();
+            LabelImages.t_references = _references;
         }
     }
 

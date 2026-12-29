@@ -141,6 +141,28 @@ public sealed class SecurityProfileTests {
     }
 
     /// <summary>
+    /// Whoever opens an SVG fetches the images it names, so <see cref="SecurityProfile.References"/> holds for the images of labels too,
+    /// whichever of the two profiles says it. Under the profile of the layout the label shows the alt text instead.
+    /// </summary>
+    [Theory]
+    [InlineData(ReferencePolicy.Any, "https://example.com/a.png,http://169.254.169.254/b.png,a/../c.png,data:image/gif;base64,R0lGODdh")]
+    [InlineData(ReferencePolicy.Checked, "https://example.com/a.png,data:image/gif;base64,R0lGODdh")]
+    [InlineData(ReferencePolicy.None, "data:image/gif;base64,R0lGODdh")]
+    public void References_HoldForTheLabelImagesOfAnSvg(ReferencePolicy policy, string expected) {
+        string[] urls = ["https://example.com/a.png", "http://169.254.169.254/b.png", "a/../c.png", "data:image/gif;base64,R0lGODdh"];
+        string source = "flowchart LR\n" + string.Join('\n', urls.Select((url, index) => $"N{index}[\"<img src='{url}' alt='alt{index}'>\"]"));
+        SecurityProfile profile = SecurityProfile.Standard with { References = policy };
+        PixelScene open = Arrange(source, new PixelLayoutOptions { ImageLabels = true }).Scene!;
+        PixelScene narrow = Arrange(source, new PixelLayoutOptions { ImageLabels = true, Security = profile }).Scene!;
+        foreach (string svg in (ReadOnlySpan<string>)[new ImageRenderer().RenderSvg(open, new ImageOptions { Security = profile }), new ImageRenderer().RenderSvg(narrow)])
+            foreach (string url in urls)
+                Assert.Equal(expected.Contains(url, StringComparison.Ordinal), svg.Contains($"href=\"{url}\"", StringComparison.Ordinal));
+        string drawn = new ImageRenderer().RenderSvg(narrow);
+        for (int index = 0; index < urls.Length; index++)
+            Assert.Equal(!expected.Contains(urls[index], StringComparison.Ordinal), drawn.Contains($">alt{index}<", StringComparison.Ordinal));
+    }
+
+    /// <summary>
     /// The host's URL reader has the last word on what an address is: a missing slash, a backslash for one, a hexadecimal part, digits of
     /// another script and escaped dots all name an address or a folder above, as Kroki's CVE-2026-102356 reached its own network.
     /// </summary>

@@ -69,6 +69,8 @@ If you set no profile, you get `Standard`.
 - **Hosts:** see [Links to your own hosts only](#links-to-your-own-hosts-only).
 - **References:** `Checked` asks for an icon only by a plain name. It asks for an image only if the address is a web address
   without `..` and without a bare IP address, or a picture written into the diagram itself. `None` never asks.
+  With `ImageLabels` on, an SVG names the images of labels, and whoever opens it loads them. The same rules hold there: an image
+  that isn't allowed is left out, and under `None` only pictures written into the diagram stay.
 - **Reading direction:** such characters can make a text look like something else. `Isolate` keeps their effect inside their own
   label, and `Strip` removes them.
 - **Deadline:** a layout that takes longer is stopped, and nothing is drawn. It counts the layout alone, not reading the text

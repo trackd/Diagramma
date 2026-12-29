@@ -20,6 +20,8 @@ internal static class LabelImages {
     [ThreadStatic] internal static IDiagramImageResolver? t_resolver;
     /// <summary>Set while a document is arranged for cells, which Mermaid 13 draws as its text output.</summary>
     [ThreadStatic] internal static bool t_cells;
+    /// <summary>The images that the profile of the document being arranged allows (<see cref="SecurityProfile.References"/>).</summary>
+    [ThreadStatic] internal static ReferencePolicy t_references;
 
     /// <summary>Whether labels read images now.</summary>
     internal static bool On => LabelWarnings.t_imageLabels;
@@ -228,11 +230,11 @@ internal static class LabelImages {
 
     /// <summary>
     /// The URL an image may be drawn from (<c>checkImageUrl</c> at <c>strict</c>): <paramref name="src"/> trimmed, with what could
-    /// hide a scheme taken off; null when it is empty or refused.
+    /// hide a scheme taken off; null when it is empty or refused, here or by the profile.
     /// </summary>
     internal static string? Href(string? src) {
         string? trimmed = src?.Trim();
-        return string.IsNullOrEmpty(trimmed) ? null : SvgLinks.CheckImage(trimmed, relativeOnly: false);
+        return !string.IsNullOrEmpty(trimmed) && SvgLinks.CheckImage(trimmed, relativeOnly: false) is { } href && SecurityInputs.Allows(t_references, href) ? href : null;
     }
 
     /// <summary>An image box for <paramref name="href"/>, with the host's pixels for it when it has them.</summary>

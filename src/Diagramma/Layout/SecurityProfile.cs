@@ -33,7 +33,7 @@ public enum BidiPolicy : byte {
     Strip,
 }
 
-/// <summary>Which references reach the host's resolvers (<see cref="SecurityProfile.References"/>).</summary>
+/// <summary>Which references reach the host's resolvers, and which label images an SVG names (<see cref="SecurityProfile.References"/>).</summary>
 public enum ReferencePolicy : byte {
     /// <summary>Every reference, decoded and trimmed, as written.</summary>
     Any,
@@ -42,7 +42,9 @@ public enum ReferencePolicy : byte {
     /// keeps (http, https, relative or a <c>data:image</c> png, jpeg, gif or webp) with no <c>..</c> segment and no IP-literal host.
     /// </summary>
     Checked,
-    /// <summary>No resolver is called: icons and images draw their fallback.</summary>
+    /// <summary>
+    /// No resolver is called: icons and images draw their fallback. A label image that names a URL is its alt text; a <c>data:image</c> stays.
+    /// </summary>
     None,
 }
 
@@ -153,7 +155,11 @@ public sealed partial record SecurityProfile {
     public long MaxOutputLength { get; init; }
     /// <summary>Output: the most pixels a raster may have; it lowers <see cref="PixelScene.MaxRasterPixels"/> and never raises it.</summary>
     public long MaxRasterPixels { get; init; } = PixelScene.MaxRasterPixels;
-    /// <summary>Input: which icon and image references reach <see cref="PixelLayoutOptions.IconResolver"/> and <see cref="PixelLayoutOptions.ImageResolver"/>.</summary>
+    /// <summary>
+    /// Input and output: which icon and image references reach <see cref="PixelLayoutOptions.IconResolver"/> and
+    /// <see cref="PixelLayoutOptions.ImageResolver"/>, and which images of labels (<see cref="PixelLayoutOptions.ImageLabels"/>) an SVG
+    /// names, since a viewer fetches those.
+    /// </summary>
     public ReferencePolicy References { get; init; }
     /// <summary>
     /// Input: whether the source's configuration (front matter <c>config</c> and <c>%%{init}%%</c>) is read: its theme, numbers,
@@ -197,12 +203,13 @@ public sealed partial record SecurityProfile {
     internal static long OutputCap(SecurityProfile? scene, SecurityProfile? output) =>
         Math.Min(scene is { MaxOutputLength: > 0 } ? scene.MaxOutputLength : long.MaxValue, output is { MaxOutputLength: > 0 } ? output.MaxOutputLength : long.MaxValue);
 
-    /// <summary>The SVG options under this profile's <see cref="Links"/>, <see cref="AllowedHosts"/> and <see cref="Bidi"/>, on top of what they say themselves.</summary>
+    /// <summary>The SVG options under this profile's <see cref="Links"/>, <see cref="AllowedHosts"/>, <see cref="References"/> and <see cref="Bidi"/>, on top of what they say themselves.</summary>
     internal SvgOptions Apply(in SvgOptions svg) {
         bool relative = svg.RelativeLinksOnly || Links == LinkPolicy.RelativeOnly, none = svg.DisableInteractions || Links == LinkPolicy.None;
         BidiPolicy bidi = Strictness(Bidi) > Strictness(svg.Bidi) ? Bidi : svg.Bidi;
         HostList? hosts = HostList.Both(svg.Hosts, _hosts);
-        return relative == svg.RelativeLinksOnly && none == svg.DisableInteractions && bidi == svg.Bidi && ReferenceEquals(hosts, svg.Hosts) ? svg
-            : svg with { RelativeLinksOnly = relative, DisableInteractions = none, Bidi = bidi, Hosts = hosts };
+        ReferencePolicy references = References > svg.References ? References : svg.References;
+        return relative == svg.RelativeLinksOnly && none == svg.DisableInteractions && bidi == svg.Bidi && ReferenceEquals(hosts, svg.Hosts) && references == svg.References ? svg
+            : svg with { RelativeLinksOnly = relative, DisableInteractions = none, Bidi = bidi, Hosts = hosts, References = references };
     }
 }

@@ -39,6 +39,8 @@ public readonly record struct SvgOptions {
     internal BidiPolicy Bidi { get; init; }
     /// <summary>The hosts that links and images may name (<see cref="SecurityProfile.AllowedHosts"/>), or null for all.</summary>
     internal HostList? Hosts { get; init; }
+    /// <summary>The label images the SVG may name (<see cref="SecurityProfile.References"/>): whoever opens the SVG fetches them.</summary>
+    internal ReferencePolicy References { get; init; }
 }
 
 /// <summary>
