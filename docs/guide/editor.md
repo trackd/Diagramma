@@ -81,6 +81,7 @@ Only as properties:
 | `show(panel)` | Goes to `code` or `drawing`, or opens `templates` or `export` |
 | `export(kind, options)` | Gives the diagram: `svg`, `text`, `terminal` or `mermaid` as a string, `png` as bytes, `csharp` as `code` and `notes` |
 | `settled()` | Waits until the drawing is of the text as it is now |
+| `finish()` | Takes the name that is being typed in the drawing, as before you save; a promise that resolves when `value` has it |
 | `handleKey(event)` | Takes a key that was pressed outside the editor, such as Ctrl K |
 
 The options of `export` are `scale` (1 to 4) and `background` (`theme`, `transparent` or a colour as `#rrggbb`) for `png`, `width` and

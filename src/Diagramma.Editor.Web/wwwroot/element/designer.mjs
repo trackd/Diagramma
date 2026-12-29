@@ -466,6 +466,8 @@ export class Designer extends EventTarget {
         field.value = thing.label ?? '';
         field.addEventListener('input', () => this.#placeRename());
         field.addEventListener('keydown', event => {
+            // Saving is for the page, which finishes the name first.
+            if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's') return;
             event.stopPropagation();
             if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); this.#endRename(true); this.#stage.focus({ preventScroll: true }); }
             else if (event.key === 'Escape') { event.preventDefault(); this.#endRename(false); this.#stage.focus({ preventScroll: true }); }
@@ -501,7 +503,14 @@ export class Designer extends EventTarget {
         renaming.field.remove();
         this.#showTools();
         this.#placeHandles();
-        if (keep && value !== (renaming.thing.label ?? '')) this.#rename(renaming.thing, value);
+        if (keep && value !== (renaming.thing.label ?? '')) this.#renamed = this.#rename(renaming.thing, value);
+    }
+    #renamed = null;
+
+    /** Takes the name that is being typed; resolves when it is in the text. */
+    async finishRename() {
+        this.#endRename(true);
+        await this.#renamed;
     }
 
     #rename(thing, label) {

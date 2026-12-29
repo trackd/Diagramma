@@ -70,6 +70,7 @@ class TextDocument {
     getText(range) { return range ? this.#text.slice(this.offsetAt(range.start), this.offsetAt(range.end)) : this.#text; }
     offsetAt({ line, character }) { return this.#text.split('\n').slice(0, line).reduce((sum, text) => sum + text.length + 1, 0) + character; }
     positionAt(offset) { const before = this.#text.slice(0, offset).split('\n'); return new Position(before.length - 1, before.at(-1).length); }
+    async save() { this.saved = this.#text; this.isDirty = false; return true; }
     set(text) { this.undone.push(this.#text); this.#text = text; this.version++; this.isDirty = true; }
 }
 

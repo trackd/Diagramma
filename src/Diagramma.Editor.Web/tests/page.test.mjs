@@ -88,6 +88,19 @@ it('the gallery finds, filters, draws and opens a template as a new draft', asyn
     await at.close();
 });
 
+it('Ctrl S takes the name that is being typed into the link', async () => {
+    const at = await site.open({ source: flow, permissions: ['clipboard-read', 'clipboard-write'] }), { page } = at;
+    await page.waitForFunction(() => [...inside.querySelector('.drawing-holder').shadowRoot.querySelectorAll('text')].some(text => text.textContent.trim() === 'Beta'));
+    await page.locator('.drawing-holder text', { hasText: 'Beta' }).first().click();
+    await page.keyboard.press('Enter');
+    await page.locator('.rename').fill('Delta');
+    await page.keyboard.press('Control+s');
+    await page.waitForSelector('#toast:not([hidden])');
+    assert.match(await page.evaluate(() => inside.getElementById('source').value), /Delta/);
+    assert.equal(await page.locator('.rename').count(), 0);
+    await at.close();
+});
+
 it('a link holds the diagram and opens beside the reader’s own', async () => {
     const text = 'flowchart LR\n  a["Grüße, 漢字 & <b>"] --> b\n';
     const at = await site.open({ source: text, permissions: ['clipboard-read', 'clipboard-write'] }), { page } = at;

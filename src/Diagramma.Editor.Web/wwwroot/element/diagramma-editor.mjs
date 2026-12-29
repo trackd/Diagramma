@@ -195,6 +195,9 @@ export class DiagrammaEditor extends HTMLElement {
         return answer;
     }
 
+    /** Takes the name that is being typed in the drawing, as before the text is saved; resolves when `value` has it. */
+    async finish() { await this.#designer?.finishRename(); }
+
     /** A key that was pressed outside the editor, for a page that is nothing but the editor. True when the editor used it. */
     handleKey(event) {
         if (event.defaultPrevented || this.#shell.root.querySelector('dialog[open]')) return false;
@@ -202,7 +205,7 @@ export class DiagrammaEditor extends HTMLElement {
         const inField = target instanceof Element && target.matches('input, textarea');
         if (command && key === 'k' && this.#hasTemplates) this.#gallery.open();
         else if (command && key === 'e' && this.#has('export')) this.#openExport();
-        else if (command && key === 's' && this.#link) this.#copyLink();
+        else if (command && key === 's' && this.#link) void this.finish().then(() => this.#copyLink());
         else if (command && key === 'f' && this.#has('code')) this.#openFind();
         else if (command && (key === 'z' || key === 'y') && !inField && !this.noUndo) { if (key === 'y' || event.shiftKey) this.redo(); else this.undo(); }
         else if (event.key === 'F6' && this.#has('code')) this.show(this.#$('drawing-pane').contains(this.#shell.focused) ? 'code' : 'drawing');

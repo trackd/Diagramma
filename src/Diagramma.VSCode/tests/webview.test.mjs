@@ -111,6 +111,22 @@ it('designs a file with small changes of its text, one by one', async () => {
     assert.deepEqual(at.errors, []);
 });
 
+it('saves with the name that is still being typed', async () => {
+    at = await openExtension({ browser });
+    const document = at.open('plan.mmd', 'flowchart LR\n  a[Alpha] --> b[Beta]\n'), panel = await design(document), page = await panel.draw();
+    await shows(page, 'Alpha', 'Beta');
+    await click(page, 'Beta');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Control+a');
+    await page.keyboard.type('Gamma');
+    await page.keyboard.press('Control+s');
+    await until(() => document.saved, 'Saving');
+    assert.match(document.saved, /Gamma/);
+    await page.keyboard.press('Control+s');
+    await until(() => !document.isDirty, 'Saving again');
+    assert.deepEqual(at.errors, []);
+});
+
 it('gives way when the file changes at the same moment, or cannot be changed', async () => {
     at = await openExtension({ browser });
     const document = at.open('plan.mmd', 'flowchart LR\n  a[Alpha]\n'), panel = await design(document), page = await panel.draw();

@@ -36,9 +36,16 @@ function followTheme() {
 // Each change was made in the text that the one before left, so they go one by one, and each says which version of the document it is for.
 let version = 0, isWaiting = false;
 const changes = [];
+const whenSent = [];
+/** Resolves when the document has every change, or has refused one. */
+const allSent = () => isWaiting || changes.length ? new Promise(resolve => whenSent.push(resolve)) : Promise.resolve();
 
 function sendNext() {
-    if (isWaiting || !changes.length) return;
+    if (isWaiting) return;
+    if (!changes.length) {
+        for (const resolve of whenSent.splice(0)) resolve();
+        return;
+    }
     isWaiting = true;
     vscode.postMessage({ kind: 'edit', version, ...changes.shift() });
 }
@@ -60,6 +67,7 @@ const does = {
         changes.length = 0;
         does.document(message);
         editor.shell.toast(reason, true);
+        sendNext();
     },
     document({ text, key, position, name, readOnly, ...message }) {
         // The answer to the change on its way comes after this, and brings the text again when the change could not be made.
@@ -88,6 +96,15 @@ if (isPreview) {
         changes.push({ from, to, text });
         sendNext();
     });
+    // Ctrl+S: a name that is still being typed goes into the file too. VS Code would save before it has it.
+    addEventListener('keydown', async event => {
+        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 's') return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        await editor.finish();
+        await allSent();
+        vscode.postMessage({ kind: 'saveDocument' });
+    }, { capture: true });
     // A page in VS Code has no downloads.
     editor.addEventListener('save', event => {
         event.preventDefault();

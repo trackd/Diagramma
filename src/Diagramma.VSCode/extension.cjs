@@ -288,6 +288,7 @@ class Designer {
         const messages = openPage(webview, this.#assets, this.#engine, 'designer', message => {
             if (message.kind === 'ready') return send();
             if (message.kind === 'edit') return edit(message);
+            if (message.kind === 'saveDocument') return document.save();
             if (message.kind === 'save') return saveFile(document, message.name, message.data);
         });
         const changes = vscode.workspace.onDidChangeTextDocument(event => {
