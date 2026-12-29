@@ -271,9 +271,9 @@ public class GeneratedModelTests {
             case "eventmodeling": {
                 EventModelingBuilder chart = MermaidDiagram.EventModeling();
                 for (int i = 0; i < nodes; i++) {
-                    parts.Add($"{i:00}"); // Mermaid gives a step a number, not a name
+                    parts.Add($"{i + 1:00}"); // Mermaid gives a step a number, not a name
                     if (i > 0)
-                        parts.Add($"{i - 1:00}>{i:00}");
+                        parts.Add($"{i:00}>{i + 1:00}");
                     _ = (i % 3) switch {
                         0 => chart.Ui($"N{i}"),
                         1 => chart.Command($"N{i}", "{ id: 1 }", from: $"N{i - 1}"),

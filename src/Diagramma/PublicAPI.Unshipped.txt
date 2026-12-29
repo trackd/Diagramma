@@ -126,7 +126,7 @@ Diagramma.Mermaid.ZenUmlBuilder
 Diagramma.Mermaid.ZenUmlBuilder.Actor(string! name, string? label = null) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Call(string? from, string! to, string! call, System.Action<Diagramma.Mermaid.ZenUmlBuilder!>? body = null, string? returns = null) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Comment(string! text) -> Diagramma.Mermaid.ZenUmlBuilder!
-Diagramma.Mermaid.ZenUmlBuilder.Create(string? from, string! name, string? arguments = null, System.Action<Diagramma.Mermaid.ZenUmlBuilder!>? body = null) -> Diagramma.Mermaid.ZenUmlBuilder!
+Diagramma.Mermaid.ZenUmlBuilder.Create(string? from, string! name, System.Action<Diagramma.Mermaid.ZenUmlBuilder!>? body = null, string? arguments = null) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Critical(string! text, System.Action<Diagramma.Mermaid.ZenUmlBuilder!>! body) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Database(string! name, string? label = null) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Divider(string! text) -> Diagramma.Mermaid.ZenUmlBuilder!

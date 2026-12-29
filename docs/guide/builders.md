@@ -4,7 +4,7 @@ A builder makes a diagram from your code and your data. You don't write any Merm
 diagram: quotes, brackets and line breaks are drawn as they are.
 
 All builders start at `MermaidDiagram`: `Flowchart`, `Sequence`, `ClassDiagram`, `StateDiagram`, `EntityDiagram`, `Gantt`,
-`Timeline`, `Journey`, `Kanban`, `Mindmap`, `TreeView`, `Treemap`, `Ishikawa`, `PieChart` and `XyChart`. The folder
+`Timeline`, `Journey`, `Kanban`, `Mindmap`, `TreeView`, `Treemap`, `Ishikawa`, `PieChart`, `XyChart`, `EventModeling`, `Railroad`, `Json` and `ZenUml`. The folder
 [samples/diagrams](https://github.com/trackd/diagramma/tree/main/samples/diagrams) has a small program for each type, which
 `dotnet run` starts as it is. The [editor](editor.md) also turns Mermaid text into a C# program.
 
@@ -282,6 +282,39 @@ var board = MermaidDiagram.Kanban()
 A section or column with the same title is the same one: `InSection("Work")` and `InColumn("Done")` go on with it.
 
 A lambda and `InSection` cost the same, except that a lambda that uses a variable from outside costs one small object more.
+
+## Steps, grammars, JSON and calls in calls
+
+```csharp
+using Diagramma.Mermaid;
+
+var model = MermaidDiagram.EventModeling()
+    .Ui("BookPage")
+    .Command("Library.BorrowBook", "{ book: 42 }")
+    .Event("Library.BookBorrowed")
+    .ReadModel("MyBooks")
+    .Processor("DueDateClock", from: "Library.BookBorrowed");
+
+var number = MermaidDiagram.Railroad()
+    .Rule("number", number => number
+        .Optional(sign => sign.Terminal("-"))
+        .OneOrMore(digits => digits.Rule("digit")))
+    .Rule("digit", digit => digit.Special("0 to 9"));
+
+var settings = MermaidDiagram.Json("""{ "service": "checkout", "retry": { "attempts": 3 } }""")
+    .Collapse("retry");
+
+var checkout = MermaidDiagram.ZenUml()
+    .Actor("Customer").Participants("Shop", "Payment")
+    .Call("Customer", "Shop", "checkout()", shop => shop
+        .Call("Shop", "Payment", "charge(total)", returns: "receipt")
+        .If("receipt.isPaid", then => then.Return("confirmation"))
+        .Else(otherwise => otherwise.Return("try another card")));
+```
+
+- A step of an event model comes from the step before it. Name another with `from`; `NewFlow()` starts without one.
+- `Json` takes the JSON as text, for example from `JsonSerializer.Serialize(…)`. A path such as `regions[0]` names a part of it.
+- In ZenUML, what a call leads to stands in its lambda.
 
 ## Get the result
 

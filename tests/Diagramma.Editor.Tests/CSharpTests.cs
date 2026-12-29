@@ -15,7 +15,7 @@ namespace Diagramma.Editor.Tests;
 /// <summary>The C# the editor writes for each source is compiled and run, and its diagram has to mean the same.</summary>
 public sealed partial class CSharpTests {
     private const string TrustedAssemblies = "TRUSTED_PLATFORM_ASSEMBLIES";
-    private static readonly string[] BuilderTypes = ["flowchart", "sequence", "class", "state", "er", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa"];
+    private static readonly string[] BuilderTypes = ["flowchart", "sequence", "class", "state", "er", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml"];
     private static readonly Lazy<Program[]> Programs = new(Compile);
 
     /// <summary>What differs and why. Anything else is a fault, and one that no longer happens has to go.</summary>
@@ -24,6 +24,8 @@ public sealed partial class CSharpTests {
             "Mermaid reads `A;` as a name of its own beside `A`. The builder gives them ids that this test cannot join."),
         ["class features 1"] = ("missing: +Map~string, | List&lt;int~&gt;; added: +Map&lt;string, | List&lt;int&gt;&gt;", "Mermaid leaves the ~ of a generic type with a comma as it is; the program writes the type that is meant."),
         ["treeview Fixtures/treeview.mmd"] = ("missing: ; added: Project", "Mermaid draws no title for a tree. The builder's names the drawing for screen readers."),
+        ["railroad Templates/railroad/date.mmd"] = ("missing: ; added: Date", "Mermaid draws no title for a railroad diagram. The builder's names the drawing for screen readers."),
+        ["railroad Templates/railroad/query.mmd"] = ("missing: ; added: Search", "The same."),
         ["xychart features 2"] = ("missing: one; added: ", "The builder has no labels for values. Raw has those of a later series; the first is needed as a call, and a comment says what it lost."),
     };
 
@@ -47,6 +49,10 @@ public sealed partial class CSharpTests {
     [InlineData("treeview")]
     [InlineData("treemap")]
     [InlineData("ishikawa")]
+    [InlineData("eventmodeling")]
+    [InlineData("railroad")]
+    [InlineData("json")]
+    [InlineData("zenuml")]
     public void Program_BuildsTheSameDiagram(string type) {
         var faults = new List<string>();
         var known = new HashSet<string>(Known.Keys.Where(key => key.StartsWith(type + " ", StringComparison.Ordinal)), StringComparer.Ordinal);
@@ -233,7 +239,7 @@ public sealed partial class CSharpTests {
             found.AddRange(text.Groups[1].Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         found.AddRange(Colors().Matches(svg).Select(color => color.Value).Distinct());
         // A chart is its places too, and its text output has them.
-        if (type is not ("flowchart" or "sequence" or "class" or "state" or "er"))
+        if (type is not ("flowchart" or "sequence" or "class" or "state" or "er" or "eventmodeling")) // an event model's text output has the numbers of the source
             // The text output lists the details of a card in the order of the source.
             found.AddRange(EditorEngine.Text(source, 120, false).Split(type == "kanban" ? [' ', '\n'] : ['\n']));
         // Mermaid turns the quotes in a written tag.

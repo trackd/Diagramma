@@ -57,6 +57,10 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
             "treeview" => new CSharpTreeView(model, code),
             "treemap" => new CSharpTreemap(model, code),
             "ishikawa" => new CSharpIshikawa(model, code),
+            "eventmodeling" => new CSharpEventModel(model, code),
+            "railroad" => new CSharpRailroad(model, code),
+            "json" when model.Diagram.Text.StartsWith("json") => new CSharpJson(model, code),
+            "zenuml" => new CSharpZenUml(model, code),
             _ => null,
         };
         code.Using<MermaidBuilder>();

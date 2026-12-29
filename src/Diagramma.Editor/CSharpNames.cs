@@ -1,10 +1,12 @@
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Diagrams.Entity;
+using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Gantt;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 using Diagramma.Mermaid.Diagrams.Sequence;
+using Diagramma.Mermaid.Diagrams.ZenUml;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
@@ -88,6 +90,24 @@ internal static class CSharpNames {
     public const string Period = nameof(TimelineBuilder.Period), Column = nameof(KanbanBuilder.Column), Card = nameof(KanbanColumnBuilder.Card), Cards = nameof(KanbanColumnBuilder.Cards);
     public const string IconArgument = "icon", HighlightArgument = "highlight", AssignedArgument = "assigned", TicketArgument = "ticket", PriorityArgument = "priority";
 
+    // Event models, railroad diagrams, JSON and ZenUML.
+    public const string EventModeling = nameof(MermaidDiagram.EventModeling), Railroad = nameof(MermaidDiagram.Railroad), Json = nameof(MermaidDiagram.Json), ZenUml = nameof(MermaidDiagram.ZenUml);
+    public const string NewFlow = nameof(EventModelingBuilder.NewFlow), NameArgument = "name", FromArgument = "from", Collapse = nameof(JsonBuilder.Collapse);
+    public const string Rule = nameof(RailroadPartBuilder.Rule), Rules = nameof(RailroadPartBuilder.Rules), Terminal = nameof(RailroadPartBuilder.Terminal), Terminals = nameof(RailroadPartBuilder.Terminals);
+    public const string Special = nameof(RailroadPartBuilder.Special), PartSequence = nameof(RailroadPartBuilder.Sequence), Optional = nameof(RailroadPartBuilder.Optional);
+    public const string OneOrMore = nameof(RailroadPartBuilder.OneOrMore), ZeroOrMore = nameof(RailroadPartBuilder.ZeroOrMore);
+    public const string Return = nameof(ZenUmlBuilder.Return), CommentCall = nameof(ZenUmlBuilder.Comment), Divider = nameof(ZenUmlBuilder.Divider), Reference = nameof(ZenUmlBuilder.Reference);
+    public const string If = nameof(ZenUmlBuilder.If), ElseIf = nameof(ZenUmlIfBuilder.ElseIf), Try = nameof(ZenUmlBuilder.Try), Catch = nameof(ZenUmlTryBuilder.Catch), Finally = nameof(ZenUmlTryBuilder.Finally);
+    public const string While = nameof(ZenUmlBuilder.While), ForEach = nameof(ZenUmlBuilder.ForEach), StereotypeArgument = "stereotype", FillArgument = "fill", ArgumentsArgument = "arguments";
+
+    public static string Step(EventModelingKind kind) => kind switch {
+        EventModelingKind.Ui => nameof(EventModelingBuilder.Ui),
+        EventModelingKind.Processor => nameof(EventModelingBuilder.Processor),
+        EventModelingKind.Command => nameof(EventModelingBuilder.Command),
+        EventModelingKind.ReadModel => nameof(EventModelingBuilder.ReadModel),
+        _ => nameof(EventModelingBuilder.Event),
+    };
+
     // By hand: WebAssembly knows a type's name only from a file beside it, which may not have come.
     private static readonly Dictionary<Type, (string Name, string Namespace)> s_types = new() {
         [typeof(DiagramDirection)] = (nameof(DiagramDirection), "Diagramma.Mermaid.Syntax"),
@@ -110,6 +130,7 @@ internal static class CSharpNames {
         [typeof(MindmapNodeShape)] = (nameof(MindmapNodeShape), "Diagramma.Mermaid.Diagrams.Mindmap"),
         [typeof(KanbanPriority)] = (nameof(KanbanPriority), "Diagramma.Mermaid"),
         [typeof(MermaidBuilder)] = (nameof(MermaidBuilder), "Diagramma.Mermaid"),
+        [typeof(ZenUmlParticipantKind)] = (nameof(ZenUmlParticipantKind), "Diagramma.Mermaid.Diagrams.ZenUml"),
         [typeof(RgbaColor)] = (nameof(RgbaColor), "Diagramma.Rendering"),
     };
 

@@ -442,6 +442,35 @@ public sealed class GuideExamples : IDisposable {
         OnPage("builders.md");
     }
 
+    [Fact]
+    public void BuildNotations() {
+        // example: BuildNotations
+        var model = MermaidDiagram.EventModeling()
+            .Ui("BookPage")
+            .Command("Library.BorrowBook", "{ book: 42 }")
+            .Event("Library.BookBorrowed")
+            .ReadModel("MyBooks")
+            .Processor("DueDateClock", from: "Library.BookBorrowed");
+
+        var number = MermaidDiagram.Railroad()
+            .Rule("number", number => number
+                .Optional(sign => sign.Terminal("-"))
+                .OneOrMore(digits => digits.Rule("digit")))
+            .Rule("digit", digit => digit.Special("0 to 9"));
+
+        var settings = MermaidDiagram.Json("""{ "service": "checkout", "retry": { "attempts": 3 } }""")
+            .Collapse("retry");
+
+        var checkout = MermaidDiagram.ZenUml()
+            .Actor("Customer").Participants("Shop", "Payment")
+            .Call("Customer", "Shop", "checkout()", shop => shop
+                .Call("Shop", "Payment", "charge(total)", returns: "receipt")
+                .If("receipt.isPaid", then => then.Return("confirmation"))
+                .Else(otherwise => otherwise.Return("try another card")));
+        // end
+        OnPage("builders.md");
+    }
+
     private sealed record Part(string Name, Part[] Parts);
 
     [Fact]

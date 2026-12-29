@@ -126,9 +126,9 @@ public partial class ZenUmlBuilder : MermaidBuilder {
     /// <summary>Adds a call that creates a participant.</summary>
     /// <param name="from">Who creates it; null for somebody outside the diagram or, in the lambda of another call, for who was called there.</param>
     /// <param name="name">The new participant.</param>
-    /// <param name="arguments">What it is made with, such as <c>name, 5</c>; nothing when left out.</param>
     /// <param name="body">Adds what the call leads to; nothing when left out.</param>
-    public ZenUmlBuilder Create(string? from, string name, string? arguments = null, Action<ZenUmlBuilder>? body = null) {
+    /// <param name="arguments">What it is made with, such as <c>name, 5</c>; nothing when left out.</param>
+    public ZenUmlBuilder Create(string? from, string name, Action<ZenUmlBuilder>? body = null, string? arguments = null) {
         SourceText output = Sender(from, name);
         output.Write("new ");
         ZenUmlSource.Name(output, name);

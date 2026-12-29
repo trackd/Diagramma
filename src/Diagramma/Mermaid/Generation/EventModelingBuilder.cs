@@ -10,7 +10,7 @@ namespace Diagramma.Mermaid;
 /// Mermaid draws only ASCII letters, digits and <c>_</c> in a name and has no labels, so any other name is an error.
 /// </remarks>
 public sealed class EventModelingBuilder : MermaidBuilder {
-    private const int MostSteps = 1000; // a step's number has three digits
+    private const int MostSteps = 999; // a step's number has three digits
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
     private static readonly FrozenSet<string> s_words = FrozenSet.ToFrozenSet([
         "resetframe", "readmodel", "processor", "timeframe", "command", "entity", "event", "jsobj", "figma", "given", "json", "salt", "html", "text", "data", "note", "when", "then", "rmo",
@@ -54,7 +54,7 @@ public sealed class EventModelingBuilder : MermaidBuilder {
     private EventModelingBuilder Add(string kind, string step, string? data, string? name, ReadOnlySpan<string> from) {
         Check(step);
         if (_steps == MostSteps)
-            throw new InvalidOperationException("Mermaid's event models have at most 1000 steps.");
+            throw new InvalidOperationException("Mermaid's event models have at most 999 steps.");
         foreach (string source in from) {
             if (Source.Names.NumberOf(source) == 0)
                 throw new ArgumentException($"There is no step '{ControlText.Visible(source)}' before '{step}' that it could come from.", nameof(from));
@@ -116,7 +116,6 @@ public sealed class EventModelingBuilder : MermaidBuilder {
     }
 
     private static void Number(SourceText output, int step) {
-        step--;
         if (step < 10)
             output.Write('0');
         output.Write(step);

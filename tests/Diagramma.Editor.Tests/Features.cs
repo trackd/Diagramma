@@ -525,6 +525,101 @@ internal static class Features {
                   Dirty
             """,
         ],
+        "eventmodeling" => [
+            """
+            eventmodeling
+            %% the shop
+            tf 01 ui Cart
+            tf 02 cmd Shop.AddItem { { id: 42 } }
+            tf 03 evt Shop.ItemAdded [[Added]]
+            tf 04 cmd Shop.AddItem
+            tf 05 evt Shop.ItemAdded ->> 02
+            tf 06 rmo Items ->> 03 ->> 05
+            rf 07 pcr Mailer
+            data Added {
+              id: 42
+                price: 5
+            }
+            """,
+        ],
+        "railroad" => [
+            """
+            railroad
+            %% numbers
+            number = sequence(optional(choice(terminal("+"), terminal("-"))), oneOrMore(nonterminal("digit"))) ;
+            digit = choice(terminal("0"), sequence(terminal("\"), special("any \"digit\"")), zeroOrMore(sequence(nonterminal("a"), nonterminal("b")))) ;
+            """,
+            """
+            railroad-peg-beta
+            list <- &"[" item ("," item)* !. / [a-z]+ ;
+            """,
+            """
+            railroad-ebnf-beta
+            word = letter, { letter | "_" }, [ "s" ] ;
+            other = letter - "x" ;
+            """,
+        ],
+        "json" => [
+            """
+            json
+            direction TB
+            database@{ view: collapsed }
+            %% colours
+            style regions[0] fill:#ff0000,stroke:#00ff00
+            {
+              "service": "check \"out\"",
+              "regions": ["us-east", "eu-west"],
+              "database": { "port": 20, "on": true, "none": null }
+            }
+            classDef hot fill:#f00
+            class service hot
+            """,
+            "json\n[1, 2]",
+        ],
+        "zenuml" => [
+            """
+            zenuml
+            title An order
+            group "Back end" #ffeedd {
+              @Database <<own>> Store as "Order store" #00ff00
+              @Queue Mail
+            }
+            @Actor Client
+            Api Log
+            // first
+            // second
+            Client->Api."read all"(id, 5) {
+              order = Store.find(id)
+              Row row = Store.row()
+              if (order == "x (") {
+                return order
+              } else if (late) {
+                while (busy) {
+                  Api->Client: wait {now}
+                }
+              } else {
+                return "not found"
+              }
+              new Entry(id) {
+                Log.write()
+              }
+            }
+            == later ==
+            try {
+              Api-->Client: oops
+            } catch (Fault) {
+              opt {
+                Api.check()
+              }
+            } finally {
+              par "both" {
+                Client->Mail: a
+                Client->Mail: b
+              }
+            }
+            ref("Shipping", Api, Store)
+            """,
+        ],
         _ => [],
     };
 }

@@ -10,14 +10,14 @@ public sealed class NotationBuilderTests {
             .NewFlow().Processor("titles", "one\n  { two }\n}").Command("Shop.AddItem", name: "again").Event("Done", null, null, "Shop.AddItem", "again");
         Assert.Equal("""
             eventmodeling
-            tf 00 ui Cart
-            tf 01 cmd Shop.AddItem { { id: 42 } }
-            tf 02 evt Shop.ItemAdded
-            tf 03 rmo Items ->> 02
-            rf 04 pcr
+            tf 01 ui Cart
+            tf 02 cmd Shop.AddItem { { id: 42 } }
+            tf 03 evt Shop.ItemAdded
+            tf 04 rmo Items ->> 03
+            rf 05 pcr
             titles [[d5]]
-            tf 05 cmd Shop.AddItem
-            tf 06 evt Done ->> 05 ->> 05
+            tf 06 cmd Shop.AddItem
+            tf 07 evt Done ->> 06 ->> 06
             data d5 {
               one
                 { two }
@@ -29,15 +29,15 @@ public sealed class NotationBuilderTests {
     }
 
     [Fact]
-    public void EventModel_HasAtMostAThousandSteps() {
+    public void EventModel_HasAtMost999Steps() {
         var model = MermaidDiagram.EventModeling();
-        for (int i = 0; i < 1000; i++)
+        for (int i = 0; i < 999; i++)
             _ = model.Event("E");
         Assert.EndsWith("tf 999 evt E\n", model.ToMermaid(), StringComparison.Ordinal);
         _ = GeneratedDiagram.Parse(model);
         Assert.Throws<InvalidOperationException>(() => model.Event("E"));
         model.Clear();
-        Assert.Equal("eventmodeling\ntf 00 evt E\n", model.Event("E").ToMermaid());
+        Assert.Equal("eventmodeling\ntf 01 evt E\n", model.Event("E").ToMermaid());
     }
 
     [Theory]
@@ -50,7 +50,7 @@ public sealed class NotationBuilderTests {
     [InlineData("a-b")]
     [InlineData("event")]
     [InlineData("Shop.command")]
-    [InlineData("a\ntf 01 ui b")]
+    [InlineData("a\ntf 02 ui b")]
     public void EventModel_RefusesANameMermaidCannotDraw(string name) => Assert.Throws<ArgumentException>(() => MermaidDiagram.EventModeling().Ui(name));
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class NotationBuilderTests {
                 .If("id > 0", found => found.Call(null, "Order store", "load all", returns: "order").Return("order"))
                 .ElseIf("(", odd => odd.Loop("each", each => each.Send("Api", "Client", "a {b} \"c\"")))
                 .Else(missing => missing.Return("not found")))
-            .Try(risky => risky.Create("Api", "Mail", "to, 5")).Catch("Fault", failed => failed.Reply("Api", "Client", "oops")).Finally(last => last.Call("Api", "Api", "close()"))
+            .Try(risky => risky.Create("Api", "Mail", arguments: "to, 5")).Catch("Fault", failed => failed.Reply("Api", "Client", "oops")).Finally(last => last.Call("Api", "Api", "close()"))
             .Divider("later").Reference("Shipping", "Api", "Order store");
         Assert.Equal("""
             zenuml

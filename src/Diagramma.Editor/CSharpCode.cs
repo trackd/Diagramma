@@ -70,7 +70,11 @@ internal sealed class CSharpCode {
     public void Plain(List<string> names) => _plain.AddRange(names);
 
     /// <summary>A call whose last argument is a lambda with a chain of its own. Its parameter is called as the first argument says, or else <paramref name="parameter"/>.</summary>
-    public void Open(string name, string parameter, params ReadOnlySpan<string?> arguments) {
+    public void Open(string name, string parameter, params ReadOnlySpan<string?> arguments) =>
+        OpenAs(name, arguments.Length > 0 && CSharpText.Variable(arguments[0]) is { } own && !IsTaken(own) ? own : parameter, arguments);
+
+    /// <summary>Opens a call whose last argument is a lambda with a parameter of this name.</summary>
+    public void OpenAs(string name, string parameter, params ReadOnlySpan<string?> arguments) {
         Flush();
         int line = _calls.Length;
         Line().Append('.');
@@ -81,7 +85,6 @@ internal sealed class CSharpCode {
             _calls.Append(", ");
         if (Depth == 0)
             _part = (line, head, inner, _calls.Length);
-        parameter = arguments.Length > 0 && CSharpText.Variable(arguments[0]) is { } own && !IsTaken(own) ? own : parameter;
         if (IsTaken(parameter))
             parameter = Free(parameter, IsTaken, Depth + 1);
         if (Depth > 0)
