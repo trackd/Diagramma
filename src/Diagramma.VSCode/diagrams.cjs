@@ -50,7 +50,7 @@ const linesOf = text => text.split(/\r\n|\r|\n/);
 const fileDiagram = text => new Diagram(linesOf(text));
 
 // What may stand before a fence: spaces, quote marks and the marks of a list.
-const opening = /^((?:[ \t]|>|[-*+][ \t]|\d{1,9}[.)][ \t])*)(`{3,}|~{3,}|:{3,})[ \t]*(.*)$/;
+const opening = /^((?:[ \t]|>|[-*+][ \t]|\d{1,9}[.)][ \t])*)(`{3,}|~{3,}|:{3,})[ \t]*(.*)$/s; // `s`: a line can hold U+2028, and `.` that stops there tries every blank again
 
 /** Whether the words behind a fence ask for a drawing. */
 const isMermaidInfo = info => /^\s*(?:mermaid(?![\w-])|\{\s*\.?mermaid\b)/i.test(info);

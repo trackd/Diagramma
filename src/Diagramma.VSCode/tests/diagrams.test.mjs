@@ -53,3 +53,9 @@ it('gives new lines what the lines of a block start with', () => {
     const [quoted, listed, empty] = markdownDiagrams('> ```mermaid\n> pie\n> ```\n\n1. - ```mermaid\n     pie\n     ```\n\n```mermaid\n```\n');
     assert.deepEqual([quoted.write('a\nb'), listed.write('a\nb'), empty.write('a\nb')], ['a\n> b', 'a\n     b', 'a\nb\n']);
 });
+
+it('reads a line of many blanks in one pass', () => {
+    const line = '```' + ' '.repeat(40_000) + '\u2028', start = performance.now();
+    assert.deepEqual(sources(line + '\n'), []);
+    assert.ok(performance.now() - start < 200, 'the time grew with the square of the line');
+});
