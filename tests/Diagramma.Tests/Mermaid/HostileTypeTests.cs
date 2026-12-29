@@ -239,4 +239,18 @@ public sealed class HostileTypeTests {
             Assert.InRange(Diagramma.Mermaid.Parsing.LangiumTokens.TagEnd.t_searched, 1, 2 * source.Length);
         }
     }
+
+    /// <summary>
+    /// The edges of an architecture take no room on the stack that grows with their number: a host that raises <c>MaxEdges</c> would have
+    /// its process ended by the diagram, which no code can catch.
+    /// </summary>
+    [Fact]
+    public void ArchitectureEdges_AreNotKeptOnTheStack() {
+        string source = "architecture-beta\nservice a[A]\nservice b[B]\n" + HostileInputTests.Repeat("a:R -- L:b\n", 20_000 * "a:R -- L:b\n".Length);
+        bool drawn = false;
+        var worker = new Thread(() => drawn = Diagramma.Mermaid.MermaidDiagram.TryArrange(source, out _, new PixelLayoutOptions { MaxEdges = 30_000 }), 256 * 1024) { IsBackground = true };
+        worker.Start();
+        Assert.True(worker.Join(TimeSpan.FromSeconds(60)));
+        Assert.True(drawn);
+    }
 }

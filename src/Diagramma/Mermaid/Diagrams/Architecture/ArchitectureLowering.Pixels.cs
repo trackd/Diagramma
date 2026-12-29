@@ -58,8 +58,11 @@ internal static partial class ArchitectureLowering {
     /// </summary>
     // The edges' scratch is taken here, apart from the drawing's loops, which then stay quick-jitted on a cold start: a method with
     // a loop and a stackalloc is fully optimised on its first call.
-    private static bool Draw(PixelChart chart, List<Node> nodes, List<Edge> edges, List<IconKind> icons, List<(bool Row, List<int> Nodes)> aligned, Dictionary<int, PixelText>? richLabels, float? padding, float? iconSize, out int straight, out int simplified) =>
-        Draw(chart, nodes, edges, icons, aligned, richLabels, padding, iconSize, stackalloc Vector2[edges.Count * 2], out straight, out simplified);
+    private static bool Draw(PixelChart chart, List<Node> nodes, List<Edge> edges, List<IconKind> icons, List<(bool Row, List<int> Nodes)> aligned, Dictionary<int, PixelText>? richLabels, float? padding, float? iconSize, out int straight, out int simplified) {
+        // Many edges go to the heap: the diagram says how many there are, and a full stack ends the process.
+        Span<Vector2> terminals = edges.Count <= 256 ? stackalloc Vector2[edges.Count * 2] : new Vector2[edges.Count * 2];
+        return Draw(chart, nodes, edges, icons, aligned, richLabels, padding, iconSize, terminals, out straight, out simplified);
+    }
 
     private static bool Draw(PixelChart chart, List<Node> nodes, List<Edge> edges, List<IconKind> icons, List<(bool Row, List<int> Nodes)> aligned, Dictionary<int, PixelText>? richLabels, float? padding, float? iconSize,
         Span<Vector2> terminals, out int straight, out int simplified) {
