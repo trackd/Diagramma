@@ -241,13 +241,46 @@ public sealed partial class CSharpTests {
         Assert.Single(answer.RootElement.GetProperty("notes").EnumerateArray());
     }
 
+    /// <summary>
+    /// A diagram's text stays inside its string literals and comments, whatever closes one: the program that a reader copies runs nothing
+    /// that the diagram chose (mdx-mermaid's CVE-2022-36036 is the like in JavaScript).
+    /// </summary>
+    [Theory]
+    [InlineData("flowchart LR\nsubgraph g[\"{0}\"]\na[\"{0}\"] -->|\"{0}\"| b@{{ shape: rect, label: \"{0}\" }}\nend\nclick a href \"https://x.example/{0}\" \"{0}\"\nclick b call f({0})\nstyle a fill:{0}\nclassDef c {0}\n%% {0}")]
+    [InlineData("---\ntitle: \"{0}\"\nconfig:\n  theme: \"{0}\"\n  fontFamily: \"{0}\"\n  themeVariables:\n    primaryColor: \"{0}\"\n    \"{0}\": x\n---\nflowchart LR\na --> b")]
+    [InlineData("---\ntitle: '{0}'\nconfig:\n  other: '{0}'\n---\nflowchart LR\n{0} --> b\na{0}")]
+    [InlineData("sequenceDiagram\ntitle {0}\nparticipant a as {0}\nactor {0}\nbox {0}\nparticipant c\nend\na->>c: {0}\nNote over a,c: {0}\nloop {0}\na->>{0}: x\nend\nlink a: {0} @ {0}")]
+    [InlineData("classDiagram\nclass A[\"{0}\"] {{\n+{0} name\n+run({0}) {0}\n<<{0}>>\n}}\nA \"{0}\" --> \"{0}\" B : {0}\nnote for A \"{0}\"\nclass `{0}`\nnamespace {0} {{\nclass C\n}}")]
+    [InlineData("stateDiagram-v2\nstate \"{0}\" as a\na --> b : {0}\nnote right of a : {0}\nstate {0} {{\nc --> d\n}}\nb: {0}")]
+    [InlineData("erDiagram\nA[\"{0}\"] {{\nstring name PK \"{0}\"\n{0} x\n}}\nA ||--o{{ B : \"{0}\"\n\"{0}\" ||--|| B : {0}")]
+    [InlineData("gantt\ntitle {0}\ndateFormat YYYY-MM-DD\naxisFormat {0}\nsection {0}\n{0} :a, 2026-01-01, 2d\nx :{0}, after a, 1d\nexcludes {0}")]
+    [InlineData("pie title {0}\n\"{0}\" : 3\n'{0}' : 4")]
+    [InlineData("xychart-beta\ntitle \"{0}\"\nx-axis \"{0}\" [\"{0}\", b]\ny-axis \"{0}\" 0 --> 9\nbar \"{0}\" [1, 2]")]
+    [InlineData("mindmap\n  root(({0}))\n    {0}")]
+    public void Program_KeepsTheTextOfADiagramInItsLiterals(string source) {
+        using var engine = new EditorEngine();
+        source = source.Replace("{{", "{", StringComparison.Ordinal).Replace("}}", "}", StringComparison.Ordinal);
+        string[] lines = source.Split('\n');
+        int written = 0;
+        foreach (string text in (string[])["\"); Evil(); //", "\\\"); Evil(); //", "\"\"\"); Evil(); //", "\"\"\"\"\"\"); Evil(); //", "#quot;); Evil(); //", "#quot;#quot;#quot;); Evil(); //", "\\", "\\u0022); Evil(); //",
+            "x\u2028Evil();", "x\u2029Evil();", "x\u0085Evil();", "x#8232;Evil();", "x#133;Evil();", "x\rEvil();", "x<br>Evil();", "x\\nEvil();", "*/ Evil(); /*", "{Evil()}", "{{Evil()}}", "$\"{Evil()}\"", "'); Evil(); //",
+            "a\"\"\"\nEvil();\n\"\"\"b", "\nEvil();", "#10;Evil();", "x\fEvil();", "\\\nEvil();"])
+            // Each line by itself too: a whole diagram is often refused for one of them.
+            for (int line = -1; line < lines.Length; line++)
+                written += ReadsAsCSharp(engine.CSharp(string.Join('\n', lines.Select((one, i) => one.Replace("{0}", line < 0 || i == line ? text : "plain", StringComparison.Ordinal))))).Length > 0 ? 1 : 0;
+        Assert.True(written > lines.Length, $"{written} programs");
+    }
+
     /// <summary>Whatever the text in a diagram is, the program is C#. Whether it compiles is for the sources that make sense.</summary>
-    internal static void ReadsAsCSharp(string json) {
+    internal static string ReadsAsCSharp(string json) {
         using var answer = JsonDocument.Parse(json);
         string code = answer.RootElement.GetProperty("code").GetString()!;
         Assert.DoesNotContain(answer.RootElement.GetProperty("notes").EnumerateArray(), note => note.GetString()!.Contains("could not be written", StringComparison.Ordinal));
-        Microsoft.CodeAnalysis.Diagnostic? fault = CSharpSyntaxTree.ParseText(code).GetDiagnostics().FirstOrDefault(fault => fault.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(code);
+        Microsoft.CodeAnalysis.Diagnostic? fault = tree.GetDiagnostics().FirstOrDefault(fault => fault.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
         Assert.True(fault is null, $"{fault}\n{code}");
+        Assert.DoesNotContain(tree.GetRoot().DescendantTokens(), token => token.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.IdentifierToken) && token.ValueText == "Evil");
+        return code;
     }
 
     private static string Different(List<string> expected, List<string> actual) {
