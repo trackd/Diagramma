@@ -44,7 +44,7 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
   visited. Whoever made it is a stranger: at most 2,000,000 bytes unpacked, own properties only, and the settings go to C# as text. `DiagramEditor.AddSettings` tries each in a
   small diagram and writes only those that Mermaid reads there without a remark; what the source says itself stays. The others are named in a message.
 - **Take away**: SVG, PNG (1x to 4x), terminal text (Unicode or ASCII, any width), sixel, kitty and iTerm2, the Mermaid source, C# that
-  builds the same diagram with the fluent API, and a link that holds the diagram.
+  builds the same diagram with the fluent API, a link that holds the diagram, and the same as a Mermaid Live link: that one is only copied, never opened.
 - Drafts are kept in the browser. Light and dark follow the site. Everything can be done by keyboard, and it works on a phone.
 
 ## Calls between the page and C#

@@ -70,6 +70,8 @@ editor.addEventListener('open', event => {
 
 // The same diagram again opens the draft it made before, if nobody changed it.
 function openOrKeep(name, text) {
+    // What was just typed is no part of the kept text yet.
+    if (saveTimer) keepNow();
     const same = drafts.list().find(d => drafts.source(d.id) === text);
     if (same) openDraft(same.id); else newDraft(name, text);
 }

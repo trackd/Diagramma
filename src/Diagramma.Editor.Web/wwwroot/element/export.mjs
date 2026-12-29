@@ -3,6 +3,7 @@ import { closeButtons, h } from './dom.mjs';
 import { StaleError } from './engine.mjs';
 import { csharp } from './highlight.mjs';
 import { icon } from './icons.mjs';
+import { toLiveLink } from './live.mjs';
 
 const kinds = [['svg', 'SVG', 'Sharp at any size'], ['png', 'PNG', 'For documents and chat'], ['text', 'Terminal text', 'Drawn with letters'], ['terminal', 'Terminal picture', 'Sixel, Kitty, iTerm2'],
     ['mermaid', 'Mermaid', 'The source'], ['csharp', 'C#', 'The same with the builders'], ['link', 'Link', 'Holds the whole diagram']];
@@ -71,6 +72,12 @@ export class ExportDialog {
     #file(state, ending) { return `${state.name.replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().replace(/\s+/g, '-') || 'diagram'}.${ending}`; }
     #actions(...nodes) { return h('div', { class: 'actions' }, nodes); }
     #button(iconName, label, onclick, main = false) { return h('button', { type: 'button', class: main ? 'main' : '', onclick }, icon(iconName), label); }
+    // Only copies: the site is never opened from here.
+    #live(state) {
+        const button = this.#button('link', 'Copy as a Mermaid Live link', async () => this.#shell.copy(await toLiveLink(state.source), 'Link copied. It opens the diagram on mermaid.live, another site.'));
+        button.title = 'The link holds the whole diagram and opens it on mermaid.live, another site. Nothing is sent now.';
+        return button;
+    }
     #picture(data, type) {
         const url = URL.createObjectURL(new Blob([data], { type }));
         this.#urls.push(url);
@@ -157,7 +164,7 @@ export class ExportDialog {
     _mermaid(panel, state) {
         panel.replaceChildren(h('pre', { class: 'preview code-preview', tabindex: '0', 'aria-label': 'Mermaid source' }, state.source),
             this.#actions(this.#button('copy', 'Copy', () => this.#shell.copy(state.source, 'Mermaid copied'), true), this.#button('text', 'Copy for Markdown', () => this.#shell.copy(fenced(state.source), 'Markdown copied')),
-                this.#button('download', 'Save as .mmd', () => this.#shell.save(this.#file(state, 'mmd'), state.source, 'text/plain'))));
+                this.#button('download', 'Save as .mmd', () => this.#shell.save(this.#file(state, 'mmd'), state.source, 'text/plain')), this.#live(state)));
     }
 
     _csharp(panel, state, turn) {
@@ -178,7 +185,7 @@ export class ExportDialog {
     _link(panel, state, turn) {
         const field = h('textarea', { class: 'link-text', readonly: true, rows: '5', 'aria-label': 'Link' });
         panel.replaceChildren(h('p', {}, 'The link holds the whole diagram, after the # sign. Browsers do not send that part to a server, so only people who have the link can read it.'), field, h('div', { class: 'faint', id: 'link-size' }),
-            this.#actions(this.#button('copy', 'Copy the link', () => this.#shell.copy(field.value, 'Link copied'), true)));
+            this.#actions(this.#button('copy', 'Copy the link', () => this.#shell.copy(field.value, 'Link copied'), true), this.#live(state)));
         this.#fill(h('div'), turn, async () => {
             field.value = await state.toLink(state.source);
             this.#$('link-size').textContent = `${field.value.length.toLocaleString('en')} characters${field.value.length > 8000 ? '. Some chat apps cut links this long; send the Mermaid file instead.' : ''}`;

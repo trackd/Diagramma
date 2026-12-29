@@ -1,4 +1,4 @@
-// Links that hold a diagram: base64url, mostly deflated. Those of the Mermaid Live editor are read here and never visited. Whoever made a link is a stranger.
+// Links that hold a diagram: base64url, mostly deflated. Those of the Mermaid Live editor are read and written here and never visited. Whoever made a link is a stranger.
 
 /** More than this is no diagram: a small link can unpack to very much. */
 export const maxUnpacked = 2_000_000;
@@ -23,6 +23,18 @@ export async function pass(bytes, stream, limit = Infinity) {
 
 /** The bytes of a base64 or base64url text. */
 export const bytesOf = code => Uint8Array.from(atob(code.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
+
+/** Text as deflated bytes in base64url, which `bytesOf` and a DecompressionStream read back. */
+export async function packed(text, format) {
+    const bytes = await pass(new TextEncoder().encode(text), new CompressionStream(format));
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+/** A link that opens the source in Mermaid Live, another site. Settings stay where they are, in the source's front matter. */
+export const toLiveLink = async source =>
+    `https://mermaid.live/edit#pako:${await packed(JSON.stringify({ code: source, mermaid: '{}', autoSync: true, updateDiagram: true }), 'deflate')}`;
 
 // The whole text is the link: an address (mermaid.live/edit#pako:…, mermaid.ink/img/pako:…), or only its end.
 const link = /^(?:https?:\/\/[^\s#?]{1,200}(?:\?[^\s#]{0,200})?)?[#/]?(pako|base64):([\w+/=-]+)(?:[?&#]\S{0,200})?$/;

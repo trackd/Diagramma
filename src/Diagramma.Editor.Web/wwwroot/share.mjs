@@ -1,15 +1,12 @@
 // The diagram in the link's hash, which a browser never sends to a server: `#d=` and the deflated source as base64url. Links of Mermaid Live
 // (`#pako:`, `#base64:`) are the element's to read.
-import { bytesOf, isLiveLink, maxUnpacked, pass } from './element/live.mjs';
+import { bytesOf, isLiveLink, maxUnpacked, packed, pass } from './element/live.mjs';
 
 const prefix = '#d=';
 const holds = hash => hash.startsWith(prefix) || isLiveLink(hash);
 
 export async function toLink(source) {
-    const bytes = await pass(new TextEncoder().encode(source), new CompressionStream('deflate-raw'));
-    let binary = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    const code = btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    const code = await packed(source, 'deflate-raw');
     // Inside the site the address people see is the site's, not the frame's.
     let place = location;
     try {

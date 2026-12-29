@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
-import { deflateSync } from 'node:zlib';
+import { deflateSync, inflateSync } from 'node:zlib';
 import { start } from './page.mjs';
 
 let site;
@@ -175,5 +175,32 @@ it('a hostile Mermaid Live link sets only what Mermaid takes, and says what it l
     await paste(page, pako({ code: 'pie\n"B" : 1', mermaid: '{theme' }));
     await page.waitForFunction(() => inside.getElementById('source').value === 'pie\n"B" : 1');
     assert.match(await toast(page), /all settings, which can’t be read/);
+    await at.close();
+});
+
+it('a diagram is copied as a Mermaid Live link, and nothing is opened or sent', async () => {
+    const source = `---\nconfig:\n  theme: forest\n---\nflowchart LR\n  a["Käse 🧀 ~ > ?"] --> b["${'long '.repeat(1000)}"]\n`;
+    const at = await site.open({ source, permissions: ['clipboard-read', 'clipboard-write'] }), { page } = at, asked = [];
+    page.context().on('request', request => asked.push(request.url()));
+    page.context().on('page', opened => asked.push(opened.url()));
+    await page.keyboard.press('Control+e');
+    for (const tab of ['Mermaid', 'Link']) {
+        await page.evaluate(() => navigator.clipboard.writeText(''));
+        await page.locator('#export-kinds').getByRole('tab', { name: tab, exact: false }).click();
+        await page.getByRole('button', { name: 'Copy as a Mermaid Live link' }).click();
+        assert.match(await toast(page), /mermaid\.live, another site/);
+        const [, code] = /^https:\/\/mermaid\.live\/edit#pako:([\w-]+)$/.exec(await page.evaluate(() => navigator.clipboard.readText()));
+        const state = JSON.parse(inflateSync(Buffer.from(code, 'base64url')));
+        assert.equal(state.code, source);
+        assert.deepEqual(JSON.parse(state.mermaid), {});
+        await page.evaluate(() => { inside.getElementById('toast').hidden = true; });
+    }
+    assert.deepEqual(asked.filter(url => /mermaid/.test(new URL(url).host)), []);
+    // It opens here again as it was.
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    await page.keyboard.press('Escape');
+    await page.fill('#source', 'pie\n"A" : 1');
+    assert.equal(await paste(page, link), true);
+    await page.waitForFunction(text => inside.getElementById('source').value === text, source);
     await at.close();
 });
