@@ -1,0 +1,70 @@
+# Publishes the PowerShell module on the PowerShell Gallery, only by hand (Actions > PowerShell > Run workflow). The Gallery signs in with an
+# API key: a secret named PSGALLERY_API_KEY in the environment psgallery, made for the module Diagramma alone and with the right to push only.
+name: PowerShell
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'check builds, tests and packs, and publishes nothing'
+        type: choice
+        options: [check, publish]
+        default: check
+      version:
+        description: 'To publish: the version, as ModuleVersion in Diagramma.psd1'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: powershell
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  POWERSHELL_TELEMETRY_OPTOUT: true
+
+jobs:
+  # Builds and tests without the key, on the oldest PowerShell that the module is for.
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          global-json-file: global.json
+      - run: dotnet tool install PowerShell --version '7.6.*' --tool-path "$RUNNER_TEMP/pwsh"
+      - run: '"$RUNNER_TEMP/pwsh/pwsh" -NoProfile -Command "./build.ps1 -Task Clean, Build, Test, Package -Restore"'
+        working-directory: src/Diagramma.PowerShell
+      - name: The version is the one that was asked for
+        if: inputs.action == 'publish'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: test -f "src/Diagramma.PowerShell/output/packages/Diagramma.$VERSION.nupkg"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: module
+          path: src/Diagramma.PowerShell/output/packages/*.nupkg
+          if-no-files-found: error
+
+  # The package that was tested, as it is.
+  publish:
+    needs: pack
+    if: inputs.action == 'publish' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: psgallery
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: module
+          path: package
+      - shell: pwsh
+        env:
+          KEY: ${{ secrets.PSGALLERY_API_KEY }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Publish-PSResource -NupkgPath "package/Diagramma.$env:VERSION.nupkg" -Repository PSGallery -ApiKey $env:KEY

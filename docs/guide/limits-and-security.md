@@ -87,7 +87,7 @@ using Diagramma.Layout;
 SecurityProfile mine = SecurityProfile.Strict with { MaxSourceLength = 10_000, References = ReferencePolicy.None };
 ```
 
-PowerShell has no `with`. Call [`With`](powershell.md#diagrams-from-strangers) there, with the settings in a hashtable.
+PowerShell has no `with`. Call [`With`](powershell-library.md#diagrams-from-strangers) there, with the settings in a hashtable.
 
 ### Links to your own hosts only
 

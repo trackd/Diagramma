@@ -43,6 +43,7 @@ Not supported yet: math in labels, and the hand-drawn look.
 - [Output formats](output-formats.md): SVG, PNG, pictures in a terminal, and text.
 - [Diagram types](diagram-types.md): what is supported, and what differs from Mermaid.
 - [Limits and security](limits-and-security.md): how large a diagram may get, and diagrams from strangers.
-- [PowerShell](powershell.md): use the library from a script.
+- [PowerShell](powershell.md): the commands of the module.
+- [The library in PowerShell](powershell-library.md): call the library from a script.
 - [VS Code](vscode.md): preview diagrams while you write them, and change them by mouse.
 - [The editor](editor.md): let people edit diagrams on your own web page, or change them from C#.

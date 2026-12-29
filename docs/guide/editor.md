@@ -290,7 +290,7 @@ File.WriteAllText("diagram.svg", diagram.ToSvg());
 
 ## From PowerShell
 
-As on the [PowerShell](powershell.md) page, load both libraries first:
+The [module](powershell.md) has `Edit-Diagram` and `Get-DiagramElement`. To use the editor itself, load both libraries:
 
 ```powershell
 Add-Type -Path ./Diagramma.dll, ./Diagramma.Editor.dll

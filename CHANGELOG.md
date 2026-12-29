@@ -26,6 +26,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   it is: `dotnet run --file diagram.cs`, with the .NET 10 SDK. [The editor](docs/guide/editor.md)
 - An extension for VS Code, "Diagramma for Mermaid": a live preview for `.mmd` files and Markdown blocks, diagrams in place in VS Code's own
   Markdown preview, mistakes in the Problems panel, a designer worked by mouse, templates and export. [VS Code](docs/guide/vscode.md)
+- A PowerShell module, `Diagramma`: nine commands that draw diagrams in the terminal and to files, make them from objects, files, processes and .NET
+  types, and read, check and change them. [PowerShell](docs/guide/powershell.md)
 
 ### Not in this version
 

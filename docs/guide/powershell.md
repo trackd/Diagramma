@@ -1,133 +1,98 @@
 # PowerShell
 
-There is no PowerShell module, but PowerShell can use the library directly.
+The module `Diagramma` draws Mermaid diagrams in the terminal and in files, makes them from your data, and checks and changes them.
+It needs no browser, no Node.js and no network.
 
-You need PowerShell on .NET 10 or later, because the library is built for .NET 10. Check yours: `[Environment]::Version` must
-show 10 or a higher number. The examples here were run on PowerShell 7.6 and 7.7.
+You need PowerShell 7.6 or later. The examples here were run on PowerShell 7.7 on Windows.
 
-## Load the library
+## Get the module
 
-```powershell
-Add-Type -Path ./Diagramma.dll
+Build it from the source code. You need the .NET 10 SDK; `-Restore` downloads the PowerShell modules that the build uses and you
+don't have:
+
+```text
+git clone https://github.com/trackd/diagramma
+cd diagramma/src/Diagramma.PowerShell
+./build.ps1 -Task Build -Restore
+Import-Module ./output/Diagramma/Diagramma.psd1
 ```
 
-## Draw text
+| Command | What it does |
+|---|---|
+| `Show-Diagram` | draws a diagram in the terminal |
+| `Export-Diagram` | writes diagrams to files |
+| `Convert-Diagram` | gives you SVG, PNG, text, Mermaid text or C# |
+| `Import-Diagram` | reads diagrams from Mermaid and Markdown files |
+| `New-Diagram` | makes a diagram of objects, files, processes or .NET types |
+| `New-DiagramChart` | makes a chart of numbers |
+| `Get-DiagramElement` | lists the boxes and links of a diagram |
+| `Edit-Diagram` | outputs a changed copy of a diagram |
+| `Test-Diagram` | says what is wrong with a diagram |
+
+`Get-Help New-Diagram -Full` has all parameters and more examples.
+
+## Draw a diagram
 
 ```powershell
-$scene = [Diagramma.Mermaid.MermaidDiagram]::ArrangeText(@'
+'flowchart LR; Cart --> Paid; Paid --> Sent' | Show-Diagram -As Text
+```
+
+It prints:
+
+```text
+┌──────┐      ┌──────┐      ┌──────┐
+│ Cart │─────▶│ Paid │─────▶│ Sent │
+└──────┘      └──────┘      └──────┘
+```
+
+Without `-As`, kitty, Ghostty, WezTerm and iTerm2 get a picture, and every other terminal gets text. If yours shows sixel images, as
+Windows Terminal does, ask for them with `-As Sixel`.
+
+A diagram is one string. For a file, use `Import-Diagram`, or `Get-Content -Raw`.
+
+## Write files
+
+```powershell
+'flowchart LR; A --> B' | Export-Diagram -Path ./flow.svg
+'flowchart LR; A --> B' | Export-Diagram -Path ./flow.png -Scale 2
+```
+
+The end of the name says what is written. This makes a picture of each `mermaid` block in your Markdown files:
+
+```powershell
+Get-ChildItem -Path . -Filter *.md | Import-Diagram | Export-Diagram -Path ./pictures/ -Force
+```
+
+`-Force` makes the folder. Try it with `-WhatIf` first: that names the files and writes none.
+
+## Make a diagram of your data
+
+```powershell
+$steps = @(
+    [pscustomobject] @{ Name = 'Build'; Needs = @() }
+    [pscustomobject] @{ Name = 'Test'; Needs = 'Build' }
+    [pscustomobject] @{ Name = 'Publish'; Needs = 'Build', 'Test' }
+)
+$steps | New-Diagram -Type Flowchart -To Needs -Direction LeftToRight | Convert-Diagram -To Mermaid
+```
+
+It prints:
+
+```text
 flowchart LR
-A[Start] --> B{Ready?}
-'@)
-$scene.ToText('Unicode')
+Build
+Test
+Publish
+Test --> Build
+Publish --> Build
+Publish --> Test
 ```
 
-It prints:
-
-```text
-┌───────┐      ◇────────◇
-│ Start │─────▶│ Ready? │
-└───────┘      ◇────────◇
-```
-
-If some characters come out as question marks, run this first: `[Console]::OutputEncoding = [Text.Encoding]::UTF8`.
-
-## Save SVG and PNG
-
-Options for `Arrange` come after the source:
+`-Name`, `-To`, `-Value` and the others take the name of a property or a script block. Where the property has the name that the
+diagram needs, you can leave the parameter out, as for the groups here:
 
 ```powershell
-$layout = [Diagramma.Layout.PixelLayoutOptions]@{ Theme = [Diagramma.Layout.DiagramTheme]::Mermaid13Dark }
-$picture = [Diagramma.Mermaid.MermaidDiagram]::Arrange("flowchart LR`nA --> B", $layout)
-
-$renderer = [Diagramma.Imaging.ImageRenderer]::new()
-Set-Content -Path diagram.svg -Value $renderer.RenderSvg($picture)
-Set-Content -Path diagram.png -Value $renderer.RenderPng($picture) -AsByteStream
-```
-
-The renderer's options can make a PNG larger, for example:
-
-```powershell
-$options = [Diagramma.Imaging.ImageOptions]@{
-    Raster = [Diagramma.Rendering.RasterOptions]@{ Scale = 2 }
-}
-$large = $renderer.RenderPng($picture, $options)
-Set-Content -Path large.png -Value $large -AsByteStream
-```
-
-## Change a colour
-
-PowerShell has no `with`, which C# uses to change a [theme](themes.md). Ask for Mermaid's `base` theme with your colours instead:
-
-```powershell
-$colors = [System.Collections.Generic.Dictionary[string, string]]::new()
-$colors['primaryColor'] = '#ffd8a8'
-$theme = [Diagramma.Layout.DiagramTheme]::FromMermaid('base', $colors)
-
-$layout = [Diagramma.Layout.PixelLayoutOptions]@{ Theme = $theme }
-$picture = [Diagramma.Mermaid.MermaidDiagram]::Arrange("flowchart LR`nA --> B", $layout)
-Set-Content -Path orange.svg -Value $renderer.RenderSvg($picture)
-```
-
-The names are Mermaid's `themeVariables`. The `base` theme works out the other colours from yours.
-
-Don't write `$theme.NodeFill = ...`. PowerShell allows it, but a built-in theme such as `Mermaid13` is shared, so every later drawing in the
-same session would change too.
-
-## Diagrams from strangers
-
-Set a [security profile](limits-and-security.md) when the text comes from outside. `With` takes the settings that you want to
-change and gives you a profile of your own:
-
-```powershell
-$strict = [Diagramma.Layout.SecurityProfile]::Strict.With(@{
-    MaxSourceLength = 10000
-    AllowedTypes    = @('Flowchart', 'Sequence')
-    AllowedHosts    = @('contoso.com', '*.contoso.com')
-})
-$layout = [Diagramma.Layout.PixelLayoutOptions]@{ Security = $strict }
-$picture = [Diagramma.Mermaid.MermaidDiagram]::Arrange("flowchart LR`nA --> B", $layout)
-Set-Content -Path safe.svg -Value $renderer.RenderSvg($picture)
-"$($strict.MaxSourceLength) characters, hosts: $($strict.AllowedHosts)"
-```
-
-It prints:
-
-```text
-10000 characters, hosts: *.contoso.com contoso.com
-```
-
-A wrong name or value is an error that says what is allowed. Write a list as `@(…)`: inside the call, PowerShell does not take a list without it.
-Use `With` for lists: PowerShell can't make a profile with a list from `[SecurityProfile]@{…}`.
-
-## Build a diagram from data
-
-[Builders](builders.md) work too, and their results need no options. A call returns the builder, so send it to `$null` when you
-don't want to see it:
-
-```powershell
-$pie = [Diagramma.Mermaid.MermaidDiagram]::PieChart()
-'open', 'open', 'paid' | Group-Object | ForEach-Object {
-    $null = $pie.Slice($_.Name, $_.Count)
-}
-$pie.ToMermaid()
-Set-Content -Path orders.svg -Value $pie.ToSvg()
-```
-
-It prints:
-
-```text
-pie
-"open" : 2
-"paid" : 1
-```
-
-Call `SetTitle`, `SetSettings` and `AddRaw` for what C# writes as `.Title(…)`, `.Settings(…)` and `.Raw(…)`:
-
-```powershell
-$flow = [Diagramma.Mermaid.MermaidDiagram]::Flowchart()
-$flow.SetTitle('Orders')
-$null = $flow.Nodes('Cart', 'Paid').Edge('Cart', 'Paid')
-$flow.ToMermaid()
+'open', 'open', 'paid' | Group-Object | New-Diagram -Type Pie -Title Orders | Convert-Diagram -To Mermaid
 ```
 
 It prints:
@@ -136,46 +101,112 @@ It prints:
 ---
 title: "Orders"
 ---
-flowchart TB
-Cart
-Paid
-Cart --> Paid
+pie
+"open" : 2
+"paid" : 1
 ```
 
-If the names are in a variable, write `$flow.Nodes([string[]]$names)`. Without `[string[]]`, PowerShell makes one node of them all.
-
-## Mistakes in a diagram
+Files, processes and .NET types need no parameters at all:
 
 ```powershell
-try {
-    [Diagramma.Mermaid.MermaidDiagram]::ArrangeText("flowchart LR`nA[Start --> B")
-} catch [Diagramma.Mermaid.MermaidException] {
-    "Line $($_.Exception.Line): $($_.Exception.ShortMessage)"
-}
+Get-Item -Path . | New-Diagram -Depth 1 | Export-Diagram -Path ./folder.svg
+Get-ChildItem -Path . -File | New-Diagram -Type Treemap | Export-Diagram -Path ./sizes.svg
+[System.IO.FileInfo], [System.IO.FileSystemInfo] | New-Diagram -Member *Name* | Export-Diagram -Path ./types.svg
+```
+
+`New-Diagram` takes the first 200 files, processes or types and warns if there are more. `-First` changes the number.
+
+To write the diagram yourself, use `-Process`. `$diagram` is the library's [builder](builders.md) for that type, and `$_` is the object
+from the pipeline:
+
+```powershell
+New-Diagram -Type Sequence -Process {
+    $diagram.Participants('Shop', 'Bank')
+    $diagram.Message('Shop', 'Bank', 'Pay 20')
+} | Convert-Diagram -To Mermaid
 ```
 
 It prints:
 
 ```text
-Line 2: Unbalanced bracket.
+sequenceDiagram
+participant Shop
+participant Bank
+Shop->>Bank: Pay 20
 ```
 
-To see every message, warnings too, read the diagram with a `MermaidParserContext`:
+Names from your data can hold any characters. They stay names and never become Mermaid code.
+
+## Draw a chart
 
 ```powershell
-$context = [Diagramma.Mermaid.MermaidParserContext]::new()
-$document = $context.Parse("flowchart LR`nA[Start --> B")
-$document.GetDiagnostics() | ForEach-Object { "$($_.Severity): $($_.Message)" }
-$context.Dispose()
+Get-ChildItem -Path . -File |
+    New-DiagramChart -Kind Bars -X Name -Y { $_.Length / 1KB } -Unit KB -Horizontal |
+    Export-Diagram -Path ./files.png
+```
+
+A chart is a picture, SVG or PNG, and has no text form. [Charts](charts.md) shows what the library can do beyond this.
+
+## Change a diagram
+
+```powershell
+'flowchart LR; A[Start] --> B' |
+    Edit-Diagram -Add 'Send the bill' -Id bill |
+    Edit-Diagram -Connect B -To bill -Label paid |
+    Convert-Diagram -To Mermaid
 ```
 
 It prints:
 
 ```text
-Error: Unbalanced bracket.
+flowchart LR; A[Start] --> B
+bill["Send the bill"]
+B -->|"paid"| bill
 ```
 
-Use `GetDiagnostics()` here. The property `Diagnostics` is always empty in PowerShell.
+`Edit-Diagram` outputs a new diagram. The old one stays as it is, and so does the file it came from: write it back with
+`Export-Diagram`.
 
-The document's syntax tree (`$document.Root` and what is under it) is experimental: it can change in any version. The C# compiler warns
-about that, but PowerShell shows no warning.
+## Find mistakes
+
+```powershell
+"flowchart LR`nA[Start --> B" | Test-Diagram -Detailed | ForEach-Object { "Line $($_.Line): $($_.Message) ($($_.Code))" }
+```
+
+It prints:
+
+```text
+Line 2: Unbalanced bracket. (MD102)
+```
+
+Without `-Detailed` it answers `True` or `False`. For a file, the line is the line in that file.
+
+## Themes and options
+
+`-Theme` takes a [theme's](themes.md) name, or a hashtable with Mermaid's own names for the colours:
+
+```powershell
+'flowchart LR; A --> B' | Export-Diagram -Path ./dark.svg -Theme Dark
+'flowchart LR; A --> B' | Export-Diagram -Path ./orange.svg -Theme @{ Base = 'Base'; primaryColor = '#ffd8a8' }
+```
+
+`-Option` takes the library's layout options in the same way:
+
+```powershell
+'flowchart LR; A --> B' | Export-Diagram -Path ./wide.svg -Option @{ RankSpacing = 90 }
+```
+
+A wrong name is an error that says which names there are.
+
+## Diagrams from strangers
+
+Use a [security profile](limits-and-security.md) when the text comes from outside:
+
+```powershell
+'flowchart LR; A --> B' | Export-Diagram -Path ./safe.svg -Security Strict
+'flowchart LR; A --> B' | Export-Diagram -Path ./small.svg -Security @{ Base = 'Strict'; MaxSourceLength = 10000; AllowedTypes = 'Flowchart', 'Sequence' }
+```
+
+## More than the commands
+
+The module loads the library too, so a script can also call it directly: see [the library in PowerShell](powershell-library.md).

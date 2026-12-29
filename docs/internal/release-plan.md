@@ -82,7 +82,6 @@ layout. A narrow host that shrinks text is the host's decision.
   - [ ] By the owner, once the repository is public: the Marketplace's trusted publishing for `trackd.diagramma` and `vscode.yml`, then that workflow
         with `publish`. The first version may have to be uploaded by hand on the Marketplace's page, for there is no extension yet to give the right to.
 - [ ] More for 0.1 (owner, 2026-12-29):
-  - [ ] `Diagramma`, the PowerShell module: nine commands, C# (`lane/pwsh-module`).
   - [ ] Smaller SVG for every type, then time and memory of `state-large`; then the browser measured again (`lane/lean`).
   - [ ] The editor: values by field and drag, a builder call for shared flowchart colours, opening files and Mermaid Live links, version history,
         embed code, the preview in its own tab (`lane/editor-2`). Done: every type built from its bar, the C# view as a `dotnet run` file.
@@ -93,6 +92,12 @@ layout. A narrow host that shrinks text is the host's decision.
   - [ ] `Diagramma.Markdig` (`lane/markdig`).
   - [ ] A Blazor component, an ASP.NET helper, and an ER diagram from an EF Core model, as packages of their own (`lane/packages`).
   - [ ] `nuget.yml` and nuget.org's policy cover every new package.
+- [ ] The PowerShell module, in 0.1 (owner, 2026-12-29: "add a binary PowerShell module under src/ as well with full functionality of the library"):
+      `src/Diagramma.PowerShell` ([guide](../guide/powershell.md)).
+  - [x] Nine commands, on the library's public API alone, with help and Pester tests against the built module.
+  - [ ] The tests on Linux and on PowerShell 7.6. The guide says what was tested.
+  - [ ] By the owner, once the repository is public: the environment `psgallery` with the secret `PSGALLERY_API_KEY`, then `powershell.yml` with
+        `publish`. It has not run on GitHub yet. After that the guide's "Get the module" can say `Install-PSResource Diagramma`.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on
       GitHub while the repository is private (owner), so it will likely lapse on 2027-01-05. Once public: start it again on nuget.org's
       Trusted Publishing page, then run the workflow with `check`, which publishes nothing, or go straight to `publish`.

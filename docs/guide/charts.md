@@ -212,7 +212,7 @@ such as a minimum above the maximum, throw an `InvalidOperationException` when t
 
 ## PowerShell
 
-Load the library first, as in [PowerShell](powershell.md).
+The [module](powershell.md) has `New-DiagramChart`. For everything on this page, load the library as in [the library in PowerShell](powershell-library.md).
 
 ```powershell
 $top = @(

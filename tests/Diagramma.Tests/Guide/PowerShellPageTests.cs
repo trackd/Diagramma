@@ -5,7 +5,7 @@ using Diagramma.Editor;
 
 namespace Diagramma.Tests.Guide;
 
-/// <summary>docs/guide/powershell.md, and the PowerShell of editor.md and charts.md: a page's blocks run in a PowerShell process of their own, one after the other, and print what the page shows.</summary>
+/// <summary>docs/guide/powershell-library.md, and the PowerShell of editor.md and charts.md (the module's own tests run powershell.md): a page's blocks run in a PowerShell process of their own, one after the other, and print what the page shows.</summary>
 public sealed partial class PowerShellPageTests {
     [GeneratedRegex(@"^```(?<language>powershell|text)\n(?<code>.*?)^```\n", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex Block();
@@ -20,7 +20,7 @@ public sealed partial class PowerShellPageTests {
 
     [PowerShellFact]
     public void EveryBlock_RunsAndPrintsWhatThePageShows() {
-        string powershell = Code("powershell.md", "powershell", out string shown);
+        string powershell = Code("powershell-library.md", "powershell", out string shown);
         string folder = Directory.CreateTempSubdirectory("diagramma-guide-").FullName;
         try {
             Assert.Equal(Lines(shown), Lines(RunIn(folder, powershell)));
@@ -47,7 +47,7 @@ public sealed partial class PowerShellPageTests {
         }
     }
 
-    /// <summary>The PowerShell of charts.md, after what powershell.md says loads the library.</summary>
+    /// <summary>The PowerShell of charts.md, after what powershell-library.md says loads the library.</summary>
     [PowerShellFact]
     public void TheChartsPage_RunsInPowerShell() {
         string powershell = Code("charts.md", "powershell", out string shown);
