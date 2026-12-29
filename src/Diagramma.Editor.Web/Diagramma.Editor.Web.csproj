@@ -12,7 +12,10 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <!-- The collector made for speed, not the one made for size: less time per drawing, and 2.5 KB more. -->
+    <!-- Built for size (Oz) with the collector made for speed: about 10 % less time per drawing, and 2.5 KB more. The loop switches
+         (NetWasmManagedLoopUnrolling and its like) gain nothing that can be measured. NetWasmManagedMethodInlining=Enabled takes about 10 %
+         more off, for 0.6 MB more to download (gzip) and twice the build's time; O3 needs more than 11 GB to build.
+         tools/benchmarks/dotnet/NetWasm has the same setting. -->
     <NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>
   </PropertyGroup>
   <ItemGroup>

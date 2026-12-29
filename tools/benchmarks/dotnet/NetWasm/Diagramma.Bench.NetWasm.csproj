@@ -13,6 +13,8 @@
     <DefineConstants>$(DefineConstants);ENGINE_$(Engine.ToUpperInvariant())</DefineConstants>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- As the live editor and the extension for VS Code are built (src/Diagramma.Editor.Web). -->
+    <NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Engines.cs" Link="Engines.cs" />
