@@ -81,6 +81,18 @@ layout. A narrow host that shrinks text is the host's decision.
   - [ ] The extension on Windows: `Build-Vsix.ps1`, then `tests/Run-ExtensionTest.ps1`.
   - [ ] By the owner, once the repository is public: the Marketplace's trusted publishing for `trackd.diagramma` and `vscode.yml`, then that workflow
         with `publish`. The first version may have to be uploaded by hand on the Marketplace's page, for there is no extension yet to give the right to.
+- [ ] More for 0.1 (owner, 2026-12-29):
+  - [ ] `Diagramma`, the PowerShell module: nine commands, C# (`lane/pwsh-module`).
+  - [ ] Smaller SVG for every type, then time and memory of `state-large`; then the browser measured again (`lane/lean`).
+  - [ ] The editor: values by field and drag, a builder call for shared flowchart colours, opening files and Mermaid Live links, version history,
+        embed code, the preview in its own tab (`lane/editor-2`). Done: every type built from its bar, the C# view as a `dotnet run` file.
+  - [ ] Pictures that carry their Mermaid source, one-click fixes, a drawing of what changed between two versions.
+  - [x] A README with a picture, the shortest call first, and an honest comparison. Its figures are renewed with the last benchmark run.
+  - [ ] `Diagramma.Cli`, the command `diagramma`: the basic options of Mermaid's own command, Markdown kept current with `--check`, an MCP server
+        for AI assistants, and the projects of a solution as a diagram (`lane/cli`).
+  - [ ] `Diagramma.Markdig` (`lane/markdig`).
+  - [ ] A Blazor component, an ASP.NET helper, and an ER diagram from an EF Core model, as packages of their own (`lane/packages`).
+  - [ ] `nuget.yml` and nuget.org's policy cover every new package.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on
       GitHub while the repository is private (owner), so it will likely lapse on 2027-01-05. Once public: start it again on nuget.org's
       Trusted Publishing page, then run the workflow with `check`, which publishes nothing, or go straight to `publish`.

@@ -1,38 +1,41 @@
 # Diagramma
 
-Diagramma is a .NET 10 library that parses [Mermaid](https://mermaid.js.org/)
-source and draws it as SVG, PNG, a terminal image (sixel, kitty or iTerm2) or
-terminal text. It runs in-process, with no browser, Node.js or JavaScript
-engine, and it is trimming and Native AOT compatible. It also has fluent C#
-builders, and a syntax tree (experimental) with source spans and diagnostics for editors.
+Mermaid diagrams in .NET, as SVG, PNG or in the terminal. No browser, no Node.js, no JavaScript, no other packages.
 
-> **Status:** 0.1. The API can still change before 1.0.
-
-The reference is Mermaid 13.0.0. Diagramma aims to draw every diagram so that
-it means the same as Mermaid's: the same elements, text, relationships,
-grouping, order, direction, values and authored styling, and the same decision
-about which source is valid. It does not aim for pixel-identical output.
-
-## Install
+![Twelve diagrams drawn by Diagramma: flowchart, sequence, class, state, entity relationship, architecture, Sankey, mindmap, Git, radar, XY chart and use case](https://raw.githubusercontent.com/trackd/diagramma/main/docs/guide/images/gallery.png)
 
 ```
 dotnet add package Diagramma
 ```
 
-## Quick start
-
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
-// Text in any terminal. Invalid source throws a MermaidException, whose message shows the line; the Try calls return false.
-TextScene text = MermaidDiagram.ArrangeText("flowchart LR\nA[Start] --> B{Ready?}");
-Console.WriteLine(text.ToText(CellCharset.Unicode));
-
-// Or build the diagram in C#; every text is literal, never syntax.
-var flow = MermaidDiagram.Flowchart().Node("Cart").Decision("paid", "Paid?").Edge("Cart", "paid", "check out");
-File.WriteAllText("cart.svg", flow.ToSvg());
+string svg = MermaidDiagram.ToSvg("""
+    flowchart LR
+    Cart --> Paid{Paid?}
+    Paid -->|yes| Ship
+    Paid -->|no| Remind
+    """);
 ```
+
+Or build the diagram in C#, from your own data. Every text is literal, never syntax:
+
+```csharp
+string svg = MermaidDiagram.Flowchart()
+    .Node("Cart")
+    .Decision("paid", "Paid?")
+    .Edge("Cart", "paid", "check out")
+    .ToSvg();
+```
+
+- **Every type of Mermaid 13**, with the same meaning as mermaid.js: the same elements, text, order and links, though not the same pixels.
+- **Fast:** a flowchart of 200 boxes takes about 1 ms.
+- **For .NET 10 and newer**, trimming and Native AOT included.
+- **Safe with other people's sources:** nothing is ever fetched or run, sizes are limited, and `SecurityProfile` narrows it further.
+- **An editor too:** [an extension for VS Code](https://github.com/trackd/diagramma/blob/main/docs/guide/vscode.md) and [`<diagramma-editor>` for your own page](https://github.com/trackd/diagramma/blob/main/docs/guide/editor.md), where diagrams are changed with the mouse and turned into C#.
+
+> **Status:** 0.1. The API can still change before 1.0.
 
 ## Output formats
 
@@ -86,6 +89,26 @@ front matter so mermaid.js shows the same look. See
 
 `ChartModel` draws charts of your own data without Mermaid, also while the data changes. See
 [Charts from data](https://github.com/trackd/diagramma/blob/main/docs/guide/charts.md) and `samples/LiveChart.cs`.
+
+## Compared with the others
+
+The .NET libraries that draw Mermaid, each in its newest version on 2026-12-29:
+
+| | Diagramma | ChartForgeX | Meziantou | Mermaider | CanvasNet |
+|---|---|---|---|---|---|
+| Draws, of 231 valid sources | **229** | 166 | 155 | 138 | 82 |
+| Flowchart of 200 boxes, SVG | **1.0 ms** | 58.0 ms | 2.0 ms | 8.6 ms | not measured |
+
+152 of the 231 sources are our own test files, which favours us. On 48 examples by others, ChartForgeX draws 47 and Diagramma 46: it
+refuses the two that Mermaid 13 refuses.
+
+Where another choice may suit you better:
+
+- **In a web page that can run JavaScript**, use Mermaid itself. It is a quarter of the size of Diagramma as WebAssembly, and faster on most flowcharts.
+- **For the smallest Native AOT program**, Meziantou's library is about half the size, and as fast on small diagrams.
+- **Math labels and the hand-drawn look** are not there yet.
+
+[All results](https://github.com/trackd/diagramma/tree/main/docs/internal/benchmarks), with what was measured and how to repeat it.
 
 ## More
 

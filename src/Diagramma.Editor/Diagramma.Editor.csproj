@@ -6,11 +6,13 @@
     <PackageId>Diagramma.Editor</PackageId>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
     <Description>Reads and changes Mermaid sources for editors: elements, groups and links with their places in the text, edits that leave the rest of the text as it is, and the C# that builds the same diagram. Trimming and Native AOT compatible.</Description>
     <PackageTags>mermaid;diagram;editor</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\icon.png" Pack="true" PackagePath="\" />
     <None Include="README.md" Pack="true" PackagePath="\" />
     <ProjectReference Include="../Diagramma/Diagramma.csproj" />
     <InternalsVisibleTo Include="Diagramma.Editor.Tests" />
