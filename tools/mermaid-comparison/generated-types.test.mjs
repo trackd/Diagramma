@@ -23,10 +23,13 @@ const pinned = {
   eventmodeling: [40, 40, 40, 0], json: [40, 40, 38, 2], yaml: [40, 40, 40, 0],
 };
 
+// Drawn here alone, by a ruling (deliberate-differences.json): sankey names in Hebrew and with an emoji.
+const oursAlone = { sankey: 2 };
+
 test('the generated sources are accepted, mean and measure what Mermaid 13 makes of them', { skip: !process.env.DIAGRAMMA_SVG_EXPORTER }, async () => {
   process.env.DIAGRAMMA_EXPORTER ??= process.env.DIAGRAMMA_SVG_EXPORTER;
   const { compareTypes, table } = await import('./generated-types.mjs'), rows = table(await compareTypes(generatedTypeCases(40)));
-  for (const { type, crash, refused, extra } of rows) assert.deepEqual({ type, crash, refused, extra }, { type, crash: 0, refused: 0, extra: 0 });
+  for (const { type, crash, refused, extra } of rows) assert.deepEqual({ type, crash, refused, extra }, { type, crash: 0, refused: 0, extra: oursAlone[type] ?? 0 });
   assert.deepEqual(Object.fromEntries(rows.map(row => [row.type, [row.both, row.meaning, row.size, row.ruled]])), pinned);
 });
 
@@ -37,7 +40,7 @@ test('the generated sources are drawn as terminal text without cutting a label',
   process.env.DIAGRAMMA_EXPORTER ??= process.env.DIAGRAMMA_SVG_EXPORTER;
   const { compareTypesText, textTable } = await import('./generated-types.mjs'), rows = textTable(await compareTypesText(generatedTypeCases(40)));
   for (const { type, crash, refused, extra, cut } of rows)
-    assert.deepEqual({ type, crash, refused, extra, cut }, { type, crash: 0, refused: tooWide[type] ?? 0, extra: 0, cut: 0 });
+    assert.deepEqual({ type, crash, refused, extra, cut }, { type, crash: 0, refused: tooWide[type] ?? 0, extra: oursAlone[type] ?? 0, cut: 0 });
   // What is left is by a ruling, such as the type of a ZenUML result (`r:Record`), which 13's SVG shows and its text leaves out.
   assert.equal(rows.reduce((sum, row) => sum + row.text, 0), 916);
 });
