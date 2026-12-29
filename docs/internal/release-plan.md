@@ -101,7 +101,8 @@ layout. A narrow host that shrinks text is the host's decision.
         `publish`. It has not run on GitHub yet. After that the guide's "Get the module" can say `Install-PSResource Diagramma`.
 - [ ] The command line, in 0.1: `src/Diagramma.Cli`, the .NET tool `Diagramma.Cli` ([guide](../guide/command-line.md)).
   - [x] Drawing with mmdc's options, `docs`, `projects` and `mcp`, with tests. `nuget.yml` packs it beside the other two.
-  - [ ] Whether `mcp` stays written by hand or takes the ModelContextProtocol package: by measure.
+  - [x] `mcp` is written by hand: it answers after 90 ms and adds no dependency.
+  - [ ] `mcp` against a real client.
   - [ ] The same pictures from `diagramma docs` on Linux as on Windows.
   - [ ] By the owner, before the first `publish`: nuget.org's trusted publishing policy has to cover `Diagramma.Cli` too.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on
