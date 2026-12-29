@@ -181,12 +181,116 @@ it('a click in the drawing marks the code, and the caret in the code marks the d
     await at.close();
 });
 
-it('a type that is changed in its text says so, and a click finds the text', async () => {
-    const at = await site.open({ source: 'pie title Fruit\n  "Pears" : 3\n  "Plums" : 5\n' }), { page } = at;
-    assert.equal(await page.locator('#palette').isVisible(), false);
-    assert.match(await page.locator('#status').innerText(), /in the code/);
-    await at.click('Pears');
-    assert.match(await page.evaluate(() => { const s = inside.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), /Pears/);
+// The types whose elements are their statements: `a` and `b` are drawn words of two that stand one after the other.
+const statements = {
+    pie: ['pie title Fruit\n  %% kept\n  "Pears" : 3\n  "Plums" : 5\n', 'Pears', 'Plums'],
+    mindmap: ['mindmap\n  %% kept\n  Root\n    Pears\n      Green\n    Plums\n', 'Pears', 'Plums'],
+    timeline: ['timeline\n  %% kept\n  Pears : one\n  Plums : two\n', 'Pears', 'Plums'],
+    gantt: ['gantt\n  %% kept\n  dateFormat YYYY-MM-DD\n  Pears :2026-01-01, 9d\n  Plums :2026-01-02, 9d\n', 'Pears', 'Plums'],
+    git: ['gitGraph\n  %% kept\n  commit id: "Pears"\n  commit id: "Plums"\n', 'Pears', 'Plums'],
+    kanban: ['kanban\n  %% kept\n  Pears\n    c1[Pick]\n  Plums\n    c2[Wash]\n', 'Pears', 'Plums'],
+    wardley: ['wardley-beta\n  %% kept\n  component Pears [0.7, 0.3]\n  component Plums [0.3, 0.7]\n', 'Pears', 'Plums'],
+    architecture: ['architecture-beta\n  %% kept\n  service p(server)[Pears]\n  service q(database)[Plums]\n  p:R -- L:q\n', 'Pears', 'Plums'],
+    c4: ['C4Context\n  %% kept\n  System(p, "Pears")\n  System(q, "Plums")\n', 'Pears', 'Plums'],
+    usecase: ['usecase-beta\n  %% kept\n  actor Pears\n  actor Plums\n', 'Pears', 'Plums', 'Pears("Cherries")'],
+    treemap: ['treemap-beta\n  %% kept\n  "Pears": 4\n  "Plums": 5\n', 'Pears', 'Plums'],
+};
+
+// The fourth is what a rename writes where the id stays.
+for (const [type, [source, a, b, renamed = 'Cherries']] of Object.entries(statements)) {
+    if (only && !only.includes(type)) continue;
+
+    it(`${type}: select, rename, add behind, move and delete a statement`, async () => {
+        const at = await site.open({ source }), { page } = at;
+        const now = test => page.waitForFunction(test => new RegExp(test).test(inside.getElementById('source').value), test);
+        const field = value => page.waitForFunction(value => inside.querySelector('#details textarea')?.value === value, value);
+        await at.click(a);
+        await field(a);
+        await page.keyboard.press('Alt+ArrowDown');
+        await now(`${b}[^]*${a}`);
+        await field(a);
+        await page.locator('#tools button[aria-label="Move up"]').click();
+        await now(`${a}[^]*${b}`);
+        await at.drawn();
+        assert.equal(await at.source(), source);
+        await page.locator('#stage').focus();
+        await page.keyboard.press('F2');
+        await page.locator('.rename').fill('Cherries');
+        await page.keyboard.press('Enter');
+        await now('Cherries');
+        await field('Cherries');
+        await page.keyboard.press('Tab');
+        await page.locator('.rename').fill('Figs');
+        await page.keyboard.press('Enter');
+        await now(`Cherries[^]*Figs[^]*${b}`);
+        await field('Figs');
+        await page.keyboard.press('Delete');
+        await now(`^[^]*Cherries(?![^]*Figs)[^]*${b}`);
+        await field('Cherries');
+        await at.drawn();
+        assert.equal(await at.source(), source.replace(a, renamed));
+        await page.keyboard.press('Control+z');
+        await now('Figs');
+        await at.close();
+    });
+}
+
+it('double click renames a statement, and what is selected is dragged to the place of another', async () => {
+    const at = await site.open({ source: 'timeline\n  Pears : one\n  Plums : two\n  Figs : three\n' }), { page } = at;
+    await at.doubleClick('Pears');
+    await page.locator('.rename').fill('Cherries');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Cherries/.test(inside.getElementById('source').value));
+    await at.drawn();
+    await at.drag(await at.at('Cherries'), await at.at('Figs'));
+    await page.waitForFunction(() => /Plums[^]*Figs[^]*Cherries : one/.test(inside.getElementById('source').value));
+    await at.drawn();
+    // One step to undo.
+    await page.keyboard.press('Control+z');
+    await at.drawn();
+    assert.equal(await at.source(), 'timeline\n  Cherries : one\n  Plums : two\n  Figs : three\n');
+    await at.close();
+});
+
+it('a value takes a number, and a refusal says why', async () => {
+    const at = await site.open({ source: 'xychart-beta\n  x-axis [Jan, Feb]\n  bar [12, 18]\n' }), { page } = at;
+    await page.evaluate(() => { const s = inside.getElementById('source'); s.focus(); const p = s.value.indexOf('12'); s.setSelectionRange(p + 1, p + 1); });
+    await page.waitForFunction(() => inside.querySelector('#details textarea')?.value === '12');
+    await page.locator('#details textarea').fill('many');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /needs a number/.test(inside.querySelector('.toast')?.textContent ?? inside.textContent));
+    await page.locator('#details textarea').fill('13.5');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /bar \[13\.5, 18\]/.test(inside.getElementById('source').value));
+    await at.close();
+});
+
+it('a click on a slice of a pie selects that slice', async () => {
+    const at = await site.open({ source: 'pie showData\n  "Computing" : 4200\n  "Databases" : 2650\n  "Storage" : 980\n  "Network" : 740\n  "Logs" : 1130\n' }), { page } = at;
+    for (const [percent, name] of [['43%', 'Computing'], ['27%', 'Databases'], ['10%', 'Storage'], ['8%', 'Network'], ['12%', 'Logs']]) {
+        await page.locator('#stage').focus();
+        await page.keyboard.press('Escape');
+        await at.click(percent);
+        assert.equal(await page.inputValue('#details textarea'), name, percent);
+    }
+    await at.close();
+});
+
+it('a line that is not drawn as a part is changed from the code', async () => {
+    const at = await site.open({ source: 'quadrantChart\n  x-axis Low --> High\n  Pears: [0.3, 0.6]\n' }), { page } = at;
+    await page.evaluate(() => { const s = inside.getElementById('source'); s.focus(); const p = s.value.indexOf('Low') + 1; s.setSelectionRange(p, p); });
+    await page.waitForFunction(() => inside.querySelector('#details textarea')?.value === 'Low');
+    await page.locator('#details textarea').fill('Cheap');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /x-axis Cheap --> High/.test(inside.getElementById('source').value));
+    await at.close();
+});
+
+it('adds at the end when nothing is selected', async () => {
+    const at = await site.open({ source: 'pie\n  "Pears" : 3\n  "New" : 5\n' }), { page } = at;
+    await page.locator('.palette-item').click();
+    await page.locator('.rename').press('Enter');
+    await page.waitForFunction(() => /"New" : 5\n\s+"New 2" : 5/.test(inside.getElementById('source').value));
     await at.close();
 });
 

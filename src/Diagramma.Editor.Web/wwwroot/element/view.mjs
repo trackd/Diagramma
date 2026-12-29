@@ -113,14 +113,28 @@ export class DrawingView extends EventTarget {
         if (x || y) this.pan(x, y);
     }
 
+    // The smallest of these parts that the shape at a place lies in.
+    #shapeAt(point, parts) {
+        const toScreen = this.#svg?.getScreenCTM();
+        if (!toScreen) return null;
+        const at = new DOMPoint(point.x, point.y).matrixTransform(toScreen), back = toScreen.inverse();
+        for (const shape of [...this.#svg.querySelectorAll('path')].reverse()) {
+            const matrix = shape.getScreenCTM();
+            if (!matrix || getComputedStyle(shape).fill === 'none' || !shape.isPointInFill(at.matrixTransform(matrix.inverse()))) continue;
+            const box = shape.getBoundingClientRect(), a = new DOMPoint(box.left, box.top).matrixTransform(back), b = new DOMPoint(box.right, box.bottom).matrixTransform(back);
+            const found = parts.find(part => holds(part, { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }));
+            if (found) return found;
+        }
+        return null;
+    }
+
     /** The part at a place: the smallest box around it, or a link's line close by. */
     partAt(point, wanted = () => true) {
-        let best = null, area = Infinity;
-        for (const part of this.#parts) {
-            if (part.kind === 'edge' || !wanted(part)) continue;
-            if (point.x < part.x || point.x > part.x + part.w || point.y < part.y || point.y > part.y + part.h) continue;
-            if (part.w * part.h < area) { best = part; area = part.w * part.h; }
-        }
+        const under = this.#parts.filter(part => part.kind !== 'edge' && wanted(part) && point.x >= part.x && point.x <= part.x + part.w && point.y >= part.y && point.y <= part.y + part.h)
+            .sort((a, b) => a.w * a.h - b.w * b.h);
+        let best = under[0] ?? null;
+        // Boxes that cross, as those of a pie's slices do: the shape under the pointer says which.
+        if (under.length > 1 && !holds(under[1], best)) best = this.#shapeAt(point, under) ?? best;
         if (best && best.kind !== 'group') return best;
         let near = 9 / this.#zoom, line = null;
         for (const { part, points } of this.lines()) {
@@ -290,3 +304,5 @@ function distance(p, a, b) {
     const t = length ? Math.max(0, Math.min(1, ((p.x - a.x) * x + (p.y - a.y) * y) / length)) : 0;
     return Math.hypot(p.x - a.x - t * x, p.y - a.y - t * y);
 }
+
+const holds = (outer, inner) => inner.x >= outer.x - 2 && inner.y >= outer.y - 2 && inner.x + inner.w <= outer.x + outer.w + 2 && inner.y + inner.h <= outer.y + outer.h + 2;

@@ -6,6 +6,8 @@ const ns = 'http://www.w3.org/2000/svg';
 const colors = [['Red', '#ffd9d4'], ['Orange', '#ffe4c4'], ['Yellow', '#fff3bf'], ['Green', '#d3f2d9'], ['Teal', '#c9f1ea'], ['Blue', '#d3e5ff'], ['Purple', '#e6dcff'], ['Grey', '#e3e8ee']];
 // What the palette shows before "More": the shapes people reach for most.
 const paletteSize = 8;
+// What a statement takes, as C# says it for the types whose elements are their statements.
+const can = { rename: 1, remove: 2, add: 4, up: 8, down: 16 };
 const messages = { sequence: 'Message', class: 'Relation', state: 'Transition', er: 'Relation' };
 
 const isFlow = type => type === 'flowchart' || type === 'swimlane';
@@ -47,7 +49,11 @@ export class Designer extends EventTarget {
 
     get model() { return this.#model; }
     get editable() { return this.#model?.editable === true && !this.#paused; }
+    /** The type has no boxes and links to edit here: its elements are its statements, and each says what it takes. */
+    get items() { return this.#model?.items === true && !this.#paused; }
     #paused = false;
+
+    #can(what, thing = this.#selected) { return !!thing && (this.editable || this.items && (thing.actions & can[what]) !== 0); }
 
     /** The code has a mistake: nothing can be changed by mouse, but the palette keeps its place. */
     pause() {
@@ -67,7 +73,7 @@ export class Designer extends EventTarget {
     }
 
     /** What an outsider may know of a thing. */
-    about(thing) { return { kind: this.#isLink(thing) || thing.partKind === 'edge' ? 'link' : this.#isGroup(thing) || thing.partKind === 'group' ? 'group' : 'element', id: thing.id ?? null }; }
+    about(thing) { return { kind: this.#isLink(thing) || thing.partKind === 'edge' || this.items && thing.kind === 'link' ? 'link' : this.#isGroup(thing) || thing.partKind === 'group' ? 'group' : 'element', id: thing.id ?? null }; }
 
     /** A new drawing. The selection stays on the same element when there still is one. */
     update(model, parts, source = '') {
@@ -78,11 +84,12 @@ export class Designer extends EventTarget {
         this.#model = model;
         this.#parts = parts;
         this.#join();
-        for (const thing of this.#things()) thing.range = rangeOf(thing, source);
-        if (paused || type !== model?.type || this.#palette.hidden === this.editable) this.#showPalette();
+        for (const thing of this.items ? this.#elements() : this.#things()) thing.range = rangeOf(thing, source);
+        if (paused || type !== model?.type || this.#palette.hidden === (this.editable || this.items)) this.#showPalette();
         let next = null;
         if (pending && model) {
-            if (pending.element) next = this.#elements().find(e => !known.has(e.id)) ?? null;
+            if (pending.item) next = this.#written(pending);
+            else if (pending.element) next = this.#elements().find(e => !known.has(e.id)) ?? null;
             else if (pending.link) next = this.#links().find(l => l.span.start <= pending.at && l.span.start + l.span.length >= pending.at) ?? this.#links().at(-1) ?? null;
         }
         next ??= old && this.#same(old);
@@ -107,6 +114,23 @@ export class Designer extends EventTarget {
         return this.#elements().find(e => e.id === old.id) ?? this.#groups().find(g => g.id === old.id);
     }
 
+    // The statement that an edit wrote or moved.
+    #written({ at = -1, length = 0, item }) {
+        const all = this.#elements();
+        if (item.kind) return all.find(e => e.kind === item.kind && e.label === item.label && e.span.start >= at && e.span.start <= at + length) ?? null;
+        return all.find(e => e.labelSpan.length && e.labelSpan.start === at) ?? all.find(e => e.span.start === at) ?? this.#around(at, 0);
+    }
+
+    // The smallest statement that holds a piece of the text.
+    #around(start, length) {
+        let best = null;
+        for (const element of this.#elements()) {
+            const { span } = element;
+            if (span.start <= start && span.start + span.length >= start + length && (!best || span.length <= best.span.length)) best = element;
+        }
+        return best;
+    }
+
     // The engine's parts and the model's elements are two lists of the same things: joined by id, and links by their place in the text.
     #join() {
         this.#partOf = new Map();
@@ -127,6 +151,16 @@ export class Designer extends EventTarget {
             }
             // Links that share a statement (`a & b --> c`) are drawn in the order they are written.
             for (const link of left) pair(link, edges.find(e => !this.#thingOf.has(e) && e.start < link.span.start + link.span.length && e.start + e.length > link.span.start));
+        } else if (this.items) {
+            // A part is drawn for a statement, for the start of one, or for something in one.
+            const exact = new Map(), first = new Map();
+            for (const element of this.#elements()) {
+                exact.set(`${element.span.start} ${element.span.length}`, element);
+                if (!first.has(element.span.start)) first.set(element.span.start, element);
+            }
+            const left = this.#parts.filter(part => part.length > 0 && (!exact.has(`${part.start} ${part.length}`) || (pair(exact.get(`${part.start} ${part.length}`), part), false)));
+            const inside = left.filter(part => !first.has(part.start) || (pair(first.get(part.start), part), false));
+            for (const part of inside) { const element = this.#around(part.start, part.length); if (element) pair(element, part); }
         } else {
             for (const part of this.#parts) pair({ partOnly: true, id: part.id, partKind: part.kind, label: part.id, span: { start: part.start, length: part.length } }, part);
         }
@@ -145,7 +179,8 @@ export class Designer extends EventTarget {
     /** The smallest thing whose text holds a place in the code. */
     thingAtText(offset) {
         let best = null;
-        for (const thing of this.#things()) {
+        // A statement that the drawing has no part for, such as an axis, is found in the code alone.
+        for (const thing of this.items ? this.#elements() : this.#things()) {
             const { start, length } = thing.range;
             if (length === 0 || offset < start || offset > start + length) continue;
             if (!best || length < best.range.length) best = thing;
@@ -175,9 +210,9 @@ export class Designer extends EventTarget {
     #describe(thing) {
         if (this.#isPart(thing)) return `${thing.partKind === 'edge' ? 'Link' : ''} ${thing.label}`.trim();
         if (this.#isLink(thing)) return `${this.#linkWord()} from ${plain(this.#name(thing.from))} to ${plain(this.#name(thing.to))}${thing.label ? `, ${plain(thing.label)}` : ''}`;
-        return `${this.#isGroup(thing) ? 'Group' : this.#kindName(thing.kind)} ${plain(thing.label || thing.id)}`;
+        return `${this.#isGroup(thing) ? 'Group' : this.#kindName(thing.kind)} ${plain(thing.label || (this.items ? '' : thing.id))}`.trim();
     }
-    #kindName(id) { return this.#model.kinds.find(k => k.id === id)?.name ?? { start: 'Start', end: 'End' }[id] ?? 'Element'; }
+    #kindName(id) { return this.#model.kinds.find(k => k.id === id)?.name ?? { start: 'Start', end: 'End' }[id] ?? (this.items ? id[0].toUpperCase() + id.slice(1) : 'Element'); }
     #linkWord() { return messages[this.#model?.type] ?? 'Link'; }
 
     // ---- What is drawn over the drawing ----
@@ -259,6 +294,12 @@ export class Designer extends EventTarget {
             return;
         }
         this.#drag = null;
+        // What is selected can be dragged to the place of another beside it; anything else moves the drawing.
+        if (event.button === 0 && this.items && (this.#can('up') || this.#can('down')) && this.#thingAt(event) === this.#selected) {
+            this.#drag = { kind: 'move', id: event.pointerId, start: { x: event.clientX, y: event.clientY }, target: null, moved: false };
+            this.#stage.setPointerCapture(event.pointerId);
+            return;
+        }
         this.#view.startPan(event);
     }
 
@@ -274,7 +315,7 @@ export class Designer extends EventTarget {
     #dropDrag() {
         this.#drag?.ghost?.remove();
         this.#drag = null;
-        this.#stage.classList.remove('is-linking');
+        this.#stage.classList.remove('is-linking', 'is-moving');
         this.#paint();
     }
 
@@ -286,6 +327,14 @@ export class Designer extends EventTarget {
             this.#drag.line.to = to;
             if (this.#model.type === 'sequence') this.#drag.line.from.y = to.y;
             this.#drag.target = this.#target(event);
+            this.#paint();
+            return;
+        }
+        if (this.#drag?.kind === 'move' && this.#drag.id === event.pointerId) {
+            this.#drag.moved ||= Math.hypot(event.clientX - this.#drag.start.x, event.clientY - this.#drag.start.y) > 6;
+            if (!this.#drag.moved) return;
+            this.#stage.classList.add('is-moving');
+            this.#drag.target = this.#besideAt(event);
             this.#paint();
             return;
         }
@@ -304,6 +353,27 @@ export class Designer extends EventTarget {
             if (part && Math.abs(centre(part).x - x) < near) { near = Math.abs(centre(part).x - x); best = element; }
         }
         return best;
+    }
+
+    // Those that the selection can change places with, one step after another.
+    #beside() {
+        const thing = this.#selected, all = this.#elements().filter(e => e.group === thing.group && e.actions & (can.up | can.down)), at = all.indexOf(thing);
+        let first = at, last = at;
+        while (first > 0 && all[first].actions & can.up) first--;
+        while (last < all.length - 1 && all[last].actions & can.down) last++;
+        return at < 0 ? [] : all.slice(first, last + 1);
+    }
+
+    // The one beside the selection that is, or holds, what is under the pointer.
+    #besideAt(event) {
+        const beside = this.#beside(), byId = new Map(this.#elements().map(e => [e.id, e]));
+        for (let thing = this.#thingAt(event); thing; thing = byId.get(thing.group)) if (beside.includes(thing)) return thing === this.#selected ? null : thing;
+        return null;
+    }
+
+    async #moveTo(target) {
+        const beside = this.#beside(), steps = beside.indexOf(target) - beside.indexOf(this.#selected);
+        for (let step = 0; step < Math.abs(steps); step++) if (!await this.move(steps < 0 ? -1 : 1, step > 0)) return;
     }
 
     #target(event) {
@@ -332,6 +402,12 @@ export class Designer extends EventTarget {
             else if (this.#model.type !== 'sequence') await this.addConnected(drag.from);
             return;
         }
+        if (drag?.kind === 'move' && drag.id === event.pointerId) {
+            const target = drag.moved ? this.#besideAt(event) : null;
+            this.#dropDrag();
+            if (target) await this.#moveTo(target);
+            return;
+        }
         if (this.#view.panned || event.button !== 0 || this.#isOwn(event.target) || event.target.closest('.handle')) return;
         this.select(this.#thingAt(event));
     }
@@ -346,7 +422,8 @@ export class Designer extends EventTarget {
         const thing = this.#selected, plainKey = !event.ctrlKey && !event.metaKey && !event.altKey;
         const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
         let used = true;
-        if (arrows[event.key] && plainKey) {
+        if (this.items && event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) this.move(event.key === 'ArrowUp' ? -1 : 1);
+        else if (arrows[event.key] && plainKey) {
             if (event.shiftKey) this.#view.pan(...arrows[event.key].map(v => -60 * v));
             else this.#go(...arrows[event.key]);
         } else if ((event.key === 'Enter' || event.key === 'F2') && plainKey) this.rename();
@@ -356,6 +433,7 @@ export class Designer extends EventTarget {
             else if (thing) this.select(null);
             else used = false;
         } else if (event.key === 'Tab' && plainKey && !event.shiftKey && thing && this.editable && !this.#isLink(thing) && !this.#isGroup(thing)) this.addConnected(thing);
+        else if (this.items && plainKey && !event.shiftKey && (event.key === 'Tab' && this.#can('add') || event.key.toLowerCase() === 'n')) this.addAfter();
         else if (event.key.toLowerCase() === 'n' && plainKey && this.editable) this.add();
         else if (event.key.toLowerCase() === 'c' && plainKey && this.editable && thing && !this.#isGroup(thing)) { this.#openPanel(true); this.#details.querySelector('.connect-to')?.focus(); }
         else if ((event.key === 'ContextMenu' || event.key === 'F10' && event.shiftKey) && thing) this.#tools.querySelector('button')?.focus();
@@ -391,14 +469,30 @@ export class Designer extends EventTarget {
 
     // ---- Changes ----
 
-    async #change(change, next = null) {
+    async #change(change, next = null, joined = false) {
         this.#next = next;
-        const answer = await this.#edit(change, select => { if (next && select) next.at = select.start; });
+        const answer = await this.#edit(change, select => { if (next && select) { next.at = select.start; next.length = select.length; } }, joined);
         if (answer?.error) {
             this.#next = null;
             this.#shell.toast(answer.error, true);
         }
         return !answer?.error;
+    }
+
+    /** A new statement behind the selection, or behind the last that takes one. */
+    addAfter() {
+        const last = this.#can('add') ? this.#selected : this.#elements().findLast(e => !e.group && e.actions & can.add) ?? this.#elements().findLast(e => e.actions & can.add);
+        if (!last) { this.#shell.toast('Nothing can be added here.', true); return false; }
+        return this.#change({ op: 'addAfter', id: last.id, label: this.#freshLabel() }, { item: {}, rename: true });
+    }
+
+    /** The selection changes places with the one before it (-1) or behind it (1). */
+    async move(step, joined = false) {
+        const thing = this.#selected;
+        if (!this.#can(step < 0 ? 'up' : 'down')) { if (thing) this.#shell.say('It is the last on that side'); return false; }
+        const done = await this.#change({ op: step < 0 ? 'moveUp' : 'moveDown', id: thing.id }, { item: thing }, joined);
+        if (done) this.#shell.say(step < 0 ? 'Moved before the last one' : 'Moved behind the next one');
+        return done;
     }
 
     add(kind = this.#model.kinds[0]?.id, more = {}) {
@@ -411,7 +505,7 @@ export class Designer extends EventTarget {
         const used = new Set(this.#elements().map(e => e.label));
         if (this.#model.type === 'state' && kind !== 'state') return '';
         let label = word;
-        for (let n = 2; used.has(label); n++) label = `${word}${this.#model.isFlow(type) ? ' ' : ''}${n}`;
+        for (let n = 2; used.has(label); n++) label = `${word}${isFlow(this.#model.type) || this.items ? ' ' : ''}${n}`;
         return label;
     }
 
@@ -441,7 +535,18 @@ export class Designer extends EventTarget {
 
     remove() {
         const thing = this.#selected;
-        if (!thing || !this.editable) return;
+        if (!thing || !this.editable && !this.items) return;
+        if (this.items) {
+            if (!this.#can('remove')) { this.#shell.toast('This cannot go by itself: delete what it is in.', true); return; }
+            // What is before it keeps its place in the text, and so its id.
+            const near = this.#elements().filter(e => e.group === thing.group && e.span.start < thing.span.start).at(-1)?.id ?? thing.group;
+            this.#change({ op: 'delete', id: thing.id }).then(ok => {
+                if (!ok) return;
+                this.#shell.say('Deleted');
+                this.select(this.#elements().find(e => e.id === near) ?? null);
+            });
+            return;
+        }
         // The next arrow key goes on from a neighbour.
         const link = this.#links().find(l => l.to === thing.id || l.from === thing.id);
         const neighbour = !this.#isLink(thing) && link ? link.to === thing.id ? link.from : link.to : null;
@@ -459,7 +564,9 @@ export class Designer extends EventTarget {
 
     rename() {
         const thing = this.#selected;
-        if (!thing || !this.editable || this.#isPart(thing) || ['start', 'end', 'choice', 'fork', 'join'].includes(thing.kind) && this.#model.type === 'state') return;
+        if (this.items && thing && !this.#can('rename')) { this.#shell.say('This has no text of its own'); return; }
+        if (!thing || !this.editable && !this.items || this.#isPart(thing) || ['start', 'end', 'choice', 'fork', 'join'].includes(thing.kind) && this.#model.type === 'state') return;
+        if (!this.#partOf.has(thing)) { this.#openPanel(true); this.#details.querySelector('[data-key=label]')?.focus(); return; }
         this.#endRename(false);
         const field = h('textarea', { class: 'rename', rows: '1', 'aria-label': this.#isLink(thing) ? 'Label' : 'Name', autocomplete: 'off', spellcheck: 'false' });
         field.value = thing.label ?? '';
@@ -514,13 +621,18 @@ export class Designer extends EventTarget {
 
     #rename(thing, label) {
         if (this.#isLink(thing)) return this.#send({ op: 'linkLabel', index: thing.index, label });
-        if (label) return this.#send({ op: 'rename', id: thing.id, label });
+        if (label) return this.#change({ op: 'rename', id: thing.id, label }, this.items ? { item: {} } : null);
     }
 
     // ---- The palette ----
 
     #showPalette() {
-        this.#palette.hidden = !this.editable;
+        this.#palette.hidden = !this.editable && !this.items;
+        if (this.items) {
+            this.#palette.replaceChildren(h('span', { class: 'palette-title' }, 'Add'),
+                h('button', { type: 'button', class: 'palette-item', title: 'Add behind the selection, or at the end', 'aria-label': 'Add', onclick: () => this.addAfter() }, icon('plus')));
+            return;
+        }
         if (!this.editable) { this.#palette.replaceChildren(); return; }
         const { kinds, type } = this.#model;
         const make = kind => {
@@ -605,14 +717,19 @@ export class Designer extends EventTarget {
 
     #showTools() {
         const thing = this.#selected;
-        if (!thing || !this.editable || this.#renaming || this.#isPart(thing)) { this.#tools.hidden = true; return; }
+        if (!thing || !this.editable && !this.items || this.#renaming || this.#isPart(thing)) { this.#tools.hidden = true; return; }
         const { type } = this.#model, nodes = [];
         const menuButton = (picture, label, open) => {
             const node = h('button', { type: 'button', class: 'quiet tool', title: label, 'aria-label': label, 'aria-haspopup': 'menu' }, picture, icon('down'));
             node.addEventListener('click', () => open(node));
             return node;
         };
-        if (this.#isLink(thing)) {
+        if (this.items) {
+            if (this.#can('rename')) nodes.push(button('pen', 'Rename', () => this.rename()));
+            if (this.#can('add')) nodes.push(button('plus', 'Add after', () => this.addAfter()));
+            if (this.#can('up')) nodes.push(button('up', 'Move up', () => this.move(-1)));
+            if (this.#can('down')) nodes.push(button('down', 'Move down', () => this.move(1)));
+        } else if (this.#isLink(thing)) {
             if (this.#model.linkKinds.length > 1) nodes.push(menuButton(linePicture(thing.kind, type), 'Line and arrowhead', node => this.#lineMenu(node, thing)));
             nodes.push(button('text', 'Label', () => this.rename()));
             if (type === 'sequence') nodes.push(button('plus', 'Add a message below', () => this.addMessage()));
@@ -627,7 +744,7 @@ export class Designer extends EventTarget {
             if (!['start', 'end'].includes(thing.kind)) nodes.push(button('pen', 'Rename', () => this.rename()));
         }
         nodes.push(button('more', 'More', () => this.#openPanel(!this.#details.classList.contains('is-open')), { class: 'quiet only-icon narrow-only' }));
-        nodes.push(button('trash', 'Delete', () => { this.remove(); this.#stage.focus({ preventScroll: true }); }, { class: 'quiet only-icon danger' }));
+        if (this.#can('remove')) nodes.push(button('trash', 'Delete', () => { this.remove(); this.#stage.focus({ preventScroll: true }); }, { class: 'quiet only-icon danger' }));
         this.#tools.replaceChildren(...nodes);
         this.#tools.hidden = false;
         this.#placeTools();
@@ -709,13 +826,13 @@ export class Designer extends EventTarget {
 
     #showDetails() {
         const thing = this.#selected, panel = this.#details;
-        if (!thing || !this.editable || this.#isPart(thing)) {
+        if (!thing || !this.editable && !this.items || this.#isPart(thing)) {
             // Focus must not fall to the page when the panel goes.
             if (panel.contains(this.#shell.focused)) this.#stage.focus({ preventScroll: true });
             // Beside the drawing the panel stays, also while the code has a mistake, or the drawing would jump.
-            const stays = this.#shell.beside && this.#model?.editable === true;
+            const stays = this.#shell.beside && (this.#model?.editable === true || this.#model?.items === true);
             panel.hidden = !stays;
-            panel.replaceChildren(...stays ? [h('p', { class: 'details-hint' }, 'Click something in the drawing to change it, or drag a shape onto the drawing.')] : []);
+            panel.replaceChildren(...stays ? [h('p', { class: 'details-hint' }, this.#model.items ? 'Click something in the drawing to change it.' : 'Click something in the drawing to change it, or drag a shape onto the drawing.')] : []);
             return;
         }
         const focused = panel.contains(this.#shell.focused) ? this.#shell.focused.dataset.key : null;
@@ -726,8 +843,9 @@ export class Designer extends EventTarget {
         const nodes = [h('div', { class: 'details-head' }, h('strong', {}, this.#isLink(thing) ? this.#linkWord() : this.#isGroup(thing) ? 'Group' : this.#kindName(thing.kind)), button('close', 'Close', () => { this.select(null); this.#stage.focus({ preventScroll: true }); }))];
         const text = h('textarea', { rows: String(Math.min(6, (thing.label ?? '').split('\n').length)), 'data-key': 'label', autocomplete: 'off', spellcheck: 'false', value: thing.label ?? '', onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); text.dispatchEvent(new Event('change')); } }, onchange: () => { if (text.value.trim() !== thing.label) this.#rename(thing, text.value.trim()); } });
         const fixed = ['start', 'end'].includes(thing.kind) || type === 'state' && thing.kind !== 'state' && !this.#isLink(thing) && !this.#isGroup(thing);
-        if (!fixed) nodes.push(field(this.#isLink(thing) ? 'Label' : 'Name', text));
-        if (this.#isLink(thing)) {
+        if (this.items ? this.#can('rename') : !fixed) nodes.push(field(this.#isLink(thing) ? 'Label' : this.items ? isNumber(type, thing.kind) ? 'Value' : 'Text' : 'Name', text));
+        if (this.items) nodes.push(...this.#itemRows(thing));
+        else if (this.#isLink(thing)) {
             nodes.push(h('p', { class: 'route' }, h('button', { type: 'button', class: 'as-link', onclick: () => this.#toElement(thing.from) }, plain(this.#name(thing.from))), icon('connect'),
                 h('button', { type: 'button', class: 'as-link', onclick: () => this.#toElement(thing.to) }, plain(this.#name(thing.to)))));
             if (this.#model.linkKinds.length > 1) {
@@ -754,10 +872,24 @@ export class Designer extends EventTarget {
                 h('button', { type: 'button', class: 'as-link', onclick: () => { this.select(l); this.#stage.focus({ preventScroll: true }); } }, `${l.from === thing.id ? 'To' : 'From'} ${plain(this.#name(l.from === thing.id ? l.to : l.from))}${l.label ? `: ${plain(l.label)}` : ''}`))))));
         }
         nodes.push(h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => this.dispatchEvent(new CustomEvent('show-code', { detail: thing })) }, icon('code'), 'Show code'),
-            h('button', { type: 'button', class: 'danger', onclick: () => this.remove() }, icon('trash'), 'Delete')));
+            this.#can('remove') ? h('button', { type: 'button', class: 'danger', onclick: () => this.remove() }, icon('trash'), 'Delete') : null));
         panel.replaceChildren(...nodes);
         panel.hidden = false;
         if (focused) panel.querySelector(`[data-key="${focused}"]`)?.focus();
+    }
+
+    // What a statement is in, what is in it, and what it takes.
+    #itemRows(thing) {
+        const nodes = [], row = [], go = element => h('button', { type: 'button', class: 'as-link', onclick: () => { this.select(element); this.#stage.focus({ preventScroll: true }); } }, `${this.#kindName(element.kind)} ${plain(element.label)}`.trim());
+        const outer = this.#elements().find(e => e.id === thing.group), inner = this.#elements().filter(e => e.group === thing.id);
+        if (outer) nodes.push(h('div', { class: 'field' }, h('span', {}, 'In'), h('div', {}, go(outer))));
+        if (inner.length) nodes.push(h('div', { class: 'field' }, h('span', {}, 'In it'), h('ul', { class: 'link-list' }, inner.slice(0, 30).map(element => h('li', {}, go(element))))));
+        const act = (key, picture, name, does) => row.push(h('button', { type: 'button', 'data-key': key, onclick: does }, icon(picture), name));
+        if (this.#can('add', thing)) act('add', 'plus', 'Add after', () => this.addAfter());
+        if (this.#can('up', thing)) act('up', 'up', 'Move up', () => this.move(-1));
+        if (this.#can('down', thing)) act('down', 'down', 'Move down', () => this.move(1));
+        if (row.length) nodes.push(h('div', { class: 'row' }, row));
+        return nodes;
     }
 
     #toElement(id) {
@@ -765,6 +897,8 @@ export class Designer extends EventTarget {
         if (element) { this.select(element); this.#stage.focus({ preventScroll: true }); }
     }
 }
+
+const isNumber = (type, kind) => kind === 'value' && (type === 'xychart' || type === 'radar') || type === 'sankey' && kind === 'link';
 
 /** Where a thing stands in the text: its name, and the brackets with its label when they follow. */
 function rangeOf({ span = { start: 0, length: 0 }, labelSpan }, source) {

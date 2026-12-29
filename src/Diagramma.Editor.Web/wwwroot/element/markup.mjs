@@ -61,7 +61,7 @@ export const markup = `
           <div id="tools" class="tools" role="toolbar" aria-label="Selected element" hidden></div>
           <p id="empty" class="empty" hidden></p>
         </div>
-        <p id="stage-hint" class="hidden-text">Arrow keys move between elements, Enter renames, Tab adds a connected element, Delete deletes, Escape lets go.</p>
+        <p id="stage-hint" class="hidden-text">Arrow keys move between elements, Enter renames, Tab adds a connected element or one behind, Alt with the up or down arrow moves a line of a chart or a tree, Delete deletes, Escape lets go.</p>
         <aside id="details" class="details" aria-label="Selected element" hidden></aside>
         <div class="foot">
           <span id="status" class="status"></span>

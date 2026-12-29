@@ -6,6 +6,54 @@ You can put it on your own web page as one element, `<diagramma-editor>`. It run
 The part that reads and changes the text of a diagram is a .NET library of its own, `Diagramma.Editor`. Use it when you build an
 editor that is not a web page, or when a program should change diagrams that people wrote.
 
+## Change a diagram in the drawing
+
+Click a part to select it. Its text and what you can do with it are in the panel beside the drawing, and in the small toolbar at the part.
+
+| | Mouse | Keyboard |
+|---|---|---|
+| Rename | Double-click | `F2` or `Enter` |
+| Delete | The bin | `Delete` |
+| Add | The shapes on the left; in a chart, tree or plan the **+** adds one after the selection | `N`; `Tab` adds one that is connected, or after the selection |
+| Move, in a chart, tree or plan | Drag the selected part to another beside it, or use the arrows | `Alt` with the up or down arrow |
+| Connect, in the types with boxes and links | Drag from the edge of a box | `C` |
+
+Each change is one step to undo. A change that Mermaid could not read is refused, with the reason.
+
+Flowchart, swimlane, sequence, class, state and entity relationship diagrams also have shapes or kinds, groups, line styles and colours. The other types have
+these changes:
+
+| Type | Rename, delete, add and move | Only some of these |
+|---|---|---|
+| Agent flow | | Flows: no move. Steps and texts on links: rename |
+| Architecture | Services, groups | Junctions: no text. Links: no add |
+| Block | Blocks | Spaces: no text. Groups: no rename. Links: delete |
+| C4 | Elements, boundaries | Relations: no add |
+| Cynefin | Items | Domains, which have fixed names: delete, add. Transitions: no add |
+| Event modeling | | Frames: no move, as their numbers give the order |
+| Gantt | Tasks, sections | |
+| Git graph | Commits | Branches: no move; deleted with their commits. Merges, cherry-picks: delete. Checkouts: only add after |
+| Ishikawa, mindmap, tree view, treemap | Every node, with what is under it | |
+| Journey | Tasks, sections | |
+| JSON and YAML | Keys, values in lists | Values of keys: rename |
+| Kanban | Cards, columns | |
+| Packet | Fields: the bits after it move along | Fields written as places do not move |
+| Pie | Slices | |
+| Quadrant | Points | Axes, quadrants: rename, delete |
+| Radar | Curves | Axes, values: rename |
+| Railroad | Rules | Symbols: rename |
+| Requirement | Requirements, elements | Relations: delete, move |
+| Sankey | | Nodes: no move. Values: no add |
+| Timeline | Periods, events, sections | |
+| Use case | Actors, use cases | Boundaries: no move. Relations: delete, move |
+| Venn | Sets, unions | Names in a union: rename. Texts: no add |
+| Wardley map | Components | Links: delete, move. Evolutions: delete |
+| XY chart | Series | Axes, categories, values: rename |
+| ZenUML | Participants | Messages: no add |
+
+A new one takes the value of the one before it, or one in the middle. Axes, Gantt sections and some other lines are not parts of the drawing: put the cursor
+on them in the code, and the panel shows them.
+
 ## On your own page
 
 Download `diagramma-editor-<version>.zip` from the [releases](https://github.com/trackd/diagramma/releases) and put its folder on your
@@ -166,8 +214,10 @@ False: The diagram has no such element.
 
 An edit that can't be made leaves the source as it was and says why. No call throws because of what a source says.
 
-Elements and links can be added, renamed, changed and deleted in flowchart, sequence, class, state and entity relationship diagrams;
-`IsEditable` tells it. `DiagramEdit.SetConfig`, for the theme and other settings, works for every type.
+Elements and links can be added, renamed, changed and deleted in flowchart, swimlane, sequence, class, state and entity relationship diagrams;
+`HasLinks` tells it. In all other types the elements are the lines of the text: a slice, a task, a topic with what is under it, a service. Each can be
+renamed, deleted, followed by a new one or moved, as far as its `Actions` say. A list of the types is in
+[Change a diagram in the drawing](#change-a-diagram-in-the-drawing). `DiagramEdit.SetConfig`, for the theme and other settings, works for every type.
 
 Find what stands at a place in the text, for example at the cursor:
 
