@@ -334,9 +334,15 @@ public sealed class ShapedChartTests {
             flows.Flows.Add(flow);
             Refused(new ChartModel { Content = flows });
         }
-        Assert.Contains("Coal", Labels(Content(Flows(), 500, 300)));
-        Assert.DoesNotContain("Coal", Labels(Content(Flows(), 120, 60)));
+        Assert.DoesNotContain(Labels(Content(Flows(), 120, 60)), static label => label.StartsWith("Coal", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void Flows_WriteNameAndValueOnOneLine_WhereThatFits() {
+        Assert.Contains(Labels(Content(Flows(), 500, 300)), static label => label.StartsWith("Coal ", StringComparison.Ordinal));
+        Assert.Contains("Coal", Labels(Content(Flows(), 260, 300)));
+    }
+
     [Fact]
     public void ProgrammaticZeroFlows_KeepTheirExistingEmptyPresentation() {
         var content = new FlowContent();

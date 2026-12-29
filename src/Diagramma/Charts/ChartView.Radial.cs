@@ -280,7 +280,7 @@ internal sealed partial class ChartView {
         _titleTop = chart.Begin(title ? _model.Title : null);
         Plotted first = _series[First];
         bool half = first.Kind == ChartKind.Gauge;
-        _entries = legend ? Entries() : [];
+        _entries = legend && (!IsRadar || LegendSays()) ? Entries() : [];
         float wrap = chart.Em(IsRadar ? 14 : 16), legendWidth = 0, legendHeight = 0;
         foreach ((string text, _, _) in _entries) {
             PixelText block = chart.Wrap(text, wrap);
@@ -528,6 +528,12 @@ internal sealed partial class ChartView {
                 if (series.Shown && (series.Source.Name is { Length: > 0 } || _model.Look is RadarLook && series.Source.Name is not null))
                     entries.Add((series.Source.Name!, series.Color, series.Style));
             }
+            return entries;
+        }
+        if (_model.Look is null && _model.XAxis is { Categories: null, Scale: ChartScale.Linear } && !(_model.ShowValues && first.Count > 1)) {
+            // Values without names have no legend, but one alone can have its series' name.
+            if (first is { Count: 1, Source.Name: { Length: > 0 } name } && string.IsNullOrEmpty(_model.Title))
+                entries.Add((name, ColorOf(first, 0), StyleOf(first, 0)));
             return entries;
         }
         for (int i = 0; i < first.Count; i++) {

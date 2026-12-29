@@ -338,7 +338,7 @@ internal sealed class ScheduleContent : ChartContent {
             if (HasLook)
                 GridLine(x, MathF.Max(0, Narrow && TopAxis && dated ? plotTop - GanttTickPadding : gridTop), new RgbaColor(chart.Options.Theme?.GanttGrid ?? 0xd3d3d3, TickAlpha));
             else
-                chart.Rule(x, top, x, bottom);
+                chart.Scene.StrokeLine(new(x, top), new(x, bottom), PixelChart.Grid, 0.8f);
             // Mermaid 13 labels every tick, the same date again on ticks hours apart (diagram-gantt layout/ticks.ts tickLabel).
             if (dated && (HasLook || text != previous)) {
                 float half = dateFont.Measure(text) / 2, middle = MathF.Max(x, margin + half);

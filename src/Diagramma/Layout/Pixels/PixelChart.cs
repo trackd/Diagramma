@@ -9,6 +9,8 @@ namespace Diagramma.Layout.Pixels;
 internal sealed partial class PixelChart {
     /// <summary>Grid lines and other quiet ink: the foreground, mostly transparent, so it suits any background.</summary>
     internal static readonly RgbaColor Quiet = new(PixelScene.Foreground, 70);
+    /// <summary>A host's chart's grid, which stays behind its marks.</summary>
+    internal static readonly RgbaColor Grid = new(PixelScene.Foreground, 36);
     private readonly List<GeometryLabel> _labels = [];
     private int _emittedLabels;
     private readonly string? _caption;

@@ -169,8 +169,21 @@ internal sealed partial class ChartView {
             : _left + MathF.Ceiling(horizontal || !categories ? chart.Em(36) : Math.Clamp(points * (MathF.Min(widest, chart.Em(8)) + gap), chart.Em(36), chart.Em(150)));
         // Mermaid 13 sets its legend right of the plot when it fits beside the plot's reserved share, and drops it whole when not.
         _sideLegend = default;
-        bool side = _xyLook is not null && legend && rows == 0 && options.Width > 0 && options.Height > 0;
-        if (side) {
+        // A host's stands there too when the plot keeps most of the width, and else below.
+        legend = legend && LegendSays();
+        bool side = legend && rows == 0 && (_xyLook is null || (options.Width > 0 && options.Height > 0));
+        if (side && _xyLook is null) {
+            Vector2 size = Legend(chart.Em(10), 0, 0, false, column: true);
+            float beside = size.X + chart.Em(1);
+            side = size.X > 0 && (options.Width == 0 || (options.Width >= chart.Em(30) && beside <= options.Width * 0.3f))
+                && size.Y <= (options.Height > 0 ? options.Height - _titleTop - margin - (chart.Line * 4) : chart.Em(20));
+            if (side) {
+                _sideLegend = new(beside, size.Y);
+                if (options.Width > 0)
+                    _right = MathF.Floor(options.Width - margin - MathF.Max(_end, beside));
+            }
+        }
+        else if (side) {
             Vector2 size = SideLegend(0, 0, false);
             float share = (reserved ?? 50) / 100;
             if (size.X > 0 && size.X <= options.Width - MathF.Floor(options.Width * share) - _left && size.Y <= MathF.Floor(options.Height * share)) {
@@ -249,7 +262,7 @@ internal sealed partial class ChartView {
         if (_xyLook is null && _above is not null && upType.TitlePadding is { } upPadding)
             axisTopGap += 2 * upPadding;
         _top = MathF.Ceiling(_titleTop + (_xyLook is not null ? 0 : _above?.Size.Y ?? 0) + (acrossTop ? acrossSpace : 0) + axisTopGap);
-        float legendHeight = !legend || side ? 0 : rows > 0 ? HeatLegend(0, 0, 0, false) : Legend(plotWidth, 0, 0, false);
+        float legendHeight = !legend || side ? 0 : rows > 0 ? HeatLegend(0, 0, 0, false) : Legend(plotWidth, 0, 0, false).Y;
         _layoutLegend = side ? _sideLegend.X > 0 : legend && (!reserved.HasValue || legendHeight <= MathF.Max(0, axisHeightRoom - acrossSpace));
         _layoutAcrossHidden = acrossHidden;
         _layoutUpHidden = upHidden;
@@ -395,7 +408,7 @@ internal sealed partial class ChartView {
         return MathF.Max(1, widest);
     }
 
-    private ChartAxisParts ReserveAxis(CartesianAxisTypography type, ChartAxisParts hidden, float room, float labels, float title) {
+    private static ChartAxisParts ReserveAxis(CartesianAxisTypography type, ChartAxisParts hidden, float room, float labels, float title) {
         Take(ChartAxisParts.Line, AxisLineDepth(type, hidden), strict: true);
         Take(ChartAxisParts.Labels, labels > 0 ? labels + 2 * (type.LabelPadding ?? 5) : 0);
         Take(ChartAxisParts.Ticks, AxisTickDepth(type, hidden));
@@ -462,11 +475,11 @@ internal sealed partial class ChartView {
     private LabelFont AxisLabelFont(float? authored) => _chart.Font with { Size = authored ?? (_xyLook is not null ? _chart.Font.Size * (14f / 16) : _chart.Font.Size) };
     private LabelFont AxisTitleFont(float? authored) => _chart.Font with { Size = authored ?? _chart.Font.Size };
 
-    private float AxisLineDepth(CartesianAxisTypography type, ChartAxisParts hidden) =>
-        (hidden & ChartAxisParts.Line) != 0 ? 0 : type.AxisLineWidth ?? (_xyLook is not null ? 2 : 0);
+    private static float AxisLineDepth(CartesianAxisTypography type, ChartAxisParts hidden) =>
+        (hidden & ChartAxisParts.Line) != 0 ? 0 : type.AxisLineWidth ?? 2;
 
-    private float AxisTickDepth(CartesianAxisTypography type, ChartAxisParts hidden) =>
-        (hidden & ChartAxisParts.Ticks) != 0 ? 0 : type.TickLength ?? (_xyLook is not null ? 5 : 0);
+    private static float AxisTickDepth(CartesianAxisTypography type, ChartAxisParts hidden) =>
+        (hidden & ChartAxisParts.Ticks) != 0 ? 0 : type.TickLength ?? 5;
 
     // Recorded widths are multiples of RasterOptions.LineWidth (1.25 by default).
     private static float AxisStroke(float? authored, float fallback) => authored is { } width ? width * 0.8f : fallback;
@@ -535,33 +548,106 @@ internal sealed partial class ChartView {
         return count == 0 ? default : new((padding * 2) + marker + markerGap + widest, (padding * 2) + (count * size) + extra + ((count - 1) * size * 0.5f));
     }
 
-    /// <summary>The legend's entries, in rows from its corner, drawn or only measured. Returns its height.</summary>
-    private float Legend(float width, float left, float top, bool draw) {
+    /// <summary>Whether a legend tells more than the title: one series under a title has none.</summary>
+    private bool LegendSays() {
+        if (_xyLook is not null || Rows > 0 || string.IsNullOrEmpty(_model.Title))
+            return true;
+        int shown = 0;
+        foreach (Plotted series in _series)
+            shown += series.Shown ? 1 : 0;
+        return shown > 1;
+    }
+
+    /// <summary>The legend's entries, in rows from its corner or in one <paramref name="column"/>, drawn or only measured. Returns its size.</summary>
+    private Vector2 Legend(float width, float left, float top, bool draw, bool column = false) {
         LabelFont font = _chart.Font with { Size = _xyLook?.Typography?.LegendFontSize ?? _chart.Font.Size };
-        float padding = _xyLook?.Typography?.LegendPadding ?? _chart.Em(0.5f);
-        float x = 0, y = 0, rowHeight = 0;
+        float padding = column ? 0 : _xyLook?.Typography?.LegendPadding ?? _chart.Em(0.5f);
+        float x = 0, y = 0, rowHeight = 0, widest = 0, side = font.Size * 0.8f, key = side;
         bool any = false;
+        foreach (Plotted series in _series) {
+            // A dashed line needs room for its dashes.
+            if (_xyLook is null && series.Shown && series.Source.Dashed && series.Kind is ChartKind.Line or ChartKind.Step)
+                key = font.Size * 1.6f;
+        }
         foreach (Plotted series in _series) {
             if (!series.Shown || string.IsNullOrEmpty(series.Source.Name) || series.Kind == ChartKind.BoxPlot)
                 continue;
-            float available = MathF.Max(1, width - (font.Size * 2));
+            float available = column ? width : MathF.Max(1, width - key - (font.Size * 1.2f));
             PixelText text = _xyLook is not null ? _chart.WrapBounded(series.Source.Name, font, available) : FitLabel(series.Source.Name, font, available, MostLines);
-            float needs = text.Size.X + (font.Size * 1.3f);
+            float needs = text.Size.X + key + (font.Size * 0.5f);
             if (!any) {
                 y += padding;
                 any = true;
             }
-            else if (x + needs > width) {
+            else if (column || x + needs > width) {
                 x = 0;
-                y += rowHeight;
+                y += rowHeight + (column ? font.Size * 0.3f : 0);
                 rowHeight = 0;
             }
-            if (draw)
-                _chart.Legend(text, left + x, top + y, _xyLook is null ? series.Style : new(new(series.Color), series.Color, 0), _xyLook is not null ? _chart.Options.Theme?.XyChartLegendText ?? PixelScene.Foreground : PixelScene.Foreground);
+            if (draw && _xyLook is not null)
+                _chart.Legend(text, left + x, top + y, new(new(series.Color), series.Color, 0), _chart.Options.Theme?.XyChartLegendText ?? PixelScene.Foreground);
+            else if (draw) {
+                Key(series, new(left + x, top + y + ((font.LineHeight - side) / 2)), new(key, side));
+                _chart.Block(text, left + x + key + (font.Size * 0.5f), top + y, lineHeight: font.LineHeight);
+            }
+            widest = MathF.Max(widest, x + needs);
             x += needs + font.Size;
             rowHeight = MathF.Max(rowHeight, text.Size.Y);
         }
-        return any ? y + rowHeight + (_xyLook?.Typography?.LegendPadding is not null ? padding : 0) : 0;
+        return any ? new(widest, y + rowHeight + (!column && _xyLook?.Typography?.LegendPadding is not null ? padding : 0)) : default;
+    }
+
+    /// <summary>A series' legend key: its mark, small.</summary>
+    private void Key(Plotted series, Vector2 corner, Vector2 size) {
+        Vector2 middle = corner + (size / 2), half = new(size.Y / 2), up = new(0, size.Y / 2), quarter = new(size.Y / 4, 0);
+        float width = MathF.Min(series.Source.LineWidth, size.Y / 2), dot = _chart.Em(0.22f);
+        bool diamond = series.Source.Marker == ChartMarker.Diamond;
+        switch (series.Kind) {
+            case ChartKind.Line or ChartKind.Step:
+                Vector2 across = new(size.X / 2, 0);
+                _chart.Scene.StrokePolyline([middle - across, middle + across], series.Color, width, series.Source.Dashed);
+                break;
+            case ChartKind.Scatter:
+                Dot(middle, dot * 1.2f, diamond, series.Color);
+                break;
+            case ChartKind.Stem:
+                _chart.Scene.StrokeLine(middle - up + new Vector2(0, dot), middle + up, series.Color, width * 0.7f);
+                Dot(middle - up + new Vector2(0, dot), dot, diamond, series.Color);
+                break;
+            case ChartKind.ErrorBars:
+                _chart.Scene.StrokeLine(middle - up, middle + up, series.Color, width * 0.7f);
+                Dot(middle, dot, diamond, series.Color);
+                break;
+            case ChartKind.Kagi:
+                _chart.Scene.StrokeLine(middle - quarter - up, middle - quarter + up, KagiInk(false), KagiWidth(false));
+                _chart.Scene.StrokeLine(middle + quarter - up, middle + quarter + up, KagiInk(true), KagiWidth(true));
+                break;
+            case ChartKind.Waterfall when FirstStep(series, rises: true) is >= 0 and var rise && FirstStep(series, rises: false) is >= 0 and var fall:
+                _chart.Mark(middle - half, middle + new Vector2(0, half.Y), WaterfallStyle(series, rise));
+                _chart.Mark(middle - new Vector2(0, half.Y), middle + half, WaterfallStyle(series, fall));
+                break;
+            case ChartKind.Waterfall:
+                _chart.Mark(middle - half, middle + half, series.Count > 0 ? WaterfallStyle(series, Math.Max(0, FirstStep(series, rises: series.Y[0] > 0))) : series.Style);
+                break;
+            default:
+                _chart.Mark(middle - half, middle + half, series.Style);
+                break;
+        }
+    }
+
+    private static int FirstStep(Plotted series, bool rises) {
+        for (int i = 0; i < series.Count; i++) {
+            if (rises ? series.Y[i] > 0 : series.Y[i] < 0)
+                return i;
+        }
+        return -1;
+    }
+
+    private void Dot(Vector2 at, float radius, bool diamond, int color) {
+        if (diamond)
+            _chart.Scene.FillPolygon([at - new Vector2(0, radius * 1.3f), at + new Vector2(radius * 1.3f, 0), at + new Vector2(0, radius * 1.3f), at - new Vector2(radius * 1.3f, 0)], color);
+        else
+            _chart.Scene.FillEllipse(at, new(radius), color);
     }
 
     private int Paint(in ChartOptions options, bool axes, bool legend) {
@@ -570,7 +656,7 @@ internal sealed partial class ChartView {
         float margin = chart.Margin, gap = chart.Em(0.5f);
         float frameWidth = options.Width > 0 ? options.Width : _right + margin;
         bool horizontal = _horizontal;
-        DiagramTheme? theme = _xyLook is not null ? chart.Options.Theme : null;
+        DiagramTheme? theme = chart.Options.Theme;
         int fallback = theme?.Text ?? PixelScene.Foreground;
         int acrossTitle = (horizontal ? theme?.XyChartYAxisTitle : theme?.XyChartXAxisTitle) ?? fallback;
         int acrossLabel = (horizontal ? theme?.XyChartYAxisLabel : theme?.XyChartXAxisLabel) ?? fallback;
@@ -589,11 +675,12 @@ internal sealed partial class ChartView {
         float upTickSpace = AxisTickDepth(upType, upHidden);
         float acrossLineSpace = AxisLineDepth(acrossType, acrossHidden);
         float acrossTickSpace = AxisTickDepth(acrossType, acrossHidden);
-        bool categories = _x.IsCategory || (_xyLook is null && _model.XAxis.Ticks is not null);
-        float upTickWidth = AxisStroke(upType.TickWidth, _xyLook is not null ? 1.6f : 0.8f);
-        float acrossTickWidth = AxisStroke(acrossType.TickWidth, _xyLook is not null ? 1.6f : 0.8f);
-        float upAxisWidth = AxisStroke(upType.AxisLineWidth, _xyLook is not null ? 1.6f : 1);
-        float acrossAxisWidth = AxisStroke(acrossType.AxisLineWidth, _xyLook is not null ? 1.6f : 1);
+        // A host's grid is along the values only, and along both axes of a scatter plot.
+        bool grid = _xyLook is null && Rows == 0, bothWays = grid && Array.TrueForAll(_series, static series => !series.Shown || series.Kind == ChartKind.Scatter);
+        float upTickWidth = AxisStroke(upType.TickWidth, 1.6f);
+        float acrossTickWidth = AxisStroke(acrossType.TickWidth, 1.6f);
+        float upAxisWidth = AxisStroke(upType.AxisLineWidth, 1.6f);
+        float acrossAxisWidth = AxisStroke(acrossType.AxisLineWidth, 1.6f);
         bool acrossTop = _xyLook is not null && horizontal;
         int rows = Rows;
         if (_above is not null) {
@@ -627,13 +714,13 @@ internal sealed partial class ChartView {
             if (!(at is >= -1e-9 and <= 1 + 1e-9))
                 continue;
             bool labelled = (_xyLook is null && _upTexts.Count == 0) || UpLabelVisible(i);
-            if (!labelled && _xyLook is not null)
+            if (!labelled && (_xyLook is not null || up.IsCategory))
                 continue;
             float y = horizontal && !ReverseHorizontalX ? Between.Lerp(_top, _bottom, (float)at) : Between.Lerp(_bottom, _top, (float)at);
             if (upTickSpace > 0 && upTickWidth > 0)
                 chart.Scene.StrokeLine(new(_left - upLineSpace - upTickSpace, y), new(_left - upLineSpace, y), upTick, upTickWidth);
-            if (_xyLook is null && !horizontal && (upHidden & ChartAxisParts.Ticks) == 0 && upTickWidth > 0)
-                chart.Scene.StrokeLine(new(_left, y), new(_right, y), PixelChart.Quiet, upTickWidth);
+            if (grid && (!horizontal || bothWays) && (upHidden & ChartAxisParts.Ticks) == 0)
+                chart.Scene.StrokeLine(new(_left, y), new(_right, y), PixelChart.Grid, 0.8f);
             if ((upHidden & ChartAxisParts.Labels) != 0 || !labelled)
                 continue;
             TickText(_upTexts[i], _left - upLineSpace - upTickSpace - (upType.LabelPadding ?? (_xyLook is not null ? 5 : gap)), y - (_upTexts[i].Size.Y / 2), GeometryAnchor.End, upLabel);
@@ -644,12 +731,13 @@ internal sealed partial class ChartView {
             if (!(at is >= -1e-9 and <= 1 + 1e-9))
                 continue;
             float x = Between.Lerp(_left, _right, (float)at);
-            if (acrossTickSpace > 0 && acrossTickWidth > 0) {
+            // Among names, only those written have a tick; a number's place is its own.
+            if (acrossTickSpace > 0 && acrossTickWidth > 0 && (_xyLook is not null || !across.IsCategory || _acrossTexts.Count == 0 || _acrossShown[i])) {
                 float y = acrossTop ? _top - acrossLineSpace : _bottom + acrossLineSpace;
                 chart.Scene.StrokeLine(new(x, y), new(x, y + (acrossTop ? -acrossTickSpace : acrossTickSpace)), acrossTick, acrossTickWidth);
             }
-            if (_xyLook is null && (horizontal || !categories) && (acrossHidden & ChartAxisParts.Ticks) == 0 && acrossTickWidth > 0)
-                chart.Scene.StrokeLine(new(x, _top), new(x, _bottom), PixelChart.Quiet, acrossTickWidth);
+            if (grid && (horizontal || bothWays) && (acrossHidden & ChartAxisParts.Ticks) == 0)
+                chart.Scene.StrokeLine(new(x, _top), new(x, _bottom), PixelChart.Grid, 0.8f);
             if ((acrossHidden & ChartAxisParts.Labels) != 0 || (_xyLook is null ? !_acrossShown[i] : i % _every != 0))
                 continue;
             float reach = RotatedSize(_acrossTexts[i].Size, AcrossRotation).X / 2, middle = AcrossMiddle(i, x);
@@ -686,11 +774,13 @@ internal sealed partial class ChartView {
             if (!acrossTop)
                 under += _below.Size.Y + (2 * (acrossType.TitlePadding ?? (_xyLook is not null ? 5 : gap / 4)));
         }
-        if (legend && _sideLegend.X > 0)
+        if (legend && _sideLegend.X > 0 && _xyLook is null)
+            Legend(chart.Em(10), _right + chart.Em(1), _top + MathF.Max((_bottom - _top - _sideLegend.Y) / 2, 0), true, column: true);
+        else if (legend && _sideLegend.X > 0)
             SideLegend(_right, _top + MathF.Max((_bottom - _top - _sideLegend.Y) / 2, 0), true);
         else if (legend)
-            under += rows > 0 ? HeatLegend(_left, under, _right - _left, true) : Legend(_right - _left, _left, under, true);
-        chart.Finish(options.Width > 0 ? options.Width : _right + MathF.Max(_end, end) + margin, options.Height > 0 ? options.Height : under + margin,
+            under += rows > 0 ? HeatLegend(_left, under, _right - _left, true) : Legend(_right - _left, _left, under, true).Y;
+        chart.Finish(options.Width > 0 ? options.Width : _right + MathF.Max(MathF.Max(_end, end), _xyLook is null ? _sideLegend.X : 0) + margin, options.Height > 0 ? options.Height : under + margin,
             _xyLook is not null && axes ? (_left + _right) / 2 : null);
         if (options.Width > 0 || options.Height > 0)
             chart.Resize(options.Width > 0 ? options.Width : chart.Size.X, options.Height > 0 ? options.Height : chart.Size.Y);
@@ -956,6 +1046,9 @@ internal sealed partial class ChartView {
         }
     }
 
+    /// <summary>A line of more values than this has no points on it.</summary>
+    private const int MostMarked = 25;
+
     private void Markers(Plotted series) {
         ChartMarker marker = series.Source.Marker;
         if (marker == ChartMarker.None)
@@ -963,7 +1056,7 @@ internal sealed partial class ChartView {
         bool needed = series.Kind is ChartKind.Scatter or ChartKind.Stem or ChartKind.ErrorBars;
         float length = _horizontal ? _bottom - _top : _right - _left;
         // A lone point between gaps has no line to be seen by.
-        bool crowded = marker == ChartMarker.Automatic && !needed && (series.Count > 64 || series.Count * _chart.Em(0.7f) > length);
+        bool crowded = marker == ChartMarker.Automatic && !needed && (series.Count > MostMarked || series.Count * _chart.Em(0.7f) > length);
         if (series.Kind == ChartKind.Area && marker == ChartMarker.Automatic && _stacked)
             crowded = true;
         float radius = _chart.Em(series.Count > 1000 ? 0.12f : 0.22f);
@@ -973,10 +1066,7 @@ internal sealed partial class ChartView {
             Vector2 at = Point(series, i);
             if (!float.IsFinite(at.X) || !Inside(at))
                 continue;
-            if (marker == ChartMarker.Diamond)
-                _chart.Scene.FillPolygon([at - new Vector2(0, radius * 1.3f), at + new Vector2(radius * 1.3f, 0), at + new Vector2(0, radius * 1.3f), at - new Vector2(radius * 1.3f, 0)], series.Color);
-            else
-                _chart.Scene.FillEllipse(at, new(radius), series.Color);
+            Dot(at, radius, marker == ChartMarker.Diamond, series.Color);
         }
 
         bool Gap(int i) => (uint)i >= (uint)series.Count || !float.IsFinite(Point(series, i).X);

@@ -103,6 +103,7 @@ public sealed class ChartTests {
     public void SmallCharts_GiveUpTheLegend_ThenTheTitle_ThenTheAxes() {
         ChartModel model = Model(ChartKind.Line, 1, 2, 3);
         (model.Title, model.Series[0].Name) = ("Title", "Name");
+        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 2, 3, 1 }), ChartKind.Line, "Other"));
         string Shown(int height) {
             List<string> labels = Labels(model.Arrange(new ChartOptions { Width = 300, Height = height }));
             return (labels.Contains("Name") ? "L" : "") + (labels.Contains("Title") ? "T" : "") + (labels.Any(static label => char.IsDigit(label[0])) ? "A" : "");
@@ -110,6 +111,20 @@ public sealed class ChartTests {
         Assert.Equal("LTA", Shown(200));
         string[] steps = [.. Enumerable.Range(0, 100).Select(i => Shown(200 - (i * 2))).Distinct()];
         Assert.Equal(["LTA", "TA", "A", "T", ""], steps.Append("T").Distinct().OrderBy(static s => s switch { "LTA" => 0, "TA" => 1, "A" => 2, "T" => 3, _ => 4 }));
+    }
+
+    [Fact]
+    public void Legends_SayWhatTheTitleDoesNot() {
+        ChartModel model = Model(ChartKind.Line, 1, 2, 3);
+        model.Series[0].Name = "Name";
+        Assert.Contains("Name", Labels(model.Arrange()));
+        model.Title = "Title";
+        Assert.DoesNotContain("Name", Labels(model.Arrange()));
+        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 2, 3, 1 }), ChartKind.Line, "Other"));
+        ChartView wide = model.Arrange(new ChartOptions { Width = 640, Height = 400 }), narrow = model.Arrange(new ChartOptions { Width = 240, Height = 400 });
+        Assert.All(wide.Texts.Labels.Where(static l => l.Value is "Name" or "Other"), l => Assert.True(l.Left > wide.Plot.Max.X));
+        Assert.All(narrow.Texts.Labels.Where(static l => l.Value is "Name" or "Other"), l => Assert.True(l.Y > narrow.Plot.Max.Y));
+        Assert.Equal(["42"], Labels(new ChartModel { Series = { new ChartSeries(ChartData.From(new double[] { 42 }), ChartKind.Gauge) } }.Arrange()));
     }
 
     [Fact]

@@ -133,6 +133,7 @@ public sealed class CartesianVisibilityTests {
     public void GenericChartDefaultsAndCellOutput_ArePreserved() {
         var model = new ChartModel { Title = "Generic title" };
         model.Series.Add(new ChartSeries(ChartData.From(new double[] { 1, 2 }), ChartKind.Line, "Generic series"));
+        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 2, 1 }), ChartKind.Line, "Another"));
         var chart = model.Arrange(new ChartOptions { Width = 700, Height = 500 });
         Assert.Contains("Generic title", Labels(chart.Scene));
         Assert.Contains("Generic series", Labels(chart.Scene));

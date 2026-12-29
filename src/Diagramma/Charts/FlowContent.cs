@@ -164,12 +164,24 @@ internal sealed class FlowContent : ChartContent {
         var widths = new float[layers];
         bool showValues = Look?.ShowValues ?? true;
         bool sourceLabels = HasLook;
+        // A place's name and its value share a line where the columns have room for that.
+        char separator = ' ';
+        if (!HasLook) {
+            float lines = 0;
+            for (int i = 0; i < count; i++)
+                widths[ranks[i]] = MathF.Max(widths[ranks[i]], chart.Width(Places[i] + " " + PixelChart.Number(Total(i), chart.Options.Culture)));
+            foreach (float line in widths)
+                lines = line > wrap ? float.PositiveInfinity : lines + line;
+            if (canvas.HasWidth ? lines + (layers * ((gap * 2) + chart.Em(4))) > canvas.Room(top, 0, 0).X : float.IsInfinity(lines))
+                separator = '\n';
+            Array.Clear(widths);
+        }
         for (int i = 0; i < count; i++) {
             double value = Total(i);
             string label = sourceLabels ? showValues
                 ? Places[i] + " " + Look?.Prefix + SankeyTotal(value, DisplayCulture.OrInvariant(chart.Options.Culture)) + Look?.Suffix
                 : Places[i]
-                : Places[i] + (HasLook ? " " : "\n") + PixelChart.Number(value, chart.Options.Culture);
+                : Places[i] + separator + PixelChart.Number(value, chart.Options.Culture);
             if (Look?.Labels?[i] is { Count: > 0 } lines) {
                 // The value follows the label's last line, and takes no style from it (diagram-sankey layout/layout.ts nodeLabel).
                 if (showValues)

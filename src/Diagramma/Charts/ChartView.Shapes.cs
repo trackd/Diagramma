@@ -297,7 +297,7 @@ internal sealed partial class ChartView {
 
         void Stroke() {
             if (_clipped.Count > 1)
-                _chart.Scene.StrokePolyline(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_clipped), _chart.Mark(thick ? Rise : Fall).Ink, thick ? 3 : 1.4f, false);
+                _chart.Scene.StrokePolyline(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_clipped), KagiInk(thick), KagiWidth(thick), false);
             _clipped.Clear();
         }
 
@@ -312,6 +312,9 @@ internal sealed partial class ChartView {
                 _chart.Text(text, (min.X + max.X) / 2, (min.Y + max.Y) / 2, GeometryAnchor.Middle, _chart.TextOn(style.Fill));
         }
     }
+
+    private int KagiInk(bool rises) => _chart.Mark(rises ? Rise : Fall).Ink;
+    private static float KagiWidth(bool rises) => rises ? 3 : 1.4f;
 
     /// <summary>A heatmap's legend: its colors from end to end, with their values. Returns its height.</summary>
     private float HeatLegend(float left, float top, float width, bool draw) {
