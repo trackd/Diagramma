@@ -15,7 +15,11 @@ namespace Diagramma.Tests.Mermaid;
 /// This catches what grows steadily, not every boxed number: how long the JIT takes to optimise a method varies, and a small rise
 /// can come after the last round or before the first.
 /// </para>
+/// <para>
+/// It runs alone: what is on for the whole process, as a listener to the array pools' events, allocates on this thread too.
+/// </para>
 /// </summary>
+[Collection(SerialAllocations.Name)]
 public sealed class JitTieringAllocationTests {
     // The smallest object in each drawing of a batch. Less is not in every drawing, as when a full collection trims the shared
     // array pool and an array is made once more (88 bytes in a batch).

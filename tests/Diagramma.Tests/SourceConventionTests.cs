@@ -178,4 +178,16 @@ public sealed partial class SourceConventionTests {
         }
         throw new DirectoryNotFoundException("No Diagramma.slnx above " + AppContext.BaseDirectory);
     }
+
+    /// <summary>
+    /// A listener to the runtime's events is on for the whole process: with one to the array pools' events, each buffer that any thread
+    /// rents and returns allocates 464 bytes there, and an allocation test beside it fails.
+    /// </summary>
+    [Fact]
+    public void Tests_ListenToTheRuntimeAlone() {
+        foreach (Type listener in typeof(SourceConventionTests).Assembly.GetTypes().Where(static type => type.IsSubclassOf(typeof(System.Diagnostics.Tracing.EventListener)))) {
+            var collection = listener.DeclaringType?.GetCustomAttributesData().FirstOrDefault(static data => data.AttributeType == typeof(CollectionAttribute));
+            Assert.True(collection?.ConstructorArguments[0].Value is SerialAllocations.Name or SerialImaging.Name, $"{listener} listens while other tests run.");
+        }
+    }
 }

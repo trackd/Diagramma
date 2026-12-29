@@ -10,6 +10,8 @@ using Diagramma.Rendering;
 namespace Diagramma.Tests.Imaging;
 
 /// <summary>Buffers of the shared pools hold what others wrote: none of it may come out in a drawing, and none is given back twice.</summary>
+// Alone: while a listener is on, each buffer that any thread rents or returns allocates for the event, in every other test too.
+[Collection(SerialAllocations.Name)]
 public sealed class PooledBufferTests {
     /// <summary>
     /// Every output of every sample, with the pools full of one pattern and then of another. The profile of a stranger's diagram bounds
