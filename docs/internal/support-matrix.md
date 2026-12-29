@@ -9,11 +9,11 @@ Reference: `mermaid@13.0.0` (4a8460282dc6).
   not in these rows: its flowchart and ER drawings are checked against all 236 of Mermaid 13's own text drawings
   (140 flowchart, 96 ER), which they must match in meaning, in both charsets.
 - **Text output** of every type both draw as text is read back for its letters and digits (and, for sequence and
-  ZenUML, their order) against Mermaid 13's own text drawing of the same corpus case (`text-meaning.mjs`): 8779 of
-  8979 say the same; per type, same/cases: agentflow 1769/1769, architecture 135/135, block 208/211, c4 345/350, class 480/483, cynefin 137/137, er 627/631, eventmodeling 249/249, flowchart 528/531, gantt 112/113, gitgraph 140/140, info 0/74, ishikawa 107/107, journey 88/89, json 59/61, kanban 120/144, mindmap 118/118, packet 110/134, pie 133/133, quadrant 115/115, radar 201/201, railroad 208/208, requirement 166/166, sankey 122/126, sequence 421/421, state 167/168, timeline 128/128, treemap 166/176, treeview 246/246, usecase 187/188, venn 179/179, wardley 132/132, xychart 145/147, zenuml 731/769.
+  ZenUML, their order) against Mermaid 13's own text drawing of the same corpus case (`text-meaning.mjs`): 8786 of
+  8987 say the same; per type, same/cases: agentflow 1769/1769, architecture 135/135, block 208/211, c4 345/350, class 480/483, cynefin 137/137, er 627/631, eventmodeling 249/249, flowchart 528/531, gantt 112/113, gitgraph 140/140, info 0/74, ishikawa 107/107, journey 88/89, json 59/61, kanban 120/144, mindmap 118/118, packet 110/134, pie 133/133, quadrant 115/115, radar 201/201, railroad 208/208, requirement 166/166, sankey 122/126, sequence 421/421, state 167/168, timeline 128/128, treemap 166/176, treeview 246/246, usecase 187/188, venn 179/179, wardley 132/132, xychart 145/147, zenuml 738/777.
   Each differing case has its ruling or its reason in `mermaid13-text-meaning.json`. In the types that join things with
-  lines, 5524 edges and messages are read for their heads and their line too (`text-marks.mjs`): 10 of 5822
-  drawings differ, each with its reason there. 3457 labels of edges and messages are looked up in the drawing (`text-places.mjs`):
+  lines, 5557 edges and messages are read for their heads and their line too (`text-marks.mjs`): 10 of 5830
+  drawings differ, each with its reason there. 3490 labels of edges and messages are looked up in the drawing (`text-places.mjs`):
   2 drawings have one away from its line, over something else or against another label.
 - **Parser** counts come from reviewed evidence plus corpus acceptance. Acceptance alone never makes a row
   `implemented`; it moves `unverified` to `partial`, or to `missing` when every Mermaid-valid case using the token is
