@@ -57,7 +57,7 @@ public sealed class HostileInputTests {
                 foreach (string whole in (string[])[text + source, source + text, source.Insert(middle, text), source.Insert(middle + 3, text), source[..middle] + text])
                     All(engine, whole, Edits);
                 // And as what the page sends.
-                string first = new DiagramModel(Corpus.Parse(source)).Elements[0].Id;
+                string first = new SourceModel(Corpus.Parse(source)).Elements[0].Id;
                 foreach (string op in (string[])["add", "connect", "rename", "kind", "linkLabel", "linkKind", "group", "color", "delete", "direction", "config"]) {
                     foreach (string id in (string[])[first, text])
                         Answers(engine.Edit(source, JsonSerializer.Serialize(new { op, id, from = id, to = first, label = text, kind = text, group = text, fill = text, direction = text, key = text, value = text, index = 0, after = 0 })), "source", "error");

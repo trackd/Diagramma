@@ -5,7 +5,7 @@ using Diagramma.Mermaid.Syntax;
 namespace Diagramma.Editor;
 
 /// <summary>An entity relationship diagram as C#: the entities with their fields, then the relationships.</summary>
-internal sealed class CSharpEntities(DiagramModel model, CSharpCode code) : CSharpDiagram(model, code) {
+internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     private readonly Dictionary<string, List<EntityField>> _fields = new(StringComparer.Ordinal);
 
     protected override string Factory => $"{CSharpNames.EntityDiagram}()";

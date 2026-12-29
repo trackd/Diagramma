@@ -5,7 +5,7 @@ using Diagramma.Mermaid.Syntax;
 namespace Diagramma.Editor;
 
 /// <summary>A state diagram as C#: the states in their composites with what starts and ends there, then the transitions and notes.</summary>
-internal sealed class CSharpStates(DiagramModel model, CSharpCode code) : CSharpDiagram(model, code) {
+internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     private readonly HashSet<SyntaxNode> _written = [];
     private readonly Dictionary<string, string> _labels = new(StringComparer.Ordinal);
     private readonly List<(string Id, string Text)> _more = [];

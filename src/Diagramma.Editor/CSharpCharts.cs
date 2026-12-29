@@ -9,7 +9,7 @@ using Diagramma.Mermaid.Syntax;
 namespace Diagramma.Editor;
 
 /// <summary>A pie chart as C#: its slices.</summary>
-internal sealed class CSharpPie(DiagramModel model, CSharpCode code) : CSharpDiagram(model, code) {
+internal sealed class CSharpPie(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     protected override string Factory => $"{CSharpNames.PieChart}({(Model.Diagram.As<PieDiagram>().HasShowData ? Named(CSharpNames.ShowValues, "true") : "")})";
 
     protected override string Declare(List<string> names, Func<int, string> label) => "";
@@ -32,7 +32,7 @@ internal sealed class CSharpPie(DiagramModel model, CSharpCode code) : CSharpDia
 }
 
 /// <summary>A chart with two axes as C#: the axes, then the series.</summary>
-internal sealed class CSharpXyChart(DiagramModel model, CSharpCode code) : CSharpDiagram(model, code) {
+internal sealed class CSharpXyChart(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     protected override string Factory => $"{CSharpNames.XyChart}({(Model.Diagram.As<CartesianDiagram>().IsHorizontal ? Named(CSharpNames.Horizontal, "true") : "")})";
 
     protected override string Declare(List<string> names, Func<int, string> label) => "";
@@ -90,7 +90,7 @@ internal sealed class CSharpXyChart(DiagramModel model, CSharpCode code) : CShar
 }
 
 /// <summary>A Gantt chart as C#: the tasks in their sections, then what the chart says of its axis and its free days.</summary>
-internal sealed class CSharpGantt(DiagramModel model, CSharpCode code) : CSharpDiagram(model, code) {
+internal sealed class CSharpGantt(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     // What AxisFormat takes; it refuses a colon.
     private static readonly SearchValues<char> FormatLetters = SearchValues.Create("%ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ./,-");
     // The name of each task, which is its id or else its label.

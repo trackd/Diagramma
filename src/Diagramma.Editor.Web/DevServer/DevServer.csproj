@@ -9,6 +9,7 @@
     <IsTrimmable>false</IsTrimmable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../EditorEngine.cs;../JsonOutput.cs" LinkBase="Web" />
     <ProjectReference Include="../../Diagramma.Editor/Diagramma.Editor.csproj" />
   </ItemGroup>
 </Project>

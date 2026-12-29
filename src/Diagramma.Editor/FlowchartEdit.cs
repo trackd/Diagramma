@@ -27,7 +27,7 @@ internal sealed class FlowchartEdit : SourceEdit {
     // How often the group a node belongs to names it: without a mention there it would leave the group.
     private readonly Dictionary<string, int> _mentions = new(StringComparer.Ordinal);
 
-    public FlowchartEdit(DiagramModel model) : base(model) => ReadChains();
+    public FlowchartEdit(SourceModel model) : base(model) => ReadChains();
 
     protected override void Add(string id, string? label, string? kind, Element? group) {
         string written = LabelText.Inside(string.IsNullOrEmpty(label) ? id : label);

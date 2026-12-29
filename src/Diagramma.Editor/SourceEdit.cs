@@ -29,11 +29,11 @@ internal sealed record EditRequest(string Op) {
 /// One change of the elements and links of a diagram. A class for each type knows where they are written.
 /// </summary>
 internal abstract class SourceEdit : TextChange {
-    protected SourceEdit(DiagramModel model) : base(model.Document.Source) => Model = model;
+    protected SourceEdit(SourceModel model) : base(model.Document.Source) => Model = model;
 
-    protected DiagramModel Model { get; }
+    protected SourceModel Model { get; }
 
-    public static SourceEdit For(DiagramModel model) => model.Type switch {
+    public static SourceEdit For(SourceModel model) => model.Type switch {
         "flowchart" or "swimlane" => new FlowchartEdit(model),
         "sequence" => new SequenceEdit(model),
         "class" or "state" or "er" => new StatementEdit(model),
@@ -121,7 +121,7 @@ internal abstract class SourceEdit : TextChange {
         string.IsNullOrEmpty(kind) ? fallback : Kinds.Has(Kinds.Of(Model.Type).Elements, kind) ? kind : throw new EditException("This type has no such kind of element.");
 
     protected string KnownLink(string? kind) {
-        Kind[] known = Kinds.Of(Model.Type).Links;
+        DiagramKind[] known = Kinds.Of(Model.Type).Links;
         return string.IsNullOrEmpty(kind) ? known[0].Id : Kinds.Has(known, kind) ? kind : throw new EditException("This type has no such kind of link.");
     }
 

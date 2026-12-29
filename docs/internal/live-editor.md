@@ -10,6 +10,8 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
   drawing follows from the text. So undo, sharing and saving have one thing to handle, and an author's comments, order and spelling stay.
 - **C# decides, the page shows.** Reading the source, finding what was clicked, editing the text, and writing C# are plain C# in `src/Diagramma.Editor`, without
   anything of a browser, so that `tests/Diagramma.Editor.Tests` can run them on ordinary .NET. The page has the code pane, pointer, panels and files.
+  It is a library with a small public API (`DiagramEditor`, `DiagramModel`, `DiagramEdit`), and `src/Diagramma.Editor.Web` uses that alone: the calls below
+  and their JSON are in its `EditorEngine.cs`.
 - **NetWasm 0.17.1**, as the site's other app: about a tenth of the time per drawing of the interpreted `browser-wasm` build. It is a build tool; the
   library still has no dependency.
 - **Plain ES modules and CSS**: no framework, no bundler, no script from another server. The page works under a strict content policy.

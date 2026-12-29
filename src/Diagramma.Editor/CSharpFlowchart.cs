@@ -6,7 +6,7 @@ using Diagramma.Mermaid.Syntax;
 namespace Diagramma.Editor;
 
 /// <summary>A flowchart as C#: the nodes in their subgraphs, the edges, then colours and links.</summary>
-internal sealed class CSharpFlowchart(DiagramModel model, CSharpCode code) : CSharpDiagram(model, code) {
+internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     // The place of each edge in the source the builder writes, which has those of Raw behind all others.
     private readonly Dictionary<SyntaxNode, int> _edges = [];
 

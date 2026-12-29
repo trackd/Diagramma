@@ -4,9 +4,6 @@ using Diagramma.Mermaid.Diagrams.State;
 
 namespace Diagramma.Editor;
 
-/// <summary>A kind of element or link: what the page sends and gets, and what it shows.</summary>
-internal readonly record struct Kind(string Id, string Name);
-
 /// <summary>A shape of a flowchart: its <c>@{ shape: }</c> name and, for the old ones, its brackets.</summary>
 internal readonly record struct Shape(FlowchartNodeShape Value, string Id, string Name, string Open = "", string Close = "");
 
@@ -70,37 +67,37 @@ internal static class Kinds {
         new(FlowchartNodeShape.Anchor, "anchor", "Anchor"),
     ];
 
-    private static readonly Kind[] FlowchartNodes = Array.ConvertAll(Shapes, shape => new Kind(shape.Id, shape.Name));
-    private static readonly Kind[] FlowchartLinks = [
+    private static readonly DiagramKind[] FlowchartNodes = Array.ConvertAll(Shapes, shape => new DiagramKind(shape.Id, shape.Name));
+    private static readonly DiagramKind[] FlowchartLinks = [
         new("-->", "Arrow"), new("---", "Line"), new("-.->", "Dotted arrow"), new("-.-", "Dotted line"), new("==>", "Thick arrow"), new("===", "Thick line"),
         new("<-->", "Arrow both ways"), new("<-.->", "Dotted both ways"), new("<==>", "Thick both ways"), new("--o", "Circle"), new("--x", "Cross"),
         new("o--o", "Circles"), new("x--x", "Crosses"), new("~~~", "Invisible"),
     ];
-    private static readonly Kind[] SequenceNodes = [
+    private static readonly DiagramKind[] SequenceNodes = [
         new("participant", "Participant"), new("actor", "Actor"), new("boundary", "Boundary"), new("control", "Control"), new("entity", "Entity"),
         new("database", "Database"), new("collections", "Collections"), new("queue", "Queue"),
     ];
-    private static readonly Kind[] SequenceLinks = [
+    private static readonly DiagramKind[] SequenceLinks = [
         new("->>", "Message"), new("-->>", "Reply"), new("-)", "Asynchronous"), new("--)", "Asynchronous reply"), new("-x", "Lost message"), new("--x", "Lost reply"),
         new("->", "Line"), new("-->", "Dotted line"), new("<<->>", "Both ways"), new("<<-->>", "Dotted both ways"),
     ];
-    private static readonly Kind[] ClassNodes = [
+    private static readonly DiagramKind[] ClassNodes = [
         new("class", "Class"), new("interface", "Interface"), new("abstract", "Abstract class"), new("enumeration", "Enumeration"), new("service", "Service"),
     ];
-    private static readonly Kind[] ClassLinks = [
+    private static readonly DiagramKind[] ClassLinks = [
         new("-->", "Association"), new("--", "Link"), new("<|--", "Inheritance"), new("--|>", "Inherits from"), new("*--", "Composition"), new("o--", "Aggregation"),
         new("..>", "Dependency"), new("..|>", "Realization"), new("..", "Dashed link"),
     ];
-    private static readonly Kind[] StateNodes = [new("state", "State"), new("choice", "Choice"), new("fork", "Fork"), new("join", "Join")];
-    private static readonly Kind[] StateLinks = [new("-->", "Transition")];
-    private static readonly Kind[] EntityNodes = [new("entity", "Entity")];
-    private static readonly Kind[] EntityLinks = [
+    private static readonly DiagramKind[] StateNodes = [new("state", "State"), new("choice", "Choice"), new("fork", "Fork"), new("join", "Join")];
+    private static readonly DiagramKind[] StateLinks = [new("-->", "Transition")];
+    private static readonly DiagramKind[] EntityNodes = [new("entity", "Entity")];
+    private static readonly DiagramKind[] EntityLinks = [
         new("||--o{", "One to zero or more"), new("||--|{", "One to one or more"), new("||--||", "One to one"), new("||--o|", "One to zero or one"),
         new("}o--o{", "Many to many"), new("}|--|{", "One or more to one or more"), new("}o--||", "Zero or more to one"),
         new("||..o{", "One to zero or more, dashed"), new("}o..o{", "Many to many, dashed"),
     ];
 
-    public static (Kind[] Elements, Kind[] Links) Of(string type) => type switch {
+    public static (DiagramKind[] Elements, DiagramKind[] Links) Of(string type) => type switch {
         "flowchart" or "swimlane" => (FlowchartNodes, FlowchartLinks),
         "sequence" => (SequenceNodes, SequenceLinks),
         "class" => (ClassNodes, ClassLinks),
@@ -151,15 +148,15 @@ internal static class Kinds {
     };
 
     public static string Name(ReadOnlySpan<char> annotation) {
-        foreach (ref readonly Kind known in ClassNodes.AsSpan()) {
+        foreach (ref readonly DiagramKind known in ClassNodes.AsSpan()) {
             if (annotation.Equals(known.Id, StringComparison.OrdinalIgnoreCase))
                 return known.Id;
         }
         return "class";
     }
 
-    public static bool Has(Kind[] kinds, string id) {
-        foreach (ref readonly Kind known in kinds.AsSpan()) {
+    public static bool Has(DiagramKind[] kinds, string id) {
+        foreach (ref readonly DiagramKind known in kinds.AsSpan()) {
             if (known.Id == id)
                 return true;
         }

@@ -8,7 +8,7 @@ using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
-namespace Diagramma.Editor;
+namespace Diagramma.Editor.Web;
 
 /// <summary>
 /// What the page calls: strings in, strings or bytes out, and never an exception. docs/internal/live-editor.md has the contract.
@@ -18,9 +18,13 @@ public sealed partial class EditorEngine : IDisposable {
     // A page can show no more than this, and a long broken source has a message on every line.
     private const int MaxDiagnostics = 200;
     private readonly MermaidParserContext _reader = new();
+    private readonly DiagramEditor _editor = new();
     private readonly ImageRenderer _images = new();
 
-    public void Dispose() => _reader.Dispose();
+    public void Dispose() {
+        _reader.Dispose();
+        _editor.Dispose();
+    }
 
     /// <summary>Draws the source. <paramref name="options"/> is <c>{theme?, width?, security?}</c>, or empty.</summary>
     public string Render(string source, string options) {
@@ -38,7 +42,7 @@ public sealed partial class EditorEngine : IDisposable {
                 refused = new Diagnostic(DiagnosticSeverity.Error, SourceSpan.Empty, DiagnosticCode.SourceTooLarge);
             else {
                 document = _reader.Parse(source);
-                type = DiagramTypes.Name(DiagramTypes.Diagram(document));
+                type = Name(document.Type);
                 scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = width, Security = security });
                 if (scene is not null) {
                     var output = new ImageOptions { Security = security };
@@ -74,7 +78,7 @@ public sealed partial class EditorEngine : IDisposable {
         json.Writer.WriteEndArray();
         json.Writer.WriteStartArray("parts");
         if (scene is not null)
-            WriteParts(json, scene, type == "state" ? new DiagramModel(document!) : null);
+            WriteParts(json, scene, type == "state" ? DiagramModel.From(document!) : null);
         json.Writer.WriteEndArray();
         json.Writer.WriteNumber("ms", Math.Round((decimal)Stopwatch.GetElapsedTime(started).TotalMilliseconds, 2));
         json.Writer.WriteEndObject();
@@ -83,92 +87,137 @@ public sealed partial class EditorEngine : IDisposable {
 
     /// <summary>What the designer shows and changes: groups, elements and links with their places in the source, and the kinds there are.</summary>
     public string Model(string source) {
-        try {
-            Limit(source);
-            return new DiagramModel(_reader.Parse(source)).Write();
+        DiagramModel model = _editor.Read(source);
+        using var json = new JsonOutput();
+        json.Writer.WriteStartObject();
+        json.Text("type", Name(model.Type));
+        json.Writer.WriteBoolean("editable", model.IsEditable);
+        json.Text("direction", model.Direction switch {
+            DiagramDirection.TopToBottom => "TB",
+            DiagramDirection.BottomToTop => "BT",
+            DiagramDirection.LeftToRight => "LR",
+            DiagramDirection.RightToLeft => "RL",
+            _ => "",
+        });
+        json.Text("theme", model.Theme);
+        json.Text("look", model.Look);
+        json.Text("layout", model.LayoutEngine);
+        Write(json, "groups", model.Groups);
+        Write(json, "elements", model.Elements);
+        json.Writer.WriteStartArray("links");
+        foreach (DiagramLink link in model.Links) {
+            json.Writer.WriteStartObject();
+            json.Writer.WriteNumber("index", link.Index);
+            json.Text("from", link.From);
+            json.Text("to", link.To);
+            json.Text("label", link.Label);
+            json.Text("kind", link.Kind);
+            json.Span("span", link.Span);
+            json.Span("labelSpan", link.LabelSpan);
+            json.Writer.WriteEndObject();
         }
-        catch (Exception exception) when (exception is not OutOfMemoryException) {
-            return """{"type":"","editable":false,"direction":"","groups":[],"elements":[],"links":[],"kinds":[],"linkKinds":[]}""";
-        }
+        json.Writer.WriteEndArray();
+        Write(json, "kinds", model.ElementKinds);
+        Write(json, "linkKinds", model.LinkKinds);
+        json.Writer.WriteEndObject();
+        return json.Finish();
     }
+
+    private static void Write(JsonOutput json, string name, IReadOnlyList<DiagramElement> elements) {
+        json.Writer.WriteStartArray(name);
+        foreach (DiagramElement element in elements) {
+            json.Writer.WriteStartObject();
+            json.Text("id", element.Id);
+            json.Text("label", element.Label);
+            json.Text("kind", element.Kind);
+            if (element.Group is null)
+                json.Writer.WriteNull("group");
+            else
+                json.Text("group", element.Group);
+            json.Span("span", element.Span);
+            json.Span("labelSpan", element.LabelSpan);
+            json.Writer.WriteEndObject();
+        }
+        json.Writer.WriteEndArray();
+    }
+
+    private static void Write(JsonOutput json, string name, IReadOnlyList<DiagramKind> kinds) {
+        json.Writer.WriteStartArray(name);
+        foreach (DiagramKind kind in kinds) {
+            json.Writer.WriteStartObject();
+            json.Text("id", kind.Id);
+            json.Text("name", kind.Name);
+            json.Writer.WriteEndObject();
+        }
+        json.Writer.WriteEndArray();
+    }
+
+    /// <summary>The name the page knows a type by.</summary>
+    private static string Name(DiagramType? type) => type switch {
+        null => "",
+        DiagramType.Entity => "er",
+        _ => type.Value.ToString().ToLowerInvariant(),
+    };
 
     /// <summary>Makes one change and gives the new source with what to select, or <c>{error}</c>.</summary>
     public string Edit(string source, string edit) {
+        string? error;
         using var json = new JsonOutput();
+        json.Writer.WriteStartObject();
         try {
-            Limit(source);
-            EditRequest request = ReadEdit(edit);
-            MermaidDocument document = _reader.Parse(source);
-            int errors = Errors(document);
-            (string changed, SourceSpan select) = Change(document, request);
-            MermaidDocument after = _reader.Parse(changed);
-            if (Errors(after) > errors)
-                throw new EditException(request is { Op: "add", Kind: "group" } && DiagramTypes.Name(DiagramTypes.Diagram(after)) == "class"
-                    ? "A namespace needs a class: move one into a new group." : "Mermaid cannot read the diagram with this change.");
-            json.Writer.WriteStartObject();
-            json.Text("source", changed);
-            json.Span("select", select);
-            json.Writer.WriteEndObject();
-            return json.Finish();
+            if (ReadEdit(edit, out error) is { } change) {
+                EditResult result = _editor.Apply(source, change);
+                error = result.Error;
+                if (result.IsApplied) {
+                    json.Text("source", result.Source);
+                    json.Span("select", result.Selection);
+                }
+            }
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
-            using var failed = new JsonOutput();
-            failed.Writer.WriteStartObject();
-            failed.Text("error", exception is EditException ? exception.Message : "This change cannot be made here.");
-            failed.Writer.WriteEndObject();
-            return failed.Finish();
+            error = "This change cannot be made here."; // no JSON, or not an object
         }
+        if (error is not null)
+            json.Text("error", error);
+        json.Writer.WriteEndObject();
+        return json.Finish();
     }
 
-    private (string Source, SourceSpan Select) Change(MermaidDocument document, EditRequest request) {
-        if (request.Op == "config") {
-            var config = new ConfigEdit(document);
-            config.Set(request.Key ?? "", request.Value);
-            return config.Finish();
-        }
-        var model = new DiagramModel(document);
-        if (request is { Op: "group", Label: { } title } && (string.IsNullOrEmpty(request.Group) || !model.TryFindGroup(request.Group, out _))) {
-            // A new group: it is made first, and found by its place.
-            (string made, SourceSpan name) = Run(model, new("add") { Kind = "group", Label = title, Id = request.Group });
-            model = new DiagramModel(_reader.Parse(made));
-            Element? group = null;
-            foreach (Element known in model.Groups) {
-                if (known.Span.Start <= name.Start && name.Start < known.Span.End)
-                    group = known;
-            }
-            request = request with { Group = group?.Id };
-        }
-        return Run(model, request);
-
-        static (string Source, SourceSpan Select) Run(DiagramModel model, EditRequest request) {
-            var work = SourceEdit.For(model);
-            work.Run(request);
-            return work.Finish();
-        }
-    }
-
-    /// <summary>What is too long to draw is too long to change.</summary>
-    private static void Limit(string source) {
-        if (source.Length > SecurityProfile.Strict.MaxSourceLength)
-            throw new EditException(string.Create(CultureInfo.InvariantCulture, $"The source is longer than the {SecurityProfile.Strict.MaxSourceLength} characters that Mermaid draws."));
-    }
-
-    private static int Errors(MermaidDocument document) {
-        int count = 0;
-        foreach (Diagnostic diagnostic in document.Diagnostics)
-            count += diagnostic.Severity == DiagnosticSeverity.Error ? 1 : 0;
-        return count;
-    }
-
-    private static EditRequest ReadEdit(string edit) {
+    private static DiagramEdit? ReadEdit(string edit, out string? error) {
         using var json = JsonDocument.Parse(edit);
         JsonElement root = json.RootElement;
-        return new EditRequest(Text("op") ?? "") {
-            Id = Text("id"), From = Text("from"), To = Text("to"), Label = Text("label"), Kind = Text("kind"), Group = Text("group"),
-            Fill = Text("fill"), Stroke = Text("stroke"), Color = Text("color"), Direction = Text("direction"), Key = Text("key"), Value = Scalar("value"),
-            Index = Number("index") ?? -1, After = Number("after"),
+        // What is missing is an id, kind or index that no diagram has, and so gets the library's own message.
+        string id = Text("id") ?? "", label = Text("label") ?? "", kind = Text("kind") ?? "";
+        int index = Number("index") ?? -1;
+        string? op = Text("op");
+        error = null;
+        DiagramEdit? found = op switch {
+            "add" => DiagramEdit.Add(Text("label"), kind, id, Text("group"), Text("from"), Number("after")),
+            "connect" => DiagramEdit.Connect(Text("from") ?? "", Text("to") ?? "", kind, Text("label"), Number("after")),
+            "rename" => DiagramEdit.Rename(id, label),
+            "kind" => DiagramEdit.ChangeKind(id, kind),
+            "linkLabel" => DiagramEdit.RenameLink(index, label),
+            "linkKind" => DiagramEdit.ChangeLinkKind(index, kind),
+            "reverse" => DiagramEdit.ReverseLink(index),
+            "group" => DiagramEdit.MoveToGroup(id, Text("group"), Text("label")),
+            "color" => DiagramEdit.SetColors(id, Text("fill"), Text("stroke"), Text("color")),
+            "delete" => DiagramEdit.Delete(id),
+            "deleteLink" => DiagramEdit.DeleteLink(index),
+            "direction" => Direction(Text("direction")) is { } direction ? DiagramEdit.SetDirection(direction) : null,
+            "config" => DiagramEdit.SetConfig(Text("key") ?? "", Scalar("value")),
+            _ => null,
         };
+        if (found is null)
+            error = op == "direction" ? "There is no such direction." : "There is no such edit.";
+        return found;
 
+        static DiagramDirection? Direction(string? name) => name switch {
+            "TB" or "TD" => DiagramDirection.TopToBottom,
+            "BT" => DiagramDirection.BottomToTop,
+            "LR" => DiagramDirection.LeftToRight,
+            "RL" => DiagramDirection.RightToLeft,
+            _ => null,
+        };
         int? Number(string name) => root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;
         string? Scalar(string name) => root.TryGetProperty(name, out JsonElement value) && value.ValueKind is JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False
             ? value.GetRawText() : Text(name);
@@ -234,24 +283,12 @@ public sealed partial class EditorEngine : IDisposable {
 
     /// <summary>The C# program that builds the diagram, with notes on what the builders have no call for: <c>{code, notes}</c>.</summary>
     public string CSharp(string source) {
-        var code = new CSharpCode();
-        string program = "";
-        try {
-            Limit(source);
-            MermaidDocument document = _reader.Parse(source);
-            if (DiagramTypes.Name(DiagramTypes.Diagram(document)).Length > 0 && Errors(document) == 0)
-                program = CSharpDiagram.Write(document, code);
-            else
-                code.Note("Mermaid cannot read the diagram as it is; its messages say why.");
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException) {
-            code.Note(exception is EditException ? exception.Message : "The C# for this diagram could not be written.");
-        }
+        CSharpProgram program = _editor.WriteCSharp(source);
         using var json = new JsonOutput();
         json.Writer.WriteStartObject();
-        json.Text("code", program);
+        json.Text("code", program.Code);
         json.Writer.WriteStartArray("notes");
-        foreach (string note in code.Notes)
+        foreach (string note in program.Notes)
             json.Text(note);
         json.Writer.WriteEndArray();
         json.Writer.WriteEndObject();
@@ -309,7 +346,7 @@ public sealed partial class EditorEngine : IDisposable {
             (System.Numerics.Vector2 min, System.Numerics.Vector2 max) = scene.PartBounds(i);
             json.Writer.WriteStartObject();
             // A start or an end has no id in the drawing; the model gives it one.
-            json.Text("id", part is { Id.Length: 0, Kind: ScenePartKind.Node, SourceSpan: { } marker } && states?.Elements.Find(state => state.Span == marker) is { Id: { } id } ? id : part.Id);
+            json.Text("id", part is { Id.Length: 0, Kind: ScenePartKind.Node } && states?.FindElement(scene, i) is { } marker ? marker.Id : part.Id);
             json.Text("kind", part.Kind switch { ScenePartKind.Edge => "edge", ScenePartKind.Group => "group", ScenePartKind.Note => "note", _ => "node" });
             json.Range(part.SourceSpan ?? default);
             json.Coordinate("x", min.X);

@@ -8,7 +8,7 @@ using Diagramma.Mermaid.Syntax;
 namespace Diagramma.Editor;
 
 /// <summary>Changes a class, state or entity relationship diagram: one statement for each link, and the tree knows them all.</summary>
-internal class StatementEdit(DiagramModel model) : SourceEdit(model) {
+internal class StatementEdit(SourceModel model) : SourceEdit(model) {
     /// <summary>What a statement does with the elements it names: a link and a declaration bring them into being, the rest is about one that is there.</summary>
     protected enum Role { Link, Declares, About }
 

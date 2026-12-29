@@ -1,0 +1,31 @@
+using Diagramma.Mermaid.Syntax;
+
+namespace Diagramma.Editor;
+
+/// <summary>A box, participant, class, state or entity of a diagram, or a group of them.</summary>
+public sealed class DiagramElement {
+    internal DiagramElement(in Element element) =>
+        (Id, Label, Kind, Group, Span, LabelSpan) = (element.Id, element.Label, element.Kind, element.Group, element.Span, element.LabelSpan);
+
+    /// <summary>
+    /// What edits name it by: its id in the source. What Mermaid gives no id has one here: <c>[*]start</c> and <c>[*]end</c> for the
+    /// start and the end of a state diagram, with <c>@</c> and the state they are in, and <c>#2</c> and so on for a region after
+    /// the first; <c>box@</c> and its place in the source for a box of a sequence diagram, which is good for this source only.
+    /// </summary>
+    public string Id { get; }
+
+    /// <summary>The text shown, decoded, with a line feed for each <c>&lt;br/></c>; the id when the source gives no label.</summary>
+    public string Label { get; }
+
+    /// <summary>A <see cref="DiagramKind.Id"/>; <c>group</c> for a group, and <c>start</c> or <c>end</c> for those of a state diagram.</summary>
+    public string Kind { get; }
+
+    /// <summary>The id of the group it is in, or null when it is in none.</summary>
+    public string? Group { get; }
+
+    /// <summary>Where the source names it first; of a group, a participant that is declared and a start or an end, the whole statement.</summary>
+    public SourceSpan Span { get; }
+
+    /// <summary>Where its label is written, without quotes; empty when it has none.</summary>
+    public SourceSpan LabelSpan { get; }
+}

@@ -5,7 +5,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Diagramma.Mermaid.Syntax;
 
-namespace Diagramma.Editor;
+namespace Diagramma.Editor.Web;
 
 /// <summary>Writes the JSON the page gets. Half of a surrogate pair stays what it was, so that a source comes back unchanged.</summary>
 internal sealed class JsonOutput : IDisposable {

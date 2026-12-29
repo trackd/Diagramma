@@ -5,7 +5,7 @@ using Diagramma.Mermaid.Syntax;
 namespace Diagramma.Editor;
 
 /// <summary>Changes a sequence diagram, where the order of the lines is the order in time.</summary>
-internal sealed class SequenceEdit(DiagramModel model) : StatementEdit(model) {
+internal sealed class SequenceEdit(SourceModel model) : StatementEdit(model) {
     protected override void Add(string id, string? label, string? kind, Element? group) {
         string name = string.IsNullOrEmpty(label) ? id : label;
         string written = LabelText.AfterColon("sequence", name);

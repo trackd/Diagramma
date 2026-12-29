@@ -14,13 +14,13 @@ namespace Diagramma.Editor;
 /// Writes a diagram as calls of the library's builder. What the builder has no call for goes through <c>Raw</c>, with the ids
 /// the builder gives; what that cannot hold either is named in a comment.
 /// </summary>
-internal abstract class CSharpDiagram(DiagramModel model, CSharpCode code) {
+internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
     private readonly StringBuilder _raw = new();
     private readonly Dictionary<string, string> _ids = new(StringComparer.Ordinal);
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);
     private int _known;
 
-    protected DiagramModel Model { get; } = model;
+    protected SourceModel Model { get; } = model;
     protected CSharpCode Code { get; } = code;
 
     /// <summary>The names the program adds, in that order: another order can give other ids.</summary>
@@ -39,7 +39,7 @@ internal abstract class CSharpDiagram(DiagramModel model, CSharpCode code) {
     protected virtual (string Before, string After) IdBetween => ("", "[\"");
 
     public static string Write(MermaidDocument document, CSharpCode code) {
-        var model = new DiagramModel(document);
+        var model = new SourceModel(document);
         CSharpDiagram? diagram = model.Type switch {
             "flowchart" => new CSharpFlowchart(model, code),
             "sequence" => new CSharpSequence(model, code),

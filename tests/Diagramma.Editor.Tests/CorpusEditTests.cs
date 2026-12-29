@@ -75,7 +75,7 @@ public sealed class CorpusEditTests {
         public List<Box> Boxes = [], Groups = [];
         public List<Arrow> Links = [];
 
-        public static State Of(DiagramModel model) {
+        public static State Of(SourceModel model) {
             string? Id(string? id) => id is not null && id.StartsWith("box@", StringComparison.Ordinal) ? "box" + model.Groups.FindIndex(group => group.Id == id) : id;
             Box Read(Element element) => new(Id(element.Id)!, element.Label, element.Kind, Id(element.Group));
             var state = new State {
@@ -107,19 +107,19 @@ public sealed class CorpusEditTests {
         public readonly List<string> Refused = [];
         public int Count;
         private string _name = "", _source = "";
-        private DiagramModel _model = null!;
+        private SourceModel _model = null!;
         private int _turn;
 
         public void Dispose() => _engine.Dispose();
 
         public void All(string name, string source) {
             (_name, _source) = (name, source);
-            _model = new DiagramModel(Corpus.Parse(source));
-            (Kind[] kinds, Kind[] linkKinds) = Kinds.Of(type);
+            _model = new SourceModel(Corpus.Parse(source));
+            (DiagramKind[] kinds, DiagramKind[] linkKinds) = Kinds.Of(type);
             foreach (Element element in _model.Elements) {
                 string id = element.Id;
                 Rename(element);
-                foreach (Kind kind in Some(kinds))
+                foreach (DiagramKind kind in Some(kinds))
                     Try(new { op = "kind", id, kind = kind.Id }, element, state => Set(state.Boxes, id, box => box with { Kind = kind.Id, Label = Shown(box.Label.Length > 0 || IsMarker(id) ? box.Label : id, kind.Id) }));
                 foreach (Element group in _model.Groups) {
                     if (group.Id != element.Group)
@@ -165,12 +165,12 @@ public sealed class CorpusEditTests {
                 int index = link.Index;
                 foreach (string label in (string[])[Labels[++_turn % Labels.Length], ""])
                     Try(new { op = "linkLabel", index, label }, link, state => state.Links[index] = state.Links[index] with { Label = label });
-                foreach (Kind kind in Some(linkKinds))
+                foreach (DiagramKind kind in Some(linkKinds))
                     Try(new { op = "linkKind", index, kind = kind.Id }, link, state => state.Links[index] = state.Links[index] with { Kind = kind.Id });
                 Try(new { op = "reverse", index }, link, state => state.Links[index] = state.Links[index] with { From = link.To, To = link.From }, moves: true);
                 Try(new { op = "deleteLink", index }, link, state => state.Links.RemoveAt(index));
             }
-            foreach (Kind kind in kinds)
+            foreach (DiagramKind kind in kinds)
                 Try(new { op = "add", label = Labels[++_turn % Labels.Length], kind = kind.Id }, null, state => state.Boxes.Add(new("?", Shown(Labels[_turn % Labels.Length], kind.Id), kind.Id, null)));
             Try(new { op = "add", label = "Brand new", kind = "group" }, null, state => state.Groups.Add(new("?", "Brand new", "group", null)));
             foreach (string direction in (string[])["TB", "LR", "RL", "BT"])
@@ -187,7 +187,7 @@ public sealed class CorpusEditTests {
         private string? Name(Element group) => State.Of(_model).Groups[_model.Groups.FindIndex(known => known.Id == group.Id)].Id;
 
         /// <summary>Two of the kinds, others for each element.</summary>
-        private Kind[] Some(Kind[] kinds) => kinds.Length < 3 ? kinds : [kinds[++_turn % kinds.Length], kinds[(_turn + kinds.Length / 2) % kinds.Length]];
+        private DiagramKind[] Some(DiagramKind[] kinds) => kinds.Length < 3 ? kinds : [kinds[++_turn % kinds.Length], kinds[(_turn + kinds.Length / 2) % kinds.Length]];
 
         private void Rename(Element element) {
             string label = Labels[++_turn % Labels.Length], id = IdOf(element);
@@ -210,7 +210,7 @@ public sealed class CorpusEditTests {
         }
 
         private static Func<string, string?> Painted(string id) => changed => {
-            foreach (SyntaxNode node in new DiagramModel(Corpus.Parse(changed)).Nodes) {
+            foreach (SyntaxNode node in new SourceModel(Corpus.Parse(changed)).Nodes) {
                 if (node.Kind == SyntaxKind.StyleStatement && node.As<StyleStatement>() is var style && style.TargetsSpan.Of(changed).Trim("\"`").SequenceEqual(id) && node.Text.Contains("fill:#123456", StringComparison.Ordinal))
                     return null;
             }
@@ -229,7 +229,7 @@ public sealed class CorpusEditTests {
                 return;
             }
             string changed = answer.RootElement.GetProperty("source").GetString()!;
-            State expected = State.Of(_model), after = State.Of(new DiagramModel(Corpus.Parse(changed)));
+            State expected = State.Of(_model), after = State.Of(new SourceModel(Corpus.Parse(changed)));
             int errors = expected.Errors;
             asked(expected);
             // The new one has an id of its own, and a start or an end is there as long as it has a link.

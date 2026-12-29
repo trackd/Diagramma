@@ -154,7 +154,7 @@ public sealed partial class CSharpTests {
 
     /// <summary>What the designer sees, with the names as the builder makes ids of them.</summary>
     private static List<string> Model(string source) {
-        var model = new DiagramModel(Corpus.Parse(source));
+        var model = new SourceModel(Corpus.Parse(source));
         var lines = new List<string> { "direction " + model.Direction };
         foreach (Element box in model.Elements.Concat(model.Groups))
             // A builder says `Box<T>` with a label.

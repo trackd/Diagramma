@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using Diagramma.Editor;
+using Diagramma.Editor.Web;
 using Microsoft.Extensions.FileProviders;
 
 // POST /engine/<call> with a JSON array of the arguments gives what the WebAssembly export of that name gives.

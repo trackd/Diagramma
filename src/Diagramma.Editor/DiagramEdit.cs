@@ -1,0 +1,88 @@
+using Diagramma.Mermaid.Syntax;
+
+namespace Diagramma.Editor;
+
+/// <summary>
+/// One change of a source, for <see cref="DiagramEditor.Apply"/>. Labels are taken literally: characters that Mermaid would read as
+/// syntax are written so that they show, and a line feed becomes a <c>&lt;br/></c>.
+/// </summary>
+public sealed class DiagramEdit {
+    private DiagramEdit(EditRequest request) => Request = request;
+
+    internal EditRequest Request { get; }
+
+    /// <summary>Adds an element, or a group.</summary>
+    /// <param name="label">Its text; without one it shows its id.</param>
+    /// <param name="kind">One of <see cref="DiagramModel.ElementKinds"/>, or <c>group</c>; null for the type's usual one.</param>
+    /// <param name="id">A new id of ASCII letters, digits and <c>_</c>; null makes one from the label.</param>
+    /// <param name="group">The id of the group to put it in.</param>
+    /// <param name="from">The id of an element to link it from.</param>
+    /// <param name="after">In a sequence diagram: the index of the message to write that link behind, or -1 for before the first.</param>
+    public static DiagramEdit Add(string? label = null, string? kind = null, string? id = null, string? group = null, string? from = null, int? after = null) =>
+        new(new("add") { Label = label, Kind = kind, Id = id, Group = group, From = from, After = after });
+
+    /// <summary>Links two elements. In a state diagram either can be a start or an end that is not there yet.</summary>
+    /// <param name="from">The id it starts at.</param>
+    /// <param name="to">The id it ends at.</param>
+    /// <param name="kind">One of <see cref="DiagramModel.LinkKinds"/>; null for the type's usual one.</param>
+    /// <param name="label">The text on it.</param>
+    /// <param name="after">In a sequence diagram: the index of the message to write it behind, or -1 for before the first; null for the end.</param>
+    public static DiagramEdit Connect(string from, string to, string? kind = null, string? label = null, int? after = null) =>
+        new(new("connect") { From = from, To = to, Kind = kind, Label = label, After = after });
+
+    /// <summary>Changes the label of an element or a group; its id stays.</summary>
+    /// <param name="id">The element or group.</param>
+    /// <param name="label">The new text.</param>
+    public static DiagramEdit Rename(string id, string label) => new(new("rename") { Id = id, Label = label });
+
+    /// <summary>Changes the shape or kind of an element.</summary>
+    /// <param name="id">The element.</param>
+    /// <param name="kind">One of <see cref="DiagramModel.ElementKinds"/>.</param>
+    public static DiagramEdit ChangeKind(string id, string kind) => new(new("kind") { Id = id, Kind = kind });
+
+    /// <summary>Moves an element into a group, or out of every group.</summary>
+    /// <param name="id">The element.</param>
+    /// <param name="group">The group; null or empty for none.</param>
+    /// <param name="newGroupLabel">When it is not null and there is no such group, one with this label is made first.</param>
+    public static DiagramEdit MoveToGroup(string id, string? group, string? newGroupLabel = null) =>
+        new(new("group") { Id = id, Group = group, Label = newGroupLabel });
+
+    /// <summary>Colours an element with a <c>style</c> statement. A colour is <c>#rrggbb</c> or a name; null keeps the one there is, and an empty text takes it out.</summary>
+    /// <param name="id">The element.</param>
+    /// <param name="fill">The colour inside.</param>
+    /// <param name="stroke">The colour of the outline.</param>
+    /// <param name="text">The colour of the label.</param>
+    public static DiagramEdit SetColors(string id, string? fill = null, string? stroke = null, string? text = null) =>
+        new(new("color") { Id = id, Fill = fill, Stroke = stroke, Color = text });
+
+    /// <summary>Deletes an element with its links, or a group. What is in a group stays, but the starts and ends of a state go with it.</summary>
+    /// <param name="id">The element or group.</param>
+    public static DiagramEdit Delete(string id) => new(new("delete") { Id = id });
+
+    /// <summary>Changes the text on a link.</summary>
+    /// <param name="index">A <see cref="DiagramLink.Index"/>.</param>
+    /// <param name="label">The new text; empty for none.</param>
+    public static DiagramEdit RenameLink(int index, string label) => new(new("linkLabel") { Index = index, Label = label });
+
+    /// <summary>Changes the line and the ends of a link.</summary>
+    /// <param name="index">A <see cref="DiagramLink.Index"/>.</param>
+    /// <param name="kind">One of <see cref="DiagramModel.LinkKinds"/>.</param>
+    public static DiagramEdit ChangeLinkKind(int index, string kind) => new(new("linkKind") { Index = index, Kind = kind });
+
+    /// <summary>Turns a link round.</summary>
+    /// <param name="index">A <see cref="DiagramLink.Index"/>.</param>
+    public static DiagramEdit ReverseLink(int index) => new(new("reverse") { Index = index });
+
+    /// <summary>Deletes a link; its two elements stay.</summary>
+    /// <param name="index">A <see cref="DiagramLink.Index"/>.</param>
+    public static DiagramEdit DeleteLink(int index) => new(new("deleteLink") { Index = index });
+
+    /// <summary>Changes where the diagram flows.</summary>
+    /// <param name="direction">The direction.</param>
+    public static DiagramEdit SetDirection(DiagramDirection direction) => new(new("direction") { Direction = SourceModel.Name(direction) });
+
+    /// <summary>Changes a setting in the directive that has it, or else in the front matter. It works for every type of diagram.</summary>
+    /// <param name="key">A key of <c>config:</c>, with dots for a nested one (<c>flowchart.curve</c>), or <c>title</c> or <c>displayMode</c>.</param>
+    /// <param name="value">The value, on one line; null or empty takes the setting out.</param>
+    public static DiagramEdit SetConfig(string key, string? value) => new(new("config") { Key = key, Value = value });
+}

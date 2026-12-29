@@ -5,7 +5,7 @@ using Diagramma.Mermaid.Syntax;
 namespace Diagramma.Editor;
 
 /// <summary>A class diagram as C#: the classes in their namespaces with their members, then relations, notes and links.</summary>
-internal sealed class CSharpClasses(DiagramModel model, CSharpCode code) : CSharpDiagram(model, code) {
+internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     private const string Turned = "The builder writes some relations from the other end: they mean the same, but the two classes can change places.";
     private readonly Dictionary<string, List<SyntaxNode>> _members = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _labels = new(StringComparer.Ordinal);

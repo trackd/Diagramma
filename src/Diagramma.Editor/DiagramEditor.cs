@@ -1,0 +1,119 @@
+using System.Globalization;
+using Diagramma.Layout;
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Syntax;
+
+namespace Diagramma.Editor;
+
+/// <summary>
+/// Reads a Mermaid source for an editor, changes it, and writes C# for it. The text is the only state: an edit takes a source and gives
+/// a new one, in which whatever the edit does not touch stays as it was, comments and spacing included.
+/// </summary>
+/// <remarks>
+/// No source and no edit makes it throw. It keeps the memory of the reader for the next call, so use one instance per thread at a time.
+/// A source longer than <see cref="SecurityProfile.Strict"/> allows is refused, as it is when it is drawn.
+/// </remarks>
+public sealed class DiagramEditor : IDisposable {
+    private readonly MermaidParserContext _reader = new();
+
+    /// <summary>Gives the reader's memory back.</summary>
+    public void Dispose() => _reader.Dispose();
+
+    /// <summary>What is in a source. One that cannot be read, or is too long, gives an empty model.</summary>
+    /// <param name="source">The Mermaid source.</param>
+    public DiagramModel Read(string source) {
+        ArgumentNullException.ThrowIfNull(source);
+        try {
+            Limit(source);
+            return DiagramModel.From(_reader.Parse(source));
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException) {
+            return new DiagramModel();
+        }
+    }
+
+    /// <summary>Makes one change. It is refused when the new source would have a mistake that the old one had not.</summary>
+    /// <param name="source">The Mermaid source.</param>
+    /// <param name="edit">The change.</param>
+    public EditResult Apply(string source, DiagramEdit edit) {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(edit);
+        EditRequest request = edit.Request;
+        try {
+            Limit(source);
+            MermaidDocument document = _reader.Parse(source);
+            int errors = Errors(document);
+            (string changed, SourceSpan select) = Change(document, request);
+            MermaidDocument after = _reader.Parse(changed);
+            if (Errors(after) > errors)
+                throw new EditException(request is { Op: "add", Kind: "group" } && DiagramTypes.Name(DiagramTypes.Diagram(after)) == "class"
+                    ? "A namespace needs a class: move one into a new group." : "Mermaid cannot read the diagram with this change.");
+            return new EditResult(changed, select);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException) {
+            return new EditResult(source, exception is EditException ? exception.Message : "This change cannot be made here.");
+        }
+    }
+
+    /// <summary>
+    /// Writes a C# program that builds the same diagram. A type without a builder gets one that draws the source.
+    /// </summary>
+    /// <param name="source">The Mermaid source.</param>
+    public CSharpProgram WriteCSharp(string source) {
+        ArgumentNullException.ThrowIfNull(source);
+        var code = new CSharpCode();
+        string program = "";
+        try {
+            Limit(source);
+            MermaidDocument document = _reader.Parse(source);
+            if (DiagramTypes.Name(DiagramTypes.Diagram(document)).Length > 0 && Errors(document) == 0)
+                program = CSharpDiagram.Write(document, code);
+            else
+                code.Note("Mermaid cannot read the diagram as it is; its messages say why.");
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException) {
+            code.Note(exception is EditException ? exception.Message : "The C# for this diagram could not be written.");
+        }
+        return new CSharpProgram(program, code.Notes.AsReadOnly());
+    }
+
+    private (string Source, SourceSpan Select) Change(MermaidDocument document, EditRequest request) {
+        if (request.Op == "config") {
+            var config = new ConfigEdit(document);
+            config.Set(request.Key ?? "", request.Value);
+            return config.Finish();
+        }
+        var model = new SourceModel(document);
+        if (request is { Op: "group", Label: { } title } && (string.IsNullOrEmpty(request.Group) || !model.TryFindGroup(request.Group, out _))) {
+            // A new group: it is made first, and found by its place.
+            (string made, SourceSpan name) = Run(model, new("add") { Kind = "group", Label = title, Id = request.Group });
+            model = new SourceModel(_reader.Parse(made));
+            Element? group = null;
+            foreach (Element known in model.Groups) {
+                if (known.Span.Start <= name.Start && name.Start < known.Span.End)
+                    group = known;
+            }
+            request = request with { Group = group?.Id };
+        }
+        return Run(model, request);
+
+        static (string Source, SourceSpan Select) Run(SourceModel model, EditRequest request) {
+            var work = SourceEdit.For(model);
+            work.Run(request);
+            return work.Finish();
+        }
+    }
+
+    /// <summary>What is too long to draw is too long to change.</summary>
+    private static void Limit(string source) {
+        if (source.Length > SecurityProfile.Strict.MaxSourceLength)
+            throw new EditException(string.Create(CultureInfo.InvariantCulture, $"The source is longer than the {SecurityProfile.Strict.MaxSourceLength} characters that Mermaid draws."));
+    }
+
+    private static int Errors(MermaidDocument document) {
+        int count = 0;
+        foreach (Diagnostic diagnostic in document.Diagnostics)
+            count += diagnostic.Severity == DiagnosticSeverity.Error ? 1 : 0;
+        return count;
+    }
+}

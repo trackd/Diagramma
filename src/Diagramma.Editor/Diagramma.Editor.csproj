@@ -1,11 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The work behind the live editor, without anything of a browser: docs/internal/live-editor.md. -->
+  <!-- What an editor for Mermaid needs behind its page or window; nothing of a browser and no JSON. The live editor is
+       src/Diagramma.Editor.Web, which sees the public API alone: docs/internal/live-editor.md. -->
   <PropertyGroup>
     <RootNamespace>Diagramma.Editor</RootNamespace>
     <PackageId>Diagramma.Editor</PackageId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Reads and changes Mermaid sources for editors: elements, groups and links with their places in the text, edits that leave the rest of the text as it is, and the C# that builds the same diagram. Trimming and Native AOT compatible.</Description>
+    <PackageTags>mermaid;diagram;editor</PackageTags>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <ProjectReference Include="../Diagramma/Diagramma.csproj" />
     <InternalsVisibleTo Include="Diagramma.Editor.Tests" />
+  </ItemGroup>
+  <!-- As in src/Diagramma: the public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
 </Project>

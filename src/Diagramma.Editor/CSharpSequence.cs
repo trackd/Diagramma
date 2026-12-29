@@ -6,7 +6,7 @@ using Diagramma.Rendering;
 namespace Diagramma.Editor;
 
 /// <summary>A sequence diagram as C#: who takes part, then the script. Its <c>Raw</c> stands where the source has the statement.</summary>
-internal sealed class CSharpSequence(DiagramModel model, CSharpCode code) : CSharpDiagram(model, code) {
+internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     private const string Wraps = "Messages and notes have no line wrapping (wrap:, nowrap:) in the builder: Raw has them.";
     private const string Tags = "A builder writes a label as text: Raw has those with tags, icons and formulas.";
     private readonly Dictionary<string, int> _active = new(StringComparer.Ordinal);
