@@ -48,6 +48,7 @@ export class DrawingView extends EventTarget {
         this.#shadow.replaceChildren(svg);
         this.#svg = svg;
         this.#size = { width, height };
+        this.#natural = { width: svg.width.baseVal.value, height: svg.height.baseVal.value };
         const box = svg.viewBox?.baseVal;
         this.#offset = box && box.width ? { x: box.x, y: box.y } : { x: 0, y: 0 };
         this.#parts = parts;
@@ -55,7 +56,7 @@ export class DrawingView extends EventTarget {
         this.#linesRead = false;
         if (first || this.#fits) this.fit(); else this.#apply();
     }
-    #linesRead = false;
+    #linesRead = false; #natural = null;
 
     clear() {
         this.#shadow.replaceChildren();
@@ -196,7 +197,12 @@ export class DrawingView extends EventTarget {
     lineOf(part) { return this.lines().find(line => line.part === part)?.points ?? null; }
 
     #apply() {
-        this.#holder.style.transform = `translate(${this.#x}px, ${this.#y}px) scale(${this.#zoom})`;
+        this.#holder.style.transform = `translate(${this.#x}px, ${this.#y}px)`;
+        // The drawing gets a size, and its viewBox does the rest. Scaled as a layer, Chromium 150 (in VS Code 1.151) left the labels at the zoom before.
+        if (this.#svg) {
+            this.#svg.style.width = `${this.#natural.width * this.#zoom}px`;
+            this.#svg.style.height = `${this.#natural.height * this.#zoom}px`;
+        }
         this.#pane.style.setProperty('--dot', `${dots(this.#zoom)}px`);
         this.#pane.style.setProperty('--dot-x', `${this.#x}px`);
         this.#pane.style.setProperty('--dot-y', `${this.#y}px`);
