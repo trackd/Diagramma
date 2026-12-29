@@ -1,4 +1,4 @@
-<Project Sdk="NetWasm.Sdk/0.17.1">
+<Project Sdk="NetWasm.Sdk/0.18.1">
   <!-- The live editor: a static page in wwwroot/ with the library compiled to WebAssembly beside it.
          dotnet publish src/Diagramma.Editor.Web -c Release    the site is in src/Diagramma.Editor.Web/bin/Release/net10.0-netwasm/publish/wwwroot
        NetWasm is a build tool only. The library itself has no dependencies. -->
@@ -12,6 +12,8 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The collector made for speed, not the one made for size: less time per drawing, and 2.5 KB more. -->
+    <NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>
   </PropertyGroup>
   <ItemGroup>
     <!-- A project of its own: the same calls on ordinary .NET. -->
