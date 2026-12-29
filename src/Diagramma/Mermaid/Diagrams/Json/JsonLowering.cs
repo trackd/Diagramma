@@ -1193,7 +1193,7 @@ internal sealed partial class JsonLowering {
             }
             Vector2 center = at + new Vector2(right ? -radius : radius, bottom ? -radius : radius);
             for (int step = 0; step <= steps; step++) {
-                (float sin, float cos) = MathF.SinCos((corner + 2 + ((float)step / steps)) * (MathF.PI / 2));
+                (float sin, float cos) = Angle.SinCos((corner + 2 + ((float)step / steps)) * (MathF.PI / 2));
                 points[count++] = center + (new Vector2(cos, sin) * radius);
             }
         }

@@ -885,7 +885,7 @@ internal readonly record struct PixelCommand {
         }
 
         static void Reach(in PixelCommand arc, float angle, ref float low, ref float high) {
-            float x = arc.A.X + (arc.B.X * MathF.Cos(angle));
+            float x = arc.A.X + (arc.B.X * Angle.Cos(angle));
             low = MathF.Min(low, x);
             high = MathF.Max(high, x);
         }
@@ -1075,7 +1075,7 @@ internal sealed partial class PixelSceneBuilder {
         Vector2 low = rectangle.A + radii, high = rectangle.B - radii;
         for (int i = 0; i < points.Length; i++) {
             int corner = i / (steps + 1);
-            (float sin, float cos) = MathF.SinCos((corner + (i % (steps + 1) / (float)steps)) * MathF.PI / 2);
+            (float sin, float cos) = Angle.SinCos((corner + (i % (steps + 1) / (float)steps)) * MathF.PI / 2);
             // From the left end of the top side, clockwise.
             points[i] = new Vector2(corner is 1 or 2 ? high.X : low.X, corner is 2 or 3 ? high.Y : low.Y) + new Vector2(-cos * radii.X, -sin * radii.Y);
         }

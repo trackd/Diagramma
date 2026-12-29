@@ -55,7 +55,7 @@ internal sealed partial class PixelChart {
     internal static void Turn(Span<GeometryLabel> labels, Vector2 about, float degrees) {
         if (degrees == 0)
             return;
-        (float sin, float cos) = MathF.SinCos(degrees * MathF.PI / 180);
+        (float sin, float cos) = Angle.SinCos(degrees * MathF.PI / 180);
         // A turned label is anchored at its middle, as its rotation is about its anchor.
         foreach (ref GeometryLabel label in labels) {
             Vector2 from = new Vector2(label.X + (label.Width / 2), label.Y) - about;

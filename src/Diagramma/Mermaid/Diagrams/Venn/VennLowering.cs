@@ -613,7 +613,7 @@ internal static class VennLowering {
     private static Vector2[] Circle(Vector2 center, float radius) {
         var points = new Vector2[96];
         for (int i = 0; i < points.Length; i++) {
-            (float sin, float cos) = MathF.SinCos(MathF.Tau * i / points.Length);
+            (float sin, float cos) = Angle.SinCos(MathF.Tau * i / points.Length);
             points[i] = center + (new Vector2(cos, sin) * radius);
         }
         return points;

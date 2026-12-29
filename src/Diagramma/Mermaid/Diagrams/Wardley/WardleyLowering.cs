@@ -423,7 +423,7 @@ internal static class WardleyLowering {
             // Mermaid 13 sets a link's label 8 px off the middle of its centres, along the line, turned the right way up (layout.ts
             // linksOf, metrics.ts link.labelOffset and flipAngle).
             Vector2 at = middle + (new Vector2(way.Y, -way.X) * 8);
-            float angle = MathF.Atan2(way.Y, way.X) * 180 / MathF.PI;
+            float angle = Angle.Atan2(way.Y, way.X) * 180 / MathF.PI;
             if (angle is > 90 or < -90)
                 angle += 180;
             float wide = chart.Width(text, small);

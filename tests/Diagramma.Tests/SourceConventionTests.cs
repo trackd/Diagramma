@@ -98,6 +98,42 @@ public sealed partial class SourceConventionTests {
             "where the processor has one, so the same diagram would give other pixels on another machine.\n" + string.Join('\n', found));
     }
 
+    // The system never reaches a drawing: each has its own C library, and two of those differ in the last bit of a single-precision sine.
+    [Fact]
+    public void Source_TakesNoSineInSinglePrecision() {
+        string source = Path.Combine(Root(), "src", "Diagramma");
+        var found = new List<string>();
+        foreach (string file in Directory.EnumerateFiles(source, "*.cs", SearchOption.AllDirectories)) {
+            string relative = Path.GetRelativePath(source, file).Replace('\\', '/');
+            if (relative.StartsWith("obj/", StringComparison.Ordinal) || relative.StartsWith("bin/", StringComparison.Ordinal))
+                continue;
+            string[] lines = File.ReadAllLines(file);
+            for (int i = 0; i < lines.Length; i++) {
+                string line = lines[i];
+                int comment = line.IndexOf("//", StringComparison.Ordinal);
+                if (SingleSine().IsMatch(comment < 0 ? line : line[..comment]))
+                    found.Add($"src/Diagramma/{relative}:{i + 1}: {line.Trim()}");
+            }
+        }
+        Assert.True(found.Count == 0,
+            "Take sines and angles from Angle, and powers and logarithms from Math, rounded to a float afterwards: those of MathF differ in " +
+            "their last bit between Windows and Linux, so the same diagram would give other digits there.\n" + string.Join('\n', found));
+    }
+
+    [Theory]
+    [InlineData("MathF.SinCos(angle)", true)]
+    [InlineData("MathF.Pow(a, b)", true)]
+    [InlineData("float.Atan2(y, x)", true)]
+    [InlineData("MathF.Log10(a)", true)]
+    [InlineData("Angle.SinCos(angle)", false)]
+    [InlineData("Math.Pow(a, b)", false)]
+    [InlineData("MathF.Sqrt(a)", false)]
+    [InlineData("MathF.IEEERemainder(a, b)", false)]
+    public void SingleSine_IsFound(string code, bool found) => Assert.Equal(found, SingleSine().IsMatch(code));
+
+    [GeneratedRegex(@"\b(?:MathF|float|Single)\s*\.\s*(?:A?(?:Sin|Cos|Tan)h?(?:Pi)?|SinCos(?:Pi)?|Atan2(?:Pi)?|Pow|Exp(?:2|10)?(?:M1)?|Log(?:2|10)?(?:P1)?|Cbrt|RootN|Hypot)\s*\(")]
+    private static partial Regex SingleSine();
+
     [Theory]
     [InlineData("Vector2.Transform(point, matrix)", true)]
     [InlineData("Vector2.TransformNormal(point, matrix)", true)]

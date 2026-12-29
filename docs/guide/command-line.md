@@ -103,7 +103,8 @@ a build fails when somebody changes a diagram and forgets its picture.
 - A block without an image is only checked for mistakes.
 - A picture that `diagramma docs` didn't make is not replaced, unless you say `--force`.
 - If you write something between a picture and its diagram, the picture is no longer drawn. You get a warning, and `--check` fails.
-- The pictures are the same on every machine and every day. A Gantt chart has no line for today here.
+- The pictures are the same every day, and on Windows and Linux with an x64 processor. macOS and ARM are not tested. A Gantt chart has no
+  line for today here.
 - Give `--check` the same options for the look as you gave the first command, such as `-t` and `-b`.
 
 ## Draw your projects

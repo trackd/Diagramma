@@ -1774,7 +1774,7 @@ internal sealed class SequencePixelLowering {
         else if (column.Kind == SequenceParticipantKind.Control) {
             // v12's -filled-head-control marker on the circle's top, turned 172.5°, never larger than v12's.
             float size = 2 * MathF.Min(scaleBy, 1);
-            (float sin, float cos) = MathF.SinCos(172.5f * MathF.PI / 180);
+            (float sin, float cos) = Angle.SinCos(172.5f * MathF.PI / 180);
             Vector2 Place(float x, float down) {
                 float dx = (x - 11) * size, dy = (down - 5.8f) * size;
                 return new(cx + (dx * cos) - (dy * sin), cy - r + (dx * sin) + (dy * cos));

@@ -813,9 +813,9 @@ internal ref struct PixelPainter {
                 // An arc from one side to the other; the runs of a flattened curve turn too little for one.
                 if (join == StrokeJoin.Round && dot < 0.98f) {
                     Vector2 start = from - at, end = to - at;
-                    float turned = MathF.Atan2((start.X * end.Y) - (start.Y * end.X), Vector2.Dot(start, end));
+                    float turned = Angle.Atan2((start.X * end.Y) - (start.Y * end.X), Vector2.Dot(start, end));
                     for (int i = 1; i < capSteps; i++) {
-                        (float sin, float cos) = MathF.SinCos(turned * i / capSteps);
+                        (float sin, float cos) = Angle.SinCos(turned * i / capSteps);
                         Vector2 next = at + new Vector2((start.X * cos) - (start.Y * sin), (start.X * sin) + (start.Y * cos));
                         Add(edges, ref count, from, next);
                         from = next;
@@ -838,7 +838,7 @@ internal ref struct PixelPainter {
                 return;
             }
             for (int i = 1; i <= capSteps - 1; i++) {
-                (float sin, float cos) = MathF.SinCos(MathF.PI * i / (capSteps - 1));
+                (float sin, float cos) = Angle.SinCos(MathF.PI * i / (capSteps - 1));
                 Vector2 next = at + (outward * (sin * half)) - (side * (cos * half));
                 Add(edges, ref count, previous, next);
                 previous = next;

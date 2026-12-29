@@ -171,7 +171,7 @@ internal ref struct PixelSink : IGeometrySink {
             steps = Math.Max(steps, (int)MathF.Ceiling((Turn(first, middle) + Turn(middle, last)) * MathF.Sqrt(wide / 2)));
         return Math.Clamp(steps, 1, 512);
 
-        static float Turn(Vector2 before, Vector2 after) => MathF.Abs(MathF.Atan2((before.X * after.Y) - (before.Y * after.X), Vector2.Dot(before, after)));
+        static float Turn(Vector2 before, Vector2 after) => MathF.Abs(Angle.Atan2((before.X * after.Y) - (before.Y * after.X), Vector2.Dot(before, after)));
     }
 
     public void StrokeEllipse(Vector2 center, Vector2 radii, in GeometryStroke stroke) {

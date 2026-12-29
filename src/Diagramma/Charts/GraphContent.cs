@@ -194,7 +194,7 @@ internal sealed class GraphContent : ChartContent {
         float length = widest + (em * 4);
         float radius = length * MathF.Max(1, MathF.Sqrt(count) * 0.6f);
         for (int i = 0; i < count; i++) {
-            (float sin, float cos) = MathF.SinCos(MathF.Tau * i / count);
+            (float sin, float cos) = Angle.SinCos(MathF.Tau * i / count);
             at[i] = count == 1 ? Vector2.Zero : new Vector2(cos, sin) * radius;
         }
         var forces = new Vector2[count];

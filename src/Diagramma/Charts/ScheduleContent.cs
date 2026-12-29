@@ -64,7 +64,7 @@ internal sealed class ScheduleContent : ChartContent {
             float sx = k is 0 or 3 ? 1 : -1, sy = k < 2 ? 1 : -1;
             for (int step = 0; step <= MilestoneArc; step++) {
                 float angle = (k + (step / (float)MilestoneArc)) * MathF.PI / 2;
-                float x = (sx * inset) + (corner * MathF.Cos(angle)), y = (sy * inset) + (corner * MathF.Sin(angle));
+                float x = (sx * inset) + (corner * Angle.Cos(angle)), y = (sy * inset) + (corner * Angle.Sin(angle));
                 points[n++] = center + new Vector2((x - y) * turn, (x + y) * turn);
             }
         }

@@ -29,7 +29,7 @@ internal sealed class IshikawaLowering {
         }
     }
 
-    private static readonly Vector2 s_slant = new(-MathF.Cos(82 * MathF.PI / 180), MathF.Sin(82 * MathF.PI / 180));
+    private static readonly Vector2 s_slant = new(-Angle.Cos(82 * MathF.PI / 180), Angle.Sin(82 * MathF.PI / 180));
     private readonly PixelChart _chart;
     private readonly List<(Vector2 From, Vector2 To, float Width, int Part)> _bones = [];
     private readonly List<(PixelText Text, Vector2 Corner, bool Boxed, int Part)> _texts = [];

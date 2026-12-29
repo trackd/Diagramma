@@ -388,7 +388,7 @@ internal readonly struct OutlineFont {
             // A text git graph's cherry-pick: a filled star of five points, the inner corners at 0.382 of the radius.
             Span<Vector2> star = stackalloc Vector2[10];
             for (int i = 0; i < star.Length; i++) {
-                (float sin, float cos) = MathF.SinCos(i * MathF.PI / 5);
+                (float sin, float cos) = Angle.SinCos(i * MathF.PI / 5);
                 float reach = (i & 1) == 0 ? radius : radius * 0.382f;
                 star[i] = new(cx + (sin * reach), cy - (cos * reach));
             }

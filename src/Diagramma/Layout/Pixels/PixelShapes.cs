@@ -361,9 +361,9 @@ internal static class PixelShapes {
             Vector2 start = from / radii, chord = (to / radii) - start;
             float half = chord.Length() / 2, scale = MathF.Max(1, half);
             Vector2 middle = start + (chord / 2) + (new Vector2(-chord.Y, chord.X) * side / (2 * half) * MathF.Sqrt((scale * scale) - MathF.Min(half * half, scale * scale)));
-            float first = MathF.Atan2(start.Y - middle.Y, start.X - middle.X), sweep = side * 2 * MathF.Asin(MathF.Min(1, half / scale));
+            float first = Angle.Atan2(start.Y - middle.Y, start.X - middle.X), sweep = side * 2 * Angle.Asin(MathF.Min(1, half / scale));
             for (int step = 0; step < steps; step++) {
-                (float sin, float cos) = MathF.SinCos(first + (sweep * step / steps));
+                (float sin, float cos) = Angle.SinCos(first + (sweep * step / steps));
                 Vector2 point = (middle + (new Vector2(cos, sin) * scale)) * radii;
                 points[count++] = point;
                 min = Vector2.Min(min, point);
@@ -396,9 +396,9 @@ internal static class PixelShapes {
             float length = lengths[Samples] * i / count;
             while (lengths[at + 1] < length)
                 at++;
-            (float sin, float cos) = MathF.SinCos(MathF.Tau * (at + ((length - lengths[at]) / (lengths[at + 1] - lengths[at]))) / Samples);
+            (float sin, float cos) = Angle.SinCos(MathF.Tau * (at + ((length - lengths[at]) / (lengths[at + 1] - lengths[at]))) / Samples);
             Vector2 outward = Vector2.Normalize(new Vector2(cos * inner.Y, sin * inner.X));
-            float rise = kind == Cloud ? MathF.Sin(MathF.PI * (i % steps) / steps) : i % 2;
+            float rise = kind == Cloud ? Angle.Sin(MathF.PI * (i % steps) / steps) : i % 2;
             points[i] = center + (inner * new Vector2(cos, sin)) + (outward * depth * rise);
         }
         return count;
@@ -425,7 +425,7 @@ internal static class PixelShapes {
             case C4Person: {
                 float head = C4PersonHead(size.X), neck = C4PersonBodyTop(size.X);
                 float bodyTop = top + neck, radius = PersonCorner(size);
-                float angle = MathF.Asin((neck - head) / head);
+                float angle = Angle.Asin((neck - head) / head);
                 int count = PixelPainter.Arc(points[..128], center.X, top + head, head, head, Math.PI - angle, Math.PI + (2 * angle), false);
                 count += PixelPainter.Arc(points.Slice(count, 32), right - radius, bodyTop + radius, radius, radius, -Math.PI / 2, Math.PI / 2, false);
                 count += PixelPainter.Arc(points.Slice(count, 32), right - radius, bottom - radius, radius, radius, 0, Math.PI / 2, false);
@@ -451,7 +451,7 @@ internal static class PixelShapes {
                 points[1] = new(right, top);
                 for (int i = 0; i <= Steps; i++) {
                     float fraction = 1 - (i / (float)Steps);
-                    points[i + 2] = new(left + (size.X * fraction), baseline + (amplitude * MathF.Sin(fraction * MathF.Tau * 0.8f)));
+                    points[i + 2] = new(left + (size.X * fraction), baseline + (amplitude * Angle.Sin(fraction * MathF.Tau * 0.8f)));
                 }
                 return Steps + 3;
             }
@@ -609,7 +609,7 @@ internal static class PixelShapes {
     }
 
     private static Vector2 Around(int index, int count) {
-        (float sin, float cos) = MathF.SinCos(MathF.Tau * index / count);
+        (float sin, float cos) = Angle.SinCos(MathF.Tau * index / count);
         return new(cos, sin);
     }
 

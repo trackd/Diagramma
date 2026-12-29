@@ -216,7 +216,7 @@ public sealed partial class ChartView {
             // Turned labels are parallel lines: they clear each other once the step between them, measured across the
             // text, holds a line, well before their upright boxes stop overlapping (Mermaid 13 keeps them all).
             if (AcrossRotation != 0)
-                most = MathF.Min(most, Largest(_acrossTexts).Y / MathF.Abs(MathF.Sin(AcrossRotation * (MathF.PI / 180))));
+                most = MathF.Min(most, Largest(_acrossTexts).Y / MathF.Abs(Angle.Sin(AcrossRotation * (MathF.PI / 180))));
             float step = categories && !horizontal ? plotWidth / points : MathF.Abs((float)(across.Fraction(_acrossTicks[1].Value) - across.Fraction(_acrossTicks[0].Value))) * plotWidth;
             while (_every < _acrossTexts.Count && most > (step * _every) - (categories && !horizontal ? 2 : gap))
                 _every++;
@@ -507,7 +507,7 @@ public sealed partial class ChartView {
     private static Vector2 RotatedSize(Vector2 size, float angle) {
         if (angle == 0)
             return size;
-        var (sin, cos) = MathF.SinCos(angle * (MathF.PI / 180));
+        var (sin, cos) = Angle.SinCos(angle * (MathF.PI / 180));
         return new((MathF.Abs(cos) * size.X) + (MathF.Abs(sin) * size.Y),
             MathF.Max(size.Y, (MathF.Abs(sin) * size.X) + (MathF.Abs(cos) * size.Y)));
     }
@@ -818,7 +818,7 @@ public sealed partial class ChartView {
                     return;
                 }
                 float centerY = top + (size.Y / 2), relativeY = (-text.Size.Y / 2) + (lineHeight / 2);
-                var (sin, cos) = MathF.SinCos(rotation * (MathF.PI / 180));
+                var (sin, cos) = Angle.SinCos(rotation * (MathF.PI / 180));
                 foreach ((string value, float width) in text.Lines) {
                     chart.Put(value, rotatedFont, centerX - (sin * relativeY), centerY + (cos * relativeY), width, color,
                         anchor: GeometryAnchor.Middle, rotation: rotation, lineHeight: lineHeight);

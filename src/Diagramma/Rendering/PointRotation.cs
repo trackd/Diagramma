@@ -22,7 +22,7 @@ internal readonly struct PointRotation {
         else if (MathF.Abs(MathF.Abs(angle) - (MathF.PI / 2)) < Near)
             (sin, cos) = (MathF.CopySign(1, angle), 0);
         else
-            (sin, cos) = MathF.SinCos(angle);
+            (sin, cos) = Angle.SinCos(angle);
         _x = new(cos, sin);
         _y = new(-sin, cos);
         _shift = new((about.X * (1 - cos)) + (about.Y * sin), (about.Y * (1 - cos)) - (about.X * sin));
