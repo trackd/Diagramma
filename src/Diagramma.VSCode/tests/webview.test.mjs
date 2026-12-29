@@ -210,3 +210,17 @@ it('saves what the designer exports through VS Code, and only reads a file that 
     await shows(other, 'Old');
     assert.equal(await inside(other, 'editor.readOnly'), true);
 });
+
+it('shows the C# of the diagram in the designer, and keeps that view', async () => {
+    at = await openExtension({ browser });
+    const document = at.open('plan.mmd', 'pie\n  "Paid" : 42\n  "Open" : 8\n'), page = await (await design(document)).draw();
+    const code = () => inside(page, "root.querySelector('#csharp-code code').textContent");
+    await until(async () => { await settled(page); return (await drawn(page)).includes('Paid'); }, 'The drawing');
+    // A panel beside the text is narrow: C# has a tab there, and a button in a wide one.
+    await inside(page, "root.querySelector('#tab-csharp').click()");
+    await until(async () => (await code()).includes('.Slice("Paid", 42)'), 'The C#');
+    at.write(document, document.getText().replace('Paid', 'Settled'));
+    await until(async () => (await code()).includes('.Slice("Settled", 42)'), 'The C# of the new text');
+    assert.deepEqual(await page.evaluate(() => window.kept), { codeView: 'csharp' });
+    assert.deepEqual(at.errors, []);
+});
