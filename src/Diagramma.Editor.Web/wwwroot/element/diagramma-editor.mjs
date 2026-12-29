@@ -1,9 +1,10 @@
 // <diagramma-editor>: joins the code pane, the drawing, the designer and the dialogs. The source text is the only state. Nothing here reads the
 // page's address or storage; what a page may want to do itself is an option or an event. docs/guide/editor.md is for those who use it.
 import { CodePane } from './code.mjs';
+import { CSharpPane } from './csharp.mjs';
 import { Designer } from './designer.mjs';
 import { closeButtons, h, Shell } from './dom.mjs';
-import { Engine, StaleError, Urgent } from './engine.mjs';
+import { Engine, Idle, StaleError, Urgent } from './engine.mjs';
 import { ExportDialog } from './export.mjs';
 import { Gallery } from './gallery.mjs';
 import { configured } from './highlight.mjs';
@@ -18,7 +19,8 @@ const themes = [['', 'Default'], ['redux', 'Redux'], ['redux-dark', 'Redux dark'
 const looks = [['', 'Default'], ['classic', 'Classic'], ['neo', 'Neo']];
 const layouts = [['', 'Default'], ['dagre', 'Dagre'], ['elk', 'ELK'], ['tidy-tree', 'Tidy tree'], ['grid', 'Grid'], ['cose-bilkent', 'Cose']];
 const directions = [['TB', 'Down'], ['BT', 'Up'], ['LR', 'Right'], ['RL', 'Left']];
-const allPanels = ['code', 'designer', 'templates', 'export'];
+const allPanels = ['code', 'csharp', 'designer', 'templates', 'export'];
+const codeViews = ['mermaid', 'csharp', 'both'];
 const maxShownProblems = 100;
 const defaultCodeWidth = 38;
 
@@ -45,11 +47,11 @@ function placeOf(text, offset) {
 }
 
 export class DiagrammaEditor extends HTMLElement {
-    static observedAttributes = ['value', 'panels', 'readonly', 'no-undo', 'base', 'code-width'];
+    static observedAttributes = ['value', 'panels', 'readonly', 'no-undo', 'base', 'code-width', 'code-view'];
 
-    #shell; #$; #code; #view; #designer; #gallery; #exporting; #sheet; #styled; #atStyled;
+    #shell; #$; #code; #view; #designer; #gallery; #exporting; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
     // Of this editor alone: a page may share one engine between several.
-    #keys = { draw: Symbol('draw'), model: Symbol('model') };
+    #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp') };
     #engine = null; #own = null; #link = null; #live = false; #globals = null;
     #value = ''; #outside = false; #drawn = null; #answer = null; #model = null; #typeNames = new Map(); #wanted = null;
     #drawTimer = 0; #turn = 0; #busy = false; #drawing = Promise.resolve(); #linking = false; #editing = Promise.resolve(); #found = []; #foundAt = 0;
@@ -70,6 +72,7 @@ export class DiagrammaEditor extends HTMLElement {
         this.#exporting = new ExportDialog(this.#shell, () => ({
             source: this.value, svg: this.#current ? this.#drawn.svg : '', name: this.name, broken: !this.#current, engine: this.engine, toLink: this.#link,
         }));
+        this.#csharp = new CSharpPane(this.#shell, () => this.#writeCSharp(), () => this.name);
         closeButtons(this.#$('keys'));
         this.#listen(root);
         this.#setSplit(defaultCodeWidth, false);
@@ -105,7 +108,7 @@ export class DiagrammaEditor extends HTMLElement {
     get theme() { return this.getAttribute('theme') ?? ''; }
     set theme(value) { if (value) this.setAttribute('theme', value); else this.removeAttribute('theme'); }
 
-    /** The panels to show: `code designer templates export`, which is all of them, or fewer. The drawing is always there. */
+    /** The panels to show: `code csharp designer templates export`, which is all of them, or fewer. The drawing is always there. */
     get panels() { return this.getAttribute('panels') ?? allPanels.join(' '); }
     set panels(value) { this.setAttribute('panels', Array.isArray(value) ? value.join(' ') : value); }
 
@@ -123,6 +126,10 @@ export class DiagrammaEditor extends HTMLElement {
     /** The code's part of the width, in percent. */
     get codeWidth() { return Number(this.#$('split').getAttribute('aria-valuenow')); }
     set codeWidth(value) { this.setAttribute('code-width', value); }
+
+    /** What the code's place shows: `mermaid`, `csharp` (the program that builds the diagram, read only) or `both`. */
+    get codeView() { return !this.#has('csharp') ? 'mermaid' : !this.#has('code') ? 'csharp' : this.#codeView; }
+    set codeView(value) { this.setAttribute('code-view', value); }
 
     /** An Engine to use in place of the editor's own; the page that made it closes it. */
     get engine() { return this.#engine ?? (this.#own ??= new Engine(this.base ? { base: this.#address('') } : {})); }
@@ -149,11 +156,12 @@ export class DiagrammaEditor extends HTMLElement {
     redo() { if (!this.readOnly) this.#code.redo(); }
 
     /** Puts the focus in the code, or on the drawing when the code is not shown. */
-    focus() { if (this.#has('code')) { this.#showTab('code'); this.#code.focus(); } else this.#$('stage').focus({ preventScroll: true }); }
+    focus() { if (this.codeView === 'csharp') { this.#showTab('csharp'); this.#csharp.focus(); } else if (this.#has('code')) { this.#showTab('code'); this.#code.focus(); } else this.#$('stage').focus({ preventScroll: true }); }
 
-    /** Opens `templates` or `export`, or goes to `code` or `drawing`. */
+    /** Opens `templates` or `export`, or goes to `code`, `csharp` or `drawing`. */
     show(panel) {
-        if (panel === 'code') this.focus();
+        if (panel === 'code' && this.#has('code')) { this.#showTab('code'); this.#code.focus(); }
+        else if (panel === 'csharp' && this.#has('csharp')) { this.#showTab('csharp'); this.#csharp.focus(); }
         else if (panel === 'drawing') { this.#showTab('drawing'); this.#$('stage').focus({ preventScroll: true }); }
         else if (panel === 'templates' && this.#hasTemplates) this.#gallery.open();
         else if (panel === 'export' && this.#has('export')) this.#openExport();
@@ -209,7 +217,7 @@ export class DiagrammaEditor extends HTMLElement {
         else if (command && key === 's' && this.#link) void this.finish().then(() => this.#copyLink());
         else if (command && key === 'f' && this.#has('code')) this.#openFind();
         else if (command && (key === 'z' || key === 'y') && !inField && !this.noUndo) { if (key === 'y' || event.shiftKey) this.redo(); else this.undo(); }
-        else if (event.key === 'F6' && this.#has('code')) this.show(this.#$('drawing-pane').contains(this.#shell.focused) ? 'code' : 'drawing');
+        else if (event.key === 'F6' && this.#hasCode) { if (this.#$('drawing-pane').contains(this.#shell.focused)) this.focus(); else this.show('drawing'); }
         else if (event.key === '?' && !inField && !(target instanceof Element && target.matches('select'))) this.#$('keys').showModal();
         else return false;
         event.preventDefault();
@@ -222,7 +230,7 @@ export class DiagrammaEditor extends HTMLElement {
         if (this.#live) return;
         this.#live = true;
         // What a page set before this module had been read.
-        for (const name of ['value', 'name', 'theme', 'panels', 'readOnly', 'noUndo', 'base', 'codeWidth', 'engine', 'toLink']) if (Object.hasOwn(this, name)) {
+        for (const name of ['value', 'name', 'theme', 'panels', 'readOnly', 'noUndo', 'base', 'codeWidth', 'codeView', 'engine', 'toLink']) if (Object.hasOwn(this, name)) {
             const value = this[name];
             delete this[name];
             this[name] = value;
@@ -257,6 +265,7 @@ export class DiagrammaEditor extends HTMLElement {
         if (old === value) return;
         if (name === 'value') this.value = value;
         else if (name === 'code-width') this.#setSplit(Number(value) || defaultCodeWidth, false);
+        else if (name === 'code-view') this.#setCodeView(codeViews.includes(value) ? value : 'mermaid', false);
         else if (name === 'base') {
             if (this.#sheet) this.#style();
             this.#own?.close();
@@ -281,6 +290,7 @@ export class DiagrammaEditor extends HTMLElement {
     }
 
     #has(panel) { return this.panels.split(/[\s,]+/).includes(panel); }
+    get #hasCode() { return this.#has('code') || this.#has('csharp'); }
     get #hasTemplates() { return this.#has('templates') && !this.readOnly; }
     get #designs() { return this.#has('designer') && !this.readOnly; }
 
@@ -288,9 +298,10 @@ export class DiagrammaEditor extends HTMLElement {
         const code = this.#has('code'), exports = this.#has('export'), own = !this.noUndo && !this.readOnly;
         this.#code.readOnly = this.readOnly;
         this.#code.ownUndo = !this.noUndo;
-        this.#$('work').classList.toggle('no-code', !code);
-        for (const [id, shown] of [['tab-code', code], ['templates', this.#hasTemplates], ['style-open', this.#designs], ['style', this.#designs], ['share', !!this.#link], ['export', exports], ['undo', own], ['redo', own]]) this.#$(id).hidden = !shown;
-        this.#$('tab-code').parentElement.hidden = !code;
+        this.#$('work').classList.toggle('no-code', !this.#hasCode);
+        for (const [id, shown] of [['tab-code', code], ['tab-csharp', this.#has('csharp')], ['find-open', code], ['code-views', code && this.#has('csharp')], ['templates', this.#hasTemplates], ['style-open', this.#designs], ['style', this.#designs], ['share', !!this.#link], ['export', exports], ['undo', own], ['redo', own]]) this.#$(id).hidden = !shown;
+        this.#$('tab-code').parentElement.hidden = !this.#hasCode;
+        this.#showCodeView();
         const start = this.shadowRoot.querySelector('slot[name=start]');
         this.shadowRoot.querySelector('.bar').hidden = !(this.#hasTemplates || this.#designs || this.#link || exports || start.assignedNodes().length);
         this.#$('undo').disabled = !this.canUndo;
@@ -343,6 +354,7 @@ export class DiagrammaEditor extends HTMLElement {
             this.#showEmpty(this.#has('code') || this.#hasTemplates ? `An empty page. ${[this.#has('code') && 'Write Mermaid in the code', this.#hasTemplates && 'pick a template'].filter(Boolean).join(', or ')}.` : 'An empty page.');
             this.#showStatus();
             this.#tell('diagnostics', { value: source, diagnostics: [] });
+            void this.#writeCSharp();
             return;
         }
         const { engine } = this;
@@ -376,6 +388,45 @@ export class DiagrammaEditor extends HTMLElement {
         }
         this.#showStatus(answer);
         this.#tell('diagnostics', { value: source, diagnostics: answer.diagnostics });
+        void this.#writeCSharp();
+    }
+
+    // ---- C# ----
+
+    // Only for somebody who sees it, and after the drawing: the pane asks again when it comes into view.
+    async #writeCSharp() {
+        const source = this.value, pane = this.#csharp;
+        if (!this.#live || !pane.isVisible || pane.source === source) return;
+        if (!source.trim()) { pane.clear('An empty page has no C#.'); return; }
+        if (!this.#current) { if (!this.#busy) pane.pause('The C# comes when the code has no mistakes.'); return; }
+        try {
+            const answer = await this.engine.csharp(source, { key: this.#keys.csharp, urgency: Idle });
+            if (this.value !== source) return;
+            pane.show(source, answer);
+            this.#pointInCSharp();
+        } catch (error) {
+            if (!(error instanceof StaleError)) pane.clear(`The C# could not be written: ${error.message}`);
+        }
+    }
+
+    #pointInCSharp() { const thing = this.#designer.selected; this.#csharp.point(thing ? [thing.label, thing.id] : []); }
+
+    #setCodeView(view, tell = true) {
+        const old = this.codeView;
+        this.#codeView = view;
+        this.#showCodeView();
+        if (tell && this.codeView !== old) this.#tell('codeview', view);
+    }
+
+    #showCodeView() {
+        const view = this.codeView, both = this.#has('code') && this.#has('csharp');
+        this.#$('code-pane').dataset.view = view;
+        for (const node of this.#$('code-views').children) node.setAttribute('aria-pressed', String(node.dataset.view === view));
+        const title = this.#$('code-title');
+        title.textContent = view === 'csharp' ? 'C#' : 'Mermaid';
+        title.classList.toggle('is-spare', both);
+        this.#$('find-open').disabled = view === 'csharp';
+        this.#showTabs();
     }
 
     #showWanted() {
@@ -384,6 +435,7 @@ export class DiagrammaEditor extends HTMLElement {
         this.#wanted = null;
         this.#designer.selectQuietly(thing);
         this.#designer.reveal();
+        this.#pointInCSharp();
     }
 
     #showEmpty(message) {
@@ -510,6 +562,7 @@ export class DiagrammaEditor extends HTMLElement {
 
         // Code and drawing point at each other.
         designer.addEventListener('select', ({ detail: thing }) => {
+            this.#pointInCSharp();
             const span = thing?.range;
             code.focused = span?.length ? span : null;
             if (span?.length) {
@@ -527,6 +580,7 @@ export class DiagrammaEditor extends HTMLElement {
             // Only when the drawing is of this very text are the places right.
             if (this.#linking || !this.#current || !code.hasFocus) return;
             designer.selectQuietly(designer.thingAtText(code.selection.start));
+            this.#pointInCSharp();
         });
         code.addEventListener('change', ({ detail: reason }) => {
             const old = this.#value, value = this.#value = code.text;
@@ -580,12 +634,15 @@ export class DiagrammaEditor extends HTMLElement {
             if (step) { event.preventDefault(); this.#setSplit(this.codeWidth + step); }
         });
 
-        for (const [tab, other] of [['code', 'drawing'], ['drawing', 'code']]) {
+        for (const node of $('code-views').children) node.addEventListener('click', () => this.#setCodeView(node.dataset.view));
+        for (const tab of ['code', 'csharp', 'drawing']) {
             on(`tab-${tab}`, 'click', () => this.#showTab(tab));
             on(`tab-${tab}`, 'keydown', event => {
-                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-                this.#showTab(other);
-                $(`tab-${other}`).focus();
+                const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+                if (!step) return;
+                const shown = ['code', 'csharp', 'drawing'].filter(name => !$(`tab-${name}`).hidden), next = shown[(shown.indexOf(tab) + step + shown.length) % shown.length];
+                this.#showTab(next);
+                $(`tab-${next}`).focus();
             });
         }
 
@@ -604,11 +661,19 @@ export class DiagrammaEditor extends HTMLElement {
         if (tell) this.#tell('codewidth', percent);
     }
 
+    // `code` and `csharp` share the code's place; with both of them in it there is nothing to change.
     #showTab(name) {
-        this.#$('work').dataset.tab = name;
-        for (const tab of ['code', 'drawing']) {
-            this.#$(`tab-${tab}`).setAttribute('aria-selected', String(tab === name));
-            this.#$(`tab-${tab}`).tabIndex = tab === name ? 0 : -1;
+        this.#$('work').dataset.tab = name === 'drawing' ? 'drawing' : 'code';
+        if (name === 'code' && this.codeView === 'csharp') this.#setCodeView('mermaid');
+        else if (name === 'csharp' && this.codeView === 'mermaid') this.#setCodeView('csharp');
+        this.#showTabs();
+    }
+
+    #showTabs() {
+        const place = this.#$('work').dataset.tab, now = place === 'drawing' ? place : this.codeView === 'csharp' ? 'csharp' : 'code';
+        for (const tab of ['code', 'csharp', 'drawing']) {
+            this.#$(`tab-${tab}`).setAttribute('aria-selected', String(tab === now));
+            this.#$(`tab-${tab}`).tabIndex = tab === now ? 0 : -1;
         }
     }
 
@@ -652,7 +717,7 @@ export class DiagrammaEditor extends HTMLElement {
         const control = /Mac|iP/.test(navigator.platform) ? '⌘' : 'Ctrl', code = this.#has('code'), undo = !this.noUndo && !this.readOnly;
         const shortcuts = [
             ['Everywhere', [this.#hasTemplates && [`${control} K`, 'Templates'], this.#has('export') && [`${control} E`, 'Export'], this.#link && [`${control} S`, 'Copy a link'], code && [`${control} F`, 'Find in the code'],
-                undo && [`${control} Z`, 'Undo'], undo && [`${control} Shift Z`, 'Redo'], code && ['F6', 'Between code and drawing'], ['?', 'This list, in the drawing']]],
+                undo && [`${control} Z`, 'Undo'], undo && [`${control} Shift Z`, 'Redo'], this.#hasCode && ['F6', 'Between code and drawing'], ['?', 'This list, in the drawing']]],
             ['Code', code && !this.readOnly && [['Tab', 'Indent'], ['Shift Tab', 'Less indent'], [`${control} /`, 'Comment on or off'], ['Esc, then Tab', 'Leave the code']]],
             ['Drawing', [['Arrows', 'Next element that way'], ...this.#designs ? [['Enter', 'Rename'], ['Tab', 'Add a connected element, or one behind'], ['N', 'Add an element'], ['C', 'Connect to…'], ['Alt ↑  Alt ↓', 'Move a line of a chart, tree or plan'], ['Shift F10', 'Tools of the selection'], ['Delete', 'Delete']] : [],
                 ['Esc', 'Let go'], ['Shift arrows', 'Move the drawing'], ['+  -', 'Zoom'], ['0  1', 'Full size, fit']]],

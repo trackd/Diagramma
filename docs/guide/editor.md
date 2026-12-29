@@ -54,6 +54,16 @@ these changes:
 A new one takes the value of the one before it, or one in the middle. Axes, Gantt sections and some other lines are not parts of the drawing: put the cursor
 on them in the code, and the panel shows them.
 
+## See the diagram as C#
+
+Above the code, choose **C#** to see the program that builds the diagram with the [builders](builders.md), or **Both** for Mermaid above and C# below.
+In a narrow editor C# has a tab. It follows every change of the text and of the drawing, and what you select in the drawing is marked in it. Copy it
+into your own project, or save it as a `.cs` file. This works for every type.
+
+What the builders have no call for stays Mermaid text in a `Raw` call. Those lines are marked, and a note above the code says what they are.
+
+The C# is read only: change the text or the drawing, not the program.
+
 ## On your own page
 
 Download `diagramma-editor-<version>.zip` from the [releases](https://github.com/trackd/diagramma/releases) and put its folder on your
@@ -92,10 +102,11 @@ Each has a property too, named in brackets where the name differs.
 | `value` | The Mermaid text. |
 | `name` | The name for exported files. |
 | `theme` | `light` or `dark` for the editor itself. Without it, the editor follows the system. The diagram's theme is in its own text. |
-| `panels` | What to show beside the drawing: `code designer templates export`. Without it, all four. |
+| `panels` | What to show beside the drawing: `code csharp designer templates export`. Without it, all five. |
 | `readonly` (`readOnly`) | The diagram can be looked at and exported, not changed. |
 | `no-undo` (`noUndo`) | Turns the editor's own undo off, for a page that has its own. |
 | `code-width` (`codeWidth`) | The code's part of the width, in percent. |
+| `code-view` (`codeView`) | What stands in the code's place: `mermaid`, `csharp` or `both`. |
 | `base` | The address of the editor's files, when they are not beside `diagramma-editor.mjs`. |
 
 Only as properties:
@@ -115,6 +126,7 @@ Only as properties:
 | `template` | The reader picked a template | `title`, `type` and `value`. After `preventDefault()` the editor leaves its text as it is |
 | `save` | The reader saves an exported file | `name`, `type` and `data`. After `preventDefault()` there is no download |
 | `codewidth` | The reader moved the border between code and drawing | The width in percent |
+| `codeview` | The reader changed between Mermaid and C# | `mermaid`, `csharp` or `both` |
 
 `start` and `length` count as JavaScript's strings do. `line` and `character` start at 0 in `change`; in `diagnostics`, `line` and
 `column` start at 1.

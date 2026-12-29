@@ -68,6 +68,34 @@ select:disabled { color: var(--muted); }
 .no-code .split, .no-code .code-pane { display: none; }
 .split:hover, .split:focus-visible { background: var(--accent); outline: none; }
 
+/* Mermaid, C#, or both of them in the code's place */
+.switch { display: flex; gap: 2px; padding: 2px; margin-right: 8px; border-radius: 7px; background: var(--panel2); }
+.switch button { min-height: 24px; padding: 1px 9px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--muted); }
+.switch button:hover:enabled { background: transparent; color: var(--ink); }
+.switch button[aria-pressed=true] { background: var(--panel); border-color: var(--line); color: var(--ink); font-weight: 600; }
+.pane-title.is-spare { display: none; }
+.csharp { display: none; flex: 1 1 0; flex-direction: column; min-height: 0; color: var(--code-ink); }
+.code-pane[data-view=csharp] .csharp, .code-pane[data-view=both] .csharp { display: flex; }
+.code-pane[data-view=both] .csharp { border-top: 1px solid var(--line); }
+.code-pane[data-view=csharp] :is(.find, .code) { display: none; }
+.csharp-head { display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 14px; border-bottom: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.csharp-head .main { min-height: 26px; padding: 2px 10px; flex: none; }
+.csharp-message { margin: 0; padding: 8px 14px; background: var(--panel2); color: var(--ink); font-size: 12.5px; }
+.csharp-notes { flex: none; max-height: 40%; overflow: auto; padding: 6px 14px; border-left: 3px solid var(--warn); background: var(--panel2); color: var(--ink); font-size: 12.5px; }
+.csharp-notes summary { cursor: pointer; font-weight: 600; }
+.csharp-notes ul { margin: 4px 0 0; padding-left: 18px; }
+.csharp-code { flex: 1; min-height: 0; overflow: auto; tab-size: 4; }
+.csharp-code.is-stale { opacity: .55; }
+.csharp-sheet { position: relative; display: flex; width: max-content; min-width: 100%; padding: 10px 0; }
+.csharp-code pre { margin: 0; font: 13px/20px var(--mono); font-variant-ligatures: none; }
+.csharp-code code { font: inherit; }
+.csharp-numbers { position: sticky; left: 0; z-index: 1; flex: none; min-width: 44px; padding: 0 12px 0 8px; background: var(--code-bg); color: var(--muted); text-align: right; user-select: none; -webkit-user-select: none; }
+.csharp-ink { position: relative; padding-right: 24px; }
+.csharp-marks { position: absolute; inset: 0; pointer-events: none; }
+.csharp-marks > * { position: absolute; left: 0; right: 0; }
+.csharp-marks .is-raw { background: color-mix(in srgb, var(--warn) 13%, transparent); }
+.csharp-marks .is-here { background: var(--soft); }
+
 .find { display: flex; align-items: center; gap: 2px; padding: 5px 6px 5px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .find input { flex: 1; }
 .find output { padding: 0 8px; white-space: nowrap; }
@@ -289,6 +317,9 @@ kbd { font: 12px var(--mono); white-space: nowrap; }
     .tabs [aria-selected=true] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
     .tabs .has-errors::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }
     .work { grid-template-columns: minmax(0, 1fr); }
+    /* The tabs choose between Mermaid and C#. */
+    .switch { display: none; }
+    .pane-title.is-spare { display: inline; }
     .split, .work[data-tab=code] .drawing-pane, .work[data-tab=drawing] .code-pane { display: none; }
     .work.no-code .drawing-pane { display: grid; }
     /* Below 16px a phone zooms the page in when a field gets the focus. */

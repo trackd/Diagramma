@@ -34,7 +34,7 @@ export class Engine {
     text(source, width, ascii, options) { return this.#ask('text', [source, width, ascii], options); }
     terminal(source, protocol) { return this.#ask('terminal', [source, protocol]); }
     png(source, scale, background) { return this.#ask('png', [source, scale, background]); }
-    csharp(source) { return this.#json('csharp', [source]); }
+    csharp(source, options) { return this.#json('csharp', [source], options); }
 
     /** Stops the module and gives its memory back; what waits fails with a StaleError. The next call starts it again. */
     close() {

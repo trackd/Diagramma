@@ -17,13 +17,19 @@ export const markup = `
       <button id="help" class="quiet only-icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg data-icon="keyboard"></svg></button>
     </header>
     <div class="tabs" role="tablist" aria-label="What to show">
-      <button role="tab" id="tab-code" aria-controls="code-pane" aria-selected="false" tabindex="-1">Code</button>
+      <button role="tab" id="tab-code" aria-controls="code-pane" aria-selected="false" tabindex="-1">Mermaid</button>
+      <button role="tab" id="tab-csharp" aria-controls="code-pane" aria-selected="false" tabindex="-1">C#</button>
       <button role="tab" id="tab-drawing" aria-controls="drawing-pane" aria-selected="true">Drawing</button>
     </div>
     <div id="work" class="work" data-tab="drawing">
       <section id="code-pane" class="code-pane" aria-label="Code">
         <div class="pane-head">
-          <span class="pane-title">Mermaid</span>
+          <span id="code-title" class="pane-title">Mermaid</span>
+          <div id="code-views" class="switch" role="group" aria-label="Show the diagram as">
+            <button type="button" data-view="mermaid" aria-pressed="true" title="The Mermaid text">Mermaid</button>
+            <button type="button" data-view="csharp" aria-pressed="false" title="The C# program that builds this diagram">C#</button>
+            <button type="button" data-view="both" aria-pressed="false" title="Mermaid above, C# below">Both</button>
+          </div>
           <slot name="code"></slot>
           <span class="space"></span>
           <button id="undo" class="quiet only-icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><svg data-icon="undo"></svg></button>
@@ -50,6 +56,17 @@ export const markup = `
           <summary><span id="problem-count"></span></summary>
           <ol id="problem-list"></ol>
         </details>
+        <section id="csharp" class="csharp" aria-label="C#">
+          <div class="csharp-head">
+            <span class="faint">Builds this diagram and follows every change. Read only.</span>
+            <span class="space"></span>
+            <button type="button" id="csharp-copy" class="main" title="Copy the C#" disabled><svg data-icon="copy"></svg>Copy</button>
+            <button type="button" id="csharp-save" class="quiet only-icon" aria-label="Save as .cs" title="Save as .cs, to run with dotnet run" disabled><svg data-icon="download"></svg></button>
+          </div>
+          <p id="csharp-message" class="csharp-message" role="status" hidden></p>
+          <details id="csharp-notes" class="csharp-notes" hidden><summary></summary><ul></ul></details>
+          <div id="csharp-code" class="csharp-code" tabindex="0" role="region" aria-label="C# code"><div class="csharp-sheet"><pre class="csharp-numbers" aria-hidden="true"></pre><div class="csharp-marks" aria-hidden="true"></div><pre class="csharp-ink"><code></code></pre></div></div>
+        </section>
       </section>
       <div id="split" class="split" role="separator" aria-orientation="vertical" aria-label="Width of the code" aria-valuemin="20" aria-valuemax="75" aria-valuenow="38" tabindex="0"></div>
       <section id="drawing-pane" class="drawing-pane" aria-label="Drawing">

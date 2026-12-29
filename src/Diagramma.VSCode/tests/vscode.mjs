@@ -174,7 +174,7 @@ export async function openExtension({ browser = null, dark = false, extensions =
                     page.on('pageerror', error => it.wrong.push(error.message));
                     await page.exposeFunction('toExtension', message => received.fire(message.data ? { ...message, data: typeof message.data === 'string' ? message.data : Uint8Array.from(message.data) } : message));
                     await page.addInitScript(isDark => {
-                        window.acquireVsCodeApi = () => ({ postMessage: message => { window.toExtension(message.data instanceof Uint8Array ? { ...message, data: [...message.data] } : message); } });
+                        window.acquireVsCodeApi = () => ({ getState: () => window.kept, setState: state => { window.kept = state; }, postMessage: message => { window.toExtension(message.data instanceof Uint8Array ? { ...message, data: [...message.data] } : message); } });
                         new MutationObserver((_, observer) => { if (document.body) { observer.disconnect(); document.body.classList.add(isDark ? 'vscode-dark' : 'vscode-light'); } }).observe(document, { childList: true, subtree: true });
                     }, dark);
                     await page.route('**/*', async route => {

@@ -110,6 +110,10 @@ try { editor.codeWidth = Number(localStorage.getItem('diagramma.split')) || 38; 
 editor.addEventListener('codewidth', event => {
     try { localStorage.setItem('diagramma.split', String(event.detail)); } catch { /* Only this visit, then. */ }
 });
+try { editor.codeView = localStorage.getItem('diagramma.codeview') || 'mermaid'; } catch { /* Mermaid, then. */ }
+editor.addEventListener('codeview', event => {
+    try { localStorage.setItem('diagramma.codeview', event.detail); } catch { /* Only this visit, then. */ }
+});
 
 // ---- Start ----
 

@@ -19,6 +19,8 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
   shadow root, reads neither the page's address nor storage, has no state in its modules, and stops its worker and its listeners when it is removed.
   What a page may want to do itself is an option or an event: [the guide](../guide/editor.md) lists them. Our own page (`wwwroot/app.mjs`) is a thin
   user of it: drafts, links that hold a diagram, the site's colours, and `?dev`, which sends the calls to the development server.
+- **The C# view** (`element/csharp.mjs`) asks C# only while it is in sight, after the drawing, and with the lowest urgency; a newer source takes the
+  place of one that waits. The line of the selection is found by its label or id in quotes, so two of the same name mark the first.
 - **Words as parts**: a statement that the library draws without a part (a gantt section, an axis, a category) is selected by its words in the picture.
 - **The policy**: `script-src 'self' 'wasm-unsafe-eval'` is enough, also without a worker. NetWasm's own output imports `Editor.raw-adapter.mjs` from a
   `blob:` address after checking its hash; the project file rewrites that one import to the same file beside it (`PublishPageModule`), and

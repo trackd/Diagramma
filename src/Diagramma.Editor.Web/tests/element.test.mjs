@@ -195,6 +195,12 @@ it('each panel can be left out, also while it runs', async () => {
     assert.deepEqual(await seen(), ['palette', 'style', 'drawing-pane']);
     await show('code export');
     assert.deepEqual(await seen(), ['code-pane', 'export', 'drawing-pane']);
+    assert.equal(await page.locator('#code-views').isVisible(), false);
+    // C# alone, for a page that only shows how a diagram is built.
+    await show('csharp');
+    assert.deepEqual(await seen(), ['code-pane', 'drawing-pane']);
+    await page.waitForFunction(() => document.getElementById('one').shadowRoot.querySelector('#csharp-code code').textContent.includes('Alpha'));
+    assert.equal(await page.locator('#source').isVisible(), false);
     await show('templates');
     assert.deepEqual(await seen(), ['templates', 'drawing-pane']);
     await page.keyboard.press('Control+e');
@@ -279,5 +285,66 @@ it('our own page takes the colours and the theme of a site around it', async () 
     assert.deepEqual(await look(), ['dark', 'rgb(18, 52, 86)', 'rgb(254, 220, 186)']);
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
     await frame.waitForFunction(() => document.querySelector('diagramma-editor').theme === 'light');
+    await at.close();
+});
+
+it('C# beside the drawing follows the text and the drawing, and is made only while it is seen', async () => {
+    const at = await site.embed(one), { page } = at;
+    await page.setViewportSize({ width: 1400, height: 820 });
+    await page.evaluate(() => {
+        window.asked = 0;
+        const editor = document.getElementById('one'), { engine } = editor, write = engine.csharp.bind(engine);
+        engine.csharp = (...args) => { asked++; return write(...args); };
+        editor.addEventListener('codeview', event => events.push({ name: 'codeview', detail: event.detail }));
+    });
+    const code = () => page.locator('#csharp-code code').textContent(), has = word => page.waitForFunction(word => document.getElementById('one').shadowRoot.querySelector('#csharp-code code').textContent.includes(word), word);
+    const set = value => page.evaluate(async value => { const editor = document.getElementById('one'); editor.value = value; await editor.settled(); }, value);
+    await set('flowchart LR\n  a[Alpha] --> b[Gamma]\n');
+    assert.equal(await page.evaluate(() => asked), 0);
+
+    await page.getByRole('button', { name: 'C#', exact: true }).click();
+    await has('Gamma');
+    assert.deepEqual([await page.locator('#source').isVisible(), await page.locator('#csharp-notes').isVisible(), await events(page, 'codeview')], [false, false, ['csharp']]);
+    // A name changed in the drawing.
+    await page.evaluate(() => { const editor = document.getElementById('one'); editor.showPosition(editor.value.indexOf('Gamma')); });
+    await page.locator('#details textarea').fill('Delta');
+    await page.locator('#details textarea').blur();
+    await has('Delta');
+    assert.match(await page.locator('#csharp-code .is-here').evaluate(here => here.getRootNode().querySelector('.csharp-ink').textContent.split('\n')[(here.offsetTop - 10) / 20]), /"Delta"/);
+
+    // What no builder has a call for is said, and marked.
+    await set('flowchart LR\n  a[Alpha]:::hot\n  classDef hot fill:#f00,stroke-width:3px\n');
+    await has('.Raw(');
+    assert.match(await page.locator('#csharp-notes').textContent(), /raw Mermaid text/);
+    assert.ok(await page.locator('#csharp-code .is-raw').count() > 0);
+
+    // A mistake keeps the C# from before it, and says so.
+    const before = await code();
+    await set('flowchart LR\n  a[Alpha');
+    assert.match(await page.locator('#csharp-message').textContent(), /mistake/);
+    assert.equal(await code(), before);
+
+    // Both: the text can be typed in, and the C# follows. Back in Mermaid nothing is asked.
+    await page.getByRole('button', { name: 'Both' }).click();
+    await page.locator('#source').fill(flow);
+    await has('Beta');
+    assert.equal(await page.locator('#csharp-message').isVisible(), false);
+    await page.getByRole('button', { name: 'Mermaid', exact: true }).click();
+    const asked = await page.evaluate(() => window.asked);
+    await set('flowchart LR\n  a[Alpha] --> b[Omega]\n');
+    assert.equal(await page.evaluate(() => window.asked), asked);
+    await at.close();
+});
+
+it('C# on a phone has a tab, by keyboard too', async () => {
+    const at = await site.embed(one), { page } = at;
+    await page.setViewportSize({ width: 480, height: 760 });
+    await page.locator('#tab-csharp').click();
+    await page.waitForFunction(() => document.getElementById('one').shadowRoot.querySelector('#csharp-code code').textContent.includes('Alpha'));
+    await page.keyboard.press('ArrowLeft');
+    const state = () => page.evaluate(() => { const root = document.getElementById('one').shadowRoot; return [root.activeElement.id, root.getElementById('source').checkVisibility(), root.getElementById('csharp').checkVisibility(), document.getElementById('one').codeView]; });
+    assert.deepEqual(await state(), ['tab-code', true, false, 'mermaid']);
+    await page.keyboard.press('ArrowLeft');
+    assert.equal((await state())[0], 'tab-drawing');
     await at.close();
 });
