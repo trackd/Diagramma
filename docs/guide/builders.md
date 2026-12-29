@@ -149,6 +149,8 @@ var login = MermaidDiagram.Sequence()
         .Else("missing", missing => missing.Reply("api", "user", "404")));
 ```
 
+`AutoNumber()` numbers the messages.
+
 ## Other types
 
 ```csharp

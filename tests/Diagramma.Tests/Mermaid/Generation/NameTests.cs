@@ -25,15 +25,15 @@ public sealed class NameTests {
     [InlineData("Order API", "Invoice", null)]
     public void AMisspelledName_IsReportedWithTheClosestOne(string added, string used, string? suggestion) {
         string hint = suggestion is null ? "" : $" (did you mean '{suggestion}'?)";
-        Assert.Equal($"'{used}'{hint} is used but never added. Add it with Node or Subgraph.", Error(MermaidDiagram.Flowchart().Node(added).Node("something else").Edge(added, used)));
+        Assert.Equal($"'{used}'{hint} is used but never added. Add it with Node, Path or Subgraph.", Error(MermaidDiagram.Flowchart().Node(added).Node("something else").Edge(added, used)));
     }
 
     [Fact]
     public void SeveralUnknownNames_AreListedUpToThree() {
         var flow = MermaidDiagram.Flowchart().Node("cart").Edge("cart", "Stock").Style(new() { Bold = true }, "crat");
-        Assert.Equal("'Stock', 'crat' (did you mean 'cart'?) are used but never added. Add them with Node or Subgraph.", Error(flow));
+        Assert.Equal("'Stock', 'crat' (did you mean 'cart'?) are used but never added. Add them with Node, Path or Subgraph.", Error(flow));
         flow.Edge("Bank", "Invoice");
-        Assert.Equal("'Stock', 'crat' (did you mean 'cart'?), 'Bank' and others are used but never added. Add them with Node or Subgraph.", Error(flow));
+        Assert.Equal("'Stock', 'crat' (did you mean 'cart'?), 'Bank' and others are used but never added. Add them with Node, Path or Subgraph.", Error(flow));
         GeneratedDiagram.Parse(flow.Nodes("Stock", "crat", "Bank", "Invoice"));
     }
 

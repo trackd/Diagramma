@@ -313,7 +313,7 @@ public sealed class AgentflowBuilder : MermaidBuilder {
         return this;
     }
 
-    private protected override string Missing => "with Task, Tool, Flow or another of its calls.";
+    private protected override string Missing => "with Task, Path, Tool, Flow or another of its calls.";
 
     private protected override string? Incomplete {
         get {

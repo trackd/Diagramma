@@ -238,7 +238,7 @@ public sealed class StateDiagramBuilder : MermaidBuilder {
         return this;
     }
 
-    private protected override string Missing => "with State, Choice, Fork, Join or Composite.";
+    private protected override string Missing => "with State, Path, Choice, Fork, Join or Composite.";
 
     private protected override void Start() {
         Source.Elements.Write(SourceWriter.DirectionName(_direction));

@@ -275,7 +275,7 @@ public sealed class FlowchartBuilder : MermaidBuilder {
         return this;
     }
 
-    private protected override string Missing => "with Node or Subgraph.";
+    private protected override string Missing => "with Node, Path or Subgraph.";
 
     private protected override void Start() {
         _edges = 0;

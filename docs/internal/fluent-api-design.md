@@ -365,7 +365,7 @@ Flowchart.Create(flow => {
 
 The chain won on reading and on data. It gives up one thing that handles had: a wrong name is found when the diagram is
 written, not by the compiler. The error makes up for most of that:
-`'piad' (did you mean 'paid'?) is used but never added. Add it with Node or Subgraph.`
+`'piad' (did you mean 'paid'?) is used but never added. Add it with Node, Path or Subgraph.`
 
 Handles were built and measured. The configuration lambdas were compared as code on paper only.
 
@@ -436,8 +436,18 @@ buffers, about the same amount.
 | Another name, such as `Order API` | a string for its id |
 | A lambda that uses only its parameter | nothing after the first time; write `static` to have the compiler check it |
 | A lambda that uses local variables | a closure; `InSubgraph`, `InBox` and `OpenBlock` do the same without one |
+| A plural call with a lambda, such as `Boundaries(items, …)` | the list's enumerator: 32 bytes for an array |
 | `Namespace` and `Section` | one short string for each call |
 | Plural methods of XyChart | one array for the values, and two small objects |
+
+Measured on 2026-12-29 (`NestedGenerationBenchmarks`, `BoxGenerationBenchmarks`; short runs, so only the bytes are exact), building again in
+cleared builders and writing to a buffer. The first row is a mindmap, a journey and a board; the second C4, agentflow, use case and block, with
+an edge for each part:
+
+| 100 containers in each | Lambda that uses only its parameter | Lambda that captures | `In...` variable |
+|---|---|---|---|
+| Trees and sections | 83 µs, 0 | 92 µs, 21.1 KB | 92 µs, 0 |
+| Boxes and edges | 153 µs, 256 bytes (plural calls) | 169 µs, 27.3 KB | 164 µs, 0 |
 
 ## Decided
 
