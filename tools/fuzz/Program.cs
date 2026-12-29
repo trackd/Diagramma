@@ -46,14 +46,15 @@ void Draw(PixelScene? scene) {
 /// empty span) is one the image check refuses or would change. Flowchart image metadata comes with its span, as written.
 /// </summary>
 sealed class CheckingResolver : IDiagramImageResolver {
-    private static readonly Func<string, bool, string?> s_checkImage = typeof(PixelScene).Assembly.GetType("Diagramma.Imaging.SvgLinks", true)!
-        .GetMethod("CheckImage", BindingFlags.NonPublic | BindingFlags.Static)!.CreateDelegate<Func<string, bool, string?>>();
+    // SvgLinks.CheckImage(url, relativeOnly, hosts): the library's own type of a host list has no name here.
+    private static readonly MethodInfo s_checkImage = typeof(PixelScene).Assembly.GetType("Diagramma.Imaging.SvgLinks", true)!
+        .GetMethod("CheckImage", BindingFlags.NonPublic | BindingFlags.Static)!;
     private static readonly byte[] s_pixel = [0x20, 0x40, 0x80, 0xFF];
     private int _count;
 
     public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image) {
         image = default;
-        if (span.Length == 0 && s_checkImage(reference.ToString(), false) != reference.ToString())
+        if (span.Length == 0 && s_checkImage.Invoke(null, [reference.ToString(), false, null]) as string != reference.ToString())
             throw new InvalidOperationException($"A refused image URL reached the resolver: {reference.ToString()}");
         if (_count++ % 2 != 0)
             return false;

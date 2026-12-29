@@ -53,7 +53,7 @@ public sealed class CorpusMutationFuzzTests {
         "http://169.254.169.254/x", "mailto:a@b.c", "<x.png>", "x.png?a=<b>", "",
     ];
 
-    /// <summary>The seeds: every source of the Mermaid 13 corpora, the ASCII goldens and the hostile repros.</summary>
+    /// <summary>The seeds: every source of the Mermaid 13 corpora, the ASCII goldens, the hostile repros and the inputs of the published advisories.</summary>
     private static readonly Lazy<string[]> Seeds = new(LoadSeeds);
 
     [Fact]
@@ -106,6 +106,8 @@ public sealed class CorpusMutationFuzzTests {
         if (Directory.Exists(repros))
             foreach (string file in Directory.GetFiles(repros, "*.mmd"))
                 seeds.Add(File.ReadAllText(file));
+        foreach (object[] advisory in Imaging.AdvisoryTests.Injections)
+            seeds.Add((string)advisory[1]);
         return [.. seeds];
     }
 
