@@ -266,6 +266,6 @@ settled some, so check each one first.
 
 ## Not in 0.1
 
-Terminal types beyond those drawn today, charts that Mermaid does not have, TextMate and fullscreen integration, pixel-identical
-output, copying faults of the reference, running callbacks, and loading icon packs or CSS from outside (the host's resolvers stay the
+Terminal types beyond those drawn today, charts that Mermaid does not have beyond the small `ChartModel` of 0.1 (no text output), TextMate
+and fullscreen integration, pixel-identical output, copying faults of the reference, running callbacks, and loading icon packs or CSS from outside (the host's resolvers stay the
 way to do it).

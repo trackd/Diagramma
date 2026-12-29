@@ -5,7 +5,7 @@ using Diagramma.Editor;
 
 namespace Diagramma.Tests.Guide;
 
-/// <summary>docs/guide/powershell.md, and the PowerShell of editor.md: a page's blocks run in a PowerShell process of their own, one after the other, and print what the page shows.</summary>
+/// <summary>docs/guide/powershell.md, and the PowerShell of editor.md and charts.md: a page's blocks run in a PowerShell process of their own, one after the other, and print what the page shows.</summary>
 public sealed partial class PowerShellPageTests {
     [GeneratedRegex(@"^```(?<language>powershell|text)\n(?<code>.*?)^```\n", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex Block();
@@ -42,6 +42,22 @@ public sealed partial class PowerShellPageTests {
         string folder = Directory.CreateTempSubdirectory("diagramma-guide-").FullName;
         try {
             Assert.Equal(Lines(shown), Lines(RunIn(folder, powershell)));
+        } finally {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>The PowerShell of charts.md, after what powershell.md says loads the library.</summary>
+    [PowerShellFact]
+    public void TheChartsPage_RunsInPowerShell() {
+        string powershell = Code("charts.md", "powershell", out string shown);
+        string folder = Directory.CreateTempSubdirectory("diagramma-guide-").FullName;
+        try {
+            Assert.Equal(Lines(shown), Lines(RunIn(folder, $"Add-Type -Path ./Diagramma.dll\n{powershell}")));
+            string memory = File.ReadAllText(Path.Combine(folder, "memory.svg"));
+            Assert.All(["Memory", "pwsh", "code", "800 MB"], text => Assert.Contains(text, memory, StringComparison.Ordinal));
+            Assert.Equal("PNG"u8.ToArray(), File.ReadAllBytes(Path.Combine(folder, "pie.png"))[1..4]);
+            Assert.Contains("width=\"640\"", File.ReadAllText(Path.Combine(folder, "visits.svg")), StringComparison.Ordinal);
         } finally {
             Directory.Delete(folder, recursive: true);
         }

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="687" height="384" viewBox="0 0 687 384" role="img">
+<title>Response time</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round">
+<line x1="61" y1="349" x2="66" y2="349" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="349" x2="572" y2="349" stroke="#1f2240" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="61" y1="310.5" x2="66" y2="310.5" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="310.5" x2="572" y2="310.5" stroke="#1f2240" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="61" y1="272" x2="66" y2="272" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="272" x2="572" y2="272" stroke="#1f2240" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="61" y1="233.5" x2="66" y2="233.5" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="233.5" x2="572" y2="233.5" stroke="#1f2240" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="61" y1="195" x2="66" y2="195" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="195" x2="572" y2="195" stroke="#1f2240" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="61" y1="156.5" x2="66" y2="156.5" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="156.5" x2="572" y2="156.5" stroke="#1f2240" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="61" y1="118" x2="66" y2="118" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="118" x2="572" y2="118" stroke="#1f2240" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="61" y1="79.5" x2="66" y2="79.5" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="79.5" x2="572" y2="79.5" stroke="#1f2240" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="61" y1="41" x2="66" y2="41" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="41" x2="572" y2="41" stroke="#1f2240" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="118.4" y1="351" x2="118.4" y2="356" stroke="#1f2240" stroke-width="2"/>
+<line x1="219.2" y1="351" x2="219.2" y2="356" stroke="#1f2240" stroke-width="2"/>
+<line x1="320" y1="351" x2="320" y2="356" stroke="#1f2240" stroke-width="2"/>
+<line x1="420.8" y1="351" x2="420.8" y2="356" stroke="#1f2240" stroke-width="2"/>
+<line x1="521.6" y1="351" x2="521.6" y2="356" stroke="#1f2240" stroke-width="2"/>
+<polygon points="118.4,256.6 219.2,248.9 320,252.75 420.8,231.57 521.6,243.12 521.6,349 118.4,349" fill="#6a6fdc" fill-opacity="0.31"/>
+<polyline points="118.4,256.6 219.2,248.9 320,252.75 420.8,231.57 521.6,243.12" fill="none" stroke="#6a6fdc" stroke-width="2.25"/>
+<circle cx="118.4" cy="256.6" r="3.08" fill="#6a6fdc"/>
+<circle cx="219.2" cy="248.9" r="3.08" fill="#6a6fdc"/>
+<circle cx="320" cy="252.75" r="3.08" fill="#6a6fdc"/>
+<circle cx="420.8" cy="231.57" r="3.08" fill="#6a6fdc"/>
+<circle cx="521.6" cy="243.12" r="3.08" fill="#6a6fdc"/>
+<polyline points="118.4,118 219.2,89.12 320,102.6 420.8,41 521.6,75.65" fill="none" stroke="#e47800" stroke-width="2.25"/>
+<circle cx="118.4" cy="118" r="3.08" fill="#e47800"/>
+<circle cx="219.2" cy="89.12" r="3.08" fill="#e47800"/>
+<circle cx="320" cy="102.6" r="3.08" fill="#e47800"/>
+<circle cx="420.8" cy="41" r="3.08" fill="#e47800"/>
+<circle cx="521.6" cy="75.65" r="3.08" fill="#e47800"/>
+<line x1="67" y1="41" x2="67" y2="349" stroke="#1f2240" stroke-width="2"/>
+<line x1="68" y1="350" x2="572" y2="350" stroke="#1f2240" stroke-width="2"/>
+<rect x="586" y="179.25" width="11.2" height="11.2" fill="#b4b7ed"/>
+<rect x="586.69" y="179.94" width="9.82" height="9.83" fill="none" stroke="#6a6fdc" stroke-width="1.38"/>
+<polyline points="586,205.15 597.2,205.15" fill="none" stroke="#e47800" stroke-width="2.25"/>
+</g>
+<g dominant-baseline="central">
+<text x="23.66" y="349" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">0 ms</text>
+<text x="15.88" y="310.5" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">20 ms</text>
+<text x="15.88" y="272" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">40 ms</text>
+<text x="15.88" y="233.5" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">60 ms</text>
+<text x="15.88" y="195" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">80 ms</text>
+<text x="8.09" y="156.5" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">100 ms</text>
+<text x="8.09" y="118" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">120 ms</text>
+<text x="8.09" y="79.5" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">140 ms</text>
+<text x="8.09" y="41" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">160 ms</text>
+<text x="104.78" y="367.55" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">Mon</text>
+<text x="207.14" y="367.55" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">Tue</text>
+<text x="305.61" y="367.55" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">Wed</text>
+<text x="408.74" y="367.55" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">Thu</text>
+<text x="513.44" y="367.55" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">Fri</text>
+<text x="604.2" y="184.85" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">median</text>
+<text x="604.2" y="205.15" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">slowest 5 %</text>
+<text x="293.65" y="16.05" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240" font-weight="bold">Response time</text>
+</g>
+</svg>

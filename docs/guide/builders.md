@@ -6,6 +6,9 @@ diagram: quotes, brackets and line breaks are drawn as they are.
 There are builders for eight types: `Flowchart`, `Sequence`, `ClassDiagram`, `StateDiagram`, `EntityDiagram`, `Gantt`,
 `PieChart` and `XyChart`. All start at `MermaidDiagram`.
 
+To write a diagram that lives in a document, use a builder. To draw data, above all data that changes, use a
+[`ChartModel`](charts.md).
+
 ## The first one
 
 ```csharp

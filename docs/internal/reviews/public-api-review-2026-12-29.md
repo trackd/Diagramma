@@ -36,6 +36,8 @@ the trees (their child sequences are not `IEnumerable<T>`, which PowerShell woul
 - Every MUST and SHOULD below is done before the release, unless a line here says otherwise.
 - `Diagramma.Charts`, the cell-layout records, the encoders and `IGeometrySink` become internal: no guide page uses them, and making
   something public later breaks nobody (coordinator).
+- A small part of `Diagramma.Charts` is public after all, without the mark: `ChartModel` with six kinds and pie, `ChartView`, `ChartOptions` and `TimeSeries`
+  (owner, 2026-12-29). The other kinds, contents and settings stay internal; a port of fullscreen's `HistoryChart` needed none of them.
 - What live terminal hosts use (`FrameRenderer`, `HitTest`, `MarkPart`, `DescribeAt`) stays public (coordinator).
 
 ## What the live editor missed, as an outside user

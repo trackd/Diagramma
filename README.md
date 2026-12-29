@@ -81,6 +81,9 @@ take your collections, work in one chain or with `if` and loops, and accept
 front matter so mermaid.js shows the same look. See
 [Build diagrams in C#](https://github.com/trackd/diagramma/blob/main/docs/guide/builders.md) and `samples/GenerateMermaid.cs`.
 
+`ChartModel` draws charts of your own data without Mermaid, also while the data changes. See
+[Charts from data](https://github.com/trackd/diagramma/blob/main/docs/guide/charts.md) and `samples/LiveChart.cs`.
+
 ## More
 
 - [The guide](https://github.com/trackd/diagramma/blob/main/docs/guide/index.md): getting started, the C# API, builders, themes, output formats, diagram types, limits and

@@ -1,7 +1,11 @@
-using Diagramma.Layout;
+using System.Buffers;
+using System.Globalization;
+using System.Numerics;
 using System.Runtime.CompilerServices;
+using Diagramma.Charts;
 using Diagramma.Editor;
 using Diagramma.Imaging;
+using Diagramma.Layout;
 
 namespace Diagramma.Tests.Guide;
 
@@ -474,5 +478,106 @@ public sealed class GuideExamples : IDisposable {
         Console.WriteLine(program.Code);
         // end
         OnPage("editor.md");
+    }
+
+    [Fact]
+    public void DrawAChart() {
+        // example: DrawAChart
+        var chart = new ChartModel { Title = "Response time" };
+        chart.XAxis.Categories = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+        chart.YAxis.Unit = "ms";
+        chart.Add(ChartKind.Area, "median", [48, 52, 50, 61, 55]);
+        chart.Add(ChartKind.Line, "slowest 5 %", [120, 135, 128, 160, 142]);
+
+        File.WriteAllText("response.svg", chart.ToSvg(DiagramTheme.Mermaid13));
+        // end
+        OnPage("charts.md");
+        Assert.Equal(GuidePageTests.Read(Path.Combine(GuidePageTests.Folder, "images", "chart.svg")).TrimEnd(), File.Texts["response.svg"].TrimEnd());
+    }
+
+    [Fact]
+    public void ChartObjects() {
+        // example: ChartObjects
+        var files = new[] { (Name: "video.mp4", Size: 734_003_200), (Name: "photos.zip", Size: 209_715_200), (Name: "notes.txt", Size: 20_480) };
+
+        var sizes = new ChartModel { Title = "Largest files", Horizontal = true };
+        sizes.XAxis.Categories = [.. files.Select(file => file.Name)];
+        sizes.YAxis.Unit = "MB";
+        sizes.Add(ChartKind.Bars, null, [.. files.Select(file => file.Size / 1e6)]);
+
+        File.WriteAllText("sizes.svg", sizes.ToSvg());
+        // end
+        OnPage("charts.md");
+    }
+
+    [Fact]
+    public void ChartAPie() {
+        // example: ChartAPie
+        ChartModel orders = ChartModel.Pie(["Paid", "Open", "Late"], [42, 8, 3], "Orders");
+        File.WriteAllBytes("orders.png", orders.ToPng(width: 600));
+        // end
+        OnPage("charts.md");
+    }
+
+    [Fact]
+    public void ChartTimes() {
+        // example: ChartTimes
+        DateTimeOffset[] days = [new(2026, 3, 1, 0, 0, 0, TimeSpan.Zero), new(2026, 3, 8, 0, 0, 0, TimeSpan.Zero), new(2026, 3, 29, 0, 0, 0, TimeSpan.Zero)];
+
+        var visits = new ChartModel { Title = "Visits" };
+        visits.Add(ChartKind.Line, "site", days, [1200, 1350, 2100]);
+        visits.YAxis.Minimum = 0;
+        visits.YAxis.Format = "N0";
+
+        var options = new ChartOptions { Width = 640, Height = 320, Theme = DiagramTheme.Mermaid13Dark, Culture = CultureInfo.GetCultureInfo("sv-SE") };
+        File.WriteAllText("visits.svg", visits.ToSvg(options: options));
+        // end
+        OnPage("charts.md");
+    }
+
+    [Fact]
+    public void UpdateAChart() {
+        // example: UpdateAChart
+        var cpu = new TimeSeries(window: TimeSpan.FromMinutes(2));
+        var live = new ChartModel { Title = "CPU" };
+        live.Add(ChartKind.Area, null, cpu);
+        (live.YAxis.Minimum, live.YAxis.Maximum) = (0, 100);
+
+        ChartView view = live.Arrange(new ChartOptions { Width = 800, Height = 240 });
+        var frames = new FrameRenderer();
+        var output = new ArrayBufferWriter<char>();
+
+        void Tick(double percent) {
+            cpu.Add(DateTimeOffset.UtcNow, percent);
+            view.Update();
+            output.Clear();
+            if (frames.Render(view.Scene, column: 0, row: 0, output)) {
+                // Something changed: write output.WrittenSpan to the terminal.
+            }
+        }
+
+        Tick(35);
+        Tick(60);
+        // end
+        OnPage("charts.md");
+        Assert.Equal(2, cpu.Count);
+        Assert.True(output.WrittenCount > 0);
+    }
+
+    [Fact]
+    public void PointAtAChart() {
+        // example: PointAtAChart
+        var chart = new ChartModel();
+        chart.XAxis.Categories = ["Mon", "Tue"];
+        chart.Add(ChartKind.Bars, "orders", [12, 30]);
+        ChartView view = chart.Arrange(new ChartOptions { Width = 400, Height = 300 });
+
+        if (view.HitTest(new Vector2(300, 200)) is { } hit) {
+            Console.WriteLine($"Series {hit.Series}, value {hit.Index}: {hit.Y}");
+            Console.WriteLine(view.Describe(hit));
+            view.Mark(hit);
+        }
+        // end
+        OnPage("charts.md");
     }
 }
