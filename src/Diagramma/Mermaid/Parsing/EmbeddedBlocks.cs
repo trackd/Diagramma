@@ -3,7 +3,7 @@ namespace Diagramma.Mermaid.Parsing;
 /// <summary>
 /// Embedded diagram blocks, <c>mermaid id["Title"] {</c> … <c>}</c>: Mermaid 13's line rules, which its flowchart and state lexers
 /// share, and the parse of the bodies. A host parser adds one <see cref="EmbeddedDiagramData"/> for each block and skips its body;
-/// <see cref="Parse(MermaidDocument, MermaidPipeline)"/> reads the bodies when the host's own parse is done, so that the two never hold pooled arrays together.
+/// <see cref="Parse(MermaidDocument, MermaidPipeline, TypeList?)"/> reads the bodies when the host's own parse is done, so that the two never hold pooled arrays together.
 /// </summary>
 internal static class EmbeddedBlocks {
     /// <summary>Mermaid's <c>MAX_BLOCK_DEPTH</c>: a block in the outermost diagram is at level 1.</summary>
@@ -185,14 +185,14 @@ internal static class EmbeddedBlocks {
     }
 
     /// <summary>Reads the bodies of <paramref name="host"/>'s blocks, and of the blocks in them, with <paramref name="pipeline"/>.</summary>
-    internal static void Parse(MermaidDocument host, MermaidPipeline pipeline) {
+    internal static void Parse(MermaidDocument host, MermaidPipeline pipeline, TypeList? types = null) {
         if (!host.HasEmbeddedDiagrams)
             return;
         int blocks = 0, shared = MaxSharedConfiguration;
-        Parse(host, pipeline, ref blocks, ref shared);
+        Parse(host, pipeline, types, ref blocks, ref shared);
     }
 
-    private static void Parse(MermaidDocument host, MermaidPipeline pipeline, ref int blocks, ref int shared) {
+    private static void Parse(MermaidDocument host, MermaidPipeline pipeline, TypeList? types, ref int blocks, ref int shared) {
         SideTable<EmbeddedDiagramData> table = host.Table<EmbeddedDiagramData>();
         OutsideBodies(host);
         ThemeReader.ShareConfiguration(host);
@@ -213,9 +213,13 @@ internal static class EmbeddedBlocks {
             table.Items[i].Inner = index;
             Preamble.Parse(inner);
             if (pipeline.Find(inner.SourceText) is { } parser) {
+                if (types is not null && !MermaidParserContext.Reads(parser, types)) {
+                    inner.Parser = parser;
+                    continue;
+                }
                 MermaidParserContext.Run(parser, inner);
                 if (inner.HasEmbeddedDiagrams)
-                    Parse(inner, pipeline, ref blocks, ref shared);
+                    Parse(inner, pipeline, types, ref blocks, ref shared);
             }
             else
                 NoType(inner, host.Text(data.Id));

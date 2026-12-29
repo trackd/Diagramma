@@ -3982,6 +3982,8 @@ Diagramma.Layout.SecurityProfile
 Diagramma.Layout.SecurityProfile.<Clone>$() -> Diagramma.Layout.SecurityProfile!
 Diagramma.Layout.SecurityProfile.AllowedHosts.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Diagramma.Layout.SecurityProfile.AllowedHosts.init -> void
+Diagramma.Layout.SecurityProfile.AllowedTypes.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.Syntax.DiagramType>?
+Diagramma.Layout.SecurityProfile.AllowedTypes.init -> void
 Diagramma.Layout.SecurityProfile.Bidi.get -> Diagramma.Layout.BidiPolicy
 Diagramma.Layout.SecurityProfile.Bidi.init -> void
 Diagramma.Layout.SecurityProfile.Deadline.get -> System.TimeSpan?
@@ -4006,6 +4008,7 @@ Diagramma.Layout.SecurityProfile.References.init -> void
 Diagramma.Layout.SecurityProfile.SecurityProfile() -> void
 Diagramma.Layout.SecurityProfile.With(System.Collections.IDictionary! settings) -> Diagramma.Layout.SecurityProfile!
 Diagramma.Mermaid.Syntax.DiagnosticCode.DeadlineExceeded = 373 -> Diagramma.Mermaid.Syntax.DiagnosticCode
+Diagramma.Mermaid.Syntax.DiagnosticCode.DiagramTypeNotAllowed = 378 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.InvalidMenuData = 374 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.StylePropertyDropped = 390 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.StyleValueDropped = 391 -> Diagramma.Mermaid.Syntax.DiagnosticCode

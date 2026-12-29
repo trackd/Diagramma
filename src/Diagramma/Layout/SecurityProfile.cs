@@ -136,6 +136,19 @@ public sealed partial record SecurityProfile {
     public BidiPolicy Bidi { get; init; }
     /// <summary>Input: the longest source arrange reads, in UTF-16 characters; a longer one is <see cref="Mermaid.Syntax.DiagnosticCode.SourceOverSecurityLimit"/>. 0 for no limit.</summary>
     public int MaxSourceLength { get; init; }
+    /// <summary>
+    /// Input: the types of diagram that are drawn; null, the default, for all, and an empty list for none. Another type is refused with
+    /// <see cref="Mermaid.Syntax.DiagnosticCode.DiagramTypeNotAllowed"/>, also as a diagram embedded in another. A call that takes a source
+    /// refuses it before its type's parser runs. A type counts under each name it has, such as <c>graph</c> and <c>flowchart</c>; a swimlane
+    /// diagram is <see cref="DiagramType.Swimlane"/> and no flowchart. The list is copied.
+    /// </summary>
+    /// <exception cref="ArgumentException">An entry is no value of <see cref="DiagramType"/>.</exception>
+    public IReadOnlyList<DiagramType>? AllowedTypes {
+        get => _types;
+        init => _types = value is null ? null : TypeList.Of(value);
+    }
+    private readonly TypeList? _types;
+    internal TypeList? Types => _types;
     /// <summary>Output: the longest SVG written, in UTF-8 bytes. <see cref="ImageRenderer.TryRenderSvg"/> returns false for a longer one, and every other call throws. 0 for no limit.</summary>
     public long MaxOutputLength { get; init; }
     /// <summary>Output: the most pixels a raster may have; it lowers <see cref="PixelScene.MaxRasterPixels"/> and never raises it.</summary>

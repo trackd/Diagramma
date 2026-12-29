@@ -42,6 +42,8 @@ public sealed partial class ProfileMemberTests {
             return [null, TimeSpan.FromTicks(1), TimeSpan.FromHours(1)];
         if (type == typeof(IReadOnlyList<string>))
             return [null, HostList.Of([]), HostList.Of(["example.com", "mailto:"])];
+        if (type == typeof(IReadOnlyList<DiagramType>))
+            return [null, TypeList.Of([]), TypeList.Of([DiagramType.Flowchart, DiagramType.Gantt])];
         throw new InvalidOperationException($"{member.Name} is a {type.Name}: say here which values to try.");
     }
 

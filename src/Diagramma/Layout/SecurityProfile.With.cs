@@ -4,7 +4,7 @@ using System.Globalization;
 namespace Diagramma.Layout;
 
 public sealed partial record SecurityProfile {
-    private const string Names = $"{nameof(MaxSourceLength)}, {nameof(MaxOutputLength)}, {nameof(MaxRasterPixels)}, {nameof(Deadline)}, "
+    private const string Names = $"{nameof(MaxSourceLength)}, {nameof(AllowedTypes)}, {nameof(MaxOutputLength)}, {nameof(MaxRasterPixels)}, {nameof(Deadline)}, "
         + $"{nameof(Links)}, {nameof(AllowedHosts)}, {nameof(KeepUncheckedLinks)}, {nameof(KeepCallbacks)}, {nameof(References)}, {nameof(HonourDiagramConfig)}, {nameof(Bidi)}";
 
     /// <summary>
@@ -28,6 +28,7 @@ public sealed partial record SecurityProfile {
     // A switch and not reflection, which trimming would break. A test sets every property through it.
     private SecurityProfile Set(string name, object? value) => name.ToUpperInvariant() switch {
         "MAXSOURCELENGTH" => this with { MaxSourceLength = (int)Whole(nameof(MaxSourceLength), value, int.MaxValue) },
+        "ALLOWEDTYPES" => this with { AllowedTypes = Typed(nameof(AllowedTypes), value) },
         "MAXOUTPUTLENGTH" => this with { MaxOutputLength = Whole(nameof(MaxOutputLength), value, long.MaxValue) },
         "MAXRASTERPIXELS" => this with { MaxRasterPixels = Whole(nameof(MaxRasterPixels), value, long.MaxValue) },
         "DEADLINE" => this with { Deadline = Time(nameof(Deadline), value) },
@@ -95,6 +96,17 @@ public sealed partial record SecurityProfile {
         foreach (object? item in list)
             hosts.Add(Text(item) ?? throw Wrong(name, item, "a list of texts"));
         return hosts;
+    }
+
+    private static List<DiagramType>? Typed(string name, object? value) {
+        if (value is null)
+            return null;
+        if (value is IDictionary || value is not IEnumerable list || Text(value) is not null)
+            return [Choice<DiagramType>(name, value)];
+        List<DiagramType> types = [];
+        foreach (object? item in list)
+            types.Add(Choice<DiagramType>(name, item));
+        return types;
     }
 
     private static ArgumentException Wrong(string name, object? value, string wanted) =>

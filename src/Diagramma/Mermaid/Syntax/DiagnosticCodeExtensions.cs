@@ -4,7 +4,7 @@ namespace Diagramma.Mermaid.Syntax;
 public static partial class DiagnosticCodeExtensions {
     /// <summary>
     /// Whether the code reports a breached size limit: source length, nodes, edges, nesting depth, drawing size, or one of
-    /// Diagramma's own caps on labels, identifiers, styles, arguments and embedded diagrams, or a security profile's length or deadline. A failure on one has the Mermaid
+    /// Diagramma's own caps on labels, identifiers, styles, arguments and embedded diagrams, or a security profile's length, deadline or types. A failure on one has the Mermaid
     /// error code <c>LIMIT</c>.
     /// </summary>
     public static bool IsLimit(this DiagnosticCode code) => code is DiagnosticCode.LabelTooLong
@@ -13,7 +13,8 @@ public static partial class DiagnosticCodeExtensions {
         or DiagnosticCode.SourceTooLarge or DiagnosticCode.TooManyNodes or DiagnosticCode.TooManyVertices or DiagnosticCode.TooManyStatements
         or DiagnosticCode.NestingTooDeep or DiagnosticCode.MetadataTooLong or DiagnosticCode.IdentifierTooLong
         or DiagnosticCode.TextTooLong or DiagnosticCode.TooManyArguments or DiagnosticCode.StyleLimitExceeded
-        or DiagnosticCode.DrawingTooLarge or DiagnosticCode.SourceOverSecurityLimit or DiagnosticCode.DeadlineExceeded;
+        or DiagnosticCode.DrawingTooLarge or DiagnosticCode.SourceOverSecurityLimit or DiagnosticCode.DeadlineExceeded
+        or DiagnosticCode.DiagramTypeNotAllowed;
 
     /// <summary>
     /// The <c>code</c> of the <c>MermaidError</c> Mermaid 13 throws when this is the first error, as

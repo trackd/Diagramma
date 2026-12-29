@@ -312,6 +312,8 @@ names; null is `Standard`, which draws exactly what no profile draws.
   says how many links that is. 130,000,000 steps take about 1.5 s.
 - `References = Checked` asks the icon resolver only for a name or `pack:name` of `[A-Za-z0-9_-]`, and the image resolver only
   for a URL the image check keeps with no `..` segment and no IP-literal host; `None` calls neither.
+- `AllowedTypes` is checked when the type is known and before its parser runs, for the calls that take a source; a parsed document is
+  refused when it is drawn. `DiagramTypeNotAllowed` (MD378), a limit code: the source has no mistake, the host's setting refuses it.
 - `AllowedHosts` holds for links and images in SVG, `ScenePart.Link` (also with `KeepUncheckedLinks`) and the image resolver, under every
   `References`. The URL is read three ways, as written, as kept and as decoded, and each must name a listed host. ASCII only, no user name.
 - `HonourDiagramConfig = false` leaves the front matter `config` and `%%{init}%%` unread: theme, numbers, fonts and layout keys.

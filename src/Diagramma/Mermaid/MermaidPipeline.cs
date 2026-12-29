@@ -98,10 +98,15 @@ internal sealed class MermaidPipeline {
     /// keyword was looked for, past front matter, directives, comments and blank space.
     /// A <c>block:</c> is a composite block's opener, which fails where it starts.
     /// </summary>
-    internal static SourceSpan UnknownHeader(ReadOnlySpan<char> source) {
+    internal static int HeaderStart(ReadOnlySpan<char> source) {
         int start = Preamble.HeaderStart(source);
         while (start < source.Length && JavaScriptWhitespace.IsSpace(source[start]))
             start++;
+        return start;
+    }
+
+    internal static SourceSpan UnknownHeader(ReadOnlySpan<char> source) {
+        int start = HeaderStart(source);
         ReadOnlySpan<char> rest = source[start..];
         // `swimlane-beta` keeps a `\b` boundary (diagram-flowchart parser/detect.ts SWIMLANE), so a `-` or `:` after it is a
         // swimlane whose direction is unknown.
@@ -202,15 +207,20 @@ public sealed class MermaidParserContext : IDisposable {
     public MermaidDocument Parse(ReadOnlySpan<char> source) => Parse(source, default, out _);
 
     /// <summary>Parses source and returns the parser that claimed the header.</summary>
-    internal MermaidDocument Parse(ReadOnlySpan<char> source, ReadOnlyMemory<char> owner, out IDiagramParser? parser) {
+    /// <summary>Parses a source of one of <paramref name="types"/>; the parser of another does not run, and arrange refuses the document (<see cref="SceneParser.RefusedAsParsed"/>).</summary>
+    internal MermaidDocument Parse(string source, TypeList types) => Parse(source.AsSpan(), source.AsMemory(), out _, types);
+
+    internal MermaidDocument Parse(ReadOnlySpan<char> source, ReadOnlyMemory<char> owner, out IDiagramParser? parser, TypeList? types = null) {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _document.Reset(source, owner);
         Preamble.Parse(_document);
         parser = _pipeline.Find(source);
         if (parser is null)
             MermaidPipeline.ReportUnknownHeader(_document, source);
+        else if (types is null || Reads(parser, types))
+            RunAll(parser, types);
         else
-            RunAll(parser);
+            _document.Parser = parser;
         return _document;
     }
 
@@ -236,9 +246,13 @@ public sealed class MermaidParserContext : IDisposable {
     }
 
     /// <summary>The diagram, then the diagrams embedded in it.</summary>
-    private void RunAll(IDiagramParser parser) {
+    /// <summary>Whether a parser reads one of <paramref name="types"/>: that of flowcharts reads swimlanes too, and only then knows which it is.</summary>
+    internal static bool Reads(IDiagramParser parser, TypeList types) =>
+        types.Has(parser.Type) || parser.Type == DiagramType.Flowchart && types.Has(DiagramType.Swimlane);
+
+    private void RunAll(IDiagramParser parser, TypeList? types = null) {
         Run(parser, _document);
-        EmbeddedBlocks.Parse(_document, _pipeline);
+        EmbeddedBlocks.Parse(_document, _pipeline, types);
     }
 
     internal static void Run(IDiagramParser parser, MermaidDocument document) {

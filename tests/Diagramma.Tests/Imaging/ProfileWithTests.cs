@@ -8,6 +8,7 @@ namespace Diagramma.Tests.Imaging;
 public sealed class ProfileWithTests {
     private static readonly Dictionary<string, object> s_values = new() {
         ["MaxSourceLength"] = 7,
+        ["AllowedTypes"] = new object[] { "Pie", DiagramType.Gantt },
         ["MaxOutputLength"] = 8,
         ["MaxRasterPixels"] = 9,
         ["Deadline"] = TimeSpan.FromSeconds(3),

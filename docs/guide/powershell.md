@@ -81,21 +81,22 @@ change and gives you a profile of your own:
 ```powershell
 $strict = [Diagramma.Layout.SecurityProfile]::Strict.With(@{
     MaxSourceLength = 10000
-    Links           = 'None'
+    AllowedTypes    = @('Flowchart', 'Sequence')
+    AllowedHosts    = @('contoso.com', '*.contoso.com')
 })
 $layout = [Diagramma.Layout.PixelLayoutOptions]@{ Security = $strict }
 $picture = [Diagramma.Mermaid.MermaidDiagram]::Arrange("flowchart LR`nA --> B", $layout)
 Set-Content -Path safe.svg -Value $renderer.RenderSvg($picture)
-"$($strict.MaxSourceLength) characters, links: $($strict.Links)"
+"$($strict.MaxSourceLength) characters, hosts: $($strict.AllowedHosts)"
 ```
 
 It prints:
 
 ```text
-10000 characters, links: None
+10000 characters, hosts: *.contoso.com contoso.com
 ```
 
-A wrong name or value is an error that says what is allowed.
+A wrong name or value is an error that says what is allowed. Write a list as `@(…)`: inside the call, PowerShell does not take a list without it.
 
 ## Build a diagram from data
 

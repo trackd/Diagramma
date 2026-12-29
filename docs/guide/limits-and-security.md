@@ -52,6 +52,7 @@ If you set no profile, you get `Standard`.
 | Setting | What it limits | `Standard` | `Strict` | `Stricter` |
 |---|---|---|---|---|
 | `MaxSourceLength` | characters of Mermaid text | no limit | 50,000 | 50,000 |
+| `AllowedTypes` | the types of diagram that are drawn | all | all | all |
 | `MaxOutputLength` | bytes of an SVG | no limit | 10,000,000 | 2,000,000 |
 | `MaxRasterPixels` | pixels of a PNG or terminal image | 16,777,216 | 16,777,216 | 4,194,304 |
 | `Deadline` | seconds that a layout may take | no limit | 2 | 1 |
@@ -120,6 +121,36 @@ False
 - A link that hides its host is dropped even when the host is in the list, such as one with a user name (`https://me@contoso.com`).
   So is an IPv6 address, and a name with letters outside a-z: put its `xn--` form in the list and in the link.
 - An empty list leaves relative links only.
+
+### Some types of diagram only
+
+`AllowedTypes` lists the types that you want to draw. Any other is refused before it is read:
+
+```csharp
+using Diagramma.Layout;
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Syntax;
+
+SecurityProfile mine = SecurityProfile.Strict with { AllowedTypes = [DiagramType.Flowchart, DiagramType.Sequence] };
+
+try {
+    MermaidDiagram.Arrange("pie\n\"open\" : 2", new PixelLayoutOptions { Security = mine });
+}
+catch (MermaidException error) {
+    Console.WriteLine($"{error.Code}: {error.ShortMessage}");
+}
+```
+
+It prints:
+
+```text
+LIMIT: The security profile does not allow diagrams of the type Pie (SecurityProfile.AllowedTypes).
+```
+
+- All names of a type count: `Flowchart` is `flowchart` and `graph`. A swimlane diagram has a type of its own, `Swimlane`.
+- It holds for a diagram inside another one too.
+- An empty list refuses every diagram.
+- A document that you parsed yourself has been read by then. It is refused when you draw it.
 
 ## How large a diagram may get
 

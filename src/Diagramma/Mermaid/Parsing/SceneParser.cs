@@ -18,7 +18,7 @@ internal static partial class SceneParser {
         scene = null;
         if (Refused(source.Length, security) is not null || width < 8)
             return false;
-        return TryLower(ParseCached(source), width, culture, now, security, out scene);
+        return TryLower(ParseCached(source, security), width, culture, now, security, out scene);
     }
 
     /// <summary>
@@ -42,7 +42,10 @@ internal static partial class SceneParser {
     private static Diagrams.Cap TooLarge(int length) => Diagrams.Cap.Length(MaxCellSourceLength, "A source drawn as text", host: false, length);
 
     /// <summary>Parses with this thread's cached <see cref="MermaidParserContext"/>.</summary>
-    internal static MermaidDocument ParseCached(string source) => (t_context ??= new MermaidParserContext()).Parse(source);
+    internal static MermaidDocument ParseCached(string source, SecurityProfile? security = null) {
+        t_context ??= new MermaidParserContext();
+        return security?.Types is { } types ? t_context.Parse(source, types) : t_context.Parse(source);
+    }
 
     /// <summary>
     /// Lowers a document parsed by a built-in parser for text output, adding the caption and the accessibility metadata. Text
@@ -73,7 +76,7 @@ internal static partial class SceneParser {
     private static bool TryLowerSecured(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, SecurityProfile security, out TextScene? scene) {
         scene = null;
         security.Validate();
-        if (TooLong(document, security))
+        if (RefusedAsParsed(document, security))
             return false;
         bool drawn;
         using (var limits = new ProfileScope(security)) {
@@ -88,6 +91,30 @@ internal static partial class SceneParser {
         else
             scene!.Security = security;
         return drawn;
+    }
+
+    /// <summary>Whether the profile refuses the document as it is, for its length or its type, which is then reported.</summary>
+    internal static bool RefusedAsParsed(MermaidDocument document, SecurityProfile security) {
+        if (TooLong(document, security))
+            return true;
+        if (security.Types is not { } types || document.Outside(types) is not { } outside)
+            return false;
+        // An embedded one is reported in its host, at the line that opens the outermost block around it.
+        SourceSpan span = default;
+        if (ReferenceEquals(outside, document))
+            span = new SourceSpan(MermaidPipeline.HeaderStart(document.SourceText), 0);
+        else
+            foreach (EmbeddedDiagramData block in document.Table<EmbeddedDiagramData>().Items.Span)
+                if (document.Embedded(block.Inner)?.Outside(types) is not null) {
+                    span = block.Opener;
+                    break;
+                }
+        foreach (Diagnostic said in document.Diagnostics)
+            if (said.Code == DiagnosticCode.DiagramTypeNotAllowed && said.Span == span)
+                return true;
+        document.Report(DiagnosticSeverity.Error, span, DiagnosticCode.DiagramTypeNotAllowed,
+            $"The security profile does not allow diagrams of the type {outside.Type} ({nameof(SecurityProfile)}.{nameof(SecurityProfile.AllowedTypes)}).", default);
+        return true;
     }
 
     private static bool TooLong(MermaidDocument document, SecurityProfile security) {
@@ -428,7 +455,7 @@ internal static partial class SceneParser {
 
     internal static PixelScene? Arrange(string source, in LayoutSettings options) {
         // No document comes back, so a source that is too long need not be read.
-        return RefusedForPixels(source.Length, options.Security) ? null : Arrange(ParseCached(source), options);
+        return RefusedForPixels(source.Length, options.Security) ? null : Arrange(ParseCached(source, options.Security), options);
     }
 
     /// <summary>Whether <paramref name="security"/> refuses a source of <paramref name="length"/> characters; pixels have no limit of their own.</summary>
@@ -479,7 +506,7 @@ internal static partial class SceneParser {
     /// </summary>
     private static PixelScene? ArrangeSecured(MermaidDocument document, in LayoutSettings options, SecurityProfile security) {
         security.Validate();
-        if (TooLong(document, security))
+        if (RefusedAsParsed(document, security))
             return null;
         PixelScene? scene;
         using (var limits = new ProfileScope(security)) {

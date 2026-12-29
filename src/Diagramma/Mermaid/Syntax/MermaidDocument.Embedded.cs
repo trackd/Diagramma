@@ -19,6 +19,16 @@ public sealed partial class MermaidDocument {
     /// <summary>Whether this parse found a <c>mermaid id { … }</c> block.</summary>
     internal bool HasEmbeddedDiagrams => Table<EmbeddedDiagramData>().Items.Count > 0;
 
+    /// <summary>The first diagram embedded in this one, at any depth, or this one itself, whose type is not in <paramref name="types"/>; null when all are.</summary>
+    internal MermaidDocument? Outside(TypeList types) {
+        if (Type is { } type && !types.Has(type))
+            return this;
+        for (int i = 0; i < _embeddedCount; i++)
+            if (_embedded![i].Outside(types) is { } outside)
+                return outside;
+        return null;
+    }
+
     /// <summary>The document of an embedded diagram by its one-based index, or null for 0.</summary>
     internal MermaidDocument? Embedded(int index) => index > 0 && index <= _embeddedCount ? _embedded![index - 1] : null;
 

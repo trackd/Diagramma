@@ -70,7 +70,7 @@ public static class MermaidDiagram {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 8);
         if (SceneParser.Refused(source.Length, options.Security) is { } limit)
             throw MermaidException.From(source, [SceneParser.Refusal(limit, source.Length, options.Security)]);
-        MermaidDocument document = SceneParser.ParseCached(source);
+        MermaidDocument document = SceneParser.ParseCached(source, options.Security);
         if (SceneParser.TryLower(document, width, options.Culture, options.Now, options.Security, out TextScene? scene))
             return scene!;
         throw MermaidException.From(source, document.Diagnostics);
@@ -136,7 +136,7 @@ public static class MermaidDiagram {
         ArgumentNullException.ThrowIfNull(source);
         if (SceneParser.RefusedForPixels(source.Length, options.Security))
             throw MermaidException.From(source, [SceneParser.Refusal(DiagnosticCode.SourceOverSecurityLimit, source.Length, options.Security)]);
-        MermaidDocument document = SceneParser.ParseCached(source);
+        MermaidDocument document = SceneParser.ParseCached(source, options.Security);
         return SceneParser.Arrange(document, options) ?? throw MermaidException.From(source, document.Diagnostics);
     }
 

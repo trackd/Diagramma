@@ -15,7 +15,7 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   ([Charts from data](docs/guide/charts.md)).
 - A syntax tree with source positions, and a message with a code and a place for every mistake and limit.
 - Limits on every input, and `SecurityProfile` for diagrams from strangers. `With` changes one from a hashtable, for PowerShell, and
-  `AllowedHosts` keeps links and images to the hosts you list. Nothing is ever loaded from the network.
+  `AllowedHosts` keeps links and images to the hosts you list, and `AllowedTypes` draws the types you list. Nothing is ever loaded from the network.
 - Trimming and Native AOT.
 - `Diagramma.Editor`, a package of its own: reads what is in a diagram and where, changes the text and leaves the rest as it was, and writes the C#
   that builds the same diagram. [The editor](docs/guide/editor.md)

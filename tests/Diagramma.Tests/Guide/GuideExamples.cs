@@ -435,6 +435,21 @@ public sealed class GuideExamples : IDisposable {
     }
 
     [Fact]
+    public void DrawSomeTypesOnly() {
+        // example: DrawSomeTypesOnly
+        SecurityProfile mine = SecurityProfile.Strict with { AllowedTypes = [DiagramType.Flowchart, DiagramType.Sequence] };
+
+        try {
+            MermaidDiagram.Arrange("pie\n\"open\" : 2", new PixelLayoutOptions { Security = mine });
+        }
+        catch (MermaidException error) {
+            Console.WriteLine($"{error.Code}: {error.ShortMessage}");
+        }
+        // end
+        OnPage("limits-and-security.md");
+    }
+
+    [Fact]
     public void TellALimit() {
         // example: TellALimit
         using var context = new MermaidParserContext();

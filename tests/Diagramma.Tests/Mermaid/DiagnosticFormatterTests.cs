@@ -209,7 +209,7 @@ public sealed partial class DiagnosticFormatterTests {
         Assert.All(names.GroupBy(static name => Enum.Parse<DiagnosticCode>(name)), static same => Assert.True(same.Count() == 1, $"MD{(int)same.Key}: {string.Join(", ", same)}"));
     }
 
-    [System.Text.RegularExpressions.GeneratedRegex("Too(Many|Long|Large|Deep|Wide|Big|Small)|Limit|Exceed|Budget|Exhaust|Truncat|Deadline")]
+    [System.Text.RegularExpressions.GeneratedRegex("Too(Many|Long|Large|Deep|Wide|Big|Small)|Limit|Exceed|Budget|Exhaust|Truncat|Deadline|NotAllowed")]
     private static partial System.Text.RegularExpressions.Regex LimitName();
 
     public static TheoryData<int> Fixtures() => new(Enumerable.Range(0, Diagramma.Tests.Imaging.ImagingSamples.FixtureBlocks().Count()));

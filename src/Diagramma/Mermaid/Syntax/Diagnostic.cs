@@ -472,7 +472,11 @@ public enum DiagnosticCode : ushort {
     /// such as a sankey name with a letter outside English.
     /// </summary>
     NotInMermaid = 377,
-    // 378-389 stay reserved.
+    /// <summary>
+    /// An error where the type is named: the host's <c>SecurityProfile.AllowedTypes</c> does not have this type of diagram, so it is not drawn.
+    /// </summary>
+    DiagramTypeNotAllowed = 378,
+    // 379-389 stay reserved.
     /// <summary>
     /// A warning: a <c>style</c>, <c>classDef</c> or <c>linkStyle</c> names a property that is not supported, so the declaration is
     /// ignored; the rest of the statement is drawn (Mermaid 13's <c>STYLE_PROPERTY_DROPPED</c>).
@@ -672,6 +676,7 @@ internal static class DiagnosticMessages {
         DiagnosticCode.RasterTooLarge => "The diagram is too large to rasterize: over 16 megapixels at scale 1, or too much painting from very wide lines. Its SVG is drawn.",
         DiagnosticCode.TooManyDiagnostics => "More than 1,000 diagnostics; the rest are not listed.",
         DiagnosticCode.SourceOverSecurityLimit => "The source is longer than the security profile allows; it is not drawn.",
+        DiagnosticCode.DiagramTypeNotAllowed => "The security profile does not allow this type of diagram; it is not drawn.",
         DiagnosticCode.DeadlineExceeded => "Arranging took longer than the security profile allows; nothing is drawn.",
         DiagnosticCode.StylePropertyDropped => "This style property is not supported and is ignored.",
         DiagnosticCode.StyleValueDropped => "This value is not one the style property takes, or only a browser can resolve it, so the declaration is ignored.",
