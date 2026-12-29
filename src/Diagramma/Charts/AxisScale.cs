@@ -144,7 +144,8 @@ internal sealed class AxisScale {
         }
         (_labels, _oldLabels) = (_oldLabels, _labels);
         _labels.Clear();
-        (string?, string?, TimeZoneInfo, CultureInfo, ChartScale) labeled = (_axis.Format, _axis.Unit, Zone, Culture, _scale);
+        _tickFormat = _axis.Format ?? (_scale == ChartScale.Time ? null : TickFormat(count));
+        (string?, string?, TimeZoneInfo, CultureInfo, ChartScale) labeled = (_tickFormat, _axis.Unit, Zone, Culture, _scale);
         if (_labeled != labeled)
             _oldLabels.Clear();
         _labeled = labeled;
@@ -165,7 +166,7 @@ internal sealed class AxisScale {
     private string Kept(double value, double step) {
         if (!_labels.TryGetValue((value, step), out string? label)) {
             if (!_oldLabels.TryGetValue((value, step), out label))
-                label = step < 0 ? Number(value) : Label(value, step);
+                label = step < 0 ? Suffixed(Formatted(value, _tickFormat!)) : Label(value, step);
             _labels.Add((value, step), label);
         }
         return label;
@@ -256,7 +257,37 @@ internal sealed class AxisScale {
         return rest.Length > 1 ? rest : "m";
     }
 
-    private string Number(double value) => Suffixed(_axis.Format is null ? PixelChart.Number(value, _culture) : Formatted(value, _axis.Format));
+    private string? _tickFormat;
+
+    /// <summary>The largest number on the axis, without its sign.</summary>
+    private double Largest => Math.Max(Math.Abs(Minimum), Math.Abs(Maximum));
+
+    /// <summary>
+    /// The format all numbers of the axis share: that of its largest, with the decimals its steps need to have a label each.
+    /// </summary>
+    private string TickFormat(int count) {
+        double largest = Largest;
+        string format = PixelChart.NumberFormat(largest);
+        if (_scale == ChartScale.Logarithmic && Math.Abs(_high - _low) >= 1)
+            return format[0] == '#' && Minimum < 1e-6 ? PixelChart.NumberFormat(double.MaxValue) : format;
+        double step = Step(Math.Abs(Maximum - Minimum), count);
+        if (!(step > 0) || !double.IsFinite(step))
+            return format;
+        int decimals = Math.Max(0, -(int)Math.Floor(Math.Log10(step) + 1e-9)), digits = (int)Math.Floor(Math.Log10(largest)) + 1;
+        // Beyond 15 digits two steps can have the same number whatever the format, and exponents hold no more than that.
+        if (largest >= 1e15)
+            return digits - (int)Math.Floor(Math.Log10(step) + 1e-9) > 15 ? "N0" : format;
+        return largest >= 999_999.5 ? s_grouped[Math.Min(decimals, s_grouped.Length - 1)]
+            : decimals > 0 && digits + decimals > 6 && decimals < s_plain.Length && largest >= 1 ? s_plain[decimals] : format;
+    }
+
+    private static readonly string[] s_grouped = ["N0", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9"];
+    private static readonly string[] s_plain = ["F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14", "F15"];
+
+    /// <summary>The format of the values that are written in the plot.</summary>
+    internal string ValueFormat => _axis.Format ?? PixelChart.NumberFormat(Largest);
+
+    private string Number(double value) => Suffixed(_axis.Format is null ? PixelChart.Number(value, _culture, Largest) : Formatted(value, _axis.Format));
 
     private string Formatted<T>(T value, string format) where T : IFormattable {
         try {
@@ -275,7 +306,7 @@ internal sealed class AxisScale {
     internal string Named(double value, CultureInfo? culture) {
         if (IsCategory || _axis.Ticks is not null)
             return Describe(value, culture);
-        (string?, string?, TimeZoneInfo, CultureInfo, ChartScale, bool) named = (_axis.Format, _axis.Unit, Zone, DisplayCulture.OrInvariant(culture), _scale, Span < 86400);
+        (string?, string?, TimeZoneInfo, CultureInfo, ChartScale, bool) named = (_axis.Format ?? (_scale == ChartScale.Time ? null : PixelChart.NumberFormat(Largest)), _axis.Unit, Zone, DisplayCulture.OrInvariant(culture), _scale, Span < 86400);
         if (_named != named || _names.Count >= 4096)
             _names.Clear();
         _named = named;

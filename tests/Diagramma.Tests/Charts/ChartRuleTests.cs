@@ -99,6 +99,52 @@ public sealed class ChartRuleTests {
         }
     }
 
+    [Theory]
+    [InlineData(0, 900_000, "0 200,000 400,000 600,000 800,000 1,000,000")]
+    [InlineData(0, 1_500_000, "0 500,000 1,000,000 1,500,000")]
+    [InlineData(-3e9, 1e9, "-3,000,000,000 -2,000,000,000 -1,000,000,000 0 1,000,000,000")]
+    [InlineData(0, 8e15, "0E+0 2E+15 4E+15 6E+15 8E+15")]
+    [InlineData(0, 4, "0 1 2 3 4")]
+    [InlineData(0, 2, "0 0.5 1 1.5 2")]
+    public void TheNumbersOfAnAxis_AreWrittenAlike(double low, double high, string expected) {
+        var model = new ChartModel { Plots = { new ChartSeries(ChartData.From(new double[] { low, high })) } };
+        ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 200 });
+
+        Assert.Equal(expected.Split(' '), view.Texts.Labels.Where(label => label.Left < view.Plot.Min.X && label.Y < view.Plot.Max.Y + 1).OrderByDescending(static label => label.Y).Select(static label => label.Value));
+    }
+
+    [Theory]
+    [InlineData(ChartScale.Linear)]
+    [InlineData(ChartScale.Logarithmic)]
+    public void NoTwoTicks_HaveTheSameLabel(ChartScale scale) {
+        foreach (double low in new[] { 1e-12, 1e-3, 1, 1234.5, 999_999, 1e6, 1e9, 3e12, 1e15, 1e18 })
+            foreach (double range in new[] { 1e-6, 1e-3, 0.5, 3, 1e5, 1e6, 1e10, 1e16 }) {
+                if (range < low * 1e-13)
+                    continue; // finer than a double is
+                var axis = new AxisScale(new ChartAxis { Scale = scale });
+                axis.Fit(low, low + range, 0, 8);
+                var ticks = new List<(double Value, string Label)>();
+                axis.Ticks(8, ticks, null);
+                Assert.True(ticks.Select(static tick => tick.Label).Distinct().Count() == ticks.Select(static tick => tick.Value).Distinct().Count(), $"{low:R} and {range:R} up: {string.Join(" ", ticks.Select(static tick => tick.Label))}");
+            }
+    }
+
+    [Theory]
+    [InlineData(nameof(PlotKind.Bars), "1,250,000", "40,000")]
+    [InlineData(nameof(PlotKind.Heatmap), "1,250,000", "40,000")]
+    [InlineData(nameof(PlotKind.Pie), "a [1,250,000]", "b [40,000]")]
+    public void ValuesAreWrittenAsTheirAxis(string kind, string first, string second) {
+        var model = new ChartModel { ShowValues = true, XAxis = { Categories = ["a", "b"] }, Plots = { new ChartSeries(ChartData.From(new double[] { 1_250_000, 40_000 }), Enum.Parse<PlotKind>(kind)) } };
+        ChartView view = model.Arrange(new ChartSettings { Width = 640, Height = 400 });
+
+        Assert.Contains(view.Texts.Labels, label => label.Value == first);
+        Assert.Contains(view.Texts.Labels, label => label.Value == second);
+        if (kind == nameof(PlotKind.Bars)) {
+            model.YAxis.Format = "0,.# K";
+            Assert.Contains(model.Arrange(new ChartSettings { Width = 640, Height = 400 }).Texts.Labels, static label => label.Value == "1250 K");
+        }
+    }
+
     [Fact]
     public void ARadarOfTwoValues_DrawsALine() {
         var model = new ChartModel { Plots = { new ChartSeries(ChartData.From(new double[] { 4, 9 }), PlotKind.Radar) { Color = 0x0000c0 } } };

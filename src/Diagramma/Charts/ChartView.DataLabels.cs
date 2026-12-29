@@ -84,7 +84,8 @@ public sealed partial class ChartView {
         LabelFont font = _chart.Font with { Size = MathF.Max(1, MathF.Floor(_chart.Font.Size * 0.86f)) };
         float height = font.LineHeight, length = _horizontal ? _bottom - _top : _right - _left, away = _chart.Em(0.22f);
         int printed = 0, text = _chart.Options.Theme?.Text ?? PixelScene.Foreground;
-        Buffer32<char> bufferStorage = default;
+        string format = _y.ValueFormat;
+        Buffer128<char> bufferStorage = default;
         Span<char> buffer = bufferStorage;
         for (int s = 0; s < _series.Length; s++) {
             Plotted series = _series[s];
@@ -94,7 +95,7 @@ public sealed partial class ChartView {
                 continue;
             for (int i = 0; i < series.Count; i++) {
                 double value = series.Y[i];
-                if (!double.IsFinite(value) || !value.TryFormat(buffer, out int written, "G6", DisplayCulture.OrInvariant(_chart.Options.Culture)))
+                if (!double.IsFinite(value) || !PixelChart.Shown(value, format).TryFormat(buffer, out int written, format, DisplayCulture.OrInvariant(_chart.Options.Culture)))
                     continue;
                 Vector2 at = bars ? default : Point(series, i);
                 if (!float.IsFinite(at.X + at.Y) || (!bars && !Inside(at)))
@@ -120,7 +121,7 @@ public sealed partial class ChartView {
                     }
                     if (!ValueFits(center, extent, bar, inside, s, firstLabel, i))
                         continue;
-                    _chart.Put(value == 0 ? "0" : buffer[..written].ToString(), font, center.X, center.Y, extent.X,
+                    _chart.Put(buffer[..written].ToString(), font, center.X, center.Y, extent.X,
                         inside ? _chart.TextOn(fill) : text, anchor: GeometryAnchor.Middle, lineHeight: height);
                     printed++;
                     break;

@@ -101,7 +101,7 @@ public sealed class ChartAxis {
     public string? Title { get; set => field = ChartModel.Text(value); }
     /// <summary>The unit, which follows each label after a space, or null for none.</summary>
     public string? Unit { get; set => field = ChartModel.Text(value); }
-    /// <summary>A .NET format for the labels, or null: six digits for numbers, and for times as much as tells the ticks apart.</summary>
+    /// <summary>A .NET format for the labels, or null: numbers with as many digits as tell the ticks apart, in groups from a million up, and times with as much as does.</summary>
     public string? Format { get; set => field = ChartModel.Text(value); }
     /// <summary>How values are placed, or null for what the data needs: a category axis when there are <see cref="Categories"/>, a time axis when there are times, and else a linear one.</summary>
     /// <exception cref="ArgumentException">The Y axis cannot have categories.</exception>

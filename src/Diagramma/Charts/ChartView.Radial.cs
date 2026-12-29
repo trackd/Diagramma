@@ -144,6 +144,7 @@ public sealed partial class ChartView {
             if (double.IsFinite(series.Y[i]))
                 largest = Math.Max(largest, series.Y[i]);
         }
+        _largest = _model.Look is PieLook ? 0 : largest;
         // Of the largest, so the total of large values is finite.
         for (int i = 0; i < series.Count && largest > 0; i++)
             total += double.IsFinite(series.Y[i]) ? series.Y[i] / largest : 0;
@@ -675,7 +676,12 @@ public sealed partial class ChartView {
             length = value.Length + 2;
         }
         else {
-            if (!ValueText(series.Y[i], buffer[2..^1], out length))
+            // Mermaid's values are as they were typed.
+            if (_largest >= 1e6 && _chart.NumberText(series.Y[i], _largest) is { } grouped) {
+                grouped.CopyTo(buffer[2..]);
+                length = grouped.Length;
+            }
+            else if (!ValueText(series.Y[i], buffer[2..^1], out length))
                 return default;
             " [".CopyTo(buffer);
             buffer[length + 2] = ']';

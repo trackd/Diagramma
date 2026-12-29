@@ -75,8 +75,8 @@ File.WriteAllBytes("orders.png", orders.ToPng(width: 600));
 `XAxis` and `YAxis` have a `Title`, a `Unit`, the ends `Minimum` and `Maximum`, and a .NET `Format` for the labels, such as `N0`.
 
 What the X axis shows follows from the data: names when there are `Categories`, times when the series have times, and else numbers.
-Set `Scale` for something else, such as `ChartScale.Logarithmic`. Numbers from a million up are written as `1E+06`; the format `N0`
-writes them in full.
+Set `Scale` for something else, such as `ChartScale.Logarithmic`. An axis that
+reaches a million writes its numbers in full and in groups, as in `1,000,000`; a `Format` such as `0,,.# M` makes them shorter.
 
 ```csharp
 DateTimeOffset[] days = [new(2026, 3, 1, 0, 0, 0, TimeSpan.Zero), new(2026, 3, 8, 0, 0, 0, TimeSpan.Zero), new(2026, 3, 29, 0, 0, 0, TimeSpan.Zero)];

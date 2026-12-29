@@ -114,7 +114,7 @@ internal readonly record struct TreemapValueFormat(char Type, byte Precision, us
     internal string Format(double value, CultureInfo? culture) {
         // Wide enough for every binary digit of double.MaxValue with its prefix and the widest padding.
         Span<char> buffer = stackalloc char[2048];
-        return TryFormat(value, buffer, out int written) ? DisplayCulture.Marks(new string(buffer[..written]), culture) : PixelChart.Number(value, culture);
+        return TryFormat(value, buffer, out int written) ? DisplayCulture.Marks(new string(buffer[..written]), culture) : (value == 0 ? 0 : value).ToString("G6", DisplayCulture.OrInvariant(culture));
     }
 
     // The scratch is taken here, apart from the loops below, which then stay quick-jitted on a cold start: a method with a loop and

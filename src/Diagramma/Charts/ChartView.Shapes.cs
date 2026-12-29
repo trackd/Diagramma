@@ -15,6 +15,8 @@ public sealed partial class ChartView {
     private Func<int, int, string>? _nameOf;
     private bool _shaped;
     private double _coldest, _hottest;
+    /// <summary>The largest number written on slices and cells, without its sign, so that all are written alike.</summary>
+    private double _largest;
     // A Marimekko chart's columns: where each ends, as a part of the width.
     private double[] _widths = [];
     private List<(int Column, double From, double To, int Point, bool Yang, bool Joint)> _kagi = [];
@@ -121,6 +123,7 @@ public sealed partial class ChartView {
                 (_coldest, _hottest) = (_model.YAxis.Minimum ?? Finite(_coldest, 0), _model.YAxis.Maximum ?? Finite(_hottest, 1));
                 if (_coldest > _hottest)
                     throw Wrong("A heatmap's minimum must not be more than its maximum.");
+                _largest = Math.Max(Math.Abs(_coldest), Math.Abs(_hottest));
                 // Rows from the top down, as they are listed.
                 Columns(_names);
                 RowNames(shown);
@@ -157,6 +160,7 @@ public sealed partial class ChartView {
                     largest = Math.Max(largest, series.Y[i]);
             }
         }
+        _largest = largest;
         Span<double> columns = Plotted.Sized(ref _columnSums, count).AsSpan(0, count);
         columns.Clear();
         foreach (Plotted series in shown) {
@@ -340,7 +344,7 @@ public sealed partial class ChartView {
             _shapes.Add(new(min, max, null, Array.IndexOf(_series, series), index, value));
             if (!_model.ShowValues)
                 return;
-            string text = _chart.NumberText(value);
+            string text = _chart.NumberText(value, _largest);
             if (_chart.Width(text) + 4 <= size.X && _chart.Line <= size.Y)
                 _chart.Text(text, (min.X + max.X) / 2, (min.Y + max.Y) / 2, GeometryAnchor.Middle, _chart.TextOn(style.Fill));
         }
@@ -354,7 +358,7 @@ public sealed partial class ChartView {
         float gap = _chart.Em(0.5f), bar = _chart.Em(0.8f);
         if (!draw)
             return gap + _chart.Line;
-        string low = _chart.NumberText(_coldest), high = _chart.NumberText(_hottest);
+        string low = _chart.NumberText(_coldest, _largest), high = _chart.NumberText(_hottest, _largest);
         float from = left + _chart.Width(low) + gap, length = MathF.Min(_chart.Em(12), width - _chart.Width(low) - _chart.Width(high) - (gap * 2)), y = top + gap + (_chart.Line / 2);
         if (length < 8)
             return gap + _chart.Line;

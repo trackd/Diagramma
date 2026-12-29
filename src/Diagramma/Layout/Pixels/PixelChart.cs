@@ -391,18 +391,33 @@ internal sealed partial class PixelChart {
         }
     }
 
-    /// <summary>A plain number as a chart labels it: six significant digits, in the host's culture or else invariant.</summary>
-    internal static string Number(double value, CultureInfo? culture) => (value == 0 ? 0 : value).ToString("G6", DisplayCulture.OrInvariant(culture));
+    /// <summary>
+    /// A plain number as a chart labels it, in the host's culture or else invariant: six significant digits, and from a million up all of them in
+    /// groups. One beside numbers up to <paramref name="largest"/> is written as they are.
+    /// </summary>
+    internal static string Number(double value, CultureInfo? culture, double largest = 0) {
+        string format = NumberFormat(Math.Max(Math.Abs(value), largest));
+        return Shown(value, format).ToString(format, DisplayCulture.OrInvariant(culture));
+    }
+
+    /// <summary>The format of numbers up to a size. Six digits would round a million and make it 1E+06; past 15 digits a double is not exact.</summary>
+    internal static string NumberFormat(double largest) => largest >= 1e15 ? "0.##############E+0" : largest >= 999_999.5 ? "#,0.######" : "G6";
+
+    /// <summary>The value to write: a plain zero for one that would become "-0".</summary>
+    internal static double Shown(double value, string format) => value == 0 || (Math.Abs(value) < 5e-7 && format[0] == '#') ? 0 : value;
 
     private readonly Dictionary<double, string> _numbers = [];
+    private string? _numberFormat;
 
-    /// <summary><see cref="Number(double, CultureInfo?)"/> in the drawing's culture, kept for the next drawing.</summary>
-    internal string NumberText(double value) {
-        if (_numbers.TryGetValue(value, out string? text))
-            return text;
-        if (_numbers.Count >= 4096)
+    /// <summary><see cref="Number"/> in the drawing's culture, kept for the next drawing.</summary>
+    internal string NumberText(double value, double largest) {
+        string format = NumberFormat(largest);
+        if (_numbers.Count >= 4096 || _numberFormat != format)
             _numbers.Clear();
-        return _numbers[value] = Number(value, Options.Culture);
+        _numberFormat = format;
+        if (!_numbers.TryGetValue(value, out string? text))
+            _numbers.Add(value, text = Number(value, Options.Culture, largest));
+        return text;
     }
 
     private HashSet<string>? _captions;
