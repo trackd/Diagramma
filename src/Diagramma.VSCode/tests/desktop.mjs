@@ -1,31 +1,16 @@
 // The packed extension in a real VS Code, over its debugging port. Run-ExtensionTest.ps1 starts it and sets the two variables.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { after, afterEach, before, it } from 'node:test';
+import { playwright, until as waitFor } from './vscode.mjs';
 
 const { DIAGRAMMA_VSCODE: address, DIAGRAMMA_WORKSPACE: workspace } = process.env;
 const control = process.platform === 'darwin' ? 'Meta' : 'Control';
 let browser, page;
 
-function playwright() {
-    for (const place of [() => import.meta.url, () => '/opt/node22/lib/node_modules/', () => path.join(execSync('npm root -g').toString().trim(), '/')]) {
-        try { return createRequire(place())('playwright'); } catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; }
-    }
-    throw new Error('Playwright is not installed: npm install -g playwright');
-}
-
-async function until(test, what) {
-    const end = Date.now() + 25_000;
-    for (; ;) {
-        const value = await test().catch(() => null);
-        if (value) return value;
-        if (Date.now() > end) throw new Error(`${what} did not happen in time.`);
-        await new Promise(resolve => setTimeout(resolve, 100));
-    }
-}
+// A page that is not there yet, or gone again, is no answer.
+const until = (test, what) => waitFor(() => test().catch(() => null), what, 25_000);
 
 async function run(command) {
     await page.keyboard.press('F1');

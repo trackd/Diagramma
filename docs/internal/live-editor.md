@@ -90,6 +90,22 @@ one that is not there yet. `model` has `theme`, `look` and `layout` as well, emp
 Two rules hold for every edit, and tests run them over the whole corpus of examples: the text outside the edit stays as it was, and the
 new source has no error that the old one had not.
 
+## The extension for VS Code
+
+`src/Diagramma.VSCode`, plain CommonJS without a bundler or npm packages, as the fullscreen Designer's is.
+
+- **One module, in the extension host.** `src/Diagramma.Editor.Web` is published for Node.js (`NetWasmJavaScriptHosts=node`) and runs on a thread
+  of its own (`engine.cjs`, `engine-worker.mjs`). So mistakes are found without a panel, and every panel shares it. A panel holds the element with
+  an `Engine` whose `call` goes to the host by message; there is no WebAssembly in a panel, and its policy allows none.
+- **The preview** is the element with `readOnly` and no panels. One panel follows the cursor, as the Markdown preview does. `diagrams.cjs` finds
+  the blocks and moves places between a diagram and its document.
+- **The designer** is a custom text editor with `noUndo`. Each `change` becomes one small `WorkspaceEdit` that says which version of the document it
+  was made in; one for another version is refused, and the document's text wins.
+- **Themes**: the preview is drawn in `mermaid13-dark` in a dark VS Code. The designer shows the diagram as it will be exported.
+- **Tests**: `Build-Vsix.ps1` first (PowerShell 7, Node.js and a .NET 10.0.4xx SDK), then `node --test src/Diagramma.VSCode/tests/*.test.mjs`. They unpack
+  the package and run it with a stand-in for VS Code (`tests/vscode.mjs`), its pages in Chromium. `tests/Run-ExtensionTest.ps1` runs the
+  package in a real VS Code with a profile of its own, on Windows and Linux.
+
 ## On x64.se
 
 `x64-site.patch` beside this page is the change to trackd/web, not published there: the guide as pages under `/diagramma/`, the editor at

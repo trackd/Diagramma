@@ -1,3 +1,66 @@
-# Diagramma for Mermaid in VS Code
+# Diagramma for Mermaid
 
-Draw [Mermaid](https://mermaid.js.org/) diagrams while you write them.
+See your [Mermaid](https://mermaid.js.org/) diagrams in VS Code while you write them, in `.mmd` files and in Markdown. Change them by mouse if
+you like, and take them away as a picture, text or C#.
+
+![A file with a flowchart, and its preview beside it](images/vscode.png)
+
+Everything is drawn on your own computer by [Diagramma](https://github.com/trackd/diagramma), a library that reads Mermaid 13 without a browser.
+The extension sends nothing anywhere, and works without a network.
+
+## Preview
+
+Open a `.mmd` or `.mermaid` file and press the preview button at the top right, or run **Diagramma: Preview Diagram** from the command palette
+(`Ctrl+Shift+P`, or `Cmd+Shift+P` on a Mac).
+
+In a Markdown file, press **Preview diagram** above a `mermaid` block.
+
+The preview is drawn again as you type. It shows the diagram that your cursor is in, so it goes along when you move to another block or another
+file. The cursor and the drawing point at each other: put the cursor in a box's line and the box gets an outline; click a box and its text is
+selected. Use the mouse wheel or the buttons to zoom, and drag to move.
+
+The drawing is light or dark, as VS Code is. A diagram that names a [theme](themes.md) of its own keeps it.
+
+## Mistakes
+
+Mistakes and warnings are underlined in the text and listed in the Problems panel, for Markdown blocks too. You don't need to open a preview for
+that. Each has a number, such as `MD102`, that stays the same between versions.
+
+## Designer
+
+Press the pencil at the top right of a `.mmd` file, or run **Diagramma: Open in the Designer**. You get the code and the drawing side by side, and
+in flowchart, sequence, class, state and entity relationship diagrams you can work in the drawing: add boxes, drag from one to another to
+connect them, double-click to rename, and change shapes and colours. The rest of your text stays as you wrote it, comments too.
+
+It is the same file as in the text editor. Undo, save and source control work as you are used to. When you type in the designer's code, each
+letter is one step to undo; for longer texts the text editor is nicer. To go back, use **View: Reopen Editor With…**.
+
+The designer opens files, not Markdown blocks. If you want it to open every `.mmd` file, put this in your settings:
+
+```json
+"workbench.editorAssociations": { "*.mmd": "diagramma.designer" }
+```
+
+## Take it away
+
+These commands take the diagram at your cursor, or the one in the designer or the preview when that is in front:
+
+| Command | What you get |
+|---|---|
+| **Export Diagram as SVG…** | A picture that is sharp at every size |
+| **Export Diagram as PNG…** | A picture in one to four times its size |
+| **Copy Diagram as Terminal Text** | Boxes and lines made of characters, for a terminal or a comment in code |
+| **Copy Diagram as C#** | A program that builds the same diagram with Diagramma's [builders](builders.md) |
+
+**New Diagram from a Template…** starts a new text from one of about a hundred examples, for every type of diagram.
+
+## Good to know
+
+- All [diagram types](diagram-types.md) of Mermaid 13 are drawn. Math in labels and the hand-drawn look are not supported yet.
+- The drawing has Mermaid's meaning but is not the same to the pixel. VS Code's own Markdown preview, GitHub and others use other versions of
+  Mermaid, so a new type or setting may not work there.
+- Diagrams are drawn with [strict limits](limits-and-security.md), so files from strangers are safe to open, also in a folder that you don't trust.
+- `.mmd` files get simple colours. When another extension has colours for Mermaid, those are used.
+- It needs VS Code 1.104 or later on a computer. It does not run in VS Code for the Web.
+
+Something wrong, or missing? [Tell us](https://github.com/trackd/diagramma/issues).

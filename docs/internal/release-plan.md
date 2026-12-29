@@ -76,7 +76,11 @@ layout. A narrow host that shrinks text is the host's decision.
   - [x] The page became an element for any page, `<diagramma-editor>`.
   - [x] The guide page. `nuget.yml` packs `Diagramma.Editor` beside `Diagramma` and pushes both in one run with one version, and puts the element as a
         zip on a draft of the GitHub release. It has not run on GitHub yet. npm comes later.
-  - [ ] The extension for VS Code, on the element and the library's messages.
+  - [x] The extension for VS Code, on the element and the library's messages: `src/Diagramma.VSCode` ([guide](../guide/vscode.md),
+        [design](live-editor.md#the-extension-for-vs-code)). Tried in VS Code 1.104 and 1.151 on Linux.
+  - [ ] The extension on Windows: `Build-Vsix.ps1`, then `tests/Run-ExtensionTest.ps1`.
+  - [ ] By the owner, once the repository is public: the Marketplace's trusted publishing for `trackd.diagramma` and `vscode.yml`, then that workflow
+        with `publish`. The first version may have to be uploaded by hand on the Marketplace's page, for there is no extension yet to give the right to.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on
       GitHub while the repository is private (owner), so it will likely lapse on 2027-01-05. Once public: start it again on nuget.org's
       Trusted Publishing page, then run the workflow with `check`, which publishes nothing, or go straight to `publish`.

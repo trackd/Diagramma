@@ -1,5 +1,6 @@
 // A stand-in for VS Code: enough of its API to run the packed extension in Node, and its webviews as real pages in Chromium under the policy that
 // the extension writes. `openExtension()` unpacks the .vsix of DIAGRAMMA_VSIX, or the newest one in artifacts/vscode.
+import { execSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import Module, { createRequire } from 'node:module';
@@ -203,8 +204,8 @@ export async function openExtension({ browser = null, dark = false, extensions =
 }
 
 /** Waits for what `test` gives, with a deadline. */
-export async function until(test, what = 'It') {
-    const end = Date.now() + 10_000;
+export async function until(test, what = 'It', time = 10_000) {
+    const end = Date.now() + time;
     for (; ;) {
         const value = await test();
         if (value) return value;
@@ -213,9 +214,12 @@ export async function until(test, what = 'It') {
     }
 }
 
-export async function startBrowser() {
-    for (const place of [import.meta.url, '/opt/node22/lib/node_modules/']) {
-        try { return await createRequire(place)('playwright').chromium.launch(); } catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; }
+/** Playwright, from a node_modules above or installed with `npm install -g playwright`. */
+export function playwright() {
+    for (const place of [() => import.meta.url, () => path.join(execSync('npm root -g').toString().trim(), '/')]) {
+        try { return createRequire(place())('playwright'); } catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; }
     }
     throw new Error('Playwright is not installed: npm install -g playwright');
 }
+
+export const startBrowser = () => playwright().chromium.launch();
