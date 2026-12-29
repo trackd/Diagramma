@@ -111,7 +111,7 @@ public sealed class RadialChartTests {
         var raster = new RgbaRaster();
         view.Scene.Rasterize(raster, new RasterOptions { Background = 0 });
         // The left of the ring is filled to the top, and the right is not.
-        Assert.True(Ink(0.8) > 100 && Ink(0.97) > 100 && Ink(0.03) < 100 && Ink(0.2) < 100);
+        Assert.True(Ink(0.8) > 70 && Ink(0.97) > 70 && Ink(0.03) < 40 && Ink(0.2) < 40);
 
         int Ink(double turn) {
             Vector2 at = At(view, turn, 0.85, half: true);
@@ -212,8 +212,9 @@ public sealed class RadialChartTests {
     [Fact]
     public void AMissingRadarValue_LeavesTheOutlineOpen() {
         Assert.Contains("fill-opacity", Svg(Model(ChartKind.Radar, 1, 2, 3, 4).Arrange()), StringComparison.Ordinal);
-        Assert.DoesNotContain("fill-opacity", Svg(Model(ChartKind.Radar, 1, double.NaN, 3, 4).Arrange()), StringComparison.Ordinal);
         ChartModel model = Model(ChartKind.Radar, 1, double.NaN, 3, 4);
+        model.ShowLegend = false;
+        Assert.DoesNotContain("fill-opacity", Svg(model.Arrange()), StringComparison.Ordinal);
         model.Series.Add(new ChartSeries(ChartData.From(new double[] { 1, 2 }), ChartKind.Radar, "short"));
         ChartView view = model.Arrange();
         Assert.DoesNotContain("NaN", Svg(view), StringComparison.Ordinal);

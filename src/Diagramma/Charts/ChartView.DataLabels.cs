@@ -102,7 +102,7 @@ internal sealed partial class ChartView {
                 (Vector2 Min, Vector2 Max) bar = bars ? Bar(series, i) : (at - new Vector2(away), at + new Vector2(away));
                 Vector2 extent = new(font.Measure(buffer[..written]), font.Size); // digits have nothing below their line
                 bool forward = series.Kind == ChartKind.Waterfall ? value >= 0 : _y.Fraction(value) >= Baseline;
-                int fill = series.Kind == ChartKind.Waterfall ? WaterfallColor(series, i) : series.Color;
+                RgbaColor fill = (series.Kind == ChartKind.Waterfall ? WaterfallStyle(series, i) : series.Style).Fill;
                 for (int choice = 0; choice < (bars ? 3 : 6); choice++) {
                     // Bars on each other have their values inside; a point has its value on either side, never on it.
                     bool inside = bars && (choice == 2 || (choice == 0) == _stacked);
@@ -121,7 +121,7 @@ internal sealed partial class ChartView {
                     if (!ValueFits(center, extent, bar, inside, s, firstLabel, i))
                         continue;
                     _chart.Put(value == 0 ? "0" : buffer[..written].ToString(), font, center.X, center.Y, extent.X,
-                        inside ? PixelChart.ReadableContrast(fill) : text, anchor: GeometryAnchor.Middle, lineHeight: height);
+                        inside ? _chart.TextOn(fill) : text, anchor: GeometryAnchor.Middle, lineHeight: height);
                     printed++;
                     break;
                 }

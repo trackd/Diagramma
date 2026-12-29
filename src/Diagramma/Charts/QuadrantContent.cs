@@ -137,8 +137,8 @@ internal sealed class QuadrantContent : ChartContent {
         var placed = new List<(float X, float Y, float Width, float Height)>();
         for (int i = 0; i < 4; i++) {
             float x = left + (i is 0 or 3 ? half : 0), y = top + (i >= 2 ? halfHeight : 0);
-            int fill = HasLook ? chart.Options.Theme?.QuadrantFills?[i] ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff }) : chart.Color(i == 0 ? 4 : i == 1 ? 0 : i == 2 ? 6 : 1);
-            chart.Fill(x, y, half, halfHeight, fill, HasLook ? (byte)255 : (byte)45);
+            int fill = HasLook || chart.Options.Theme is not null ? chart.Options.Theme?.QuadrantFills?[i] ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff }) : chart.Color(i == 0 ? 4 : i == 1 ? 0 : i == 2 ? 6 : 1);
+            chart.Fill(x, y, half, halfHeight, fill, HasLook || chart.Options.Theme is not null ? (byte)255 : (byte)45);
             if (Parts is { AxisFirst: var first })
                 chart.Scene.Area(first + i, new(x, y), new(x + half, y + halfHeight));
             if (named) {
@@ -146,13 +146,13 @@ internal sealed class QuadrantContent : ChartContent {
                 float textTop = HasLook && Items.Count == 0 ? y + ((halfHeight - label.Size.Y) / 2)
                     : y + (metrics?.QuadrantTopPadding ?? (HasLook ? chart.Em(5f / 16) : gap));
                 Paint(label, x + (half / 2), textTop, GeometryAnchor.Middle,
-                    color: HasLook ? QuadrantTextColor(chart, i) : PixelScene.Foreground,
+                    color: HasLook || chart.Options.Theme is not null ? QuadrantTextColor(chart, i) : PixelScene.Foreground,
                     decoration: HasLook ? LabelDecoration.None : LabelDecoration.Bold);
                 if (quadrantFont.Size > 0)
                     placed.Add((x + half / 2, textTop, label.Size.X, label.Size.Y));
             }
         }
-        if (HasLook) {
+        if (HasLook || chart.Options.Theme is not null) {
             DiagramTheme? theme = chart.Options.Theme;
             chart.Outline(left, top, half * 2, halfHeight * 2, theme?.QuadrantExternalBorder ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground, metrics?.ExternalBorderWidth * 0.8f ?? 1.6f);
             // Unset, both borders are primaryBorderColor (diagram-quadrant theme/table.ts): classic #c7c7f1, forest #abb594, neutral #d4d4d4.
@@ -176,7 +176,7 @@ internal sealed class QuadrantContent : ChartContent {
             QuadrantItem item = Items[i];
             float x = left + ((float)item.X * half * 2), y = bottom - ((float)item.Y * halfHeight * 2);
             float radius = item.Radius ?? metrics?.PointRadius ?? chart.Em(HasLook ? 0.3125f : 0.32f), width = item.StrokeWidth ?? (item.Stroke is null ? 0 : 1);
-            int color = item.Color ?? (HasLook ? (chart.Options.Theme is { } pointTheme ? pointTheme.QuadrantPoint ?? pointTheme.Text : PixelScene.Foreground) : chart.Color(i));
+            int color = item.Color ?? (chart.Options.Theme is { } pointTheme ? pointTheme.QuadrantPoint ?? pointTheme.Text : HasLook ? PixelScene.Foreground : chart.Color(i));
             chart.Scene.FillEllipse(new(x, y), new(radius), color);
             if (width > 0)
                 chart.Scene.StrokeEllipse(new(x, y), new(radius), item.Stroke ?? color, width);

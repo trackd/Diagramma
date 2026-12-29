@@ -214,8 +214,8 @@ public sealed class ShapedChartTests {
         tree.Items.Add(new TreeItem("Root", -1, 0));
         tree.Items.Add(new TreeItem("Leaf", 0, 1));
         var fills = Elements(Content(tree), "rect").Where(element => (string?)element.Attribute("fill") is not (null or "none")).ToArray();
-        Assert.Equal("0.2", (string?)fills[0].Attribute("fill-opacity"));
-        Assert.Null(fills[1].Attribute("fill-opacity"));
+        Assert.Equal("0.1", (string?)fills[0].Attribute("fill-opacity"));
+        Assert.Equal("0.5", (string?)fills[1].Attribute("fill-opacity"));
     }
 
     [Fact]

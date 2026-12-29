@@ -340,11 +340,16 @@ internal sealed class GraphContent : ChartContent {
         for (int i = 0; i < Nodes.Count; i++) {
             GraphNode node = Nodes[i];
             Vector2 center = At(placed.Centers[i]), size = placed.Sizes[i] * scale;
-            int? fill = node.Color ?? theme?.NodeFill ?? (network ? chart.Color(0) : null);
-            PixelShapes.Draw(chart.Scene, Shape(node), center, size, fill, theme?.NodeStroke ?? PixelScene.Foreground, 1);
+            int? fill = theme?.NodeFill ?? (network ? chart.Color(0) : null);
+            int stroke = theme is null ? PixelScene.Foreground : MarkStyle.Visible(theme.NodeStroke, theme.Background, keepHue: true);
+            if (node.Color is { } given && chart.Mark(given, true) is { Fill.IsOpaque: true } mark)
+                (fill, stroke) = (mark.Fill.Rgb, mark.Ink);
+            else
+                fill = node.Color ?? fill;
+            PixelShapes.Draw(chart.Scene, Shape(node), center, size, fill, stroke, 1);
             canvas.Add(outlines[i], i, degrees[i]);
             if (written)
-                Write(chart, placed.Font, placed.Texts[i], center, node.Color is { } own ? PixelChart.Contrast(own) : theme?.NodeText ?? (fill is { } ground ? PixelChart.Contrast(ground) : PixelScene.Foreground));
+                Write(chart, placed.Font, placed.Texts[i], center, node.Color.HasValue ? chart.TextOn(new(fill!.Value)) : theme?.NodeText ?? (fill is { } ground ? PixelChart.Contrast(ground) : PixelScene.Foreground));
         }
         for (int e = 0; e < Edges.Count && written; e++) {
             if (placed.Labels[e] is not { } text || placed.Routes[e].Length < 2)

@@ -245,7 +245,7 @@ internal sealed partial class ChartView {
                             continue;
                         double columns = Math.Max(1, _x.Slots), rows = shown.Length;
                         Cell(shown[row], i, PlaceAt(i / columns, 1 - ((row + 1) / rows)), PlaceAt((i + 1) / columns, 1 - (row / rows)),
-                            HeatColor(_hottest > _coldest ? CartesianPlot.Ratio(_coldest, _hottest, value) : 0.5), value);
+                            new(new(HeatColor(_hottest > _coldest ? CartesianPlot.Ratio(_coldest, _hottest, value) : 0.5)), 0, 0), value);
                     }
                 }
                 break;
@@ -253,7 +253,7 @@ internal sealed partial class ChartView {
                 foreach (Plotted series in shown) {
                     for (int i = 0; i < series.Count; i++) {
                         if (series.To![i] > series.From![i])
-                            Cell(series, i, PlaceAt(i == 0 ? 0 : _widths[i - 1], series.From[i]), PlaceAt(_widths[i], series.To[i]), series.Color, series.Y[i]);
+                            Cell(series, i, PlaceAt(i == 0 ? 0 : _widths[i - 1], series.From[i]), PlaceAt(_widths[i], series.To[i]), series.Style, series.Y[i]);
                     }
                 }
                 break;
@@ -297,19 +297,19 @@ internal sealed partial class ChartView {
 
         void Stroke() {
             if (_clipped.Count > 1)
-                _chart.Scene.StrokePolyline(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_clipped), thick ? Rise : Fall, thick ? 3 : 1.4f, false);
+                _chart.Scene.StrokePolyline(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_clipped), _chart.Mark(thick ? Rise : Fall).Ink, thick ? 3 : 1.4f, false);
             _clipped.Clear();
         }
 
-        void Cell(Plotted series, int index, Vector2 a, Vector2 b, int color, double value) {
+        void Cell(Plotted series, int index, Vector2 a, Vector2 b, in MarkStyle style, double value) {
             (Vector2 min, Vector2 max) = (Vector2.Min(a, b), Vector2.Max(a, b));
             Vector2 size = max - min;
             float space = MathF.Min(size.X, size.Y) > 4 ? 0.5f : 0;
-            _chart.Fill(min.X + space, min.Y + space, size.X - (space * 2), size.Y - (space * 2), color);
+            _chart.Mark(min + new Vector2(space), max - new Vector2(space), style);
             _shapes.Add(new(min, max, null, Array.IndexOf(_series, series), index, value));
             string text = PixelChart.Number(value, _chart.Options.Culture);
             if (_model.ShowValues && _chart.Width(text) + 4 <= size.X && _chart.Line <= size.Y)
-                _chart.Text(text, (min.X + max.X) / 2, (min.Y + max.Y) / 2, GeometryAnchor.Middle, PixelChart.Contrast(color));
+                _chart.Text(text, (min.X + max.X) / 2, (min.Y + max.Y) / 2, GeometryAnchor.Middle, _chart.TextOn(style.Fill));
         }
     }
 
@@ -360,7 +360,12 @@ internal sealed partial class ChartView {
         }
     }
 
-    private static int WaterfallColor(Plotted series, int i) => series.Source.Colors is { } colors && i < colors.Count ? colors[i] : series.Source.Color ?? (series.Y[i] > 0 ? Rise : series.Y[i] < 0 ? Fall : series.Color);
+    /// <summary>What rises is a tint in an outline and what falls is solid, so that neither needs its colour to be told from the other.</summary>
+    private MarkStyle WaterfallStyle(Plotted series, int i) {
+        int? own = series.Source.Colors is { } colors && i < colors.Count ? colors[i] : series.Source.Color;
+        MarkStyle style = own is { } given ? _chart.Mark(given, true) : series.Y[i] > 0 ? _chart.Mark(Rise) : series.Y[i] < 0 ? _chart.Mark(Fall) : series.Style;
+        return series.Y[i] < 0 ? style with { Fill = new(style.Ink) } : style;
+    }
 
     /// <summary>Lines from the end of each bar of a waterfall to the start of the next.</summary>
     private void Connectors(Plotted series) {

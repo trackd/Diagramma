@@ -71,6 +71,8 @@ internal sealed class ScheduleContent : ChartContent {
         return points[..n];
     }
 
+    /// <summary>How much of its color fills a group's band.</summary>
+    private const byte BandAlpha = 51;
     private const float GanttBandOffset = 2, GanttSectionX = 10, GanttMilestoneScale = 0.8f, GanttBarStroke = 2, GanttBarRadius = 3, GanttBandRightTrim = 0.5f, GanttLabelRightRoom = 1.5f, GanttTickPadding = 3, GanttLabelGap = 5, GanttSectionGap = 2, GanttNarrowEdge = 2;
     private const int GanttStyledSlots = 4, GanttClickableText = 0x003163, GanttClickableTextOnDark = 0xb0dcff;
     private const float GanttVerticalFontSize = 15;
@@ -264,7 +266,7 @@ internal sealed class ScheduleContent : ChartContent {
                 bands!.Add((bottom, shown, ((band % Metrics.NumberSectionStyles) switch { 0 => chart.Options.Theme?.GanttSection, 2 => chart.Options.Theme?.GanttSection2, < GanttStyledSlots => chart.Options.Theme?.GanttAlternateSection, _ => chart.Options.Theme?.Text }) ?? chart.Color(band)));
             if (sections > 0 && shown > 0) {
                 if (!HasLook)
-                    chart.Fill(margin, bottom, right - margin, shown, chart.Color(band), band % 2 == 0 ? (byte)40 : (byte)22);
+                    chart.Fill(margin, bottom, right - margin, shown, chart.Options.Theme is { } page ? (band % 2 == 0 ? page.GanttSection : page.GanttAlternateSection) ?? chart.Color(band) : chart.Color(band), BandAlpha);
                 // Mermaid 13 styles section slots 0 to 3; a name in a higher slot takes the text color (render/paint.ts).
                 int sectionColor = (band % Metrics.NumberSectionStyles < GanttStyledSlots ? chart.Options.Theme?.Title : chart.Options.Theme?.Text) ?? PixelScene.Foreground;
                 if (name.Size.Y <= shown + (HasLook && !canvas.HasHeight ? row : 0)) {
@@ -380,6 +382,13 @@ internal sealed class ScheduleContent : ChartContent {
             bool styled = !HasLook || slots[i] < GanttStyledSlots;
             int color = styled ? ColorOf(task) : task.Color ?? chart.Options.Theme?.Text ?? PixelScene.Foreground;
             int border = BorderOf(task) ?? color;
+            MarkStyle mark = default;
+            if (!HasLook) {
+                // The state's own fill and border, as a gantt has them; a color of the host's is a mark's.
+                mark = chart.Mark(color, task.Color.HasValue);
+                if (task.Color is null && chart.Options.Theme is { } page)
+                    mark = mark with { Fill = new(color), Ink = MarkStyle.Visible(border, ThemeVariables.Mix(page.GanttSection ?? page.Background, page.Background, BandAlpha / 255.0), keepHue: true) };
+            }
             if (milestone) {
                 float radius = HasLook ? Metrics.BarHeight * GanttMilestoneScale / 2 * MathF.Sqrt(2) : half;
                 // Mermaid 13 centres a milestone's square on the middle of its span (diagram-gantt/src/layout/bars.ts:61-62).
@@ -388,7 +397,9 @@ internal sealed class ScheduleContent : ChartContent {
                 Vector2[] diamond = [new(a, middle - radius), new(a + radius, middle), new(a, middle + radius), new(a - radius, middle)];
                 // Mermaid 13's square keeps the bar's 3 px corners (`rx`/`ry`, layout/bars.ts:209), turned and scaled with it.
                 ReadOnlySpan<Vector2> outline = HasLook ? RoundedMilestone(new Vector2(a, middle), Metrics.BarHeight * GanttMilestoneScale / 2, GanttBarRadius * GanttMilestoneScale, rounded) : diamond;
-                chart.Scene.FillPolygon(outline, color);
+                chart.Scene.FillPolygon(outline, HasLook ? new RgbaColor(color) : mark.Fill);
+                if (!HasLook)
+                    chart.Scene.StrokePolygon(outline, mark.Ink, mark.Outline);
                 // The bar's 2 px stroke, scaled with the square by `scale(0.8)` (render/render.ts:240-249, layout/metrics.ts:109,140).
                 if (HasLook && styled)
                     chart.Scene.StrokePolygon(outline, border, GanttBarStroke * GanttMilestoneScale);
@@ -404,7 +415,10 @@ internal sealed class ScheduleContent : ChartContent {
                 b = MathF.Max(b, a + 2);
                 // Bars on one line of a compact chart may touch.
                 float drawn = MathF.Max(1, b - a - (Compact ? 1 : 0));
-                chart.Fill(a, middle - half, drawn, half * 2, color, radius: 3);
+                if (HasLook)
+                    chart.Fill(a, middle - half, drawn, half * 2, color, radius: 3);
+                else
+                    chart.Mark(new(a, middle - half), new(a + drawn, middle + half), mark, 3);
                 if (HasLook && styled)
                     chart.Outline(a, middle - half, drawn, half * 2, border, 2, 3);
                 // What is done is a darker strip along the bar's foot.
@@ -420,7 +434,7 @@ internal sealed class ScheduleContent : ChartContent {
                 ? !styled ? theme.Text
                 : doneOrActive ? theme.GanttTaskTextDark ?? (HasLook ? PixelChart.ReadableOn(theme.Text, color) : PixelChart.Contrast(color))
                     : (task.Status & ScheduleTaskStatus.Critical) != 0 ? theme.GanttCriticalText ?? theme.Text : theme.GanttTaskText ?? theme.Text
-                : PixelChart.Contrast(color);
+                : chart.TextOn(mark.Fill);
             // Outside an unstyled slot's bar a label takes taskTextDarkColor (render/paint.ts labelColour).
             int outsideColor = HasLook && !styled ? chart.Options.Theme is { } plain ? plain.GanttTaskTextDark ?? plain.Text : PixelScene.Foreground
                 : HasLook && (task.Status & ScheduleTaskStatus.Active) != 0 && (task.Status & ScheduleTaskStatus.Done) == 0

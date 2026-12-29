@@ -58,7 +58,10 @@ internal sealed partial class ChartView {
     private sealed class Plotted {
         private double[] _from = [], _to = [], _spareX = [], _spareY = [];
         internal ChartSeries Source = null!;
+        /// <summary>What its lines and points are drawn in.</summary>
         internal int Color;
+        /// <summary>How its bars, areas and its legend key are drawn.</summary>
+        internal MarkStyle Style;
         internal double[] X = [], Y = [];
         /// <summary>Where each bar or area starts and ends, when they are stacked.</summary>
         internal double[]? From, To;
@@ -70,8 +73,8 @@ internal sealed partial class ChartView {
         /// <summary>The scene parts of the series and of its first value, or -1.</summary>
         internal int GroupPart = -1, FirstPart = -1;
 
-        internal void Reset(ChartSeries source, int color) {
-            (Source, Color, Kind, Shown) = (source, color, source.Kind, source.Visible);
+        internal void Reset(ChartSeries source, int color, in MarkStyle style) {
+            (Source, Color, Style, Kind, Shown) = (source, color, style, source.Kind, source.Visible);
             (From, To, Count, Bar, Box) = (null, null, 0, -1, default);
         }
 
@@ -122,7 +125,17 @@ internal sealed partial class ChartView {
                 _series[i] = new Plotted();
         }
         for (int i = 0; i < _series.Length; i++) {
-            _series[i].Reset(_model.Series[i], _model.Series[i].Color ?? _chart.SeriesColor(i));
+            ChartSeries source = _model.Series[i];
+            int color = source.Color ?? _chart.SeriesColor(i);
+            if (_model.Look is null) {
+                MarkStyle style = _chart.Mark(color, source.Color.HasValue);
+                _series[i].Reset(source, style.Ink, style);
+            }
+            else {
+                // Mermaid 13 fills a bar opaque in its palette color; xyChartBarStrokeWidth and xyChartBarStrokeColor outline it, and 0 draws none.
+                DiagramTheme? theme = _chart.Options.Theme;
+                _series[i].Reset(source, color, new(new(color), theme?.XyChartBarStroke ?? color, _xyLook is null ? 0 : (theme?.XyChartBarStrokeWidth ?? theme?.Tokens.XyChartBarStrokeWidth ?? 0) * 0.8f));
+            }
             if (_model.Parts is { } parts)
                 (_series[i].GroupPart, _series[i].FirstPart) = parts.Series[i];
         }

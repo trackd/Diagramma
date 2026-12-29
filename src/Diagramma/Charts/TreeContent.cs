@@ -56,6 +56,8 @@ internal sealed class TreeContent : ChartContent {
     /// <summary>What a Mermaid treemap's configuration and theme say; null for a host's.</summary>
     internal TreemapLook? Look { get; init; }
     private bool HasLook => Look is not null;
+    /// <summary>How much of its color fills what holds other items.</summary>
+    private const byte ParentAlpha = 26;
 
     private double[] Totals() {
         var totals = new double[Items.Count];
@@ -212,6 +214,8 @@ internal sealed class TreeContent : ChartContent {
                 : first[index] >= 0 ? paint.SectionFill[slot] : paint.LeafFill[slot];
             if (w < 1 || h < 1)
                 return;
+            // A host's tree: a parent is a faint tint, so that what is in it stands out, and a leaf the tint of a mark.
+            MarkStyle mark = HasLook ? default : chart.Mark(fill, !style.Fill.IsDefault, chart.Options.Theme is { } page ? ThemeVariables.Mix(fill, page.Background, ParentAlpha / 255.0) : null);
             string total = showValues ? Look?.ValueFormat?.Format(totals[index], chart.Options.Culture) ?? PixelChart.Number(totals[index], chart.Options.Culture) : string.Empty;
             LabelDecoration decoration = style.Decoration ?? LabelDecoration.None;
             string label = Items[index].Name;
@@ -222,7 +226,7 @@ internal sealed class TreeContent : ChartContent {
             if (first[index] >= 0) {
                 bool named = h > header * 2 && w > chart.Em(3);
                 float headingHeight = header;
-                byte alpha = painted ? style.FillOpacity ?? paint.SectionFillAlpha : HasLook ? style.FillOpacity ?? 153 : style.Fill.IsDefault ? (byte)50 : (byte)255;
+                byte alpha = painted ? style.FillOpacity ?? paint.SectionFillAlpha : HasLook ? style.FillOpacity ?? 153 : ParentAlpha;
                 // What is left of the style: its opacity over the fill's own is the fill's alpha above, and an authored stroke-opacity is in place of the theme's.
                 var sectionStart = chart.Scene.Recorded;
                 SceneStyle look = style with { FillOpacity = null };
@@ -232,10 +236,10 @@ internal sealed class TreeContent : ChartContent {
                     chart.Scene.StrokeRectangle(new(x, y), new(x + w, y + h), 0, new RgbaColor(style.Stroke.IsDefault ? paint.SectionStroke[slot] : style.Stroke.Paint, style.More?.StrokeOpacity is null ? paint.SectionStrokeAlpha : (byte)255),
                         style.LineWidth(paint.SectionStrokeWidth), style.StrokeDash);
                 else
-                    chart.Outline(x, y, w, h, style.Stroke.IsDefault ? fill : style.Stroke.Paint, style.LineWidth(1), pattern: style.StrokeDash);
+                    chart.Outline(x, y, w, h, style.Stroke.IsDefault ? HasLook ? fill : mark.Ink : style.Stroke.Paint, style.LineWidth(HasLook ? 1 : mark.Outline), pattern: style.StrokeDash);
                 chart.Scene.Fade(sectionStart, look);
                 if (named) {
-                    int color = !style.Color.IsDefault ? style.Color.Paint : painted ? paint.SectionLabel[slot] : HasLook ? chart.Options.Theme?.Text ?? PixelScene.Foreground : style.Fill.IsDefault ? PixelScene.Foreground : PixelChart.Contrast(fill);
+                    int color = !style.Color.IsDefault ? style.Color.Paint : painted ? paint.SectionLabel[slot] : HasLook ? chart.Options.Theme?.Text ?? PixelScene.Foreground : chart.TextOn(new(fill, ParentAlpha));
                     LabelFont nameFont = HasLook ? chart.Font with { Size = chart.Em(0.75f) } : chart.Font;
                     LabelFont valueFont = HasLook ? chart.Font with { Size = chart.Em(0.625f) } : chart.Font;
                     LabelDecoration nameLook = style.Decorate(LabelDecoration.Bold), valueLook = style.Decorate(LabelDecoration.Italic);
@@ -302,7 +306,9 @@ internal sealed class TreeContent : ChartContent {
             float space = HasLook ? 0 : MathF.Min(Look?.Padding ?? 1, MathF.Min(w, h) / 8);
             byte leafAlpha = painted ? style.FillOpacity ?? paint.LeafFillAlpha : HasLook ? style.FillOpacity ?? 77 : (byte)255;
             var leafStart = chart.Scene.Recorded;
-            if (!onPage || !style.Fill.IsDefault)
+            if (!HasLook && style.Stroke.IsDefault)
+                chart.Mark(new(x + space, y + space), new(x + w - space, y + h - space), mark);
+            else if (!onPage || !style.Fill.IsDefault)
                 chart.Fill(x + space, y + space, w - (space * 2), h - (space * 2), fill, leafAlpha);
             if (HasLook || !style.Stroke.IsDefault) {
                 int stroke = !style.Stroke.IsDefault ? style.Stroke.Paint : !painted ? chart.Color(section[index]) : onPage ? paint.PageLeafStroke : paint.LeafStroke[slot];
@@ -312,7 +318,7 @@ internal sealed class TreeContent : ChartContent {
             chart.Scene.Fade(leafStart, style with { FillOpacity = null });
             // Mermaid 13 leaves the words of a faded cell as they are.
             int ink = !style.Color.IsDefault ? style.Color.Paint : painted ? onPage ? paint.PageLeafLabel : paint.LeafLabel[slot]
-                : HasLook ? chart.Options.Theme?.Text ?? PixelScene.Foreground : PixelChart.Contrast(fill);
+                : HasLook ? chart.Options.Theme?.Text ?? PixelScene.Foreground : chart.TextOn(style.Stroke.IsDefault ? mark.Fill : new(fill));
             // A treemap narrowed to its page keeps its labels at their size, so there a label of the simple profile shrinks to
             // its narrowed leaf, and one with no room is wrapped into it.
             if (HasLook && (Items[index].Runs is not null || label.Contains('\n', StringComparison.Ordinal))) {
@@ -705,12 +711,15 @@ internal sealed class TreeContent : ChartContent {
             bool found = !string.IsNullOrEmpty(Search) && name.Contains(Search, StringComparison.OrdinalIgnoreCase);
             int color = found ? 0xb279e2 : Items[own].Color ?? Warm[(int)(Stable(name) % (uint)Warm.Length)];
             float space = width > 3 ? 0.5f : 0;
-            chart.Fill(x + space, y + 0.5f, width - (space * 2), row - 1, color, !found && !string.IsNullOrEmpty(Search) ? (byte)110 : (byte)255);
+            // While something is searched for, what is not it steps back: no outline.
+            MarkStyle mark = chart.Mark(color, !found && Items[own].Color.HasValue);
+            mark = found ? mark with { Fill = new(mark.Ink) } : string.IsNullOrEmpty(Search) ? mark : mark with { Outline = 0 };
+            chart.Mark(new(x + space, y + 0.5f), new(x + width - space, y + row - 0.5f), mark);
             canvas.Add(x, y, width, row, own, weights[next.Frame]);
             if (row >= chart.Font.Size && width > chart.Em(1.2f)) {
                 string text = canvas.Fit(name.ReplaceLineEndings(" "), width - chart.Em(0.5f));
                 if (text.Length > 0)
-                    chart.Text(text, x + chart.Em(0.25f), y + (row / 2), color: !found && !string.IsNullOrEmpty(Search) ? PixelScene.Foreground : PixelChart.Contrast(color));
+                    chart.Text(text, x + chart.Em(0.25f), y + (row / 2), color: chart.TextOn(mark.Fill));
             }
             // What is its own is at the right, under nothing.
             double left = next.Left;

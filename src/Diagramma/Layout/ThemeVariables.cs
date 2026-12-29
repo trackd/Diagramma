@@ -1575,6 +1575,12 @@ internal sealed partial class ThemeVariables {
         return Rgb((((h + hue) % 360) + 360) % 360, Math.Clamp(s + saturation, 0, 100), Math.Clamp(l + lightness, 0, 100));
     }
 
+    /// <summary>A color part of the way (<paramref name="amount"/>, -1 to 1) to black or white in lightness, in its own hue.</summary>
+    internal static int Shade(int rgb, double amount) {
+        (double h, double s, double l) = Hsl(rgb);
+        return Rgb(h, s, amount < 0 ? l * (1 + amount) : l + ((100 - l) * amount));
+    }
+
     internal static int Invert(int rgb) => 0xffffff - RgbaColor.Painted(rgb);
 
     private static int MakeBorder(int rgb, bool dark) => Adjust(rgb, 0, -40, dark ? 10 : -10);

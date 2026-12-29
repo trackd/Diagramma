@@ -63,7 +63,7 @@ internal static partial class CartesianLowering {
             // Improve only our built-in modern palette. A source-derived palette or
             // a host-supplied list retains its exact authored colors, even if faint.
             if (item.Kind == SeriesKind.Line && chart.Options.Theme is { } lineTheme && ReferenceEquals(lineTheme.Series, DiagramTheme.Mermaid13.Series))
-                color = VisibleLine(color, lineTheme.Background);
+                color = MarkStyle.Visible(color, lineTheme.Background);
             var plot = new ChartSeries(categorical && !historic ? ChartData.From(item.Values) : ChartData.From(x, item.Values),
                 item.Kind == SeriesKind.Bar ? ChartKind.Bars : ChartKind.Line, item.Name) {
                 Color = color,
@@ -122,35 +122,6 @@ internal static partial class CartesianLowering {
         catch (ArgumentException) {
             // An axis whose ends are the wrong way around or too close to tell apart.
             return false;
-        }
-    }
-
-    private static int VisibleLine(int color, int background) {
-        double canvas = PixelChart.Luminance(background);
-        if (Contrast(color) >= 3)
-            return color;
-        int target = PixelChart.ReadableContrast(background), best = target;
-        float low = 0, high = 1;
-        for (int i = 0; i < 8; i++) {
-            float amount = (low + high) / 2;
-            int candidate = (Mix(16, amount) << 16) | (Mix(8, amount) << 8) | Mix(0, amount);
-            if (Contrast(candidate) >= 3) {
-                best = candidate;
-                high = amount;
-            }
-            else
-                low = amount;
-        }
-        return best;
-
-        int Mix(int shift, float amount) {
-            int from = (color >> shift) & 255, to = (target >> shift) & 255;
-            return (int)MathF.Round(from + ((to - from) * amount));
-        }
-
-        double Contrast(int candidate) {
-            double ink = PixelChart.Luminance(candidate);
-            return (Math.Max(ink, canvas) + 0.05) / (Math.Min(ink, canvas) + 0.05);
         }
     }
 

@@ -21,6 +21,37 @@ internal sealed partial class PixelChart {
     // Texts of this drawing and of the one before it: a chart that is drawn again mostly writes the same.
     private Dictionary<(string Text, float Width, bool Bold, LabelFont Font, float LineHeight), PixelText>? _texts, _oldTexts;
 
+    private Dictionary<(int Color, bool Given, int Ground), Charts.MarkStyle>? _marks;
+
+    /// <summary>A mark's style in this chart's theme (<see cref="Charts.MarkStyle.Of"/>), worked out once a colour.</summary>
+    internal Charts.MarkStyle Mark(int color, bool given = false, int? ground = null) {
+        var key = (color, given, ground ?? -1);
+        _marks ??= [];
+        if (!_marks.TryGetValue(key, out Charts.MarkStyle style)) {
+            // Colours a host makes up as it goes do not pile up.
+            if (_marks.Count >= 256)
+                _marks.Clear();
+            _marks[key] = style = Charts.MarkStyle.Of(color, Options.Theme, given, ground);
+        }
+        return style;
+    }
+
+    /// <summary>Draws a rectangle in a style, its outline inside it; one too thin for both is drawn whole in the strong colour.</summary>
+    internal void Mark(Vector2 min, Vector2 max, in Charts.MarkStyle style, float radius = 0) {
+        float inset = style.Outline * 0.625f;
+        if (style.Outline > 0 && MathF.Min(max.X - min.X, max.Y - min.Y) < 4 * inset) {
+            Scene.FillRectangle(min, max, 0, new RgbaColor(style.Ink));
+            return;
+        }
+        Scene.FillRectangle(min, max, radius, style.Fill);
+        if (style.Outline > 0)
+            Scene.StrokeRectangle(min + new Vector2(inset), max - new Vector2(inset), radius, style.Ink, style.Outline);
+    }
+
+    /// <summary>The theme's text colour where it reads on a mark's fill, else black or white; the page's own where nothing says what the page is.</summary>
+    internal int TextOn(RgbaColor fill) => Options.Theme is not { } theme ? fill.IsOpaque ? ReadableContrast(fill.Rgb) : PixelScene.Foreground
+        : ReadableOn(theme.Text, fill.IsOpaque ? fill.Rgb : ThemeVariables.Mix(fill.Rgb, theme.Background, fill.Alpha / 255.0));
+
     internal PixelChart(in LayoutSettings options, string? caption) {
         Options = options;
         _caption = caption;
@@ -39,6 +70,8 @@ internal sealed partial class PixelChart {
         texts.Clear();
         if (options.Font != Options.Font)
             _oldTexts.Clear();
+        if (!ReferenceEquals(options.Theme, Options.Theme))
+            _marks?.Clear();
         Options = options;
     }
 
@@ -242,19 +275,20 @@ internal sealed partial class PixelChart {
     internal void Axis(float x1, float y1, float x2, float y2) => Scene.StrokeLine(new(x1, y1), new(x2, y2), PixelScene.Foreground, 1);
 
     /// <summary>A colored square and a label to its right; returns the height used.</summary>
-    internal float Legend(string text, float x, float top, int rgb, float wrap, int sourcePart = -1) {
+    internal float Legend(string text, float x, float top, in Charts.MarkStyle style, float wrap, int sourcePart = -1) {
         PixelText block = Wrap(text, wrap);
-        Legend(block, x, top, rgb);
+        Legend(block, x, top, style);
         if (sourcePart >= 0)
             Scene.Area(sourcePart, new(x, top), new(x + block.Font.Size * 1.3f + block.Size.X, top + MathF.Max(block.Font.LineHeight, block.Size.Y)));
         return block.Size.Y;
     }
 
     /// <summary>Paints the measured legend text without wrapping it a second time.</summary>
-    internal void Legend(PixelText block, float x, float top, int rgb, int ink = PixelScene.Foreground) {
+    internal void Legend(PixelText block, float x, float top, in Charts.MarkStyle style, int ink = PixelScene.Foreground) {
         LabelFont font = block.Font;
         float side = font.Size * 0.8f;
-        Fill(x, top + ((font.LineHeight - side) / 2), side, side, rgb);
+        Vector2 corner = new(x, top + ((font.LineHeight - side) / 2));
+        Mark(corner, corner + new Vector2(side), style);
         Block(block, x + side + (font.Size * 0.5f), top, color: ink, lineHeight: font.LineHeight);
     }
 

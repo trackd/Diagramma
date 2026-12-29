@@ -513,10 +513,9 @@ internal sealed partial class ChartView {
             if (draw) {
                 float x = left + padding, middle = y + (marker / 2);
                 if (series.Kind is ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall) {
-                    _chart.Scene.FillRectangle(new(x, y), new(x + marker, y + marker), 0, new RgbaColor(series.Color));
-                    float outline = theme?.XyChartBarStrokeWidth ?? theme?.Tokens.XyChartBarStrokeWidth ?? 0;
-                    if (outline > 0)
-                        _chart.Scene.StrokeRectangle(new(x, y), new(x + marker, y + marker), 0, theme?.XyChartBarStroke ?? series.Color, outline * 0.8f);
+                    _chart.Scene.FillRectangle(new(x, y), new(x + marker, y + marker), 0, series.Style.Fill);
+                    if (series.Style.Outline > 0)
+                        _chart.Scene.StrokeRectangle(new(x, y), new(x + marker, y + marker), 0, series.Style.Ink, series.Style.Outline);
                 }
                 else
                     _chart.Scene.StrokeLine(new(x, middle), new(x + marker, middle), series.Color, series.Source.LineWidth);
@@ -558,7 +557,7 @@ internal sealed partial class ChartView {
                 rowHeight = 0;
             }
             if (draw)
-                _chart.Legend(text, left + x, top + y, series.Color, _xyLook is not null ? _chart.Options.Theme?.XyChartLegendText ?? PixelScene.Foreground : PixelScene.Foreground);
+                _chart.Legend(text, left + x, top + y, _xyLook is null ? series.Style : new(new(series.Color), series.Color, 0), _xyLook is not null ? _chart.Options.Theme?.XyChartLegendText ?? PixelScene.Foreground : PixelScene.Foreground);
             x += needs + font.Size;
             rowHeight = MathF.Max(rowHeight, text.Size.Y);
         }
@@ -760,17 +759,20 @@ internal sealed partial class ChartView {
                 (Vector2 min, Vector2 max) = Bar(series, i);
                 // No change is still a step.
                 if (series.Kind == ChartKind.Waterfall && double.IsFinite(series.Y[i]) && series.Y[i] == 0)
-                    Segment(PlaceAt(_x.Fraction(series.X[i]) - _barHalf, _y.Fraction(series.To![i])), PlaceAt(_x.Fraction(series.X[i]) + _barHalf, _y.Fraction(series.To[i])), WaterfallColor(series, i), 1.5f, false);
-                // Neighboring ranges of a histogram keep a hair of space.
-                float inset = series.Kind == ChartKind.Histogram && MathF.Min(max.X - min.X, max.Y - min.Y) > 3 ? 0.5f : 0;
-                if (max.X - min.X > 2 * inset && max.Y > min.Y && !(_horizontal && max.Y - min.Y <= 2 * inset)) {
-                    // Mermaid 13 fills a bar opaque in its palette color; the indigo family outlines it.
-                    _chart.Scene.FillRectangle(min + (_horizontal ? new Vector2(0, inset) : new(inset, 0)), max - (_horizontal ? new Vector2(0, inset) : new(inset, 0)), 0,
-                        new RgbaColor(series.Kind == ChartKind.Waterfall ? WaterfallColor(series, i) : series.Color));
-                    // xyChartBarStrokeWidth and xyChartBarStrokeColor outline a bar in any theme; 0 draws none.
-                    float outline = _xyLook is not null ? _chart.Options.Theme?.XyChartBarStrokeWidth ?? _chart.Options.Theme?.Tokens.XyChartBarStrokeWidth ?? 0 : 0;
-                    if (outline > 0)
-                        _chart.Scene.StrokeRectangle(min, max, 0, _chart.Options.Theme?.XyChartBarStroke ?? series.Color, outline * 0.8f);
+                    Segment(PlaceAt(_x.Fraction(series.X[i]) - _barHalf, _y.Fraction(series.To![i])), PlaceAt(_x.Fraction(series.X[i]) + _barHalf, _y.Fraction(series.To[i])), WaterfallStyle(series, i).Ink, 1.5f, false);
+                if (max.X > min.X && max.Y > min.Y) {
+                    MarkStyle style = series.Kind == ChartKind.Waterfall ? WaterfallStyle(series, i) : series.Style;
+                    if (_xyLook is null) {
+                        // Neighboring ranges of a histogram share the outline between them.
+                        float shared = series.Kind == ChartKind.Histogram ? style.Outline * 0.625f : 0;
+                        Vector2 reach = _horizontal ? new(0, shared) : new(shared, 0);
+                        _chart.Mark(min - reach, max + reach, style);
+                    }
+                    else {
+                        _chart.Scene.FillRectangle(min, max, 0, style.Fill);
+                        if (style.Outline > 0)
+                            _chart.Scene.StrokeRectangle(min, max, 0, style.Ink, style.Outline);
+                    }
                     if (series.FirstPart >= 0)
                         _chart.Scene.Area(series.FirstPart + i, min, max);
                 }
@@ -935,7 +937,7 @@ internal sealed partial class ChartView {
         }
         ClipPolygon();
         if (_clipped.Count > 2)
-            _chart.Scene.FillPolygon(CollectionsMarshal.AsSpan(_clipped), new RgbaColor(series.Color, _stacked ? (byte)190 : (byte)80));
+            _chart.Scene.FillPolygon(CollectionsMarshal.AsSpan(_clipped), _stacked ? series.Style.Fill : new RgbaColor(series.Color, 80));
     }
 
     private void Brackets(Plotted series) {
@@ -996,7 +998,7 @@ internal sealed partial class ChartView {
         Segment(PlaceAt(x, _y.Fraction(box.LowerWhisker)), PlaceAt(x, _y.Fraction(box.FirstQuartile)), series.Color, width, false);
         Segment(PlaceAt(x, _y.Fraction(box.ThirdQuartile)), PlaceAt(x, _y.Fraction(box.UpperWhisker)), series.Color, width, false);
         if (max.X > min.X && max.Y > min.Y) {
-            _chart.Scene.FillRectangle(min, max, 0, new RgbaColor(series.Color, 80));
+            _chart.Scene.FillRectangle(min, max, 0, series.Style.Fill);
             _chart.Scene.StrokeRectangle(min, max, 0, series.Color, width);
         }
         Level(box.Median, _barHalf);
@@ -1198,7 +1200,7 @@ internal sealed partial class ChartView {
                 if (min.X >= bar.Max.X || max.X <= bar.Min.X || min.Y >= bar.Max.Y || max.Y <= bar.Min.Y)
                     continue;
                 whole = min.X >= bar.Min.X && max.X <= bar.Max.X && min.Y >= bar.Min.Y && max.Y <= bar.Max.Y;
-                return series.Kind == ChartKind.Waterfall ? WaterfallColor(series, i) : series.Color;
+                return series.Kind == ChartKind.Waterfall ? WaterfallStyle(series, i).Ink : series.Color;
             }
         }
         return null;
