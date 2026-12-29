@@ -66,7 +66,7 @@ export class DiagrammaEditor extends HTMLElement {
         this.#styled = new Promise(resolve => { this.#atStyled = resolve; });
         this.#code = new CodePane(this.#$('code-pane'));
         this.#view = new DrawingView(this.#$('stage'));
-        this.#designer = new Designer(this.#shell, this.#view, (...change) => this.#applyEdit(...change));
+        this.#designer = new Designer(this.#shell, this.#view, (...change) => this.#applyEdit(...change), change => this.#attempt(change));
         const editor = this;
         this.#gallery = new Gallery(this.#shell, { get engine() { return editor.engine; }, address: path => this.#address(path) }, entry => this.#useTemplate(entry));
         this.#exporting = new ExportDialog(this.#shell, () => ({
@@ -514,6 +514,14 @@ export class DiagrammaEditor extends HTMLElement {
         return this.#editing = this.#editing.then(run, run);
     }
 
+    // The drawing that a change would make, for a drag that is still going on.
+    async #attempt(change) {
+        const edit = await this.engine.edit(this.value, change);
+        if (edit.error) return null;
+        const answer = await this.engine.render(edit.source, {}, { urgency: Urgent });
+        return answer.svg ? { ...answer, svg: readSvg(answer.svg) } : null;
+    }
+
     async #useTemplate(entry) {
         try {
             const source = await this.#gallery.template(entry.file);
@@ -738,7 +746,7 @@ export class DiagrammaEditor extends HTMLElement {
             ['Everywhere', [this.#hasTemplates && [`${control} K`, 'Templates'], this.#has('export') && [`${control} E`, 'Export'], this.#link && [`${control} S`, 'Copy a link'], code && [`${control} F`, 'Find in the code'],
                 undo && [`${control} Z`, 'Undo'], undo && [`${control} Shift Z`, 'Redo'], this.#hasCode && ['F6', 'Between code and drawing'], ['?', 'This list, in the drawing']]],
             ['Code', code && !this.readOnly && [['Tab', 'Indent'], ['Shift Tab', 'Less indent'], [`${control} /`, 'Comment on or off'], ['Esc, then Tab', 'Leave the code']]],
-            ['Drawing', [['Arrows', 'Next element that way'], ...this.#designs ? [['Enter', 'Rename'], ['Tab', 'Add a connected element, or one behind'], ['N', 'Add an element'], ['C', 'Connect to…'], ['Alt ↑  Alt ↓', 'Move a line of a chart, tree or plan'], ['Shift F10', 'Tools of the selection'], ['Delete', 'Delete']] : [],
+            ['Drawing', [['Arrows', 'Next element that way'], ...this.#designs ? [['Enter', 'Rename'], ['Tab', 'Add a connected element, or one behind'], ['N', 'Add an element'], ['C', 'Connect to…'], ['V, then arrows', 'Change a value, such as the end of a bar'], ['Alt ↑  Alt ↓', 'Move a line of a chart, tree or plan'], ['Shift F10', 'Tools of the selection'], ['Delete', 'Delete']] : [],
                 ['Esc', 'Let go'], ['Shift arrows', 'Move the drawing'], ['+  -', 'Zoom'], ['0  1', 'Full size, fit']]],
         ];
         this.#$('keys-list').replaceChildren(...shortcuts.filter(([, rows]) => rows).map(([title, rows]) => h('section', {}, h('h3', {}, title), h('dl', {}, rows.filter(Boolean).map(([keys, what]) => h('div', {}, h('dt', {}, h('kbd', {}, keys)), h('dd', {}, what)))))));

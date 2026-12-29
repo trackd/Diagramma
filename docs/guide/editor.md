@@ -65,6 +65,19 @@ and drag from one of the round handles to another element. The panel has the lin
 to add a new one that is linked already; in a Cynefin diagram a link has to end at another domain. By keyboard, Tab adds a linked element, and C goes to
 **Connect to** in the panel.
 
+### Change numbers and dates
+
+Where a place or a size in the drawing is a value, drag it: the ends of a Gantt bar or the bar itself, the top of a bar in an XY chart, the edge of a pie
+slice, a point in a quadrant or radar chart, a component of a Wardley map, a face in a journey, the edge of a Sankey link, a packet field, a treemap tile or a
+circle in a Venn diagram. The orange handles show what moves. The drawing follows, and the value is beside the pointer. Escape puts it back, and one undo
+takes back the whole drag. Numbers go by steps of about a pixel, and stay whole when all the diagram's numbers are.
+
+The panel has the same values as fields, and **All values** lists them for the whole diagram. The up and down arrows in a field change a number by a step, with Shift by ten.
+By keyboard in the drawing, V goes to the handle of what is selected, and the arrow keys move it.
+
+Some values have only a field: a Gantt task that starts after another has no start of its own, and a length in months has no fixed size. The size of a union
+in a Venn diagram, the ends of an axis and the target of `evolve` in a Wardley map are not dragged either. A pie with more than 12 slices has fields only.
+
 ## See the diagram as C#
 
 Above the code, choose **C#** to see the program that builds the diagram with the [builders](builders.md), or **Both** for Mermaid above and C# below.

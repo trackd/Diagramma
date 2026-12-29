@@ -24,9 +24,11 @@ internal sealed class Grips {
     private readonly DiagramModel _model;
     private readonly SyntaxNode _diagram;
     private readonly Dictionary<int, DiagramElement> _elements = [];
+    private readonly Dictionary<int, string?> _groups = [];
     private readonly List<(DiagramElement Element, Vector2 Min, Vector2 Max)> _placed = [];
     private readonly double _x, _y; // values per pixel, where one scale holds for the whole drawing
     private readonly Vector2 _centre;
+    private readonly float _radius;
     private readonly bool _isHorizontal, _isOff;
 
     private Grips(PixelScene scene, MermaidDocument document) {
@@ -36,6 +38,7 @@ internal sealed class Grips {
                 _diagram = node;
         }
         foreach (DiagramElement element in _model.Elements) {
+            _groups[element.Span.Start] = element.Group;
             if (element.Values.Count > 0)
                 _elements[element.Span.Start] = element;
         }
@@ -90,7 +93,8 @@ internal sealed class Grips {
                 float top = float.MaxValue, bottom = 0, left = float.MaxValue;
                 foreach ((_, Vector2 min, Vector2 max) in _placed)
                     (top, bottom, left) = (Math.Min(top, min.Y), Math.Max(bottom, max.Y), Math.Min(left, min.X));
-                _centre = new(left + ((bottom - top) / 2), (top + bottom) / 2);
+                _radius = (bottom - top) / 2;
+                _centre = new(left + _radius, top + _radius);
                 _isOff = _placed.Count is < 2 or > 12; // a longer legend is higher than the circle
                 break;
             case DiagramType.Sankey:
@@ -135,11 +139,15 @@ internal sealed class Grips {
                 Line(json, "right", 1, new Pull("Bits", _x, 0));
                 break;
             case DiagramType.Sankey when _y > 0:
-                Line(json, "", Step(_y), new Pull("Value", 0, _y));
+                Line(json, "band", Step(_y), new Pull("Value", 0, _y));
                 break;
-            case DiagramType.Treemap when value > 0:
-                Line(json, "right", Step(value / (max.X - min.X)), new Pull("Value", value / (max.X - min.X), 0));
+            case DiagramType.Treemap when value > 0: {
+                string edge = MovingEdge(element, min, max);
+                bool isAcross = edge is "left" or "right";
+                double worth = value / (isAcross ? max.X - min.X : max.Y - min.Y) * (edge is "left" or "top" ? -1 : 1);
+                Line(json, edge, Step(worth), new Pull("Value", isAcross ? worth : 0, isAcross ? 0 : worth));
                 break;
+            }
             case DiagramType.Venn when value > 0 && !IsUnion(element):
                 Start(json, "right", "square", Step(2 * value / ((max.X - min.X) / 2)));
                 Number(json, "radius", (max.X - min.X) / 2);
@@ -164,9 +172,10 @@ internal sealed class Grips {
                 bool isLast = before + value >= sum;
                 if (sum <= value)
                     break;
-                Start(json, "", "angle", Step(sum / (2 * Math.PI * Math.Max(1, _centre.Y))));
+                Start(json, "", "angle", Step(sum / (2 * Math.PI * Math.Max(1, _radius))));
                 Number(json, "cx", _centre.X);
                 Number(json, "cy", _centre.Y);
+                Number(json, "radius", _radius);
                 Number(json, "before", before);
                 Number(json, "others", sum - value);
                 Number(json, "turn", (isLast ? before : before + value) / sum); // the edge that moves
@@ -277,6 +286,22 @@ internal sealed class Grips {
             return unit > 0;
         }
         return false;
+    }
+
+    /// <summary>The side of a tile that another of its group is at: that one moves with its value, the others are held by the group.</summary>
+    private string MovingEdge(DiagramElement element, Vector2 min, Vector2 max) {
+        bool isRight = false, isBottom = false, isLeft = false, isTop = false;
+        for (int i = 0; i < _scene.Parts.Count; i++) {
+            if (_scene.Parts[i].SourceSpan is not { Length: > 0 } span || span.Start == element.Span.Start || !_groups.TryGetValue(span.Start, out string? group) || group != element.Group)
+                continue;
+            (Vector2 otherMin, Vector2 otherMax) = _scene.PartBounds(i);
+            bool isLevel = otherMin.Y < max.Y - 1 && otherMax.Y > min.Y + 1, isAbove = otherMin.X < max.X - 1 && otherMax.X > min.X + 1;
+            isRight |= isLevel && otherMin.X >= max.X - 1;
+            isLeft |= isLevel && otherMax.X <= min.X + 1;
+            isBottom |= isAbove && otherMin.Y >= max.Y - 1;
+            isTop |= isAbove && otherMax.Y <= min.Y + 1;
+        }
+        return isRight ? "right" : isBottom ? "bottom" : isLeft ? "left" : isTop ? "top" : "right";
     }
 
     private static bool IsUnion(DiagramElement element) => element.Kind == "union";

@@ -57,9 +57,18 @@ export class DrawingView extends EventTarget {
         this.#lines = [];
         this.#linesRead = false;
         this.#words = null;
-        if (first || this.#fits) this.fit(); else this.#apply();
+        if (first || this.#fits && !this.#held) this.fit(); else this.#apply();
     }
     #linesRead = false; #natural = null; #words = null;
+
+    /** Keeps place and zoom while other drawings are shown, until `release`; `restore` brings this one back. */
+    hold() {
+        const svg = this.#svg, parts = this.#parts, size = this.#size, { x, y } = { x: this.#x, y: this.#y }, zoom = this.#zoom;
+        this.#held = true;
+        const release = () => { this.#held = false; };
+        return { release, restore: () => { this.show(svg, size.width, size.height, parts); [this.#x, this.#y, this.#zoom] = [x, y, zoom]; release(); this.#apply(); } };
+    }
+    #held = false;
 
     /** Places to click that the engine gave no part for. */
     add(parts) { this.#parts = [...this.#parts, ...parts]; }
@@ -243,6 +252,17 @@ export class DrawingView extends EventTarget {
             this.#lines.push({ part, points });
         }
         return this.#lines;
+    }
+
+    /** Where a band begins, as Sankey's links are: the first and last corner of the polygon that fills the part. Null without one. */
+    bandOf(part) {
+        for (const shape of this.#svg?.querySelectorAll('polygon') ?? []) {
+            const box = shape.getBBox();
+            if (Math.abs(box.x - part.x) > 1 || Math.abs(box.y - part.y) > 1 || Math.abs(box.width - part.w) > 1 || Math.abs(box.height - part.h) > 1) continue;
+            const first = shape.points.getItem(0), last = shape.points.getItem(shape.points.numberOfItems - 1);
+            return { x: last.x, top: first.y, bottom: last.y };
+        }
+        return null;
     }
 
     lineOf(part) { return this.lines().find(line => line.part === part)?.points ?? null; }

@@ -35,7 +35,7 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
 - **Drawing**: pan, zoom, fit; hover and click show what an element is and select its text in the code, and the other way round.
 - **Designer**, for flowchart, sequence, class, state and entity relationship: add an element, connect by dragging from one to another, rename
   by double click, change shape, line, arrowhead and colour, move into a group, delete. For every other type: add from the bar, rename, move, delete, and
-  where the type has links, connect them the same way.
+  where the type has links, connect them the same way. Values are dragged in the drawing, or changed in the panel's fields and its table.
 - **Templates**: several per type for all 34 types, with pictures, searchable, from a small start to a full example.
 - **Look**: theme, look, layout, direction. They are written into the source's own front matter, so that the diagram looks the same in Mermaid.
 - **Take away**: SVG, PNG (1x to 4x), terminal text (Unicode or ASCII, any width), sixel, kitty and iTerm2, the Mermaid source, C# that
@@ -100,6 +100,12 @@ The types with `items: true` have no edit class of their own: their `elements` a
 16 move down) and an id of its kind, `@` and its place, good for this source only. Edits: `rename`, `delete`, `addAfter`, `moveUp` and `moveDown`, with `id` and `label`.
 `src/Diagramma.Editor/Items.cs` is the one table of what is a statement and what it takes, `Offers.cs` the one of what the bar offers and how elements are linked (`linkKinds`, and 32 in `actions`). `ItemEdit.cs` writes an edit in each way the type may read, and takes the
 first in which all else reads as it did. `ItemEditTests` lists every edit of the corpus that is refused.
+
+A statement's `values` are its numbers, dates and lengths (`Values.cs` is the table), changed by `{op: 'values', id, values: {Start: '2026-01-31', Length: '86400s'}}`: dates
+in ISO form and lengths in seconds are written in the source's own form. A part's `grips` (`Grips.cs`) say which edge of it can be dragged and what a pixel is worth
+there. `values.mjs` on the page turns a drag into values. While it goes on the page draws the text that the edit would give and leaves the code alone; the edit itself is one, at the
+end. In a treemap, a Venn diagram and a Sankey diagram everything moves with every value, so the page searches for the value whose drawn edge is at the pointer. Where there is none,
+because the larger tile or circle comes first, it takes what a pixel was worth at the start. In a Gantt or XY chart whose axis follows its values the pointer also counts by the scale at the start.
 
 Two rules hold for every edit, and tests run them over the whole corpus of examples: the text outside the edit stays as it was, and the
 new source has no error that the old one had not.

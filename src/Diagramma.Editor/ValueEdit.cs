@@ -38,7 +38,9 @@ internal sealed partial class ItemEdit {
         for (int i = 0; isRead && i < before.Count; i++)
             isRead = after.Elements[i].Kind == before[i].Kind && (after.Elements[i].Group is null) == (before[i].Group is null) && after.Elements[i].Values?.Count == before[i].Values?.Count;
         foreach ((string name, double number) in wanted)
-            isRead = isRead && after.Elements[at].Values is { } values && values.FindIndex(value => value.Name == name && (double.IsNaN(number) || value.Number == number)) >= 0;
+            // Mermaid takes a length that it cannot read for none.
+            isRead = isRead && after.Elements[at].Values is { } values && values.FindIndex(value => value.Name == name && (double.IsNaN(number) || value.Number == number)
+                && (value.Kind != DiagramValueKind.Duration || value.Number != 0 || char.IsAsciiDigit(value.Span.Of(source)[0]))) >= 0;
         if (!isRead)
             throw new EditException(before[at].Values![0].Kind == DiagramValueKind.Number ? "Mermaid cannot read this number here." : "Mermaid cannot read this here: it needs a date as the others are written, or a length such as 3d.");
         return (source, new(select.Start, after.Elements[at].Node.Span.Length));

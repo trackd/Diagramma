@@ -449,3 +449,165 @@ it('an empty drawing says how to begin, and the bar begins it', async () => {
         await at.close();
     }
 });
+
+// ---- Values: fields, the table, and what is dragged in the drawing ----
+
+/** What each type's drag is of: the words that find the statement, the edge, the way, and what the drag changes. `near` is how far from the pointer the edge may stop. */
+const drags = {
+    gantt: { source: 'gantt\n  dateFormat YYYY-MM-DD\n  Alpha :a, 2026-01-01, 100d\n  Beta :2026-01-20, 20d\n', id: 'Beta', edge: 'right', x: 60, y: 0, to: /Beta :2026-01-20, \d+d$/m, near: 8 },
+    xychart: { source: 'xychart-beta\n  x-axis [Jan, Feb, Mar]\n  y-axis 0 --> 100\n  bar [20, 40, 90]\n', id: '40', edge: 'top', x: 0, y: -50, to: /bar \[20, 5\d(?:\.\d+)?, 90\]/, near: 4 },
+    pie: { source: 'pie\n  "Cats" : 40\n  "Dogs" : 30\n  "Fish" : 30\n', id: 'Cats', edge: '', x: 45, y: 30, to: /"Cats" : (?!40)\d+/, near: 7 },
+    treemap: { source: 'treemap-beta\n  "S"\n    "Large": 60\n    "Small": 40\n  "T": 50\n', id: 'Small', edge: null, x: -15, y: -15, to: /"Small": (?!40)\d+/, near: 8 },
+    venn: { source: 'venn-beta\n  set A["Ants"]: 200\n  set B["Bees"]: 120\n  union A,B["Both"]: 40\n', id: 'Bees', edge: 'right', x: 20, y: 0, to: /"Bees"\]: (?!120)\d+/, near: 5 },
+    sankey: { source: 'sankey-beta\n  Sun,House,60\n  Wind,House,40\n  House,Heat,70\n  House,Light,30\n', id: 'Wind', edge: 'band', x: 0, y: -30, to: /Wind,House,(?!40)\d+/, near: 8 },
+    packet: { source: 'packet-beta\n  0-7: "Kind"\n  8-15: "Size"\n  16-31: "Rest"\n', id: 'Kind', edge: 'right', x: 60, y: 0, to: /0-(?!7)\d+: "Kind"/, near: 18 },
+    radar: { source: 'radar-beta\n  axis a["One"], b["Two"], c["Three"]\n  curve x["X"]{50, 60, 70}\n  max 100\n', id: '50', edge: '', x: 0, y: -40, to: /\{(?!50)[\d.]+, 60, 70\}/, near: 5 },
+    quadrant: { source: 'quadrantChart\n  x-axis Low --> High\n  Alpha: [0.3, 0.6]\n  Beta: [0.7, 0.2]\n', id: 'Alpha', edge: '', x: 50, y: 40, to: /Alpha: \[0\.[4-5]\d*, 0\.[45]\d*\]/, near: 5 },
+    wardley: { source: 'wardley-beta\n  component Tea [0.8, 0.6]\n  component Cup [0.4, 0.3]\n  Tea -> Cup\n', id: 'Cup', edge: '', x: 50, y: -40, to: /Cup \[0\.5\d+, 0\.4\d+\]/, near: 6 },
+    journey: { source: 'journey\n  section Day\n    Work: 2: Me\n    Rest: 4: Me\n', id: 'Work', edge: '', x: 0, y: -62, to: /Work: [345]: Me/, near: 16 },
+};
+
+/** Where the handle or the middle of a statement is now, in the page's pixels, read off the engine's own answer for the text as it is. */
+const edgeOf = (page, one, id) => page.evaluate(async ({ id, edge, band }) => {
+    const editor = document.querySelector('diagramma-editor'), source = editor.value, model = await editor.engine.model(source), { parts } = await editor.engine.render(source);
+    const links = model.links ?? [], of = e => e.label === id || links.some(l => l.span.start === e.span.start && model.elements.find(n => n.id === l.from)?.label === id);
+    const thing = model.elements.find(e => e.values?.length && of(e)), part = parts.find(p => p.start === thing.span.start && p.grips?.length), grip = part.grips.find(g => edge === null || g.edge === edge);
+    const svg = inside.querySelector('.drawing-holder').shadowRoot.querySelector('svg'), to = svg.getScreenCTM();
+    let x = part.x + part.w / 2, y = part.y + part.h / 2;
+    if (grip.edge === 'left') x = part.x;
+    if (grip.edge === 'right') x = part.x + part.w;
+    if (grip.edge === 'top') y = part.y;
+    if (grip.edge === 'bottom') y = part.y + part.h;
+    if (grip.form === 'angle') {
+        // The far corner of the slice's own path, not what the grip says.
+        const turn = 2 * Math.PI * grip.turn;
+        x = +grip.cx + grip.radius * Math.sin(turn); y = +grip.cy - grip.radius * Math.cos(turn);
+        const corners = [...svg.querySelectorAll('path')].flatMap(path => { const m = path.getScreenCTM(), d = path.getTotalLength(); return d > 50 ? Array.from({ length: 400 }, (_, i) => path.getPointAtLength(d * i / 400).matrixTransform(m)) : []; });
+        const p = new DOMPoint(x, y).matrixTransform(to), near = Math.min(...corners.map(c => Math.hypot(c.x - p.x, c.y - p.y)));
+        if (near > 4) throw new Error(`No slice ends at the handle: ${near}`);
+    }
+    if (grip.edge === 'band') {
+        const shape = [...svg.querySelectorAll('polygon')].find(s => { const b = s.getBBox(); return Math.abs(b.y - part.y) < 1 && Math.abs(b.height - part.h) < 1 && Math.abs(b.x - part.x) < 1; }), last = shape.points.getItem(shape.points.numberOfItems - 1);
+        // The column's lowest link stands on the ground: its upper edge is the one that moves.
+        x = last.x; y = last.y > Math.max(...parts.filter(p => p.kind !== 'edge').map(p => p.y + p.h)) - 3 ? shape.points.getItem(0).y : last.y;
+    }
+    const at = new DOMPoint(x, y).matrixTransform(to), pull = grip.values;
+    const low = new DOMPoint(x, part.y + part.h).matrixTransform(to).y;
+    return { x: at.x, y: at.y, low, edge: grip.edge, form: grip.form, across: pull.some(p => +p.x), up: pull.some(p => +p.y) };
+}, { id, edge: one.edge });
+
+for (const [type, one] of Object.entries(drags)) {
+    if (only && !only.includes(type)) continue;
+
+    it(`${type}: a value is dragged in the drawing: seen on the way, dropped by Escape, one step to undo, the edge where the pointer let go`, async () => {
+        const at = await site.open({ source: one.source }), { page } = at;
+        const from = await edgeOf(page, one, one.id), before = await page.evaluate(() => inside.querySelector('.drawing-holder').shadowRoot.innerHTML);
+        const take = async () => {
+            if (from.edge === '' && from.form === 'line') { await page.mouse.move(from.x, from.y); return; }
+            // The handles come when the pointer is over the thing: a little inside the edge.
+            const inner = { left: [6, 0], right: [-6, 0], top: [0, 6], bottom: [0, -6], band: [8, -6], '': null }[from.edge] ?? await page.evaluate(({ x, y }) => { const svg = inside.querySelector('.drawing-holder').shadowRoot.querySelector('svg'), box = [...svg.querySelectorAll('path')].map(p => p.getBoundingClientRect()); const l = Math.min(...box.map(b => b.x)), t = Math.min(...box.map(b => b.y)), size = Math.max(...box.map(b => b.bottom)) - t; return [(l + size / 2 - x) * 0.2 + 6, (t + size / 2 - y) * 0.2 - 12]; }, from);
+            await page.mouse.move(from.x + inner[0], from.y + inner[1]);
+            await page.waitForSelector('.grip');
+            await page.mouse.move(from.x, from.y);
+        };
+        const x = from.across || from.form !== 'line' ? one.x : 0, y = from.up || from.form === 'angle' ? one.y : 0, end = { x: from.x + x, y: from.y + y };
+        const move = async () => { await page.mouse.down(); await page.mouse.move(from.x + x / 2, from.y + y / 2, { steps: 3 }); await page.mouse.move(end.x, end.y, { steps: 3 }); await page.waitForSelector('.value-tag'); };
+
+        await take();
+        await move();
+        // Another drawing is there while the text is the old one.
+        await page.waitForFunction(old => inside.querySelector('.drawing-holder').shadowRoot.innerHTML !== old, before);
+        assert.equal(await at.source(), one.source);
+        await page.keyboard.press('Escape');
+        await page.mouse.up();
+        assert.equal(await page.locator('.value-tag').count(), 0);
+        await at.drawn();
+        assert.equal(await at.source(), one.source);
+        assert.equal(await page.evaluate(() => inside.querySelector('.drawing-holder').shadowRoot.innerHTML), before);
+
+        await page.mouse.move(5, 5);
+        await take();
+        await move();
+        await page.mouse.up();
+        await page.waitForFunction(old => inside.getElementById('source').value !== old, one.source);
+        await at.drawn();
+        assert.match(await at.source(), one.to);
+        const label = /^\d/.test(one.id) ? await page.evaluate(() => document.querySelector('diagramma-editor').value.match(/bar \[20, ([\d.]+)|\{([\d.]+), 60/)).then(m => m[1] ?? m[2]) : one.id, after = await edgeOf(page, one, label);
+        const off = from.form === 'angle' ? Math.abs(Math.sin(await angle(page, after, end))) * 185 : Math.max(from.across || from.form === 'square' ? Math.abs(after.x - end.x) : 0, from.up ? Math.abs(type === 'journey' ? after.low - from.low - y : after.y - end.y) : 0);
+        assert.ok(off <= one.near, `${type}: the edge is ${off.toFixed(1)} px from the pointer; ${await at.source()}`);
+        await page.keyboard.press('Control+z');
+        await at.drawn();
+        assert.equal(await at.source(), one.source);
+        await at.close();
+    });
+}
+
+it('a drag past where the edge can follow still changes the value', async () => {
+    // The larger circle and the larger tile come first: both jump when they get to be that, and no value has its edge at the pointer.
+    for (const [type, x] of [['venn', 120], ['treemap', -120]]) {
+        const one = drags[type], at = await site.open({ source: one.source }), { page } = at, from = await edgeOf(page, one, one.id), side = from.edge === 'left' ? 6 : -6;
+        await page.mouse.move(from.x + side, from.y);
+        await page.waitForSelector('.grip');
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        await page.mouse.move(from.x + x, from.y, { steps: 5 });
+        await page.mouse.up();
+        await page.waitForFunction(old => inside.getElementById('source').value !== old, one.source);
+        const [, now] = type === 'venn' ? /"Bees"\]: (\d+)/.exec(await at.source()) : /"Small": (\d+)/.exec(await at.source());
+        assert.ok(+now > (type === 'venn' ? 200 : 60) && +now < 1000, now);
+        await at.close();
+    }
+});
+
+/** The turn between two places around the middle of a pie. */
+const angle = (page, a, b) => page.evaluate(async ({ a, b }) => {
+    const editor = document.querySelector('diagramma-editor'), { parts } = await editor.engine.render(editor.value), grip = parts.find(p => p.grips?.length).grips[0], svg = inside.querySelector('.drawing-holder').shadowRoot.querySelector('svg');
+    const c = new DOMPoint(+grip.cx, +grip.cy).matrixTransform(svg.getScreenCTM());
+    return Math.atan2(a.y - c.y, a.x - c.x) - Math.atan2(b.y - c.y, b.x - c.x);
+}, { a, b });
+
+it('values are fields and a table in the panel, and the arrow keys change them', async () => {
+    const source = 'gantt\n  dateFormat YYYY-MM-DD\n  Alpha :a, 2026-01-01, 10d\n  Beta :after a, 5d\n', at = await site.open({ source }), { page } = at;
+    const now = text => page.waitForFunction(text => inside.getElementById('source').value.includes(text), text);
+    await at.click('Alpha');
+    const length = page.locator('[data-key="value-Length"]');
+    assert.equal(await length.inputValue(), '10d');
+    await length.fill('2w');
+    await length.press('Enter');
+    await now('2026-01-01, 2w');
+    await at.drawn();
+    // Up in the field: a day more, and the field keeps the keyboard.
+    await length.press('ArrowUp');
+    await now('2026-01-01, 15d');
+    await at.drawn();
+    assert.equal(await page.evaluate(() => inside.activeElement.dataset.key), 'value-Length');
+    await page.locator('[data-key="value-Start"]').fill('2026-02-03');
+    await page.locator('[data-key="value-Start"]').press('Enter');
+    await now('2026-02-03, 15d');
+    await at.drawn();
+    // The table has the other task too; it follows, so it has no start of its own.
+    const cell = page.getByLabel('Length of Beta');
+    await cell.fill('1w');
+    await cell.press('Tab');
+    await now(':after a, 1w');
+    await at.drawn();
+    assert.equal(await page.getByLabel('Start of Beta').count(), 0);
+    // A handle by the keys: a run of them is one step to undo.
+    await page.locator('#stage').focus();
+    await page.keyboard.press('v');
+    await page.waitForFunction(() => inside.activeElement.getAttribute('role') === 'slider');
+    await page.keyboard.press('ArrowRight');
+    await now('2026-02-04');
+    await page.keyboard.press('ArrowRight');
+    await now('2026-02-05');
+    await at.drawn();
+    assert.equal(await page.evaluate(() => inside.activeElement.getAttribute('role')), 'slider');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Control+z');
+    await now('2026-02-03');
+    await at.drawn();
+    await cell.fill('soon');
+    await cell.press('Enter');
+    await page.waitForFunction(() => /needs a date|a length such as/.test(inside.textContent));
+    await at.close();
+});

@@ -1,6 +1,7 @@
 // Changing the diagram with the mouse and the keyboard. Nothing here writes Mermaid: a change is a request to C#, whose answer is the new text.
 import { button, h } from './dom.mjs';
 import { icon, linePicture, shapePicture } from './icons.mjs';
+import { ValueDrag, gripPoint, nudged, shown, written } from './values.mjs';
 
 const ns = 'http://www.w3.org/2000/svg';
 const colors = [['Red', '#ffd9d4'], ['Orange', '#ffe4c4'], ['Yellow', '#fff3bf'], ['Green', '#d3f2d9'], ['Teal', '#c9f1ea'], ['Blue', '#d3e5ff'], ['Purple', '#e6dcff'], ['Grey', '#e3e8ee']];
@@ -21,15 +22,16 @@ const overlap = (box, x, y, w, h) => Math.max(0, Math.min(box.x + box.w, x + w) 
 const centre = part => ({ x: part.x + part.w / 2, y: part.y + part.h / 2 });
 
 export class Designer extends EventTarget {
-    #shell; #view; #stage; #palette; #tools; #details; #marks; #handles; #edit; #model = null; #parts = []; #selected = null; #hover = null; #drag = null; #next = null; #renaming = null;
+    #shell; #view; #attempt; #stage; #palette; #tools; #details; #marks; #handles; #edit; #model = null; #parts = []; #selected = null; #hover = null; #drag = null; #next = null; #renaming = null;
     #partOf = new Map(); #thingOf = new Map();
 
-    /** `edit(change)` asks C#, puts the new text in place, draws it and gives the answer. */
-    constructor(shell, view, edit) {
+    /** `edit(change)` asks C#, puts the new text in place, draws it and gives the answer; `attempt(change)` gives the drawing it would make, or null. */
+    constructor(shell, view, edit, attempt) {
         super();
         this.#shell = shell;
         this.#view = view;
         this.#edit = edit;
+        this.#attempt = attempt;
         this.#stage = shell.$('stage');
         this.#palette = shell.$('palette');
         this.#tools = shell.$('tools');
@@ -85,6 +87,7 @@ export class Designer extends EventTarget {
 
     /** The code has a mistake: nothing can be changed by mouse, but the palette keeps its place. */
     pause() {
+        if (this.#drag?.kind === 'value') this.#letGo();
         this.#paused = true;
         this.#partOf = new Map();
         this.#thingOf = new Map();
@@ -107,6 +110,7 @@ export class Designer extends EventTarget {
     update(model, parts, source = '') {
         const old = this.#selected, known = new Set(this.#model?.elements.map(e => e.id)), type = this.#model?.type;
         const pending = this.#next, paused = this.#paused;
+        if (this.#drag?.kind === 'value') this.#letGo();
         this.#next = null;
         this.#paused = false;
         this.#model = model;
@@ -322,7 +326,8 @@ export class Designer extends EventTarget {
     #paint() {
         const marks = [];
         if (this.#hover && this.#hover !== this.#selected) marks.push(...this.#outline(this.#hover, 'hover'));
-        if (this.#selected) marks.push(...this.#outline(this.#selected, 'selected'));
+        if (this.#selected && this.#drag?.kind !== 'value') marks.push(...this.#outline(this.#selected, 'selected'));
+        if (this.#drag?.kind === 'value' && this.#drag.moved) marks.push(...this.#outline(this.#drag.thing, 'selected'));
         if (this.#drag?.target) marks.push(...this.#outline(this.#drag.target, 'target'));
         if (this.#drag?.line) {
             const { from, to } = this.#drag.line, node = document.createElementNS(ns, 'path');
@@ -339,19 +344,209 @@ export class Designer extends EventTarget {
 
     #placeHandles() {
         const owner = this.#drag ? null : this.#end(this.#hover) ?? this.#selected;
-        const part = this.#can('connect', owner) && this.#partOf.get(owner);
-        if (!part || this.#renaming) { this.#handles.replaceChildren(); return; }
+        const part = this.#can('connect', owner) && this.#partOf.get(owner), grips = this.#gripNodes();
+        if (!part || this.#renaming) { this.#setHandles(grips); return; }
         const box = this.#view.boxOf(part);
         const places = this.#model.type === 'sequence'
             ? [[box.x + box.w / 2, Math.max(box.y + Math.min(box.h, this.#headHeight(part) * this.#view.zoom) + 12, Math.min(this.#lifeY ?? 0, box.y + this.#lifeEnd() * this.#view.zoom))]]
             : [[box.x + box.w / 2, box.y - 13], [box.x + box.w + 13, box.y + box.h / 2], [box.x + box.w / 2, box.y + box.h + 13], [box.x - 13, box.y + box.h / 2]];
-        this.#handles.replaceChildren(...places.map(([x, y]) => {
+        this.#setHandles([...grips, ...places.map(([x, y]) => {
             const node = h('span', { class: 'handle', title: 'Drag to another element to connect', 'aria-hidden': 'true' });
             node.style.left = `${x}px`;
             node.style.top = `${y}px`;
             node.dataset.id = owner.id;
             return node;
-        }));
+        })]);
+    }
+
+    // A handle that has the keyboard keeps it.
+    #setHandles(nodes) {
+        const focused = this.#handles.contains(this.#shell.focused) ? this.#shell.focused.dataset.grip : null;
+        this.#handles.replaceChildren(...nodes);
+        if (focused) (nodes.find(node => node.dataset.grip === focused) ?? this.#stage).focus({ preventScroll: true });
+    }
+
+    // ---- Values: where the drawing has an edge or a place that is one ----
+
+    #gripNodes() {
+        if (!this.items || this.#drag || this.#renaming) return [];
+        const nodes = [];
+        for (const thing of new Set([this.#selected, this.#hover])) {
+            const part = this.#partOf.get(thing);
+            for (const grip of part?.grips ?? []) {
+                const place = gripPoint(grip, part, this.#view);
+                // What is dragged by itself needs no handle for the mouse, only one for the keys.
+                if (!place || grip.edge === '' && grip.form === 'line' && thing !== this.#selected) continue;
+                const { x, y } = this.#view.toPane(place.x, place.y), names = grip.values.map(pull => pull.name), own = thing.values.filter(value => names.includes(value.name));
+                const node = h('button', { type: 'button', class: `grip is-${grip.form === 'angle' ? 'rim' : grip.edge || 'body'}`, tabindex: thing === this.#selected ? '0' : '-1', role: 'slider', title: `Drag to change: ${names.join(' and ')}`,
+                    'aria-label': `${names.join(' and ')} of ${this.#valueName(thing)}`, 'aria-valuenow': own[0]?.number ?? '0', 'aria-valuetext': own.map(value => `${value.name} ${value.text}`).join(', ') });
+                // A bar of a few pixels still has two ends to take.
+                const narrow = (grip.edge === 'left' || grip.edge === 'right') && part.grips.length > 1 && part.w * this.#view.zoom < 26 ? 7 : 0;
+                node.style.left = `${x + (grip.edge === 'left' ? -narrow : narrow)}px`;
+                node.style.top = `${y}px`;
+                node.dataset.grip = `${thing.id} ${grip.edge}`;
+                nodes.push(node);
+            }
+        }
+        return nodes;
+    }
+
+    #gripOf(node) {
+        const [, id, edge] = /^(.*) (\w*)$/s.exec(node.dataset.grip), thing = this.#elements().find(e => e.id === id);
+        return thing ? { thing, grip: this.#partOf.get(thing)?.grips?.find(g => g.edge === edge) } : null;
+    }
+
+    #startValue(event, thing, grip) {
+        event.preventDefault();
+        this.#drag = new ValueDrag({ id: event.pointerId, thing, grip, part: this.#partOf.get(thing), view: this.#view, type: this.#model.type, from: { x: event.clientX, y: event.clientY },
+            attempt: values => this.#attempt({ op: 'values', id: thing.id, values }), shown: drag => { this.#partOf.set(thing, drag.part); this.#shapeOf = new Map(); this.#paint(); this.#showValue(drag); } });
+        this.#stage.setPointerCapture(event.pointerId);
+    }
+
+    #dragValue(event) {
+        const drag = this.#drag;
+        if (!drag.tag) {
+            const x = event.clientX - drag.from.x, y = event.clientY - drag.from.y;
+            if (Math.hypot(x, y) < (drag.grip.edge === '' && drag.grip.form === 'line' ? 6 : 2)) return;
+            // A bar that has a place across only goes up and down as any other statement does.
+            const across = drag.grip.values.some(pull => Number(pull.x)), up = drag.grip.values.some(pull => Number(pull.y));
+            if (drag.grip.edge === '' && drag.grip.form === 'line' && (Math.abs(x) > Math.abs(y) ? !across : !up)) {
+                this.#drag = null;
+                if (drag.thing !== this.#selected || !this.#can('up') && !this.#can('down')) { this.#view.startPan(event); return; }
+                this.#drag = { kind: 'move', id: event.pointerId, start: drag.from, target: null, moved: true };
+                this.#move(event);
+                return;
+            }
+            if (drag.thing !== this.#selected) this.select(drag.thing);
+            drag.tag = h('div', { class: 'value-tag', 'aria-hidden': 'true' });
+            this.#stage.append(drag.tag);
+            this.#stage.classList.add(drag.grip.edge === '' ? 'is-moving' : 'is-linking');
+            drag.begin();
+        }
+        const box = this.#stage.getBoundingClientRect();
+        drag.at = { x: event.clientX - box.left, y: event.clientY - box.top };
+        drag.to(event.clientX - drag.from.x, event.clientY - drag.from.y);
+        this.#showValue(drag);
+    }
+
+    // Beside the pointer, and in the panel.
+    #showValue(drag) {
+        const given = drag.values;
+        drag.tag.textContent = drag.thing.values.filter(value => given[value.name] !== undefined).map(value => `${value.name} ${shown(value, given[value.name])}`).join('  ') || 'As it was';
+        drag.tag.style.left = `${Math.max(4, Math.min(drag.at.x + 14, this.#stage.clientWidth - drag.tag.offsetWidth - 4))}px`;
+        drag.tag.style.top = `${Math.max(4, drag.at.y - 34)}px`;
+        for (const value of drag.thing.values) {
+            for (const input of this.#details.querySelectorAll(`[data-key="value-${value.name}"], .is-selected [data-key$="-${value.name}"]`)) input.value = given[value.name] === undefined ? value.text : shown(value, given[value.name]);
+        }
+    }
+
+    // One step to undo, however long the way was.
+    async #endValue() {
+        const drag = this.#drag;
+        if (!drag.tag) { this.#drag = null; this.#paint(); if (drag.thing !== this.#selected || drag.grip.edge === '') this.select(drag.thing); return; }
+        drag.ended = true;
+        const values = await drag.settled();
+        if (this.#drag !== drag) return;
+        if (!Object.keys(values).length || !await this.#change({ op: 'values', id: drag.thing.id, values })) { if (this.#drag === drag) this.#dropDrag(); return; }
+        const thing = this.#selected;
+        if (thing?.values) this.#shell.say(`${this.#valueName(thing)}: ${thing.values.map(value => `${value.name} ${value.text}`).join(', ')}`);
+    }
+
+    // The drag is over and another drawing takes its place.
+    #letGo() {
+        const drag = this.#drag;
+        this.#drag = null;
+        drag.over = true;
+        drag.tag?.remove();
+        drag.hold?.release();
+        this.#stage.classList.remove('is-linking', 'is-moving');
+    }
+
+    // Arrow keys: a run of them is one step to undo.
+    #lastNudge = null; #nudging = Promise.resolve(); #waitingNudges = 0;
+    #nudge(thing, change, key) {
+        if (this.#waitingNudges > 3) return;
+        this.#waitingNudges++;
+        const id = thing.id;
+        this.#nudging = this.#nudging.then(async () => {
+            const now = this.#elements().find(e => e.id === id), values = now && change(now);
+            if (!values || !Object.keys(values).length) return;
+            const joined = this.#lastNudge?.key === key && performance.now() - this.#lastNudge.time < 1000;
+            const done = await this.#change({ op: 'values', id, values }, null, joined);
+            this.#lastNudge = done ? { key, time: performance.now() } : null;
+        }).catch(() => { }).finally(() => { this.#waitingNudges--; });
+    }
+
+    #gripKey(event) {
+        const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key], own = this.#gripOf(event.target.closest('.grip'));
+        if (event.key === 'Escape') { if (this.#drag) this.#dropDrag(); this.#stage.focus({ preventScroll: true }); }
+        else if (way && own?.grip && !event.ctrlKey && !event.metaKey && !event.altKey) this.#nudge(own.thing, thing => nudged(thing, this.#partOf.get(thing)?.grips?.find(g => g.edge === own.grip.edge), ...way, event.shiftKey ? 10 : 1), `${own.thing.id} ${own.grip.edge}`);
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    // What a value is called by, where its own label is only the number.
+    #valueName(thing) {
+        const { type } = this.#model, link = this.#linkOf(thing);
+        if (link) return `${plain(this.#name(link.from))} to ${plain(this.#name(link.to))}`;
+        if (!isNumber(type, thing.kind)) return plain(thing.label) || this.#kindName(thing.kind);
+        const all = this.#elements(), outer = all.find(e => e.id === thing.group), at = all.filter(e => e.group === thing.group && e.kind === thing.kind).indexOf(thing);
+        const names = all.filter(e => e.kind === (type === 'radar' ? 'axis' : 'category')), series = all.filter(e => e.kind === outer?.kind);
+        const of = plain(outer?.label ?? '') || (outer ? `${this.#kindName(outer.kind)}${series.length > 1 ? ` ${series.indexOf(outer) + 1}` : ''}` : '');
+        return [of, plain(names[at]?.label ?? '') || at + 1].filter(Boolean).join(', ');
+    }
+
+    // A number, a date or a length: Enter or leaving the field writes it, the arrow keys change it by a step.
+    #valueInput(thing, value, key, name) {
+        const isDay = !key.startsWith('cell') && value.kind === 'date' && /^\d{4}-\d\d-\d\d$/.test(value.text);
+        let typed = false;
+        const send = () => {
+            const text = input.value.trim();
+            typed = false;
+            if (text === value.text || text === input.dataset.sent || !text) return;
+            input.dataset.sent = text;
+            this.#change({ op: 'values', id: thing.id, values: { [value.name]: text } }).then(ok => { if (!ok) delete input.dataset.sent; });
+        };
+        const input = h('input', { type: isDay ? 'date' : 'text', 'data-key': key, inputmode: value.kind === 'number' ? 'decimal' : null, autocomplete: 'off', spellcheck: 'false', 'aria-label': name, placeholder: value.kind === 'number' ? 'None' : null,
+            // A date field says each digit of a year that is typed.
+            onchange: () => { if (!isDay || !typed) send(); }, onblur: () => { if (isDay && typed) send(); },
+            onkeydown: event => {
+                typed = true;
+                const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+                if (event.key === 'Enter') { event.preventDefault(); send(); }
+                else if (event.key === 'Escape' && input.value !== value.text) { event.preventDefault(); event.stopPropagation(); input.value = value.text; }
+                else if (step && !isDay && !event.altKey && !event.ctrlKey && !event.metaKey && input.value === value.text) {
+                    event.preventDefault();
+                    this.#nudge(thing, now => written(now.values.find(v => v.name === value.name), step * (event.shiftKey ? 10 : 1), this.#partOf.get(now)?.grips), `${key} ${thing.id}`);
+                }
+            } });
+        input.defaultValue = value.text;
+        if (key.startsWith('cell')) input.size = Math.max(4, Math.min(20, value.text.length));
+        return input;
+    }
+
+    #valueRows(thing) {
+        return (thing.values ?? []).filter(() => !isNumber(this.#model.type, thing.kind)).map(value => field(valueNames[value.name] ?? value.name, this.#valueInput(thing, value, `value-${value.name}`, null)));
+    }
+
+    #isTableOpen = true;
+    // Every value of the diagram, a row for each statement.
+    #valueTable() {
+        const all = this.items ? this.#elements().filter(e => e.values?.length) : [];
+        if (all.length < 2) return [];
+        // What most have comes first: the panel is narrow.
+        const count = new Map(), most = 200;
+        for (const { name } of all.flatMap(e => e.values)) count.set(name, (count.get(name) ?? 0) + 1);
+        const names = [...count.keys()].sort((a, b) => count.get(b) - count.get(a));
+        const table = h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Name'), names.map(name => h('th', { scope: 'col' }, name)))), h('tbody', {}, all.slice(0, most).map((element, row) => {
+            const called = this.#valueName(element);
+            return h('tr', { class: element === this.#selected ? 'is-selected' : null }, h('th', { scope: 'row' }, h('button', { type: 'button', class: 'as-link', title: called, onclick: () => this.select(element) }, called)),
+                names.map(name => { const value = element.values.find(v => v.name === name); return h('td', {}, value ? this.#valueInput(element, value, `cell-${row}-${name}`, `${name} of ${called}`) : null); }));
+        })));
+        const node = h('details', { class: 'values', open: this.#isTableOpen ? '' : null }, h('summary', {}, 'All values'), h('div', { class: 'values-table' }, table), all.length > most ? h('p', {}, `${all.length - most} more are in the code.`) : null);
+        node.addEventListener('toggle', () => { this.#isTableOpen = node.open; });
+        return [node];
     }
 
     // Sequence: a participant's part is its box, or its box and its life line. Its messages lie below the box.
@@ -362,10 +557,18 @@ export class Designer extends EventTarget {
     // ---- Pointer ----
 
     #down(event) {
+        this.#dropped = null;
         if (event.button > 1 || this.#renaming && event.target.closest('.rename')) return;
         if (event.target.closest('#tools, #empty')) return;
         this.#shell.shutMenu(false);
         this.#stage.focus({ preventScroll: true });
+        if (this.#drag?.kind === 'value') return;
+        const taken = event.target.closest('.grip');
+        if (taken) {
+            const own = event.button === 0 && this.#gripOf(taken);
+            if (own?.grip) this.#startValue(event, own.thing, own.grip);
+            return;
+        }
         const handle = event.target.closest('.handle');
         if (handle) {
             const from = this.#elements().find(e => e.id === handle.dataset.id);
@@ -373,6 +576,9 @@ export class Designer extends EventTarget {
             return;
         }
         this.#drag = null;
+        // A place that is a value goes with the pointer. A finger moves the drawing, until the thing is selected.
+        const under = event.button === 0 && this.items ? this.#thingAt(event) : null, body = this.#partOf.get(under)?.grips?.find(g => g.edge === '' && g.form === 'line');
+        if (body && (under === this.#selected || event.pointerType === 'mouse')) { this.#startValue(event, under, body); return; }
         // What is selected can be dragged to the place of another beside it; anything else moves the drawing.
         if (event.button === 0 && this.items && (this.#can('up') || this.#can('down')) && this.#thingAt(event) === this.#selected) {
             this.#drag = { kind: 'move', id: event.pointerId, start: { x: event.clientX, y: event.clientY }, target: null, moved: false };
@@ -391,7 +597,17 @@ export class Designer extends EventTarget {
         this.#paint();
     }
 
+    #dropped = null;
     #dropDrag() {
+        if (this.#drag?.kind === 'value') {
+            const drag = this.#drag;
+            this.#letGo();
+            this.#partOf.set(drag.thing, drag.first);
+            this.#shapeOf = new Map();
+            if (drag.tag) { drag.hold?.restore(); this.#showDetails(); }
+            // The button is still down: letting it go is not a click.
+            this.#dropped = drag.id;
+        }
         this.#drag?.ghost?.remove();
         this.#drag = null;
         this.#stage.classList.remove('is-linking', 'is-moving');
@@ -401,6 +617,10 @@ export class Designer extends EventTarget {
     #move(event) {
         const box = this.#stage.getBoundingClientRect();
         this.#lifeY = event.clientY - box.top;
+        if (this.#drag?.kind === 'value') {
+            if (this.#drag.id === event.pointerId && !this.#drag.ended) this.#dragValue(event);
+            return;
+        }
         if (this.#drag?.kind === 'link' && this.#drag.id === event.pointerId) {
             const to = this.#view.fromEvent(event);
             this.#drag.line.to = to;
@@ -475,6 +695,11 @@ export class Designer extends EventTarget {
 
     async #up(event) {
         const drag = this.#drag;
+        if (this.#dropped === event.pointerId) { this.#dropped = null; return; }
+        if (drag?.kind === 'value') {
+            if (drag.id === event.pointerId && !drag.ended) await this.#endValue();
+            return;
+        }
         if (drag?.kind === 'link' && drag.id === event.pointerId) {
             const target = this.#target(event), end = this.#view.fromEvent(event);
             const moved = Math.hypot(end.x - drag.start.x, end.y - drag.start.y) * this.#view.zoom > 8;
@@ -490,7 +715,7 @@ export class Designer extends EventTarget {
             if (target) await this.#moveTo(target);
             return;
         }
-        if (this.#view.panned || event.button !== 0 || this.#isOwn(event.target) || event.target.closest('.handle')) return;
+        if (this.#view.panned || event.button !== 0 || this.#isOwn(event.target) || event.target.closest('.handle, .grip')) return;
         this.select(this.#thingAt(event));
     }
 
@@ -498,6 +723,7 @@ export class Designer extends EventTarget {
 
     #key(event) {
         if (event.target !== this.#stage) {
+            if (event.target.closest('.grip')) { this.#gripKey(event); return; }
             if (event.key === 'Escape' && event.target.closest('#tools')) this.#stage.focus();
             return;
         }
@@ -517,7 +743,11 @@ export class Designer extends EventTarget {
         } else if (event.key === 'Tab' && plainKey && !event.shiftKey && this.#can('connect') && nextKinds[this.#model.type] !== null) this.addConnected(thing);
         else if (this.items && plainKey && !event.shiftKey && (event.key === 'Tab' && this.#can('add') || event.key.toLowerCase() === 'n')) this.#can('add') || !this.#model.kinds.length ? this.addAfter() : this.add();
         else if (event.key.toLowerCase() === 'n' && plainKey && this.editable) this.add();
-        else if (event.key.toLowerCase() === 'c' && plainKey && this.#can('connect')) { this.#openPanel(true); this.#details.querySelector('.connect-to')?.focus(); }
+        else if (event.key.toLowerCase() === 'v' && plainKey && thing?.values?.length) {
+            const grip = this.#handles.querySelector('.grip');
+            if (grip) grip.focus({ preventScroll: true });
+            else { this.#openPanel(true); this.#details.querySelector('[data-key^="value-"], [data-key="label"]')?.focus(); }
+        } else if (event.key.toLowerCase() === 'c' && plainKey && this.#can('connect')) { this.#openPanel(true); this.#details.querySelector('.connect-to')?.focus(); }
         else if ((event.key === 'ContextMenu' || event.key === 'F10' && event.shiftKey) && thing) this.#tools.querySelector('button')?.focus();
         else if (event.key === '+' || event.key === '=') this.#view.zoomTo(this.#view.zoom * 1.25);
         else if (event.key === '-') this.#view.zoomTo(this.#view.zoom / 1.25);
@@ -553,6 +783,7 @@ export class Designer extends EventTarget {
 
     async #change(change, next = null, joined = false) {
         this.#next = next;
+        this.#lastNudge = joined ? this.#lastNudge : null;
         const answer = await this.#edit(change, select => { if (next && select) { next.at = select.start; next.length = select.length; } }, joined);
         if (answer?.error) {
             this.#next = null;
@@ -984,23 +1215,32 @@ export class Designer extends EventTarget {
     }
 
     #showDetails() {
-        const thing = this.#selected, panel = this.#details;
+        const thing = this.#selected, panel = this.#details, old = panel.contains(this.#shell.focused) ? this.#shell.focused : null;
+        // The field with the keyboard keeps it, and what is typed in it and not sent yet.
+        const keep = () => {
+            const node = old?.dataset.key && panel.querySelector(`[data-key="${old.dataset.key}"]`);
+            if (!node) return;
+            const typed = /^(cell|value)-/.test(old.dataset.key) && old.value !== old.defaultValue && old.value !== old.dataset.sent;
+            if (typed) node.value = old.value;
+            node.focus({ preventScroll: true });
+            if (typed && node.type === 'text') node.setSelectionRange(old.selectionStart, old.selectionEnd);
+        };
         if (!thing || !this.editable && !this.items || this.#isPart(thing)) {
             // Focus must not fall to the page when the panel goes.
-            if (panel.contains(this.#shell.focused)) this.#stage.focus({ preventScroll: true });
+            if (old && !old.dataset.key?.startsWith('cell')) this.#stage.focus({ preventScroll: true });
             // Beside the drawing the panel stays, also while the code has a mistake, or the drawing would jump.
             const stays = this.#shell.beside && (this.#model?.editable === true || this.#model?.items === true);
             panel.hidden = !stays;
-            panel.replaceChildren(...stays ? [h('p', { class: 'details-hint' }, this.#model.items && !this.#model.kinds.length ? 'Click something in the drawing to change it.' : 'Click something in the drawing to change it, or drag something from the bar onto it.')] : []);
+            panel.replaceChildren(...stays ? [h('p', { class: 'details-hint' }, this.#model.items && !this.#model.kinds.length ? 'Click something in the drawing to change it.' : 'Click something in the drawing to change it, or drag something from the bar onto it.'), ...this.#valueTable()] : []);
+            keep();
             return;
         }
-        const focused = panel.contains(this.#shell.focused) ? this.#shell.focused.dataset.key : null;
         const { type } = this.#model;
         const nodes = [h('div', { class: 'details-head' }, h('strong', {}, this.#isLink(thing) ? this.#linkWord() : this.#isGroup(thing) ? 'Group' : this.#kindName(thing.kind)), button('close', 'Close', () => { this.select(null); this.#stage.focus({ preventScroll: true }); }))];
         const text = h('textarea', { rows: String(Math.min(6, (thing.label ?? '').split('\n').length)), 'data-key': 'label', autocomplete: 'off', spellcheck: 'false', value: thing.label ?? '', onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); text.dispatchEvent(new Event('change')); } }, onchange: () => { if (text.value.trim() !== thing.label) this.#rename(thing, text.value.trim()); } });
         const fixed = ['start', 'end'].includes(thing.kind) || type === 'state' && thing.kind !== 'state' && !this.#isLink(thing) && !this.#isGroup(thing);
         if (this.items ? this.#can('rename') : !fixed) nodes.push(field(this.items && isNumber(type, thing.kind) ? 'Value' : this.#linkOf(thing) ? 'Label' : this.items ? 'Text' : 'Name', text));
-        if (this.items) nodes.push(...this.#itemRows(thing));
+        if (this.items) nodes.push(...this.#valueRows(thing), ...this.#itemRows(thing), ...this.#valueTable());
         else if (this.#isLink(thing)) {
             nodes.push(...this.#linkRows(thing));
         } else {
@@ -1018,7 +1258,7 @@ export class Designer extends EventTarget {
             this.#can('remove') ? h('button', { type: 'button', class: 'danger', onclick: () => this.remove() }, icon('trash'), 'Delete') : null));
         panel.replaceChildren(...nodes);
         panel.hidden = false;
-        if (focused) panel.querySelector(`[data-key="${focused}"]`)?.focus();
+        keep();
     }
 
     // The two that a link joins, its kind and its direction.
@@ -1072,6 +1312,8 @@ export class Designer extends EventTarget {
 }
 
 // Mermaid reads their links one way only.
+// Where the name of a value alone doesn't say what it is.
+const valueNames = { From: 'Axis from', To: 'Axis to', Size: 'Size of the circle' };
 const oneWay = new Set(['eventmodeling', 'sankey']);
 
 const field = (label, node) => h('label', { class: 'field' }, h('span', {}, label), node);

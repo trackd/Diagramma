@@ -53,6 +53,7 @@ public class ValueTests {
     [InlineData(Pie, "Cats", "Value", "many", "This needs a number.")]
     [InlineData(Gantt, "One", "Start", "", "This needs a date.")]
     [InlineData(Gantt, "One", "Start", "soon", "Mermaid cannot read this here: it needs a date as the others are written, or a length such as 3d.")]
+    [InlineData(Gantt, "Two", "Length", "soon", "Mermaid cannot read this here: it needs a date as the others are written, or a length such as 3d.")]
     [InlineData(Packet, "One", "Bits", "2.5", "This needs a whole number.")]
     public void SetValues_SaysWhatIsWrong(string source, string label, string name, string value, string message) {
         string id = Items(source).First(item => item.Text("label") == label && item.TryGetProperty("values", out _)).Text("id");

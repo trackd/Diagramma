@@ -313,7 +313,7 @@ it('C# beside the drawing follows the text and the drawing, and is made only whi
     assert.match(await page.locator('#csharp-code .is-here').evaluate(here => here.getRootNode().querySelector('.csharp-ink').textContent.split('\n')[(here.offsetTop - 10) / 20]), /"Delta"/);
 
     // What no builder has a call for is said, and marked.
-    await set('flowchart LR\n  a[Alpha]:::hot\n  classDef hot fill:#f00,stroke-width:3px\n');
+    await set('flowchart LR\n  a[Alpha] e1@--> b[Gamma]\n');
     await has('.Raw(');
     assert.match(await page.locator('#csharp-notes').textContent(), /raw Mermaid text/);
     assert.ok(await page.locator('#csharp-code .is-raw').count() > 0);
