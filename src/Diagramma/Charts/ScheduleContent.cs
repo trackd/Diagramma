@@ -112,7 +112,7 @@ internal sealed class ScheduleContent : ChartContent {
 
     /// <summary>The tasks, from the top down.</summary>
     public IList<ScheduleItem> Items { get; } = [];
-    /// <summary>A .NET format for the dates on the axis, in the current culture, or null for one by how far apart they are.</summary>
+    /// <summary>A .NET format for the dates on the axis, or null for one by how far apart they are.</summary>
     public string? DateFormat { get; set; }
     /// <summary>Repeats the dates above the tasks.</summary>
     public bool TopAxis { get; set; }
@@ -669,7 +669,7 @@ internal sealed class ScheduleContent : ChartContent {
         }
 
         string Text(DateTime time, double hoursApart) => Look is not null ? Look.Label(time)
-            : time.ToString(DateFormat ?? (hoursApart >= 24 * 365 ? "yyyy" : hoursApart >= 24 * 28 ? "MMM yyyy" : hoursApart >= 24 ? "d" : hoursApart >= 1 / 60.0 ? "t" : "T"), chart.Options.Culture ?? CultureInfo.CurrentCulture);
+            : time.ToString(DateFormat ?? (hoursApart >= 24 * 365 ? "yyyy" : hoursApart >= 24 * 28 ? "MMM yyyy" : hoursApart >= 24 ? "d" : hoursApart >= 1 / 60.0 ? "t" : "T"), DisplayCulture.OrInvariant(chart.Options.Culture));
 
         // Each task's line in its section: its own, or in a compact chart the first one that is free when it starts, which
         // Mermaid 13 asks in the order of their starts (layout/rows.ts maxIntersections).

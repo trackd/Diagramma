@@ -16,7 +16,7 @@ internal sealed class AxisScale {
     private Dictionary<(double Value, double Step), string> _labels = [], _oldLabels = [];
     private (string? Format, string? Unit, TimeZoneInfo Zone, CultureInfo Culture, ChartScale Scale) _labeled;
     private readonly List<double> _ticks = [];
-    // The culture of the labels being written: the host's, or null for the current culture.
+    // The culture of the labels being written: the host's, or null for the invariant one.
     private CultureInfo? _culture;
 
     internal AxisScale(ChartAxis axis, int categories = 0) => (_axis, _categories, _scale) = (axis, categories, axis.Scale);
@@ -113,7 +113,7 @@ internal sealed class AxisScale {
 
     // ----- ticks
 
-    /// <summary>Replaces what is in the list; labels are in <paramref name="culture"/>, or else the current culture.</summary>
+    /// <summary>Replaces what is in the list; labels are in <paramref name="culture"/>, or else the invariant one.</summary>
     internal void Ticks(int count, List<(double Value, string Label)> ticks, CultureInfo? culture) {
         _culture = culture;
         ticks.Clear();
@@ -220,7 +220,7 @@ internal sealed class AxisScale {
 
     private double Seconds(DateTime local) => TimeSeries.ToSeconds(new DateTimeOffset(Math.Clamp(local.Ticks - _axis.TimeZone.GetUtcOffset(local).Ticks, 0, DateTime.MaxValue.Ticks), TimeSpan.Zero));
 
-    /// <summary>A time with as much detail as steps of that many seconds need, in the current culture.</summary>
+    /// <summary>A time with as much detail as steps of that many seconds need.</summary>
     private string Label(double seconds, double step) {
         DateTime local = Local(seconds);
         CultureInfo culture = Culture;
@@ -243,8 +243,7 @@ internal sealed class AxisScale {
 
     private string Number(double value) => Suffixed(_axis.Format is null ? PixelChart.Number(value, _culture) : value.ToString(_axis.Format, Culture));
 
-    /// <summary>The host's culture for labels, or else the current culture, as the chart API has always written them.</summary>
-    private CultureInfo Culture => _culture ?? CultureInfo.CurrentCulture;
+    private CultureInfo Culture => DisplayCulture.OrInvariant(_culture);
 
     private string Suffixed(string text) => string.IsNullOrEmpty(_axis.Unit) ? text : text + " " + _axis.Unit;
 

@@ -199,9 +199,9 @@ public sealed record PixelLayoutOptions {
     /// <summary>
     /// The culture the drawing writes dates and numbers in: Gantt axis dates (month and day names, <c>%x</c>, <c>%X</c>,
     /// <c>%c</c>, <c>%p</c>, and a typed <c>/</c> or <c>:</c> as the culture's separators), and the values, ticks, percentages
-    /// and data labels of the chart types, with the culture's decimal and grouping marks. Null, the default, keeps each
-    /// output's default: for Mermaid, what Mermaid 13 writes on every machine (English names, d3's en-US forms, separators as
-    /// typed); for the chart API, the current culture. Reading source, configuration and data never depends on it.
+    /// and data labels of the chart types, with the culture's decimal and grouping marks. Null, the default, is
+    /// what Mermaid 13 writes on every machine: English names, d3's en-US forms, separators as typed. The machine's culture is
+    /// never read, and reading source, configuration and data never depends on this one.
     /// </summary>
     public CultureInfo? Culture { get; init; }
 }

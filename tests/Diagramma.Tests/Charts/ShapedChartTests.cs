@@ -116,15 +116,7 @@ public sealed class ShapedChartTests {
         var model = new ChartModel();
         (model.XAxis.Scale, model.XAxis.TimeZone) = (ChartScale.Time, TimeZoneInfo.Utc);
         model.Series.Add(new ChartSeries(ChartData.From(new[] { start, start + 60 }, new double[] { 1, 2 }), ChartKind.Heatmap, "row"));
-        CultureInfo before = CultureInfo.CurrentCulture;
-        try {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("sv-SE");
-            ChartView view = model.Arrange();
-            Assert.Equal("12:01:00", view.DescribeX(new ChartHit(0, 1, 1, 2, default)));
-        }
-        finally {
-            CultureInfo.CurrentCulture = before;
-        }
+        Assert.Equal("12:01:00", model.Arrange().DescribeX(new ChartHit(0, 1, 1, 2, default)));
     }
 
     // ----- Marimekko
@@ -418,15 +410,15 @@ public sealed class ShapedChartTests {
     }
 
     [Fact]
-    public void Dates_AreInTheCurrentCulture() {
+    public void Dates_AreInTheHostsCulture_OrElseInvariant() {
         CultureInfo before = CultureInfo.CurrentCulture;
         try {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("sv-SE");
             ScheduleContent schedule = Schedule();
             schedule.DateFormat = null;
-            Assert.Contains("2026-11-09", Labels(Content(schedule, 600, 160)));
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-            Assert.Contains("11/9/2026", Labels(Content(schedule, 600, 160)));
+            Assert.Contains("11/09/2026", Labels(Content(schedule, 600, 160)));
+            var options = new ChartOptions { Width = 600, Height = 160, Culture = CultureInfo.GetCultureInfo("sv-SE") };
+            Assert.Contains("2026-11-09", Labels(new ChartModel { Content = schedule }.Arrange(options)));
         }
         finally {
             CultureInfo.CurrentCulture = before;

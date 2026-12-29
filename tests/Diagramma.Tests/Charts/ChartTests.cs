@@ -244,21 +244,21 @@ public sealed class ChartTests {
     }
 
     [Fact]
-    public void OptionsCulture_WinsOverTheCurrentCulture() {
+    public void Culture_IsTheHosts_OrElseInvariant() {
         CultureInfo before = CultureInfo.CurrentCulture;
         try {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("sv-SE");
             double start = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
             var model = new ChartModel { ShowLegend = false };
-            (model.XAxis.Scale, model.XAxis.TimeZone, model.YAxis.Format) = (ChartScale.Time, TimeZoneInfo.Utc, "0.0");
+            (model.XAxis.Scale, model.YAxis.Format) = (ChartScale.Time, "0.0");
             model.Series.Add(new ChartSeries(ChartData.From(new double[] { start, start + (86400 * 300) }, new double[] { 1, 2 })));
             CultureInfo custom = Diagramma.Tests.Mermaid.DisplayCultureTests.Custom();
             List<string> chosen = Labels(model.Arrange(new ChartOptions { Width = 700, Height = 200, Culture = custom }));
             Assert.Contains(chosen, label => label.Contains("Ja! 2027", StringComparison.Ordinal));
             Assert.Contains(chosen, label => label.Length == 3 && label[1] == '\u066B');
-            List<string> current = Labels(model.Arrange(new ChartOptions { Width = 700, Height = 200 }));
-            Assert.Contains(current, label => label.Contains("Jan 2027", StringComparison.Ordinal));
-            Assert.Contains(current, label => label.Length == 3 && label[1] == '.');
+            List<string> invariant = Labels(model.Arrange(new ChartOptions { Width = 700, Height = 200 }));
+            Assert.Contains(invariant, label => label.Contains("Jan 2027", StringComparison.Ordinal));
+            Assert.Contains(invariant, label => label.Length == 3 && label[1] == '.');
         }
         finally {
             CultureInfo.CurrentCulture = before;
@@ -273,18 +273,41 @@ public sealed class ChartTests {
     [InlineData(86400 * 300, "sv-SE", "jan. 2027")]
     [InlineData(86400.0 * 366 * 9, "sv-SE", "2030")]
     public void Times_AreLabeledInTheCulture_AsTheirStepsNeed(double seconds, string culture, string expected) {
-        CultureInfo before = CultureInfo.CurrentCulture;
-        try {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
-            double start = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
-            var model = new ChartModel { ShowLegend = false };
-            (model.XAxis.Scale, model.XAxis.TimeZone, model.YAxis.Ticks) = (ChartScale.Time, TimeZoneInfo.Utc, []);
-            model.Series.Add(new ChartSeries(ChartData.From(new double[] { start, start + seconds }, new double[] { 1, 2 })));
-            List<string> labels = Labels(model.Arrange(new ChartOptions { Width = 700, Height = 200 }));
-            Assert.Contains(labels, label => label.Replace(' ', ' ').Contains(expected, StringComparison.Ordinal));
-        }
-        finally {
-            CultureInfo.CurrentCulture = before;
+        double start = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
+        var model = new ChartModel { ShowLegend = false };
+        (model.XAxis.Scale, model.YAxis.Ticks) = (ChartScale.Time, []);
+        model.Series.Add(new ChartSeries(ChartData.From(new double[] { start, start + seconds }, new double[] { 1, 2 })));
+        List<string> labels = Labels(model.Arrange(new ChartOptions { Width = 700, Height = 200, Culture = CultureInfo.GetCultureInfo(culture) }));
+        Assert.Contains(labels, label => label.Replace('\u202F', ' ').Contains(expected, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Times_AreInUtc_UnlessTheAxisHasAZone() {
+        double noon = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
+        var model = new ChartModel();
+        model.XAxis.Scale = ChartScale.Time;
+        model.Series.Add(new ChartSeries(ChartData.From(new double[] { noon, noon + 1200 }, new double[] { 1, 2 })));
+        Assert.Equal("12:00:00", model.Arrange().DescribeX(new ChartHit(0, 0, noon, 1, default)));
+        model.XAxis.TimeZone = TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromHours(5), "test", "test");
+        Assert.Equal("17:00:00", model.Arrange().DescribeX(new ChartHit(0, 0, noon, 1, default)));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Bars_AreAtLeastAPixelWide(bool horizontal) {
+        var model = new ChartModel { Horizontal = horizontal };
+        model.Series.Add(new ChartSeries(ChartData.From(new[] { 0, 0.000001, 100 }, new double[] { 3, 5, 4 }), ChartKind.Bars));
+        model.Series.Add(new ChartSeries(ChartData.From(new[] { 0, 0.000001, 100 }, new double[] { 2, 6, 1 }), ChartKind.Bars));
+        ChartView view = model.Arrange(new ChartOptions { Width = 480, Height = 320 });
+        (Vector2 min, Vector2 max) = view.Plot;
+        for (int s = 0; s < 2; s++) {
+            for (int i = 0; i < 3; i++) {
+                (Vector2 from, Vector2 to) = view.BarAt(s, i);
+                Vector2 size = to - from;
+                Assert.True((horizontal ? size.Y : size.X) >= 0.99f && (horizontal ? size.X : size.Y) > 1, $"{s}/{i}: {size}");
+                Assert.True(from.X >= min.X - 0.01f && from.Y >= min.Y - 0.01f && to.X <= max.X + 0.01f && to.Y <= max.Y + 0.01f, $"{s}/{i}: {from} {to}");
+            }
         }
     }
 

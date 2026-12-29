@@ -162,30 +162,23 @@ public sealed class LiveChartTests {
 
     [Fact]
     public void Labels_FollowTheCultureFormatAndUnit() {
-        CultureInfo before = CultureInfo.CurrentCulture;
-        try {
-            var model = new ChartModel();
-            model.XAxis.Scale = ChartScale.Time;
-            model.XAxis.TimeZone = TimeZoneInfo.Utc;
-            double day = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 0, 0, 0, TimeSpan.Zero));
-            model.Series.Add(new ChartSeries(ChartData.From(new[] { day, day + (86400 * 5) }, new double[] { 1, 2 })));
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-            ChartView view = model.Arrange(s_sized);
-            view.Update();
-            string first = Svg(view);
-            foreach (Action change in new Action[] {
-                () => CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("sv-SE"), () => model.YAxis.Unit = "ms", () => model.YAxis.Format = "0.000",
-                () => model.XAxis.TimeZone = TimeZoneInfo.CreateCustomTimeZone("x", TimeSpan.FromHours(3), "x", "x"),
-            }) {
-                change();
-                view.Update();
-                Assert.Equal(Svg(model.Arrange(s_sized)), Svg(view));
-                Assert.NotEqual(first, Svg(view));
-                first = Svg(view);
-            }
-        }
-        finally {
-            CultureInfo.CurrentCulture = before;
+        var model = new ChartModel();
+        model.XAxis.Scale = ChartScale.Time;
+        double day = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 0, 0, 0, TimeSpan.Zero));
+        model.Series.Add(new ChartSeries(ChartData.From(new[] { day, day + (86400 * 5) }, new double[] { 1, 2 })));
+        ChartOptions options = s_sized with { Culture = CultureInfo.GetCultureInfo("en-US") };
+        ChartView view = model.Arrange(options);
+        view.Update();
+        string first = Svg(view);
+        foreach (Action change in new Action[] {
+            () => options = options with { Culture = CultureInfo.GetCultureInfo("sv-SE") }, () => model.YAxis.Unit = "ms", () => model.YAxis.Format = "0.000",
+            () => model.XAxis.TimeZone = TimeZoneInfo.CreateCustomTimeZone("x", TimeSpan.FromHours(3), "x", "x"),
+        }) {
+            change();
+            view.Update(options);
+            Assert.Equal(Svg(model.Arrange(options)), Svg(view));
+            Assert.NotEqual(first, Svg(view));
+            first = Svg(view);
         }
     }
 
@@ -270,24 +263,30 @@ public sealed class LiveChartTests {
         }));
     }
 
+    // Every kind with axes; the others write their values into labels, or make lists of them.
     [Theory]
     [InlineData(ChartKind.Line, ChartStacking.None)]
     [InlineData(ChartKind.Area, ChartStacking.None)]
-    [InlineData(ChartKind.Area, ChartStacking.Stacked)]
     [InlineData(ChartKind.Bars, ChartStacking.None)]
-    [InlineData(ChartKind.Bars, ChartStacking.Percent)]
     [InlineData(ChartKind.Step, ChartStacking.None)]
     [InlineData(ChartKind.Scatter, ChartStacking.None)]
     [InlineData(ChartKind.Stem, ChartStacking.None)]
+    [InlineData(ChartKind.ErrorBars, ChartStacking.None)]
     [InlineData(ChartKind.Histogram, ChartStacking.None)]
+    [InlineData(ChartKind.BoxPlot, ChartStacking.None)]
+    [InlineData(ChartKind.Waterfall, ChartStacking.None)]
+    [InlineData(ChartKind.Area, ChartStacking.Stacked)]
+    [InlineData(ChartKind.Bars, ChartStacking.Stacked)]
+    [InlineData(ChartKind.Bars, ChartStacking.Percent)]
     public void Updates_AllocateNothing_WhenLabelsStay(object kindCase, object stackingCase) {
         var kind = (ChartKind)kindCase;
         var stacking = (ChartStacking)stackingCase;
         double[] one = new double[240], two = new double[240];
         var model = new ChartModel { Title = "load", Stacking = stacking };
         model.YAxis.Maximum = stacking == ChartStacking.Percent ? 100 : 400;
-        model.Series.Add(new ChartSeries(ChartData.From(one), kind, "one"));
-        model.Series.Add(new ChartSeries(ChartData.From(two), kind, "two"));
+        model.Series.Add(new ChartSeries(ChartData.From(one), kind, "one") { Lower = one, Upper = one });
+        if (kind != ChartKind.Waterfall)
+            model.Series.Add(new ChartSeries(ChartData.From(two), kind, "two") { Lower = two, Upper = two });
         model.Thresholds.Add(new ChartThreshold(40, "limit"));
         model.Bands.Add(new ChartBand(20, 30, 0xff0000));
         if (kind == ChartKind.Histogram)

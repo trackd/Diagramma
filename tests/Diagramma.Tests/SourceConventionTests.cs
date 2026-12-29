@@ -26,9 +26,9 @@ public sealed partial class SourceConventionTests {
             "which breaks the 0-byte parse tests on such machines.\n" + string.Join('\n', found));
     }
 
-    // The machine's culture never reaches a drawing: only the chart API defaults to it, as the fallback of a host's culture.
+    // The machine's culture never reaches a drawing: a culture comes only from the host.
     [Fact]
-    public void Source_ReadsTheCurrentCultureOnlyAsTheChartApisDefault() {
+    public void Source_NeverReadsTheCurrentCulture() {
         string source = Path.Combine(Root(), "src", "Diagramma");
         var found = new List<string>();
         foreach (string file in Directory.EnumerateFiles(source, "*.cs", SearchOption.AllDirectories)) {
@@ -42,16 +42,12 @@ public sealed partial class SourceConventionTests {
                 string code = comment < 0 ? line : line[..comment];
                 if (!code.Contains("CurrentCulture", StringComparison.Ordinal))
                     continue;
-                bool fallback = relative.StartsWith("Charts/", StringComparison.Ordinal) && ChartFallback().IsMatch(code)
-                    && ChartFallback().Count(code) == CurrentCulture().Count(code);
-                if (!fallback)
-                    found.Add($"src/Diagramma/{relative}:{i + 1}: {line.Trim()}");
+                found.Add($"src/Diagramma/{relative}:{i + 1}: {line.Trim()}");
             }
         }
         Assert.True(found.Count == 0,
             "Text a reader sees takes the host's culture (PixelLayoutOptions.Culture, ChartOptions.Culture or a text call's culture) and " +
-            "otherwise its output's default: invariant for Mermaid. Only src/Diagramma/Charts may fall back to the machine's culture, " +
-            "written `?? CultureInfo.CurrentCulture`.\n" + string.Join('\n', found));
+            "is invariant otherwise; the machine's culture is never read.\n" + string.Join('\n', found));
     }
 
     // The machine's clock never reaches a drawing the host pinned: a time the host gives (PixelLayoutOptions.Now, a text
@@ -125,10 +121,6 @@ public sealed partial class SourceConventionTests {
     [GeneratedRegex(@"\?\?\s*DateTime\.Now\b")]
     private static partial Regex ClockFallback();
 
-    [GeneratedRegex(@"\?\?\s*CultureInfo\.CurrentCulture\b")]
-    private static partial Regex ChartFallback();
-    [GeneratedRegex(@"CurrentCulture")]
-    private static partial Regex CurrentCulture();
     [GeneratedRegex(@"Any(?:Except)?InRange\s*\(")]
     private static partial Regex RangeSearch();
 

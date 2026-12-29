@@ -56,7 +56,7 @@ internal enum ChartScale : byte {
     Linear,
     /// <summary>By their base-10 logarithm. Values that are not positive are gaps.</summary>
     Logarithmic,
-    /// <summary>Evenly, as seconds since year 1 UTC (see <see cref="TimeSeries.ToSeconds"/>), labeled with dates and times in the current culture.</summary>
+    /// <summary>Evenly, as seconds since year 1 UTC (see <see cref="TimeSeries.ToSeconds"/>), labeled with dates and times.</summary>
     Time,
     /// <summary>One slot for each of <see cref="ChartAxis.Categories"/>, at 0, 1, 2, ….</summary>
     Category,
@@ -127,8 +127,8 @@ internal sealed class ChartAxis {
     public IReadOnlyList<string>? Categories { get; set; }
     /// <summary>Ticks to show instead of round ones.</summary>
     public IReadOnlyList<(double Value, string Label)>? Ticks { get; set; }
-    /// <summary>The zone times are shown in; the local one by default.</summary>
-    public TimeZoneInfo TimeZone { get; set; } = TimeZoneInfo.Local;
+    /// <summary>The zone times are shown in; UTC unless the host gives another, so a chart is the same on every machine.</summary>
+    public TimeZoneInfo TimeZone { get; set; } = TimeZoneInfo.Utc;
 }
 
 [Flags]
@@ -239,8 +239,8 @@ internal readonly record struct ChartOptions {
     /// <summary>The colors, or null for the host's and a built-in palette.</summary>
     public DiagramTheme? Theme { get; init; }
     /// <summary>
-    /// The culture for the chart's tick labels, value labels and dates; null, the default, uses the current culture where the
-    /// chart writes in a culture, and the invariant form where it writes a plain number.
+    /// The culture for the chart's tick labels, value labels and dates; null, the default, is the invariant one, so a chart is
+    /// the same on every machine.
     /// </summary>
     public CultureInfo? Culture { get; init; }
     /// <summary>An X coordinate to mark with a line across the plot, as where the pointer is.</summary>

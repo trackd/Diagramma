@@ -538,8 +538,26 @@ internal sealed partial class ChartView {
         double start = x - _barHalf + (_xyLook is not null ? 0 : width * Math.Max(0, series.Bar));
         double low = Math.Clamp(start, 0, 1), high = Math.Clamp(start + width, 0, 1);
         Vector2 a = PlaceAt(low, Math.Clamp(from, 0, 1)), b = PlaceAt(high, Math.Clamp(value, 0, 1));
-        return (Vector2.Min(a, b), Vector2.Max(a, b));
+        (Vector2 min, Vector2 max) = (Vector2.Min(a, b), Vector2.Max(a, b));
+        if (_xyLook is not null || high <= low)
+            return (min, max);
+        // However close the points are, a bar inside the plot is at least a pixel wide.
+        if (_horizontal)
+            (min.Y, max.Y) = AtLeastAPixel(min.Y, max.Y, _top, _bottom);
+        else
+            (min.X, max.X) = AtLeastAPixel(min.X, max.X, _left, _right);
+        return (min, max);
+
+        static (float, float) AtLeastAPixel(float start, float end, float first, float last) {
+            if (end - start >= 1)
+                return (start, end);
+            start = Math.Clamp(((start + end) / 2) - 0.5f, first, MathF.Max(first, last - 1));
+            return (start, start + 1);
+        }
     }
+
+    /// <summary>A bar's corners, for tests.</summary>
+    internal (Vector2 Min, Vector2 Max) BarAt(int series, int index) => Bar(_series[series], index);
 
     /// <summary>Where a series shows a point, whether or not that is inside the plot. NaN for a gap.</summary>
     private Vector2 Point(Plotted series, int index) {
