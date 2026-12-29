@@ -113,3 +113,17 @@ it('previews a block of Markdown by its lens', async () => {
     await page.locator('.codelens-decoration a', { hasText: 'Preview diagram' }).click();
     await panel('preview', 'First', 'Second');
 });
+
+it('exports with VS Code\'s own dialog, and starts from a template', async () => {
+    await run('Diagramma: Export Diagram as SVG');
+    const field = page.locator('.quick-input-widget input[type=text]').last();
+    await until(async () => (await field.inputValue()).endsWith('notes.svg'), 'The dialog');
+    await page.keyboard.press('Enter');
+    assert.match(await until(() => text('notes.svg'), 'The file'), /^<svg [\s\S]*First/);
+    await run('Diagramma: New Diagram from a Template');
+    await page.locator('.quick-input-widget input[placeholder^="Pick a template"]').waitFor();
+    await page.keyboard.insertText('Bug triage');
+    await page.locator('.quick-input-list .monaco-list-row', { hasText: 'Bug triage' }).first().click();
+    await page.locator('.tab.active', { hasText: 'Untitled' }).first().waitFor();
+    await until(async () => (await inside(await panel('preview'), 'editor.value'))!== 'flowchart LR\n  one[First] --> two[Second]', 'The preview of the template');
+});

@@ -99,6 +99,62 @@ it('colours a file, unless another extension has a grammar', async () => {
     assert.deepEqual(at.tokens, []);
 });
 
+it('exports and copies the diagram at the cursor, in the designer, or in the preview', async () => {
+    at = await openExtension();
+    const { Uri, Selection, TabInputCustom, window } = at.vscode;
+    const notes = at.open('notes.md', '```mermaid\npie\n"Pears" : 1\n```\n```mermaid\nflowchart LR\nA --> B\n```\n'), editor = at.show(notes);
+    at.saveAs = Uri.joinPath(notes.uri, '../x.svg');
+    await at.run('exportSvg');
+    assert.match(at.written.get('file:///work/x.svg').toString(), /^<svg [\s\S]*Pears/);
+    assert.equal(at.lastSave.defaultUri.path, '/work/notes-1.svg');
+
+    // The preview is in front, with the other block.
+    await at.run('preview', notes.uri, 5);
+    window.activeTextEditor = undefined;
+    await at.run('copyText');
+    assert.match(at.clipboard, /│ A │─+▶│ B │/);
+    await at.run('copyCSharp');
+    assert.match(at.clipboard, /MermaidDiagram\.Flowchart/);
+
+    // The designer is in front: it is the file's, whatever text has the cursor.
+    const plan = at.open('plan.mmd', 'pie\n"Plums" : 1\n');
+    window.activeTextEditor = editor;
+    editor.selection = new Selection(6, 0, 6, 0);
+    window.tabGroups.activeTabGroup.activeTab = { input: new TabInputCustom(plan.uri, 'diagramma.designer') };
+    const sizes = [];
+    for (const scale of ['1x', '3x']) {
+        at.picks.push(scale);
+        await at.run('exportPng');
+        const png = at.written.get('file:///work/x.svg');
+        assert.equal(Buffer.from(png.subarray(1, 4)).toString(), 'PNG');
+        sizes.push(Buffer.from(png).readUInt32BE(16));
+    }
+    assert.ok(Math.abs(sizes[1] / sizes[0] - 3) < 0.02, sizes.join());
+    assert.equal(at.lastSave.defaultUri.path, '/work/plan.png');
+
+    // Nothing picked, no place chosen, and a mistake: nothing is written.
+    at.written.clear();
+    await at.run('exportPng');
+    at.saveAs = undefined;
+    await at.run('exportSvg');
+    assert.deepEqual([at.written.size, at.errors], [0, []]);
+    at.write(plan, 'flowchart LR\nA[open');
+    await at.run('exportSvg');
+    assert.match(at.errors.pop(), /Line 2 of the diagram has a mistake: Unbalanced bracket/);
+});
+
+it('starts a new diagram from a template, with its preview', async () => {
+    at = await openExtension();
+    at.picks.push('Bug triage');
+    await at.run('newDiagram');
+    const { document } = at.vscode.window.activeTextEditor;
+    assert.deepEqual([document.languageId, document.uri.scheme, at.panels.length], ['mermaid', 'untitled', 1]);
+    assert.match(document.getText(), /^(?:---[\s\S]*---\n)?flowchart/);
+    assert.ok(at.lastPick.items.filter(({ file }) => file).length > 90);
+    await at.run('newDiagram');
+    assert.deepEqual([at.documents.length, at.errors], [1, []]);
+});
+
 it('answers calls to C#, and refuses those that there are not', async () => {
     at = await openExtension();
     const panel = await preview('info');

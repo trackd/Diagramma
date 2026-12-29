@@ -118,6 +118,10 @@ class Preview {
 
     constructor(assets, engine) { this.#assets = assets; this.#engine = engine; }
 
+    /** The document and the number of the diagram that it shows; null and 0 without a panel. */
+    get document() { return this.#document; }
+    get index() { return this.#index; }
+
     show(document, index) {
         this.#document = document;
         this.#index = index;
@@ -277,16 +281,73 @@ async function addColours(context, assets) {
 
 // ---- Commands ----
 
-/** The diagram a command is for: at `line` of the document `uri`, or where the cursor is. */
-async function findDiagram(uri, line) {
-    const editor = vscode.window.activeTextEditor;
-    const document = uri ? await vscode.workspace.openTextDocument(uri) : editor?.document;
+/** The diagram a command is for: at `line` of the document `uri`; or else where the cursor is, in the designer, or in the preview, as one of them is in front. */
+async function findDiagram(preview, uri, line) {
+    const editor = vscode.window.activeTextEditor, tab = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+    if (!uri && tab instanceof vscode.TabInputCustom && tab.viewType === 'diagramma.designer') ({ uri } = tab);
+    const document = uri ? await vscode.workspace.openTextDocument(uri) : editor?.document ?? preview.document;
     if (!document) throw new Error('Open a .mmd file or a Markdown file with a mermaid block first.');
-    line ??= document === editor?.document ? editor.selection.active.line : undefined;
-    const diagrams = diagramsOf(document), at = indexAt(diagrams, line);
-    if (at < 0 && diagrams.length !== 1) throw new Error(diagrams.length ? 'Put the cursor in one of the mermaid blocks.' : 'There is no Mermaid diagram in this file.');
-    const index = Math.max(0, at);
-    return { document, index, diagram: diagrams[index] };
+    const diagrams = diagramsOf(document);
+    let index = !uri && !editor ? preview.index : -1;
+    if (index < 0) index = indexAt(diagrams, line ?? (document === editor?.document ? editor.selection.active.line : -1));
+    if (index < 0 && diagrams.length === 1) index = 0;
+    if (!diagrams[index]) throw new Error(diagrams.length ? 'Put the cursor in one of the mermaid blocks.' : 'There is no Mermaid diagram in this file.');
+    const name = posix.parse(document.uri.path).name;
+    return { document, index, source: diagrams[index].source, name: diagrams.length > 1 ? `${name}-${index + 1}` : name };
+}
+
+const said = message => { vscode.window.setStatusBarMessage(`Diagramma: ${message}`, 4000); };
+
+/** The commands that make something of a diagram: `{command: does}`, each given what findDiagram found. */
+const exportsOf = engine => {
+    /** The drawing, or what is wrong. */
+    const draw = async source => {
+        const { svg, diagnostics } = await engine.render(source);
+        const mistake = diagnostics.find(({ severity }) => severity === 'error');
+        if (!svg) throw new Error(mistake ? `Line ${mistake.line} of the diagram has a mistake: ${mistake.message}` : 'There is nothing to draw.');
+        return svg;
+    };
+    const save = async (document, name, data) => { if (await saveFile(document, name, data)) said(`${posix.extname(name).slice(1).toUpperCase()} saved`); };
+    return {
+        async exportSvg({ document, source, name }) { await save(document, `${name}.svg`, await draw(source)); },
+        async exportPng({ document, source, name }) {
+            await draw(source);
+            const picked = await vscode.window.showQuickPick([1, 2, 3, 4].map(scale => ({ label: `${scale}x`, description: { 1: 'the size on the screen', 2: 'for sharp screens and documents', 4: 'for print' }[scale], scale })),
+                { title: 'Export as PNG', placeHolder: 'How large?' });
+            if (!picked) return;
+            const png = await engine.call('png', [source, picked.scale, 'theme']);
+            if (!png.length) throw new Error('The picture would be too large. Pick a smaller scale.');
+            await save(document, `${name}.png`, png);
+        },
+        async copyText({ source }) {
+            await draw(source);
+            await vscode.env.clipboard.writeText(await engine.call('text', [source, 100, false]));
+            said('terminal text copied');
+        },
+        async copyCSharp({ source }) {
+            await draw(source);
+            const { code, notes } = JSON.parse(await engine.call('csharp', [source]));
+            await vscode.env.clipboard.writeText(code);
+            said('C# copied');
+            // What the builders have no call for.
+            if (notes.length) void vscode.window.showInformationMessage(`Diagramma: C# copied. ${notes.join(' ')}`);
+        },
+    };
+};
+
+/** A new text from one of the editor's templates, not saved yet, with its preview. */
+async function newDiagram(assets, preview) {
+    const read = async name => Buffer.from(await vscode.workspace.fs.readFile(vscode.Uri.joinPath(assets, 'element/templates', name))).toString('utf8');
+    const { types, templates } = JSON.parse(await read('index.json'));
+    const items = types.flatMap(({ id, name }) => [
+        { label: name, kind: vscode.QuickPickItemKind.Separator },
+        ...templates.filter(({ type }) => type === id).map(({ title, description, file }) => ({ label: title, description: name, detail: description, file })),
+    ]);
+    const picked = await vscode.window.showQuickPick(items, { title: 'New Diagram', placeHolder: 'Pick a template, or type to search by name or type', matchOnDescription: true, matchOnDetail: true });
+    if (!picked) return;
+    const document = await vscode.workspace.openTextDocument({ language: 'mermaid', content: await read(picked.file) });
+    await vscode.window.showTextDocument(document);
+    preview.show(document, 0);
 }
 
 function activate(context) {
@@ -306,16 +367,18 @@ function activate(context) {
         vscode.window.onDidChangeTextEditorSelection(({ textEditor }) => preview.follow(textEditor)),
         vscode.window.onDidChangeActiveTextEditor(editor => preview.follow(editor)),
         command('preview', async (uri, line) => {
-            const { document, index } = await findDiagram(uri instanceof vscode.Uri ? uri : undefined, typeof line === 'number' ? line : undefined);
+            const { document, index } = await findDiagram(preview, uri instanceof vscode.Uri ? uri : undefined, typeof line === 'number' ? line : undefined);
             preview.show(document, index);
         }),
         vscode.languages.registerCodeLensProvider({ language: 'markdown' }, previewLenses),
         vscode.window.registerCustomEditorProvider('diagramma.designer', new Designer(assets, engine), { webviewOptions: { retainContextWhenHidden: true } }),
         command('openDesigner', async uri => {
-            const { document } = await findDiagram(uri instanceof vscode.Uri ? uri : undefined);
+            const { document } = await findDiagram(preview, uri instanceof vscode.Uri ? uri : undefined);
             if (!isMermaid(document)) throw new Error('The designer opens .mmd and .mermaid files.');
             await vscode.commands.executeCommand('vscode.openWith', document.uri, 'diagramma.designer');
-        })
+        }),
+        command('newDiagram', () => newDiagram(assets, preview)),
+        ...Object.entries(exportsOf(engine)).map(([name, does]) => command(name, async () => does(await findDiagram(preview))))
     );
     for (const document of vscode.workspace.textDocuments) problems.check(document);
     void told(addColours)(context, assets);

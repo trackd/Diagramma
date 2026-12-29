@@ -29,7 +29,12 @@
     }],
     "commands": [
       { "command": "diagramma.preview", "title": "Preview Diagram", "category": "Diagramma", "icon": "$(open-preview)" },
-      { "command": "diagramma.openDesigner", "title": "Open in the Designer", "category": "Diagramma", "icon": "$(edit)" }
+      { "command": "diagramma.openDesigner", "title": "Open in the Designer", "category": "Diagramma", "icon": "$(edit)" },
+      { "command": "diagramma.newDiagram", "title": "New Diagram from a Template…", "category": "Diagramma" },
+      { "command": "diagramma.exportSvg", "title": "Export Diagram as SVG…", "category": "Diagramma" },
+      { "command": "diagramma.exportPng", "title": "Export Diagram as PNG…", "category": "Diagramma" },
+      { "command": "diagramma.copyText", "title": "Copy Diagram as Terminal Text", "category": "Diagramma" },
+      { "command": "diagramma.copyCSharp", "title": "Copy Diagram as C#", "category": "Diagramma" }
     ],
     "customEditors": [{
       "viewType": "diagramma.designer",
