@@ -32,6 +32,8 @@ Press the pencil at the top right of a `.mmd` file, or run **Diagramma: Open in 
 in flowchart, sequence, class, state and entity relationship diagrams you can work in the drawing: add boxes, drag from one to another to
 connect them, double-click to rename, and change shapes and colours. The rest of your text stays as you wrote it, comments too.
 
+Like the preview, it is light or dark as VS Code is. What you export from it is the diagram without that: light, or in the theme that it names.
+
 It is the same file as in the text editor. Undo, save and source control work as you are used to. When you type in the designer's code, each
 letter is one step to undo; for longer texts the text editor is nicer. To go back, use **View: Reopen Editor With…**.
 

@@ -8,9 +8,15 @@ let lastCall = 0, shown = '';
 
 const isDark = () => body.classList.contains('vscode-dark') || body.classList.contains('vscode-high-contrast') && !body.classList.contains('vscode-high-contrast-light');
 
+/** On the screen a diagram that names no theme is light or dark as VS Code is, in the preview and in the designer. An export is not. */
+class PanelEngine extends Engine {
+    render(source, settings, options) {
+        // What the editor draws to show has an urgency; an export asks without options.
+        return super.render(source, options && isDark() ? { ...settings, theme: 'mermaid13-dark' } : settings, options);
+    }
+}
+
 function call(name, args) {
-    // In the preview a diagram that names no theme is light or dark as VS Code is. The designer shows it as it will be exported.
-    if (isPreview && name === 'render' && isDark()) args = [args[0], JSON.stringify({ theme: 'mermaid13-dark' })];
     return new Promise((resolve, reject) => {
         calls.set(++lastCall, { resolve, reject });
         vscode.postMessage({ kind: 'call', id: lastCall, name, args });
@@ -22,7 +28,7 @@ function followTheme() {
     if (editor.theme === theme) return;
     editor.theme = theme;
     // A new engine draws the diagram again.
-    editor.engine = new Engine({ call });
+    editor.engine = new PanelEngine({ call });
 }
 
 // ---- The designer's changes ----

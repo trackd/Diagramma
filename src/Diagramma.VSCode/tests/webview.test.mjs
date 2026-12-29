@@ -65,6 +65,15 @@ it('is light or dark as VS Code is, unless the diagram names a theme', async () 
     await until(() => inside(page, 'editor.theme === "dark"'));
     await settled(page);
     assert.equal(await fill(page), forest);
+    // The designer beside it draws the same; what it exports is the diagram as it is anywhere else.
+    const other = at.open('other.mmd', 'flowchart LR\n  a[Alpha]\n'), designer = await (await design(other)).draw();
+    await designer.evaluate(() => { document.body.className = 'vscode-dark'; });
+    await shows(designer, 'Alpha');
+    await until(async () => { await settled(designer); return await fill(designer) === dark; }, 'The dark drawing');
+    const exported = await inside(designer, "editor.export('svg')");
+    await designer.evaluate(() => { document.body.className = 'vscode-light'; });
+    await until(async () => { await settled(designer); return await fill(designer) !== dark; }, 'The light drawing');
+    assert.equal(await inside(designer, "editor.export('svg')"), exported);
 });
 
 /** The designer of a document, as VS Code opens it. */
