@@ -6,17 +6,18 @@ namespace Diagramma.Rendering;
 
 /// <summary>
 /// A growing array of what a <see cref="PixelSceneBuilder"/> records, which a scene it builds can take as it is
-/// (<see cref="Lend"/>) instead of copying it. After a loan the array is the scene's: the next write starts a new one, and
+/// (<see cref="Lend()"/>) instead of copying it. After a loan the array is the scene's: the next write starts a new one, and
 /// clearing lets go of it without wiping it. A large one grows in arrays of the shared pool, so that a crowded drawing does not
-/// leave every size it outgrew behind; what is lent then is a copy of the right size where it has much room left.
+/// leave every size it outgrew behind; what is lent then is a copy of the right size where it has much room left. For a scene that is
+/// <paramref name="once"/> drawn and then given up, smaller arrays come from the pool too, and the scene gives them back.
 /// </summary>
-internal sealed class RecordBuffer<T> : IReadOnlyList<T> {
+internal sealed class RecordBuffer<T>(bool once = false) : IReadOnlyList<T> {
     private T[] _items = [];
     private int _count;
     private bool _lent, _pooled;
 
     /// <summary>The size in bytes from which an array comes from the pool.</summary>
-    private const int Large = 1 << 20;
+    private const int Large = 1 << 20, LargeOnce = 1 << 12;
 
     public int Count => _count;
     internal int Capacity => _items.Length;
@@ -88,6 +89,35 @@ internal sealed class RecordBuffer<T> : IReadOnlyList<T> {
         return _items;
     }
 
+    /// <summary>The array itself, of which only what was recorded counts. When it is <paramref name="pooled"/>, the scene returns it (<see cref="GiveBack"/>).</summary>
+    internal T[] Lend(out bool pooled) {
+        pooled = once && _pooled;
+        if (!pooled)
+            return Lend();
+        (_lent, _pooled) = (true, false);
+        return _items;
+    }
+
+    /// <summary>Returns an array that was lent with <c>pooled</c>.</summary>
+    internal static void GiveBack(ref T[] items) {
+        T[] old = items;
+        items = [];
+        Return(old);
+    }
+
+    /// <summary><see cref="Lend(out bool)"/>, but a copy of just its size when the array is not <paramref name="pooled"/>.</summary>
+    internal T[] LendExact(out bool pooled) {
+        pooled = once && _pooled;
+        return pooled ? Lend(out pooled) : Exact();
+    }
+
+    /// <summary>Forgets what was recorded, once nothing will read it: the pool gets its array back.</summary>
+    internal void Release() {
+        if (_pooled)
+            Return(_items);
+        (_items, _count, _lent, _pooled) = ([], 0, false, false);
+    }
+
     /// <summary>What was recorded in an array of just its size, for a scene to keep.</summary>
     internal T[] Exact() {
         T[] exact = Span.ToArray();
@@ -113,7 +143,7 @@ internal sealed class RecordBuffer<T> : IReadOnlyList<T> {
         int capacity = exact ? needed : Math.Max(needed, _items.Length == 0 ? 4 : (int)Math.Min(Array.MaxLength, 2L * _items.Length));
         if (_lent)
             capacity = Math.Max(capacity, _items.Length);
-        bool pooled = (long)capacity * Unsafe.SizeOf<T>() >= Large;
+        bool pooled = (long)capacity * Unsafe.SizeOf<T>() >= (once ? LargeOnce : Large);
         T[] old = _items, grown = pooled ? ArrayPool<T>.Shared.Rent(capacity) : new T[capacity];
         Array.Copy(old, grown, _count);
         added.CopyTo(grown.AsSpan(_count));

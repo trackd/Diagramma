@@ -71,7 +71,7 @@ internal sealed class EmbeddedPicture {
         if (inner.Parser is IPixelLowering lowering) {
             LayoutSettings original = options.Embedding?.Original ?? options;
             MermaidLabelText caption = SceneParser.Caption(inner);
-            LayoutSettings own = ThemeReader.Apply(inner, original with { AvailableWidth = null, Embedding = options.Embedding }) with { Caption = caption };
+            LayoutSettings own = ThemeReader.Apply(inner, original with { AvailableWidth = null, Embedding = options.Embedding }) with { Caption = caption, DrawnOnce = false };
             PixelSceneBuilder scene = null!;
             Vector2 size = default;
             bool lowered = false;

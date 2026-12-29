@@ -38,6 +38,8 @@ public sealed partial class PixelScene {
     private bool _hasBackdrop;
     // Whether the arrays are ones a builder lent (Set with adopt).
     private bool _adopted;
+    // Which of them the pool gets back when the scene is given up (Once).
+    private bool _pooledCommands, _pooledPoints, _pooledLabels, _pooledAreas;
     // What a chart draws at a place of its own among the commands, and can draw again without them.
     private PixelCommand[] _marks = [];
     private Vector2[] _markPoints = [];
@@ -64,7 +66,7 @@ public sealed partial class PixelScene {
             Copy(dashes, ref _dashes);
         if (adopt) {
             // A new scene keeps what the builder recorded, the arrays themselves (see RecordBuffer.Lend).
-            (_commands, _points, _labels, _labelCount, _adopted) = (commands.Lend(), points.Lend(), labels.Lend(), labels.Count, true);
+            (_commands, _points, _labels, _labelCount, _adopted) = (commands.Lend(out _pooledCommands), points.Lend(out _pooledPoints), labels.Lend(out _pooledLabels), labels.Count, true);
         }
         else {
             // Arrays a builder lent are never written: another scene may have been built from them too.
@@ -121,6 +123,26 @@ public sealed partial class PixelScene {
         if (to.Length < from.Count)
             to = new T[Math.Max(from.Count, to.Length + (to.Length / 2))];
         from.CopyTo(to);
+    }
+
+    /// <summary>A scene that is drawn once and then given up: the pool gets its arrays back.</summary>
+    internal readonly struct Once(PixelScene scene) : IDisposable {
+        internal PixelScene Scene => scene;
+
+        public void Dispose() => scene.GiveBack();
+    }
+
+    private void GiveBack() {
+        if (_pooledCommands)
+            RecordBuffer<PixelCommand>.GiveBack(ref _commands);
+        if (_pooledPoints)
+            RecordBuffer<Vector2>.GiveBack(ref _points);
+        if (_pooledLabels)
+            RecordBuffer<GeometryLabel>.GiveBack(ref _labels);
+        if (_pooledAreas)
+            RecordBuffer<SceneArea>.GiveBack(ref _areas);
+        _pooledCommands = _pooledPoints = _pooledLabels = _pooledAreas = false;
+        (_count, _labelCount, _areaCount) = (0, 0, 0);
     }
 
     /// <summary>The cell scene this draws, when the diagram was not laid out in pixels; null when it was.</summary>
@@ -962,10 +984,10 @@ internal readonly record struct PixelCommand {
 }
 
 /// <summary>Records a <see cref="PixelScene"/>. Colors are RGB, or <see cref="PixelScene.Foreground"/> or <see cref="PixelScene.Backdrop"/>.</summary>
-internal sealed partial class PixelSceneBuilder {
-    private readonly RecordBuffer<PixelCommand> _commands = new();
-    private readonly RecordBuffer<Vector2> _points = new();
-    private readonly RecordBuffer<GeometryLabel> _labels = new();
+internal sealed partial class PixelSceneBuilder(bool once = false) {
+    private readonly RecordBuffer<PixelCommand> _commands = new(once);
+    private readonly RecordBuffer<Vector2> _points = new(once);
+    private readonly RecordBuffer<GeometryLabel> _labels = new(once);
     // The patterns a dash and a gap cannot hold, each its offset and then its lengths (PixelCommand.DashList).
     private readonly RecordBuffer<float> _dashes = new();
     private List<GeometryImage>? _images;

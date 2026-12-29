@@ -56,6 +56,7 @@ internal sealed partial class PixelChart {
 
     internal PixelChart(in LayoutSettings options, string? caption) {
         Options = options;
+        Scene = new(options.DrawnOnce);
         _caption = caption;
         if (options.CaptionRuns(caption) is { } runs)
             Style(caption!, runs);
@@ -81,7 +82,7 @@ internal sealed partial class PixelChart {
 
     internal LayoutSettings Options { get; private set; }
     internal string? Caption => _caption;
-    internal PixelSceneBuilder Scene { get; } = new();
+    internal PixelSceneBuilder Scene { get; }
     internal IReadOnlyList<GeometryLabel> Labels => _labels;
     internal Vector2 Size { get; set; }
     internal LabelFont Font => Options.Font;

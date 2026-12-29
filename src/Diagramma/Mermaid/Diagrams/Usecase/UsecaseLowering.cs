@@ -40,7 +40,7 @@ internal sealed class UsecaseLowering {
     private UsecaseLowering(MermaidDocument document) => _document = document;
 
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
-        scene = new PixelSceneBuilder();
+        scene = new PixelSceneBuilder(options.DrawnOnce);
         size = default;
         if (new UsecaseLowering(document).Arrange(options) is not { } graph)
             return false;

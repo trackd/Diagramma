@@ -327,26 +327,50 @@ internal ref struct CurveLine(ReadOnlySpan<Vector2> curve) {
 
 internal sealed partial class PixelSceneBuilder {
     private readonly List<ScenePart> _parts = [];
-    private readonly RecordBuffer<SceneArea> _areas = new();
+    // The parts of a scene drawn once, until something asks for one: most such drawings have no link or tooltip, and need none.
+    private readonly RecordBuffer<PartFacts> _facts = new(once);
+    private readonly RecordBuffer<SceneArea> _areas = new(once);
     // Lines along a chain this builder draws: the area's index, and where the chain's points are among this builder's.
-    private readonly RecordBuffer<(int Area, int First, int Count)> _curves = new();
-    internal int PartCount => _parts.Count;
-    internal List<ScenePart> SceneParts => _parts;
+    private readonly RecordBuffer<(int Area, int First, int Count)> _curves = new(once);
+
+    private readonly record struct PartFacts(ScenePartKind Kind, bool Directed, int From, int To, string Id, string Text, SourceSpan? SourceSpan);
+
+    internal int PartCount => _parts.Count + _facts.Count;
+    internal List<ScenePart> SceneParts {
+        get {
+            if (_facts.Count > 0) {
+                _parts.EnsureCapacity(_facts.Count);
+                foreach (ref readonly PartFacts part in _facts)
+                    _parts.Add(new(part.Kind, part.Id, part.Text) { From = part.From, To = part.To, Directed = part.Directed, SourceSpan = part.SourceSpan });
+                _facts.Release();
+            }
+            return _parts;
+        }
+    }
+    /// <summary>Whether nothing asked for the parts of a scene drawn once.</summary>
+    internal bool Unnamed => _facts.Count > 0;
     internal RecordBuffer<SceneArea> SceneAreas => _areas;
     internal RecordBuffer<(int Area, int First, int Count)> CurveAreas => _curves;
-    internal SourceSpan? SourceSpanOf(int part) => _parts[part].SourceSpan;
+    internal SourceSpan? SourceSpanOf(int part) => _facts.Count > 0 ? _facts[part].SourceSpan : _parts[part].SourceSpan;
 
     /// <summary>Names a part. Generated dollar-prefixed ids are hidden unless the lowering identifies them as authored.</summary>
     internal int Part(ScenePartKind kind, string id, string text, int from = -1, int to = -1, bool directed = false, SourceSpan? sourceSpan = null, bool authoredId = false,
         AstName? ast = null, bool astReversed = false) {
-        _parts.Add(new(kind, !authoredId && id.StartsWith('$') ? string.Empty : id, text) { From = from, To = to, Directed = directed, SourceSpan = sourceSpan, Ast = ast, AstReversed = astReversed });
-        return _parts.Count - 1;
+        if (!authoredId && id.StartsWith('$'))
+            id = string.Empty;
+        if (once && _parts.Count == 0 && !AstNames.On) {
+            _facts.Add(new(kind, directed, from, to, id, text, sourceSpan));
+            return _facts.Count - 1;
+        }
+        List<ScenePart> parts = SceneParts;
+        parts.Add(new(kind, id, text) { From = from, To = to, Directed = directed, SourceSpan = sourceSpan, Ast = ast, AstReversed = astReversed });
+        return parts.Count - 1;
     }
 
-    internal void Name(int part, AstName ast) => _parts[part] = _parts[part] with { Ast = ast };
+    internal void Name(int part, AstName ast) => SceneParts[part] = SceneParts[part] with { Ast = ast };
 
     internal void Interactions(int part, SceneLink? link, IReadOnlyList<SceneCallback> callbacks, string? tooltip, SourceSpan? tooltipSpan) =>
-        _parts[part] = _parts[part] with { Link = link, Callbacks = callbacks, Tooltip = tooltip, TooltipSourceSpan = tooltipSpan };
+        SceneParts[part] = SceneParts[part] with { Link = link, Callbacks = callbacks, Tooltip = tooltip, TooltipSourceSpan = tooltipSpan };
 
     // Areas come in drawing order: the last one at a point is the one that is seen there.
 
@@ -357,6 +381,7 @@ internal sealed partial class PixelSceneBuilder {
     internal void Reset() {
         Clear();
         _parts.Clear();
+        _facts.Clear();
         _areas.Clear();
         _curves.Clear();
     }
@@ -366,8 +391,19 @@ internal sealed partial class PixelSceneBuilder {
             _areas.Add(new(part, min, max, null, false));
     }
 
+    /// <summary>Lets go of the parts and areas of a scene nothing will ask for them.</summary>
+    internal void ReleaseParts() {
+        _facts.Release();
+        _areas.Release();
+        _curves.Release();
+    }
+
     /// <summary>Room for <paramref name="additional"/> more parts without growing.</summary>
     internal void ReserveParts(int additional) {
+        if (once) {
+            _facts.Reserve(additional);
+            return;
+        }
         int count = checked(_parts.Count + additional);
         if (_parts.Capacity < count)
             _parts.Capacity = count;
@@ -443,9 +479,10 @@ internal sealed partial class PixelSceneBuilder {
             return moved;
         }
 
-        int first = _parts.Count;
-        foreach (ScenePart part in inner._parts) {
-            _parts.Add(part with {
+        List<ScenePart> parts = SceneParts;
+        int first = parts.Count;
+        foreach (ScenePart part in inner.SceneParts) {
+            parts.Add(part with {
                 From = part.From < 0 ? -1 : part.From + first,
                 To = part.To < 0 ? -1 : part.To + first,
                 SourceSpan = part.SourceSpan is { } at ? span(at) : null,
@@ -478,17 +515,24 @@ internal sealed partial class PixelSceneBuilder {
 public sealed partial class PixelScene {
     private ScenePart[] _parts = [];
     private SceneArea[] _areas = [];
+    private int _areaCount;
     private PixelSceneBuilder? _partMarks;
     // The points along a chain being marked, kept for the next.
     private Vector2[] _markedLine = [];
-    internal ReadOnlySpan<SceneArea> PartAreas => _areas;
+    internal ReadOnlySpan<SceneArea> PartAreas => _areas.AsSpan(0, _areaCount);
 
     /// <summary>
     /// Takes the parts and areas of <paramref name="builder"/>, whose drawing this scene has: a line along a chain views
     /// this scene's copy of the chain's points.
     /// </summary>
     internal void SetParts(PixelSceneBuilder builder) {
-        (_parts, _areas) = ([.. builder.SceneParts], builder.SceneAreas.Exact());
+        if (builder.Unnamed) {
+            // Nothing can be asked of a scene drawn once whose parts have no link and no name to write.
+            builder.ReleaseParts();
+            return;
+        }
+        (_parts, _areaCount) = ([.. builder.SceneParts], builder.SceneAreas.Count);
+        _areas = builder.SceneAreas.LendExact(out _pooledAreas);
         foreach ((int area, int first, int count) in builder.CurveAreas.Settle()) {
             SceneArea line = _areas[area];
             _areas[area] = SceneArea.Curve(line.Part, line.Min, line.Max, new ReadOnlyMemory<Vector2>(_points, first, count));
@@ -567,7 +611,7 @@ public sealed partial class PixelScene {
     public int HitTest(Vector2 position, float reach = 6) {
         int line = -1;
         float nearest = float.PositiveInfinity;
-        for (int i = _areas.Length - 1; i >= 0; i--) {
+        for (int i = _areaCount - 1; i >= 0; i--) {
             ref readonly SceneArea area = ref _areas[i];
             if (area.Line) {
                 float distance = area.Distance(position, reach);
@@ -592,7 +636,7 @@ public sealed partial class PixelScene {
     public (Vector2 Min, Vector2 Max) PartBounds(int part) {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)part, (uint)_parts.Length, nameof(part));
         Vector2 min = new(float.PositiveInfinity), max = new(float.NegativeInfinity);
-        foreach (ref readonly SceneArea area in _areas.AsSpan()) {
+        foreach (ref readonly SceneArea area in PartAreas) {
             if (area.Part == part)
                 (min, max) = (Vector2.Min(min, area.Min), Vector2.Max(max, area.Max));
         }
@@ -611,7 +655,7 @@ public sealed partial class PixelScene {
         MarkedPart = part;
         _partMarks ??= new PixelSceneBuilder();
         _partMarks.Clear();
-        foreach (ref readonly SceneArea area in _areas.AsSpan()) {
+        foreach (ref readonly SceneArea area in PartAreas) {
             if (part < 0 || area.Part != part)
                 continue;
             if (area.Line)

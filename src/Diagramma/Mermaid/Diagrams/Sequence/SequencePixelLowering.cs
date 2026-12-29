@@ -160,7 +160,7 @@ internal sealed class SequencePixelLowering {
         Lower(document, options, caption, out scene, out size, out _);
 
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size, out SequencePixelLowering lowering) {
-        scene = new PixelSceneBuilder();
+        scene = new PixelSceneBuilder(options.DrawnOnce);
         size = default;
         lowering = new SequencePixelLowering(document, options);
         if (!lowering.Read(caption))

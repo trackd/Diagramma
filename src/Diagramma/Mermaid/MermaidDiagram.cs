@@ -279,6 +279,8 @@ public static class MermaidDiagram {
         return ArrangeWith(source, options);
     }
 
+    private static PixelScene.Once ArrangeOnce(string source, in LayoutSettings options) => new(ArrangeWith(source, options with { DrawnOnce = true }));
+
     private static PixelScene ArrangeWith(string source, in LayoutSettings options) {
         ArgumentNullException.ThrowIfNull(source);
         if (SceneParser.RefusedForPixels(source.Length, options.Security))
@@ -314,7 +316,8 @@ public static class MermaidDiagram {
     /// <exception cref="MermaidException">The source has an error, breaks a limit, or cannot be drawn.</exception>
     public static string ToSvg(string source, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
-        return new ImageRenderer().RenderSvg(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), new ImageOptions { Security = layout?.Security }, cancellationToken);
+        using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout));
+        return new ImageRenderer().RenderSvg(once.Scene, new ImageOptions { Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>
@@ -332,7 +335,8 @@ public static class MermaidDiagram {
     public static void WriteSvg(string source, IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(output);
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
-        new ImageRenderer().WriteSvg(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), output, new ImageOptions { Security = layout?.Security }, cancellationToken);
+        using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout));
+        new ImageRenderer().WriteSvg(once.Scene, output, new ImageOptions { Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws Mermaid source as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
@@ -340,7 +344,8 @@ public static class MermaidDiagram {
     /// <inheritdoc cref="ToSvg" path="/exception"/>
     public static byte[] ToPng(string source, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
-        return new ImageRenderer().RenderPng(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true }), new ImageOptions { Security = layout?.Security }, cancellationToken);
+        using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true });
+        return new ImageRenderer().RenderPng(once.Scene, new ImageOptions { Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Writes the PNG of <see cref="ToPng"/> to a buffer, as <see cref="WriteSvg"/> writes an SVG.</summary>
@@ -349,7 +354,8 @@ public static class MermaidDiagram {
     public static void WritePng(string source, IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(output);
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
-        new ImageRenderer().WritePng(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true }), output, new ImageOptions { Security = layout?.Security }, cancellationToken);
+        using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true });
+        new ImageRenderer().WritePng(once.Scene, output, new ImageOptions { Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws Mermaid source as text that a terminal shows as an image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
@@ -362,7 +368,8 @@ public static class MermaidDiagram {
     /// <inheritdoc cref="ToSvg" path="/exception"/>
     public static string ToTerminal(string source, DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
-        return new ImageRenderer().RenderToString(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true }), new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
+        using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true });
+        return new ImageRenderer().RenderToString(once.Scene, new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws Mermaid source as terminal text: box drawing in cells, as Mermaid 13's text output.</summary>

@@ -143,7 +143,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, bool keep,
         out PixelSceneBuilder scene, out Vector2 size, out FlowchartPixelLowering lowering) {
         lowering = new FlowchartPixelLowering(document, options);
-        scene = new PixelSceneBuilder();
+        scene = new PixelSceneBuilder(options.DrawnOnce);
         scene.UseMaxWidth = lowering._agentflowSettings?.UseMaxWidth ?? lowering._useMaxWidth;
         size = default;
         if (!lowering.Read())

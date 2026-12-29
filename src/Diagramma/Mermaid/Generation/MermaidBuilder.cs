@@ -144,14 +144,16 @@ public abstract class MermaidBuilder {
     /// <inheritdoc cref="Arrange" path="/param"/>
     /// <inheritdoc cref="Arrange" path="/exception"/>
     public string ToSvg(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
-        return new ImageRenderer().RenderSvg(Arrange(theme, width, layout, cancellationToken), new ImageOptions { Security = layout?.Security }, cancellationToken);
+        using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true }, cancellationToken));
+        return new ImageRenderer().RenderSvg(once.Scene, new ImageOptions { Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws the diagram as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <inheritdoc cref="Arrange" path="/param"/>
     /// <inheritdoc cref="Arrange" path="/exception"/>
     public byte[] ToPng(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
-        return new ImageRenderer().RenderPng(ArrangeWith(Options(theme, width, layout) with { ForPicture = true }, cancellationToken), new ImageOptions { Security = layout?.Security }, cancellationToken);
+        using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true, ForPicture = true }, cancellationToken));
+        return new ImageRenderer().RenderPng(once.Scene, new ImageOptions { Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws the diagram as text that a terminal shows as an image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
@@ -165,7 +167,8 @@ public abstract class MermaidBuilder {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="Arrange" path="/exception"/>
     public string ToTerminal(DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
-        return new ImageRenderer().RenderToString(ArrangeWith(Options(theme, width, layout) with { ForPicture = true }, cancellationToken), new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
+        using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true, ForPicture = true }, cancellationToken));
+        return new ImageRenderer().RenderToString(once.Scene, new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws the diagram as terminal text: box drawing in cells, as Mermaid 13's text output.</summary>

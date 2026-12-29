@@ -47,7 +47,7 @@ internal static class EntityLowering {
         Read(document, true, out Lowering? lowering, options.Engine, options.MaxStyleEntries) ? lowering.Arrange(options) : null;
 
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
-        scene = new PixelSceneBuilder();
+        scene = new PixelSceneBuilder(options.DrawnOnce);
         size = default;
         if (Arrange(document, options) is not { } graph)
             return false;
