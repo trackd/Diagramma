@@ -3,7 +3,7 @@
 The module `Diagramma` draws Mermaid diagrams in the terminal and in files, makes them from your data, and checks and changes them.
 It needs no browser, no Node.js and no network.
 
-You need PowerShell 7.6 or later. The examples here were run on PowerShell 7.7 on Windows.
+You need PowerShell 7.6 or later. The examples here were run on PowerShell 7.7 on Windows and 7.6 on Linux.
 
 ## Get the module
 

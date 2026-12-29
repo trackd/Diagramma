@@ -95,7 +95,8 @@ layout. A narrow host that shrinks text is the host's decision.
 - [ ] The PowerShell module, in 0.1 (owner, 2026-12-29: "add a binary PowerShell module under src/ as well with full functionality of the library"):
       `src/Diagramma.PowerShell` ([guide](../guide/powershell.md)).
   - [x] Nine commands, on the library's public API alone, with help and Pester tests against the built module.
-  - [ ] The tests on Linux and on PowerShell 7.6. The guide says what was tested.
+  - [x] The tests on Linux with PowerShell 7.6 (2026-12-29), all but those of the help, for PlatyPS could not be had there. The help is the same files
+        on every system.
   - [ ] By the owner, once the repository is public: the environment `psgallery` with the secret `PSGALLERY_API_KEY`, then `powershell.yml` with
         `publish`. It has not run on GitHub yet. After that the guide's "Get the module" can say `Install-PSResource Diagramma`.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on

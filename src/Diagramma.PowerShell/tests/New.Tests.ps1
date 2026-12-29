@@ -85,17 +85,13 @@ Describe 'New-Diagram of files' {
 
     It 'does not follow a link in a circle' {
         $link = Join-Path $root 'z' 'loop'
-        try {
-            $null = New-Item -ItemType Junction -Path $link -Target $root -ErrorAction Stop
-        }
-        catch {
-            $null = New-Item -ItemType SymbolicLink -Path $link -Target $root
-        }
+        # Elsewhere than on Windows a junction is neither made nor refused.
+        $null = New-Item -ItemType ($IsWindows ? 'Junction' : 'SymbolicLink') -Path $link -Target $root -ErrorAction Stop
         try {
             ((Get-Item -LiteralPath $root | New-Diagram -Depth 50).Source -split '"top\.txt"').Count | Should -Be 2
         }
         finally {
-            [System.IO.Directory]::Delete($link)
+            (Get-Item -LiteralPath $link -Force).Delete()
         }
     }
 
@@ -107,7 +103,8 @@ Describe 'New-Diagram of files' {
 
 Describe 'New-Diagram of processes' {
     It 'draws a line from a parent that is among them' {
-        $child = Start-Process -FilePath ([System.Environment]::ProcessPath) -ArgumentList '-NoProfile', '-Command', 'Start-Sleep -Seconds 60' -PassThru -WindowStyle Hidden
+        $hidden = $IsWindows ? @{ WindowStyle = 'Hidden' } : @{}
+        $child = Start-Process -FilePath $pwshPath -ArgumentList '-NoProfile', '-Command', 'Start-Sleep -Seconds 60' -PassThru @hidden
         try {
             $made = (Get-Process -Id $PID), (Get-Process -Id $child.Id) | New-Diagram
             $made.Type | Should -Be 'Flowchart'

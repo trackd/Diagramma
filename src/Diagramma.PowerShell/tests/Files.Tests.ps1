@@ -137,7 +137,8 @@ Describe 'Export-Diagram' {
             $made
         } | Export-Diagram $out -PassThru
         $names | Should -HaveCount 8
-        Get-ChildItem -LiteralPath $out | Should -HaveCount 8
+        # -Force: a name that starts with a dot is a hidden file on Linux and macOS.
+        Get-ChildItem -LiteralPath $out -Force | Should -HaveCount 8
         $names.DirectoryName | Select-Object -Unique | Should -Be $out
         $names.Name | Should -Contain '_CON.svg'
         $names.Name | Should -Contain '.._up.svg'
@@ -163,7 +164,10 @@ Describe 'Export-Diagram' {
         Get-WrittenError { [CmdletBinding()]param() $flow | Export-Diagram $file -NoClobber } | Get-ErrorId | Should -Be 'FileExists'
         Get-Content -LiteralPath $file | Should -Be 'old'
         Set-ItemProperty -LiteralPath $file -Name IsReadOnly -Value $true
-        Get-WrittenError { [CmdletBinding()]param() $flow | Export-Diagram $file } | Get-ErrorId | Should -Be 'NotWritten'
+        # Nothing is read-only for root.
+        if ($IsWindows -or [System.Environment]::UserName -ne 'root') {
+            Get-WrittenError { [CmdletBinding()]param() $flow | Export-Diagram $file } | Get-ErrorId | Should -Be 'NotWritten'
+        }
         $flow | Export-Diagram $file -Force
         Get-Content -LiteralPath $file -Raw | Should -BeLike '<svg*'
     }

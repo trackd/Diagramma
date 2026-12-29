@@ -35,7 +35,7 @@ Describe 'The module' {
     }
 
     It 'imports in a new PowerShell without an error or a word' {
-        $said = & ([System.Environment]::ProcessPath) -NoProfile -NonInteractive -Command "`$ErrorActionPreference = 'Stop'; Import-Module '$modulePath'" 2>&1
+        $said = & $pwshPath -NoProfile -NonInteractive -Command "`$ErrorActionPreference = 'Stop'; Import-Module '$modulePath'" 2>&1
         $LASTEXITCODE | Should -Be 0
         $said | Should -BeNullOrEmpty
     }
@@ -73,6 +73,7 @@ Describe 'The library' {
             'Charts.ChartSeries'              = 'changes a chart that is on the screen'
             'Charts.ChartView'                = 'hit testing and updates of a program with a window'
             'Editor.DiagramModel'             = 'finds what is at a place on the screen'
+            'Editor.DiagramEdit.SetValues'    = 'numbers and dates by dragging, in an editor'
             'Editor.DiagramEdit.AddAfter'     = 'newer than the commands: Edit-Diagram has no parameter for it yet'
             'Editor.DiagramEdit.MoveUp'       = 'newer than the commands: Edit-Diagram has no parameter for it yet'
             'Editor.DiagramEdit.MoveDown'     = 'newer than the commands: Edit-Diagram has no parameter for it yet'

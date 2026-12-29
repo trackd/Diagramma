@@ -51,7 +51,7 @@ foreach ($name in $required.Keys) {
     }
 }
 
-$pwsh = [System.Environment]::ProcessPath
+$pwsh = Join-Path $PSHOME ($IsWindows ? 'pwsh.exe' : 'pwsh')
 $script = {
     param($file, $tasks, $configuration)
     $ErrorActionPreference = 'Stop'
