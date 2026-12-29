@@ -71,7 +71,7 @@ class TextDocument {
     set(text) { this.undone.push(this.#text); this.#text = text; this.version++; this.isDirty = true; }
 }
 
-export async function openExtension({ browser = null, dark = false } = {}) {
+export async function openExtension({ browser = null, dark = false, extensions = [] } = {}) {
     const folder = mkdtempSync(path.join(process.env.TMPDIR ?? tmpdir(), 'diagramma-vscode-'));
     for (const [name, data] of unzip(vsixPath())) {
         await mkdir(path.dirname(path.join(folder, name)), { recursive: true });
@@ -80,7 +80,7 @@ export async function openExtension({ browser = null, dark = false } = {}) {
     const events = Object.fromEntries(['open', 'close', 'change', 'select', 'active', 'tabs'].map(name => [name, new Event()]));
     const it = {
         folder: path.join(folder, 'extension'), documents: [], problems: new Map(), commands: new Map(), panels: [], errors: [], customEditors: new Map(), lenses: [], clipboard: '', messages: [], picks: [], saveAs: null, written: new Map(),
-        events, tokens: [], opened: [], extensions: [], refuseEdits: false, wrong: [],
+        events, tokens: [], opened: [], refuseEdits: false, wrong: [],
     };
     const vscode = {
         Uri, Position, Range, Selection, Diagnostic, WorkspaceEdit,
@@ -89,7 +89,7 @@ export async function openExtension({ browser = null, dark = false } = {}) {
         SemanticTokensBuilder: class { found = []; push(...token) { this.found.push(token); } build() { return this.found; } },
         DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2 }, EndOfLine: { LF: 1, CRLF: 2 }, ViewColumn: { Active: -1, Beside: -2, One: 1 }, TextEditorRevealType: { InCenterIfOutsideViewport: 2 },
         QuickPickItemKind: { Separator: -1 }, TabInputCustom: class { constructor(uri, viewType) { Object.assign(this, { uri, viewType }); } },
-        extensions: { get all() { return it.extensions; } },
+        extensions: { all: extensions },
         env: { clipboard: { writeText: async text => { it.clipboard = text; } } },
         commands: { registerCommand: (name, does) => { it.commands.set(name, does); return { dispose() { } }; }, executeCommand: async (...args) => { it.opened.push(args); } },
         languages: {

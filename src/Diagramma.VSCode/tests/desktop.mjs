@@ -107,3 +107,9 @@ it('designs a file: one change by mouse, undo, save', async () => {
     const saved = await until(async () => { const now = await text('plan.mmd'); return now !== before && now; }, 'The saved file');
     assert.match(saved, /^flowchart LR\r\n  a\[Alpha\] --> b\["?Gamma"?\]\r\n$/);
 });
+
+it('previews a block of Markdown by its lens', async () => {
+    await open('notes.md');
+    await page.locator('.codelens-decoration a', { hasText: 'Preview diagram' }).click();
+    await panel('preview', 'First', 'Second');
+});

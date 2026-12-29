@@ -78,6 +78,27 @@ it('previews the diagram that the cursor is in, and says why it cannot', async (
     assert.deepEqual(at.errors, []);
 });
 
+it('has a lens over every mermaid block of Markdown, which previews that block', async () => {
+    at = await openExtension();
+    const notes = at.open('notes.md', '# A\n```mermaid\ninfo\n```\n```js\n1\n```\n- ```mermaid\n  pie\n  "a" : 1\n  ```\n'), lenses = at.lenses[0].provideCodeLenses(notes);
+    assert.deepEqual(lenses.map(({ range }) => range.start.line), [1, 7]);
+    const { command, arguments: args } = lenses[1].command;
+    await at.commands.get(command)(...args);
+    at.panels[0].receive({ kind: 'ready' });
+    assert.equal(at.panels[0].sent.at(-1).text, 'pie\n"a" : 1');
+});
+
+it('colours a file, unless another extension has a grammar', async () => {
+    at = await openExtension();
+    const document = at.open('a.mmd', '---\r\ntitle: Plan\r\n---\r\nflowchart LR\r\n  end1["Ready"] --> b %% why\r\n'), { provider } = await until(() => at.tokens[0], 'The colours');
+    assert.deepEqual(provider.provideDocumentSemanticTokens(document).map(([{ start, end }, kind]) => [start.line, start.character, end.character, kind]),
+        [[1, 0, 5, 'keyword'], [1, 6, 11, 'string'], [3, 0, 9, 'keyword'], [3, 10, 12, 'keyword'], [4, 7, 14, 'string'], [4, 16, 19, 'operator'], [4, 22, 28, 'comment']]);
+    await at.close();
+    at = await openExtension({ extensions: [{ packageJSON: { contributes: { grammars: [{ language: 'mermaid' }] } } }] });
+    await new Promise(resolve => setTimeout(resolve, 200));
+    assert.deepEqual(at.tokens, []);
+});
+
 it('answers calls to C#, and refuses those that there are not', async () => {
     at = await openExtension();
     const panel = await preview('info');

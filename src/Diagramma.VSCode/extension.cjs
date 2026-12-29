@@ -1,6 +1,7 @@
 const vscode = require('vscode');
 const { randomBytes } = require('node:crypto');
 const { posix } = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { fileDiagram, markdownDiagrams } = require('./diagrams.cjs');
 const { Engine } = require('./engine.cjs');
 
@@ -247,6 +248,33 @@ class Designer {
     }
 }
 
+// ---- In the text ----
+
+const previewLenses = {
+    provideCodeLenses: document => markdownDiagrams(document.getText()).map(({ line }) =>
+        new vscode.CodeLens(new vscode.Range(line, 0, line, 0), { title: '$(open-preview) Preview diagram', command: 'diagramma.preview', arguments: [document.uri, line] })),
+};
+
+/** The editor's own colours for a .mmd file, when no other extension has a grammar for the language. */
+async function addColours(context, assets) {
+    if (vscode.extensions.all.some(({ packageJSON }) => packageJSON.contributes?.grammars?.some(({ language }) => language === 'mermaid'))) return;
+    const { nextState, tokens } = await import(pathToFileURL(vscode.Uri.joinPath(assets, 'element/highlight.mjs').fsPath).href);
+    // The editor's kinds and the names that VS Code's themes know; words that are the reader's own have no colour.
+    const names = { comment: 'comment', string: 'string', label: 'string', color: 'number', number: 'number', link: 'operator', word: 'keyword' }, legend = new vscode.SemanticTokensLegend([...new Set(Object.values(names))]);
+    context.subscriptions.push(vscode.languages.registerDocumentSemanticTokensProvider({ language: 'mermaid' }, {
+        provideDocumentSemanticTokens(document) {
+            const builder = new vscode.SemanticTokensBuilder(legend);
+            let state = 'top';
+            fileDiagram(document.getText()).source.split('\n').forEach((text, line) => {
+                for (const [start, end, kind] of tokens(text, state))
+                    if (names[kind]) builder.push(new vscode.Range(line, start, line, end), names[kind]);
+                state = nextState(state, text);
+            });
+            return builder.build();
+        },
+    }, legend));
+}
+
 // ---- Commands ----
 
 /** The diagram a command is for: at `line` of the document `uri`, or where the cursor is. */
@@ -281,6 +309,7 @@ function activate(context) {
             const { document, index } = await findDiagram(uri instanceof vscode.Uri ? uri : undefined, typeof line === 'number' ? line : undefined);
             preview.show(document, index);
         }),
+        vscode.languages.registerCodeLensProvider({ language: 'markdown' }, previewLenses),
         vscode.window.registerCustomEditorProvider('diagramma.designer', new Designer(assets, engine), { webviewOptions: { retainContextWhenHidden: true } }),
         command('openDesigner', async uri => {
             const { document } = await findDiagram(uri instanceof vscode.Uri ? uri : undefined);
@@ -289,6 +318,7 @@ function activate(context) {
         })
     );
     for (const document of vscode.workspace.textDocuments) problems.check(document);
+    void told(addColours)(context, assets);
 }
 
 module.exports = { activate };
