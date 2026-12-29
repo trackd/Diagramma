@@ -87,6 +87,16 @@ Describe 'Edit-Diagram' {
         ($sequence | Edit-Diagram -Connect a -To b -Label 'before' -After -1 | Get-DiagramElement -Link).Label | Should -Be @('before', 'one', 'two')
     }
 
+    It 'puts an element into another one, in a type without links' {
+        $tree = "treeView-beta`n`"src`"`n  `"a.cs`"`n`"docs`""
+        $new = $tree | Edit-Diagram -Element a.cs -Group docs
+        $new.Source | Should -Match '(?s)"docs"\s+"a\.cs"'
+        $new | Test-Diagram | Should -BeTrue
+        ($new | Edit-Diagram -Element a.cs -Group '').Source | Should -Match '(?m)^"a\.cs"'
+        Get-ThrownId { $tree | Edit-Diagram -Element a.cs -Group nowhere -ErrorAction Stop } | Should -Be 'ElementNotFound'
+        Get-ThrownId { $tree | Edit-Diagram -Element a.cs -Group docs -Move Up -ErrorAction Stop } | Should -Be 'OneAtATime'
+    }
+
     It 'changes values, by their names in any letters' {
         $pie = "pie`n'a' : 1`n'b' : 2"
         (($pie | Edit-Diagram -Element b -Value @{ value = 7.5 } | Get-DiagramElement).Values.Text) | Should -Be @('1', '7.5')

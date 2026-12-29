@@ -276,13 +276,19 @@ public sealed class EditDiagramCommand : DiagramCommand {
             source = Apply(source, DiagramEdit.Rename(id, Label));
         if (Kind is not null)
             source = Apply(source, DiagramEdit.ChangeKind(id, KindOf(source, isLink: false)!));
-        if (Group is not null)
+        // In a type without links an element goes into another one, which is its group there.
+        bool isInside = Group is not null && _editor.Read(source).FindElement(id) is { } element && (element.Actions & DiagramElementActions.MoveInto) != 0;
+        if (isInside && (Element.Length > 1 || Has(nameof(Move))))
+            throw new SettingException("OneAtATime", "In this type of diagram, -Group takes one element at a time and does not go with -Move.");
+        if (Group is not null && !isInside)
             source = Apply(source, Group.Length == 0 ? DiagramEdit.MoveToGroup(id, null)
                 : GroupId(source, Group) is { } known ? DiagramEdit.MoveToGroup(id, known) : DiagramEdit.MoveToGroup(id, Group, Group));
         if (HasColors)
             source = Apply(source, DiagramEdit.SetColors(id, Fill, Stroke, TextColor));
         if (Value is not null)
             source = Apply(source, DiagramEdit.SetValues(id, Values(source, id, Value)));
+        if (isInside)
+            source = Apply(source, DiagramEdit.MoveInto(id, Group!.Length == 0 ? null : Known(source, Group)));
         // The last one: an element without a name of its own can have another id behind it.
         return !Has(nameof(Move)) ? source : Apply(source, Move == DiagramMove.Up ? DiagramEdit.MoveUp(id) : DiagramEdit.MoveDown(id));
     }

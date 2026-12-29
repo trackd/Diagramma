@@ -317,7 +317,7 @@ HelpMessage: ''
 
 ### -Group
 
-The group to put the element in, by its id or its label. A group that is not there is made, and an empty text takes the element out of its group.
+The group to put the element in, by its id or its label. A group that is not there is made, and an empty text takes the element out of its group. In a type without links, such as a mindmap or a timeline, it is the element to put this one into.
 
 ```yaml
 Type: System.String
