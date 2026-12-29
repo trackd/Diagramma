@@ -289,9 +289,10 @@ export function correctnessTables(rows, corpus, order) {
   const lines = [], table = (head, body) => lines.push('| ' + head.join(' | ') + ' |', '|' + head.map((_, i) => i ? ' ---: |' : ' --- |').join(''), ...body.map(r => '| ' + r.join(' | ') + ' |'), '');
   const engines = order.filter(e => e !== reference && rows.some(r => r.engine === e && r.drawn)), meta = new Map(corpus.map(c => [c.name, c]));
   const sum = (list, key) => list.reduce((n, r) => n + (Array.isArray(r[key]) ? r[key].length : r[key] ?? 0), 0), percent = (a, b) => b ? (100 * a / b).toFixed(a === b ? 0 : 1) + '%' : '–';
+  const places = (list, key) => { const n = list.filter(r => sum([r], key)).length; return n ? `${n} (${sum(list, key)})` : '0'; };
   const clean = r => r.whole === r.labels && !r.added.length && !r.raw.length && !r.outside.length && !r.overlap;
-  const head = ['Engine', 'Drawn', 'Label words', 'Whole labels', 'Words added per 100', 'Drawings with raw syntax', 'Words off the canvas', 'Words over each other', 'Drawings with nothing to note'];
-  const summary = (mine, of) => { const words = sum(mine, 'words'); return [`${mine.length}/${of}`, percent(sum(mine, 'found'), words), percent(sum(mine, 'whole'), sum(mine, 'labels')), words ? (100 * sum(mine, 'added') / words).toFixed(1) : '–', mine.filter(r => r.raw.length).length, sum(mine, 'outside'), sum(mine, 'overlap'), `${mine.filter(clean).length}/${mine.length}`]; };
+  const head = ['Engine', 'Drawn', 'Label words', 'Whole labels', 'Words added per 100', 'Drawings with raw syntax', 'Words off the canvas: drawings (words)', 'Words over each other: drawings (words)', 'Drawings with nothing to note'];
+  const summary = (mine, of) => { const words = sum(mine, 'words'); return [`${mine.length}/${of}`, percent(sum(mine, 'found'), words), percent(sum(mine, 'whole'), sum(mine, 'labels')), words ? (100 * sum(mine, 'added') / words).toFixed(1) : '–', mine.filter(r => r.raw.length).length, places(mine, 'outside'), places(mine, 'overlap'), `${mine.filter(clean).length}/${mine.length}`]; };
   const sets = [['Every source Mermaid 13 draws', () => true], ['The independent examples alone (other projects\' documentation, not our fixtures or probes)', name => meta.get(name)?.set === 'independent']];
   const net = ['diagramma', 'mermaider', 'chartforgex', 'meziantou', 'canvasnet-svg'], all = new Set(corpus.map(c => c.name).filter(name => net.every(e => rows.some(r => r.engine === e && r.name === name && r.drawn))));
   sets.push(['The sources all five .NET engines draw', name => all.has(name), net]);
