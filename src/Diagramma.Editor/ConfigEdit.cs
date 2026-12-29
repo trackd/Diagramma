@@ -12,6 +12,7 @@ internal readonly record struct ConfigValue(string Key, string Written, List<Con
 
     public string Json() => Children is { } inner
         ? $"{{{string.Join(", ", inner.ConvertAll(entry => $"{Quoted(entry.Key)}: {entry.Json()}"))}}}"
+        : Written is ['[', ..] && ConfigEdit.IsJson(Written) ? Written
         : Written is ['[', .. var items, ']'] ? $"[{string.Join(", ", Array.ConvertAll(items.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries), Item))}]"
         : Written is "" or ['"' or '\'', ..] ? Quoted(Text) : ConfigEdit.Plain(Written, true);
 
@@ -94,7 +95,79 @@ internal sealed class ConfigEdit : TextChange {
         SelectLast(Plain(value, false));
     }
 
-    /// <summary>The title and the display mode stand beside <c>config</c>, everything else in it.</summary>
+    /// <summary>Writes settings under those that the front matter has; a directive wins over both.</summary>
+    public void AddBelow(string json) {
+        List<ConfigValue> settings;
+        try {
+            using var given = JsonDocument.Parse(json, new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip, MaxDepth = 16 });
+            if (given.RootElement.ValueKind != JsonValueKind.Object)
+                throw new EditException("The settings are not a JSON object.");
+            settings = Given(given.RootElement);
+        }
+        catch (JsonException exception) {
+            throw new EditException($"The settings are not JSON: {exception.Message}");
+        }
+        if (settings.Count == 0)
+            return;
+        if (FrontMatter() is not { } content) {
+            if (Source.AsSpan().TrimStart().StartsWith("---"))
+                throw new EditException("The settings at the top have no end.");
+            Insert(Source.StartsWith('\uFEFF') ? 1 : 0, $"---{Eol}{Line(settings)}---{Eol}");
+            return;
+        }
+        foreach (Entry entry in Entries(content, false)) {
+            if (!IsKey(entry, "config"))
+                continue;
+            List<ConfigValue> own = Tree(content, false).Find(static value => value.Key == "config").Children ?? [];
+            Merge(settings, own);
+            Replace(entry.Start, entry.End, Line(settings));
+            return;
+        }
+        Insert(content.End, (content.End > 0 && Source[content.End - 1] != '\n' ? Eol : "") + Line(settings));
+
+        string Line(List<ConfigValue> values) => $"config: {new ConfigValue("", "", values).Json()}{Eol}";
+    }
+
+    private static List<ConfigValue> Given(JsonElement map) {
+        var values = new List<ConfigValue>();
+        foreach (JsonProperty entry in map.EnumerateObject()) {
+            if (entry.Value.ValueKind == JsonValueKind.Object)
+                Merge(values, [new(entry.Name, "", Given(entry.Value))]);
+            else if (entry.Value.ValueKind != JsonValueKind.Null)
+                Merge(values, [new(entry.Name, Compact(entry.Value), null)]);
+        }
+        return values;
+    }
+
+    private static string Compact(JsonElement value) {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer, new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
+            value.WriteTo(writer);
+        return System.Text.Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
+    }
+
+    internal static bool IsJson(string text) {
+        try {
+            using var json = JsonDocument.Parse(text);
+            return true;
+        }
+        catch (JsonException) {
+            return false;
+        }
+    }
+
+    private static void Merge(List<ConfigValue> into, List<ConfigValue> from) {
+        foreach (ConfigValue entry in from) {
+            int at = into.FindIndex(known => known.Key == entry.Key);
+            if (at < 0)
+                into.Add(entry);
+            else if (into[at].Children is { } known && entry.Children is { } added)
+                Merge(known, added);
+            else
+                into[at] = entry;
+        }
+    }
+
     /// <summary>All settings, those of the front matter first and each directive over them, as Mermaid reads them.</summary>
     public List<ConfigValue> Settings() {
         var settings = new List<ConfigValue>();
@@ -109,18 +182,6 @@ internal sealed class ConfigEdit : TextChange {
         foreach (SourceSpan map in Directives())
             Merge(settings, Tree(map, true));
         return settings;
-
-        static void Merge(List<ConfigValue> into, List<ConfigValue> from) {
-            foreach (ConfigValue entry in from) {
-                int at = into.FindIndex(known => known.Key == entry.Key);
-                if (at < 0)
-                    into.Add(entry);
-                else if (into[at].Children is { } known && entry.Children is { } added)
-                    Merge(known, added);
-                else
-                    into[at] = entry;
-            }
-        }
     }
 
     // The reader limits how deep settings can nest.
@@ -153,6 +214,7 @@ internal sealed class ConfigEdit : TextChange {
         return $"[{string.Join(", ", items)}]";
     }
 
+    /// <summary>The title and the display mode stand beside <c>config</c>, everything else in it.</summary>
     private static string[] Path(string key) => key is "title" or "displayMode" ? [key] : ("config." + key).Split('.');
 
     private SyntaxNode FrontMatterRow() => _document.TryGetFrontMatter(out FrontMatter written) ? written.Node : default;

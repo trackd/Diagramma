@@ -149,8 +149,16 @@ public sealed partial class PixelScene {
     /// <summary>Mermaid 13's class names for the diagram's type, which <see cref="Imaging.SvgOptions.CssVariables"/> writes.</summary>
     internal Mermaid.Parsing.SvgClassNames? ClassNames { get; set; }
 
-    /// <summary>The options with the theme's colors in place of the host's.</summary>
-    internal RasterSettings Themed(in RasterSettings options) => Look is null ? options : options with { Background = RgbaColor.Painted(Look.Background), Foreground = RgbaColor.Painted(Look.Text) };
+    /// <summary>Whether the theme's page is left out, so that what is behind the image shows.</summary>
+    internal bool IsPageless { get; set; }
+
+    /// <summary>The options with the theme's colors in place of the host's. Without its page the theme's color is still what soft edges blend onto.</summary>
+    internal RasterSettings Themed(in RasterSettings options) {
+        if (Look is null)
+            return options;
+        int page = RgbaColor.Painted(Look.Background);
+        return options with { Background = IsPageless ? -1 : page, Matte = options.Matte >= 0 ? options.Matte : page, Foreground = RgbaColor.Painted(Look.Text) };
+    }
 
     /// <summary>The most pixels a raster holds: 16 megapixels. A larger one is not drawn.</summary>
     public static long MaxRasterPixels => 16_777_216;

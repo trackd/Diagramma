@@ -90,6 +90,7 @@ static Diagramma.Editor.DiagramEdit.Rename(string! id, string! label) -> Diagram
 static Diagramma.Editor.DiagramEdit.RenameLink(int index, string! label) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.ReverseLink(int index) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.SetColors(string! id, string? fill = null, string? stroke = null, string? text = null) -> Diagramma.Editor.DiagramEdit!
+static Diagramma.Editor.DiagramEdit.AddConfig(string! json) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.SetConfig(string! key, string? value) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.SetDirection(Diagramma.Mermaid.Syntax.DiagramDirection direction) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.SetValues(string! id, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! values) -> Diagramma.Editor.DiagramEdit!

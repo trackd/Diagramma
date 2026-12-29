@@ -494,8 +494,12 @@ internal static partial class SceneParser {
         CellCanvas.Lease? open = CellCanvas.Begin();
         try {
             PixelScene? scene = options.Security is { } security ? ArrangeSecured(document, options, security) : ArrangeOpen(document, options);
-            if (options.Background is { } page && scene?.Look is { } look)
-                scene.Look = look with { Background = page };
+            if (options.Background is { } page && scene?.Look is { } look) {
+                if (page.IsOpaque)
+                    scene.Look = look with { Background = page.Rgb };
+                else
+                    scene.IsPageless = true;
+            }
             return scene;
         }
         catch (OperationCanceledException) {

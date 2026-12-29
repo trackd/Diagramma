@@ -83,6 +83,11 @@ public sealed class DiagramEditor : IDisposable {
             config.Set(request.Key ?? "", request.Value);
             return config.Finish();
         }
+        if (request.Op == "configs") {
+            var config = new ConfigEdit(document);
+            config.AddBelow(request.Value ?? "");
+            return config.Finish();
+        }
         var model = new SourceModel(document);
         if (!model.HasLinks && model.Editable)
             return ItemEdit.Run(model, request, _reader.Parse, Errors);

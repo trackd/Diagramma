@@ -117,4 +117,11 @@ public sealed class DiagramEdit {
     /// <param name="key">A key of <c>config:</c>, with dots for a nested one (<c>flowchart.curve</c>), or <c>title</c> or <c>displayMode</c>.</param>
     /// <param name="value">The value, on one line; null or empty takes the setting out.</param>
     public static DiagramEdit SetConfig(string key, string? value) => new(new("config") { Key = key, Value = value });
+
+    /// <summary>
+    /// Adds settings that the diagram does not have itself, as a site or a tool gives them to every diagram. They go into the front matter,
+    /// whose <c>config:</c> is then one line. It works for every type of diagram.
+    /// </summary>
+    /// <param name="json">Mermaid's configuration as a JSON object, such as the file that Mermaid's own command line takes.</param>
+    public static DiagramEdit AddConfig(string json) => new(new("configs") { Value = json });
 }

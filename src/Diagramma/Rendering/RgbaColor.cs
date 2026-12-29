@@ -4,6 +4,9 @@ namespace Diagramma.Rendering;
 /// <param name="Rgb">RGB, 0x000000–0xffffff.</param>
 /// <param name="Alpha">Opacity, 255 opaque. <c>default</c> is fully transparent; construct with an RGB value alone for an opaque color.</param>
 public readonly record struct RgbaColor(int Rgb, byte Alpha = 255) {
+    /// <summary>Paints nothing.</summary>
+    public static RgbaColor Transparent => default;
+
     /// <summary>Set on a theme's color that paints nothing (<c>none</c>, <c>transparent</c>): below it stands the color of what is behind, for contrast and mixing.</summary>
     internal const int Unpainted = 1 << 24;
 

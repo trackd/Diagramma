@@ -114,7 +114,7 @@ Cart
 `DiagramTheme.FromMermaid` takes the same names for the colours of a theme. `DiagramTheme.VariableNames` lists them all. Names that are no
 colours, such as `fontSize`, work only in the diagram's text.
 
-To change the page alone, set `Background` in `PixelLayoutOptions`: `Background = 0xFFFFFF`. That also works when the diagram names a theme.
+To change the page alone, set `Background` in `PixelLayoutOptions`: `Background = new(0xFFFFFF)`, or `RgbaColor.Transparent` for no page. That also works when the diagram names a theme.
 
 ## Not supported yet
 

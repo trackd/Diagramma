@@ -1,4 +1,5 @@
 using Diagramma.Imaging;
+using Diagramma.Tests.Imaging;
 
 namespace Diagramma.Tests.Layout;
 
@@ -46,12 +47,31 @@ public sealed class ThemeOptionTests {
     [Fact]
     public void Background_IsThePageAlone() {
         const string Source = "---\nconfig:\n  theme: forest\n---\nflowchart LR\nA --> B";
-        PixelScene plain = MermaidDiagram.Arrange(Source), scene = MermaidDiagram.Arrange(Source, new() { Background = 0x123456 });
+        PixelScene plain = MermaidDiagram.Arrange(Source), scene = MermaidDiagram.Arrange(Source, new() { Background = new(0x123456) });
         Assert.Equal(plain.Theme! with { Background = 0x123456 }, scene.Theme);
         Assert.Contains("#123456", new ImageRenderer().RenderSvg(scene), StringComparison.Ordinal);
         Assert.Equal(DiagramTheme.Forest.Background, plain.Theme.Background);
-        Assert.Null(MermaidDiagram.Arrange("flowchart LR\nA --> B", new() { Theme = null, Background = 0x123456 }).Theme);
-        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(Source, new() { Background = 0x1000000 }));
+        Assert.Null(MermaidDiagram.Arrange("flowchart LR\nA --> B", new() { Theme = null, Background = new(0x123456) }).Theme);
+        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(Source, new() { Background = new(0x1000000) }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(Source, new() { Background = new(0x123456, 128) }));
+    }
+
+    [Theory]
+    [InlineData("flowchart LR\nA --> B")]
+    [InlineData("---\nconfig:\n  theme: forest\n---\nflowchart LR\nA --> B")]
+    [InlineData("pie\n\"a\" : 1\n\"b\" : 2")]
+    [InlineData("xychart\nbar [1, 2]")]
+    public void TransparentBackground_LeavesThePageOutOfEveryPicture(string source) {
+        PixelScene plain = MermaidDiagram.Arrange(source), scene = MermaidDiagram.Arrange(source, new() { Background = RgbaColor.Transparent });
+        Assert.Equal(plain.Theme, scene.Theme);
+        var renderer = new ImageRenderer();
+        const string Page = "<rect width=\"100%\" height=\"100%\"";
+        string svg = renderer.RenderSvg(plain), bare = renderer.RenderSvg(scene);
+        int at = svg.IndexOf(Page, StringComparison.Ordinal);
+        Assert.True(at > 0);
+        Assert.Equal(svg.Remove(at, svg.IndexOf('\n', at) + 1 - at), bare);
+        Assert.Equal(255, PngReader.Read(renderer.RenderPng(plain)).Pixels[3]);
+        Assert.Equal(0, PngReader.Read(renderer.RenderPng(scene)).Pixels[3]);
     }
 
     [Fact]

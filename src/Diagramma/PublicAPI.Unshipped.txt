@@ -17,7 +17,7 @@ Diagramma.Charts.ChartAxis.Unit.set -> void
 Diagramma.Charts.ChartHit
 Diagramma.Charts.ChartHit.ChartHit() -> void
 Diagramma.Charts.ChartHit.Equals(Diagramma.Charts.ChartHit other) -> bool
-Diagramma.Layout.PixelLayoutOptions.Background.get -> int?
+Diagramma.Layout.PixelLayoutOptions.Background.get -> Diagramma.Rendering.RgbaColor?
 Diagramma.Layout.PixelLayoutOptions.Background.init -> void
 Diagramma.Mermaid.AgentflowBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ClassDiagramBuilder!
@@ -635,6 +635,7 @@ static Diagramma.Mermaid.MermaidDiagram.Venn(Diagramma.Mermaid.MermaidSettings? 
 static Diagramma.Mermaid.MermaidDiagram.Wardley(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.WardleyBuilder!
 
 static Diagramma.Mermaid.MermaidDiagram.UseCase(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.UseCaseBuilder!
+static Diagramma.Rendering.RgbaColor.Transparent.get -> Diagramma.Rendering.RgbaColor
 ~override Diagramma.Charts.ChartHit.Equals(object obj) -> bool
 ~override Diagramma.Charts.ChartHit.ToString() -> string
 Diagramma.Imaging.FrameRenderer
