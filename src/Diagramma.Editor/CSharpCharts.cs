@@ -16,6 +16,7 @@ internal sealed class CSharpPie(SourceModel model, CSharpCode code) : CSharpDiag
 
     protected override void Write() {
         foreach (SyntaxNode node in Model.Nodes) {
+            Comments(node);
             if (node.Kind != SyntaxKind.PieSlice) {
                 TryShared(node);
                 continue;
@@ -58,6 +59,7 @@ internal sealed class CSharpXyChart(SourceModel model, CSharpCode code) : CSharp
     private void Axis(SyntaxNode node) {
         if (node.IsDefault)
             return;
+        Comments(node);
         var axis = node.As<CartesianAxis>();
         string call = axis.Axis == CartesianAxisKind.X ? CSharpNames.XAxis : CSharpNames.YAxis;
         var arguments = new List<string?> { Text(Decode(axis.Title)) };
@@ -72,6 +74,7 @@ internal sealed class CSharpXyChart(SourceModel model, CSharpCode code) : CSharp
 
     // The order of the series gives them their colours, so all behind one in Raw are there too.
     private void Series(CartesianSeries series, int index, ref bool isRaw) {
+        Comments(series.Node);
         var arguments = new List<string?> { Text(Decode(series.Name)) };
         bool hasLabels = false;
         foreach (CartesianValue value in series.Values) {
@@ -141,6 +144,7 @@ internal sealed class CSharpGantt(SourceModel model, CSharpCode code) : CSharpDi
                 string name = Decode(node.As<GanttSection>().Name);
                 if (!sections.Add(name))
                     Code.Note($"There are two sections {name}: the builder draws them as one.");
+                Comments(node);
                 Code.Open(CSharpNames.Section, "section", Text(name));
                 foreach (SyntaxNode child in node.Children()) {
                     if (child.Kind == SyntaxKind.GanttTask)
@@ -152,6 +156,7 @@ internal sealed class CSharpGantt(SourceModel model, CSharpCode code) : CSharpDi
     }
 
     private string Task(GanttTask task, string? previous) {
+        Comments(task.Node);
         string label = Decode(task.Label);
         if (!_tasks.TryGetValue(task.Node, out string? name)) {
             name = label;
@@ -232,6 +237,7 @@ internal sealed class CSharpGantt(SourceModel model, CSharpCode code) : CSharpDi
     }
 
     private void Setting(GanttSetting setting) {
+        Comments(setting.Node);
         const string Others = "The builder has no call for some settings, such as tickInterval and todayMarker: Raw has them.";
         switch (setting.Kind) {
             case GanttSettingKind.DateFormat:

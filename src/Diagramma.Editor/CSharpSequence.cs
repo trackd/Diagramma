@@ -10,6 +10,8 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
     private const string Wraps = "Messages and notes have no line wrapping (wrap:, nowrap:) in the builder: Raw has them.";
     private const string Tags = "A builder writes a label as text: Raw has those with tags, icons and formulas.";
     private readonly Dictionary<string, int> _active = new(StringComparer.Ordinal);
+    // A participant that no line of its own adds stands on one of these, whose comment is about something else.
+    private readonly HashSet<int> _said = [.. Lines(model, SyntaxKind.SequenceMessage), .. Lines(model, SyntaxKind.SequenceNote), .. Lines(model, SyntaxKind.SequenceActivation)];
 
     protected override string Factory => $"{CSharpNames.Sequence}()";
 
@@ -67,6 +69,7 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
             else
                 Code.Lost($"The colour {color} of a box: the builder takes red, green and blue.");
         }
+        Comments(group.Node);
         Code.Open(CSharpNames.Box, "box", Text(group.Label));
         foreach (Element element in Model.Elements) {
             if (element.Group == id && element.Node.As<SequenceParticipant>() is { IsCreated: false } participant)
@@ -82,6 +85,8 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
 
     private void Participant(Element element, SequenceParticipant participant) {
         string label = element.Label == element.Id ? "" : Text(element.Label);
+        if (!_said.Contains(participant.Node.Line))
+            Comments(participant.Node);
         switch (participant.Kind) {
             case SequenceParticipantKind.Participant when label.Length == 0: Code.Plain(CSharpNames.Participant, CSharpNames.Participants, element.Id); break;
             case SequenceParticipantKind.Participant: Code.Call(CSharpNames.Participant, Text(element.Id), label); break;
@@ -102,6 +107,9 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
         SequenceParticipant created = default;
         SyntaxNode destroyed = default;
         foreach (SyntaxNode node in parent.Children()) {
+            // A branch has those above it inside, because nothing can stand between Alt and Else.
+            if (node.Kind is not (SyntaxKind.SequenceParticipant or SyntaxKind.SequenceBox or SyntaxKind.SequenceBranch))
+                Comments(node.Span.Start);
             switch (node.Kind) {
                 case SyntaxKind.SequenceParticipant:
                     if (node.As<SequenceParticipant>() is { IsCreated: true } made)
@@ -130,7 +138,7 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
                 case SyntaxKind.SequenceBranch:
                     break;
                 case SyntaxKind.SequenceAutonumber:
-                    RawStatement(node.Text.ToString(), "The builder has no call for autonumber: Raw has it.");
+                    Number(node.As<SequenceAutonumber>());
                     break;
                 case SyntaxKind.Setting:
                     RawStatement(node.Text.ToString(), null);
@@ -140,6 +148,15 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
                     break;
             }
         }
+    }
+
+    private void Number(SequenceAutonumber number) {
+        if (number is { IsOff: false, Start: null })
+            Code.Call(CSharpNames.AutoNumber);
+        else if (!number.IsOff && number.Start is { } start && double.IsInteger(start) && (number.Step ?? 1) is var step && double.IsInteger(step) && step >= 1)
+            Code.Call(CSharpNames.AutoNumber, CSharpText.Number(start), step == 1 ? null : CSharpText.Number(step));
+        else
+            RawStatement(number.Node.Text.ToString(), "AutoNumber takes whole numbers, and nothing turns it off: Raw has the others.");
     }
 
     private void Activate(string name, bool isActive) {

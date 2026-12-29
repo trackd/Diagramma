@@ -10,6 +10,9 @@ using System.Security.Cryptography;
 using System.Text;
 using Diagramma.Imaging;
 using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Architecture;
+using Diagramma.Mermaid.Diagrams.Cynefin;
+using Diagramma.Mermaid.Diagrams.Requirement;
 using Diagramma.Rendering;
 
 if (args.Length > 1 && args[1] == "--processors") {
@@ -67,6 +70,98 @@ MermaidBuilder[] builders = [
     MermaidDiagram.StateDiagram().States("A <1>", "B").Transitions(rows, row => row.Name, _ => "B", row => row.Name),
     MermaidDiagram.Gantt().Sections(rows, row => row.Name, (section, row) => section.Task(row.Name, day, TimeSpan.FromDays(row.Days))),
     MermaidDiagram.XyChart().XAxis("", rows, row => row.Name).Bar("Days", rows, row => row.Days).Line("Price", rows, row => row.Price),
+    // The other types, as the guide's page of short examples has them.
+    MermaidDiagram.Swimlane()
+        .Subgraph("Shop", shop => shop.Path("Order", "Pay"))
+        .Subgraph("Warehouse", warehouse => warehouse.Path("Pack", "Ship"))
+        .Edge("Pay", "Pack"),
+    MermaidDiagram.Block(columns: 2)
+        .Block("Router", span: 2)
+        .Blocks("Web 1", "Web 2")
+        .Edge("Router", "Web 1"),
+    MermaidDiagram.Agentflow()
+        .Input("Question")
+        .Tool("Search")
+        .Path("Question", "Search", "Answer"),
+    MermaidDiagram.UseCase()
+        .Actor("Customer")
+        .UseCases("Browse", "Order")
+        .Edge("Customer", "Browse")
+        .Edge("Customer", "Order"),
+    MermaidDiagram.ZenUml()
+        .Participants("Customer", "Shop", "Bank")
+        .Call("Customer", "Shop", "checkout()", shop => shop
+            .Call("Shop", "Bank", "charge()")),
+    MermaidDiagram.EventModeling()
+        .Ui("BookPage")
+        .Command("BorrowBook")
+        .Event("BookBorrowed"),
+    MermaidDiagram.Architecture()
+        .Service("web", "Web", "server")
+        .Service("db", "Orders", "database")
+        .Edge("web", ArchitecturePort.Right, "db", ArchitecturePort.Left),
+    MermaidDiagram.C4()
+        .Person("Customer")
+        .System("Shop", description: "Sells things")
+        .Relation("Customer", "Shop", "orders"),
+    MermaidDiagram.Requirements()
+        .Requirement("Keep orders", "No order is lost")
+        .Element("Orders", "database")
+        .Relation("Orders", "Keep orders", RequirementRelationKind.Satisfies),
+    MermaidDiagram.Packet()
+        .Field("Version", 4)
+        .Field("Kind", 4)
+        .Field("Length", 24),
+    MermaidDiagram.Railroad()
+        .Rule("number", number => number
+            .Optional(sign => sign.Terminal("-"))
+            .OneOrMore(digits => digits.Rule("digit"))),
+    MermaidDiagram.Json("""{ "service": "checkout", "retries": 3 }"""),
+    MermaidDiagram.Timeline()
+        .Period("2004", "Facebook", "Google")
+        .Period("2005", "YouTube"),
+    MermaidDiagram.Journey()
+        .Task("Make tea", 5, "Me")
+        .Task("Go upstairs", 3, "Me", "Cat"),
+    MermaidDiagram.Kanban()
+        .Column("To do", todo => todo.Cards("Write", "Test"))
+        .Columns("Doing", "Done"),
+    MermaidDiagram.GitGraph()
+        .Commit("start")
+        .Branch("search", search => search.Commit("index"))
+        .Merge("search"),
+    MermaidDiagram.Mindmap("Product")
+        .Topic("Shop", shop => shop.Topics("Search", "Cart"))
+        .Topic("Stock"),
+    MermaidDiagram.TreeView()
+        .Folder("src", src => src.Files("index.ts", "app.ts"))
+        .File("README.md"),
+    MermaidDiagram.Treemap()
+        .Group("People", people => people.Leaf("Salaries", 700).Leaf("Training", 40))
+        .Leaf("Rent", 120),
+    MermaidDiagram.Ishikawa("Blurry photo")
+        .Cause("User", user => user.Causes("Shaky hands", "In a hurry"))
+        .Cause("Too dark"),
+    MermaidDiagram.Quadrant()
+        .XAxis("Little effort", "Much effort")
+        .YAxis("Little value", "Much value")
+        .Point("Search", x: 0.25, y: 0.82),
+    MermaidDiagram.Radar()
+        .Axes("Code", "Tests", "Design")
+        .Curve("Web team", 8, 6, 9),
+    MermaidDiagram.Sankey()
+        .Flow("Sun", "House", 6)
+        .Flow("Grid", "House", 9),
+    MermaidDiagram.Venn()
+        .Sets("Design", "Code")
+        .Union(["Design", "Code"], "Prototypes"),
+    MermaidDiagram.Cynefin()
+        .Items(CynefinDomainKind.Clear, "Disk is full")
+        .Items(CynefinDomainKind.Complex, "Slow now and then"),
+    MermaidDiagram.Wardley()
+        .Anchor("Guest", visibility: 0.95, evolution: 0.63)
+        .Component("Tea", visibility: 0.79, evolution: 0.61)
+        .Depends("Guest", "Tea"),
 ];
 foreach (MermaidBuilder builder in builders)
     hash.AppendData(Encoding.UTF8.GetBytes(builder.ToMermaid() + builder.ToSvg()));

@@ -230,6 +230,14 @@ public sealed class StateDiagramBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>Gives states colours. A later style adds to an earlier one.</summary>
+    /// <param name="style">The colours and lines.</param>
+    /// <param name="names">Their names.</param>
+    public StateDiagramBuilder Style(MermaidStyle style, params ReadOnlySpan<string> names) {
+        BuilderParts.Style(Source, style, names);
+        return this;
+    }
+
     private protected override string Missing => "with State, Choice, Fork, Join or Composite.";
 
     private protected override void Start() {

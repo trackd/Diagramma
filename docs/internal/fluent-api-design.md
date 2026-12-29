@@ -249,91 +249,21 @@ because Diagramma never runs them.
 
 ## The other types
 
-The calls for every type that had no builder. The rules above hold for all of them; what follows is only what differs. Every
-entry point also takes `settings`, every plural method also takes a collection with selectors, and every container has both
-forms, `Group(name, lambda)` and `InGroup(name)`.
+The rules above hold for every type; what follows is only what differs. The code is in the guide, where tests run it:
+[a short example of each type](../guide/builder-examples.md). Every entry point also takes `settings`, plural methods also take a collection
+with selectors, and every container has both forms, `Group(name, lambda)` and `InGroup(name)`.
 
-**Trees.** Nothing refers to an entry of a tree, so its texts are no names: they may repeat, every call adds, and `In...` is the
-way to go on with one later. `Topics`, `Causes` and `Entries` also take a selector for the children, for a tree you have already.
-
-```csharp
-MermaidDiagram.Mindmap("Project", MindmapNodeShape.Circle)
-    .Topic("Design", design => design.Topics("Model", "Layout"))
-    .Topic("Build", MindmapNodeShape.Hexagon, build => build.Topic("Tests"));
-MermaidDiagram.Ishikawa("Blurry photo").Cause("User", user => user.Causes("Shaky hands", "In a hurry"));
-MermaidDiagram.TreeView().Folder("src", src => src.File("index.ts", "entry point").File("app.ts", highlight: true));
-MermaidDiagram.Treemap().Group("Budget", budget => budget.Leaf("Salaries", 700).Leaf("Events", 100));
-```
-
-**Sections and columns.** As in the Gantt chart, what the diagram itself holds stands above its sections.
-
-```csharp
-MermaidDiagram.Timeline(DiagramDirection.LeftToRight).Section("Web", web => web.Period("2004", "Facebook", "Google"));
-MermaidDiagram.Journey().Section("Work", work => work.Task("Make tea", 5, "Me", "Cat"));
-MermaidDiagram.Kanban().Column("Todo", todo => todo.Card("docs", "Write docs", assigned: "Ann", ticket: "MC-1", KanbanPriority.High));
-```
-
-**A script.** The order of the code is the order of the commits. A builder stands for a branch, so there is no `Checkout`: a
-commit goes to the branch it is called on. `Branch` starts one here, or goes on with it.
-
-```csharp
-MermaidDiagram.GitGraph()
-    .Commit("init")
-    .Branch("develop", develop => develop.Commit("work", tag: "v0.1").Commit(kind: GitCommitType.Highlight))
-    .Merge("develop", "merged", tag: "v1.0")
-    .Branch("hotfix", hotfix => hotfix.CherryPick("work"));
-MermaidDiagram.EventModeling()
-    .Ui("cart", "Shop.Cart").Command("add", "Shop.AddItem").Event("added", "Shop.ItemAdded", data: "{ id: 42 }")
-    .ReadModel("items", "Shop.Items", from: "added");
-MermaidDiagram.ZenUml()
-    .Actor("Client").Database("Store")
-    .Call("Client", "Api", "read", ["id"], read => read
-        .If("found", found => found.Return("order")).Else(missing => missing.Return("nothing")))
-    .Send("Api", "Client", "done");
-```
-
-**Charts.** Labels are names only where something refers to them: radar axes, sets of a Venn diagram, Wardley components.
-
-```csharp
-MermaidDiagram.Quadrant().XAxis("Low reach", "High reach").YAxis("Low", "High")
-    .Quadrants("Expand", "Promote", "Re-evaluate", "Improve").Point("Campaign A", 0.3, 0.6);
-MermaidDiagram.Radar().Axes("Speed", "Memory", "Ease").Curve("First", 8, 6, 9).Range(0, 10).Graticule(RadarGraticule.Polygon);
-MermaidDiagram.Sankey().Flow("Source", "Build", 6).Flow("Build", "Release", 6);          // naming a node adds it
-MermaidDiagram.Packet().Field("Version", 4).Field("Length", 12);                           // widths in bits
-MermaidDiagram.Venn().Set("ui", "Design", 20, ui => ui.Text("Figma")).Set("code", "Code", 12).Union(["ui", "code"], "Both", 3);
-MermaidDiagram.Cynefin().Items(CynefinDomainKind.Complex, "Discovery").Transition(CynefinDomainKind.Complex, CynefinDomainKind.Complicated, "learn");
-MermaidDiagram.Wardley().Anchor("User", 0.95, 0.63)
-    .Component("Kettle", 0.43, 0.35, WardleyStrategy.Buy, inertia: true).Depends("User", "Kettle", "boils").Evolve("Kettle", 0.62)
-    .Pipeline("Data", 0.4, 0.6, data => data.Component("Files", 0.25)).Note("Standard power", 0.3, 0.49);
-```
-
-**Boxes and lines.** `Edge`, `Style`, `Link` and `Subgraph` as in the flowchart, with the words of the type.
-
-```csharp
-MermaidDiagram.Swimlane(DiagramDirection.LeftToRight).Subgraph("Client", lane => lane.Node("Ask"));   // a FlowchartBuilder
-MermaidDiagram.Block(columns: 3).Block("a", "Input").Space().Arrow("go", "Next", BlockArrowDirection.Right)
-    .Group("g", 2, inner => inner.Blocks("b", "c"), span: 2).Edge("a", "b", "then");
-MermaidDiagram.Architecture().Group("api", "API", "cloud", api => api.Service("db", "Data", "database").Service("web", "Web", "server"))
-    .Junction("j").Edge("web", ArchitecturePort.Right, "db", ArchitecturePort.Left, ArchitectureArrows.End).AlignRow("web", "db");
-MermaidDiagram.Requirements().Requirement("safe", "Keep the data", id: "1", risk: RequirementRisk.High, verify: RequirementMethod.Test)
-    .Element("store", "software").Relation("store", "safe", RequirementRelationKind.Satisfies);
-MermaidDiagram.C4(C4DiagramKind.Container).Person("user", "User", "Buys things")
-    .Boundary("shop", "Shop", shop => shop.Container("web", "Web shop", "C#", "Takes orders").ContainerDatabase("db", "Orders", "SQL"))
-    .System("mail", "Mail", external: true).Relation("user", "web", "Orders", "HTTPS");
-MermaidDiagram.UseCase().Actor("Customer").Boundary("Shop", shop => shop.UseCases("Browse", "Pay"))
-    .Edge("Customer", "Browse").Include("Browse", "Pay").Extend("Pay", "Browse").Inherits("Guest", "Customer");
-MermaidDiagram.Agentflow().Flow("review", "Review agent", review => review
-        .Input("diff", "The diff").Task("read", "Read it").Tool("lint", "Run linter").Decision("ok", "Clean?").Reference("guide", "Style guide"))
-    .Edge("diff", "read").Failure("lint", "read").Consults("read", "guide");
-```
-
-**Grammar.** A lambda is a part of the rule. The parts in it follow each other; in `Choice` each one is an alternative.
-
-```csharp
-MermaidDiagram.Railroad()
-    .Rule("number", number => number.Optional(sign => sign.Terminal("-")).OneOrMore(digits => digits.Rule("digit")))
-    .Rule("digit", digit => digit.Choice(any => any.Terminals("0", "1", "2")));
-```
+- **Trees.** Nothing refers to an entry of a tree, so its texts are no names: they may repeat, every call adds, and `In...` is the way to go
+  on with one later. `Topics`, `Causes` and `Entries` also take a selector for the children, for a tree you have already.
+- **Sections and columns.** As in the Gantt chart, what the diagram itself holds stands above its sections.
+- **Scripts.** The order of the code is the order of the commits. A builder stands for a branch, so there is no `Checkout`: a commit goes to
+  the branch it is called on. `Branch` starts one here, or goes on with it. A step of an event model comes from the one before it unless `from`
+  names others.
+- **Charts and maps.** Labels are names only where something refers to them: radar axes, sets of a Venn diagram, Wardley components. A Sankey
+  flow adds the nodes it names. A Wardley map has visibility before evolution, as Mermaid does, and a quadrant chart x before y.
+- **Boxes and lines.** `Edge`, `Style`, `Link` and `Subgraph` as in the flowchart, with the words of the type. `Path` adds what is missing, in
+  flowcharts, state diagrams and agentflows, where a step in a row has an obvious kind.
+- **Grammars.** A lambda is a part of the rule. The parts in it follow each other; in `Choice` each one is an alternative.
 
 | Type | Decision | Reason |
 |---|---|---|

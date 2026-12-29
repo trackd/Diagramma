@@ -20,7 +20,7 @@ public sealed class SettingsTests {
         yield return ("flowchart", MermaidDiagram.Flowchart(DiagramDirection.LeftToRight, settings).Nodes("a", "b", "c").Edge("a", "b").Edge("a", "c").Edge("c", "b"));
         yield return ("sequence", MermaidDiagram.Sequence(settings).Participant("a").Participant("b").Message("a", "b", "hi"));
         yield return ("pie", MermaidDiagram.PieChart(settings: settings).Slice("a", 1).Slice("b", 2));
-        yield return ("entity", MermaidDiagram.EntityDiagram(settings).Entity("a").Entity("b").OneToMany("a", "b", "has"));
+        yield return ("entity", MermaidDiagram.EntityDiagram(settings: settings).Entity("a").Entity("b").OneToMany("a", "b", "has"));
         yield return ("class", MermaidDiagram.ClassDiagram(settings: settings).Class("a").Class("b").Inherits("a", "b"));
         yield return ("state", MermaidDiagram.StateDiagram(settings: settings).State("a").State("b").State("c").Transition("a", "b").Transition("a", "c").Transition("c", "b"));
         yield return ("gantt", MermaidDiagram.Gantt(settings).Task("a", new DateOnly(2026, 1, 5), TimeSpan.FromDays(2)));

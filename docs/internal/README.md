@@ -8,6 +8,7 @@ Notes for the people who work on Diagramma. What a user needs is in [the guide](
 - [limits.md](limits.md): every limit with its reason and measurements, and which call applies which.
 - [ast-audit.md](ast-audit.md): what each parser and model covers, and the evidence.
 - [fluent-api-design.md](fluent-api-design.md): why the builders are as they are, and what they cost.
+- [csharp-fallbacks.md](csharp-fallbacks.md): what "Copy as C#" has no builder call for, per type.
 - [reviews](reviews): the architecture, the look against Mermaid 13, and terminal text.
 - [benchmarks](benchmarks): measured runs, by date.
 - [history](history): finished plans, and every change before the first preview.

@@ -7,7 +7,12 @@ namespace Diagramma.Mermaid;
 public sealed class EntityDiagramBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "}\n", namesAreIds: false);
 
-    internal EntityDiagramBuilder() : base("erDiagram\n", s_syntax) { }
+    private readonly DiagramDirection _direction;
+
+    internal EntityDiagramBuilder(DiagramDirection direction) : base("erDiagram\n", s_syntax) {
+        _direction = direction;
+        Start();
+    }
 
     /// <summary>Adds an entity without fields.</summary>
     /// <param name="name">Its name, which is also what it shows.</param>
@@ -133,6 +138,14 @@ public sealed class EntityDiagramBuilder : MermaidBuilder {
     }
 
     private protected override string Missing => "with Entity.";
+
+    private protected override void Start() {
+        if (_direction == DiagramDirection.TopToBottom)
+            return;
+        Source.Elements.Write("direction ");
+        Source.Elements.Write(SourceWriter.DirectionName(_direction));
+        Source.Elements.Write('\n');
+    }
 
     private void Declare(string name) {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

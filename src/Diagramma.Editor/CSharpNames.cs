@@ -58,6 +58,7 @@ internal static class CSharpNames {
     public const string Box = nameof(SequenceBuilder.Box), Call = nameof(SequenceBuilder.Call), Reply = nameof(SequenceBuilder.Reply), Send = nameof(SequenceBuilder.Send), Message = nameof(SequenceBuilder.Message);
     public const string Create = nameof(SequenceBuilder.Create), Destroy = nameof(SequenceBuilder.Destroy), DestroySelf = nameof(SequenceBuilder.DestroySelf);
     public const string Activate = nameof(SequenceBuilder.Activate), Deactivate = nameof(SequenceBuilder.Deactivate);
+    public const string AutoNumber = nameof(SequenceBuilder.AutoNumber);
     public const string NoteLeft = nameof(SequenceBuilder.NoteLeft), NoteRight = nameof(SequenceBuilder.NoteRight), NoteOver = nameof(SequenceBuilder.NoteOver);
     public const string Loop = nameof(SequenceBuilder.Loop), Opt = nameof(SequenceBuilder.Opt), Break = nameof(SequenceBuilder.Break), Rect = nameof(SequenceBuilder.Rect);
     public const string Alt = nameof(SequenceBuilder.Alt), Else = nameof(SequenceAltBuilder.Else), Par = nameof(SequenceBuilder.Par), And = nameof(SequenceParBuilder.And);

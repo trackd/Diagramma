@@ -9,6 +9,7 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
     private const string Turned = "The builder writes some relations from the other end: they mean the same, but the two classes can change places.";
     private readonly Dictionary<string, List<SyntaxNode>> _members = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _labels = new(StringComparer.Ordinal);
+    private readonly HashSet<int> _related = Lines(model, SyntaxKind.ClassRelation);
 
     protected override string Factory => $"{CSharpNames.ClassDiagram}({Direction()})";
 
@@ -60,8 +61,11 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
 
     private void Classes(SyntaxNode parent) {
         foreach (SyntaxNode node in parent.Children()) {
-            if (node.Kind == SyntaxKind.ClassNode)
+            if (node.Kind == SyntaxKind.ClassNode) {
+                if (!_related.Contains(node.Line))
+                    Comments(node);
                 Class(node.As<ClassNode>().Id.ToString());
+            }
             else if (node.Kind == SyntaxKind.ClassNamespace) {
                 var space = node.As<ClassNamespace>();
                 // The builder has one level, and Mermaid reads a dot in a name as another: Raw puts the classes in their places.
@@ -69,6 +73,7 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
                 if (isNested)
                     ClassesUnder(node);
                 else {
+                    Comments(node);
                     Code.Open(CSharpNames.Namespace, "space", Text(Decode(space.HasLabel ? space.Label : space.Name)));
                     Classes(node);
                     Code.Close();
@@ -128,6 +133,7 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
         }
         Code.Open(isInterface ? CSharpNames.Interface : CSharpNames.Class, "type", Text(id), label);
         foreach (SyntaxNode node in members[(isInterface ? 1 : 0)..]) {
+            Comments(node);
             if (node.Kind == SyntaxKind.ClassAnnotation)
                 Code.Call(CSharpNames.Annotation, Text(Decode(node.As<ClassAnnotation>().Name)));
             else
@@ -188,6 +194,8 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
     }
 
     private void Statement(SyntaxNode node) {
+        if (node.Kind is SyntaxKind.ClassRelation or SyntaxKind.ClassNote)
+            Comments(node);
         switch (node.Kind) {
             case SyntaxKind.ClassRelation:
                 Relation(node.As<ClassRelation>());

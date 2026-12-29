@@ -180,6 +180,75 @@ public class NestedGenerationBenchmarks {
     }
 }
 
+/// <summary>Boxes with edges between them: systems, agents, use cases and services, each part in a container of its own.</summary>
+[MemoryDiagnoser]
+[ShortRunJob(RuntimeMoniker.Net10_0)]
+public class BoxGenerationBenchmarks {
+    private readonly ArrayBufferWriter<char> _destination = new(1 << 17);
+    private readonly C4Builder _systems = MermaidDiagram.C4();
+    private readonly AgentflowBuilder _agents = MermaidDiagram.Agentflow();
+    private readonly UseCaseBuilder _uses = MermaidDiagram.UseCase();
+    private readonly BlockBuilder _blocks = MermaidDiagram.Block();
+    private (string Group, string Part)[] _names = [];
+
+    [Params(10, 100)]
+    public int Parts { get; set; }
+
+    [GlobalSetup]
+    public void Setup() => _names = [.. Enumerable.Range(0, Parts).Select(index => ("group" + index.ToString(CultureInfo.InvariantCulture), "part" + index.ToString(CultureInfo.InvariantCulture)))];
+
+    /// <summary>The call for a list, whose lambda gets the item, so that it needs nothing from around it.</summary>
+    [Benchmark(Baseline = true)]
+    public int Lists() {
+        Clear();
+        _systems.Boundaries(_names, static item => item.Group, static (inner, item) => inner.System(item.Part)).Relations(_names, static item => item.Part, static _ => "part0", static _ => "uses");
+        _agents.Flows(_names, static item => item.Group, static (inner, item) => inner.Task(item.Part)).Edges(_names, static item => item.Part, static _ => "part0");
+        _uses.Boundaries(_names, static item => item.Group, static (inner, item) => inner.UseCase(item.Part)).Edges(_names, static item => item.Part, static _ => "part0");
+        _blocks.Groups(_names, static item => item.Group, static (inner, item) => inner.Block(item.Part)).Edges(_names, static item => item.Part, static _ => "part0");
+        return Write();
+    }
+
+    [Benchmark]
+    public int LambdasThatCapture() {
+        Clear();
+        foreach ((string group, string part) in _names) {
+            _systems.Boundary(group, inner => inner.System(part)).Relation(part, "part0", "uses");
+            _agents.Flow(group, flow => flow.Task(part)).Edge(part, "part0");
+            _uses.Boundary(group, inner => inner.UseCase(part)).Edge(part, "part0");
+            _blocks.Group(group, inner => inner.Block(part)).Edge(part, "part0");
+        }
+        return Write();
+    }
+
+    [Benchmark]
+    public int Variables() {
+        Clear();
+        foreach ((string group, string part) in _names) {
+            _systems.InBoundary(group).System(part).Relation(part, "part0", "uses");
+            _agents.InFlow(group).Task(part).Edge(part, "part0");
+            _uses.InBoundary(group).UseCase(part).Edge(part, "part0");
+            _blocks.InGroup(group).Block(part).Edge(part, "part0");
+        }
+        return Write();
+    }
+
+    private void Clear() {
+        _systems.Clear();
+        _agents.Clear();
+        _uses.Clear();
+        _blocks.Clear();
+    }
+
+    private int Write() {
+        _destination.ResetWrittenCount();
+        _systems.WriteTo(_destination);
+        _agents.WriteTo(_destination);
+        _uses.WriteTo(_destination);
+        _blocks.WriteTo(_destination);
+        return _destination.WrittenCount;
+    }
+}
+
 /// <summary>What writing and parsing the source add to a drawing made by a builder.</summary>
 [MemoryDiagnoser]
 [ShortRunJob(RuntimeMoniker.Net10_0)]

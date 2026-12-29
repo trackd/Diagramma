@@ -145,7 +145,7 @@ public class GeneratedModelTests {
                     _ = chart.Relation(from, to, $"line {i}", kinds[random.Next(kinds.Length)], "1", "*");
                 }
                 string? tip = Tip();
-                return (chart.Link("N0", Url("N0", tip), tip), parts);
+                return (chart.Link("N0", Url("N0", tip), tip).Style(new MermaidStyle { Fill = Ink(), StrokeWidth = 2 }, "N1", "N2"), parts);
             }
             case "state": {
                 StateDiagramBuilder chart = MermaidDiagram.StateDiagram().Composite("Whole", "The whole", whole => _ = whole.State(Name(0), "first").State(Name(1)).Transition("N0", "N1"));
@@ -161,10 +161,10 @@ public class GeneratedModelTests {
                 parts.Add($"N2@{url}@{tip ?? url}"); // Mermaid's grammar needs a tooltip here: the address when none is given.
                 _ = chart.Transition("Whole", "N2").Link("N2", url, tip);
                 parts.Add("Whole>N2");
-                return (chart, parts);
+                return (chart.Style(new MermaidStyle { Fill = Ink(), Text = Ink() }, "N0", "N2"), parts);
             }
             case "sequence": {
-                SequenceBuilder chart = MermaidDiagram.Sequence();
+                SequenceBuilder chart = MermaidDiagram.Sequence().AutoNumber();
                 _ = chart.Box("Team", box => _ = box.Participant(Name(0), "first").Actor(Name(1), "second"), new RgbaColor(Ink()));
                 for (int i = 2; i < nodes; i++)
                     _ = chart.Participant(Name(i));
@@ -182,11 +182,11 @@ public class GeneratedModelTests {
                         5 => chart.Break("stop", body => Say(body, "in a break")),
                         _ => chart.Rect(new RgbaColor(Ink()), body => Say(body, "in a ground")),
                     };
-                Say(chart, "at the end");
+                Say(chart.AutoNumber(random.Next(99), random.Next(1, 9)), "at the end");
                 return (chart, parts);
             }
             case "entity": {
-                EntityDiagramBuilder chart = MermaidDiagram.EntityDiagram();
+                EntityDiagramBuilder chart = MermaidDiagram.EntityDiagram((DiagramDirection)random.Next(4));
                 EntityCardinality[] ends = [.. Enum.GetValues<EntityCardinality>().Where(end => end != EntityCardinality.Parent)];
                 for (int i = 0; i < nodes; i++)
                     _ = chart.Entity(Name(i), fields => _ = fields.PrimaryKey("id", "int").ForeignKey("other", "int"));

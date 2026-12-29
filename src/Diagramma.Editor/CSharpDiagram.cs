@@ -334,8 +334,9 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
             }
             case SyntaxKind.StyleStatement: {
                 var style = node.As<StyleStatement>();
-                if (Model.Type is not ("flowchart" or "swimlane" or "block" or "requirement" or "usecase" or "agentflow") || !TryStyle(style.Declarations, out string? given) || !AllKnown(style.Targets)) {
-                    RawStatement($"style {Ids(style.Targets)} {style.Value}", Model.Type is "flowchart" or "swimlane" or "block" or "requirement" or "usecase" or "agentflow"
+                bool hasStyle = Model.Type is "flowchart" or "swimlane" or "block" or "requirement" or "usecase" or "agentflow" or "class" or "state";
+                if (!hasStyle || !TryStyle(style.Declarations, out string? given) || !AllKnown(style.Targets)) {
+                    RawStatement($"style {Ids(style.Targets)} {style.Value}", hasStyle
                         ? "MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles." : "This type's builder has no call for style: Raw has it.");
                     return true;
                 }

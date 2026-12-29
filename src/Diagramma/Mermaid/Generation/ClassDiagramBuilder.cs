@@ -235,6 +235,14 @@ public sealed partial class ClassDiagramBuilder : MermaidBuilder {
         return BuilderParts.Open(ref _diagram._namespaces, _diagram, entry.Number, static (diagram, part) => new ClassDiagramBuilder(diagram, part));
     }
 
+    /// <summary>Gives classes colours. A later style adds to an earlier one.</summary>
+    /// <param name="style">The colours and lines.</param>
+    /// <param name="names">Their names.</param>
+    public ClassDiagramBuilder Style(MermaidStyle style, params ReadOnlySpan<string> names) {
+        BuilderParts.Style(Source, style, names);
+        return this;
+    }
+
     internal SourceText Member(int container) => Source.Containers.Line(container);
 
     private protected override string Missing => "with Class, Interface or Enumeration.";

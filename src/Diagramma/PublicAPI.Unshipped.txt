@@ -18,6 +18,7 @@ Diagramma.Charts.ChartHit
 Diagramma.Charts.ChartHit.ChartHit() -> void
 Diagramma.Charts.ChartHit.Equals(Diagramma.Charts.ChartHit other) -> bool
 Diagramma.Mermaid.AgentflowBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
 Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
 Diagramma.Imaging.ImageRenderer.RenderSvg(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
@@ -329,6 +330,8 @@ Diagramma.Mermaid.RailroadPartBuilder.Special(string! text) -> Diagramma.Mermaid
 Diagramma.Mermaid.RailroadPartBuilder.Terminal(string! text) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.Terminals(params System.ReadOnlySpan<string!> texts) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.ZeroOrMore(System.Action<Diagramma.Mermaid.RailroadPartBuilder!>! parts) -> Diagramma.Mermaid.RailroadPartBuilder!
+Diagramma.Mermaid.SequenceBuilder.AutoNumber() -> Diagramma.Mermaid.SequenceBuilder!
+Diagramma.Mermaid.SequenceBuilder.AutoNumber(int start, int step = 1) -> Diagramma.Mermaid.SequenceBuilder!
 Diagramma.Mermaid.StateDiagramBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.StateDiagramBuilder!
 Diagramma.Mermaid.PacketBuilder
 Diagramma.Mermaid.PacketBuilder.Field(string! label, int bits) -> Diagramma.Mermaid.PacketBuilder!
@@ -370,6 +373,7 @@ Diagramma.Mermaid.RequirementRisk
 Diagramma.Mermaid.RequirementRisk.High = 2 -> Diagramma.Mermaid.RequirementRisk
 Diagramma.Mermaid.RequirementRisk.Low = 0 -> Diagramma.Mermaid.RequirementRisk
 Diagramma.Mermaid.RequirementRisk.Medium = 1 -> Diagramma.Mermaid.RequirementRisk
+Diagramma.Mermaid.StateDiagramBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.StateDiagramBuilder!
 Diagramma.Mermaid.TimelineBuilder
 Diagramma.Mermaid.TimelineBuilder.InSection(string! title) -> Diagramma.Mermaid.TimelineBuilder!
 Diagramma.Mermaid.TimelineBuilder.Period(Diagramma.Mermaid.MermaidLabel name, params System.ReadOnlySpan<Diagramma.Mermaid.MermaidLabel> events) -> Diagramma.Mermaid.TimelineBuilder!
@@ -582,6 +586,7 @@ static Diagramma.Charts.TimeSeries.ToSeconds(System.DateTimeOffset time) -> doub
 static Diagramma.Charts.TimeSeries.ToTime(double seconds) -> System.DateTimeOffset
 Diagramma.Charts.TimeSeries.Version.get -> long
 Diagramma.Charts.TimeSeries.Window.get -> System.TimeSpan?
+static Diagramma.Mermaid.MermaidDiagram.EntityDiagram(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.EntityDiagramBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Arrange(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene?
 static Diagramma.Mermaid.MermaidDiagram.Arrange(string! source, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene!
 static Diagramma.Mermaid.MermaidDiagram.ArrangeText(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.TextScene?
@@ -4204,7 +4209,6 @@ static Diagramma.Mermaid.MermaidBuilderExtensions.Raw<TBuilder>(this TBuilder! b
 static Diagramma.Mermaid.MermaidBuilderExtensions.Settings<TBuilder>(this TBuilder! builder, Diagramma.Mermaid.MermaidSettings? settings) -> TBuilder!
 static Diagramma.Mermaid.MermaidBuilderExtensions.Title<TBuilder>(this TBuilder! builder, string! title) -> TBuilder!
 static Diagramma.Mermaid.MermaidDiagram.ClassDiagram(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.ClassDiagramBuilder!
-static Diagramma.Mermaid.MermaidDiagram.EntityDiagram(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.EntityDiagramBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Flowchart(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.FlowchartBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Gantt(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.GanttBuilder!
 static Diagramma.Mermaid.MermaidDiagram.PieChart(bool showValues = false, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.PieChartBuilder!

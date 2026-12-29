@@ -187,6 +187,49 @@ public sealed partial class CSharpTests {
         Assert.Contains("StateDiagram()\n    .Start(\"Draft\")\n    .Path(\"Draft\", \"Sent\", \"Paid\")\n    .End(\"Paid\");\n", small.RootElement.GetProperty("code").GetString(), StringComparison.Ordinal);
     }
 
+    /// <summary>Each comment names a word of the line below it, in the source and then in the program.</summary>
+    [Theory]
+    [InlineData("sequenceDiagram\n  %% Ann\n  participant A as Ann\n  %% Bob\n  actor B as Bob\n  %% hello\n  A->>B: hello\n  %% ready\n  alt ready\n    %% yes\n    B-->>A: yes\n  else busy\n    %% later\n    B-->>A: later\n  end\n  %% thinks\n  Note over A: thinks")]
+    [InlineData("classDiagram\n  %% Order\n  class Order {\n    %% Id\n    +int Id\n    %% Pay\n    +Pay()\n  }\n  %% Line\n  class Line\n  %% has\n  Order --> Line : has\n  %% remember\n  note for Order \"remember\"")]
+    [InlineData("erDiagram\n  %% ORDER\n  ORDER {\n    int id PK\n    %% total\n    int total\n  }\n  %% places\n  CUSTOMER ||--o{ ORDER : places")]
+    [InlineData("gantt\n  dateFormat YYYY-MM-DD\n  %% Build\n  section Build\n  %% code\n  Write :code, 2026-01-05, 5d\n  %% test\n  Try it :test, after code, 3d")]
+    [InlineData("pie\n  %% Paid\n  \"Paid\" : 42\n  %% Open\n  \"Open\" : 8")]
+    [InlineData("xychart\n  %% Month\n  x-axis Month [Jan, Feb]\n  %% sales\n  bar sales [1, 2]\n  %% costs\n  line costs [2, 1]")]
+    public void Program_KeepsCommentsAboveWhatTheyAreAbout(string source) {
+        using var engine = new EditorEngine();
+        using var answer = JsonDocument.Parse(engine.CSharp(source));
+        string[] lines = answer.RootElement.GetProperty("code").GetString()!.Split('\n');
+        string[] said = [.. source.Split('\n').Where(line => line.TrimStart().StartsWith("%%", StringComparison.Ordinal)).Select(line => line.Trim(' ', '%'))];
+        foreach (string word in said) {
+            int at = Array.FindIndex(lines, line => line.Trim() == "// " + word);
+            Assert.True(at >= 0 && lines[at + 1].Contains(word, StringComparison.Ordinal), $"{word}:\n{string.Join('\n', lines)}");
+        }
+    }
+
+    private static string Folder([System.Runtime.CompilerServices.CallerFilePath] string file = "") => Path.GetDirectoryName(file)!;
+
+    /// <summary>
+    /// The page says what every program of the corpus does without a builder's call. After a change, run this test with
+    /// DIAGRAMMA_WRITE_FALLBACKS=1 to write the page, and read what is new on it.
+    /// </summary>
+    [Fact]
+    public void FallbackPage_IsCurrent() {
+        string path = Path.Combine(Folder(), "..", "..", "docs", "internal", "csharp-fallbacks.md");
+        string page = File.ReadAllText(path).ReplaceLineEndings("\n");
+        var table = new StringBuilder();
+        foreach (IGrouping<string, Program> type in Programs.Value.GroupBy(program => program.Type).OrderBy(type => type.Key, StringComparer.Ordinal)) {
+            _ = table.Append(System.Globalization.CultureInfo.InvariantCulture, $"| **{type.Key}** | {type.Count(program => program.Notes.Length == 0)} of {type.Count()} | |\n");
+            foreach (IGrouping<string, string> note in type.SelectMany(program => program.Notes.Distinct()).GroupBy(note => note).OrderByDescending(note => note.Count()).ThenBy(note => note.Key, StringComparer.Ordinal))
+                _ = table.Append(System.Globalization.CultureInfo.InvariantCulture, $"| | {note.Count()} | {note.Key.Replace("|", "\\|", StringComparison.Ordinal)} |\n");
+        }
+        const string Head = "|---|---|---|\n";
+        string expected = page[..(page.IndexOf(Head, StringComparison.Ordinal) + Head.Length)] + table;
+        if (Environment.GetEnvironmentVariable("DIAGRAMMA_WRITE_FALLBACKS") == "1")
+            File.WriteAllText(path, expected);
+        else
+            Assert.Equal(expected, page);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("hello")]

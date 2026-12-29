@@ -24,8 +24,9 @@ public static class MermaidDiagram {
     public static PieChartBuilder PieChart(bool showValues = false, MermaidSettings? settings = null) => With(new PieChartBuilder(showValues), settings);
 
     /// <summary>Starts an entity relationship diagram.</summary>
+    /// <param name="direction">The direction the relationships run in.</param>
     /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
-    public static EntityDiagramBuilder EntityDiagram(MermaidSettings? settings = null) => With(new EntityDiagramBuilder(), settings);
+    public static EntityDiagramBuilder EntityDiagram(DiagramDirection direction = DiagramDirection.TopToBottom, MermaidSettings? settings = null) => With(new EntityDiagramBuilder(direction), settings);
 
     /// <summary>Starts a class diagram.</summary>
     /// <param name="direction">The direction the relations run in.</param>

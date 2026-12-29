@@ -7,8 +7,9 @@ namespace Diagramma.Editor;
 /// <summary>An entity relationship diagram as C#: the entities with their fields, then the relationships.</summary>
 internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CSharpDiagram(model, code) {
     private readonly Dictionary<string, List<EntityField>> _fields = new(StringComparer.Ordinal);
+    private readonly HashSet<int> _related = Lines(model, SyntaxKind.EntityRelationship);
 
-    protected override string Factory => $"{CSharpNames.EntityDiagram}()";
+    protected override string Factory => $"{CSharpNames.EntityDiagram}({Direction()})";
 
     // This builder writes each name as it is, in quotes.
     protected override string Declare(List<string> names, Func<int, string> label) => "";
@@ -29,8 +30,6 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
             AddName(entity.Id);
             Entity(entity);
         }
-        if (Model.Direction != "TB")
-            Raw($"direction {Model.Direction}", "The builder has no direction: Raw has it.");
         foreach (SyntaxNode node in Model.Diagram.Children()) {
             if (node.Kind == SyntaxKind.EntitySubgraph)
                 Subgraph(node.As<EntitySubgraph>());
@@ -42,11 +41,14 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
     private static string Quoted(string name) => $"\"{name}\"";
 
     private void Entity(Element entity) {
+        if (!_related.Contains(entity.Node.Line))
+            Comments(entity.Node);
         if (!_fields.TryGetValue(entity.Id, out List<EntityField>? fields))
             Code.Call(CSharpNames.Entity, Text(Decode(entity.Id)));
         else {
             Code.Open(CSharpNames.Entity, "entity", Text(Decode(entity.Id)));
             foreach (EntityField field in fields) {
+                Comments(field.Node);
                 string name = Text(Word(field.Name)), type = Text(Word(field.Type));
                 string? comment = field.HasComment ? Text(Decode(field.Comment.Trim('"'))) : null;
                 if (comment is null && field.Keys is EntityKeys.Primary or EntityKeys.Foreign && comment is null)
@@ -106,6 +108,7 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
     }
 
     private void Relationship(EntityRelationship relation) {
+        Comments(relation.Node);
         string source = Model.Document.Source;
         string from = relation.FromSpan.Of(source).Trim('"').ToString(), to = relation.ToSpan.Of(source).Trim('"').ToString();
         ReadOnlySpan<char> label = relation.Label.Trim('"');

@@ -275,6 +275,29 @@ public partial class SequenceBuilder : MermaidBuilder {
         return Diagram;
     }
 
+    /// <summary>Numbers the messages from here on. If they had numbers before, it goes on counting.</summary>
+    public SequenceBuilder AutoNumber() {
+        Source.Steps.Write("autonumber\n");
+        return Diagram;
+    }
+
+    /// <summary>Numbers the messages from here on, from a number of your own.</summary>
+    /// <param name="start">The number of the next message.</param>
+    /// <param name="step">How much each number is above the last.</param>
+    public SequenceBuilder AutoNumber(int start, int step = 1) {
+        ArgumentOutOfRangeException.ThrowIfNegative(start);
+        ArgumentOutOfRangeException.ThrowIfLessThan(step, 1);
+        SourceText output = Source.Steps;
+        output.Write("autonumber ");
+        output.Write(start);
+        if (step != 1) {
+            output.Write(' ');
+            output.Write(step);
+        }
+        output.Write('\n');
+        return Diagram;
+    }
+
     private protected override void WriteRaw(string source) => SourceWriter.Raw(Source.Steps, source);
 
     private protected override string Missing => "with Participant, Actor, Database or Queue.";
