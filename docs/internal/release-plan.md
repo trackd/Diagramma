@@ -99,10 +99,15 @@ layout. A narrow host that shrinks text is the host's decision.
         on every system.
   - [ ] By the owner, once the repository is public: the environment `psgallery` with the secret `PSGALLERY_API_KEY`, then `powershell.yml` with
         `publish`. It has not run on GitHub yet. After that the guide's "Get the module" can say `Install-PSResource Diagramma`.
+- [ ] The command line, in 0.1: `src/Diagramma.Cli`, the .NET tool `Diagramma.Cli` ([guide](../guide/command-line.md)).
+  - [x] Drawing with mmdc's options, `docs`, `projects` and `mcp`, with tests. `nuget.yml` packs it beside the other two.
+  - [ ] Whether `mcp` stays written by hand or takes the ModelContextProtocol package: by measure.
+  - [ ] The same pictures from `diagramma docs` on Linux as on Windows.
+  - [ ] By the owner, before the first `publish`: nuget.org's trusted publishing policy has to cover `Diagramma.Cli` too.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on
       GitHub while the repository is private (owner), so it will likely lapse on 2027-01-05. Once public: start it again on nuget.org's
       Trusted Publishing page, then run the workflow with `check`, which publishes nothing, or go straight to `publish`.
-- [ ] At release, by the owner: make the repository public, set the repository variable `CI` to `on`, publish both packages (Actions > NuGet >
+- [ ] At release, by the owner: make the repository public, set the repository variable `CI` to `on`, publish the packages (Actions > NuGet >
       `publish`, with the version; it refuses while the repository is private or on another branch) and the draft release it leaves, then the
       pages. The
       workflow (`.github/workflows/ci.yml`) is there and skips every job without the variable: tests, the hash of every drawing on x64

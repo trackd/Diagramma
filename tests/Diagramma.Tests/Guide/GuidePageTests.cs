@@ -23,6 +23,10 @@ public sealed partial class GuidePageTests {
     [GeneratedRegex(@"\]\((?<target>[^)#\s]+)(?:#[^)]*)?\)")]
     private static partial Regex Link();
 
+    /// <summary>Markdown that a page shows as text, whose links are examples.</summary>
+    [GeneratedRegex(@"^`{4}markdown\n.*?^`{4}\n", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex Sample();
+
     public static TheoryData<string> Pages() => [.. Directory.GetFiles(Folder, "*.md").Select(static path => Path.GetFileName(path))];
 
     internal static string Page(string name) => Read(Path.Combine(Folder, name));
@@ -63,7 +67,7 @@ public sealed partial class GuidePageTests {
     [Theory]
     [MemberData(nameof(Pages))]
     public void EveryLink_LeadsToAFile(string page) {
-        foreach (Match link in Link().Matches(Read(Path.Combine(Folder, page)))) {
+        foreach (Match link in Link().Matches(Sample().Replace(Read(Path.Combine(Folder, page)), ""))) {
             string target = link.Groups["target"].Value;
             Assert.True(target.StartsWith("https://", StringComparison.Ordinal) || File.Exists(Path.Combine(Folder, target)), $"{page}: {target}");
         }

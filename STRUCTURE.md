@@ -22,6 +22,8 @@ src/Diagramma.Editor.Web/                     the live editor: Diagramma.Editor 
   wwwroot/element/                            <diagramma-editor>, for any page: docs/guide/editor.md; the publish puts the WebAssembly in its browser/
   wwwroot/                                    our own page around it: drafts, links, the site's colours
   DevServer/ tests/ wwwroot/                  the page's calls on ordinary .NET, the tests in Chromium, and the page itself
+src/Diagramma.Cli/                            the command line, the .NET tool Diagramma.Cli: docs/guide/command-line.md. Projects/ reads solutions, Mcp/ is the server, Docs/ finds the pictures of Markdown
+src/Shared/                                   what the command line and the PowerShell module both compile in: Markdown's diagrams, names, colours, what the terminal shows
 src/Diagramma.VSCode/                         the extension for VS Code around the element: docs/guide/vscode.md is its README; Build-Vsix.ps1 packs it, tests/ run the package
 src/Diagramma.Fonts.Windows/                  optional Windows Desktop system-font resolver (WPF; not Native AOT)
 ```

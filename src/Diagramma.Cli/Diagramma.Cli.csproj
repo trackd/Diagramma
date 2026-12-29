@@ -4,6 +4,8 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>Diagramma.Cli</RootNamespace>
     <PackageId>Diagramma.Cli</PackageId>
+    <!-- nuget.org shows how to set it up in an assistant, from .mcp/server.json. PackAsTool adds the type of a tool. -->
+    <PackageType>McpServer</PackageType>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>diagramma</ToolCommandName>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -15,10 +17,13 @@
     <!-- A short run: ready code at once is worth more than the best code later. -->
     <TieredPGO>false</TieredPGO>
     <IncludeSymbols>false</IncludeSymbols>
+    <!-- Not the libraries' documentation and symbols, which are most of the size. -->
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE*" Pack="true" PackagePath="\" />
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include=".mcp/server.json" Pack="true" PackagePath="/.mcp/" />
     <ProjectReference Include="../Diagramma/Diagramma.csproj" />
     <ProjectReference Include="../Diagramma.Editor/Diagramma.Editor.csproj" />
     <Compile Include="../Shared/*.cs" LinkBase="Shared" />

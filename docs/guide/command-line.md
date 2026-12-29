@@ -1,0 +1,159 @@
+# The command line
+
+`diagramma` draws Mermaid diagrams from a terminal, a script or a build. It takes the options of Mermaid's own command, `mmdc`, and
+needs no browser and no Node.js. It is a .NET tool and needs the .NET 10 SDK:
+
+```text
+dotnet tool install --global Diagramma.Cli
+```
+
+Without installing it, the SDK runs it once: `dnx Diagramma.Cli flow.mmd`.
+
+| Command | What it does |
+|---|---|
+| `diagramma flow.mmd` | draws a diagram in the terminal or to a file |
+| `diagramma docs docs/` | keeps the pictures of Markdown files up to date with their diagrams |
+| `diagramma projects My.slnx` | draws the projects of a solution and what they refer to |
+| `diagramma mcp` | lets an AI assistant check and draw diagrams |
+
+`diagramma --help` and `diagramma docs --help` list the options.
+
+## Draw a diagram
+
+With the file `flow.mmd`:
+
+```text
+flowchart LR
+Cart --> Paid
+```
+
+```sh
+diagramma flow.mmd
+```
+
+```text
+┌──────┐      ┌──────┐
+│ Cart │─────▶│ Paid │
+└──────┘      └──────┘
+```
+
+In a terminal that is known to show pictures you get a picture. `-e txt` always gives text. If the characters come out wrong on
+Windows, run `chcp 65001` first, or add `--charset ascii`.
+
+The ending of the output file says what to write: `.svg`, `.png` or `.txt`.
+
+```sh
+diagramma flow.mmd -o flow.svg
+diagramma flow.mmd -o flow.png -s 2 -t dark
+diagramma flow.mmd -o - -e svg -b transparent
+diagramma - -e txt < flow.mmd
+```
+
+`-` stands for what is piped in or out. A Markdown file gets a picture for each of its diagrams, and a copy of the text that shows
+them:
+
+```sh
+diagramma readme.md -o out.md -a images
+```
+
+## Mistakes
+
+A mistake is written in the form that build tools and editors know, with the file, the line and the column:
+
+```text
+flow.mmd(2,5): error MD102: …
+```
+
+| Exit code | Meaning |
+|---|---|
+| 0 | all is well |
+| 1 | a diagram has a mistake, or a check found something |
+| 2 | the arguments are wrong, or a file can't be read or written |
+
+A diagram with a mistake writes no file, so an older picture stays as it is.
+
+## Keep the pictures of your documents up to date
+
+GitHub draws a `mermaid` block itself. NuGet, a PDF or a wiki may not. Put a picture right above the block:
+
+````markdown
+![Order flow](images/order-flow.svg)
+
+<details><summary>Source</summary>
+
+```mermaid
+flowchart LR
+Cart --> Paid
+```
+
+</details>
+````
+
+```sh
+diagramma docs readme.md docs
+diagramma docs readme.md docs --check
+```
+
+The first draws every picture that is missing or old. The second writes nothing and ends with 1 if the first would have something to do, so
+a build fails when somebody changes a diagram and forgets its picture.
+
+- A block belongs to the image right above it. Only blank lines and the opening of a `<details>` may stand between them.
+- The image is an `.svg` or `.png` in the folder that you named. For a single file that is the current folder if the file is in it, and
+  else the file's own folder. Nothing is written anywhere else, and the Markdown is never changed.
+- A block without an image is only checked for mistakes.
+- A picture that `diagramma docs` didn't make is not replaced, unless you say `--force`.
+- If you write something between a picture and its diagram, the picture is no longer drawn. You get a warning, and `--check` fails.
+- The pictures are the same on every machine and every day. A Gantt chart has no line for today here.
+- Give `--check` the same options for the look as you gave the first command, such as `-t` and `-b`.
+
+## Draw your projects
+
+```sh
+diagramma projects My.slnx -o projects.svg
+diagramma projects . --packages --direction LR
+diagramma projects My.slnx -o projects.mmd
+```
+
+It takes a `.slnx`, a `.sln`, a project or a folder. The folders of the solution become groups. `--packages` adds the NuGet packages with their
+versions, and `-o projects.mmd` writes the Mermaid text.
+
+The files are read as they are, without MSBuild. Conditions, properties and imported files are not looked at. A reference that can't
+be followed is drawn with a dashed line, and a warning names it.
+
+## For AI assistants
+
+`diagramma mcp` is a server for the Model Context Protocol. An assistant can use it to check the diagrams that it writes, and to see them.
+Most assistants take a setting like this one:
+
+```json
+{
+  "mcpServers": {
+    "diagramma": { "command": "diagramma", "args": ["mcp"] }
+  }
+}
+```
+
+| Tool | What it does |
+|---|---|
+| `check_diagram` | lists the mistakes with their lines |
+| `draw_diagram` | gives a PNG or an SVG |
+| `diagram_types` | lists the types, with an example of each |
+
+It reads and writes no files and loads nothing from the network. Diagrams are drawn with the `Strict`
+[security profile](limits-and-security.md) and get ten seconds.
+
+## Coming from mmdc
+
+Most command lines work as they are, also `diagramma -i flow.mmd`, which writes `flow.mmd.svg`. These things differ:
+
+- **The page has the colour of the theme.** `mmdc` makes it white. `-b white` gives you that.
+- **`-s` takes whole numbers from 1 to 8.**
+- **`-w` is the width to fit into.** It is not the size of a browser window, and there is no height, so `-H` only gives a warning.
+- **There is no PDF.** Print the SVG from a browser.
+- **There are no style sheets and icon packs.** `--cssFile` and `--iconPacks` are errors. Use a [theme](themes.md) and its variables.
+- **`-p`, the browser's settings, only gives a warning.**
+- **A diagram with a mistake gives no picture.** The message has its place.
+
+`-c` takes the same configuration file. What a diagram says itself wins over it, as in `mmdc`.
+
+`--security Strict` is for [diagrams from strangers](limits-and-security.md).
