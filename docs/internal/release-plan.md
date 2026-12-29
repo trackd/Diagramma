@@ -103,7 +103,7 @@ layout. A narrow host that shrinks text is the host's decision.
   - [x] Drawing with mmdc's options, `docs`, `projects` and `mcp`, with tests. `nuget.yml` packs it beside the other two.
   - [x] `mcp` is written by hand: it answers after 90 ms and adds no dependency.
   - [ ] `mcp` against a real client.
-  - [ ] The same pictures from `diagramma docs` on Linux as on Windows: sines are taken in double precision for it (`Angle`), since two
+  - [x] The same pictures on Linux as on Windows with x64 (2026-12-30: 12,980 SVGs the same to the byte, the PNGs to the pixel): sines are taken in double precision for it (`Angle`), since two
         systems differ in the last bit of a single one. macOS and ARM are not tested.
   - [ ] By the owner, before the first `publish`: nuget.org's trusted publishing policy has to cover `Diagramma.Cli` too.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on
