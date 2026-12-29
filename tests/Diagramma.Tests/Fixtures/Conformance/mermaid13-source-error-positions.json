@@ -21,7 +21,7 @@
  "radar":{"cases":4,"line":4,"column":4,"lines":[],"columns":[]},
  "railroad":{"cases":27,"line":27,"column":27,"lines":[],"columns":[]},
  "requirement":{"cases":9,"line":9,"column":9,"lines":[],"columns":[]},
- "sankey":{"cases":8,"line":8,"column":8,"lines":[],"columns":[]},
+ "sankey":{"cases":9,"line":9,"column":9,"lines":[],"columns":[]},
  "sequence":{"cases":12,"line":12,"column":12,"lines":[],"columns":[]},
  "state":{"cases":9,"line":9,"column":9,"lines":[],"columns":[]},
  "timeline":{"cases":4,"line":4,"column":4,"lines":[],"columns":[]},
@@ -35,6 +35,7 @@
  "zenuml":{"cases":351,"line":351,"column":349,"lines":[],"columns":["fixtures/ZenUml/argument-delimiters.json#arguments-frame-3","fixtures/ZenUml/argument-delimiters.json#arguments-frame-4"]}
 },"cases":[
  {"id":"fixtures/Fuzz/kanban-empty-anchor.mmd","module":"kanban","source":"kanban b@{&}","errorAt":["SHAPE_DATA",1,11]},
+ {"id":"fixtures/Fuzz/sankey-comment-before-an-entity-at-the-end.mmd","module":"sankey","source":"sankey\na,b %% c,2&#27;","errorAt":["UNEXPECTED",2,12]},
  {"id":"fixtures/Fuzz/state-lead-on-earlier-line.mmd","module":"state","source":"stateDiagram state\ne t{","errorAt":["MULTI_WORD_STATE",2,1]},
  {"id":"fixtures/Fuzz/wardley-note-at-end.mmd","module":"wardley","source":"wardley-beta\nnote","errorAt":["UNEXPECTED",2,5]},
  {"id":"fixtures/Fuzz/xychart-directive-in-number.mmd","module":"xychart","source":"xychart\ny-axis-1-->-%%{t}%%2","errorAt":["XYCHART_NO_PLOT",1,8]},
