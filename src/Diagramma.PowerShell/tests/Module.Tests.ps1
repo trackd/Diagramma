@@ -74,9 +74,7 @@ Describe 'The library' {
             'Charts.ChartView'                = 'hit testing and updates of a program with a window'
             'Editor.DiagramModel'             = 'finds what is at a place on the screen'
             'Editor.DiagramEdit.SetValues'    = 'numbers and dates by dragging, in an editor'
-            'Editor.DiagramEdit.AddAfter'     = 'newer than the commands: Edit-Diagram has no parameter for it yet'
-            'Editor.DiagramEdit.MoveUp'       = 'newer than the commands: Edit-Diagram has no parameter for it yet'
-            'Editor.DiagramEdit.MoveDown'     = 'newer than the commands: Edit-Diagram has no parameter for it yet'
+            'Editor.DiagramEdit.AddConfig'    = 'settings from outside a diagram, for a tool; -Config changes its own'
         }
         $reader = [System.Reflection.PortableExecutable.PEReader]::new([System.IO.File]::OpenRead([Diagramma.PowerShell.Diagram].Assembly.Location))
         $called = [System.Collections.Generic.HashSet[string]]::new()

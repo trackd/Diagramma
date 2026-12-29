@@ -87,6 +87,25 @@ Describe 'Edit-Diagram' {
         ($sequence | Edit-Diagram -Connect a -To b -Label 'before' -After -1 | Get-DiagramElement -Link).Label | Should -Be @('before', 'one', 'two')
     }
 
+    It 'adds behind an element and moves it' {
+        $pie = "pie`n'a' : 3`n'b' : 1"
+        $new = $pie | Edit-Diagram -Add 'new' -Behind a
+        ($new | Get-DiagramElement).Label | Should -Be @('a', 'new', 'b')
+        $element = $new | Get-DiagramElement | Where-Object -Property Label -EQ -Value 'new'
+        ($new | Edit-Diagram -Element $element -Move Up | Get-DiagramElement).Label | Should -Be @('new', 'a', 'b')
+        ($new | Edit-Diagram -Element $element -Move Down | Get-DiagramElement).Label | Should -Be @('a', 'b', 'new')
+        ($new | Edit-Diagram -Element $element -Label 'last' -Move Down | Get-DiagramElement).Label | Should -Be @('a', 'b', 'last')
+        Get-ThrownId { $new | Edit-Diagram -Element a, b -Move Up } | Should -Be 'OneAtATime'
+        Get-ThrownId { $new | Edit-Diagram -Add 'x' -Behind a -Kind slice } | Should -Be 'BehindAlone'
+    }
+
+    It 'finds elements by their text and changes several without a name of their own' {
+        $pie = "pie`n'a' : 3`n'b' : 1`n'b' : 2`n'c' : 4"
+        ($pie | Edit-Diagram -Element a, c -Label 'a longer text' | Get-DiagramElement).Label | Should -Be @('a longer text', 'b', 'b', 'a longer text')
+        ($pie | Edit-Diagram -Element c, a, a -Remove | Get-DiagramElement).Label | Should -Be @('b', 'b')
+        Get-WrittenError { [CmdletBinding()]param() $pie | Edit-Diagram -Element b -Label x } | Get-ErrorId | Should -Be 'ElementNotFound'
+    }
+
     It 'removes an element with its links' {
         $new = $flow | Edit-Diagram -Element B -Remove
         ($new | Get-DiagramElement).Id | Should -Be @('A', 'C')
@@ -108,7 +127,9 @@ Describe 'Edit-Diagram' {
         @{ Id = 'LinkNotFound'; Command = { [CmdletBinding()]param() $flow | Edit-Diagram -Link 9 -Reverse } }
         @{ Id = 'UnknownKind'; Command = { [CmdletBinding()]param() $flow | Edit-Diagram -Element A -Kind stadion } }
         @{ Id = 'NotEdited'; Command = { [CmdletBinding()]param() 'pie' | Edit-Diagram -Direction LeftToRight } }
-        @{ Id = 'NotEdited'; Command = { [CmdletBinding()]param() $flow | Edit-Diagram -Connect A -To Q } }
+        @{ Id = 'ElementNotFound'; Command = { [CmdletBinding()]param() $flow | Edit-Diagram -Connect A -To Q } }
+        @{ Id = 'NotEdited'; Command = { [CmdletBinding()]param() $flow | Edit-Diagram -Element A -Move Up } }
+        @{ Id = 'ElementNotFound'; Command = { [CmdletBinding()]param() 'pie' | Edit-Diagram -Add x -Behind Q } }
         @{ Id = 'ChartNotSupported'; Command = { [CmdletBinding()]param() 1 | New-DiagramChart | Edit-Diagram -Direction LeftToRight } }
     ) {
         Get-WrittenError $Command | Get-ErrorId | Should -Be $Id

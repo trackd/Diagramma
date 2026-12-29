@@ -27,15 +27,17 @@ Edit-Diagram -InputObject <psobject> [-Direction <DiagramDirection>] [-Theme <Me
 ### Add
 
 ```
-Edit-Diagram -InputObject <psobject> -Add <string> [-Id <string>] [-Kind <string>] [-Group <string>]
- [-After <int>] [-Fill <string>] [-Stroke <string>] [-TextColor <string>] [<CommonParameters>]
+Edit-Diagram -InputObject <psobject> -Add <string> [-Behind <string>] [-Id <string>]
+ [-Kind <string>] [-Group <string>] [-After <int>] [-Fill <string>] [-Stroke <string>]
+ [-TextColor <string>] [<CommonParameters>]
 ```
 
 ### Element
 
 ```
-Edit-Diagram -InputObject <psobject> -Element <string[]> [-Label <string>] [-Kind <string>]
- [-Group <string>] [-Fill <string>] [-Stroke <string>] [-TextColor <string>] [<CommonParameters>]
+Edit-Diagram -InputObject <psobject> -Element <string[]> [-Move <DiagramMove>] [-Label <string>]
+ [-Kind <string>] [-Group <string>] [-Fill <string>] [-Stroke <string>] [-TextColor <string>]
+ [<CommonParameters>]
 ```
 
 ### RemoveElement
@@ -109,6 +111,14 @@ Import-Diagram -Path ./flow.mmd | Edit-Diagram -Theme Forest -Config @{ flowchar
 
 Both go into the text, so other programs draw it so too.
 
+### Example 5: Add a slice to a pie and move it
+
+```powershell
+"pie`n'Paid' : 3`n'Open' : 1" | Edit-Diagram -Add 'Late' -Behind Paid | Edit-Diagram -Element Late -Move Up | Get-DiagramElement
+```
+
+The new slice gets a value like the one before it.
+
 ## PARAMETERS
 
 ### -Add
@@ -149,6 +159,27 @@ ParameterSets:
   ValueFromPipelineByPropertyName: false
   ValueFromRemainingArguments: false
 - Name: Connect
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Behind
+
+The element to add the new one behind, in a type without links such as a pie chart, a timeline or a mindmap. The new one is of the same kind, so -Kind and the other parameters for a new element do not go with it.
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Add
   Position: Named
   IsRequired: false
   ValueFromPipeline: false
@@ -224,7 +255,7 @@ HelpMessage: ''
 
 ### -Element
 
-The elements or groups to change, by their id or as Get-DiagramElement outputs them.
+The elements or groups to change, by their id or their text, or as Get-DiagramElement outputs them. A text has to belong to one element only.
 
 ```yaml
 Type: System.String[]
@@ -436,6 +467,27 @@ ParameterSets:
 - Name: RemoveLink
   Position: Named
   IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Move
+
+Changes places with the element before it (Up) or behind it (Down), in a type without links. It takes one element at a time.
+
+```yaml
+Type: Diagramma.PowerShell.DiagramMove
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Element
+  Position: Named
+  IsRequired: false
   ValueFromPipeline: false
   ValueFromPipelineByPropertyName: false
   ValueFromRemainingArguments: false

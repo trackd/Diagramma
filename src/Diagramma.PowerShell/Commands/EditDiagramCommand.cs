@@ -27,6 +27,14 @@ internal sealed class LinkIndexAttribute : ArgumentTransformationAttribute {
     };
 }
 
+/// <summary>Where an element goes among those beside it.</summary>
+public enum DiagramMove {
+    /// <summary>Before the one before it.</summary>
+    Up,
+    /// <summary>Behind the next one.</summary>
+    Down,
+}
+
 /// <summary>Outputs a changed copy of a diagram; the diagram that comes in, and the file it is from, stay as they are.</summary>
 [Cmdlet(VerbsData.Edit, "Diagram", DefaultParameterSetName = DiagramSet)]
 [OutputType(typeof(Diagram))]
@@ -58,17 +66,27 @@ public sealed class EditDiagramCommand : DiagramCommand {
     [ValidateNotNullOrEmpty]
     public string Add { get; set; } = "";
 
+    /// <summary>The element to add the new one behind, in a type without links such as a pie chart or a timeline.</summary>
+    [Parameter(ParameterSetName = AddSet)]
+    [ElementId]
+    [ValidateNotNullOrEmpty]
+    public string? Behind { get; set; }
+
     /// <summary>The new element's name in the Mermaid text; without it, one is made of the label.</summary>
     [Parameter(ParameterSetName = AddSet)]
     [ValidateNotNullOrEmpty]
     public string? Id { get; set; }
 
-    /// <summary>The elements or groups to change, by their id.</summary>
+    /// <summary>The elements or groups to change, by their id or their label.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ElementSet)]
     [Parameter(Mandatory = true, ParameterSetName = RemoveElementSet)]
     [ElementId]
     [ValidateNotNullOrEmpty]
     public string[] Element { get; set; } = [];
+
+    /// <summary>Changes places with the element before or behind it, in a type without links.</summary>
+    [Parameter(ParameterSetName = ElementSet)]
+    public DiagramMove Move { get; set; }
 
     /// <summary>The element that a new link starts at.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ConnectSet)]
@@ -152,7 +170,7 @@ public sealed class EditDiagramCommand : DiagramCommand {
 
     private bool HasColors => Fill is not null || Stroke is not null || TextColor is not null;
 
-    private int? Behind => Has(nameof(After)) ? After : null;
+    private int? BehindLink => Has(nameof(After)) ? After : null;
 
     private bool Has(string name) => MyInvocation.BoundParameters.ContainsKey(name);
 
@@ -160,13 +178,18 @@ public sealed class EditDiagramCommand : DiagramCommand {
     protected override void BeginProcessing() => Prepare(() => {
         bool hasEdit = ParameterSetName switch {
             DiagramSet => Has(nameof(Direction)) || Has(nameof(Theme)) || Config is { Count: > 0 },
-            ElementSet => Label is not null || Kind is not null || Group is not null || HasColors,
+            ElementSet => Label is not null || Kind is not null || Group is not null || HasColors || Has(nameof(Move)),
             LinkSet => Label is not null || Kind is not null || Reverse,
             RemoveElementSet or RemoveLinkSet => Remove,
             _ => true,
         };
         if (!hasEdit)
             throw new SettingException("NoEdit", "Say what to change, for example -Direction, -Add, or -Element with -Label.");
+        // Where the others are depends on what was moved before.
+        if (Has(nameof(Move)) && Element.Length > 1)
+            throw new SettingException("OneAtATime", "-Move takes one element at a time.");
+        if (Behind is not null && (Id is not null || Kind is not null || Group is not null || Has(nameof(After)) || HasColors))
+            throw new SettingException("BehindAlone", "-Behind makes an element like the one before it: it goes with -Add alone.");
     });
 
     /// <inheritdoc/>
@@ -181,22 +204,20 @@ public sealed class EditDiagramCommand : DiagramCommand {
     private string Change(string source) {
         switch (ParameterSetName) {
             case AddSet:
-                return AddTo(source);
+                return Behind is null ? AddTo(source) : Apply(source, DiagramEdit.AddAfter(Known(source, Behind), Add));
             case ElementSet:
-                foreach (string id in Element)
+                foreach (string id in Known(source, Element))
                     source = ChangeElement(source, id);
                 return source;
             case ConnectSet:
-                return Apply(source, DiagramEdit.Connect(Connect, To, KindOf(source, isLink: true), Label, Behind));
+                return Apply(source, DiagramEdit.Connect(Known(source, Connect), Known(source, To), KindOf(source, isLink: true), Label, BehindLink));
             case LinkSet:
                 foreach (int index in Link)
                     source = ChangeLink(source, index);
                 return source;
             case RemoveElementSet:
-                foreach (string id in Element.Distinct(StringComparer.Ordinal)) {
-                    Known(source, id);
+                foreach (string id in Known(source, Element))
                     source = Apply(source, DiagramEdit.Delete(id));
-                }
                 return source;
             case RemoveLinkSet:
                 // From the last one, so that the others keep their index.
@@ -224,7 +245,7 @@ public sealed class EditDiagramCommand : DiagramCommand {
                 group = Ids(source).First(id => before.Add(id));
             }
         }
-        string added = Apply(source, DiagramEdit.Add(Add, KindOf(source, isLink: false), Id, group, after: Behind));
+        string added = Apply(source, DiagramEdit.Add(Add, KindOf(source, isLink: false), Id, group, after: BehindLink));
         if (!HasColors)
             return added;
         string id = Id ?? Ids(added).First(id => !before.Contains(id));
@@ -245,7 +266,6 @@ public sealed class EditDiagramCommand : DiagramCommand {
     }
 
     private string ChangeElement(string source, string id) {
-        Known(source, id);
         if (Label is not null)
             source = Apply(source, DiagramEdit.Rename(id, Label));
         if (Kind is not null)
@@ -253,7 +273,10 @@ public sealed class EditDiagramCommand : DiagramCommand {
         if (Group is not null)
             source = Apply(source, Group.Length == 0 ? DiagramEdit.MoveToGroup(id, null)
                 : GroupId(source, Group) is { } known ? DiagramEdit.MoveToGroup(id, known) : DiagramEdit.MoveToGroup(id, Group, Group));
-        return HasColors ? Apply(source, DiagramEdit.SetColors(id, Fill, Stroke, TextColor)) : source;
+        if (HasColors)
+            source = Apply(source, DiagramEdit.SetColors(id, Fill, Stroke, TextColor));
+        // The last one: an element without a name of its own can have another id behind it.
+        return !Has(nameof(Move)) ? source : Apply(source, Move == DiagramMove.Up ? DiagramEdit.MoveUp(id) : DiagramEdit.MoveDown(id));
     }
 
     private string ChangeLink(string source, int index) {
@@ -280,10 +303,23 @@ public sealed class EditDiagramCommand : DiagramCommand {
         return result.IsApplied ? result.Source : throw new SettingException("NotEdited", result.Error);
     }
 
-    private void Known(string source, string id) {
+    private string Known(string source, string name) => Known(source, [name])[0];
+
+    /// <summary>The ids of these elements, from the last one in the text: an element without a name of its own has its place as its id, which a change before it moves.</summary>
+    private string[] Known(string source, string[] names) {
         DiagramModel model = _editor.Read(source);
-        if (model.IsEditable && model.FindElement(id) is null)
-            throw new SettingException("ElementNotFound", $"There is no element '{Names.Clean(id)}'.{(Names.Nearest(id, Ids(source)) is { } near ? $" Did you mean '{Names.Clean(near)}'?" : "")} Get-DiagramElement lists them.");
+        return !model.IsEditable ? names : [.. names.Select(name => Find(model, name)).DistinctBy(static element => element.Id).OrderByDescending(static element => element.Span.Start).Select(static element => element.Id)];
+    }
+
+    /// <summary>An element by its id, and else the only one with this label.</summary>
+    private static DiagramElement Find(DiagramModel model, string id) {
+        if (model.FindElement(id) is { } known)
+            return known;
+        IEnumerable<DiagramElement> all = model.Elements.Concat(model.Groups);
+        DiagramElement[] labelled = [.. all.Where(element => element.Label == id).Take(2)];
+        return labelled.Length == 1 ? labelled[0]
+            : labelled.Length == 2 ? throw new SettingException("ElementNotFound", $"There are several elements with the text '{Names.Clean(id)}'. Give the id of one: Get-DiagramElement lists them.")
+            : throw new SettingException("ElementNotFound", $"There is no element '{Names.Clean(id)}'.{(Names.Nearest(id, [.. all.Select(static element => element.Id), .. all.Select(static element => element.Label)]) is { } near ? $" Did you mean '{Names.Clean(near)}'?" : "")} Get-DiagramElement lists them.");
     }
 
     private void KnownLink(string source, int index) {

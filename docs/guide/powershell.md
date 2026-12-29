@@ -164,6 +164,9 @@ bill["Send the bill"]
 B -->|"paid"| bill
 ```
 
+In types without links, such as a pie or a timeline, `-Behind` says where the new one goes, and `-Move Up` or `-Move Down` moves one:
+`Edit-Diagram -Add 'Late' -Behind 'Paid'`. An element is found by its id, or by its text.
+
 `Edit-Diagram` outputs a new diagram. The old one stays as it is, and so does the file it came from: write it back with
 `Export-Diagram`.
 
