@@ -1,7 +1,7 @@
 #:project ../src/Diagramma.Editor/Diagramma.Editor.csproj
 #:property PublishAot=false
 // Proves that the C# the editor writes is a file `dotnet run` takes as it is, with the library as a package:
-//   dotnet run --file tools/RunCSharp.cs -- <empty folder> [type ...]
+//   dotnet run --file tools/RunCSharp.cs -- <empty folder> [type or type/template ...]
 // Packs src/Diagramma, runs the program of one template of every type against that package, two at a time, and compares each SVG with what the
 // library draws from the Mermaid text. The packages stay in the folder, away from the shared cache; delete it afterwards.
 using System.Diagnostics;
@@ -40,7 +40,8 @@ string templates = Path.Combine(root, "src/Diagramma.Editor.Web/wwwroot/element/
 string[] types = args.Length > 1 ? args[1..] : [.. Directory.GetDirectories(templates).Select(path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
 int faults = 0;
 await Parallel.ForEachAsync(types, new ParallelOptions { MaxDegreeOfParallelism = 2 }, async (type, cancel) => {
-    string own = Path.Combine(folder, type), source = File.ReadAllText(Directory.GetFiles(Path.Combine(templates, type), "*.mmd").Order(StringComparer.Ordinal).First());
+    string own = Path.Combine(folder, type); // or type/template, for that one
+    string source = File.ReadAllText(type.Contains('/', StringComparison.Ordinal) ? Path.Combine(templates, type + ".mmd") : Directory.GetFiles(Path.Combine(templates, type), "*.mmd").Order(StringComparer.Ordinal).First());
     _ = Directory.CreateDirectory(own);
     using (var editor = new DiagramEditor())
         File.WriteAllText(Path.Combine(own, "diagram.cs"), editor.WriteCSharp(source).Code);

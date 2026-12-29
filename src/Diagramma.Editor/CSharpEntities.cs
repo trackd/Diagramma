@@ -98,7 +98,7 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
                 if (declared.HasAlias)
                     Raw($"{Quoted(id)}[{declared.Alias}]", "The builder has no label for an entity beside its name: Raw has it.");
                 if (ClassesOf(id, node) is { Length: > 0 } classes)
-                    Raw(classes, "The builders have no call for classDef and class: Raw has them.");
+                    Raw(classes, RawNote);
                 break;
             }
             default:

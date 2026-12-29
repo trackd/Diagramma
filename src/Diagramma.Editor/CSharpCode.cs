@@ -12,7 +12,7 @@ internal sealed class CSharpCode {
     private readonly List<string> _comments = [], _plain = [], _remarks = [];
     private readonly Stack<(int At, string Name)> _open = new();
     private readonly HashSet<string> _parameters = new(StringComparer.Ordinal) { Diagram }, _variables = new(StringComparer.Ordinal) { Diagram };
-    private readonly StringBuilder _statements = new();
+    private readonly StringBuilder _statements = new(), _values = new();
     private (int Line, int Head, int Arguments, int Parameter) _part; // where these of the lambda in the diagram itself begin
     private string _one = "", _many = "";
 
@@ -41,6 +41,19 @@ internal sealed class CSharpCode {
     public void Remark(string text) {
         Flush();
         _remarks.Add($"// {CSharpText.Visible(text)}");
+    }
+
+    /// <summary>Gives a value a variable above the diagram, and returns its name.</summary>
+    /// <param name="name">What it is called, if that is a name in C# and free.</param>
+    /// <param name="other">What it is called if not.</param>
+    /// <param name="value">The value.</param>
+    public string Value(string name, string other, string value) {
+        name = CSharpText.Variable($"\"{name}\"") ?? other;
+        name = Free(name, taken => _variables.Contains(taken) || _parameters.Contains(taken), 2);
+        _variables.Add(name);
+        _parameters.Add(name);
+        _values.Append("var ").Append(name).Append(" = ").Append(value).Append(";\n");
+        return name;
     }
 
     /// <summary>One call of the chain. Arguments that are empty are left out.</summary>
@@ -200,7 +213,7 @@ internal sealed class CSharpCode {
             Close();
         EndStatement();
         StringBuilder program = Head();
-        program.Append(CultureInfo.InvariantCulture, $"var {Diagram} = ").Append(factory).Append(_statements).Append('\n');
+        program.Append(_values).Append(CultureInfo.InvariantCulture, $"var {Diagram} = ").Append(factory).Append(_statements).Append('\n');
         foreach (string remark in _remarks)
             program.Append(remark).Append('\n');
         return program.Append(CultureInfo.InvariantCulture, $"File.WriteAllText(\"diagram.svg\", {Diagram}.{CSharpNames.ToSvg}());\n").ToString();

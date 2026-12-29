@@ -7,7 +7,9 @@ the comment names what the program leaves out.
 The corpus is made to have every feature of each type once, so rare ones weigh as much as common ones here. A type's own line has the programs that do
 without any such comment. The lines below it have how many programs have each. `CSharpTests.FallbackPage_IsCurrent` checks and writes the table.
 
-Left out on purpose: `classDef` and `class` (`Style` gives the same colours, and C# has variables for a style used twice), callbacks (they run a page's
+A `classDef` is a variable with the name of the class, and one `Style` call gives it to all that have the class; a class that nothing has is left out.
+
+Left out on purpose: callbacks (they run a page's
 script), and tags, icons and formulas in labels (a builder's text is never syntax). YAML has no builder because it is written from data as JSON.
 
 | Type | Programs | Comment |
@@ -27,13 +29,11 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | **block** | 7 of 9 | |
 | | 2 | A builder writes a label as text: Raw has those with tags, icons and formulas. |
 | | 2 | MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles. |
-| | 2 | The builders have no call for classDef and class: Raw has them. |
 | **c4** | 8 of 12 | |
 | | 2 | A builder writes a label as text: Raw has those with tags, icons and formulas. |
 | | 2 | The builder's styles have only colours: Raw has the other parts. |
-| **class** | 10 of 16 | |
+| **class** | 12 of 16 | |
 | | 4 | ClassRelationKind has not every arrow, such as a dashed line or one with two ends: Raw has those. |
-| | 4 | The builders have no call for classDef and class: Raw has them. |
 | | 2 | Note needs a class and plain text: Raw has the other notes. |
 | | 2 | The builder has no namespaces in others, and a dot in a name stands for that: Raw has them. |
 | | 2 | The builder writes some relations from the other end: they mean the same, but the two classes can change places. |
@@ -47,9 +47,8 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | **eventmodeling** | 6 of 7 | |
 | | 1 | The arrow from 05 to 05: a step can only come from an earlier one. |
 | | 1 | The builder has no call for entity, note and gwt, which Mermaid does not draw: Raw has them. |
-| **flowchart** | 13 of 24 | |
+| **flowchart** | 15 of 24 | |
 | | 7 | An edge has no place for some of linkStyle: Raw has it, with the numbers that the edges have here. |
-| | 6 | The builders have no call for classDef and class: Raw has them. |
 | | 3 | Edge has no id: Raw has the edges with one. |
 | | 3 | MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles. |
 | | 2 | A builder writes a label as text: Raw has those with tags, icons and formulas. |
@@ -86,7 +85,6 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | **railroad** | 9 of 9 | |
 | **requirement** | 4 of 6 | |
 | | 2 | MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles. |
-| | 2 | The builders have no call for classDef and class: Raw has them. |
 | **sankey** | 4 of 7 | |
 | | 3 | MermaidSettings has no place for some settings (sankey): Raw has them. |
 | **sequence** | 14 of 22 | |
@@ -97,7 +95,6 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | | 1 | The line wrapping (wrap:, nowrap:) of the name of API. |
 | | 1 | The line wrapping (wrap:, nowrap:) of the name of Client. |
 | **state** | 9 of 14 | |
-| | 4 | The builders have no call for classDef and class: Raw has them. |
 | | 3 | State takes one text: Raw has the others. |
 | | 2 | A note needs a state and plain text: Raw has the others. |
 | | 2 | A transition from a start to an end, or with tags in its text, has no call: Raw has it. |
@@ -109,7 +106,6 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | **treeview** | 5 of 5 | |
 | **usecase** | 3 of 5 | |
 | | 2 | MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles. |
-| | 2 | The builders have no call for classDef and class: Raw has them. |
 | **venn** | 3 of 8 | |
 | | 3 | A set has only fill, stroke, colour and width in the builder, and a union only fill and colour: Raw has the other styles. |
 | | 2 | The builder has each set and union once, and gives a set a size above zero: Raw has the others. |

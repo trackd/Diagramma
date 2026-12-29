@@ -137,6 +137,7 @@ public sealed partial class CSharpTests {
             using Diagramma.Mermaid.Syntax;
 
             // Save as a .cs file and run with dotnet run --file <file.cs>.
+            var hot = new MermaidStyle { Fill = 0xff0000 };
             var diagram = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
                 .Settings(new MermaidSettings { Theme = MermaidTheme.Forest })
                 .Title("Orders")
@@ -147,11 +148,8 @@ public sealed partial class CSharpTests {
                     .Nodes("q", "r"))
                 .Edge("web-1", "api", "order")
                 .Edge("api", "db", arrow: FlowchartArrow.Dotted)
-                .Style(new MermaidStyle { Fill = 0xffd700 }, "db")
-                .Raw("""
-                    classDef hot fill:#f00
-                    class web_1 hot
-                    """);
+                .Style(hot, "web-1")
+                .Style(new MermaidStyle { Fill = 0xffd700 }, "db");
 
             File.WriteAllText("diagram.svg", diagram.ToSvg());
 
@@ -159,7 +157,54 @@ public sealed partial class CSharpTests {
         using var engine = new EditorEngine();
         using var answer = JsonDocument.Parse(engine.CSharp(Source.Replace("SAY", "Say #quot;hi#quot; now", StringComparison.Ordinal)));
         Assert.Equal(expected, answer.RootElement.GetProperty("code").GetString());
-        Assert.Equal("The builders have no call for classDef and class: Raw has them.", Assert.Single(answer.RootElement.GetProperty("notes").EnumerateArray()).GetString());
+        Assert.Empty(answer.RootElement.GetProperty("notes").EnumerateArray());
+    }
+
+    /// <summary>A class is one variable that all its nodes share; the last class wins, also where two nodes have them the other way round, and `style` wins over all.</summary>
+    [Fact]
+    public void Program_NamesTheStylesThatNodesShare() {
+        const string Source = """
+            flowchart LR
+              A:::hot --> B:::hot --> C & D
+              class C,D hot,big
+              class E big
+              class E hot
+              style A fill:#00f
+              linkStyle 0,1 stroke:#0a0
+              classDef hot fill:#f00,color:#fff
+              classDef big stroke-width:4px,fill:#ff0
+              classDef unused fill:#123456
+              E
+            """;
+        using var engine = new EditorEngine();
+        using var answer = JsonDocument.Parse(engine.CSharp(Source));
+        string code = answer.RootElement.GetProperty("code").GetString()!;
+        Assert.Contains("""
+            var line = new MermaidStyle { Stroke = 0x00aa00 };
+            var hot = new MermaidStyle { Fill = 0xff0000, Text = 0xffffff };
+            var big = new MermaidStyle { Fill = 0xffff00, StrokeWidth = 4 };
+            var diagram = 
+            """, code, StringComparison.Ordinal);
+        Assert.Contains("""
+                .Style(hot, "A", "B", "C", "D")
+                .Style(big, "C", "D", "E")
+                .Style(hot, "E")
+                .Style(new MermaidStyle { Fill = 0x0000ff }, "A");
+            """, code, StringComparison.Ordinal);
+        Assert.Contains("arrow: new FlowchartArrow { Style = line }", code, StringComparison.Ordinal);
+        Assert.Empty(answer.RootElement.GetProperty("notes").EnumerateArray());
+    }
+
+    /// <summary>A class that the builder cannot say stays in Raw, with those that it wins over; one it loses to does not.</summary>
+    [Fact]
+    public void Program_KeepsOtherClassesInRaw() {
+        using var engine = new EditorEngine();
+        using var answer = JsonDocument.Parse(engine.CSharp("flowchart LR\n A:::hot\n class A odd\n class B odd\n class B big\n B\n classDef hot fill:#f00\n classDef big fill:#0f0\n classDef odd fill:#00f,rx:9px"));
+        string code = answer.RootElement.GetProperty("code").GetString()!;
+        Assert.Contains(".Style(big, \"B\")", code, StringComparison.Ordinal);
+        Assert.Contains("classDef hot fill:#f00", code, StringComparison.Ordinal);
+        Assert.Contains("class A hot", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("classDef big", code, StringComparison.Ordinal);
     }
 
     /// <summary>Plain arrows in a row are one call, comments stay above what they are about, and a long part has a variable.</summary>

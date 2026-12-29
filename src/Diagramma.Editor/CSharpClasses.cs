@@ -212,7 +212,7 @@ internal sealed class CSharpClasses(SourceModel model, CSharpCode code) : CSharp
                 break;
             }
             case SyntaxKind.ClassDeclaration when ClassesOf(node.As<ClassDeclaration>().Id.ToString(), node) is { Length: > 0 } classes:
-                Raw(classes, "The builders have no call for classDef and class: Raw has them.");
+                Raw(classes, RawNote);
                 break;
             default:
                 TryShared(node);

@@ -37,6 +37,7 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
                 _edges[link.Node] = count++;
         }
         var styles = LinkStyles();
+        Dictionary<string, string> lines = SharedLines(styles);
         var paths = new CSharpPaths(Code, CSharpNames.Edge);
         paths.Begin(Model.Links.FindAll(link => IsPlain(link, styles)).ConvertAll(link => (link.From, link.To)));
         foreach (Link link in Model.Links) {
@@ -48,7 +49,7 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
             if (IsPlain(link, styles))
                 paths.Plain(link.From, link.To);
             else
-                Edge(link, styles.GetValueOrDefault(link.Index));
+                Edge(link, styles.TryGetValue(link.Index, out string? style) ? lines.GetValueOrDefault(style, style) : null);
         }
         paths.End();
         foreach (Link link in raw) {
@@ -126,7 +127,7 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
         if (said.Count > 0)
             Raw($"{Id(box.Id)}@{{ {string.Join(", ", said)} }}");
         if (ClassesOf(box.Id, box.Node) is { Length: > 0 } classes)
-            Raw(classes, "The builders have no call for classDef and class: Raw has them.");
+            Raw(classes, RawNote);
     }
 
     protected const string Tags = "A builder writes a label as text: Raw has those with tags, icons and formulas.";
@@ -180,6 +181,16 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
             }
         }
         return styles;
+    }
+
+    /// <summary>A variable for each style that several edges have.</summary>
+    private Dictionary<string, string> SharedLines(Dictionary<int, string> styles) {
+        var lines = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (Link link in Model.Links) {
+            if (styles.TryGetValue(link.Index, out string? style) && !lines.ContainsKey(style) && styles.Values.Count(other => other == style) > 1)
+                lines[style] = Code.Value("", "line", style);
+        }
+        return lines;
     }
 
     protected virtual void Statement(SyntaxNode node, Dictionary<int, string> styles) {

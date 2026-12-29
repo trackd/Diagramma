@@ -190,6 +190,12 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
         }
     }
 
+    protected override string? ClassOwner(SyntaxNode node, SourceSpan name) => node.Kind switch {
+        SyntaxKind.StateDeclaration => node.As<StateDeclaration>().Id.ToString(),
+        SyntaxKind.StateTransition => (name.Start < node.As<StateTransition>().OperatorSpan.Start ? node.As<StateTransition>().From : node.As<StateTransition>().To) is { IsMarker: false } state ? state.Id.ToString() : null,
+        _ => null,
+    };
+
     /// <summary>The classes that <c>:::</c> gives the ends of a transition.</summary>
     private void Classes(SyntaxNode node, StateTransition transition) {
         foreach (SyntaxNode child in node.Children()) {
@@ -197,8 +203,8 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
                 continue;
             var reference = child.As<StyleClassReference>();
             StateNode state = reference.NameSpan.Start < transition.OperatorSpan.Start ? transition.From : transition.To;
-            if (!state.IsMarker)
-                Raw($"class {Id(state.Id.ToString())} {reference.Name}", "The builders have no call for classDef and class: Raw has them.");
+            if (!state.IsMarker && IsRaw(reference.Name))
+                Raw($"class {Id(state.Id.ToString())} {reference.Name}", RawNote);
         }
     }
 }

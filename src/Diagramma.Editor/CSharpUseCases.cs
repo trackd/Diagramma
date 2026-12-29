@@ -46,6 +46,16 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
         return builder.ToMermaid();
     }
 
+    protected override string? ClassOwner(SyntaxNode node, SourceSpan name) {
+        string id = node.Kind switch {
+            SyntaxKind.UsecaseElement => IdOf(node.As<UsecaseElement>().Id, node.As<UsecaseElement>().IsQuoted),
+            SyntaxKind.UsecaseBoundary => IdOf(node.As<UsecaseBoundary>().Id, node.As<UsecaseBoundary>().IsQuoted),
+            SyntaxKind.UsecaseJson => node.As<UsecaseJson>().Id.ToString(),
+            _ => "",
+        };
+        return Find(id)?.Name;
+    }
+
     protected override string NameAt(SourceSpan span) {
         string id = base.NameAt(span);
         return Find(id)?.Name ?? id;
@@ -102,7 +112,7 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
                 string id = node.Kind == SyntaxKind.UsecaseElement ? IdOf(node.As<UsecaseElement>().Id, node.As<UsecaseElement>().IsQuoted)
                     : node.Kind == SyntaxKind.UsecaseBoundary ? IdOf(node.As<UsecaseBoundary>().Id, node.As<UsecaseBoundary>().IsQuoted) : node.As<UsecaseJson>().Id.ToString();
                 if (Find(id) is { } item && ClassesOf(item.Name, node) is { Length: > 0 } classes)
-                    Raw(classes, "The builders have no call for classDef and class: Raw has them.");
+                    Raw(classes, RawNote);
             }
             else if (node.Kind is SyntaxKind.StyleStatement && Edge(node.As<StyleStatement>().Targets))
                 continue; // with its line

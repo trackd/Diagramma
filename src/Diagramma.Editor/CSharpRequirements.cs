@@ -49,11 +49,13 @@ internal sealed class CSharpRequirements(SourceModel model, CSharpCode code) : C
             Code.Call(CSharpNames.Relation, Text(Name(relation.From)), Text(Name(relation.To)), Of(relation.Kind));
         }
         foreach (SyntaxNode node in Model.Nodes) {
-            if (node.Kind == SyntaxKind.RequirementDefinition && node.As<RequirementDefinition>() is { HasClass: true } box)
-                Raw($"class {Id(Name(box.Name))} {box.Class}", "The builders have no call for classDef and class: Raw has them.");
+            if (node.Kind == SyntaxKind.RequirementDefinition && node.As<RequirementDefinition>() is { HasClass: true } box && RawClasses(box.Class) is { Length: > 0 } classes)
+                Raw($"class {Id(Name(box.Name))} {classes}", RawNote);
             TryShared(node);
         }
     }
+
+    protected override string? ClassOwner(SyntaxNode node, SourceSpan name) => node.Kind == SyntaxKind.RequirementDefinition ? Name(node.As<RequirementDefinition>().Name) : null;
 
     private static string Name(ReadOnlySpan<char> written) => Decode(written.Trim().Trim('"'));
 

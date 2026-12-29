@@ -122,7 +122,7 @@ internal sealed class CSharpAgentflow(SourceModel model, CSharpCode code) : CSha
     private void Classes(int before) {
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind == SyntaxKind.StyleClassReference && node.Span.Start >= _classesAt && node.Span.Start < before && node.Parent.Kind is SyntaxKind.FlowchartNode or SyntaxKind.FlowchartSubgraph)
-                Raw($"class {Id(node.Parent.As<AgentflowNode>().Id.ToString())} {node.As<StyleClassReference>().Name}", "The builders have no call for classDef and class: Raw has them.");
+                Raw($"class {Id(node.Parent.As<AgentflowNode>().Id.ToString())} {node.As<StyleClassReference>().Name}", RawNote);
         }
         _classesAt = Math.Max(_classesAt, before);
     }

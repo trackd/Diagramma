@@ -14,7 +14,7 @@ namespace Diagramma.Editor;
 /// Writes a diagram as calls of the library's builder. What the builder has no call for goes through <c>Raw</c>, with the ids
 /// the builder gives; what that cannot hold either is named in a comment.
 /// </summary>
-internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
+internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code) {
     private readonly StringBuilder _raw = new();
     private readonly Dictionary<string, string> _ids = new(StringComparer.Ordinal);
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);
@@ -84,6 +84,7 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
         }
         diagram.WriteSettings();
         diagram.Write();
+        diagram.SharedStyles();
         diagram.EndRaw();
         diagram.Comments(int.MaxValue);
         return code.Finish($"{CSharpNames.Mermaid}.{diagram.Factory}");
@@ -312,7 +313,6 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
 
     /// <summary>Writes the statements that several types share; false for any other.</summary>
     protected bool TryShared(SyntaxNode node) {
-        const string Classes = "The builders have no call for classDef and class: Raw has them.";
         const string Accessible = "The builders have no call for accTitle and accDescr: Raw has them.";
         switch (node.Kind) {
             case SyntaxKind.Directive:
@@ -325,14 +325,17 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
             case SyntaxKind.Title:
                 return true; // written with the settings
             case SyntaxKind.StyleClassDefinition:
-                RawStatement(node.Text.ToString(), Classes);
+                if (RawClasses(node.As<StyleClassDefinition>().Names) is { Length: > 0 } defined)
+                    RawStatement($"classDef {defined} {node.As<StyleClassDefinition>().Value}", _rawNote);
                 return true;
             case SyntaxKind.StyleClassAssignment: {
                 var assignment = node.As<StyleClassAssignment>();
-                RawStatement(assignment.IsCssClass ? $"cssClass \"{Ids(assignment.Targets)}\" {assignment.ClassesSpan.Of(Model.Document.Source)}" : $"class {Ids(assignment.Targets)} {assignment.ClassesSpan.Of(Model.Document.Source)}", Classes);
+                if (RawClasses(assignment.Classes) is { Length: > 0 } classes)
+                    RawStatement(assignment.IsCssClass ? $"cssClass \"{Ids(assignment.Targets)}\" {classes}" : $"class {Ids(assignment.Targets)} {classes}", _rawNote);
                 return true;
             }
             case SyntaxKind.StyleStatement: {
+                SharedStyles();
                 var style = node.As<StyleStatement>();
                 bool hasStyle = Model.Type is "flowchart" or "swimlane" or "block" or "requirement" or "usecase" or "agentflow" or "class" or "state";
                 if (!hasStyle || !TryStyle(style.Declarations, out string? given) || !AllKnown(style.Targets)) {
@@ -360,7 +363,7 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
     protected string ClassesOf(string name, SyntaxNode node) {
         var classes = new StringBuilder();
         foreach (SyntaxNode child in node.Children()) {
-            if (child.Kind == SyntaxKind.StyleClassReference)
+            if (child.Kind == SyntaxKind.StyleClassReference && IsRaw(child.Text))
                 classes.Append(classes.Length == 0 ? "" : "\n").Append(Model.Type == "class" ? $"cssClass \"{Id(name)}\" {child.As<StyleClassReference>().Name}" : $"class {Id(name)} {child.As<StyleClassReference>().Name}");
         }
         return classes.ToString();
