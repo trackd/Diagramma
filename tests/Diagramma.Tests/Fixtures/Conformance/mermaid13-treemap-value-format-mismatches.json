@@ -1,0 +1,2 @@
+{"reference":"mermaid@13.0.0","policy":"Known differences between Diagramma's treemap valueFormat and Mermaid 13's over mermaid13-treemap-value-formats.json. TreemapValueFormatConformanceTests fails when this list and Diagramma disagree; fixes remove entries.","mismatches":[
+]}

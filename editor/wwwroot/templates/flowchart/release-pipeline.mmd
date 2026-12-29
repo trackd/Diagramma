@@ -1,0 +1,18 @@
+flowchart TD
+  push([Push to main]) --> build
+  subgraph ci [Checks]
+    build[Build] --> unit[Unit tests]
+    build --> lint[Lint]
+    unit --> image[Pack image]
+    lint --> image
+  end
+  subgraph deploy [Roll out]
+    staging[Staging] --> smoke{Smoke test}
+    smoke -->|Pass| canary[5% of users]
+    canary --> healthy{Healthy?}
+    healthy -->|Yes| all[All users]
+  end
+  image --> staging
+  smoke -->|Fail| stop[[Stop and tell the team]]
+  healthy -->|No| back[Roll back]
+  back --> stop

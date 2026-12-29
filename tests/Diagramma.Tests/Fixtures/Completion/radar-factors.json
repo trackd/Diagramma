@@ -1,0 +1,239 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "radar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {},
+      "axisLengths": [
+        300,
+        300.00441080090815,
+        300.0065660948107,
+        300.0065660948107,
+        300.00441080090803
+      ],
+      "nativeCurve": "M350,230C427.61,223.7 629.32,228.64 635.32,257.29C641.31,285.95 457.75,349.77 385.27,398.54C312.78,447.31 244.03,561.87 208.93,544.16C173.83,526.46 154.83,347.78 178.81,294.38C202.79,240.97 272.39,236.3 350,230Z"
+    },
+    {
+      "id": "short-axes",
+      "source": "%%{init: {\"radar\":{\"axisScaleFactor\":0.5}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisScaleFactor": 0.5
+      },
+      "axisLengths": [
+        150,
+        150.0006603318799,
+        149.99923799806456,
+        149.99923799806456,
+        150.00066033187989
+      ],
+      "nativeCurve": "M350,230C427.61,223.7 629.32,228.64 635.32,257.29C641.31,285.95 457.75,349.77 385.27,398.54C312.78,447.31 244.03,561.87 208.93,544.16C173.83,526.46 154.83,347.78 178.81,294.38C202.79,240.97 272.39,236.3 350,230Z"
+    },
+    {
+      "id": "long-axes",
+      "source": "%%{init: {\"radar\":{\"axisScaleFactor\":1.8}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisScaleFactor": 1.8
+      },
+      "axisLengths": [
+        540,
+        539.999760925873,
+        539.9982934232293,
+        539.9982934232293,
+        539.9997609258729
+      ],
+      "nativeCurve": "M350,230C427.61,223.7 629.32,228.64 635.32,257.29C641.31,285.95 457.75,349.77 385.27,398.54C312.78,447.31 244.03,561.87 208.93,544.16C173.83,526.46 154.83,347.78 178.81,294.38C202.79,240.97 272.39,236.3 350,230Z"
+    },
+    {
+      "id": "near-labels",
+      "source": "%%{init: {\"radar\":{\"axisLabelFactor\":0.8}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisLabelFactor": 0.8
+      },
+      "axisLengths": [
+        300,
+        300.00441080090815,
+        300.0065660948107,
+        300.0065660948107,
+        300.00441080090803
+      ],
+      "nativeCurve": "M350,230C427.61,223.7 629.32,228.64 635.32,257.29C641.31,285.95 457.75,349.77 385.27,398.54C312.78,447.31 244.03,561.87 208.93,544.16C173.83,526.46 154.83,347.78 178.81,294.38C202.79,240.97 272.39,236.3 350,230Z"
+    },
+    {
+      "id": "far-labels",
+      "source": "%%{init: {\"radar\":{\"axisLabelFactor\":1.4}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisLabelFactor": 1.4
+      },
+      "axisLengths": [
+        300,
+        300.00441080090815,
+        300.0065660948107,
+        300.0065660948107,
+        300.00441080090803
+      ],
+      "nativeCurve": "M350,230C427.61,223.7 629.32,228.64 635.32,257.29C641.31,285.95 457.75,349.77 385.27,398.54C312.78,447.31 244.03,561.87 208.93,544.16C173.83,526.46 154.83,347.78 178.81,294.38C202.79,240.97 272.39,236.3 350,230Z"
+    },
+    {
+      "id": "straight",
+      "source": "%%{init: {\"radar\":{\"curveTension\":0}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "curveTension": 0
+      },
+      "axisLengths": [
+        300,
+        300.00441080090815,
+        300.0065660948107,
+        300.0065660948107,
+        300.00441080090803
+      ],
+      "nativeCurve": "M350,230C350,230 635.32,257.29 635.32,257.29C635.32,257.29 385.27,398.54 385.27,398.54C385.27,398.54 208.93,544.16 208.93,544.16C208.93,544.16 178.81,294.38 178.81,294.38C178.81,294.38 350,230 350,230Z"
+    },
+    {
+      "id": "rounded",
+      "source": "%%{init: {\"radar\":{\"curveTension\":1}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "curveTension": 1
+      },
+      "axisLengths": [
+        300,
+        300.00441080090815,
+        300.0065660948107,
+        300.0065660948107,
+        300.00441080090803
+      ],
+      "nativeCurve": "M350,230C806.51,192.92 600.05,88.75 635.32,257.29C670.58,425.84 811.65,111.67 385.27,398.54C-41.12,685.41 415.39,648.33 208.93,544.16C2.47,440 37.74,608.54 178.81,294.38C319.88,-19.79 -106.51,267.08 350,230Z"
+    },
+    {
+      "id": "combined",
+      "source": "%%{init: {\"radar\":{\"axisScaleFactor\":1.4,\"axisLabelFactor\":1.3,\"curveTension\":0.5}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisScaleFactor": 1.4,
+        "axisLabelFactor": 1.3,
+        "curveTension": 0.5
+      },
+      "axisLengths": [
+        420,
+        419.9973305867551,
+        420.0024297548765,
+        420.0024297548765,
+        419.997330586755
+      ],
+      "nativeCurve": "M350,230C578.25,211.46 617.68,173.02 635.32,257.29C652.95,341.57 598.46,255.11 385.27,398.54C172.07,541.98 312.16,596.25 208.93,544.16C105.7,492.08 108.28,451.46 178.81,294.38C249.34,137.29 121.75,248.54 350,230Z"
+    },
+    {
+      "id": "strings",
+      "source": "%%{init: {\"radar\":{\"axisScaleFactor\":\"1.5\",\"axisLabelFactor\":\"1.2\",\"curveTension\":\"0.35\"}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisScaleFactor": 1.5,
+        "axisLabelFactor": 1.2,
+        "curveTension": 0.35
+      },
+      "axisLengths": [
+        450,
+        450.0050710825379,
+        449.9999262222161,
+        449.9999262222161,
+        450.0050710825379
+      ],
+      "nativeCurve": "M350,230C509.78,217.02 622.97,198.31 635.32,257.29C647.66,316.28 534.5,298.14 385.27,398.54C236.03,498.95 281.19,580.62 208.93,544.16C136.67,507.71 129.44,404.33 178.81,294.38C228.18,184.42 190.22,242.98 350,230Z"
+    },
+    {
+      "id": "zero",
+      "source": "%%{init: {\"radar\":{\"axisScaleFactor\":0,\"axisLabelFactor\":0,\"curveTension\":0}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisScaleFactor": 0,
+        "axisLabelFactor": 0,
+        "curveTension": 0
+      },
+      "axisLengths": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nativeCurve": "M350,230C350,230 635.32,257.29 635.32,257.29C635.32,257.29 385.27,398.54 385.27,398.54C385.27,398.54 208.93,544.16 208.93,544.16C208.93,544.16 178.81,294.38 178.81,294.38C178.81,294.38 350,230 350,230Z"
+    },
+    {
+      "id": "polygon",
+      "source": "%%{init: {\"radar\":{\"curveTension\":1}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5\ngraticule polygon",
+      "expected": {
+        "curveTension": 1
+      },
+      "axisLengths": [
+        300,
+        300.00441080090815,
+        300.0065660948107,
+        300.0065660948107,
+        300.00441080090803
+      ]
+    },
+    {
+      "id": "axes-only",
+      "source": "%%{init: {\"radar\":{\"axisScaleFactor\":1.8,\"axisLabelFactor\":1.4}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]",
+      "expected": {
+        "axisScaleFactor": 1.8,
+        "axisLabelFactor": 1.4
+      },
+      "axisLengths": [
+        540,
+        539.999760925873,
+        539.9982934232293,
+        539.9982934232293,
+        539.9997609258729
+      ]
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  radar:\n    axisScaleFactor: 1.4\n    axisLabelFactor: 1.3\n    curveTension: 0.5\n---\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisScaleFactor": 1.4,
+        "axisLabelFactor": 1.3,
+        "curveTension": 0.5
+      },
+      "axisLengths": [
+        420,
+        419.9973305867551,
+        420.0024297548765,
+        420.0024297548765,
+        419.997330586755
+      ],
+      "nativeCurve": "M350,230C578.25,211.46 617.68,173.02 635.32,257.29C652.95,341.57 598.46,255.11 385.27,398.54C172.07,541.98 312.16,596.25 208.93,544.16C105.7,492.08 108.28,451.46 178.81,294.38C249.34,137.29 121.75,248.54 350,230Z"
+    },
+    {
+      "id": "null-omitted",
+      "source": "---\nconfig: {radar: {axisScaleFactor: 1.4, axisLabelFactor: 1.3, curveTension: 0.5}}\n---\n%%{init: {\"radar\":{\"axisScaleFactor\":null,\"axisLabelFactor\":null,\"curveTension\":null}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisScaleFactor": 1.4,
+        "axisLabelFactor": 1.3,
+        "curveTension": 0.5
+      },
+      "axisLengths": [
+        420,
+        419.9973305867551,
+        420.0024297548765,
+        420.0024297548765,
+        419.997330586755
+      ],
+      "nativeCurve": "M350,230C578.25,211.46 617.68,173.02 635.32,257.29C652.95,341.57 598.46,255.11 385.27,398.54C172.07,541.98 312.16,596.25 208.93,544.16C105.7,492.08 108.28,451.46 178.81,294.38C249.34,137.29 121.75,248.54 350,230Z"
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig: {radar: {axisScaleFactor: 1.4, axisLabelFactor: 1.3, curveTension: 0.5}}\n---\n%%{init: {\"radar\":{\"axisScaleFactor\":0.5,\"curveTension\":0}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "axisScaleFactor": 0.5,
+        "axisLabelFactor": 1.3,
+        "curveTension": 0
+      },
+      "axisLengths": [
+        150,
+        150.0006603318799,
+        149.99923799806456,
+        149.99923799806456,
+        150.00066033187989
+      ],
+      "nativeCurve": "M350,230C350,230 635.32,257.29 635.32,257.29C635.32,257.29 385.27,398.54 385.27,398.54C385.27,398.54 208.93,544.16 208.93,544.16C208.93,544.16 178.81,294.38 178.81,294.38C178.81,294.38 350,230 350,230Z"
+    }
+  ]
+}

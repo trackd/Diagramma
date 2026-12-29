@@ -1,0 +1,557 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "header-headerCall",
+      "source": "zenuml Api.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a line break after `zenuml`, got `Api`.",
+          "range": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-headerDeclaration",
+      "source": "zenuml Api\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a line break after `zenuml`, got `Api`.",
+          "range": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-headerGroup",
+      "source": "zenuml group Data {Api}\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a line break after `zenuml`, got `group`.",
+          "range": {
+            "start": 7,
+            "end": 12
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 22,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-headerFragment",
+      "source": "zenuml if(ready){Api.read()}\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a line break after `zenuml`, got `if`.",
+          "range": {
+            "start": 7,
+            "end": 9
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 27,
+            "end": 28
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-headerWrapper",
+      "source": "zenuml {Api.read()}\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a line break after `zenuml`, got `{`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 18,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-headerColon",
+      "source": "zenuml:Api.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a line break after `zenuml`, got `:`.",
+          "range": {
+            "start": 6,
+            "end": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-headerSemi",
+      "source": "zenuml;Api.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "header-headerSemis",
+      "source": "zenuml;;;Api.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "header-headerSlashComment",
+      "source": "zenuml // Header\nApi.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "comment": "Header",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "header-headerPercentComment",
+      "source": "zenuml %% Header\nApi.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "header-headerBlockComment",
+      "source": "zenuml /* Header */ Api.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a line break after `zenuml`, got `Api`.",
+          "range": {
+            "start": 20,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-headerOnlyBlockComment",
+      "source": "zenuml /* Header */\nApi.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "header-headerCommentBreak",
+      "source": "zenuml /* Header\nComment */ Api.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a line break after `zenuml`, got `Api`.",
+          "range": {
+            "start": 28,
+            "end": 31
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-headerLineContinuation",
+      "source": "zenuml\\\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a line break after `zenuml`, got `\\`.",
+          "range": {
+            "start": 6,
+            "end": 7
+          }
+        }
+      ]
+    }
+  ]
+}

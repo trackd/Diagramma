@@ -1,0 +1,149 @@
+{
+  "versions": {
+    "v12": "12.4.1",
+    "v13": "13.0.0-beta.5"
+  },
+  "checkedAt": "2026-12-08T17:51:22.750Z",
+  "body": "journey\ntitle Working day\nsection Work\nPlan: 5: User\nBuild: 2: Reviewer\nsection Rest\nRelax: 4: User",
+  "sourceDigests": {
+    "mermaid12": "14978823d749b3dd474df546496a11b210206035f95802125493eb6704fe26b0",
+    "mermaid13": "320f6cd72ccdac4b49bc293d9fd21c8f9ee7bb5a4bc4893c348bc57e5f90b149"
+  },
+  "cases": [
+    {
+      "id": "noteMargin",
+      "value": 90,
+      "unchanged": {
+        "v12": true,
+        "v13": true,
+        "diagramma": true
+      },
+      "consumers": {
+        "mermaid12": [],
+        "mermaid13": []
+      },
+      "inert": true
+    },
+    {
+      "id": "messageMargin",
+      "value": 90,
+      "unchanged": {
+        "v12": true,
+        "v13": true,
+        "diagramma": true
+      },
+      "consumers": {
+        "mermaid12": [],
+        "mermaid13": []
+      },
+      "inert": true
+    },
+    {
+      "id": "messageAlign",
+      "value": "left",
+      "unchanged": {
+        "v12": true,
+        "v13": true,
+        "diagramma": true
+      },
+      "consumers": {
+        "mermaid12": [],
+        "mermaid13": []
+      },
+      "inert": true
+    },
+    {
+      "id": "bottomMarginAdj",
+      "value": 90,
+      "unchanged": {
+        "v12": true,
+        "v13": true,
+        "diagramma": true
+      },
+      "consumers": {
+        "mermaid12": [],
+        "mermaid13": []
+      },
+      "inert": true
+    },
+    {
+      "id": "rightAngles",
+      "value": true,
+      "unchanged": {
+        "v12": true,
+        "v13": true,
+        "diagramma": true
+      },
+      "consumers": {
+        "mermaid12": [],
+        "mermaid13": []
+      },
+      "inert": true
+    },
+    {
+      "id": "activationWidth",
+      "value": 90,
+      "unchanged": {
+        "v12": true,
+        "v13": true,
+        "diagramma": true
+      },
+      "consumers": {
+        "mermaid12": [],
+        "mermaid13": []
+      },
+      "inert": true
+    },
+    {
+      "id": "boxMargin",
+      "value": 90,
+      "unchanged": {
+        "v12": true,
+        "v13": true,
+        "diagramma": true
+      },
+      "consumers": {
+        "mermaid12": [
+          "../../../src/diagrams/user-journey/journeyRenderer.ts"
+        ],
+        "mermaid13": []
+      },
+      "inert": false
+    },
+    {
+      "id": "sectionFills",
+      "value": [
+        "#ff0000",
+        "#00ff00"
+      ],
+      "unchanged": {
+        "v12": true,
+        "v13": true,
+        "diagramma": true
+      },
+      "consumers": {
+        "mermaid12": [
+          "../../../src/diagrams/user-journey/journeyRenderer.ts"
+        ],
+        "mermaid13": []
+      },
+      "inert": false
+    },
+    {
+      "id": "textPlacement",
+      "value": "old",
+      "unchanged": {
+        "v12": false,
+        "v13": true,
+        "diagramma": true
+      },
+      "consumers": {
+        "mermaid12": [
+          "../../../src/diagrams/user-journey/svgDraw.js"
+        ],
+        "mermaid13": []
+      },
+      "inert": false
+    }
+  ]
+}

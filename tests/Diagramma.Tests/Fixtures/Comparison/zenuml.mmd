@@ -1,0 +1,7 @@
+zenuml
+title Read an order
+@Actor Client
+Client->Api.read(id) {
+  Store.find(id)
+  return order
+}

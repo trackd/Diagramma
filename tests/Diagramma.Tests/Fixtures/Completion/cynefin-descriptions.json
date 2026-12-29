@@ -1,0 +1,96 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "cynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": null,
+      "subtitles": 9,
+      "domains": 5
+    },
+    {
+      "id": "value-0",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":true}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": true,
+      "subtitles": 9,
+      "domains": 5
+    },
+    {
+      "id": "value-1",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":false}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": false,
+      "subtitles": 0,
+      "domains": 5
+    },
+    {
+      "id": "value-2",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":0}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": false,
+      "subtitles": 0,
+      "domains": 5
+    },
+    {
+      "id": "value-3",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":1}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": true,
+      "subtitles": 9,
+      "domains": 5
+    },
+    {
+      "id": "value-4",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":-1}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": true,
+      "subtitles": 9,
+      "domains": 5
+    },
+    {
+      "id": "value-5",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":\"\"}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": false,
+      "subtitles": 0,
+      "domains": 5
+    },
+    {
+      "id": "value-6",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":\"false\"}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": true,
+      "subtitles": 9,
+      "domains": 5
+    },
+    {
+      "id": "value-7",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":[]}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": true,
+      "subtitles": 9,
+      "domains": 5
+    },
+    {
+      "id": "value-8",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":{}}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": true,
+      "subtitles": 9,
+      "domains": 5
+    },
+    {
+      "id": "yaml-hidden",
+      "source": "---\nconfig:\n  cynefin:\n    showDomainDescriptions: false\n---\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": false,
+      "subtitles": 0,
+      "domains": 5
+    },
+    {
+      "id": "null-omitted",
+      "source": "---\nconfig: {cynefin: {showDomainDescriptions: false}}\n---\n%%{init: {\"cynefin\":{\"showDomainDescriptions\":null}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": false,
+      "subtitles": 0,
+      "domains": 5
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig: {cynefin: {showDomainDescriptions: false}}\n---\n%%{init: {\"cynefin\":{\"showDomainDescriptions\":true}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"",
+      "expected": true,
+      "subtitles": 9,
+      "domains": 5
+    }
+  ]
+}

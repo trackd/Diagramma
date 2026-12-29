@@ -1,0 +1,1186 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "swimlane-beta LR\nsubgraph Client\nA[Request]\nend\nsubgraph Server\nB[Process]\nC[Reply]\nend\nA --> B --> C\nC --> A",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Request",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Process",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "Reply",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_C_A_0",
+            "ast": "e:C>A",
+            "isUserDefinedId": false,
+            "start": "C",
+            "end": "A",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Client",
+            "ast": "s:Client",
+            "title": "Client",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Server",
+            "ast": "s:Server",
+            "title": "Server",
+            "labelType": "text",
+            "nodes": [
+              "B",
+              "C"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "nested",
+      "source": "swimlane-beta TB\nsubgraph Outer\n subgraph Inner\n A[Work]\n end\n B[Finish]\nend\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Inner",
+            "ast": "s:Inner",
+            "title": "Inner",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Outer",
+            "ast": "s:Outer",
+            "title": "Outer",
+            "labelType": "text",
+            "nodes": [
+              "Inner",
+              "B"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "emptyLane",
+      "source": "swimlane-beta LR\nsubgraph Empty\nend\nsubgraph Work\nA[Task]\nend",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Task",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Empty",
+            "ast": "s:Empty",
+            "title": "Empty",
+            "labelType": "text",
+            "nodes": [],
+            "classes": []
+          },
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "outside",
+      "source": "swimlane-beta LR\nsubgraph Work\nA[Task]\nend\nA --> B[Outside]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Task",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Outside",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "swimlane-beta LR\nsubgraph First\nA[Work]\nend\nsubgraph Second\nA\nB[Finish]\nend\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "First",
+            "ast": "s:First",
+            "title": "First",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Second",
+            "ast": "s:Second",
+            "title": "Second",
+            "labelType": "text",
+            "nodes": [
+              "B"
+            ],
+            "classes": [],
+            "listed": [
+              "A",
+              "B"
+            ]
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "groupEndpoint",
+      "source": "swimlane-beta LR\nsubgraph Work\nA[Task]\nend\nWork --> B[Finish]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Task",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "Work",
+            "ast": "n:Work",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_Work_B_0",
+            "ast": "e:Work>B",
+            "isUserDefinedId": false,
+            "start": "Work",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "nodeToGroup",
+      "source": "swimlane-beta LR\nsubgraph Work\nA[Task]\nend\nB[Request] --> Work",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Task",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Request",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "Work",
+            "ast": "n:Work",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_B_Work_0",
+            "ast": "e:B>Work",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "Work",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "groupToGroup",
+      "source": "swimlane-beta TB\nsubgraph First\nA[Request]\nend\nsubgraph Second\nB[Work]\nend\nFirst --> Second",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Request",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "First",
+            "ast": "n:First",
+            "text": "First",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "Second",
+            "ast": "n:Second",
+            "text": "Second",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_First_Second_0",
+            "ast": "e:First>Second",
+            "isUserDefinedId": false,
+            "start": "First",
+            "end": "Second",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "First",
+            "ast": "s:First",
+            "title": "First",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Second",
+            "ast": "s:Second",
+            "title": "Second",
+            "labelType": "text",
+            "nodes": [
+              "B"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "groupSelf",
+      "source": "swimlane-beta LR\nsubgraph Work\nA[Task]\nend\nWork --> Work",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Task",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "Work",
+            "ast": "n:Work",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_Work_Work_0",
+            "ast": "e:Work>Work",
+            "isUserDefinedId": false,
+            "start": "Work",
+            "end": "Work",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "swimlane-beta LR\nsubgraph Work\nA --> B",
+      "error": true,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "B",
+              "A"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "directionTB",
+      "source": "swimlane-beta TB\nsubgraph First\nA[Work]\nend\nsubgraph Second\nB[Finish]\nend\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "First",
+            "ast": "s:First",
+            "title": "First",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Second",
+            "ast": "s:Second",
+            "title": "Second",
+            "labelType": "text",
+            "nodes": [
+              "B"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "directionBT",
+      "source": "swimlane-beta BT\nsubgraph First\nA[Work]\nend\nsubgraph Second\nB[Finish]\nend\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "BT",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "First",
+            "ast": "s:First",
+            "title": "First",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Second",
+            "ast": "s:Second",
+            "title": "Second",
+            "labelType": "text",
+            "nodes": [
+              "B"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "directionLR",
+      "source": "swimlane-beta LR\nsubgraph First\nA[Work]\nend\nsubgraph Second\nB[Finish]\nend\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "First",
+            "ast": "s:First",
+            "title": "First",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Second",
+            "ast": "s:Second",
+            "title": "Second",
+            "labelType": "text",
+            "nodes": [
+              "B"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "directionRL",
+      "source": "swimlane-beta RL\nsubgraph First\nA[Work]\nend\nsubgraph Second\nB[Finish]\nend\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "RL",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "First",
+            "ast": "s:First",
+            "title": "First",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Second",
+            "ast": "s:Second",
+            "title": "Second",
+            "labelType": "text",
+            "nodes": [
+              "B"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "access",
+      "source": "swimlane-beta LR\naccTitle: Access\naccDescr: Description\nsubgraph Client\nA[Request]\nend\nsubgraph Server\nB[Process]\nC[Reply]\nend\nA --> B --> C\nC --> A",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Request",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Process",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "Reply",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_C_A_0",
+            "ast": "e:C>A",
+            "isUserDefinedId": false,
+            "start": "C",
+            "end": "A",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Client",
+            "ast": "s:Client",
+            "title": "Client",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Server",
+            "ast": "s:Server",
+            "title": "Server",
+            "labelType": "text",
+            "nodes": [
+              "B",
+              "C"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": [],
+        "swimlane": true
+      }
+    },
+    {
+      "id": "empty",
+      "source": "swimlane-beta LR",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [],
+        "edges": [],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "swimlane": true
+      }
+    }
+  ]
+}

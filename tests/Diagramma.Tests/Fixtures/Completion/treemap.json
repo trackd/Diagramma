@@ -1,0 +1,326 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "treemap-beta\n\"Products\"\n  \"Hardware\": 30\n  \"Software\"\n    \"Desktop\": 20\n    \"Mobile\": 10",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "type": "Section",
+            "name": "Products",
+            "depth": 0,
+            "children": [
+              {
+                "type": "Leaf",
+                "name": "Hardware",
+                "depth": 1,
+                "children": [],
+                "astId": "node:Products/Hardware",
+                "value": 30
+              },
+              {
+                "type": "Section",
+                "name": "Software",
+                "depth": 1,
+                "children": [
+                  {
+                    "type": "Leaf",
+                    "name": "Desktop",
+                    "depth": 2,
+                    "children": [],
+                    "astId": "node:Products/Software/Desktop",
+                    "value": 20
+                  },
+                  {
+                    "type": "Leaf",
+                    "name": "Mobile",
+                    "depth": 2,
+                    "children": [],
+                    "astId": "node:Products/Software/Mobile",
+                    "value": 10
+                  }
+                ],
+                "astId": "node:Products/Software"
+              }
+            ],
+            "astId": "node:Products"
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "roots",
+      "source": "treemap-beta\n\"A\": 10\n\"B\": 20",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "type": "Leaf",
+            "name": "A",
+            "depth": 0,
+            "children": [],
+            "astId": "node:A",
+            "value": 10
+          },
+          {
+            "type": "Leaf",
+            "name": "B",
+            "depth": 0,
+            "children": [],
+            "astId": "node:B",
+            "value": 20
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "decimal",
+      "source": "treemap-beta\n\"A\": 1.5\n\"B\": .5",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "type": "Leaf",
+            "name": "A",
+            "depth": 0,
+            "children": [],
+            "astId": "node:A",
+            "value": 1.5
+          },
+          {
+            "type": "Leaf",
+            "name": "B",
+            "depth": 0,
+            "children": [],
+            "astId": "node:B",
+            "value": 0.5
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "treemap-beta\n\"Root\"\n  \"A\": 10\n  \"A\": 20",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "type": "Section",
+            "name": "Root",
+            "depth": 0,
+            "children": [
+              {
+                "type": "Leaf",
+                "name": "A",
+                "depth": 1,
+                "children": [],
+                "astId": "node:Root/A",
+                "value": 10
+              },
+              {
+                "type": "Leaf",
+                "name": "A",
+                "depth": 1,
+                "children": [],
+                "astId": "node:Root/A@2",
+                "value": 20
+              }
+            ],
+            "astId": "node:Root"
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "zero",
+      "source": "treemap-beta\n\"A\": 0\n\"B\": 2",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "type": "Leaf",
+            "name": "A",
+            "depth": 0,
+            "children": [],
+            "astId": "node:A",
+            "value": 0
+          },
+          {
+            "type": "Leaf",
+            "name": "B",
+            "depth": 0,
+            "children": [],
+            "astId": "node:B",
+            "value": 2
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "negative",
+      "source": "treemap-beta\n\"Wrong\": -1\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "roots": [
+          {
+            "type": "Leaf",
+            "name": "Recovered",
+            "depth": 0,
+            "children": [],
+            "astId": "node:Recovered",
+            "value": 2
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "treemap-beta\n\"Wrong\": nope\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "roots": [
+          {
+            "type": "Leaf",
+            "name": "Recovered",
+            "depth": 0,
+            "children": [],
+            "astId": "node:Recovered",
+            "value": 2
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "tabs",
+      "source": "treemap-beta\n\"Root\"\n\t\"A\": 2\n\t\"B\": 3",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "type": "Section",
+            "name": "Root",
+            "depth": 0,
+            "children": [
+              {
+                "type": "Leaf",
+                "name": "A",
+                "depth": 1,
+                "children": [],
+                "astId": "node:Root/A",
+                "value": 2
+              },
+              {
+                "type": "Leaf",
+                "name": "B",
+                "depth": 1,
+                "children": [],
+                "astId": "node:Root/B",
+                "value": 3
+              }
+            ],
+            "astId": "node:Root"
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "treemap-beta\naccTitle: Access\naccDescr: Description\n\"Products\"\n  \"Hardware\": 30\n  \"Software\"\n    \"Desktop\": 20\n    \"Mobile\": 10",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "type": "Section",
+            "name": "Products",
+            "depth": 0,
+            "children": [
+              {
+                "type": "Leaf",
+                "name": "Hardware",
+                "depth": 1,
+                "children": [],
+                "astId": "node:Products/Hardware",
+                "value": 30
+              },
+              {
+                "type": "Section",
+                "name": "Software",
+                "depth": 1,
+                "children": [
+                  {
+                    "type": "Leaf",
+                    "name": "Desktop",
+                    "depth": 2,
+                    "children": [],
+                    "astId": "node:Products/Software/Desktop",
+                    "value": 20
+                  },
+                  {
+                    "type": "Leaf",
+                    "name": "Mobile",
+                    "depth": 2,
+                    "children": [],
+                    "astId": "node:Products/Software/Mobile",
+                    "value": 10
+                  }
+                ],
+                "astId": "node:Products/Software"
+              }
+            ],
+            "astId": "node:Products"
+          }
+        ],
+        "classes": [],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "treemap-beta",
+      "error": false,
+      "model": {
+        "roots": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

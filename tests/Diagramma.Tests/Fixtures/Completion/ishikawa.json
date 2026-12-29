@@ -1,0 +1,301 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "ishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "error": false,
+      "model": {
+        "effect": {
+          "ast": "effect",
+          "text": "Slow delivery",
+          "range": {
+            "start": 14,
+            "end": 27
+          }
+        },
+        "causes": [
+          {
+            "ast": "cause:1",
+            "text": "People",
+            "level": 1,
+            "range": {
+              "start": 30,
+              "end": 36
+            },
+            "causes": [
+              {
+                "ast": "cause:1.1",
+                "text": "Training",
+                "level": 3,
+                "range": {
+                  "start": 41,
+                  "end": 49
+                },
+                "causes": []
+              },
+              {
+                "ast": "cause:1.2",
+                "text": "Capacity",
+                "level": 3,
+                "range": {
+                  "start": 54,
+                  "end": 62
+                },
+                "causes": []
+              }
+            ]
+          },
+          {
+            "ast": "cause:2",
+            "text": "Process",
+            "level": 1,
+            "range": {
+              "start": 65,
+              "end": 72
+            },
+            "causes": [
+              {
+                "ast": "cause:2.1",
+                "text": "Review",
+                "level": 3,
+                "range": {
+                  "start": 77,
+                  "end": 83
+                },
+                "causes": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "plain",
+      "source": "ishikawa\nEffect\n  Cause",
+      "error": false,
+      "model": {
+        "effect": {
+          "ast": "effect",
+          "text": "Effect",
+          "range": {
+            "start": 9,
+            "end": 15
+          }
+        },
+        "causes": [
+          {
+            "ast": "cause:1",
+            "text": "Cause",
+            "level": 1,
+            "range": {
+              "start": 18,
+              "end": 23
+            },
+            "causes": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "uppercase",
+      "source": "ISHIKAWA-BETA\nEffect\n  Cause",
+      "error": false,
+      "model": {
+        "effect": {
+          "ast": "effect",
+          "text": "Effect",
+          "range": {
+            "start": 14,
+            "end": 20
+          }
+        },
+        "causes": [
+          {
+            "ast": "cause:1",
+            "text": "Cause",
+            "level": 1,
+            "range": {
+              "start": 23,
+              "end": 28
+            },
+            "causes": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "sameIndent",
+      "source": "ishikawa-beta\nEffect\nCause\nOther",
+      "error": false,
+      "model": {
+        "effect": {
+          "ast": "effect",
+          "text": "Effect",
+          "range": {
+            "start": 14,
+            "end": 20
+          }
+        },
+        "causes": [
+          {
+            "ast": "cause:1",
+            "text": "Cause",
+            "level": 1,
+            "range": {
+              "start": 21,
+              "end": 26
+            },
+            "causes": []
+          },
+          {
+            "ast": "cause:2",
+            "text": "Other",
+            "level": 1,
+            "range": {
+              "start": 27,
+              "end": 32
+            },
+            "causes": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tabs",
+      "source": "ishikawa-beta\nEffect\n\tCause\n\t\tDetail",
+      "error": false,
+      "model": {
+        "effect": {
+          "ast": "effect",
+          "text": "Effect",
+          "range": {
+            "start": 14,
+            "end": 20
+          }
+        },
+        "causes": [
+          {
+            "ast": "cause:1",
+            "text": "Cause",
+            "level": 1,
+            "range": {
+              "start": 22,
+              "end": 27
+            },
+            "causes": [
+              {
+                "ast": "cause:1.1",
+                "text": "Detail",
+                "level": 2,
+                "range": {
+                  "start": 30,
+                  "end": 36
+                },
+                "causes": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "headerLine",
+      "source": "ishikawa-beta Effect\n  Cause",
+      "error": false,
+      "model": {
+        "effect": {
+          "ast": "effect",
+          "text": "Effect",
+          "range": {
+            "start": 14,
+            "end": 20
+          }
+        },
+        "causes": [
+          {
+            "ast": "cause:1",
+            "text": "Cause",
+            "level": 1,
+            "range": {
+              "start": 23,
+              "end": 28
+            },
+            "causes": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "comments",
+      "source": "ishikawa-beta\nEffect\n%% Comment\n  A %% literal",
+      "error": false,
+      "model": {
+        "effect": {
+          "ast": "effect",
+          "text": "Effect",
+          "range": {
+            "start": 14,
+            "end": 20
+          }
+        },
+        "causes": [
+          {
+            "ast": "cause:1",
+            "text": "A %% literal",
+            "level": 1,
+            "range": {
+              "start": 34,
+              "end": 46
+            },
+            "causes": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "quoted",
+      "source": "ishikawa-beta\n\"Effect\"\n  \"Cause\"",
+      "error": false,
+      "model": {
+        "effect": {
+          "ast": "effect",
+          "text": "\"Effect\"",
+          "range": {
+            "start": 14,
+            "end": 22
+          }
+        },
+        "causes": [
+          {
+            "ast": "cause:1",
+            "text": "\"Cause\"",
+            "level": 1,
+            "range": {
+              "start": 25,
+              "end": 32
+            },
+            "causes": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "ishikawa-beta",
+      "error": true,
+      "model": {
+        "causes": [],
+        "warnings": []
+      }
+    }
+  ]
+}

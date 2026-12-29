@@ -1,0 +1,14 @@
+agentflow-beta
+Request@{
+ label: |-
+    Receive order
+    Validate details
+ shape: task
+}
+Review@{
+ label: >-
+    Review the
+    order details
+ shape: decision
+}
+Request --> Review --> Complete[Complete order]

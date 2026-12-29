@@ -1,0 +1,32 @@
+classDiagram
+  class Customer {
+    +Guid Id
+    +string Email
+    +PlaceOrder() Order
+  }
+  class Order {
+    +Guid Id
+    +DateTime Placed
+    +OrderState State
+    +Total() decimal
+    +Cancel()
+  }
+  class OrderLine {
+    +int Quantity
+    +decimal Price
+  }
+  class Product {
+    +string Sku
+    +string Name
+  }
+  class OrderState {
+    <<enumeration>>
+    Pending
+    Paid
+    Shipped
+    Cancelled
+  }
+  Customer "1" --> "*" Order : places
+  Order "1" *-- "1..*" OrderLine
+  OrderLine --> Product
+  Order ..> OrderState

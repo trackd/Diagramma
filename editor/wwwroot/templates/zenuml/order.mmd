@@ -1,0 +1,11 @@
+zenuml
+  title Place an order
+  @Actor Customer
+  @Database Orders
+  Customer->Shop.checkout(basket) {
+    Payment.charge(total) {
+      return receipt
+    }
+    Orders.save(order)
+    return confirmation
+  }

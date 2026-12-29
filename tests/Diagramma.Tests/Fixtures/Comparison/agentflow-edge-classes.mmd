@@ -1,0 +1,10 @@
+agentflow-beta LR
+A[Receive request] request@-->|Request| B[Validate]
+B accepted@-->|Accepted| C[Process]
+B rejected@--x D[Reject]
+class request highlighted
+class accepted highlighted
+class rejected failure
+classDef highlighted stroke:#24639c,stroke-width:3px,color:#19446b
+classDef failure stroke:#a83232,stroke-width:3px,stroke-dasharray:6 3
+linkStyle 1 stroke:#327449

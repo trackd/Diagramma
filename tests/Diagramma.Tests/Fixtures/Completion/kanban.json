@@ -1,0 +1,590 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "kanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:todo",
+            "id": "todo",
+            "label": "To do",
+            "level": 2,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Design",
+            "level": 4,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "todo"
+          },
+          {
+            "ast": "n:b",
+            "id": "b",
+            "label": "Build",
+            "level": 4,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "todo"
+          },
+          {
+            "ast": "n:done",
+            "id": "done",
+            "label": "Done",
+            "level": 2,
+            "isColumn": true,
+            "column": 1,
+            "classes": []
+          },
+          {
+            "ast": "n:c",
+            "id": "c",
+            "label": "Ship",
+            "level": 4,
+            "isColumn": false,
+            "column": 1,
+            "classes": [],
+            "parentId": "done"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1,
+              2
+            ]
+          },
+          {
+            "item": 3,
+            "cards": [
+              4
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "bare",
+      "source": "kanban\nTo do\n  Design work\nDone",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:To do",
+            "id": "To do",
+            "label": "To do",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:Design work",
+            "id": "Design work",
+            "label": "Design work",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "To do"
+          },
+          {
+            "ast": "n:Done",
+            "id": "Done",
+            "label": "Done",
+            "level": 0,
+            "isColumn": true,
+            "column": 1,
+            "classes": []
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          },
+          {
+            "item": 2,
+            "cards": []
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "anonymous",
+      "source": "kanban\n[To do]\n  [Design]",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:To do",
+            "id": "To do",
+            "label": "To do",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:Design",
+            "id": "Design",
+            "label": "Design",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "To do"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "tabs",
+      "source": "kanban\nTodo\n\tTask",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:Todo",
+            "id": "Todo",
+            "label": "Todo",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:Task",
+            "id": "Task",
+            "label": "Task",
+            "level": 1,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "Todo"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "metadata",
+      "source": "kanban\nTodo\n  a[Design]@{ assigned: 'Alice', ticket: '42', priority: 'High' }",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:Todo",
+            "id": "Todo",
+            "label": "Todo",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Design",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "assigned": "Alice",
+            "ticket": "42",
+            "priority": "High",
+            "priorityKind": "text",
+            "parentId": "Todo"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "label",
+      "source": "kanban\nTodo\n  a[Old]@{ label: 'New' }",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:Todo",
+            "id": "Todo",
+            "label": "Todo",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "New",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "Todo"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "multiline",
+      "source": "kanban\nTodo\n  a[Design]@{\n assigned: 'Alice',\n ticket: '42'\n }",
+      "error": true,
+      "model": {
+        "items": [
+          {
+            "ast": "n:Todo",
+            "id": "Todo",
+            "label": "Todo",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Design",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "Todo"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "decorations",
+      "source": "kanban\nTodo\n  a[Design]\n  :::important\n  ::icon(fa:fa-check)",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:Todo",
+            "id": "Todo",
+            "label": "Todo",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Design",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [
+              "important"
+            ],
+            "parentId": "Todo",
+            "icon": "fa:fa-check"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "deeper",
+      "source": "kanban\nTodo\n  a[Design]\n    b[Build]",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:Todo",
+            "id": "Todo",
+            "label": "Todo",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Design",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "Todo"
+          },
+          {
+            "ast": "n:b",
+            "id": "b",
+            "label": "Build",
+            "level": 4,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "Todo"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1,
+              2
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "kanban\nTodo\n  a[First]\n  a[Second]",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:Todo",
+            "id": "Todo",
+            "label": "Todo",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "First",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "Todo"
+          },
+          {
+            "ast": "n:a@2",
+            "id": "a",
+            "label": "Second",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "Todo"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1,
+              2
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "sharedId",
+      "source": "kanban\nA[Column]\n  A[Card]",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:A",
+            "id": "A",
+            "label": "Column",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:A@2",
+            "id": "A",
+            "label": "Card",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "A"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badBracket",
+      "source": "kanban\nTodo\n  a[Wrong\n  b[Recovered]",
+      "error": false,
+      "model": {
+        "items": [
+          {
+            "ast": "n:Todo",
+            "id": "Todo",
+            "label": "Todo",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Wrong\n  b[Recovered",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "Todo"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "kanban\nTodo\n  a[Wrong",
+      "error": true,
+      "model": {
+        "items": [
+          {
+            "ast": "n:Todo",
+            "id": "Todo",
+            "label": "Todo",
+            "level": 0,
+            "isColumn": true,
+            "column": 0,
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Wrong",
+            "level": 2,
+            "isColumn": false,
+            "column": 0,
+            "classes": [],
+            "parentId": "Todo"
+          }
+        ],
+        "columns": [
+          {
+            "item": 0,
+            "cards": [
+              1
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

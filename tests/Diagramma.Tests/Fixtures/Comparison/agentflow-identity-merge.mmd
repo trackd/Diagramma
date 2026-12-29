@@ -1,0 +1,8 @@
+agentflow-beta
+flow subGraph1[Order processing]
+ Receive[Receive order] --> Validate[Validate order]
+end
+flow
+ Validate --> Store[Store order]
+end
+Store --> Complete[Complete order]

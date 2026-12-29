@@ -1,0 +1,17 @@
+---
+title: Message layout
+config:
+  packet:
+    bitsPerRow: 16
+    bitWidth: 24
+    rowHeight: 40
+    paddingX: 16
+    paddingY: 24
+    showBits: true
+    bitOrder: ascending
+---
+packet-beta
+0-3: "Version"
+4-7: "Flags"
+8-15: "Length"
+16-31: "Payload"

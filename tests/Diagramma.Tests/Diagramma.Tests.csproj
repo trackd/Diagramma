@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <!-- Program.cs is what a test starts in a process of its own. -->
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <!-- xUnit's analyzer style (public test classes, no ConfigureAwait) conflicts with library rules. -->
+    <NoWarn>$(NoWarn);CA1515;CA1707;CA1716;CA1861;CA2007</NoWarn>
+    <!-- With concurrent collections, GetAllocatedBytesForCurrentThread now and then counts the unused rest of the thread's
+         8 KB allocation buffer when another thread collects: even a loop that does nothing "allocates". -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
+    <ProjectReference Include="../../src/Diagramma/Diagramma.csproj" />
+    <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ArrayPool drops its arrays at every collection when memory is about 80% full, which the 0-byte tests would see. -->
+    <RuntimeHostConfigurationOption Include="System.GC.HighMemoryPercent" Value="99" />
+  </ItemGroup>
+</Project>

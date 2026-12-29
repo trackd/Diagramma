@@ -1,0 +1,21 @@
+classDiagram
+  direction LR
+  class Basket {
+    -IDiscount discount
+    +Total() decimal
+  }
+  class IDiscount {
+    <<interface>>
+    +Apply(decimal sum) decimal
+  }
+  class NoDiscount
+  class StudentDiscount {
+    -int percent
+  }
+  class SeasonDiscount {
+    -DateOnly until
+  }
+  Basket o-- IDiscount : uses
+  IDiscount <|.. NoDiscount
+  IDiscount <|.. StudentDiscount
+  IDiscount <|.. SeasonDiscount

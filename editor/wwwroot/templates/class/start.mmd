@@ -1,0 +1,10 @@
+classDiagram
+  class Library {
+    +string name
+    +lend(Book book)
+  }
+  class Book {
+    +string title
+    +int pages
+  }
+  Library "1" o-- "many" Book : owns

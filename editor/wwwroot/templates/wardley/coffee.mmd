@@ -1,0 +1,14 @@
+wardley-beta
+  title Coffee cart
+  anchor Guest [0.95, 0.60]
+  component Cup of coffee [0.80, 0.62]
+  component Beans [0.60, 0.70]
+  component Machine [0.52, 0.48]
+  component Water [0.35, 0.88]
+  component Power [0.15, 0.90]
+  Guest -> Cup of coffee
+  Cup of coffee -> Beans
+  Cup of coffee -> Machine
+  Machine -> Water
+  Machine -> Power
+  evolve Machine 0.66

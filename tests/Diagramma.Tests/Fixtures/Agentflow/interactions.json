@@ -1,0 +1,938 @@
+{
+  "schemaVersion": 1,
+  "reference": "13.0.0",
+  "sourcesSha256": "17d71fd29a4d8c58c0db391feb696608a328a048f541022c8165d782ab42523f",
+  "cases": [
+    {
+      "id": "link-href",
+      "source": "agentflow-beta\nA\nclick A href \"https://example.test/orders\" \"Open orders\" _blank",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "A",
+            "url": "https://example.test/orders",
+            "target": "_blank"
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "A",
+            "Open orders"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": "https://example.test/orders",
+            "target": "_blank",
+            "tooltip": "Open orders",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "link-shorthand",
+      "source": "agentflow-beta\nA\nclick A \"/orders\" \"Orders\" _self",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "A",
+            "url": "/orders",
+            "target": "_self"
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "A",
+            "Orders"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": "/orders",
+            "target": "_self",
+            "tooltip": "Orders",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "link-without-tooltip",
+      "source": "agentflow-beta\nA\nclick A href \"#orders\" _top",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "A",
+            "url": "#orders",
+            "target": "_top"
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [],
+        "parts": [
+          {
+            "id": "A",
+            "link": "#orders",
+            "target": "_top",
+            "tooltip": null,
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "link-forward",
+      "source": "agentflow-beta\nclick A href \"/orders\" \"Forward tooltip\"\nA",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "A",
+            "url": "/orders",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "A",
+            "Forward tooltip"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": "Forward tooltip",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "link-missing",
+      "source": "agentflow-beta\nA\nclick missing href \"/orders\" \"Missing tooltip\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "missing",
+            "url": "/orders",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "missing",
+            "Missing tooltip"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": null,
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "link-repeated",
+      "source": "agentflow-beta\nA\nclick A href \"/first\" \"First\" _blank\nclick A href \"/last\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "A",
+            "url": "/first",
+            "target": "_blank"
+          },
+          {
+            "id": "A",
+            "url": "/last",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "A",
+            "First"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": "/last",
+            "target": null,
+            "tooltip": "First",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-link",
+      "source": "agentflow-beta\nA\nB\nclick A,B href \"/orders\" \"Orders\" _blank",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "A",
+            "url": "/orders",
+            "target": "_blank"
+          },
+          {
+            "id": "B",
+            "url": "/orders",
+            "target": "_blank"
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "A",
+            "Orders"
+          ],
+          [
+            "B",
+            "Orders"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": "/orders",
+            "target": "_blank",
+            "tooltip": "Orders",
+            "callbacks": []
+          },
+          {
+            "id": "B",
+            "link": "/orders",
+            "target": "_blank",
+            "tooltip": "Orders",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-forward",
+      "source": "agentflow-beta\nA\nclick A,B href \"/orders\" \"Orders\"\nB",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "A",
+            "url": "/orders",
+            "target": null
+          },
+          {
+            "id": "B",
+            "url": "/orders",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "A",
+            "Orders"
+          ],
+          [
+            "B",
+            "Orders"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": "/orders",
+            "target": null,
+            "tooltip": "Orders",
+            "callbacks": []
+          },
+          {
+            "id": "B",
+            "link": null,
+            "target": null,
+            "tooltip": "Orders",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-callback",
+      "source": "agentflow-beta\nA\nB\nclick A,B call onOrder(1) \"Orders\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "onOrder",
+            "args": "1"
+          },
+          {
+            "id": "B",
+            "name": "onOrder",
+            "args": "1"
+          }
+        ],
+        "tooltips": [
+          [
+            "A",
+            "Orders"
+          ],
+          [
+            "B",
+            "Orders"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": "Orders",
+            "callbacks": [
+              {
+                "name": "onOrder",
+                "args": "1"
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "link": null,
+            "target": null,
+            "tooltip": "Orders",
+            "callbacks": [
+              {
+                "name": "onOrder",
+                "args": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "callback-bare",
+      "source": "agentflow-beta\nA\nclick A onOrder \"Order details\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "onOrder",
+            "args": null
+          }
+        ],
+        "tooltips": [
+          [
+            "A",
+            "Order details"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": "Order details",
+            "callbacks": [
+              {
+                "name": "onOrder",
+                "args": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "callback-call",
+      "source": "agentflow-beta\nA\nclick A call onOrder(1, \"two\") \"Order details\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "onOrder",
+            "args": "1, \"two\""
+          }
+        ],
+        "tooltips": [
+          [
+            "A",
+            "Order details"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": "Order details",
+            "callbacks": [
+              {
+                "name": "onOrder",
+                "args": "1, \"two\""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "callback-empty-call",
+      "source": "agentflow-beta\nA\nclick A call onOrder()",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "onOrder",
+            "args": null
+          }
+        ],
+        "tooltips": [],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": null,
+            "callbacks": [
+              {
+                "name": "onOrder",
+                "args": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "callback-forward",
+      "source": "agentflow-beta\nclick A onOrder \"Forward tooltip\"\nA",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "onOrder",
+            "args": null
+          }
+        ],
+        "tooltips": [
+          [
+            "A",
+            "Forward tooltip"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": "Forward tooltip",
+            "callbacks": [
+              {
+                "name": "onOrder",
+                "args": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "callbacks-repeated",
+      "source": "agentflow-beta\nA\nclick A first \"First\"\nclick A call second(2) \"Last\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "first",
+            "args": null
+          },
+          {
+            "id": "A",
+            "name": "second",
+            "args": "2"
+          }
+        ],
+        "tooltips": [
+          [
+            "A",
+            "Last"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": "Last",
+            "callbacks": [
+              {
+                "name": "first",
+                "args": null
+              },
+              {
+                "name": "second",
+                "args": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "callback-and-link",
+      "source": "agentflow-beta\nA\nclick A href \"/orders\" \"Open orders\"\nclick A onOrder \"Details\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [
+          {
+            "id": "A",
+            "url": "/orders",
+            "target": null
+          }
+        ],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "onOrder",
+            "args": null
+          }
+        ],
+        "tooltips": [
+          [
+            "A",
+            "Details"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": "/orders",
+            "target": null,
+            "tooltip": "Details",
+            "callbacks": [
+              {
+                "name": "onOrder",
+                "args": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tooltip-empty",
+      "source": "agentflow-beta\nA\nclick A href \"/orders\" \"\"",
+      "expected": {
+        "errors": 1,
+        "warnings": [],
+        "links": [],
+        "callbacks": [],
+        "tooltips": [],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": null,
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "tooltip-literal",
+      "source": "agentflow-beta\nA\nclick A href \"/orders\" \"Order <b>details</b> &amp; notes\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "A",
+            "url": "/orders",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "A",
+            "Order <b>details</b> &amp; notes"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": "/orders",
+            "target": null,
+            "tooltip": "Order <b>details</b> &amp; notes",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-drops-link",
+      "source": "agentflow-beta\nA\nclick A href \"/old\" \"Tooltip\"\nconnector A[Service]",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "AGENTFLOW_CONNECTOR_REPLACED"
+        ],
+        "links": [
+          {
+            "id": "A",
+            "url": "/old",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "A",
+            "Tooltip"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": "Tooltip",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-keeps-later-link",
+      "source": "agentflow-beta\nA\nclick A href \"/old\"\nconnector A[Service]\nclick A href \"/service\" \"Service\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "AGENTFLOW_CONNECTOR_REPLACED"
+        ],
+        "links": [
+          {
+            "id": "A",
+            "url": "/old",
+            "target": null
+          },
+          {
+            "id": "A",
+            "url": "/service",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "A",
+            "Service"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": "/service",
+            "target": null,
+            "tooltip": "Service",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "expanded-flow",
+      "source": "agentflow-beta\nflow work[Work]\nA\nend\nclick work href \"/work\" \"Work details\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "work",
+            "url": "/work",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "work",
+            "Work details"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": null,
+            "callbacks": []
+          },
+          {
+            "id": "work",
+            "link": null,
+            "target": null,
+            "tooltip": "Work details",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-flow",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\nA\nend\nclick work href \"/work\" \"Work details\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "work",
+            "url": "/work",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "work",
+            "Work details"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "work",
+            "link": null,
+            "target": null,
+            "tooltip": "Work details",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "hidden-member",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\nA\nend\nclick A href \"/hidden\" \"Hidden tooltip\"\nclick A hiddenAction",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [
+          {
+            "id": "A",
+            "url": "/hidden",
+            "target": null
+          }
+        ],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "hiddenAction",
+            "args": null
+          }
+        ],
+        "tooltips": [
+          [
+            "A",
+            "Hidden tooltip"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "work",
+            "link": null,
+            "target": null,
+            "tooltip": null,
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-flow",
+      "source": "agentflow-beta\nflow\nA\nend\nclick subGraph0 href \"/work\" \"Anonymous tooltip\"",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "links": [
+          {
+            "id": "subGraph0",
+            "url": "/work",
+            "target": null
+          }
+        ],
+        "callbacks": [],
+        "tooltips": [
+          [
+            "subGraph0",
+            "Anonymous tooltip"
+          ]
+        ],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": null,
+            "callbacks": []
+          },
+          {
+            "id": "subGraph0",
+            "link": null,
+            "target": null,
+            "tooltip": "Anonymous tooltip",
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-url-value",
+      "source": "agentflow-beta\nA\nclick A href",
+      "expected": {
+        "errors": 1,
+        "warnings": [],
+        "links": [],
+        "callbacks": [],
+        "tooltips": [],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": null,
+            "callbacks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-call",
+      "source": "agentflow-beta\nA\nclick A call run(",
+      "expected": {
+        "errors": 1,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "run",
+            "args": ""
+          }
+        ],
+        "tooltips": [],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": null,
+            "callbacks": [
+              {
+                "name": "run",
+                "args": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-callback-quote",
+      "source": "agentflow-beta\nA\nclick A call run(\"a)b\", 3)",
+      "expected": {
+        "errors": 1,
+        "warnings": [
+          "CALLBACK_IGNORED"
+        ],
+        "links": [],
+        "callbacks": [
+          {
+            "id": "A",
+            "name": "run",
+            "args": "\"a"
+          }
+        ],
+        "tooltips": [],
+        "parts": [
+          {
+            "id": "A",
+            "link": null,
+            "target": null,
+            "tooltip": null,
+            "callbacks": [
+              {
+                "name": "run",
+                "args": "\"a"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

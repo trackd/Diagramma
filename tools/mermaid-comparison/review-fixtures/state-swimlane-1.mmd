@@ -1,0 +1,13 @@
+---
+config:
+  layout: swimlane
+---
+stateDiagram-v2
+  [*] --> Idle
+  state Busy {
+    [*] --> Work
+    Work --> Check
+  }
+  Idle --> Busy : start
+  Busy --> Done
+  Done --> [*]

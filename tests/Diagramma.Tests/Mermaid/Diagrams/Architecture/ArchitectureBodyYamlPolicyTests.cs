@@ -1,0 +1,72 @@
+using Diagramma.Imaging;
+
+namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
+
+[Collection(SerialAllocations.Name)]
+public sealed class ArchitectureBodyYamlPolicyTests {
+    private const string Prefix = "architecture-beta\naccTitle: Visible\nservice a(server)[API]\n";
+    private const string Suffix = "service b(database)[Data]\na:R -[Read]-> L:b";
+    private const string Hidden = "description: |\n  ---\n  service hidden(server)[Hidden]\naccTitle: Hidden\n";
+
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("  ", "")]
+    [InlineData("\t", "")]
+    [InlineData("", "  ")]
+    [InlineData("  ", "  ")]
+    [InlineData("\t", "\t")]
+    public void IndentedOpenersAndDataFences_KeepBodyContentHidden(string opening, string trailing) {
+        foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
+            string source = (Prefix + opening + "---\n" + Hidden + "---" + trailing + "\n" + Suffix).Replace("\n", newline, StringComparison.Ordinal);
+            using var context = new MermaidParserContext();
+            var document = context.Parse(source);
+            Assert.False(document.HasErrors);
+            AssertVisibleNodes(document);
+            foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+                var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = 300 };
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+                var control = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Prefix + Suffix, options));
+                Assert.Equal("Visible", scene.AccessibleTitle);
+                Assert.Equal(SvgEncoder.EncodeToString(control, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
+                var part = Assert.Single(scene.Parts, part => part.Id == "b");
+                Assert.Equal("service b(database)[Data]", document.Text(part.SourceSpan!.Value).ToString());
+            }
+            Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
+        }
+    }
+
+    [Theory]
+    [InlineData("  ")]
+    [InlineData("\t")]
+    public void IndentedClosingMarker_DoesNotCloseOrExecuteBodyContent(string indentation) {
+        foreach (string newline in new[] { "\n", "\r\n", "\r" }) {
+            string source = (Prefix + "---\nservice hidden\n" + indentation + "---\n" + Suffix).Replace("\n", newline, StringComparison.Ordinal);
+            using var context = new MermaidParserContext();
+            var document = context.Parse(source);
+            // As in Mermaid, an indented `---` closes nothing: both dash lines are errors, and the services between them are read.
+            var diagnostic = document.Diagnostics.ToArray()[0];
+            Assert.Equal(DiagnosticCode.UnexpectedToken, diagnostic.Code);
+            Assert.Equal(source.IndexOf("---", StringComparison.Ordinal), diagnostic.Span.Start);
+            Assert.Null(MermaidDiagram.Arrange(document));
+            Assert.Equal(0, Allocations.Measure(() => context.Parse(source), warmup: 256));
+            document = context.Parse(Prefix + Suffix);
+            Assert.False(document.HasErrors);
+            AssertVisibleNodes(document);
+        }
+    }
+
+    private static void AssertVisibleNodes(MermaidDocument document) {
+        var ids = new List<string>();
+        foreach (var service in document.Descendants<ArchitectureService>())
+            ids.Add(service.Id.ToString());
+        Assert.Equal(new[] { "a", "b" }, ids);
+        int titles = 0;
+        foreach (var node in document.Descendants<SyntaxNode>()) {
+            if (node.Kind != SyntaxKind.AccessibleTitle)
+                continue;
+            Assert.Equal("accTitle: Visible", node.Text.ToString());
+            titles++;
+        }
+        Assert.Equal(1, titles);
+    }
+}

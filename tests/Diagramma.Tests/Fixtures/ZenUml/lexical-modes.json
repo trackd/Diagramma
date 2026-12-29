@@ -1,0 +1,1153 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "mode-unexpected-colon",
+      "source": "zenuml\n:(\np.u",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "p",
+            "label": "p",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "p",
+            "method": "u",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `:`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-colon-call-tail",
+      "source": "zenuml\nn():;d(",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "n",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `:`.",
+          "range": {
+            "start": 10,
+            "end": 11
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-colon-try",
+      "source": "zenuml\ntry{:{}finally{",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "try",
+            "sections": [
+              {
+                "kind": "try",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `:`.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNCLOSED_BLOCK",
+          "message": "Unclosed `{` block; expected `}`.",
+          "range": {
+            "start": 10,
+            "end": 11
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-bare-block-label",
+      "source": "zenuml\n{\nA->B:}",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `{`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 14,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-parenthesis-semicolon-group",
+      "source": "zenuml\ngroup{(;I\nB",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [
+          {
+            "id": "g:1",
+            "participants": []
+          }
+        ],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name, got `(`.",
+          "range": {
+            "start": 13,
+            "end": 14
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `B` after participant declaration.",
+          "range": {
+            "start": 17,
+            "end": 18
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNCLOSED_BLOCK",
+          "message": "Unclosed `group` block; expected `}`.",
+          "range": {
+            "start": 12,
+            "end": 13
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-parenthesis-brace-cr",
+      "source": "zenuml\n.(}n\r.",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "n",
+            "label": "n",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `.`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 9,
+            "end": 10
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a method name after `.`, got the end of the text.",
+          "range": {
+            "start": 13,
+            "end": 13
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-parenthesis-semicolon-call",
+      "source": "zenuml\n(\nA.read();B.load())\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "B",
+            "args": "",
+            "method": "load",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 26,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-parenthesis-semicolon-nested",
+      "source": "zenuml\nApi.run(){(\nA.read();B.load())}\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "B",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 17,
+            "end": 18
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 36,
+            "end": 37
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-reference-semicolon",
+      "source": "zenuml\nref(A,=;B)\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name in `ref(...)`, got `=`.",
+          "range": {
+            "start": 13,
+            "end": 14
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)` after participant declaration.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-reference-colon",
+      "source": "zenuml\nref(A,= : ignore )\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name in `ref(...)`, got `=`.",
+          "range": {
+            "start": 13,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-title-group",
+      "source": "zenuml\ngroup{title Keep { braces }\nA}",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "participants": []
+          }
+        ],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `Keep` after participant declaration.",
+          "range": {
+            "start": 19,
+            "end": 23
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 36,
+            "end": 37
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-title-group-newline",
+      "source": "zenuml\ngroup{\ntitle Keep { braces }\nA}",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "participants": [
+              "A"
+            ]
+          }
+        ],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name, got `title`.",
+          "range": {
+            "start": 14,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-title-recovery",
+      "source": "zenuml\ngroup{title Ignore ) (\nA}\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "participants": []
+          }
+        ],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `Ignore` after participant declaration.",
+          "range": {
+            "start": 19,
+            "end": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-async-adjacent-declaration",
+      "source": "zenuml\nA->B R",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "R",
+            "label": "R",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mode-async-adjacent-call",
+      "source": "zenuml\nA->B C.run()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "C",
+            "args": "",
+            "method": "run",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mode-return-adjacent-declaration",
+      "source": "zenuml\n@return A->B C",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "explicitArrow": true
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mode-async-adjacent-nested",
+      "source": "zenuml\nif(x){A->B C}",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "x",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "x",
+                "statements": [
+                  {
+                    "kind": "async",
+                    "from": "A",
+                    "to": "B",
+                    "label": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mode-async-missing-label",
+      "source": "zenuml\nA->B:",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mode-async-opaque-parens",
+      "source": "zenuml\nA->B: ( raw ) ; text\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A",
+            "to": "B",
+            "label": "( raw ) ; text"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mode-async-opaque-braces",
+      "source": "zenuml\nApi.run(){Api->Store: { raw } text}\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "async",
+                "from": "Api",
+                "to": "Store",
+                "label": "{ raw } text"
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mode-async-opaque-quoted-brace",
+      "source": "zenuml\nApi.run(){Api->Store: text \"}\" more}\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": " more}",
+            "label": " more}",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "async",
+                "from": "Api",
+                "to": "Store",
+                "label": "text \""
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 36,
+            "end": 43
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-async-nested-empty",
+      "source": "zenuml\nApi.run(){Api->Store:}\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "async",
+                "from": "Api",
+                "to": "Store",
+                "label": ""
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mode-title-opaque",
+      "source": "zenuml\ntitle Keep ( ) { } ; // text\nEnd.x()",
+      "model": {
+        "title": "Keep ( ) { } ; // text",
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mode-divider-paren",
+      "source": "zenuml\n(\n== Review ==\n)\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "mode-percent-comment-paren",
+      "source": "zenuml\n(%% ignored )\nA.x())\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    }
+  ]
+}

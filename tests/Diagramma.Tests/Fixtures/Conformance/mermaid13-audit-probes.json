@@ -1,0 +1,1896 @@
+{
+ "reference": "13.0.0",
+ "notes": "Written per type while auditing it; recorded with tools/mermaid-comparison/audit-probes.mjs.",
+ "cases": [
+  {
+   "id": "info/acc",
+   "module": "info",
+   "source": "info\naccTitle: About\naccDescr: The version",
+   "accepted": true
+  },
+  {
+   "id": "info/accblock",
+   "module": "info",
+   "source": "info\naccDescr {\n  The version\n}",
+   "accepted": true
+  },
+  {
+   "id": "info/comment",
+   "module": "info",
+   "source": "info\n%% c",
+   "accepted": true
+  },
+  {
+   "id": "info/dash",
+   "module": "info",
+   "source": "info-beta\n",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "info/glued",
+   "module": "info",
+   "source": "infox",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "info/junk",
+   "module": "info",
+   "source": "info\nhello",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "info/plain",
+   "module": "info",
+   "source": "info",
+   "accepted": true
+  },
+  {
+   "id": "info/semicolon",
+   "module": "info",
+   "source": "info;",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "info/showinfo",
+   "module": "info",
+   "source": "info showInfo",
+   "accepted": true
+  },
+  {
+   "id": "info/showinfo-next",
+   "module": "info",
+   "source": "info\nshowInfo",
+   "accepted": true
+  },
+  {
+   "id": "info/showinfo-twice",
+   "module": "info",
+   "source": "info showInfo showInfo",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    1,
+    15
+   ]
+  },
+  {
+   "id": "info/title",
+   "module": "info",
+   "source": "info\ntitle Version",
+   "accepted": true
+  },
+  {
+   "id": "info/title-empty",
+   "module": "info",
+   "source": "info\ntitle",
+   "accepted": true
+  },
+  {
+   "id": "info/upper",
+   "module": "info",
+   "source": "INFO",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "ishikawa/acc",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  accTitle: T\n  accDescr: D\n  Effect\n  A",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/basic",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  Effect\n  Cause A\n    Sub a1\n    Sub a2\n  Cause B",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/blank-lines",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n\n  Effect\n\n  A\n",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    3,
+    3
+   ]
+  },
+  {
+   "id": "ishikawa/brackets",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  Effect (x)\n  A [y]",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/comment",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  %% c\n  Effect\n  A %% t",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/dedent-odd",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  Effect\n      A\n    B",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/deep",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  Effect\n    A\n      B\n        C\n          D",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/effect-only",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  Effect",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/glued",
+   "module": "ishikawa",
+   "source": "ishikawax\n  Effect",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "ishikawa/markdown",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  \"`**E**`\"\n  A",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/mixed-case",
+   "module": "ishikawa",
+   "source": "Ishikawa\n  Effect\n  A",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/no-beta",
+   "module": "ishikawa",
+   "source": "ishikawa\n  Effect\n  A",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/no-indent",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\nEffect\nA\nB",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/only-header",
+   "module": "ishikawa",
+   "source": "ishikawa-beta",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    1,
+    14
+   ]
+  },
+  {
+   "id": "ishikawa/semicolon",
+   "module": "ishikawa",
+   "source": "ishikawa;\n  Effect",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/tabs",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n\tEffect\n\t\tA",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/title",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  title Why\n  Effect\n  A",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/two-roots",
+   "module": "ishikawa",
+   "source": "ishikawa-beta\n  Effect\nOther\n  A",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa/upper",
+   "module": "ishikawa",
+   "source": "ISHIKAWA-BETA\n  Effect\n  A",
+   "accepted": true
+  },
+  {
+   "id": "packet/acc",
+   "module": "packet",
+   "source": "packet\n  accTitle: T\n  accDescr: D\n  0-7: \"a\"",
+   "accepted": true
+  },
+  {
+   "id": "packet/basic",
+   "module": "packet",
+   "source": "packet-beta\n  0-15: \"Source\"\n  16-31: \"Dest\"",
+   "accepted": true
+  },
+  {
+   "id": "packet/comment",
+   "module": "packet",
+   "source": "packet\n  %% c\n  0-7: \"a\" %% t",
+   "accepted": true
+  },
+  {
+   "id": "packet/escape",
+   "module": "packet",
+   "source": "packet\n  0-7: \"a \\\"q\\\"\"\n",
+   "accepted": true
+  },
+  {
+   "id": "packet/gap",
+   "module": "packet",
+   "source": "packet\n  0-7: \"a\"\n  16-23: \"b\"",
+   "accepted": false,
+   "errorAt": [
+    "PACKET_NOT_CONTIGUOUS",
+    3,
+    3
+   ]
+  },
+  {
+   "id": "packet/glued",
+   "module": "packet",
+   "source": "packetx\n  0-7: \"a\"",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "packet/no-beta",
+   "module": "packet",
+   "source": "packet\n  0-7: \"a\"",
+   "accepted": true
+  },
+  {
+   "id": "packet/only-header",
+   "module": "packet",
+   "source": "packet",
+   "accepted": true
+  },
+  {
+   "id": "packet/overlap",
+   "module": "packet",
+   "source": "packet\n  0-7: \"a\"\n  4-11: \"b\"",
+   "accepted": false,
+   "errorAt": [
+    "PACKET_NOT_CONTIGUOUS",
+    3,
+    3
+   ]
+  },
+  {
+   "id": "packet/plus",
+   "module": "packet",
+   "source": "packet\n  +8: \"a\"\n  +8: \"b\"",
+   "accepted": true
+  },
+  {
+   "id": "packet/reverse",
+   "module": "packet",
+   "source": "packet\n  7-0: \"a\"",
+   "accepted": false,
+   "errorAt": [
+    "PACKET_END_BEFORE_START",
+    2,
+    3
+   ]
+  },
+  {
+   "id": "packet/single",
+   "module": "packet",
+   "source": "packet\n  0: \"a\"",
+   "accepted": true
+  },
+  {
+   "id": "packet/single-quote",
+   "module": "packet",
+   "source": "packet\n  0-7: 'a'",
+   "accepted": true
+  },
+  {
+   "id": "packet/title",
+   "module": "packet",
+   "source": "packet\n  title TCP\n  0-7: \"a\"",
+   "accepted": true
+  },
+  {
+   "id": "packet/unquoted",
+   "module": "packet",
+   "source": "packet\n  0-7: a",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    2,
+    8
+   ]
+  },
+  {
+   "id": "packet/upper",
+   "module": "packet",
+   "source": "PACKET\n  0-7: \"a\"",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "packet/zero-plus",
+   "module": "packet",
+   "source": "packet\n  +0: \"a\"",
+   "accepted": false,
+   "errorAt": [
+    "PACKET_ZERO_BITS",
+    2,
+    3
+   ]
+  },
+  {
+   "id": "pie/alias-acc",
+   "module": "pie",
+   "source": "pie\naccTitle: Pets\naccDescr: Shares\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-acc-block",
+   "module": "pie",
+   "source": "pie\naccDescr {\n  Shares\n}\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-bare",
+   "module": "pie",
+   "source": "pie\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-comment",
+   "module": "pie",
+   "source": "pie\n%% note\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-indented",
+   "module": "pie",
+   "source": "  pie\n  \"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-markdown",
+   "module": "pie",
+   "source": "pie\n\"`**a**`\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-semicolon",
+   "module": "pie",
+   "source": "pie\n\"a\" : 1;",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    2,
+    8
+   ]
+  },
+  {
+   "id": "pie/alias-showdata",
+   "module": "pie",
+   "source": "pie showData\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-showdata-title",
+   "module": "pie",
+   "source": "pie showData title Pets\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-single-quote",
+   "module": "pie",
+   "source": "pie\n'a' : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-title",
+   "module": "pie",
+   "source": "pie title Pets\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-title-line",
+   "module": "pie",
+   "source": "pie\ntitle Pets\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-title-showdata",
+   "module": "pie",
+   "source": "pie title Pets showData\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/alias-unquoted",
+   "module": "pie",
+   "source": "pie\na : 1",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "pie/alias-uppercase",
+   "module": "pie",
+   "source": "PIE\n\"a\" : 1",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "pie/config-donut",
+   "module": "pie",
+   "source": "---\nconfig:\n  pie:\n    donutHole: 0.5\n---\npie\n\"a\" : 1\n\"b\" : 2",
+   "accepted": true
+  },
+  {
+   "id": "pie/config-highlight",
+   "module": "pie",
+   "source": "---\nconfig:\n  pie:\n    highlightSlice: a\n---\npie\n\"a\" : 1\n\"b\" : 2",
+   "accepted": true
+  },
+  {
+   "id": "pie/config-highlight-hover",
+   "module": "pie",
+   "source": "---\nconfig:\n  pie:\n    highlightSlice: hover\n---\npie\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/config-legend-bottom",
+   "module": "pie",
+   "source": "---\nconfig:\n  pie:\n    legendPosition: bottom\n---\npie\n\"a\" : 1",
+   "accepted": true
+  },
+  {
+   "id": "pie/config-text-position",
+   "module": "pie",
+   "source": "%%{init: {\"pie\": {\"textPosition\": 0.5}}}%%\npie\n\"a\" : 1\n\"b\" : 2",
+   "accepted": true
+  },
+  {
+   "id": "pie/interaction-click",
+   "module": "pie",
+   "source": "pie\n\"a\" : 1\nclick a href \"https://example.com\"",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    3,
+    1
+   ]
+  },
+  {
+   "id": "pie/limits-duplicate",
+   "module": "pie",
+   "source": "pie\n\"a\" : 1\n\"a\" : 2\n",
+   "accepted": true
+  },
+  {
+   "id": "pie/limits-empty",
+   "module": "pie",
+   "source": "pie",
+   "accepted": true
+  },
+  {
+   "id": "pie/limits-exponent",
+   "module": "pie",
+   "source": "pie\n\"a\" : 1e2",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    2,
+    8
+   ]
+  },
+  {
+   "id": "pie/limits-hex",
+   "module": "pie",
+   "source": "pie\n\"a\" : 0x10",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    2,
+    8
+   ]
+  },
+  {
+   "id": "pie/limits-huge",
+   "module": "pie",
+   "source": "pie\n\"a\" : 1e308\n\"b\" : 1e308",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    2,
+    8
+   ]
+  },
+  {
+   "id": "pie/limits-negative",
+   "module": "pie",
+   "source": "pie\n\"a\" : -1\n\"b\" : 2",
+   "accepted": false,
+   "errorAt": [
+    "PIE_NEGATIVE_VALUE",
+    2,
+    7
+   ]
+  },
+  {
+   "id": "pie/limits-zero",
+   "module": "pie",
+   "source": "pie\n\"a\" : 0",
+   "accepted": true
+  },
+  {
+   "id": "timeline/acc",
+   "module": "timeline",
+   "source": "timeline\n  accTitle: T\n  accDescr: D\n  2001 : one",
+   "accepted": true
+  },
+  {
+   "id": "timeline/acc-block",
+   "module": "timeline",
+   "source": "timeline\n  accDescr {\n    many\n  }\n  2001 : one",
+   "accepted": true
+  },
+  {
+   "id": "timeline/basic",
+   "module": "timeline",
+   "source": "timeline\n  title History\n  section A\n  2001 : one : two\n       : three\n  section B\n  2002 : four",
+   "accepted": true
+  },
+  {
+   "id": "timeline/br",
+   "module": "timeline",
+   "source": "timeline\n  2001 : a<br>b",
+   "accepted": true
+  },
+  {
+   "id": "timeline/colon-in-text",
+   "module": "timeline",
+   "source": "timeline\n  2001 : a:b",
+   "accepted": true
+  },
+  {
+   "id": "timeline/comment",
+   "module": "timeline",
+   "source": "timeline\n  %% note\n  2001 : one %% trailing",
+   "accepted": true
+  },
+  {
+   "id": "timeline/direction-bad",
+   "module": "timeline",
+   "source": "timeline RL\n  2001 : one",
+   "accepted": true
+  },
+  {
+   "id": "timeline/direction-lr",
+   "module": "timeline",
+   "source": "timeline LR\n  2001 : one",
+   "accepted": true
+  },
+  {
+   "id": "timeline/direction-td",
+   "module": "timeline",
+   "source": "timeline TD\n  2001 : one",
+   "accepted": true
+  },
+  {
+   "id": "timeline/empty-event",
+   "module": "timeline",
+   "source": "timeline\n  2001 : : two",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    8
+   ]
+  },
+  {
+   "id": "timeline/event-first",
+   "module": "timeline",
+   "source": "timeline\n  : orphan\n  2001 : one",
+   "accepted": false,
+   "errorAt": [
+    "TIMELINE_EVENT_BEFORE_PERIOD",
+    2,
+    3
+   ]
+  },
+  {
+   "id": "timeline/glued",
+   "module": "timeline",
+   "source": "timelinex\n  2001 : one",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "timeline/hash",
+   "module": "timeline",
+   "source": "timeline\n  2001 : a # b",
+   "accepted": true
+  },
+  {
+   "id": "timeline/indent-free",
+   "module": "timeline",
+   "source": "timeline\n2001 : one\nsection S\n2002 : two\n",
+   "accepted": true
+  },
+  {
+   "id": "timeline/markdown",
+   "module": "timeline",
+   "source": "timeline\n  2001 : \"`**bold**`\"",
+   "accepted": true
+  },
+  {
+   "id": "timeline/no-section",
+   "module": "timeline",
+   "source": "timeline\n  2001 : one\n  2002 : two",
+   "accepted": true
+  },
+  {
+   "id": "timeline/only-header",
+   "module": "timeline",
+   "source": "timeline",
+   "accepted": true
+  },
+  {
+   "id": "timeline/period-only",
+   "module": "timeline",
+   "source": "timeline\n  2001\n  2002",
+   "accepted": true
+  },
+  {
+   "id": "timeline/section-empty",
+   "module": "timeline",
+   "source": "timeline\n  section\n  2001 : one",
+   "accepted": false,
+   "errorAt": [
+    "TIMELINE_EVENT_BEFORE_PERIOD",
+    3,
+    8
+   ]
+  },
+  {
+   "id": "timeline/title-empty",
+   "module": "timeline",
+   "source": "timeline\n  title\n  2001 : one",
+   "accepted": true
+  },
+  {
+   "id": "timeline/upper",
+   "module": "timeline",
+   "source": "TIMELINE\n  2001 : one",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "treemap/acc",
+   "module": "treemap",
+   "source": "treemap-beta\naccTitle: T\naccDescr { D }\n\"A\": 1",
+   "accepted": true
+  },
+  {
+   "id": "treemap/bare-name",
+   "module": "treemap",
+   "source": "treemap-beta\nA: 1",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "treemap/class-space",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\" ::: c\n  \"B\": 1",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    5
+   ]
+  },
+  {
+   "id": "treemap/class-unknown",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\":::nope\n  \"B\": 1",
+   "accepted": true
+  },
+  {
+   "id": "treemap/classdef-semicolon",
+   "module": "treemap",
+   "source": "treemap-beta\nclassDef c fill:#f00;\n\"A\":::c\n  \"B\": 1",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    10
+   ]
+  },
+  {
+   "id": "treemap/comment",
+   "module": "treemap",
+   "source": "treemap-beta\n%% c\n\"A\": 1 %% tail",
+   "accepted": false,
+   "errorAt": [
+    "STRAY_BLANK",
+    3,
+    7
+   ]
+  },
+  {
+   "id": "treemap/dedent-odd",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\"\n    \"B\": 1\n  \"C\": 2",
+   "accepted": true
+  },
+  {
+   "id": "treemap/dup-names",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\"\n  \"x\": 1\n\"A\"\n  \"x\": 2",
+   "accepted": true
+  },
+  {
+   "id": "treemap/empty",
+   "module": "treemap",
+   "source": "treemap-beta",
+   "accepted": true
+  },
+  {
+   "id": "treemap/exp",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\": 1e3\n",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    7
+   ]
+  },
+  {
+   "id": "treemap/header-betax",
+   "module": "treemap",
+   "source": "treemap-betax\n\"A\": 1",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    1,
+    13
+   ]
+  },
+  {
+   "id": "treemap/header-plain",
+   "module": "treemap",
+   "source": "treemap\n\"A\": 1",
+   "accepted": true
+  },
+  {
+   "id": "treemap/header-upper",
+   "module": "treemap",
+   "source": "TREEMAP\n\"A\": 1",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "treemap/header-x",
+   "module": "treemap",
+   "source": "treemapx\n\"A\": 1",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    1,
+    8
+   ]
+  },
+  {
+   "id": "treemap/missing-colon",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\" 1",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    5
+   ]
+  },
+  {
+   "id": "treemap/neg-value",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\": -5\n\"B\": 3",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    2,
+    6
+   ]
+  },
+  {
+   "id": "treemap/no-value-leaf",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\"\n\"B\"",
+   "accepted": true
+  },
+  {
+   "id": "treemap/single-quote",
+   "module": "treemap",
+   "source": "treemap-beta\n'A'\n  'B': 1",
+   "accepted": true
+  },
+  {
+   "id": "treemap/style-after-value",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\"\n  \"B\": 1:::c",
+   "accepted": true
+  },
+  {
+   "id": "treemap/tab-indent",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\"\n\t\"B\": 1",
+   "accepted": true
+  },
+  {
+   "id": "treemap/title-only",
+   "module": "treemap",
+   "source": "treemap-beta\ntitle Only",
+   "accepted": true
+  },
+  {
+   "id": "treemap/unclosed",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\n  \"B\": 1",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    3,
+    4
+   ]
+  },
+  {
+   "id": "treemap/value-comma",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\": 1,000",
+   "accepted": true
+  },
+  {
+   "id": "treemap/value-decimal",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\": 1.5\n\"B\": .5",
+   "accepted": true
+  },
+  {
+   "id": "treemap/value-word",
+   "module": "treemap",
+   "source": "treemap-beta\n\"A\": x",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    6
+   ]
+  },
+  {
+   "id": "treeview/acc",
+   "module": "treeview",
+   "source": "treeView-beta\n  accTitle: T\n  accDescr: D\n  a",
+   "accepted": true
+  },
+  {
+   "id": "treeview/basic",
+   "module": "treeview",
+   "source": "treeView-beta\n  src/\n    App.tsx\n    index.js\n  README.md",
+   "accepted": true
+  },
+  {
+   "id": "treeview/blank",
+   "module": "treeview",
+   "source": "treeView-beta\n\n  a\n\n  b",
+   "accepted": true
+  },
+  {
+   "id": "treeview/classdef",
+   "module": "treeview",
+   "source": "treeView-beta\n  classDef x fill:#f00\n  a:::x",
+   "accepted": true
+  },
+  {
+   "id": "treeview/comment",
+   "module": "treeview",
+   "source": "treeView-beta\n  %% c\n  a %% t",
+   "accepted": true
+  },
+  {
+   "id": "treeview/desc",
+   "module": "treeview",
+   "source": "treeView-beta\n  a ## main file",
+   "accepted": true
+  },
+  {
+   "id": "treeview/folder-only",
+   "module": "treeview",
+   "source": "treeView-beta\n  a/\n",
+   "accepted": true
+  },
+  {
+   "id": "treeview/glued",
+   "module": "treeview",
+   "source": "treeView-betax\n  a",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "treeview/highlight",
+   "module": "treeview",
+   "source": "treeView-beta\n  a :::highlight",
+   "accepted": true
+  },
+  {
+   "id": "treeview/icon",
+   "module": "treeview",
+   "source": "treeView-beta\n  a (icon:file)",
+   "accepted": true
+  },
+  {
+   "id": "treeview/lower",
+   "module": "treeview",
+   "source": "treeview-beta\n  a",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "treeview/no-beta",
+   "module": "treeview",
+   "source": "treeView\n  a",
+   "accepted": true
+  },
+  {
+   "id": "treeview/no-indent",
+   "module": "treeview",
+   "source": "treeView-beta\na\nb",
+   "accepted": true
+  },
+  {
+   "id": "treeview/odd-dedent",
+   "module": "treeview",
+   "source": "treeView-beta\n  a\n      b\n    c",
+   "accepted": true
+  },
+  {
+   "id": "treeview/only-header",
+   "module": "treeview",
+   "source": "treeView-beta",
+   "accepted": true
+  },
+  {
+   "id": "treeview/quoted",
+   "module": "treeview",
+   "source": "treeView-beta\n  \"a b\"",
+   "accepted": true
+  },
+  {
+   "id": "treeview/semicolon",
+   "module": "treeview",
+   "source": "treeView-beta;\n  a",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "treeview/tabs",
+   "module": "treeview",
+   "source": "treeView-beta\n\ta\n\t\tb",
+   "accepted": true
+  },
+  {
+   "id": "treeview/title",
+   "module": "treeview",
+   "source": "treeView-beta\n  title Files\n  a",
+   "accepted": true
+  },
+  {
+   "id": "treeview/upper",
+   "module": "treeview",
+   "source": "TREEVIEW-BETA\n  a",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "venn/acc",
+   "module": "venn",
+   "source": "venn-beta\n  accTitle: T\n  accDescr: D\n  set A",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    3
+   ]
+  },
+  {
+   "id": "venn/basic",
+   "module": "venn",
+   "source": "venn-beta\n  set A\n  set B\n  union A, B",
+   "accepted": true
+  },
+  {
+   "id": "venn/comment",
+   "module": "venn",
+   "source": "venn-beta\n  %% c\n  set A %% t",
+   "accepted": true
+  },
+  {
+   "id": "venn/glued",
+   "module": "venn",
+   "source": "vennx\n  set A",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "venn/label",
+   "module": "venn",
+   "source": "venn-beta\n  set A[\"Apples\"]",
+   "accepted": true
+  },
+  {
+   "id": "venn/neg-size",
+   "module": "venn",
+   "source": "venn-beta\n  set A: -1",
+   "accepted": true
+  },
+  {
+   "id": "venn/no-beta",
+   "module": "venn",
+   "source": "venn\n  set A",
+   "accepted": true
+  },
+  {
+   "id": "venn/only-header",
+   "module": "venn",
+   "source": "venn-beta",
+   "accepted": true
+  },
+  {
+   "id": "venn/semicolon",
+   "module": "venn",
+   "source": "venn;\n  set A",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED_CHARACTER",
+    1,
+    5
+   ]
+  },
+  {
+   "id": "venn/set-two",
+   "module": "venn",
+   "source": "venn-beta\n  set A, B",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    8
+   ]
+  },
+  {
+   "id": "venn/size",
+   "module": "venn",
+   "source": "venn-beta\n  set A: 20",
+   "accepted": true
+  },
+  {
+   "id": "venn/style",
+   "module": "venn",
+   "source": "venn-beta\n  set A\n  style A fill:#f00",
+   "accepted": true
+  },
+  {
+   "id": "venn/text",
+   "module": "venn",
+   "source": "venn-beta\n  set A\n  text A t1",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    3,
+    10
+   ]
+  },
+  {
+   "id": "venn/text-label",
+   "module": "venn",
+   "source": "venn-beta\n  set A\n  text A t1[\"hi\"]",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    3,
+    10
+   ]
+  },
+  {
+   "id": "venn/title",
+   "module": "venn",
+   "source": "venn-beta\n  title Fruit\n  set A",
+   "accepted": true
+  },
+  {
+   "id": "venn/union-unknown",
+   "module": "venn",
+   "source": "venn-beta\n  set A\n  union A, Z",
+   "accepted": false,
+   "errorAt": [
+    "VENN_UNKNOWN_SET",
+    3,
+    12
+   ]
+  },
+  {
+   "id": "venn/upper",
+   "module": "venn",
+   "source": "VENN-BETA\n  set A",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "xychart/bad-value",
+   "module": "xychart",
+   "source": "xychart\n  bar [1, x]",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    11
+   ]
+  },
+  {
+   "id": "xychart/beta",
+   "module": "xychart",
+   "source": "xychart-beta\n  bar [1, 2]",
+   "accepted": true
+  },
+  {
+   "id": "xychart/cat-quoted",
+   "module": "xychart",
+   "source": "xychart\n  x-axis [\"a b\", c]\n  bar [1, 2]",
+   "accepted": true
+  },
+  {
+   "id": "xychart/comment",
+   "module": "xychart",
+   "source": "xychart\n  %% hi\n  bar [1, 2] %% tail",
+   "accepted": true
+  },
+  {
+   "id": "xychart/dot",
+   "module": "xychart",
+   "source": "xychart\n  bar [.5, 5.]\n",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    13
+   ]
+  },
+  {
+   "id": "xychart/dup-title",
+   "module": "xychart",
+   "source": "xychart\n  title one\n  title two\n  bar [1, 2]",
+   "accepted": true
+  },
+  {
+   "id": "xychart/dup-xaxis",
+   "module": "xychart",
+   "source": "xychart\n  x-axis [a, b]\n  x-axis 0 --> 10\n  bar [1, 2]",
+   "accepted": true
+  },
+  {
+   "id": "xychart/empty-bar",
+   "module": "xychart",
+   "source": "xychart\n  bar []",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    8
+   ]
+  },
+  {
+   "id": "xychart/exp",
+   "module": "xychart",
+   "source": "xychart\n  bar [1e3, 2E-2]",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    9
+   ]
+  },
+  {
+   "id": "xychart/glued",
+   "module": "xychart",
+   "source": "xychart-\n  bar [1]",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    1,
+    8
+   ]
+  },
+  {
+   "id": "xychart/horiz-upper",
+   "module": "xychart",
+   "source": "xychart HORIZONTAL\n  bar [1, 2]",
+   "accepted": true
+  },
+  {
+   "id": "xychart/mismatch-len",
+   "module": "xychart",
+   "source": "xychart\n  x-axis [a, b, c]\n  bar [1, 2]",
+   "accepted": true
+  },
+  {
+   "id": "xychart/missing-bracket",
+   "module": "xychart",
+   "source": "xychart\n  bar [1, 2\n  line [3, 4]",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    12
+   ]
+  },
+  {
+   "id": "xychart/neg",
+   "module": "xychart",
+   "source": "xychart\n  bar [-1, -2.5, +3]",
+   "accepted": true
+  },
+  {
+   "id": "xychart/range-rev",
+   "module": "xychart",
+   "source": "xychart\n  y-axis 100 --> 0\n  bar [10, 20]",
+   "accepted": true
+  },
+  {
+   "id": "xychart/semicolon",
+   "module": "xychart",
+   "source": "xychart\n  bar [1, 2];",
+   "accepted": true
+  },
+  {
+   "id": "xychart/title-quoted",
+   "module": "xychart",
+   "source": "xychart\n  title \"Hello: world\"\n  bar [1]",
+   "accepted": true
+  },
+  {
+   "id": "xychart/unknown-stmt",
+   "module": "xychart",
+   "source": "xychart\n  foo bar\n  bar [1, 2]",
+   "accepted": false,
+   "errorAt": [
+    "UNEXPECTED",
+    2,
+    3
+   ]
+  },
+  {
+   "id": "xychart/upper-header",
+   "module": "xychart",
+   "source": "XYCHART\n  x-axis [a, b]\n  bar [1, 2]",
+   "accepted": false,
+   "errorAt": [
+    "UNSUPPORTED_DIAGRAM",
+    1,
+    1
+   ]
+  },
+  {
+   "id": "xychart/upper-kw",
+   "module": "xychart",
+   "source": "xychart\n  X-AXIS [a, b]\n  BAR [1, 2]\n  LINE [2, 3]",
+   "accepted": true
+  },
+  {
+   "id": "zenuml/alias-comment",
+   "module": "zenuml",
+   "source": "zenuml\nA as // c\nB",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    6
+   ]
+  },
+  {
+   "id": "zenuml/alias-end",
+   "module": "zenuml",
+   "source": "zenuml\nA as",
+   "accepted": true
+  },
+  {
+   "id": "zenuml/alias-line",
+   "module": "zenuml",
+   "source": "zenuml\nA as\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    5
+   ]
+  },
+  {
+   "id": "zenuml/alias-quote",
+   "module": "zenuml",
+   "source": "zenuml\nA as \"B\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    6
+   ]
+  },
+  {
+   "id": "zenuml/annotator-comment",
+   "module": "zenuml",
+   "source": "zenuml\n@Actor // c\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    8
+   ]
+  },
+  {
+   "id": "zenuml/annotator-empty",
+   "module": "zenuml",
+   "source": "zenuml\n@\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/annotator-no-name",
+   "module": "zenuml",
+   "source": "zenuml\n@Actor\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    7
+   ]
+  },
+  {
+   "id": "zenuml/arrow-chain",
+   "module": "zenuml",
+   "source": "zenuml\nA->B->C: x",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    5
+   ]
+  },
+  {
+   "id": "zenuml/arrow-half",
+   "module": "zenuml",
+   "source": "zenuml\nA-",
+   "accepted": true
+  },
+  {
+   "id": "zenuml/arrow-half-line",
+   "module": "zenuml",
+   "source": "zenuml\nA-\nB.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    2
+   ]
+  },
+  {
+   "id": "zenuml/arrow-no-source",
+   "module": "zenuml",
+   "source": "zenuml\n->B: hi",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/arrow-no-target",
+   "module": "zenuml",
+   "source": "zenuml\nA->\nB.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    4
+   ]
+  },
+  {
+   "id": "zenuml/assign-first",
+   "module": "zenuml",
+   "source": "zenuml\n= A.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/assign-line",
+   "module": "zenuml",
+   "source": "zenuml\nx = \nA.y()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    5
+   ]
+  },
+  {
+   "id": "zenuml/catch-alone",
+   "module": "zenuml",
+   "source": "zenuml\ncatch {\nA.x()\n}",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/catch-no-block",
+   "module": "zenuml",
+   "source": "zenuml\ntry {\nA.x()\n} catch",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    4,
+    8
+   ]
+  },
+  {
+   "id": "zenuml/closer-parenthesis",
+   "module": "zenuml",
+   "source": "zenuml\nA.x() {\n  B.y()\n  )\n}",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    4,
+    3
+   ]
+  },
+  {
+   "id": "zenuml/directive-open",
+   "module": "zenuml",
+   "source": "zenuml\n%%{init\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    3,
+    2
+   ]
+  },
+  {
+   "id": "zenuml/divider-late",
+   "module": "zenuml",
+   "source": "zenuml\nA.x() == y ==",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    7
+   ]
+  },
+  {
+   "id": "zenuml/dot-chain-end",
+   "module": "zenuml",
+   "source": "zenuml\nA.x().",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    7
+   ]
+  },
+  {
+   "id": "zenuml/dot-comment",
+   "module": "zenuml",
+   "source": "zenuml\nA. // c\nB.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    4
+   ]
+  },
+  {
+   "id": "zenuml/dot-end",
+   "module": "zenuml",
+   "source": "zenuml\nA.",
+   "accepted": true
+  },
+  {
+   "id": "zenuml/dot-end-assigned",
+   "module": "zenuml",
+   "source": "zenuml\nx = A.",
+   "accepted": true
+  },
+  {
+   "id": "zenuml/dot-end-nested",
+   "module": "zenuml",
+   "source": "zenuml\nA.x() {\nB.",
+   "accepted": true
+  },
+  {
+   "id": "zenuml/dot-line",
+   "module": "zenuml",
+   "source": "zenuml\nA.\nB.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    3
+   ]
+  },
+  {
+   "id": "zenuml/dot-semicolon",
+   "module": "zenuml",
+   "source": "zenuml\nA.;",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    3
+   ]
+  },
+  {
+   "id": "zenuml/else-alone",
+   "module": "zenuml",
+   "source": "zenuml\nelse {\nA.x()\n}",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/finally-alone",
+   "module": "zenuml",
+   "source": "zenuml\nfinally {\nA.x()\n}",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/frontmatter-late",
+   "module": "zenuml",
+   "source": "zenuml\nA.x()\n---\nB.y()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    3,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/group-no-block",
+   "module": "zenuml",
+   "source": "zenuml\ngroup G A B",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    12
+   ]
+  },
+  {
+   "id": "zenuml/new-comment",
+   "module": "zenuml",
+   "source": "zenuml\nnew // c\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    5
+   ]
+  },
+  {
+   "id": "zenuml/new-end",
+   "module": "zenuml",
+   "source": "zenuml\nnew",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    4
+   ]
+  },
+  {
+   "id": "zenuml/opt-no-block",
+   "module": "zenuml",
+   "source": "zenuml\nopt A.x()\n",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    6
+   ]
+  },
+  {
+   "id": "zenuml/quote-unclosed",
+   "module": "zenuml",
+   "source": "zenuml\n\"A.x()\nB.y()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/ref-empty",
+   "module": "zenuml",
+   "source": "zenuml\nref()\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    5
+   ]
+  },
+  {
+   "id": "zenuml/ref-no-parenthesis",
+   "module": "zenuml",
+   "source": "zenuml\nref x",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    5
+   ]
+  },
+  {
+   "id": "zenuml/ref-open",
+   "module": "zenuml",
+   "source": "zenuml\nref(",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    5
+   ]
+  },
+  {
+   "id": "zenuml/ref-unclosed",
+   "module": "zenuml",
+   "source": "zenuml\nref(x\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    3,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/starter-empty",
+   "module": "zenuml",
+   "source": "zenuml\n@Starter(\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    3,
+    2
+   ]
+  },
+  {
+   "id": "zenuml/starter-unclosed",
+   "module": "zenuml",
+   "source": "zenuml\n@Starter(A\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    3,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/stereotype-no-name",
+   "module": "zenuml",
+   "source": "zenuml\n<<x>>\nA.y()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    6
+   ]
+  },
+  {
+   "id": "zenuml/stereotype-open",
+   "module": "zenuml",
+   "source": "zenuml\n<<x A\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/stray-closer",
+   "module": "zenuml",
+   "source": "zenuml\nA.method() }\nB.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_UNEXPECTED_CLOSER",
+    2,
+    12
+   ]
+  },
+  {
+   "id": "zenuml/stray-closer-first",
+   "module": "zenuml",
+   "source": "zenuml\n}\nA.x()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_UNEXPECTED_CLOSER",
+    2,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/stray-closer-group",
+   "module": "zenuml",
+   "source": "zenuml\ngroup G { A }\n}",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_UNEXPECTED_CLOSER",
+    3,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/symbols-line",
+   "module": "zenuml",
+   "source": "zenuml\nA.x()\n&&&\nB.y()",
+   "accepted": false,
+   "errorAt": [
+    "ZENUML_PARSE",
+    3,
+    1
+   ]
+  },
+  {
+   "id": "zenuml/unclosed-arguments-end",
+   "module": "zenuml",
+   "source": "zenuml\nA.method(",
+   "accepted": true
+  },
+  {
+   "id": "zenuml/unclosed-block",
+   "module": "zenuml",
+   "source": "zenuml\nA.method() {\nB.x()",
+   "accepted": true
+  },
+  {
+   "id": "zenuml/unclosed-condition-end",
+   "module": "zenuml",
+   "source": "zenuml\nif(x",
+   "accepted": true
+  }
+ ]
+}

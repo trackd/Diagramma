@@ -1,0 +1,322 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "agent-border-hex",
+      "type": "agentflow",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"redux-color\"},\"themeVariables\":{\"borderColorArray\":[\"\\u0023123456\",\"\\u0023abcdef\"]}}}%%\nagentflow-beta LR\nA@{shape: tool, label: Start}\nB@{shape: task, label: Finish}\nA --> B",
+      "variables": {
+        "fontFamily": "Arial",
+        "borderColorArray": [
+          "#123456",
+          "#abcdef"
+        ]
+      },
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#fdf4ff",
+          "stroke": "#123456"
+        },
+        {
+          "id": "B",
+          "fill": "#f0fdfa",
+          "stroke": "#abcdef"
+        }
+      ]
+    },
+    {
+      "id": "agent-fill-hex",
+      "type": "agentflow",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"redux-color\"},\"themeVariables\":{\"bkgColorArray\":[\"\\u0023123456\",\"\\u0023abcdef\"]}}}%%\nagentflow-beta LR\nA@{shape: tool, label: Start}\nB@{shape: task, label: Finish}\nA --> B",
+      "variables": {
+        "fontFamily": "Arial",
+        "bkgColorArray": [
+          "#123456",
+          "#abcdef"
+        ]
+      },
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#123456",
+          "stroke": "#e879f9"
+        },
+        {
+          "id": "B",
+          "fill": "#abcdef",
+          "stroke": "#2dd4bf"
+        }
+      ]
+    },
+    {
+      "id": "agent-border-rgb",
+      "type": "agentflow",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"redux-color\"},\"themeVariables\":{\"borderColorArray\":[\"rgb(18\\u002c52\\u002c86)\",\"rgb(171\\u002c205\\u002c239)\"]}}}%%\nagentflow-beta LR\nA@{shape: tool, label: Start}\nB@{shape: task, label: Finish}\nA --> B",
+      "variables": {
+        "fontFamily": "Arial",
+        "borderColorArray": [
+          "rgb(18,52,86)",
+          "rgb(171,205,239)"
+        ]
+      },
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#fdf4ff",
+          "stroke": "#123456"
+        },
+        {
+          "id": "B",
+          "fill": "#f0fdfa",
+          "stroke": "#abcdef"
+        }
+      ]
+    },
+    {
+      "id": "agent-both",
+      "type": "agentflow",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"redux-color\"},\"themeVariables\":{\"borderColorArray\":[\"\\u0023123456\",\"\\u0023abcdef\"],\"bkgColorArray\":[\"rgb(18\\u002c52\\u002c86)\",\"rgb(171\\u002c205\\u002c239)\"]}}}%%\nagentflow-beta LR\nA@{shape: tool, label: Start}\nB@{shape: task, label: Finish}\nA --> B",
+      "variables": {
+        "fontFamily": "Arial",
+        "borderColorArray": [
+          "#123456",
+          "#abcdef"
+        ],
+        "bkgColorArray": [
+          "rgb(18,52,86)",
+          "rgb(171,205,239)"
+        ]
+      },
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#123456",
+          "stroke": "#123456"
+        },
+        {
+          "id": "B",
+          "fill": "#abcdef",
+          "stroke": "#abcdef"
+        }
+      ]
+    },
+    {
+      "id": "xy-flat-hex",
+      "type": "xychart",
+      "source": "%%{init: {\"theme\":\"base\",\"themeVariables\":{\"xyChartPlotColorPalette\":[\"\\u0023123456\",\"\\u0023abcdef\"]}}}%%\nxychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nbar [4,6]\nbar [3,7]",
+      "variables": {
+        "fontFamily": "Arial",
+        "xyChartPlotColorPalette": [
+          "#123456",
+          "#abcdef"
+        ]
+      },
+      "expected": [
+        {
+          "fill": "#123456"
+        },
+        {
+          "fill": "#abcdef"
+        },
+        {
+          "fill": "#123456"
+        }
+      ]
+    },
+    {
+      "id": "xy-nested-hex",
+      "type": "xychart",
+      "source": "%%{init: {\"theme\":\"base\",\"themeVariables\":{\"xyChart\":{\"plotColorPalette\":[\"\\u0023123456\",\"\\u0023abcdef\"]}}}}%%\nxychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nbar [4,6]\nbar [3,7]",
+      "variables": {
+        "fontFamily": "Arial",
+        "xyChart": {
+          "plotColorPalette": [
+            "#123456",
+            "#abcdef"
+          ]
+        }
+      },
+      "expected": [
+        {
+          "fill": "#123456"
+        },
+        {
+          "fill": "#abcdef"
+        },
+        {
+          "fill": "#123456"
+        }
+      ]
+    },
+    {
+      "id": "xy-shared-hex",
+      "type": "xychart",
+      "source": "%%{init: {\"theme\":\"base\",\"themeVariables\":{\"plotColorArray\":[\"\\u0023123456\",\"\\u0023abcdef\"]}}}%%\nxychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nbar [4,6]\nbar [3,7]",
+      "variables": {
+        "fontFamily": "Arial",
+        "plotColorArray": [
+          "#123456",
+          "#abcdef"
+        ]
+      },
+      "expected": [
+        {
+          "fill": "#123456"
+        },
+        {
+          "fill": "#abcdef"
+        },
+        {
+          "fill": "#123456"
+        }
+      ]
+    },
+    {
+      "id": "xy-flat-rgb",
+      "type": "xychart",
+      "source": "%%{init: {\"theme\":\"base\",\"themeVariables\":{\"xyChartPlotColorPalette\":[\"rgb(18\\u002c52\\u002c86)\",\"rgb(171\\u002c205\\u002c239)\"]}}}%%\nxychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nbar [4,6]\nbar [3,7]",
+      "variables": {
+        "fontFamily": "Arial",
+        "xyChartPlotColorPalette": [
+          "rgb(18,52,86)",
+          "rgb(171,205,239)"
+        ]
+      },
+      "expected": [
+        {
+          "fill": "#123456"
+        },
+        {
+          "fill": "#abcdef"
+        },
+        {
+          "fill": "#123456"
+        }
+      ]
+    },
+    {
+      "id": "xy-precedence",
+      "type": "xychart",
+      "source": "%%{init: {\"theme\":\"base\",\"themeVariables\":{\"xyChartPlotColorPalette\":[\"\\u0023123456\",\"\\u0023abcdef\"],\"xyChart\":{\"plotColorPalette\":[\"#111111\"]},\"plotColorArray\":[\"#222222\"]}}}%%\nxychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nbar [4,6]\nbar [3,7]",
+      "variables": {
+        "fontFamily": "Arial",
+        "xyChartPlotColorPalette": [
+          "#123456",
+          "#abcdef"
+        ],
+        "xyChart": {
+          "plotColorPalette": [
+            "#111111"
+          ]
+        },
+        "plotColorArray": [
+          "#222222"
+        ]
+      },
+      "expected": [
+        {
+          "fill": "#123456"
+        },
+        {
+          "fill": "#abcdef"
+        },
+        {
+          "fill": "#123456"
+        }
+      ]
+    },
+    {
+      "id": "xy-whitespace",
+      "type": "xychart",
+      "source": "%%{init: {\"theme\":\"base\",\"themeVariables\":{\"xyChartPlotColorPalette\":[\"\\t#123456\\u0020\",\"#abcdef\"]}}}%%\nxychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nbar [4,6]\nbar [3,7]",
+      "variables": {
+        "fontFamily": "Arial",
+        "xyChartPlotColorPalette": [
+          "\t#123456 ",
+          "#abcdef"
+        ]
+      },
+      "expected": [
+        {
+          "fill": "#123456"
+        },
+        {
+          "fill": "#abcdef"
+        },
+        {
+          "fill": "#123456"
+        }
+      ]
+    },
+    {
+      "id": "xy-scalar-csv",
+      "type": "xychart",
+      "source": "%%{init: {\"theme\":\"base\",\"themeVariables\":{\"xyChartPlotColorPalette\":\"\\u0023123456,\\u0023abcdef\"}}}%%\nxychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nbar [4,6]\nbar [3,7]",
+      "variables": {
+        "fontFamily": "Arial",
+        "xyChartPlotColorPalette": "#123456,#abcdef"
+      },
+      "expected": [
+        {
+          "fill": "#123456"
+        },
+        {
+          "fill": "#abcdef"
+        },
+        {
+          "fill": "#123456"
+        }
+      ]
+    },
+    {
+      "id": "yaml-agent",
+      "type": "agentflow",
+      "source": "---\nconfig:\n  agentflow: {theme: redux-color}\n  themeVariables:\n    borderColorArray: [\"\\u0023123456\",\"\\u0023abcdef\"]\n---\nagentflow-beta LR\nA@{shape: tool, label: Start}\nB@{shape: task, label: Finish}\nA --> B",
+      "variables": {
+        "fontFamily": "Arial",
+        "borderColorArray": [
+          "#123456",
+          "#abcdef"
+        ]
+      },
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#fdf4ff",
+          "stroke": "#123456"
+        },
+        {
+          "id": "B",
+          "fill": "#f0fdfa",
+          "stroke": "#abcdef"
+        }
+      ]
+    },
+    {
+      "id": "yaml-xy",
+      "type": "xychart",
+      "source": "---\nconfig:\n  theme: base\n  themeVariables:\n    xyChart:\n      plotColorPalette: [\"\\u0023123456\",\"\\u0023abcdef\"]\n---\nxychart\nx-axis [A,B]\ny-axis 0 --> 10\nbar [2,8]\nbar [4,6]\nbar [3,7]",
+      "variables": {
+        "fontFamily": "Arial",
+        "xyChart": {
+          "plotColorPalette": [
+            "#123456",
+            "#abcdef"
+          ]
+        }
+      },
+      "expected": [
+        {
+          "fill": "#123456"
+        },
+        {
+          "fill": "#abcdef"
+        },
+        {
+          "fill": "#123456"
+        }
+      ]
+    }
+  ]
+}

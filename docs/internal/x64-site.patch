@@ -1,0 +1,295 @@
+diff --git a/astro.config.mjs b/astro.config.mjs
+index 5558b70..797ef4f 100644
+--- a/astro.config.mjs
++++ b/astro.config.mjs
+@@ -20,6 +20,8 @@ export default defineConfig({
+   base,
+   outDir: process.env.DOCS_OUTPUT ?? './output/site',
+   publicDir: './.generated/public',
++  // The guide's code is coloured by src/lib/code-highlight.mjs, like all other code.
++  markdown: {syntaxHighlight:false},
+   integrations: [{
+     name:'documentation-inputs',
+     hooks:{
+@@ -47,6 +49,25 @@ export default defineConfig({
+           // Astro owns the public index. Keep the WASM bundle beside the embedded app.
+           for(const suffix of ['','.br','.gz']) rmSync(index+suffix,{force:true});
+         }
++        const editor=process.env.DIAGRAMMA_EDITOR_DIST;
++        if(editor) {
++          const published=resolve(editor);
++          if(!['index.html','app.mjs','browser/Editor.wasm'].every(file=>existsSync(join(published,file)))) {
++            throw new Error('DIAGRAMMA_EDITOR_DIST must point to the published wwwroot of the Diagramma editor.');
++          }
++          const target='./.generated/public/diagramma/editor';
++          cpSync(published,target,{recursive:true});
++          const index=join(target,'index.html');
++          const canonical=new URL(base.replace(/\/$/,'')+'/diagramma/editor/',origin).href;
++          const assets=base.replace(/\/$/,'')+'/assets';
++          writeFileSync(join(target,'app.html'),readFileSync(index,'utf8').replace('</head>',[
++            `  <link rel="canonical" href="${canonical}">`,
++            `  <script src="${assets}/designer-embed.js"></script>`,
++            '</head>'
++          ].join('\n')));
++          // Astro owns the public index, as with the fullscreen Designer.
++          for(const suffix of ['','.br','.gz']) rmSync(index+suffix,{force:true});
++        }
+         await stageSharing(process.cwd(),site);
+       },
+       'astro:build:done':({dir})=>{
+diff --git a/src/lib/diagramma-guide.mjs b/src/lib/diagramma-guide.mjs
+new file mode 100644
+index 0000000..a2632f4
+--- /dev/null
++++ b/src/lib/diagramma-guide.mjs
+@@ -0,0 +1,26 @@
++import {existsSync,readFileSync,readdirSync} from 'node:fs';
++import {decodeHTML} from 'entities';
++import {highlightCode} from './code-highlight.mjs';
++
++const folder='content/diagramma';
++// The order of the menu: the index page's own list of pages.
++export function guidePages() {
++  if(!existsSync(`${folder}/index.md`))return [];
++  const index=readFileSync(`${folder}/index.md`,'utf8');
++  const listed=[...index.matchAll(/^- \[([^\]]+)\]\(([\w-]+)\.md\): (.+)$/gm)].map(([,title,slug,summary])=>({slug,title,summary:summary.replace(/\.$/,'')+'.'}));
++  const missing=readdirSync(folder).filter(file=>file.endsWith('.md')&&file!=='index.md'&&!listed.some(page=>page.slug+'.md'===file));
++  if(missing.length>0)throw new Error(`The guide's index does not list ${missing.join(', ')}.`);
++  return [{slug:'',title:'Overview',summary:'A .NET library that draws Mermaid diagrams as SVG, PNG, terminal images and text.'},...listed];
++}
++export const guidePath=slug=>slug?`/diagramma/${slug}/`:'/diagramma/';
++
++/** The page's HTML with the site's paths and the site's colours for code. */
++export function guideHtml(html,base) {
++  return html
++    .replace(/<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/g,(_,language,code)=>{
++      const block=highlightCode(decodeHTML(code).replace(/\n$/,''),language??'shellscript',{compact:true});
++      return language==='text'?`<div class="guide-drawing">${block}</div>`:block;
++    })
++    .replace(/href="([\w-]+)\.md(#[^"]*)?"/g,(_,page,hash='')=>`href="${base}${guidePath(page==='index'?'':page)}${hash}"`)
++    .replace(/<table>/g,'<div class="table-scroll" tabindex="0"><table>').replace(/<\/table>/g,'</table></div>');
++}
+diff --git a/src/lib/site-search.mjs b/src/lib/site-search.mjs
+index ee7fa2f..e3ab8f1 100644
+--- a/src/lib/site-search.mjs
++++ b/src/lib/site-search.mjs
+@@ -21,7 +21,7 @@ export function writeSearchIndex(root,base='') {
+         if(!['assets','documentation','embed'].includes(entry.name))visit(path);
+       } else if(entry.isFile()&&entry.name==='index.html') {
+         const location=relative(root,directory).replaceAll('\\','/');
+-        if(location==='fullscreen/designer'&&!existsSync(join(directory,'app.html')))continue;
++        if(['fullscreen/designer','diagramma/editor'].includes(location)&&!existsSync(join(directory,'app.html')))continue;
+         const doc=parse(readFileSync(path,'utf8'));
+         const main=querySelector(doc,'main');
+         if(!main)continue;
+@@ -40,11 +40,12 @@ export function writeSearchIndex(root,base='') {
+ }
+ 
+ // Development mode has no generated output to crawl yet.
+-export function catalogSearchIndex(site,base='',{designer=false}={}) {
++export function catalogSearchIndex(site,base='',{designer=false,pages=[]}={}) {
+   const url=path=>base.replace(/\/$/,'')+path;
+   const values=value=>typeof value==='string'?value:Array.isArray(value)?value.map(values).join(' '):value&&typeof value==='object'?Object.values(value).map(values).join(' '):'';
+   const entries=[{title:'Home',url:url('/'),body:site.description},{title:'About',url:url('/about/'),body:'Andree Renneus trackd PowerShell C# open source'},{title:'Notes',url:url('/notes/'),body:'Notes and release notes'}];
+   if(designer)entries.push({title:'fullscreen Designer',url:url('/fullscreen/designer/'),body:'Design and preview fullscreen terminal apps in your browser.'});
++  for(const page of pages)entries.push({title:page.title,url:url(page.path),body:page.body});
+   for(const module of [...site.modules,...site.snapshots]) {
+     entries.push({title:module.name,url:url(module.path+'/'),body:[module.description,module.tagline].filter(Boolean).join(' ')});
+     for(const command of module.commands)entries.push({title:command.help.name,url:url(`${module.path}/cmdlets/${command.help.name.toLowerCase()}/`),body:[module.name,values(command.help)].filter(Boolean).join(' ')});
+diff --git a/src/pages/diagramma/[...page].astro b/src/pages/diagramma/[...page].astro
+new file mode 100644
+index 0000000..82d9f20
+--- /dev/null
++++ b/src/pages/diagramma/[...page].astro
+@@ -0,0 +1,51 @@
++---
++import SiteLayout from '../../layouts/SiteLayout.astro';
++import {guideHtml,guidePages,guidePath} from '../../lib/diagramma-guide.mjs';
++export function getStaticPaths(){return guidePages().map(page=>({params:{page:page.slug||undefined},props:{page}}));}
++const {page}=Astro.props;
++const base=import.meta.env.BASE_URL.replace(/\/$/,'');
++const files=import.meta.glob('/content/diagramma/*.md',{eager:true});
++const file=files[`/content/diagramma/${page.slug||'index'}.md`];
++const html=guideHtml(await file.compiledContent(),base);
++const headings=file.getHeadings().filter(heading=>heading.depth===2);
++const pages=guidePages();
++const at=pages.findIndex(item=>item.slug===page.slug);
++const next=pages[at+1];
++---
++<SiteLayout title={page.slug?`${page.title} · Diagramma`:'Diagramma'} description={page.summary} headingLinks>
++  <div class="guide">
++    <nav class="guide-menu" aria-label="Diagramma guide">
++      <strong>Diagramma</strong>
++      {pages.map(item=><a href={base+guidePath(item.slug)} aria-current={item.slug===page.slug?'page':undefined}>{item.title}</a>)}
++      {process.env.DIAGRAMMA_EDITOR_DIST&&<a href={base+'/diagramma/editor/'}>Live editor</a>}
++    </nav>
++    <article class="guide-page">
++      <Fragment set:html={html}/>
++      {next&&<p class="guide-next">Next: <a href={base+guidePath(next.slug)}>{next.title}</a></p>}
++    </article>
++    {headings.length>1&&<nav class="guide-toc" aria-label="On this page"><strong>On this page</strong>{headings.map(heading=><a href={`#${heading.slug}`}>{heading.text}</a>)}</nav>}
++  </div>
++</SiteLayout>
++<style is:global>
++  .guide { display: grid; grid-template-columns: 190px minmax(0, 780px) 170px; gap: 44px; align-items: start; margin-top: 36px; }
++  .guide-menu, .guide-toc { position: sticky; top: 96px; display: grid; gap: 2px; font-size: 14px; }
++  .guide-menu strong, .guide-toc strong { margin-bottom: 8px; }
++  .guide-menu a, .guide-toc a { padding: 5px 10px; border-left: 3px solid transparent; color: var(--muted); text-decoration: none; }
++  .guide-menu a:hover, .guide-toc a:hover { color: var(--ink); }
++  .guide-menu a[aria-current] { border-left-color: var(--accent); color: var(--ink); }
++  .guide-page h2 { margin-top: 42px; }
++  .guide-page h3 { margin-top: 30px; }
++  .guide-page p, .guide-page li { line-height: 1.75; }
++  .guide-page li + li { margin-top: 6px; }
++  .guide-page img { max-width: 100%; background: #fff; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
++  .guide-page blockquote { margin: 22px 0; padding: 2px 18px; border-left: 3px solid var(--accent); color: var(--muted); }
++  .guide-page .table-scroll { overflow-x: auto; margin: 20px 0; }
++  .guide-page table { border-collapse: collapse; width: 100%; font-size: 14px; }
++  .guide-page :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
++  .guide-page td:first-child code { white-space: nowrap; }
++  /* The lines of a drawing in text touch, so that its boxes are closed. */
++  .guide-drawing pre.shiki, .guide-drawing pre.shiki code { line-height: 1.32; }
++  .guide-next { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
++  @media (max-width: 1180px) { .guide { grid-template-columns: 190px minmax(0, 1fr); } .guide-toc { display: none; } }
++  @media (max-width: 760px) { .guide { display: block; } .guide-menu { position: static; grid-template-columns: 1fr 1fr; margin: 20px 0 28px; } .guide-menu strong { grid-column: 1 / -1; } }
++</style>
+diff --git a/src/pages/diagramma/editor.astro b/src/pages/diagramma/editor.astro
+new file mode 100644
+index 0000000..b35a505
+--- /dev/null
++++ b/src/pages/diagramma/editor.astro
+@@ -0,0 +1,25 @@
++---
++import SiteLayout from '../../layouts/SiteLayout.astro';
++const base=import.meta.env.BASE_URL.replace(/\/$/,'');
++const embedded=Boolean(process.env.DIAGRAMMA_EDITOR_DIST);
++---
++<SiteLayout title="Diagramma live editor" description="Write, draw and export Mermaid diagrams in your browser. Nothing is uploaded." workspace>
++  <h1 class="editor-heading">Diagramma live editor</h1>
++  {embedded
++    ? <iframe class="editor-workspace" src={base+'/diagramma/editor/app.html'} title="Diagramma live editor workspace" allow="clipboard-read; clipboard-write"></iframe>
++    : <p>The editor isn't part of this build. <a href={base+'/diagramma/'}>Read the guide</a>.</p>}
++</SiteLayout>
++<script is:inline>
++  // A shared diagram is in the address after #, which the frame does not see by itself.
++  (() => {
++    const frame = document.querySelector('.editor-workspace');
++    if (frame && location.hash.length > 1) frame.src += location.hash;
++  })();
++</script>
++<style is:global>
++  .frame.workspace-frame { max-width: none; padding: 0; }
++  .editor-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
++  .editor-workspace { display: block; width: 100%; height: calc(100dvh - 74px); border: 0; }
++  @media (max-width: 760px) { .editor-workspace { height: calc(100dvh - 64px); } }
++  @media (max-width: 520px) { .editor-workspace { height: calc(100dvh - 85px); } }
++</style>
+diff --git a/src/pages/index.astro b/src/pages/index.astro
+index 06e8a29..35eb28d 100644
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -2,6 +2,8 @@
+ import {site} from '../lib/catalog.mjs';
+ import SiteLayout from '../layouts/SiteLayout.astro';
+ import Recording from '../components/Recording.astro';
++import {guidePages} from '../lib/diagramma-guide.mjs';
++const hasDiagramma=guidePages().length>0;
+ const previewModule=site.modules.find(module=>module.slug==='fullscreen');
+ const previewCommand=previewModule.commands.find(command=>command.help.name==='Show-SystemMonitor');
+ const previewRecording=[previewCommand.primary,...previewCommand.additional].find(recording=>recording?.id===previewModule.homepageRecording);
+@@ -11,6 +13,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+ <SiteLayout title={site.description} hasRecording sections={[['modules','Projects'],['news','News']]}>
+   <section class="home-hero"><div><div class="eyebrow">trackd</div><h1 class="hero-title">PowerShell modules and .NET tools</h1><p class="lead">I'm Andree. I make PowerShell modules and .NET tools, including software that brings images and fullscreen apps to the terminal.</p><div class="actions"><a class="button" href="#modules">Browse projects</a><a href={`${base}/fullscreen/cmdlets/show-systemmonitor/`}>ftop example</a></div></div><div class="terminal-preview home-recording"><div class="terminal-title">fullscreen · ftop — a system monitor built with PowerShell</div><Recording recording={previewRecording} module={previewModule} embed preview showHeading={false}/><p><a href={`${base}/fullscreen/cmdlets/show-systemmonitor/`}>Watch the recording and see the example source</a></p></div></section>
+   <div class="section-heading"><div><h2 id="modules">Projects</h2></div><p>Published on PowerShell Gallery.</p></div><div class="cards module-cards">{site.modules.map(module=><article class="card"><span class="number">v{module.version}</span><h3><a href={`${base}/${module.slug}/`}>{module.name}</a></h3><p>{module.description}</p>{module.install?<a class="install-line" href={`${base}/${module.slug}/`}>See setup instructions</a>:<code class="install-line">Install-PSResource {module.package??module.name}</code>}</article>)}</div>
++  {hasDiagramma&&<><div class="section-heading"><div><h2 id="libraries">.NET libraries</h2></div><p>Published on NuGet.</p></div><div class="cards module-cards"><article class="card"><span class="number">Preview</span><h3><a href={`${base}/diagramma/`}>Diagramma</a></h3><p>Draws Mermaid diagrams as SVG, PNG, terminal images and text, without a browser.{process.env.DIAGRAMMA_EDITOR_DIST&&<>{' '}<a href={`${base}/diagramma/editor/`}>Open the live editor</a>.</>}</p><code class="install-line">dotnet add package Diagramma --prerelease</code></article></div></>}
+   <section class="home-learning"><h2>About the examples</h2><p class="lead">Each recording includes the commands and setup used to make it. You can read the source, download the recording, or try the example yourself.</p><p class="scope">Examples use a mix of sample data and live queries. The notes explain which is which.</p></section>
+   {site.posts.some(post=>!post.draft)&&<><h2 id="news">Notes</h2>{site.posts.filter(post=>!post.draft).map(post=><a class="card" style="display:block" href={`${base}/notes/${post.slug}/`}><span class="number">{post.date}</span><h3>{post.title}</h3><p>{post.summary}</p></a>)}</>}
+ </SiteLayout>
+diff --git a/src/pages/search-index.json.js b/src/pages/search-index.json.js
+index 36198ae..df759f9 100644
+--- a/src/pages/search-index.json.js
++++ b/src/pages/search-index.json.js
+@@ -1,7 +1,8 @@
+ import {site} from '../lib/catalog.mjs';
+ import {catalogSearchIndex} from '../lib/site-search.mjs';
++import {guidePages,guidePath} from '../lib/diagramma-guide.mjs';
+ 
+ export function GET() {
+   const base=(process.env.DOCS_BASE_PATH??site.basePath??'').replace(/\/$/,'');
+-  return new Response(JSON.stringify(catalogSearchIndex(site,base,{designer:Boolean(process.env.FULLSCREEN_DESIGNER_DIST)})),{headers:{'Content-Type':'application/json; charset=utf-8'}});
++  return new Response(JSON.stringify(catalogSearchIndex(site,base,{designer:Boolean(process.env.FULLSCREEN_DESIGNER_DIST),pages:guidePages().map(page=>({title:page.slug?`${page.title} · Diagramma`:'Diagramma',path:guidePath(page.slug),body:page.summary}))})),{headers:{'Content-Type':'application/json; charset=utf-8'}});
+ }
+diff --git a/src/pages/sitemap.xml.js b/src/pages/sitemap.xml.js
+index a4c6ae8..68d9a00 100644
+--- a/src/pages/sitemap.xml.js
++++ b/src/pages/sitemap.xml.js
+@@ -1,11 +1,14 @@
+ import {site} from '../lib/catalog.mjs';
+ import {releasePages} from '../lib/release-pages.mjs';
+ import {releasePagePath} from '../lib/releases-api.mjs';
++import {guidePages,guidePath} from '../lib/diagramma-guide.mjs';
+ 
+ export async function GET({site: origin}) {
+   const base=(process.env.DOCS_BASE_PATH??site.basePath??'').replace(/\/$/,'');
+   const paths=['/','/about/','/notes/',...site.posts.filter(post=>!post.draft).map(post=>`/notes/${post.slug}/`)];
+   if(process.env.FULLSCREEN_DESIGNER_DIST) paths.push('/fullscreen/designer/');
++  paths.push(...guidePages().map(page=>guidePath(page.slug)));
++  if(process.env.DIAGRAMMA_EDITOR_DIST) paths.push('/diagramma/editor/');
+   for(const module of [...site.modules,...site.snapshots]) {
+     paths.push(`${module.path}/`);
+     if(module.isLatest)paths.push(`/${module.slug}/releases/`);
+diff --git a/tests/diagramma-guide.test.mjs b/tests/diagramma-guide.test.mjs
+new file mode 100644
+index 0000000..a098bdd
+--- /dev/null
++++ b/tests/diagramma-guide.test.mjs
+@@ -0,0 +1,20 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {guideHtml,guidePages,guidePath} from '../src/lib/diagramma-guide.mjs';
++
++test('the menu has every page of the guide once, the overview first',()=>{
++  const pages=guidePages();
++  assert.equal(pages[0].slug,'');
++  assert.ok(pages.length>5);
++  assert.equal(new Set(pages.map(page=>guidePath(page.slug))).size,pages.length);
++});
++
++test('links, tables and code get the site paths and colours',()=>{
++  const html=guideHtml('<a href="themes.md#dark">x</a><a href="index.md">y</a><a href="https://example.com/a.md">z</a><table></table><pre><code class="language-csharp">var a = &quot;1 &lt; 2&quot;;\n</code></pre>','/docs');
++  assert.ok(html.includes('href="/docs/diagramma/themes/#dark"'));
++  assert.ok(html.includes('href="/docs/diagramma/"'));
++  assert.ok(html.includes('href="https://example.com/a.md"'));
++  assert.ok(html.includes('class="table-scroll"'));
++  assert.ok(html.includes('class="shiki'));
++  assert.ok(!html.includes('&amp;quot;'));
++});
+diff --git a/tests/site-search.test.mjs b/tests/site-search.test.mjs
+index a1da831..b9d00f5 100644
+--- a/tests/site-search.test.mjs
++++ b/tests/site-search.test.mjs
+@@ -57,3 +57,8 @@ test('only includes the Designer in the development index when available',()=>{
+   assert.ok(!catalogSearchIndex(site).some(entry=>entry.url==='/fullscreen/designer/'));
+   assert.ok(catalogSearchIndex(site,'/docs',{designer:true}).some(entry=>entry.url==='/docs/fullscreen/designer/'));
+ });
++
++test('development index includes the Diagramma guide',()=>{
++  const entries=catalogSearchIndex({description:'Docs',modules:[],snapshots:[],posts:[]},'/docs',{pages:[{title:'Themes · Diagramma',path:'/diagramma/themes/',body:'Colours'}]});
++  assert.deepEqual(entries.find(entry=>entry.url==='/docs/diagramma/themes/'),{title:'Themes · Diagramma',url:'/docs/diagramma/themes/',body:'Colours'});
++});
+diff --git a/tools/sync-diagramma.mjs b/tools/sync-diagramma.mjs
+new file mode 100644
+index 0000000..3d9368e
+--- /dev/null
++++ b/tools/sync-diagramma.mjs
+@@ -0,0 +1,10 @@
++// Copies Diagramma's guide into the site: node tools/sync-diagramma.mjs <Diagramma checkout>
++// The guide is written and tested there (docs/guide). Edit it there, not here.
++import {cpSync,existsSync,rmSync} from 'node:fs';
++import {join,resolve} from 'node:path';
++
++const [checkout]=process.argv.slice(2);
++const guide=checkout&&join(resolve(checkout),'docs/guide');
++if(!guide||!existsSync(join(guide,'index.md')))throw new Error('Give the path of a Diagramma checkout.');
++rmSync('content/diagramma',{recursive:true,force:true});
++cpSync(guide,'content/diagramma',{recursive:true});

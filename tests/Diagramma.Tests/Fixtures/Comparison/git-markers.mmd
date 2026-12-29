@@ -1,0 +1,8 @@
+gitGraph
+  commit id: "root" tag: "v1"
+  branch feature
+  commit id: "work" type: HIGHLIGHT
+  checkout main
+  cherry-pick id: "work" tag: "picked"
+  commit id: "undo" type: REVERSE
+  merge feature id: "release" tag: "v2"

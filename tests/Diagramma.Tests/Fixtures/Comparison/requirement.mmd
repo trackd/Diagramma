@@ -1,0 +1,11 @@
+requirementDiagram
+  requirement reliable {
+    id: 1
+    text: Preserve source data
+    risk: high
+    verifymethod: test
+  }
+  element renderer {
+    type: software
+  }
+  renderer - satisfies -> reliable

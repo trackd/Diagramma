@@ -1,0 +1,2399 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "intersection-quotedAssignee",
+      "source": "zenuml\n\"read result\" = Api.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "read result",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-escapedAssignee",
+      "source": "zenuml\n\"read\\nresult\" = Api.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "read\nresult",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-doubledAssignee",
+      "source": "zenuml\n\"read\"\"result\" = Api.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "read\"result",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-quotedType",
+      "source": "zenuml\n\"Read result\" value = Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 21,
+            "end": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-quotedTypeAndAssignee",
+      "source": "zenuml\n\"Read result\" \"the value\" = Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `\"the value\"` after participant declaration.",
+          "range": {
+            "start": 21,
+            "end": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-quotedAssigneeAfterType",
+      "source": "zenuml\nRecord \"the value\" = Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `\"the value\"` after participant declaration.",
+          "range": {
+            "start": 14,
+            "end": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-emptyAssignee",
+      "source": "zenuml\n\"\" = Api.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-emptyType",
+      "source": "zenuml\n\"\" value = Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 10,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-emptyTypeAndAssignee",
+      "source": "zenuml\n\"\" \"\" = Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `\"\"` after participant declaration.",
+          "range": {
+            "start": 10,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-mixedTypeEscapes",
+      "source": "zenuml\n\"Read\\tresult\" \"the\\nvalue\" = Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `\"the\\nvalue\"` after participant declaration.",
+          "range": {
+            "start": 22,
+            "end": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-typedCreation",
+      "source": "zenuml\nRecord value = new Entry(id)",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "id",
+            "assignee": "value",
+            "assigneeType": "Record",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-quotedCreation",
+      "source": "zenuml\n\"Read result\" \"the value\" = new \"Data entry\"(id)",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `\"the value\"` after participant declaration.",
+          "range": {
+            "start": 21,
+            "end": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-typedAwait",
+      "source": "zenuml\nreadonly \"Read result\" \"the value\" = await Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `=` in variable assignment, got `\"the value\"`.",
+          "range": {
+            "start": 30,
+            "end": 41
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-qualifiedType",
+      "source": "zenuml\nRead.Result value = Api.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Read",
+            "label": "Read",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Read",
+            "method": "Result",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "value",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-genericType",
+      "source": "zenuml\nList<Record> value = Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `<` after participant declaration.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-arrayType",
+      "source": "zenuml\nRecord[] value = Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `[` after participant declaration.",
+          "range": {
+            "start": 13,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-assignmentArrow",
+      "source": "zenuml\nvalue = Client->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `.` before method name, got `:`.",
+          "range": {
+            "start": 26,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-typedAssignmentArrow",
+      "source": "zenuml\nRecord value = Client->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `.` before method name, got `:`.",
+          "range": {
+            "start": 33,
+            "end": 34
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-createArrow",
+      "source": "zenuml\nnew Client->Api: Read",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Client"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Client",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `->`.",
+          "range": {
+            "start": 17,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-createWithMethod",
+      "source": "zenuml\nnew Api.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Api",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `.`.",
+          "range": {
+            "start": 14,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-doubledArgs",
+      "source": "zenuml\nApi.read(\"Say \"\"hello\"\"\", nested(a,b))",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"Say \"\"hello\"\"\", nested(a,b)",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-quoteBraceArgs",
+      "source": "zenuml\nApi.read(\"x) }\", {x:[1,2]}, nested(a)) { Store.load() }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"x) }\", {x:[1,2]}, nested(a)",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-commentArgs",
+      "source": "zenuml\nApi.read(/* ) } */ id) { Store.load() }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "/* ) } */ id",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-lineCommentArgs",
+      "source": "zenuml\nApi.read(// )\n id) { Store.load() }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "// )\n id",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-mismatchedSquare",
+      "source": "zenuml\nApi.read([1,2)\nClient->Store: Recover",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "[1,2",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Store",
+            "label": "Recover"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-mismatchedBrace",
+      "source": "zenuml\nApi.read({x:1)\nClient->Store: Recover",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "{x:1",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Store",
+            "label": "Recover"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-missingArgs",
+      "source": "zenuml\nApi.read\nStore.load",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "method": "load",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-emptyFragment",
+      "source": "zenuml\nif() {Api.read()} else {Store.load()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "else",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-emptyCatch",
+      "source": "zenuml\ntry {Api.read()} catch() {Store.load()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "try",
+            "sections": [
+              {
+                "kind": "try",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "catch",
+                "label": "",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-elseWithoutIf",
+      "source": "zenuml\nelse {Api.read()}\nStore.load()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "load",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `else`.",
+          "range": {
+            "start": 7,
+            "end": 11
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 23,
+            "end": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-elseAfterOpt",
+      "source": "zenuml\nopt(ready){Api.read()} else {Store.load()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "opt",
+            "label": "ready",
+            "sections": [
+              {
+                "kind": "opt",
+                "label": "ready",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `else`.",
+          "range": {
+            "start": 30,
+            "end": 34
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 48,
+            "end": 49
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-adjacentFragments",
+      "source": "zenuml\nif(ready){Api.read()}if(next){Store.load()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "ready",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "ready",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "next",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "next",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-nestedTypes",
+      "source": "zenuml\nApi.read(){\"Record\" \"value\" = Store.load(){return data}\nreturn value}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "return",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "label": "value"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `\"value\"` after participant declaration.",
+          "range": {
+            "start": 27,
+            "end": 34
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 75,
+            "end": 76
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-reversedReturn",
+      "source": "zenuml\n@Starter Client\nApi.read(){@reply Client<-Api: Read}",
+      "model": {
+        "starter": "Client",
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "starter",
+            "isStarter": true,
+            "explicit": true
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "Client",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `<`.",
+          "range": {
+            "start": 47,
+            "end": 48
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-nestedGroup",
+      "source": "zenuml\ngroup Outer { A\ngroup Inner { B }\nC }\nA->B: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Outer",
+            "participants": [
+              "A"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A",
+            "to": "B",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name, got `group`.",
+          "range": {
+            "start": 23,
+            "end": 28
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 43,
+            "end": 44
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-reopenedGroup",
+      "source": "zenuml\ngroup Store {A}\ngroup Store {B}\nA->B: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "groupId": "g:2",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Store",
+            "participants": [
+              "A"
+            ]
+          },
+          {
+            "id": "g:2",
+            "label": "Store",
+            "participants": [
+              "B"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A",
+            "to": "B",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-groupInsideCall",
+      "source": "zenuml\nApi.read(){group Storage {Store}\nStore.load()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Storage",
+            "participants": [
+              "Store"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-lateAliasInGroup",
+      "source": "zenuml\nApi.read()\ngroup Storage { Api as \"Data API\" }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Data API",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Storage",
+            "participants": [
+              "Api"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-reorderedMetadata",
+      "source": "zenuml\nApi #red 120 as \"Data\"\nApi.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `as` after participant declaration.",
+          "range": {
+            "start": 20,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-repeatedAlias",
+      "source": "zenuml\nApi as \"First\" as \"Last\"\nApi.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `as` after participant declaration.",
+          "range": {
+            "start": 22,
+            "end": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-multilineModifier",
+      "source": "zenuml\nreadonly\nRecord value = Api.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "value",
+            "assigneeType": "Record",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a variable name, got a line break.",
+          "range": {
+            "start": 15,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-multilineAssignment",
+      "source": "zenuml\nRecord value =\nApi.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a method call or `new` expression, got a line break.",
+          "range": {
+            "start": 21,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-multilineMethod",
+      "source": "zenuml\nApi.\nread()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a method name after `.`, got a line break.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-modifierOrder",
+      "source": "zenuml\nreadonly static const Record value = await Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a variable name, got `static`.",
+          "range": {
+            "start": 16,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-duplicateAwait",
+      "source": "zenuml\nawait await Api.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a method call or `new` expression, got `await`.",
+          "range": {
+            "start": 13,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "intersection-blankComment",
+      "source": "zenuml\n//\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read",
+            "comment": ""
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-commentWrapper",
+      "source": "zenuml\n// First\n@STARTUML\n// Last\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read",
+            "comment": "First\nLast"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-endWrapperMidline",
+      "source": "zenuml\nApi.read() @enduml Store.load()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "load",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-inlineTitle",
+      "source": "zenuml\nA\ntitle A->B: Text\nA.read()",
+      "model": {
+        "title": "A->B: Text",
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "A",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-inlineAccessibility",
+      "source": "zenuml\nA.read(){accTitle: Read flow\nStore.load()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "A",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "A",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "accTitle": "Read flow",
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-carriageReturn",
+      "source": "zenuml\r\nApi.read() {\r\nStore.load()\r\n}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-semicolon",
+      "source": "zenuml\nApi.read(); Store.load()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "load",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-escapedNewlineIdentity",
+      "source": "zenuml\n\"Read\\nApi\"->\"Read\\u0041pi\": Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Read\nApi",
+            "label": "Read\nApi",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Readu0041pi",
+            "label": "Readu0041pi",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Read\nApi",
+            "to": "Readu0041pi",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-directReturnEmpty",
+      "source": "zenuml\nApi.read(){return}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "_STARTER_",
+                "label": ""
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-assignmentDirectReturn",
+      "source": "zenuml\nresult = Api.read(){return value}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "result",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "_STARTER_",
+                "label": "value"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-assignmentNestedReturn",
+      "source": "zenuml\nresult = Api.read(){if(ready){return value}}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "result",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "fragment",
+                "fragment": "alt",
+                "label": "ready",
+                "sections": [
+                  {
+                    "kind": "if",
+                    "label": "ready",
+                    "statements": [
+                      {
+                        "kind": "return",
+                        "from": "Api",
+                        "to": "_STARTER_",
+                        "label": "value"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-trailingArgumentComma",
+      "source": "zenuml\nApi.read(id,)",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "id,",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-trailingRefComma",
+      "source": "zenuml\nref(Api,Store,) \"Read\"",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Api",
+              "Store"
+            ],
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-emptyGroup",
+      "source": "zenuml\ngroup \"\" { \"\" as \"Empty\" }\n\"\".read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "",
+            "label": "Empty",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "",
+            "participants": [
+              ""
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-titlePunctuation",
+      "source": "zenuml\ntitle # Read & write (v2)\nApi.read()",
+      "model": {
+        "title": "# Read & write (v2)",
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-referenceEscapes",
+      "source": "zenuml\nref(\"A\\nB\",\"A\"\"B\") \"Read\\nflow\"",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A\nB",
+            "label": "A\nB",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "A\"B",
+            "label": "A\"B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "A\nB",
+              "A\"B"
+            ],
+            "label": "Read\nflow"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-spanAsyncQuoted",
+      "source": "zenuml\nClient->\"Api\"",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": ""
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-spanSyncQuoted",
+      "source": "zenuml\nApi.\"read\"",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-spanCreateQuoted",
+      "source": "zenuml\nnew \"Api\"",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Api",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-spanEmptyMethod",
+      "source": "zenuml\nApi.\"\"",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "method": "",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "intersection-spanEscapedMethod",
+      "source": "zenuml\nApi.\"read\\\"value\"",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "method": "read\"value",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+flowchart TD
+  alert[/Alert fires/] --> ack[On-call takes it]
+  ack --> impact{Users affected?}
+  impact -->|No| ticket[Open a ticket]
+  impact -->|Yes| lead[Name an incident lead]
+  lead --> comms[Update the status page]
+  lead --> fix[Find the last change]
+  fix --> undo{Can it be undone?}
+  undo -->|Yes| rollback[Roll back]
+  undo -->|No| patch[Patch forward]
+  rollback --> watch[Watch for 30 minutes]
+  patch --> watch
+  comms --> watch
+  watch --> review([Write the review])
+  linkStyle default stroke-width:1.5px

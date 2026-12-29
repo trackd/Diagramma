@@ -1,0 +1,812 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "venn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": null,
+      "circles": [
+        {
+          "center": [
+            301.42,
+            225
+          ],
+          "radius": 210
+        },
+        {
+          "center": [
+            520.75,
+            225
+          ],
+          "radius": 187.83
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        450
+      ]
+    },
+    {
+      "id": "square",
+      "source": "%%{init: {\"venn\":{\"width\":400,\"height\":400}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 400,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            140.9,
+            200
+          ],
+          "radius": 125.9
+        },
+        {
+          "center": [
+            272.4,
+            200
+          ],
+          "radius": 112.61
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        400,
+        400
+      ]
+    },
+    {
+      "id": "wide",
+      "source": "%%{init: {\"venn\":{\"width\":800,\"height\":240}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 800,
+        "height": 240,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            350.71000000000004,
+            120
+          ],
+          "radius": 105
+        },
+        {
+          "center": [
+            460.37,
+            120
+          ],
+          "radius": 93.91
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        240
+      ]
+    },
+    {
+      "id": "tall",
+      "source": "%%{init: {\"venn\":{\"width\":300,\"height\":600}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 300,
+        "height": 600,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            106.87,
+            300
+          ],
+          "radius": 91.87
+        },
+        {
+          "center": [
+            202.82999999999998,
+            300
+          ],
+          "radius": 82.17
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        300,
+        600
+      ]
+    },
+    {
+      "id": "width-only",
+      "source": "%%{init: {\"venn\":{\"width\":500}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 500,
+        "height": 450,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            174.92,
+            225
+          ],
+          "radius": 159.92
+        },
+        {
+          "center": [
+            341.96,
+            225
+          ],
+          "radius": 143.04
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        500,
+        450
+      ]
+    },
+    {
+      "id": "height-only",
+      "source": "%%{init: {\"venn\":{\"height\":320}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 800,
+        "height": 320,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            331.93,
+            160
+          ],
+          "radius": 145
+        },
+        {
+          "center": [
+            483.38,
+            160
+          ],
+          "radius": 129.69
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        320
+      ]
+    },
+    {
+      "id": "padding-0",
+      "source": "%%{init: {\"venn\":{\"width\":400,\"height\":300,\"padding\":0}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 300,
+        "padding": 0
+      },
+      "circles": [
+        {
+          "center": [
+            136.11,
+            150
+          ],
+          "radius": 136.11
+        },
+        {
+          "center": [
+            278.27,
+            150
+          ],
+          "radius": 121.74
+        }
+      ],
+      "nativeEffectivePadding": 0,
+      "viewBox": [
+        -0.62,
+        0,
+        402,
+        300
+      ]
+    },
+    {
+      "id": "padding-15",
+      "source": "%%{init: {\"venn\":{\"width\":400,\"height\":300,\"padding\":15}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 300,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            140.9,
+            150
+          ],
+          "radius": 125.9
+        },
+        {
+          "center": [
+            272.4,
+            150
+          ],
+          "radius": 112.61
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        400,
+        300
+      ]
+    },
+    {
+      "id": "padding-40",
+      "source": "%%{init: {\"venn\":{\"width\":400,\"height\":300,\"padding\":40}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 300,
+        "padding": 40
+      },
+      "circles": [
+        {
+          "center": [
+            148.88,
+            150
+          ],
+          "radius": 108.88
+        },
+        {
+          "center": [
+            262.61,
+            150
+          ],
+          "radius": 97.39
+        }
+      ],
+      "nativeEffectivePadding": 40,
+      "viewBox": [
+        0,
+        0,
+        400,
+        300
+      ]
+    },
+    {
+      "id": "padding-120",
+      "source": "%%{init: {\"venn\":{\"width\":400,\"height\":300,\"padding\":120}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 300,
+        "padding": 120
+      },
+      "circles": [
+        {
+          "center": [
+            185.92,
+            150
+          ],
+          "radius": 30
+        },
+        {
+          "center": [
+            217.25,
+            150
+          ],
+          "radius": 26.83
+        }
+      ],
+      "nativeEffectivePadding": 120,
+      "viewBox": [
+        0,
+        0,
+        400,
+        300
+      ]
+    },
+    {
+      "id": "padding-400",
+      "source": "%%{init: {\"venn\":{\"width\":400,\"height\":300,\"padding\":400}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 300,
+        "padding": 400
+      },
+      "circles": [
+        {
+          "center": [
+            136.11,
+            150
+          ],
+          "radius": 136.11
+        },
+        {
+          "center": [
+            278.27,
+            150
+          ],
+          "radius": 121.74
+        }
+      ],
+      "nativeEffectivePadding": 0,
+      "viewBox": [
+        -0.62,
+        0,
+        402,
+        300
+      ]
+    },
+    {
+      "id": "padding-12.5",
+      "source": "%%{init: {\"venn\":{\"width\":400,\"height\":300,\"padding\":12.5}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 300,
+        "padding": 12.5
+      },
+      "circles": [
+        {
+          "center": [
+            140.1,
+            150
+          ],
+          "radius": 127.6
+        },
+        {
+          "center": [
+            273.37,
+            150
+          ],
+          "radius": 114.13
+        }
+      ],
+      "nativeEffectivePadding": 12.5,
+      "viewBox": [
+        0,
+        0,
+        400,
+        300
+      ]
+    },
+    {
+      "id": "tiny",
+      "source": "%%{init: {\"venn\":{\"width\":1,\"height\":1}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 1,
+        "height": 1,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            0.34,
+            0.5
+          ],
+          "radius": 0.34
+        },
+        {
+          "center": [
+            0.69,
+            0.5
+          ],
+          "radius": 0.3
+        }
+      ],
+      "nativeEffectivePadding": 0,
+      "viewBox": [
+        -0.04,
+        -0.02,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "strings",
+      "source": "%%{init: {\"venn\":{\"width\":\"0x200\",\"height\":\"3e2\",\"padding\":\"20\"}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 512,
+        "height": 300,
+        "padding": 20
+      },
+      "circles": [
+        {
+          "center": [
+            194.97,
+            150
+          ],
+          "radius": 130
+        },
+        {
+          "center": [
+            330.76,
+            150
+          ],
+          "radius": 116.28
+        }
+      ],
+      "nativeEffectivePadding": 20,
+      "viewBox": [
+        0,
+        0,
+        512,
+        300
+      ]
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  venn:\n    width: 400\n    height: 300\n    padding: 20\n---\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 300,
+        "padding": 20
+      },
+      "circles": [
+        {
+          "center": [
+            142.5,
+            150
+          ],
+          "radius": 122.5
+        },
+        {
+          "center": [
+            270.43,
+            150
+          ],
+          "radius": 109.56
+        }
+      ],
+      "nativeEffectivePadding": 20,
+      "viewBox": [
+        0,
+        0,
+        400,
+        300
+      ]
+    },
+    {
+      "id": "null-omitted",
+      "source": "---\nconfig: {venn: {width: 400, height: 300, padding: 20}}\n---\n%%{init: {\"venn\":{\"width\":null,\"height\":null,\"padding\":null}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 300,
+        "padding": 20
+      },
+      "circles": [
+        {
+          "center": [
+            142.5,
+            150
+          ],
+          "radius": 122.5
+        },
+        {
+          "center": [
+            270.43,
+            150
+          ],
+          "radius": 109.56
+        }
+      ],
+      "nativeEffectivePadding": 20,
+      "viewBox": [
+        0,
+        0,
+        400,
+        300
+      ]
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig: {venn: {width: 400, height: 300}}\n---\n%%{init: {\"venn\":{\"width\":500}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 500,
+        "height": 300,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            186.62,
+            150
+          ],
+          "radius": 135
+        },
+        {
+          "center": [
+            327.63,
+            150
+          ],
+          "radius": 120.75
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        500,
+        300
+      ]
+    },
+    {
+      "id": "title",
+      "source": "%%{init: {\"venn\":{\"width\":400,\"height\":300}}}%%\nvenn-beta\ntitle Shared interests\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": {
+        "width": 400,
+        "height": 300,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            140.9,
+            144
+          ],
+          "radius": 125.9
+        },
+        {
+          "center": [
+            272.4,
+            144
+          ],
+          "radius": 112.61
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        -10.4,
+        400,
+        311
+      ]
+    },
+    {
+      "id": "long-text",
+      "source": "%%{init: {\"venn\":{\"width\":160,\"height\":120}}}%%\nvenn-beta\ntitle Shared groups\nset A[Alpha team with extensive context]: 10\n  text \"Research and learning\"\nset B[Beta team with equally long detail]: 8\n  text \"Practice and delivery\"\nunion A,B: 3\ntext A,B \"Common interests of both groups\"",
+      "expected": {
+        "width": 160,
+        "height": 120,
+        "padding": 15
+      },
+      "circles": [
+        {
+          "center": [
+            60,
+            57.6
+          ],
+          "radius": 42.6
+        },
+        {
+          "center": [
+            104.49000000000001,
+            57.6
+          ],
+          "radius": 38.1
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        -24.94,
+        -15.2,
+        210,
+        136
+      ]
+    },
+    {
+      "id": "theme-default",
+      "source": "%%{init: {\"venn\":{\"theme\":\"default\"}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": null,
+      "theme": "default",
+      "circles": [
+        {
+          "center": [
+            301.42,
+            225
+          ],
+          "radius": 210
+        },
+        {
+          "center": [
+            520.75,
+            225
+          ],
+          "radius": 187.83
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        450
+      ]
+    },
+    {
+      "id": "theme-dark",
+      "source": "%%{init: {\"venn\":{\"theme\":\"dark\"}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": null,
+      "theme": "dark",
+      "circles": [
+        {
+          "center": [
+            301.42,
+            225
+          ],
+          "radius": 210
+        },
+        {
+          "center": [
+            520.75,
+            225
+          ],
+          "radius": 187.83
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        450
+      ]
+    },
+    {
+      "id": "theme-forest",
+      "source": "%%{init: {\"venn\":{\"theme\":\"forest\"}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": null,
+      "theme": "forest",
+      "circles": [
+        {
+          "center": [
+            301.42,
+            225
+          ],
+          "radius": 210
+        },
+        {
+          "center": [
+            520.75,
+            225
+          ],
+          "radius": 187.83
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        450
+      ]
+    },
+    {
+      "id": "theme-neutral",
+      "source": "%%{init: {\"venn\":{\"theme\":\"neutral\"}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": null,
+      "theme": "neutral",
+      "circles": [
+        {
+          "center": [
+            301.42,
+            225
+          ],
+          "radius": 210
+        },
+        {
+          "center": [
+            520.75,
+            225
+          ],
+          "radius": 187.83
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        450
+      ]
+    },
+    {
+      "id": "theme-base",
+      "source": "%%{init: {\"venn\":{\"theme\":\"base\"}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": null,
+      "theme": "base",
+      "circles": [
+        {
+          "center": [
+            301.42,
+            225
+          ],
+          "radius": 210
+        },
+        {
+          "center": [
+            520.75,
+            225
+          ],
+          "radius": 187.83
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        450
+      ]
+    },
+    {
+      "id": "scoped-theme-wins",
+      "source": "%%{init: {\"theme\":\"forest\",\"venn\":{\"theme\":\"dark\"}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": null,
+      "theme": "dark",
+      "circles": [
+        {
+          "center": [
+            301.42,
+            225
+          ],
+          "radius": 210
+        },
+        {
+          "center": [
+            520.75,
+            225
+          ],
+          "radius": 187.83
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        450
+      ]
+    },
+    {
+      "id": "theme-null-omitted",
+      "source": "---\nconfig: {venn: {theme: dark}}\n---\n%%{init: {\"venn\":{\"theme\":null}}}%%\nvenn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "expected": null,
+      "theme": "dark",
+      "circles": [
+        {
+          "center": [
+            301.42,
+            225
+          ],
+          "radius": 210
+        },
+        {
+          "center": [
+            520.75,
+            225
+          ],
+          "radius": 187.83
+        }
+      ],
+      "nativeEffectivePadding": 15,
+      "viewBox": [
+        0,
+        0,
+        800,
+        450
+      ]
+    }
+  ]
+}

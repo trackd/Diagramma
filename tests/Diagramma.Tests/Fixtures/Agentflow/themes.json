@@ -1,0 +1,1501 @@
+{
+  "schemaVersion": 1,
+  "reference": "13.0.0",
+  "browser": "Chrome/158.0.8127.88",
+  "lockSha256": "32d5ce4db5940fb833ac61825a8125cbd6bfb95e2a27110d68f7d2d08d31792e",
+  "sourcesSha256": "17d71fd29a4d8c58c0db391feb696608a328a048f541022c8165d782ab42523f",
+  "cases": [
+    {
+      "id": "theme-redux-color",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"redux-color\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "theme-redux",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"redux\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": "#28253d",
+          "text": "#28253d",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "theme-redux-dark-color",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"redux-dark-color\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#111113",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "theme-redux-dark",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"redux-dark\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#111113",
+          "strokeWidth": 2,
+          "stroke": "#ffffff",
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "theme-default",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"default\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "theme-dark",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"dark\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#23254a",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#e8e9f7",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "theme-forest",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"forest\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#cde498",
+          "strokeWidth": 1,
+          "stroke": "#13540c",
+          "text": "#000000",
+          "fontSize": 16
+        }
+      ]
+    },
+    {
+      "id": "theme-neutral",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neutral\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#eeeeee",
+          "strokeWidth": 1,
+          "stroke": "#999999",
+          "text": "#000000",
+          "fontSize": 16
+        }
+      ]
+    },
+    {
+      "id": "theme-base",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"base\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#fff4dd",
+          "strokeWidth": 1,
+          "stroke": "#d9cfbc",
+          "text": "#333333",
+          "fontSize": 16
+        }
+      ]
+    },
+    {
+      "id": "theme-neo",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "theme-neo-dark",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-tool",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nA@{ shape: tool, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-task",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nA@{ shape: task, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-decision",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nA@{ shape: decision, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-input",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nA@{ shape: input, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-refdoc",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nA@{ shape: refdoc, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-action",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nA@{ shape: action, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-connector",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nconnector A[Service]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-flow",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nflow work[Work]\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "fill": null,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#000000",
+          "fontSize": 14
+        },
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-card",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nflow work[Work]@{ view: collapsed }\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "fill": "#ffffff",
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-author-stroke",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"}}}%%\nagentflow-beta LR\nA\nstyle A stroke:#123456",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": "#123456",
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-palette",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"},\"themeVariables\":{\"borderColorArray\":[\"#123456\"]}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": "#123456",
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-no-gradient",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo\"},\"themeVariables\":{\"useGradient\":false}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": "#000000",
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-gradient-stops",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"gradientStart\":\"#123456\",\"gradientStop\":\"#abcdef\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#123456",
+            "#abcdef"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-tool",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nA@{ shape: tool, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-task",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nA@{ shape: task, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-decision",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nA@{ shape: decision, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-input",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nA@{ shape: input, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-refdoc",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nA@{ shape: refdoc, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-action",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nA@{ shape: action, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-connector",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nconnector A[Service]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-flow",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nflow work[Work]\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "fill": null,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#dfe0e0",
+          "fontSize": 14
+        },
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-card",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nflow work[Work]@{ view: collapsed }\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "fill": "#2a2020",
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-author-stroke",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"}}}%%\nagentflow-beta LR\nA\nstyle A stroke:#123456",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": "#123456",
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-palette",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"},\"themeVariables\":{\"borderColorArray\":[\"#123456\"]}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": "#123456",
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-no-gradient",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"neo-dark\"},\"themeVariables\":{\"useGradient\":false}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": "#cccccc",
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-gradient-stops",
+      "source": "%%{init: {\"theme\":\"neo-dark\",\"themeVariables\":{\"gradientStart\":\"#123456\",\"gradientStop\":\"#abcdef\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#123456",
+            "#abcdef"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "redux-font-size",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"fontSize\":\"22px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": "#28253d",
+          "text": "#28253d",
+          "fontSize": 22
+        }
+      ]
+    },
+    {
+      "id": "redux-dark-font-size",
+      "source": "%%{init: {\"theme\":\"redux-dark\",\"themeVariables\":{\"fontSize\":\"22px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#111113",
+          "strokeWidth": 2,
+          "stroke": "#ffffff",
+          "text": "#e0dfdf",
+          "fontSize": 22
+        }
+      ]
+    },
+    {
+      "id": "redux-color-font-size",
+      "source": "%%{init: {\"theme\":\"redux-color\",\"themeVariables\":{\"fontSize\":\"22px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 22
+        }
+      ]
+    },
+    {
+      "id": "neo-font-size",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"fontSize\":\"22px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 22
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-font-size",
+      "source": "%%{init: {\"theme\":\"neo-dark\",\"themeVariables\":{\"fontSize\":\"22px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#2a2020",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#e0dfdf",
+          "fontSize": 22
+        }
+      ]
+    },
+    {
+      "id": "default-font-size",
+      "source": "%%{init: {\"theme\":\"default\",\"themeVariables\":{\"fontSize\":\"22px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 22
+        }
+      ]
+    },
+    {
+      "id": "dark-font-size",
+      "source": "%%{init: {\"theme\":\"dark\",\"themeVariables\":{\"fontSize\":\"22px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#23254a",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#e8e9f7",
+          "fontSize": 22
+        }
+      ]
+    },
+    {
+      "id": "font-size-fraction",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":9.5}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 9.5
+        }
+      ]
+    },
+    {
+      "id": "font-size-minimum",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"1px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 1
+        }
+      ]
+    },
+    {
+      "id": "font-size-maximum",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"256px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 256
+        }
+      ]
+    },
+    {
+      "id": "font-family-monospace",
+      "source": "%%{init: {\"fontFamily\":\"monospace\",\"themeVariables\":{\"fontSize\":\"20px\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 20
+        }
+      ]
+    },
+    {
+      "id": "neo-stroke-radius",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"strokeWidth\":\"5px\",\"radius\":18}}}%%\nagentflow-beta LR\nA --> B",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 5,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        },
+        {
+          "id": "B",
+          "fill": "#ffffff",
+          "strokeWidth": 5,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-zero-stroke-radius",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"strokeWidth\":0,\"radius\":0}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 0,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-fraction-stroke-radius",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"strokeWidth\":\"2.5px\",\"radius\":7.5}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2.5,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "neo-style-stroke",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"strokeWidth\":\"5px\",\"radius\":18}}}%%\nagentflow-beta LR\nA --> B\nstyle A stroke-width:2px\nlinkStyle default stroke-width:7px",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ffffff",
+          "strokeWidth": 2,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        },
+        {
+          "id": "B",
+          "fill": "#ffffff",
+          "strokeWidth": 5,
+          "stroke": null,
+          "gradient": [
+            "#0042eb",
+            "#eb0042"
+          ],
+          "text": "#333333",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "redux-color-stroke-radius",
+      "source": "%%{init: {\"theme\":\"redux-color\",\"themeVariables\":{\"strokeWidth\":\"5px\",\"radius\":18}}}%%\nagentflow-beta LR\nA --> B",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 5,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 14
+        },
+        {
+          "id": "B",
+          "fill": "#f0fdfa",
+          "strokeWidth": 5,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "redux-color-zero-stroke-radius",
+      "source": "%%{init: {\"theme\":\"redux-color\",\"themeVariables\":{\"strokeWidth\":0,\"radius\":0}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 0,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "redux-color-fraction-stroke-radius",
+      "source": "%%{init: {\"theme\":\"redux-color\",\"themeVariables\":{\"strokeWidth\":\"2.5px\",\"radius\":7.5}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2.5,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "redux-color-style-stroke",
+      "source": "%%{init: {\"theme\":\"redux-color\",\"themeVariables\":{\"strokeWidth\":\"5px\",\"radius\":18}}}%%\nagentflow-beta LR\nA --> B\nstyle A stroke-width:2px\nlinkStyle default stroke-width:7px",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 14
+        },
+        {
+          "id": "B",
+          "fill": "#f0fdfa",
+          "strokeWidth": 5,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "default-stroke-radius",
+      "source": "%%{init: {\"theme\":\"default\",\"themeVariables\":{\"strokeWidth\":\"5px\",\"radius\":18}}}%%\nagentflow-beta LR\nA --> B",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 5,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "B",
+          "fill": "#f0fdfa",
+          "strokeWidth": 5,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "default-zero-stroke-radius",
+      "source": "%%{init: {\"theme\":\"default\",\"themeVariables\":{\"strokeWidth\":0,\"radius\":0}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 0,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "default-fraction-stroke-radius",
+      "source": "%%{init: {\"theme\":\"default\",\"themeVariables\":{\"strokeWidth\":\"2.5px\",\"radius\":7.5}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2.5,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "default-style-stroke",
+      "source": "%%{init: {\"theme\":\"default\",\"themeVariables\":{\"strokeWidth\":\"5px\",\"radius\":18}}}%%\nagentflow-beta LR\nA --> B\nstyle A stroke-width:2px\nlinkStyle default stroke-width:7px",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "B",
+          "fill": "#f0fdfa",
+          "strokeWidth": 5,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "role-tool",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nA@{ shape: tool, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#fdf4ff",
+          "strokeWidth": 2,
+          "stroke": "#e879f9",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "role-task",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nA@{ shape: task, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "role-decision",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nA@{ shape: decision, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#fff7ed",
+          "strokeWidth": 2,
+          "stroke": "#fb923c",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "role-input",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nA@{ shape: input, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#ecfeff",
+          "strokeWidth": 2,
+          "stroke": "#22d3ee",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "role-refdoc",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nA@{ shape: refdoc, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdf4",
+          "strokeWidth": 2,
+          "stroke": "#4ade80",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "role-action",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nA@{ shape: action, label: Example }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#fef2f2",
+          "strokeWidth": 2,
+          "stroke": "#f87171",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "role-connector",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nconnector A[Service]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f5f3ff",
+          "strokeWidth": 2,
+          "stroke": "#a78bfa",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "role-order",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nB@{ shape: action }\nA@{ shape: tool }\nC@{ shape: input }",
+      "expected": [
+        {
+          "id": "B",
+          "fill": "#fef2f2",
+          "strokeWidth": 2,
+          "stroke": "#f87171",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "A",
+          "fill": "#fdf4ff",
+          "strokeWidth": 2,
+          "stroke": "#e879f9",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "C",
+          "fill": "#ecfeff",
+          "strokeWidth": 2,
+          "stroke": "#22d3ee",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "flow-preorder",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nflow outer[Outer]\n flow inner[Inner]\n A\n end\nend\nflow last[Last]\nB\nend",
+      "expected": [
+        {
+          "id": "outer",
+          "fill": "#fefce8",
+          "stroke": "#facc15",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "last",
+          "fill": "#f7fee7",
+          "stroke": "#a3e635",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "inner",
+          "fill": "#eef2ff",
+          "stroke": "#818cf8",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "B",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "flow-hidden-order",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nflow outer[Outer]@{ view: collapsed }\n flow inner[Inner]\n A\n end\nend\nflow last[Last]\nB\nend",
+      "expected": [
+        {
+          "id": "last",
+          "fill": "#f7fee7",
+          "stroke": "#a3e635",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "outer",
+          "fill": "#fefce8",
+          "stroke": "#facc15",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "B",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "flow-card",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nflow work[Work]@{ view: collapsed }\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "fill": "#fefce8",
+          "stroke": "#facc15",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "dark-flow",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"redux-dark-color\"}}}%%\nagentflow-beta LR\nflow work[Work]\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "fill": null,
+          "stroke": "#facc15",
+          "text": "#dfe0e0",
+          "fontSize": 14
+        },
+        {
+          "id": "A",
+          "fill": "#111113",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "empty-fill-flow",
+      "source": "%%{init: {\"themeVariables\":{\"bkgColorArray\":[]}}}%%\nagentflow-beta LR\nflow work[Work]\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "fill": null,
+          "stroke": "#facc15",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "A",
+          "fill": "#f0f1fe",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "flow-explicit-stroke",
+      "source": "%%{init: {\"themeVariables\":{\"flowContainerStroke\":\"#123456\"}}}%%\nagentflow-beta LR\nflow work[Work]\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "fill": "#fefce8",
+          "stroke": "#facc15",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "author-style",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nA@{ shape: tool }\nstyle A fill:#123456,stroke:#654321,color:#abcdef",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#123456",
+          "strokeWidth": 2,
+          "stroke": "#654321",
+          "text": "#abcdef",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "author-fill-only",
+      "source": "%%{init: {}}%%\nagentflow-beta LR\nA@{ shape: tool }\nstyle A fill:#123456",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#123456",
+          "strokeWidth": 2,
+          "stroke": "#e879f9",
+          "text": "#ffffff",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "custom-palette",
+      "source": "%%{init: {\"themeVariables\":{\"borderColorArray\":[\"#123456\",\"#654321\"],\"bkgColorArray\":[\"#abcdef\",\"#fedcba\",\"#112233\"]}}}%%\nagentflow-beta LR\nA@{ shape: input }",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#abcdef",
+          "strokeWidth": 2,
+          "stroke": "#654321",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "custom-flow-palette",
+      "source": "%%{init: {\"themeVariables\":{\"borderColorArray\":[\"#123456\",\"#654321\"],\"bkgColorArray\":[\"#abcdef\",\"#fedcba\",\"#112233\"]}}}%%\nagentflow-beta LR\nflow work[Work]\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "fill": "#fedcba",
+          "stroke": "#654321",
+          "text": "#1f2240",
+          "fontSize": 14
+        },
+        {
+          "id": "A",
+          "fill": "#fedcba",
+          "strokeWidth": 2,
+          "stroke": "#654321",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "empty-border",
+      "source": "%%{init: {\"themeVariables\":{\"borderColorArray\":[]}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0f1fe",
+          "strokeWidth": 2,
+          "stroke": "#6a6fdc",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "empty-fill",
+      "source": "%%{init: {\"themeVariables\":{\"bkgColorArray\":[]}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0f1fe",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#1f2240",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "classic-custom-palette",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"dark\"},\"themeVariables\":{\"borderColorArray\":[\"#123456\"],\"bkgColorArray\":[\"#abcdef\"]}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#abcdef",
+          "strokeWidth": 2,
+          "stroke": "#123456",
+          "text": "#e8e9f7",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "section-over-root",
+      "source": "%%{init: {\"theme\":\"dark\",\"agentflow\":{\"theme\":\"redux-color\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "root-theme",
+      "source": "%%{init: {\"theme\":\"redux-dark-color\"}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#111113",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "frontmatter-theme",
+      "source": "---\nconfig:\n  agentflow:\n    theme: redux-dark-color\n---\nagentflow-beta\nA",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#111113",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#e0dfdf",
+          "fontSize": 14
+        }
+      ]
+    },
+    {
+      "id": "base-primary",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"base\"},\"themeVariables\":{\"primaryColor\":\"#123456\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#123456",
+          "strokeWidth": 1,
+          "stroke": "#0f2c49",
+          "text": "#f4f4f4",
+          "fontSize": 16
+        }
+      ]
+    },
+    {
+      "id": "base-dark-mode",
+      "source": "%%{init: {\"agentflow\":{\"theme\":\"base\"},\"themeVariables\":{\"darkMode\":true}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#fff4dd",
+          "strokeWidth": 1,
+          "stroke": "#fff6e4",
+          "text": "#333333",
+          "fontSize": 16
+        }
+      ]
+    },
+    {
+      "id": "directive-over-frontmatter",
+      "source": "---\nconfig:\n  agentflow:\n    theme: redux-dark-color\n---\n%%{init: {\"agentflow\": {\"theme\": \"redux-color\"}}}%%\nagentflow-beta\nA",
+      "expected": [
+        {
+          "id": "A",
+          "fill": "#f0fdfa",
+          "strokeWidth": 2,
+          "stroke": "#2dd4bf",
+          "text": "#28253d",
+          "fontSize": 14
+        }
+      ]
+    }
+  ]
+}

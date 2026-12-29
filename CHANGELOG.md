@@ -1,0 +1,24 @@
+# Changelog
+
+## Unreleased: 0.1.0
+
+The first release: a .NET 10 library that reads Mermaid diagrams and draws them, in-process, without a browser or JavaScript.
+
+### Added
+
+- All diagram types of Mermaid 13.0.0, with the same meaning as there: elements, texts, links, grouping, order, values, styling, and which sources
+  are valid. The types that are new in Mermaid 13 are previews. [Diagram types](docs/guide/diagram-types.md) lists them and what differs on purpose.
+- Output as SVG, PNG, terminal images (sixel, kitty, iTerm2) and terminal text (Unicode or ASCII).
+- Mermaid 13's themes and layouts (layered, swimlane, compass, tidy-tree and grid), its configuration, and its front matter and directives.
+- Builders that make flowchart, sequence, class, state, entity relationship, Gantt, pie and XY diagrams from C#.
+- A syntax tree with source positions, and a message with a code and a place for every mistake and limit.
+- Limits on every input, and `SecurityProfile` for diagrams from strangers. Nothing is ever loaded from the network.
+- Trimming and Native AOT.
+
+### Not in this version
+
+- Math in labels: the formula is shown as written, with a warning.
+- The hand-drawn look: the normal look is drawn, with a warning.
+- The ELK and TALA layouts: the default layout is used, with a warning.
+
+The changes made before this release are in [the internal notes](docs/internal/history/changelog-before-0.1.md).

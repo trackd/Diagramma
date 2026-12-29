@@ -1,0 +1,9 @@
+architecture-beta
+  group cloud(cloud)[Cloud]
+  service users(internet)[Users]
+  service web(server)[Web server] in cloud
+  service db(database)[Database] in cloud
+  service files(disk)[Files] in cloud
+  users:R --> L:web
+  web:R --> L:db
+  web:B --> T:files

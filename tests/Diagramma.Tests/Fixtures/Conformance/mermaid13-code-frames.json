@@ -1,0 +1,536 @@
+{
+  "description": "Code frames from Mermaid 13.0.0 (parser-kit formatDiagnostic and MermaidError), recorded by tools/mermaid-comparison/code-frames.mjs.",
+  "synthetic": [
+    {
+      "id": "single line",
+      "source": "pie\n\"A\": x",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Expected a number, got `x`.",
+        "range": {
+          "start": 9,
+          "end": 10
+        }
+      },
+      "frame": "Error at line 2, column 6: Expected a number, got `x`.\n2 | \"A\": x\n  |      ^"
+    },
+    {
+      "id": "first column",
+      "source": "flowchart TD\nA-->B",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Bad.",
+        "range": {
+          "start": 0,
+          "end": 9
+        }
+      },
+      "frame": "Error at line 1, column 1: Bad.\n1 | flowchart TD\n  | ^^^^^^^^^"
+    },
+    {
+      "id": "tabs",
+      "source": "flowchart TD\n\tA[one\t two\n",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Unclosed node label.",
+        "range": {
+          "start": 15,
+          "end": 18
+        }
+      },
+      "frame": "Error at line 2, column 3: Unclosed node label.\n2 |  A[one  two\n  |   ^^^"
+    },
+    {
+      "id": "crlf",
+      "source": "flowchart TD\r\n  A --> B\r\n  C ==> \r\n",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Expected a node.",
+        "range": {
+          "start": 32,
+          "end": 33
+        }
+      },
+      "frame": "Error at line 3, column 8: Expected a node.\n3 |   C ==> \n  |        ^"
+    },
+    {
+      "id": "lone cr",
+      "source": "graph TD\rA-->B\rB-->",
+      "diagnostic": {
+        "severity": "warning",
+        "code": "TEST",
+        "message": "Dangling edge.",
+        "range": {
+          "start": 17,
+          "end": 20
+        }
+      },
+      "frame": "Warning at line 3, column 3: Dangling edge.\n3 | B-->\n  |   ^^"
+    },
+    {
+      "id": "span to next line",
+      "source": "sequenceDiagram\nAlice->>Bob: hi\nBob-->>Alice: yo",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Span over two lines.",
+        "range": {
+          "start": 20,
+          "end": 40
+        }
+      },
+      "frame": "Error at line 2, column 5: Span over two lines.\n2 | Alice->>Bob: hi\n  |     ^^^^^^^^^^^"
+    },
+    {
+      "id": "span past text end",
+      "source": "abc",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Past the end.",
+        "range": {
+          "start": 1,
+          "end": 9
+        }
+      },
+      "frame": "Error at line 1, column 2: Past the end.\n1 | abc\n  |  ^^"
+    },
+    {
+      "id": "zero width mid line",
+      "source": "flowchart TD\nA --> ",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Expected a node id, got the end of the text.",
+        "range": {
+          "start": 19,
+          "end": 19
+        }
+      },
+      "frame": "Error at line 2, column 7: Expected a node id, got the end of the text.\n2 | A --> \n  |       ^"
+    },
+    {
+      "id": "end of text after break",
+      "source": "flowchart TD\n  A --> B\n\n",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Expected `end`, got the end of the text.",
+        "range": {
+          "start": 25,
+          "end": 25
+        }
+      },
+      "frame": "Error at line 4, column 1: Expected `end`, got the end of the text.\n4 | \n  | ^"
+    },
+    {
+      "id": "end of text spaces after break",
+      "source": "flowchart TD\n  A\n  \t \n",
+      "diagnostic": {
+        "severity": "info",
+        "code": "TEST",
+        "message": "The text ends here.",
+        "range": {
+          "start": 21,
+          "end": 21
+        }
+      },
+      "frame": "Note at line 3, column 5: The text ends here.\n3 |     \n  |     ^"
+    },
+    {
+      "id": "end of text without break",
+      "source": "flowchart TD\n  A -->",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Expected a node.",
+        "range": {
+          "start": 20,
+          "end": 20
+        }
+      },
+      "frame": "Error at line 2, column 8: Expected a node.\n2 |   A -->\n  |        ^"
+    },
+    {
+      "id": "whitespace only",
+      "source": "  \n \n",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Nothing to draw.",
+        "range": {
+          "start": 5,
+          "end": 5
+        }
+      },
+      "frame": "Error at line 1, column 1: Nothing to draw.\n1 |   \n  | ^"
+    },
+    {
+      "id": "empty source",
+      "source": "",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Nothing to draw.",
+        "range": {
+          "start": 0,
+          "end": 0
+        }
+      },
+      "frame": "Error at line 1, column 1: Nothing to draw.\n1 | \n  | ^"
+    },
+    {
+      "id": "empty line",
+      "source": "flowchart TD\n\nA",
+      "diagnostic": {
+        "severity": "warning",
+        "code": "TEST",
+        "message": "Blank.",
+        "range": {
+          "start": 13,
+          "end": 13
+        }
+      },
+      "frame": "Warning at line 2, column 1: Blank.\n2 | \n  | ^"
+    },
+    {
+      "id": "surrogates",
+      "source": "pie\n\"😀😀\": x",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "UTF-16 columns.",
+        "range": {
+          "start": 10,
+          "end": 11
+        }
+      },
+      "frame": "Error at line 2, column 7: UTF-16 columns.\n2 | \"😀😀\": x\n  |       ^"
+    },
+    {
+      "id": "crlf at lf",
+      "source": "a\r\nb",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "At the LF of a CRLF.",
+        "range": {
+          "start": 2,
+          "end": 3
+        }
+      },
+      "frame": "Error at line 1, column 3: At the LF of a CRLF.\n1 | a\n  |   ^"
+    },
+    {
+      "id": "related",
+      "source": "flowchart LR\n  N0 --> N1\n  N1 --> N2\n  N2 --> N3\n  N3 --> N4\n  N4 --> N5\n  N5 --> N6\n  N6 --> N7\n  N7 --> N8\n  N8 --> N9\n  N9 --> N10\n  N10 --> N11\n",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Edge repeats.",
+        "range": {
+          "start": 123,
+          "end": 125
+        },
+        "related": [
+          {
+            "message": "`N0` first appears here",
+            "range": {
+              "start": 15,
+              "end": 17
+            }
+          },
+          {
+            "message": "and here",
+            "range": {
+              "start": 148,
+              "end": 148
+            }
+          }
+        ]
+      },
+      "frame": "Error at line 11, column 3: Edge repeats.\n11 |   N9 --> N10\n   |   ^^\nNote at line 2, column 3: `N0` first appears here\n 2 |   N0 --> N1\n   |   ^^\nNote at line 12, column 14: and here\n12 |   N10 --> N11\n   |              ^"
+    },
+    {
+      "id": "related nine to ten",
+      "source": "flowchart LR\n  N0 --> N1\n  N1 --> N2\n  N2 --> N3\n  N3 --> N4\n  N4 --> N5\n  N5 --> N6\n  N6 --> N7\n  N7 --> N8\n  N8 --> N9\n  N9 --> N10\n  N10 --> N11\n",
+      "diagnostic": {
+        "severity": "warning",
+        "code": "TEST",
+        "message": "Two-digit gutter.",
+        "range": {
+          "start": 99,
+          "end": 101
+        },
+        "related": [
+          {
+            "message": "later",
+            "range": {
+              "start": 111,
+              "end": 113
+            }
+          }
+        ]
+      },
+      "frame": "Warning at line 9, column 3: Two-digit gutter.\n 9 |   N7 --> N8\n   |   ^^\nNote at line 10, column 3: later\n10 |   N8 --> N9\n   |   ^^"
+    },
+    {
+      "id": "expected",
+      "source": "pie\n\"A\" x",
+      "diagnostic": {
+        "severity": "error",
+        "code": "TEST",
+        "message": "Expected `:`, got `x`.",
+        "range": {
+          "start": 8,
+          "end": 9
+        },
+        "expected": [
+          "`:`",
+          "a number"
+        ]
+      },
+      "frame": "Error at line 2, column 5: Expected `:`, got `x`.\n2 | \"A\" x\n  |     ^\nExpected: `:`, a number"
+    }
+  ],
+  "real": [
+    {
+      "id": "flowchart unclosed label",
+      "source": "flowchart TD\n  A[one --> B\n",
+      "code": "SYNTAX",
+      "message": "Error at line 2, column 4: Unclosed node label: the `[` has no closing `]`. Add `]` to close it.\n2 |   A[one --> B\n  |    ^\nExpected: label text, `]`\nNote at line 2, column 14: The text ends here.\n2 |   A[one --> B\n  |              ^",
+      "shortMessage": "Unclosed node label: the `[` has no closing `]`. Add `]` to close it.",
+      "line": 2,
+      "column": 4,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "UNCLOSED",
+          "message": "Unclosed node label: the `[` has no closing `]`. Add `]` to close it.",
+          "range": {
+            "start": 16,
+            "end": 17
+          },
+          "related": [
+            {
+              "message": "The text ends here.",
+              "range": {
+                "start": 26,
+                "end": 26
+              }
+            }
+          ],
+          "expected": [
+            "label text",
+            "`]`"
+          ]
+        }
+      ],
+      "messageWithoutExpected": "Error at line 2, column 4: Unclosed node label: the `[` has no closing `]`. Add `]` to close it.\n2 |   A[one --> B\n  |    ^\nNote at line 2, column 14: The text ends here.\n2 |   A[one --> B\n  |              ^"
+    },
+    {
+      "id": "pie value",
+      "source": "pie\n\"A\": x\n\"B\": 2",
+      "code": "SYNTAX",
+      "message": "Error at line 2, column 6: Unexpected character `x`.\n2 | \"A\": x\n  |      ^",
+      "shortMessage": "Unexpected character `x`.",
+      "line": 2,
+      "column": 6,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "UNEXPECTED_CHARACTER",
+          "message": "Unexpected character `x`.",
+          "range": {
+            "start": 9,
+            "end": 10
+          }
+        }
+      ],
+      "messageWithoutExpected": "Error at line 2, column 6: Unexpected character `x`.\n2 | \"A\": x\n  |      ^"
+    },
+    {
+      "id": "two errors",
+      "source": "pie\n\"A\": x\n\"B\": y\n",
+      "code": "SYNTAX",
+      "message": "Error at line 2, column 6: Unexpected character `x`.\n2 | \"A\": x\n  |      ^\n(1 more error)",
+      "shortMessage": "Unexpected character `x`.",
+      "line": 2,
+      "column": 6,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "UNEXPECTED_CHARACTER",
+          "message": "Unexpected character `x`.",
+          "range": {
+            "start": 9,
+            "end": 10
+          }
+        },
+        {
+          "severity": "error",
+          "code": "UNEXPECTED_CHARACTER",
+          "message": "Unexpected character `y`.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        }
+      ],
+      "messageWithoutExpected": "Error at line 2, column 6: Unexpected character `x`.\n2 | \"A\": x\n  |      ^\n(1 more error)"
+    },
+    {
+      "id": "three errors",
+      "source": "pie\n\"A\": x\n\"B\": y\n\"C\": z\n",
+      "code": "SYNTAX",
+      "message": "Error at line 2, column 6: Unexpected character `x`.\n2 | \"A\": x\n  |      ^\n(2 more errors)",
+      "shortMessage": "Unexpected character `x`.",
+      "line": 2,
+      "column": 6,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "UNEXPECTED_CHARACTER",
+          "message": "Unexpected character `x`.",
+          "range": {
+            "start": 9,
+            "end": 10
+          }
+        },
+        {
+          "severity": "error",
+          "code": "UNEXPECTED_CHARACTER",
+          "message": "Unexpected character `y`.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        },
+        {
+          "severity": "error",
+          "code": "UNEXPECTED_CHARACTER",
+          "message": "Unexpected character `z`.",
+          "range": {
+            "start": 23,
+            "end": 24
+          }
+        }
+      ],
+      "messageWithoutExpected": "Error at line 2, column 6: Unexpected character `x`.\n2 | \"A\": x\n  |      ^\n(2 more errors)"
+    },
+    {
+      "id": "sequence crlf",
+      "source": "sequenceDiagram\r\n  Alice->>Bob: hi\r\n  Bob-->>\r\n",
+      "code": "SYNTAX",
+      "message": "Error at line 3, column 10: Expected a participant id, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.\n3 |   Bob-->>\n  |          ^\nExpected: a participant id",
+      "shortMessage": "Expected a participant id, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.",
+      "line": 3,
+      "column": 10,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "UNEXPECTED",
+          "message": "Expected a participant id, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.",
+          "range": {
+            "start": 45,
+            "end": 47
+          },
+          "expected": [
+            "a participant id"
+          ]
+        }
+      ],
+      "messageWithoutExpected": "Error at line 3, column 10: Expected a participant id, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.\n3 |   Bob-->>\n  |          ^"
+    },
+    {
+      "id": "unclosed subgraph",
+      "source": "flowchart TD\n  subgraph one\n    A --> B\n",
+      "code": "SYNTAX",
+      "message": "Error at line 2, column 3: Unclosed subgraph: this subgraph has no `end`. Add `end` to close it.\n2 |   subgraph one\n  |   ^^^^^^^^\nNote at line 3, column 12: The text ends here.\n3 |     A --> B\n  |            ^",
+      "shortMessage": "Unclosed subgraph: this subgraph has no `end`. Add `end` to close it.",
+      "line": 2,
+      "column": 3,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "UNCLOSED_SUBGRAPH",
+          "message": "Unclosed subgraph: this subgraph has no `end`. Add `end` to close it.",
+          "range": {
+            "start": 15,
+            "end": 23
+          },
+          "related": [
+            {
+              "message": "The text ends here.",
+              "range": {
+                "start": 39,
+                "end": 39
+              }
+            }
+          ]
+        }
+      ],
+      "messageWithoutExpected": "Error at line 2, column 3: Unclosed subgraph: this subgraph has no `end`. Add `end` to close it.\n2 |   subgraph one\n  |   ^^^^^^^^\nNote at line 3, column 12: The text ends here.\n3 |     A --> B\n  |            ^"
+    },
+    {
+      "id": "tabbed state",
+      "source": "stateDiagram-v2\n\t[*] --> A\n\tA --> \n",
+      "code": "SYNTAX",
+      "message": "Error at line 3, column 8: Expected a state such as `A` or `[*]`, got the end of the text.\n3 |  A --> \n  |        ^\nExpected: a state such as `A` or `[*]`",
+      "shortMessage": "Expected a state such as `A` or `[*]`, got the end of the text.",
+      "line": 3,
+      "column": 8,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "UNEXPECTED",
+          "message": "Expected a state such as `A` or `[*]`, got the end of the text.",
+          "range": {
+            "start": 34,
+            "end": 34
+          },
+          "expected": [
+            "a state such as `A` or `[*]`"
+          ]
+        }
+      ],
+      "messageWithoutExpected": "Error at line 3, column 8: Expected a state such as `A` or `[*]`, got the end of the text.\n3 |  A --> \n  |        ^"
+    },
+    {
+      "id": "unknown diagram",
+      "source": "notADiagram\n  A --> B",
+      "code": "UNSUPPORTED_DIAGRAM",
+      "message": "No diagram type detected matching given configuration for text: notADiagram\n  A --> B\nTo use a plugin's diagram, register it with registerPlugins or @mermaid-js/plugin-autoload.",
+      "shortMessage": "No diagram type detected matching given configuration for text: notADiagram",
+      "line": 1,
+      "column": 1,
+      "diagnostics": [],
+      "messageWithoutExpected": "No diagram type detected matching given configuration for text: notADiagram\n  A --> B\nTo use a plugin's diagram, register it with registerPlugins or @mermaid-js/plugin-autoload."
+    },
+    {
+      "id": "edge limit",
+      "source": "flowchart TD\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\nA --> B\n",
+      "code": "LIMIT",
+      "message": "Error at line 5002, column 2: Edge limit exceeded: the diagram asks for 5001 edges, but the limit is 5000. The limit is set by the page or app that renders the diagram.\n5002 | A --> B\n     |  ^^^^^",
+      "shortMessage": "Edge limit exceeded: the diagram asks for 5001 edges, but the limit is 5000. The limit is set by the page or app that renders the diagram.",
+      "line": 5002,
+      "column": 2,
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "EDGE_LIMIT",
+          "message": "Edge limit exceeded: the diagram asks for 5001 edges, but the limit is 5000. The limit is set by the page or app that renders the diagram.",
+          "range": {
+            "start": 40014,
+            "end": 40019
+          }
+        }
+      ],
+      "messageWithoutExpected": "Error at line 5002, column 2: Edge limit exceeded: the diagram asks for 5001 edges, but the limit is 5000. The limit is set by the page or app that renders the diagram.\n5002 | A --> B\n     |  ^^^^^"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+# The live editor
+
+A page where people write a Mermaid diagram, see it at once, change it with the mouse, and take it away as a picture, text or C# code. It runs
+the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives in `editor/`, outside the solution, and is published on x64.se at
+`/diagramma/editor/`, the way the fullscreen Designer is at `/fullscreen/designer/`.
+
+## Decisions
+
+- **The source text is the only state.** The designer never keeps a model of its own: each change by mouse is an edit of the text, and the
+  drawing follows from the text. So undo, sharing and saving have one thing to handle, and an author's comments, order and spelling stay.
+- **C# decides, the page shows.** Reading the source, finding what was clicked, editing the text, and writing C# are plain C# in `editor/Core`, without
+  anything of a browser, so that `tests/Diagramma.Editor.Tests` can run them on ordinary .NET. The page has the code pane, pointer, panels and files.
+- **NetWasm 0.17.1**, as the site's other app: about a tenth of the time per drawing of the interpreted `browser-wasm` build. It is a build tool; the
+  library still has no dependency.
+- **Plain ES modules and CSS**: no framework, no bundler, no script from another server. The page works under a strict content policy.
+- **Diagrams are from strangers**: a shared link carries a source, so the page draws under `SecurityProfile.Strict` and puts the SVG in a shadow root.
+
+## What is on the page
+
+- **Code**: line numbers, colours, the mistakes underlined with their message, find, undo.
+- **Drawing**: pan, zoom, fit; hover and click show what an element is and select its text in the code, and the other way round.
+- **Designer**, for flowchart, sequence, class, state and entity relationship: add an element, connect by dragging from one to another, rename
+  by double click, change shape, line, arrowhead and colour, move into a group, delete. For every other type: click to go to the text.
+- **Templates**: several per type for all 34 types, with pictures, searchable, from a small start to a full example.
+- **Look**: theme, look, layout, direction. They are written into the source's own front matter, so that the diagram looks the same in Mermaid.
+- **Take away**: SVG, PNG (1x to 4x), terminal text (Unicode or ASCII, any width), sixel, kitty and iTerm2, the Mermaid source, C# that
+  builds the same diagram with the fluent API, and a link that holds the diagram.
+- Drafts are kept in the browser. Light and dark follow the site. Everything can be done by keyboard, and it works on a phone.
+
+## Calls between the page and C#
+
+Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in JavaScript.
+
+| Call | Gives |
+|---|---|
+| `render(source, optionsJson)` | `{type, svg, width, height, ms, diagnostics: [{severity, code, start, length, line, column, message}], parts: [{id, kind, start, length, x, y, w, h}]}` |
+| `model(source)` | `{type, editable, direction, groups, elements: [{id, label, kind, group, span, labelSpan}], links: [{index, from, to, label, kind, span}], kinds, linkKinds}` |
+| `edit(source, editJson)` | `{source, select: {start, length}}`, or `{error}` when the edit cannot be made |
+| `text(source, width, ascii)` | the terminal text |
+| `terminal(source, protocol)` | the sixel, kitty or iTerm2 sequence |
+| `png(source, scale, background)` | the PNG's bytes |
+| `csharp(source)` | `{code, notes}`: the program, and what the builders have no call for |
+
+Edits: `add`, `connect`, `rename`, `kind`, `linkLabel`, `linkKind`, `reverse`, `group`, `color`, `delete`, `deleteLink`, `direction`, `config` (a front matter
+key and its value).
+
+An edit is `{op, …}`, with these fields:
+
+| `op` | Fields |
+|---|---|
+| `add` | `label?`, `kind?` (one of `kinds`, or `group`), `group?`, `id?`, `from?` (connects it from there too), `after?` |
+| `connect` | `from`, `to`, `kind?` (one of `linkKinds`), `label?`, `after?` |
+| `rename` | `id`, `label` |
+| `kind` | `id`, `kind` |
+| `linkLabel`, `linkKind`, `reverse`, `deleteLink` | `index`, and `label` or `kind` |
+| `group` | `id`, `group` (null or empty: out of every group), `label?` (makes the group when there is none of that id) |
+| `color` | `id`, `fill?`, `stroke?`, `color?`: `#rrggbb` or a name; an empty text takes the colour out |
+| `delete` | `id`; a group's own boxes stay, but the starts and ends of a state go with it |
+| `direction` | `direction`: TB, LR, RL or BT |
+| `config` | `key` (dots for nested ones), `value` (null or empty takes it out) |
+
+`model`, `edit` and `csharp` refuse a source longer than the 50,000 characters that are drawn. No call throws, whatever it gets.
+
+`after` is for sequence diagrams: the index of the message to write behind, in its block, or -1 for before the first.
+`config` works for every type. A key is one of `config:`, but `title` and `displayMode` stand beside it; a directive that has the key is what changes.
+
+`csharp` gives a whole program. A type without a builder gets one that draws the source. What a builder has no call for stands in `Raw` with the
+builder's ids; what `Raw` cannot hold either is a comment at the top. `code` is empty for a source with errors. All names of the library that the programs
+use are in `editor/Core/CSharpNames.cs`. `CSharpTests` compiles and runs the programs of the corpus; what differs is listed there with its reason.
+
+Labels in a model are as they are read, with line breaks for `<br>`; those in an edit are taken literally, and a line break becomes a `<br/>`.
+Mermaid writes every start and end of a state diagram as `[*]`; in `model`, in the parts of `render` and in edits each has its own id: `[*]start`
+and `[*]end` at the top, `[*]start@G` and `[*]end@G` in the state `G`, and `[*]start@G#2` in its second region (`#3` and so on). `connect` also takes
+one that is not there yet. `model` has `theme`, `look` and `layout` as well, empty when the source does not say. A sequence diagram's box has the id
+`box@` and its place in the source, so it is good for this source only. The types are `flowchart`, `swimlane`, `sequence`, `class`, `state`, `er`, `gantt`,
+`pie`, `xychart` and so on: `editor/Core/DiagramTypes.cs`. `render` takes `mermaid13`, `mermaid13-dark` and Mermaid's own names as its theme;
+`png` takes `#rrggbb`, `theme` or `transparent` as the background; `terminal` takes `sixel`, `kitty` or `iterm2`.
+
+Two rules hold for every edit, and tests run them over the whole corpus of examples: the text outside the edit stays as it was, and the
+new source has no error that the old one had not.
+
+## On x64.se
+
+`x64-site.patch` beside this page is the change to trackd/web, not published there: the guide as pages under `/diagramma/`, the editor at
+`/diagramma/editor/`, a card on the home page, search and sitemap. It was made on 44528cb and tried with the whole site. To apply it in a checkout
+of trackd/web: `git apply x64-site.patch`, then `node tools/sync-diagramma.mjs <this checkout>`, which copies `docs/guide`. The site's workflow then needs
+a step that publishes `editor` and sets `DIAGRAMMA_EDITOR_DIST`, like the one for the fullscreen Designer; that can only be done once this
+repository is public. The patch goes away when it is applied.
+
+## Tests
+
+- `dotnet test tests/Diagramma.Editor.Tests`: every call on ordinary .NET, over the whole corpus (about 35 s).
+- `node --test editor/tests/*.test.mjs`: the page in Chromium. It starts `editor/DevServer` itself.
+- The same on WebAssembly: publish the editor, serve its `wwwroot` with any static server that knows `.wasm` and `.mjs`, and set
+  `EDITOR_WASM=1` and `EDITOR_URL` to its address. On 2026-12-29 all 97 templates gave the same SVG, text, C# and model on both.

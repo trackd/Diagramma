@@ -1,0 +1,11 @@
+agentflow-beta
+flow orders[Order processing]
+ Receive[Receive order] --> Validate[Validate order]
+ flow storage[Storage]
+  Store[Store order]
+ end
+ Validate --> Store
+end
+orders -->|Start| Receive
+Validate --x|Retry| orders
+orders -.-|Reference| storage

@@ -1,0 +1,149 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "empty-divider",
+      "source": "zenuml\nApi\nStore\n==\nApi->Store: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "divider",
+            "label": ""
+          },
+          {
+            "kind": "async",
+            "from": "Api",
+            "to": "Store",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "empty-divider-closed",
+      "source": "zenuml\nApi\nStore\n== ==\nApi->Store: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "divider",
+            "label": ""
+          },
+          {
+            "kind": "async",
+            "from": "Api",
+            "to": "Store",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "empty-divider-tight",
+      "source": "zenuml\nApi\nStore\n====\nApi->Store: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "divider",
+            "label": ""
+          },
+          {
+            "kind": "async",
+            "from": "Api",
+            "to": "Store",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "empty-divider-whitespace",
+      "source": "zenuml\nApi\nStore\n==  \nApi->Store: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "divider",
+            "label": ""
+          },
+          {
+            "kind": "async",
+            "from": "Api",
+            "to": "Store",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    }
+  ]
+}

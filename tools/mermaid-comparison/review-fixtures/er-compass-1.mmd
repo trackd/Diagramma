@@ -1,0 +1,8 @@
+---
+config:
+  layout: compass
+---
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ LINE : contains
+  CUSTOMER }|..|{ ADDRESS : uses

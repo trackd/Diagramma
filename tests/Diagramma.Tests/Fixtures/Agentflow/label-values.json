@@ -1,0 +1,943 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "0-initial",
+      "value": "null",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: null }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "1-replace",
+      "value": "null",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: null }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "2-initial",
+      "value": "Null",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: Null }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "3-replace",
+      "value": "Null",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: Null }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "4-initial",
+      "value": "~",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: ~ }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "5-replace",
+      "value": "~",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: ~ }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "6-initial",
+      "value": "false",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: false }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "7-replace",
+      "value": "false",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: false }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "8-initial",
+      "value": "FALSE",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: FALSE }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "9-replace",
+      "value": "FALSE",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: FALSE }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "10-initial",
+      "value": "true",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: true }\nB[Recovered]",
+      "error": false,
+      "expected": "true",
+      "warnings": [
+        {
+          "text": "@{ label: true }"
+        }
+      ]
+    },
+    {
+      "id": "11-replace",
+      "value": "true",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: true }\nB[Recovered]",
+      "error": false,
+      "expected": "true",
+      "warnings": [
+        {
+          "text": "@{ label: true }"
+        }
+      ]
+    },
+    {
+      "id": "12-initial",
+      "value": "True",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: True }\nB[Recovered]",
+      "error": false,
+      "expected": "true",
+      "warnings": [
+        {
+          "text": "@{ label: True }"
+        }
+      ]
+    },
+    {
+      "id": "13-replace",
+      "value": "True",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: True }\nB[Recovered]",
+      "error": false,
+      "expected": "true",
+      "warnings": [
+        {
+          "text": "@{ label: True }"
+        }
+      ]
+    },
+    {
+      "id": "14-initial",
+      "value": "0",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 0 }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "15-replace",
+      "value": "0",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 0 }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "16-initial",
+      "value": "-0",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: -0 }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "17-replace",
+      "value": "-0",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: -0 }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "18-initial",
+      "value": "0.0",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 0.0 }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "19-replace",
+      "value": "0.0",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 0.0 }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "20-initial",
+      "value": "12",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 12 }\nB[Recovered]",
+      "error": false,
+      "expected": "12",
+      "warnings": [
+        {
+          "text": "@{ label: 12 }"
+        }
+      ]
+    },
+    {
+      "id": "21-replace",
+      "value": "12",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 12 }\nB[Recovered]",
+      "error": false,
+      "expected": "12",
+      "warnings": [
+        {
+          "text": "@{ label: 12 }"
+        }
+      ]
+    },
+    {
+      "id": "22-initial",
+      "value": "-12",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: -12 }\nB[Recovered]",
+      "error": false,
+      "expected": "-12",
+      "warnings": [
+        {
+          "text": "@{ label: -12 }"
+        }
+      ]
+    },
+    {
+      "id": "23-replace",
+      "value": "-12",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: -12 }\nB[Recovered]",
+      "error": false,
+      "expected": "-12",
+      "warnings": [
+        {
+          "text": "@{ label: -12 }"
+        }
+      ]
+    },
+    {
+      "id": "24-initial",
+      "value": "1.50",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 1.50 }\nB[Recovered]",
+      "error": false,
+      "expected": "1.5",
+      "warnings": [
+        {
+          "text": "@{ label: 1.50 }"
+        }
+      ]
+    },
+    {
+      "id": "25-replace",
+      "value": "1.50",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 1.50 }\nB[Recovered]",
+      "error": false,
+      "expected": "1.5",
+      "warnings": [
+        {
+          "text": "@{ label: 1.50 }"
+        }
+      ]
+    },
+    {
+      "id": "26-initial",
+      "value": "1e3",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 1e3 }\nB[Recovered]",
+      "error": false,
+      "expected": "1000",
+      "warnings": [
+        {
+          "text": "@{ label: 1e3 }"
+        }
+      ]
+    },
+    {
+      "id": "27-replace",
+      "value": "1e3",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 1e3 }\nB[Recovered]",
+      "error": false,
+      "expected": "1000",
+      "warnings": [
+        {
+          "text": "@{ label: 1e3 }"
+        }
+      ]
+    },
+    {
+      "id": "28-initial",
+      "value": "1e-7",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 1e-7 }\nB[Recovered]",
+      "error": false,
+      "expected": "1e-7",
+      "warnings": [
+        {
+          "text": "@{ label: 1e-7 }"
+        }
+      ]
+    },
+    {
+      "id": "29-replace",
+      "value": "1e-7",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 1e-7 }\nB[Recovered]",
+      "error": false,
+      "expected": "1e-7",
+      "warnings": [
+        {
+          "text": "@{ label: 1e-7 }"
+        }
+      ]
+    },
+    {
+      "id": "30-initial",
+      "value": "1e-6",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 1e-6 }\nB[Recovered]",
+      "error": false,
+      "expected": "0.000001",
+      "warnings": [
+        {
+          "text": "@{ label: 1e-6 }"
+        }
+      ]
+    },
+    {
+      "id": "31-replace",
+      "value": "1e-6",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 1e-6 }\nB[Recovered]",
+      "error": false,
+      "expected": "0.000001",
+      "warnings": [
+        {
+          "text": "@{ label: 1e-6 }"
+        }
+      ]
+    },
+    {
+      "id": "32-initial",
+      "value": "1e20",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 1e20 }\nB[Recovered]",
+      "error": false,
+      "expected": "100000000000000000000",
+      "warnings": [
+        {
+          "text": "@{ label: 1e20 }"
+        }
+      ]
+    },
+    {
+      "id": "33-replace",
+      "value": "1e20",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 1e20 }\nB[Recovered]",
+      "error": false,
+      "expected": "100000000000000000000",
+      "warnings": [
+        {
+          "text": "@{ label: 1e20 }"
+        }
+      ]
+    },
+    {
+      "id": "34-initial",
+      "value": "1e21",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 1e21 }\nB[Recovered]",
+      "error": false,
+      "expected": "1e+21",
+      "warnings": [
+        {
+          "text": "@{ label: 1e21 }"
+        }
+      ]
+    },
+    {
+      "id": "35-replace",
+      "value": "1e21",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 1e21 }\nB[Recovered]",
+      "error": false,
+      "expected": "1e+21",
+      "warnings": [
+        {
+          "text": "@{ label: 1e21 }"
+        }
+      ]
+    },
+    {
+      "id": "36-initial",
+      "value": "0x10",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 0x10 }\nB[Recovered]",
+      "error": false,
+      "expected": "16",
+      "warnings": [
+        {
+          "text": "@{ label: 0x10 }"
+        }
+      ]
+    },
+    {
+      "id": "37-replace",
+      "value": "0x10",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 0x10 }\nB[Recovered]",
+      "error": false,
+      "expected": "16",
+      "warnings": [
+        {
+          "text": "@{ label: 0x10 }"
+        }
+      ]
+    },
+    {
+      "id": "38-initial",
+      "value": "0o17",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 0o17 }\nB[Recovered]",
+      "error": false,
+      "expected": "15",
+      "warnings": [
+        {
+          "text": "@{ label: 0o17 }"
+        }
+      ]
+    },
+    {
+      "id": "39-replace",
+      "value": "0o17",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 0o17 }\nB[Recovered]",
+      "error": false,
+      "expected": "15",
+      "warnings": [
+        {
+          "text": "@{ label: 0o17 }"
+        }
+      ]
+    },
+    {
+      "id": "40-initial",
+      "value": "0b101",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 0b101 }\nB[Recovered]",
+      "error": false,
+      "expected": "5",
+      "warnings": [
+        {
+          "text": "@{ label: 0b101 }"
+        }
+      ]
+    },
+    {
+      "id": "41-replace",
+      "value": "0b101",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 0b101 }\nB[Recovered]",
+      "error": false,
+      "expected": "5",
+      "warnings": [
+        {
+          "text": "@{ label: 0b101 }"
+        }
+      ]
+    },
+    {
+      "id": "42-initial",
+      "value": ".inf",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: .inf }\nB[Recovered]",
+      "error": false,
+      "expected": "null",
+      "warnings": [
+        {
+          "text": "@{ label: .inf }"
+        }
+      ]
+    },
+    {
+      "id": "43-replace",
+      "value": ".inf",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: .inf }\nB[Recovered]",
+      "error": false,
+      "expected": "null",
+      "warnings": [
+        {
+          "text": "@{ label: .inf }"
+        }
+      ]
+    },
+    {
+      "id": "44-initial",
+      "value": "-.inf",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: -.inf }\nB[Recovered]",
+      "error": false,
+      "expected": "null",
+      "warnings": [
+        {
+          "text": "@{ label: -.inf }"
+        }
+      ]
+    },
+    {
+      "id": "45-replace",
+      "value": "-.inf",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: -.inf }\nB[Recovered]",
+      "error": false,
+      "expected": "null",
+      "warnings": [
+        {
+          "text": "@{ label: -.inf }"
+        }
+      ]
+    },
+    {
+      "id": "46-initial",
+      "value": ".nan",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: .nan }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "47-replace",
+      "value": ".nan",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: .nan }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "48-initial",
+      "value": "yes",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: yes }\nB[Recovered]",
+      "error": false,
+      "expected": "yes",
+      "warnings": []
+    },
+    {
+      "id": "49-replace",
+      "value": "yes",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: yes }\nB[Recovered]",
+      "error": false,
+      "expected": "yes",
+      "warnings": []
+    },
+    {
+      "id": "50-initial",
+      "value": "on",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: on }\nB[Recovered]",
+      "error": false,
+      "expected": "on",
+      "warnings": []
+    },
+    {
+      "id": "51-replace",
+      "value": "on",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: on }\nB[Recovered]",
+      "error": false,
+      "expected": "on",
+      "warnings": []
+    },
+    {
+      "id": "52-initial",
+      "value": "123_456",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 123_456 }\nB[Recovered]",
+      "error": false,
+      "expected": "123_456",
+      "warnings": []
+    },
+    {
+      "id": "53-replace",
+      "value": "123_456",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 123_456 }\nB[Recovered]",
+      "error": false,
+      "expected": "123_456",
+      "warnings": []
+    },
+    {
+      "id": "54-initial",
+      "value": "\"0\"",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: \"0\" }\nB[Recovered]",
+      "error": false,
+      "expected": "0",
+      "warnings": []
+    },
+    {
+      "id": "55-replace",
+      "value": "\"0\"",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: \"0\" }\nB[Recovered]",
+      "error": false,
+      "expected": "0",
+      "warnings": []
+    },
+    {
+      "id": "56-initial",
+      "value": "''",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: '' }\nB[Recovered]",
+      "error": false,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "57-replace",
+      "value": "''",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: '' }\nB[Recovered]",
+      "error": false,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "58-initial",
+      "value": "\"false\"",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: \"false\" }\nB[Recovered]",
+      "error": false,
+      "expected": "false",
+      "warnings": []
+    },
+    {
+      "id": "59-replace",
+      "value": "\"false\"",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: \"false\" }\nB[Recovered]",
+      "error": false,
+      "expected": "false",
+      "warnings": []
+    },
+    {
+      "id": "60-initial",
+      "value": "[]",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: [] }\nB[Recovered]",
+      "error": false,
+      "expected": "",
+      "warnings": [
+        {
+          "text": "@{ label: [] }"
+        }
+      ]
+    },
+    {
+      "id": "61-replace",
+      "value": "[]",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: [] }\nB[Recovered]",
+      "error": false,
+      "expected": "",
+      "warnings": [
+        {
+          "text": "@{ label: [] }"
+        }
+      ]
+    },
+    {
+      "id": "62-initial",
+      "value": "[one, two]",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: [one, two] }\nB[Recovered]",
+      "error": false,
+      "expected": "one,two",
+      "warnings": [
+        {
+          "text": "@{ label: [one, two] }"
+        }
+      ]
+    },
+    {
+      "id": "63-replace",
+      "value": "[one, two]",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: [one, two] }\nB[Recovered]",
+      "error": false,
+      "expected": "one,two",
+      "warnings": [
+        {
+          "text": "@{ label: [one, two] }"
+        }
+      ]
+    },
+    {
+      "id": "64-initial",
+      "value": "[1, true, null, false]",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: [1, true, null, false] }\nB[Recovered]",
+      "error": false,
+      "expected": "1,true,,false",
+      "warnings": [
+        {
+          "text": "@{ label: [1, true, null, false] }"
+        }
+      ]
+    },
+    {
+      "id": "65-replace",
+      "value": "[1, true, null, false]",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: [1, true, null, false] }\nB[Recovered]",
+      "error": false,
+      "expected": "1,true,,false",
+      "warnings": [
+        {
+          "text": "@{ label: [1, true, null, false] }"
+        }
+      ]
+    },
+    {
+      "id": "66-initial",
+      "value": "[one, [two, three], null]",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: [one, [two, three], null] }\nB[Recovered]",
+      "error": false,
+      "expected": "one,two,three,",
+      "warnings": [
+        {
+          "text": "@{ label: [one, [two, three], null] }"
+        }
+      ]
+    },
+    {
+      "id": "67-replace",
+      "value": "[one, [two, three], null]",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: [one, [two, three], null] }\nB[Recovered]",
+      "error": false,
+      "expected": "one,two,three,",
+      "warnings": [
+        {
+          "text": "@{ label: [one, [two, three], null] }"
+        }
+      ]
+    },
+    {
+      "id": "68-initial",
+      "value": "[\"a,b\", 'it''s']",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: [\"a,b\", 'it''s'] }\nB[Recovered]",
+      "error": false,
+      "expected": "a,b,it's",
+      "warnings": [
+        {
+          "text": "@{ label: [\"a,b\", 'it''s'] }"
+        }
+      ]
+    },
+    {
+      "id": "69-replace",
+      "value": "[\"a,b\", 'it''s']",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: [\"a,b\", 'it''s'] }\nB[Recovered]",
+      "error": false,
+      "expected": "a,b,it's",
+      "warnings": [
+        {
+          "text": "@{ label: [\"a,b\", 'it''s'] }"
+        }
+      ]
+    },
+    {
+      "id": "70-initial",
+      "value": "[one,]",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: [one,] }\nB[Recovered]",
+      "error": false,
+      "expected": "one",
+      "warnings": [
+        {
+          "text": "@{ label: [one,] }"
+        }
+      ]
+    },
+    {
+      "id": "71-replace",
+      "value": "[one,]",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: [one,] }\nB[Recovered]",
+      "error": false,
+      "expected": "one",
+      "warnings": [
+        {
+          "text": "@{ label: [one,] }"
+        }
+      ]
+    },
+    {
+      "id": "72-initial",
+      "value": "[\"Bad\\q\"]",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: [\"Bad\\q\"] }\nB[Recovered]",
+      "error": true,
+      "expected": "A",
+      "warnings": []
+    },
+    {
+      "id": "73-replace",
+      "value": "[\"Bad\\q\"]",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: [\"Bad\\q\"] }\nB[Recovered]",
+      "error": true,
+      "expected": "Original",
+      "warnings": []
+    },
+    {
+      "id": "74-initial",
+      "value": "[it's ready, next]",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: [it's ready, next] }\nB[Recovered]",
+      "error": false,
+      "expected": "it's ready,next",
+      "warnings": [
+        {
+          "text": "@{ label: [it's ready, next] }"
+        }
+      ]
+    },
+    {
+      "id": "75-replace",
+      "value": "[it's ready, next]",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: [it's ready, next] }\nB[Recovered]",
+      "error": false,
+      "expected": "it's ready,next",
+      "warnings": [
+        {
+          "text": "@{ label: [it's ready, next] }"
+        }
+      ]
+    },
+    {
+      "id": "76-initial",
+      "value": "007",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 007 }\nB[Recovered]",
+      "error": false,
+      "expected": "7",
+      "warnings": [
+        {
+          "text": "@{ label: 007 }"
+        }
+      ]
+    },
+    {
+      "id": "77-replace",
+      "value": "007",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 007 }\nB[Recovered]",
+      "error": false,
+      "expected": "7",
+      "warnings": [
+        {
+          "text": "@{ label: 007 }"
+        }
+      ]
+    },
+    {
+      "id": "78-initial",
+      "value": "1e309",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: 1e309 }\nB[Recovered]",
+      "error": false,
+      "expected": "null",
+      "warnings": [
+        {
+          "text": "@{ label: 1e309 }"
+        }
+      ]
+    },
+    {
+      "id": "79-replace",
+      "value": "1e309",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: 1e309 }\nB[Recovered]",
+      "error": false,
+      "expected": "null",
+      "warnings": [
+        {
+          "text": "@{ label: 1e309 }"
+        }
+      ]
+    },
+    {
+      "id": "80-initial",
+      "value": "[.inf, .nan]",
+      "prior": false,
+      "source": "agentflow-beta\nA@{ label: [.inf, .nan] }\nB[Recovered]",
+      "error": false,
+      "expected": "null,null",
+      "warnings": [
+        {
+          "text": "@{ label: [.inf, .nan] }"
+        }
+      ]
+    },
+    {
+      "id": "81-replace",
+      "value": "[.inf, .nan]",
+      "prior": true,
+      "source": "agentflow-beta\nA[Original]\nA@{ label: [.inf, .nan] }\nB[Recovered]",
+      "error": false,
+      "expected": "null,null",
+      "warnings": [
+        {
+          "text": "@{ label: [.inf, .nan] }"
+        }
+      ]
+    }
+  ]
+}

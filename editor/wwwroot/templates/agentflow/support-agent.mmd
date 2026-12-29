@@ -1,0 +1,11 @@
+agentflow-beta LR
+  flow support["Support agent"]
+    ask["Question arrives"]@{ shape: input }
+    find["Look up the order"]@{ shape: tool }
+    sure["Sure of the answer?"]@{ shape: decision }
+    reply["Send the answer"]@{ shape: action }
+    ask --> find --> sure
+    sure -->|Yes| reply
+  end
+  person["Hand over to a person"]@{ shape: action }
+  sure -->|No| person

@@ -1,0 +1,11 @@
+erDiagram
+  AUTHOR ||--o{ BOOK : writes
+  AUTHOR {
+    int id PK
+    string name
+  }
+  BOOK {
+    int id PK
+    int author_id FK
+    string title
+  }

@@ -1,0 +1,1221 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "metadata-task",
+      "source": "agentflow-beta\nA@{ shape: task, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-tool",
+      "source": "agentflow-beta\nA@{ shape: tool, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-input",
+      "source": "agentflow-beta\nA@{ shape: input, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "lean-r"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-decision",
+      "source": "agentflow-beta\nA@{ shape: decision, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "diam"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-action",
+      "source": "agentflow-beta\nA@{ shape: action, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "hex"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-refdoc",
+      "source": "agentflow-beta\nA@{ shape: refdoc, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "lin-doc"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-lin-doc",
+      "source": "agentflow-beta\nA@{ shape: lin-doc, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "lin-doc"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-lined-document",
+      "source": "agentflow-beta\nA@{ shape: lined-document, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "lin-doc"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-round",
+      "source": "agentflow-beta\nA@{ shape: round, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-rect",
+      "source": "agentflow-beta\nA@{ shape: rect, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-rounded",
+      "source": "agentflow-beta\nA@{ shape: rounded, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_UNSUPPORTED",
+          "message": "shape \"rounded\" is not supported, using \"roundedRect\"",
+          "text": "@{ shape: rounded, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-event",
+      "source": "agentflow-beta\nA@{ shape: event, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_UNSUPPORTED",
+          "message": "shape \"event\" is not supported, using \"roundedRect\"",
+          "text": "@{ shape: event, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-fr-rect",
+      "source": "agentflow-beta\nA@{ shape: fr-rect, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_UNSUPPORTED",
+          "message": "shape \"fr-rect\" is not supported, using \"roundedRect\"",
+          "text": "@{ shape: fr-rect, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-subroutine",
+      "source": "agentflow-beta\nA@{ shape: subroutine, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-subprocess",
+      "source": "agentflow-beta\nA@{ shape: subprocess, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-subproc",
+      "source": "agentflow-beta\nA@{ shape: subproc, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-framed-rectangle",
+      "source": "agentflow-beta\nA@{ shape: framed-rectangle, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-diamond",
+      "source": "agentflow-beta\nA@{ shape: diamond, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "diam"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-diam",
+      "source": "agentflow-beta\nA@{ shape: diam, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_UNSUPPORTED",
+          "message": "shape \"diam\" is not supported, using \"roundedRect\"",
+          "text": "@{ shape: diam, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-hexagon",
+      "source": "agentflow-beta\nA@{ shape: hexagon, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "hex"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-hex",
+      "source": "agentflow-beta\nA@{ shape: hex, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "hex"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-lean-right",
+      "source": "agentflow-beta\nA@{ shape: lean-right, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "lean-r"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-lean-r",
+      "source": "agentflow-beta\nA@{ shape: lean-r, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_UNSUPPORTED",
+          "message": "shape \"lean-r\" is not supported, using \"roundedRect\"",
+          "text": "@{ shape: lean-r, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-doc",
+      "source": "agentflow-beta\nA@{ shape: doc, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"doc\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: doc, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-document",
+      "source": "agentflow-beta\nA@{ shape: document, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_UNSUPPORTED",
+          "message": "shape \"document\" is not supported, using \"roundedRect\"",
+          "text": "@{ shape: document, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-circle",
+      "source": "agentflow-beta\nA@{ shape: circle, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"circle\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: circle, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-stadium",
+      "source": "agentflow-beta\nA@{ shape: stadium, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"stadium\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: stadium, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-terminal",
+      "source": "agentflow-beta\nA@{ shape: terminal, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"terminal\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: terminal, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-cylinder",
+      "source": "agentflow-beta\nA@{ shape: cylinder, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"cylinder\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: cylinder, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-tag-rect",
+      "source": "agentflow-beta\nA@{ shape: tag-rect, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"tag-rect\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: tag-rect, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-delay",
+      "source": "agentflow-beta\nA@{ shape: delay, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"delay\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: delay, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-lin-rect",
+      "source": "agentflow-beta\nA@{ shape: lin-rect, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"lin-rect\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: lin-rect, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-win-pane",
+      "source": "agentflow-beta\nA@{ shape: win-pane, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"win-pane\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: win-pane, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-curv-trap",
+      "source": "agentflow-beta\nA@{ shape: curv-trap, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"curv-trap\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: curv-trap, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-cloud",
+      "source": "agentflow-beta\nA@{ shape: cloud, label: Work }\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_UNSUPPORTED",
+          "message": "shape \"cloud\" is not supported, using \"roundedRect\"",
+          "text": "@{ shape: cloud, label: Work }"
+        }
+      ]
+    },
+    {
+      "id": "metadata-not-a-shape",
+      "source": "agentflow-beta\nA@{ shape: not-a-shape, label: Work }\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-Task",
+      "source": "agentflow-beta\nA@{ shape: Task, label: Work }\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "metadata-lean_right",
+      "source": "agentflow-beta\nA@{ shape: lean_right, label: Work }\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket-square",
+      "source": "agentflow-beta\nA[Work]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket-round",
+      "source": "agentflow-beta\nA(Work)",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket-tool",
+      "source": "agentflow-beta\nA[[Work]]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "fr-rect"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket-input",
+      "source": "agentflow-beta\nA[/Work/]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "lean-r"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket-decision",
+      "source": "agentflow-beta\nA{Work}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "diam"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket-action",
+      "source": "agentflow-beta\nA{{Work}}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "hex"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket-circle",
+      "source": "agentflow-beta\nA((Work))",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"circle\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "((Work))"
+        }
+      ]
+    },
+    {
+      "id": "bracket-doublecircle",
+      "source": "agentflow-beta\nA(((Work)))",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"doublecircle\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "(((Work)))"
+        }
+      ]
+    },
+    {
+      "id": "bracket-stadium",
+      "source": "agentflow-beta\nA([Work])",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"stadium\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "([Work])"
+        }
+      ]
+    },
+    {
+      "id": "bracket-cylinder",
+      "source": "agentflow-beta\nA[(Work)]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"cylinder\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "[(Work)]"
+        }
+      ]
+    },
+    {
+      "id": "bracket-left",
+      "source": "agentflow-beta\nA[\\Work\\]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"lean_left\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "[\\Work\\]"
+        }
+      ]
+    },
+    {
+      "id": "bracket-trapezoid",
+      "source": "agentflow-beta\nA[/Work\\]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"trapezoid\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "[/Work\\]"
+        }
+      ]
+    },
+    {
+      "id": "bracket-inverse",
+      "source": "agentflow-beta\nA[\\Work/]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"inv_trapezoid\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "[\\Work/]"
+        }
+      ]
+    },
+    {
+      "id": "bracket-odd",
+      "source": "agentflow-beta\nA>Work]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"odd\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": ">Work]"
+        }
+      ]
+    },
+    {
+      "id": "replacement-supported",
+      "source": "agentflow-beta\nA((Old))\nA@{ shape: tool }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Old",
+          "shape": "fr-rect"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "replacement-removed",
+      "source": "agentflow-beta\nA[Old]\nA@{ shape: circle }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Old",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"circle\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{ shape: circle }"
+        }
+      ]
+    },
+    {
+      "id": "label-keeps-shape",
+      "source": "agentflow-beta\nA((Old))\nA@{ label: New }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "New",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"circle\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "((Old))"
+        }
+      ]
+    },
+    {
+      "id": "hidden",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\nA((Hidden))\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Hidden",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "connector",
+      "source": "agentflow-beta\nA((Old))\nconnector A[Service]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Service",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "flow",
+      "source": "agentflow-beta\nA((Old))\nflow A[Work]\nB\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "B",
+          "label": "B",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "two-warnings",
+      "source": "agentflow-beta\nA((First))\nB([Second])",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "First",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Second",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"circle\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "((First))"
+        },
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"stadium\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "([Second])"
+        }
+      ]
+    },
+    {
+      "id": "repeated-supported",
+      "source": "agentflow-beta\nA@{ shape: circle }@{ shape: tool }\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "repeated-removed",
+      "source": "agentflow-beta\nA@{ shape: tool }@{ shape: circle }\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket-replacement",
+      "source": "agentflow-beta\nA((Old))\nA[New]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "New",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "multiline-metadata",
+      "source": "agentflow-beta\nA@{\n shape: circle\n label: Work\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "SHAPE_REMOVED",
+          "message": "shape \"circle\" was removed in v0.8.1, using \"roundedRect\"",
+          "text": "@{\n shape: circle\n label: Work\n}"
+        }
+      ]
+    },
+    {
+      "id": "escaped-shape",
+      "source": "agentflow-beta\nA@{ shape: \"\\u0074ool\", label: Work }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "shape": "fr-rect"
+        }
+      ],
+      "warnings": []
+    }
+  ]
+}

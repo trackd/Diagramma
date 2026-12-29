@@ -1,0 +1,71 @@
+using System.Collections.Frozen;
+
+namespace Diagramma.Mermaid.Parsing;
+
+/// <summary>What Mermaid 13's config schema says of one key (packages/core/src/config/keys.ts <c>KeyTree</c>).</summary>
+internal enum ConfigKeyKind : byte {
+    /// <summary>Not in the schema: <c>CONFIG_UNKNOWN_KEY</c>.</summary>
+    Unknown,
+    /// <summary>A known key whose value is not checked further.</summary>
+    Leaf,
+    /// <summary>A known object whose own keys are free, such as <c>themeVariables</c>.</summary>
+    Open,
+    /// <summary>Removed in v13: <c>CONFIG_REMOVED_KEY</c>.</summary>
+    Removed,
+    /// <summary>A known object whose keys are checked against a branch of their own.</summary>
+    Branch,
+}
+
+/// <summary>
+/// Mermaid 13's classification of the config keys diagram text sets: the key tree, the integrator-only keys and the removed
+/// keys' notes, generated from Mermaid's sources into <c>ConfigKeySchema.Generated.cs</c>. Lookups allocate nothing.
+/// </summary>
+internal static partial class ConfigKeySchema {
+    internal readonly record struct Entry(string Key, ConfigKeyKind Kind, byte Index = 0);
+    internal readonly record struct RemovedNote(string Path, string Since, string? Reason, string? Replacement);
+
+    private static readonly FrozenSet<string> s_secure;
+    private static readonly FrozenDictionary<string, Entry>[] s_lookup;
+
+    // A static constructor, so the generated tables in the other part are set first.
+    static ConfigKeySchema() {
+        s_secure = s_secureKeys.ToFrozenSet(StringComparer.Ordinal);
+        s_lookup = new FrozenDictionary<string, Entry>[s_branches.Length];
+        for (int i = 0; i < s_lookup.Length; i++)
+            s_lookup[i] = s_branches[i].ToFrozenDictionary(entry => entry.Key, StringComparer.Ordinal);
+    }
+
+    /// <summary>The top-level branch.</summary>
+    internal const int Root = 0;
+
+    /// <summary>The number of branches and of keys in the tree, and of integrator-only keys.</summary>
+    internal static (int Branches, int Keys, int Secure, int Removed) Size {
+        get {
+            int keys = 0;
+            foreach (Entry[] branch in s_branches)
+                keys += branch.Length;
+            return (s_branches.Length, keys, s_secureKeys.Length, s_notes.Length);
+        }
+    }
+
+    /// <summary>The entries of branch <paramref name="branch"/>, in Mermaid's order.</summary>
+    internal static ReadOnlySpan<Entry> Branch(int branch) => s_branches[branch];
+
+    /// <summary>The number of branches.</summary>
+    internal static int BranchCount => s_branches.Length;
+
+    /// <summary>True for a top-level key only the integrator sets (resolve.ts <c>stripSecureKeys</c>).</summary>
+    internal static bool IsSecure(string key) => s_secure.Contains(key);
+
+    /// <summary>The entry of <paramref name="key"/> in <paramref name="branch"/>, or an <see cref="ConfigKeyKind.Unknown"/> one.</summary>
+    internal static Entry Find(int branch, string key) => s_lookup[branch].TryGetValue(key, out Entry entry) ? entry : default;
+
+    /// <summary>True when Mermaid's <paramref name="section"/> has <paramref name="key"/>: <c>zenuml</c>, for one, has no <c>theme</c>.</summary>
+    internal static bool Knows(string section, string key) {
+        Entry entry = Find(Root, section);
+        return entry.Kind == ConfigKeyKind.Branch && Find(entry.Index, key).Kind != ConfigKeyKind.Unknown;
+    }
+
+    /// <summary>The note of a removed key's entry.</summary>
+    internal static ref readonly RemovedNote Note(in Entry entry) => ref s_notes[entry.Index];
+}

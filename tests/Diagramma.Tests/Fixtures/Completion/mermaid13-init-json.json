@@ -1,0 +1,1271 @@
+{
+ "reference": "mermaid@13.0.0",
+ "generator": "tools/mermaid-comparison/init-json-corpus.mjs",
+ "note": "Each case is the text after `%%{init: ` in a flowchart. accepted is false when Mermaid ignores the directive with INVALID_DIRECTIVE.",
+ "cases": [
+  {
+   "arguments": "{\"theme\":\"forest\"}",
+   "accepted": true
+  },
+  {
+   "arguments": "{'theme':'forest'}",
+   "accepted": true
+  },
+  {
+   "arguments": "{theme:'forest'}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":[1,2,{\"b\":[]}]}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":[1,2,]}",
+   "accepted": false
+  },
+  {
+   "arguments": "{}",
+   "accepted": true
+  },
+  {
+   "arguments": "[]",
+   "accepted": true
+  },
+  {
+   "arguments": "\"x\"",
+   "accepted": true
+  },
+  {
+   "arguments": "1",
+   "accepted": true
+  },
+  {
+   "arguments": "-0",
+   "accepted": true
+  },
+  {
+   "arguments": "01",
+   "accepted": true
+  },
+  {
+   "arguments": "1e5",
+   "accepted": true
+  },
+  {
+   "arguments": "1E-5",
+   "accepted": true
+  },
+  {
+   "arguments": "-1.5e+3",
+   "accepted": true
+  },
+  {
+   "arguments": ".5",
+   "accepted": false
+  },
+  {
+   "arguments": "1.",
+   "accepted": false
+  },
+  {
+   "arguments": "+1",
+   "accepted": false
+  },
+  {
+   "arguments": "0x1",
+   "accepted": true
+  },
+  {
+   "arguments": "true",
+   "accepted": true
+  },
+  {
+   "arguments": "tru",
+   "accepted": true
+  },
+  {
+   "arguments": "null",
+   "accepted": true
+  },
+  {
+   "arguments": "NaN",
+   "accepted": true
+  },
+  {
+   "arguments": "Infinity",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":\"\\u00e9\"}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":\"\\u00G9\"}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":\"\\/\"}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":\"\\'\"}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":\"it's\"}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\" : 1 , \"b\" : 2}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":1,,\"b\":2}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":1}x",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":1} ",
+   "accepted": true
+  },
+  {
+   "arguments": "  {\"a\":1}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":\n1}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":\t1}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":\"x\ty\"}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":\"\\t\"}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":{\"b\":{\"c\":{\"d\":[[[]]]}}}}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":[}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":]}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":1 /*c*/}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":1//c\n}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":\"\\uD800\"}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":-}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":--1}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":1e}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":1e+}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":0.0e0}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":00}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":-01}",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\":\"\\\\\"}",
+   "accepted": true
+  },
+  {
+   "arguments": "{'a':\"b'}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a':'b\"}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"\":1}",
+   "accepted": true
+  },
+  {
+   "arguments": "{\"a\":\"\"}",
+   "accepted": true
+  },
+  {
+   "arguments": "{'a':''}",
+   "accepted": true
+  },
+  {
+   "arguments": "[\"a\"true{}x",
+   "accepted": false
+  },
+  {
+   "arguments": ":-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "{}\"a\"\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "]}",
+   "accepted": false
+  },
+  {
+   "arguments": "{x-2.5}]truetrue",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5",
+   "accepted": true
+  },
+  {
+   "arguments": "{]{1x[,",
+   "accepted": false
+  },
+  {
+   "arguments": "[1}-2.5,1x",
+   "accepted": false
+  },
+  {
+   "arguments": "}-2.5-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": ":}1null",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5{",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'true1\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'-2.5\"\\q\"'b':,",
+   "accepted": false
+  },
+  {
+   "arguments": " [null ",
+   "accepted": false
+  },
+  {
+   "arguments": "}-2.5,1",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\":null'b',-2.5}}",
+   "accepted": false
+  },
+  {
+   "arguments": "[ :[\"\\q\"'b'\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": " 1",
+   "accepted": true
+  },
+  {
+   "arguments": ":null:-2.5'b'-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "}x},'b'nulltrue}",
+   "accepted": false
+  },
+  {
+   "arguments": "true-2.5truex'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "null\"a\"\"\\q\"true:",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'",
+   "accepted": true
+  },
+  {
+   "arguments": "[-2.5}'b'{]",
+   "accepted": false
+  },
+  {
+   "arguments": "[null]\"a\"\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "}['b'\"a\"1,\"\\q\"[",
+   "accepted": false
+  },
+  {
+   "arguments": "x1,null\"a\":true",
+   "accepted": false
+  },
+  {
+   "arguments": "][}[[]true",
+   "accepted": false
+  },
+  {
+   "arguments": "{'b'x-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": ",,{",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"1:",
+   "accepted": false
+  },
+  {
+   "arguments": "[nullx1-2.5true",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"\"a\"\"a\"}'b'true\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "]",
+   "accepted": false
+  },
+  {
+   "arguments": "]'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "}:-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "}",
+   "accepted": false
+  },
+  {
+   "arguments": "1}:",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5\"a\"[true",
+   "accepted": false
+  },
+  {
+   "arguments": ":-2.5:'b'}",
+   "accepted": false
+  },
+  {
+   "arguments": "x'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "'b''b',}[}null:",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'xnull[1",
+   "accepted": false
+  },
+  {
+   "arguments": "[null1\"\\q\"{ ",
+   "accepted": false
+  },
+  {
+   "arguments": "truex}nullx",
+   "accepted": false
+  },
+  {
+   "arguments": "1:\"\\q\"[:",
+   "accepted": false
+  },
+  {
+   "arguments": "11 1",
+   "accepted": false
+  },
+  {
+   "arguments": "true]-2.5   ",
+   "accepted": false
+  },
+  {
+   "arguments": " ]x\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "]1'b':",
+   "accepted": false
+  },
+  {
+   "arguments": "{",
+   "accepted": false
+  },
+  {
+   "arguments": "'b',]null-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "'b' \"\\q\"null::",
+   "accepted": false
+  },
+  {
+   "arguments": "'b']:]",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5\"\\q\"-2.5x{'b'\"\\q\"true",
+   "accepted": false
+  },
+  {
+   "arguments": " true}xtrue}",
+   "accepted": false
+  },
+  {
+   "arguments": " null ]'b'\"\\q\"[",
+   "accepted": false
+  },
+  {
+   "arguments": " true:} null\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"null}null[[[{",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5\"\\q\"'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5x-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "true\"\\q\":[11[{",
+   "accepted": false
+  },
+  {
+   "arguments": " ",
+   "accepted": true
+  },
+  {
+   "arguments": "1null",
+   "accepted": true
+  },
+  {
+   "arguments": "\"a\"x]",
+   "accepted": false
+  },
+  {
+   "arguments": "{,],",
+   "accepted": false
+  },
+  {
+   "arguments": " -2.5:,",
+   "accepted": false
+  },
+  {
+   "arguments": "x[{\"\\q\"null:\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "true-2.5x\"\\q\"1\"a\"x\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "1[1",
+   "accepted": false
+  },
+  {
+   "arguments": "x",
+   "accepted": true
+  },
+  {
+   "arguments": " [-2.5{  [[",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'-2.5null",
+   "accepted": false
+  },
+  {
+   "arguments": "1{",
+   "accepted": false
+  },
+  {
+   "arguments": "true111'b' ",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"1",
+   "accepted": false
+  },
+  {
+   "arguments": ",{ }",
+   "accepted": false
+  },
+  {
+   "arguments": "1{ \"\\q\"\"\\q\"}'b':",
+   "accepted": false
+  },
+  {
+   "arguments": "null,'b'1",
+   "accepted": false
+  },
+  {
+   "arguments": "1]null1\"\\q\"\"\\q\"\"\\q\",",
+   "accepted": false
+  },
+  {
+   "arguments": "x'b'[\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "}true]\"a\"}]",
+   "accepted": false
+  },
+  {
+   "arguments": " }\"\\q\" [",
+   "accepted": false
+  },
+  {
+   "arguments": "[,\"\\q\"['b']",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "[truex][null\"a\"1",
+   "accepted": false
+  },
+  {
+   "arguments": ":\"a\"]::}null",
+   "accepted": false
+  },
+  {
+   "arguments": "{:1'b''b'null",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"",
+   "accepted": true
+  },
+  {
+   "arguments": "1-2.5,1}}",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"}},",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"\\q\" [,",
+   "accepted": false
+  },
+  {
+   "arguments": "x\"a\"x",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"[1\"\\q\"1",
+   "accepted": false
+  },
+  {
+   "arguments": "null:},{ null[",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"},{true} ",
+   "accepted": false
+  },
+  {
+   "arguments": "}-2.5x]}",
+   "accepted": false
+  },
+  {
+   "arguments": "x}'b'{:",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"\"\\q\",-2.5[{1",
+   "accepted": false
+  },
+  {
+   "arguments": "}[,{",
+   "accepted": false
+  },
+  {
+   "arguments": "]\"\\q\",",
+   "accepted": false
+  },
+  {
+   "arguments": "1 ],'b'",
+   "accepted": false
+  },
+  {
+   "arguments": ",: ",
+   "accepted": false
+  },
+  {
+   "arguments": ",",
+   "accepted": false
+  },
+  {
+   "arguments": "1'b']\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "}truextrue\"a\"true'b'1",
+   "accepted": false
+  },
+  {
+   "arguments": "1,null]]:]",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\":{",
+   "accepted": false
+  },
+  {
+   "arguments": "{}true",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"[{}true",
+   "accepted": false
+  },
+  {
+   "arguments": "x1true,-2.5]null",
+   "accepted": false
+  },
+  {
+   "arguments": "{'b'[[,",
+   "accepted": false
+  },
+  {
+   "arguments": "{,::1:]{",
+   "accepted": false
+  },
+  {
+   "arguments": "]:[{:",
+   "accepted": false
+  },
+  {
+   "arguments": "}'b',1true]]",
+   "accepted": false
+  },
+  {
+   "arguments": "x}[\"a\"-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "true]}-2.51",
+   "accepted": false
+  },
+  {
+   "arguments": "true\"\\q\"null",
+   "accepted": false
+  },
+  {
+   "arguments": " :null'b'[,null",
+   "accepted": false
+  },
+  {
+   "arguments": "{xx",
+   "accepted": false
+  },
+  {
+   "arguments": "nullnull 1[\"\\q\"1",
+   "accepted": false
+  },
+  {
+   "arguments": "}{{[",
+   "accepted": false
+  },
+  {
+   "arguments": "}\"a\"x'b'1{",
+   "accepted": false
+  },
+  {
+   "arguments": "'b',{'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "null\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "true1",
+   "accepted": true
+  },
+  {
+   "arguments": "nullnull",
+   "accepted": true
+  },
+  {
+   "arguments": ", }x,]null ",
+   "accepted": false
+  },
+  {
+   "arguments": "]nulltrue'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "x\"a\"}'b'\"\\q\"true, ",
+   "accepted": false
+  },
+  {
+   "arguments": "}-2.5[:",
+   "accepted": false
+  },
+  {
+   "arguments": "truenullnull,-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "{'b'{",
+   "accepted": false
+  },
+  {
+   "arguments": ",true}null]true'b',",
+   "accepted": false
+  },
+  {
+   "arguments": "'b''b''b' }",
+   "accepted": false
+  },
+  {
+   "arguments": ",}\"\\q\"'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "}x1'b',\"a\"]\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "}-2.5}[",
+   "accepted": false
+  },
+  {
+   "arguments": ":[-2.5xtrue",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"}null:]",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"\"\\q\"'b'\"a\"{[{'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\",null[\"a\":\"a\":",
+   "accepted": false
+  },
+  {
+   "arguments": "x:",
+   "accepted": false
+  },
+  {
+   "arguments": ":",
+   "accepted": false
+  },
+  {
+   "arguments": "x\"a\"}\"\\q\"]null",
+   "accepted": false
+  },
+  {
+   "arguments": ",:}\"a\"\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": ":\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": " ,x{,}{",
+   "accepted": false
+  },
+  {
+   "arguments": "true\"\\q\"[],",
+   "accepted": false
+  },
+  {
+   "arguments": "1:] : \"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"\"\\q\"11]null}",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'-2.5 [truex,",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"\\q\"\"\\q\"1[['b'\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": ",,,nullnulltrue",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"true],'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "}[true[}]1",
+   "accepted": false
+  },
+  {
+   "arguments": "1]'b'\"\\q\": 'b'\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "1]]",
+   "accepted": false
+  },
+  {
+   "arguments": "[:",
+   "accepted": false
+  },
+  {
+   "arguments": ":]",
+   "accepted": false
+  },
+  {
+   "arguments": ", -2.5]\"\\q\"{",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"\"a\"null1]\"a\",",
+   "accepted": false
+  },
+  {
+   "arguments": " {'b',-2.5:",
+   "accepted": false
+  },
+  {
+   "arguments": "true11",
+   "accepted": true
+  },
+  {
+   "arguments": "},\"\\q\"]",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"true'b'\"a\",xx",
+   "accepted": false
+  },
+  {
+   "arguments": "[",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5'b'{}\"a\"\"\\q\"\"\\q\"\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'] }][[1",
+   "accepted": false
+  },
+  {
+   "arguments": "xnull",
+   "accepted": true
+  },
+  {
+   "arguments": "}1 {{ []",
+   "accepted": false
+  },
+  {
+   "arguments": "[true,1true",
+   "accepted": false
+  },
+  {
+   "arguments": "null }}},1",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\",] ",
+   "accepted": false
+  },
+  {
+   "arguments": "'b',:truex",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'1]1",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\"nulltrue",
+   "accepted": false
+  },
+  {
+   "arguments": "{{]'b'\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "},]true\"a\"\"\\q\":",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'{null:",
+   "accepted": false
+  },
+  {
+   "arguments": ":true\"a\"]{ ,",
+   "accepted": false
+  },
+  {
+   "arguments": ", x]",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'], ",
+   "accepted": false
+  },
+  {
+   "arguments": "}-2.5'b'-2.5[",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'\"a\"\"\\q\"true",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"\"a\"{",
+   "accepted": false
+  },
+  {
+   "arguments": "{-2.5[\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'\"\\q\"null\"\\q\":null}",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"[",
+   "accepted": false
+  },
+  {
+   "arguments": "][true\"\\q\"1null",
+   "accepted": false
+  },
+  {
+   "arguments": "{,truenull\"a\"x::",
+   "accepted": false
+  },
+  {
+   "arguments": "[}{},}:\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "1 ",
+   "accepted": true
+  },
+  {
+   "arguments": "\"a\": x",
+   "accepted": false
+  },
+  {
+   "arguments": "x \"a\"}{",
+   "accepted": false
+  },
+  {
+   "arguments": "]:1\"\\q\"'b']::",
+   "accepted": false
+  },
+  {
+   "arguments": "{true\"a\"] true \"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": " \"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "null}\"\\q\"-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": ":,:-2.5{,",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\",,{null ",
+   "accepted": false
+  },
+  {
+   "arguments": "{x",
+   "accepted": false
+  },
+  {
+   "arguments": "}'b'null'b'",
+   "accepted": false
+  },
+  {
+   "arguments": " ,\"\\q\"\"a\"x'b'[",
+   "accepted": false
+  },
+  {
+   "arguments": "[{ \"\\q\"null,xnull",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5]:",
+   "accepted": false
+  },
+  {
+   "arguments": "'b':  -2.5}",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\" []",
+   "accepted": false
+  },
+  {
+   "arguments": "}true{'b'11:",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"\"\\q\"}",
+   "accepted": false
+  },
+  {
+   "arguments": ",-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'null'b'[][\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5\"\\q\"true]null1x ",
+   "accepted": false
+  },
+  {
+   "arguments": " x",
+   "accepted": true
+  },
+  {
+   "arguments": ",,-2.5,:",
+   "accepted": false
+  },
+  {
+   "arguments": "null,]'b']",
+   "accepted": false
+  },
+  {
+   "arguments": "]][",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"\"\\q\"-2.5]:",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\",",
+   "accepted": false
+  },
+  {
+   "arguments": "11]true",
+   "accepted": false
+  },
+  {
+   "arguments": "true'b'",
+   "accepted": false
+  },
+  {
+   "arguments": "x'b'\"\\q\":",
+   "accepted": false
+  },
+  {
+   "arguments": "]}{]-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "\"\\q\"}:1",
+   "accepted": false
+  },
+  {
+   "arguments": "'b'-2.5,",
+   "accepted": false
+  },
+  {
+   "arguments": "]{::[{",
+   "accepted": false
+  },
+  {
+   "arguments": ",{-2.5null",
+   "accepted": false
+  },
+  {
+   "arguments": "x{x:",
+   "accepted": false
+  },
+  {
+   "arguments": "true:[-2.5,}]",
+   "accepted": false
+  },
+  {
+   "arguments": "1'b'}\"a\"} \"a\"true",
+   "accepted": false
+  },
+  {
+   "arguments": "true1}",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"null,",
+   "accepted": false
+  },
+  {
+   "arguments": ",true,\"a\"{,null",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"\"a\"{x  ",
+   "accepted": false
+  },
+  {
+   "arguments": "true]\"a\"null\"a\"]",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"}x",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "'b' [[{{",
+   "accepted": false
+  },
+  {
+   "arguments": "true \"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "}-2.5-2.5\"\\q\":null1",
+   "accepted": false
+  },
+  {
+   "arguments": "[:,",
+   "accepted": false
+  },
+  {
+   "arguments": "1[\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "}\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "    ],[x",
+   "accepted": false
+  },
+  {
+   "arguments": ":{-2.5\"\\q\"true\"a\"}\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "true x",
+   "accepted": false
+  },
+  {
+   "arguments": "-2.5\"a\"-2.5x",
+   "accepted": false
+  },
+  {
+   "arguments": "x'b'[-2.5",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"a\"1[",
+   "accepted": false
+  },
+  {
+   "arguments": ":}[]nullx\"\\q\"",
+   "accepted": false
+  },
+  {
+   "arguments": "{\"\\q\"1x",
+   "accepted": false
+  },
+  {
+   "arguments": "}\"a\"-2.5'b'1x",
+   "accepted": false
+  },
+  {
+   "arguments": "true\"a\",-2.5]",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\"true:'b'1'b'[",
+   "accepted": false
+  },
+  {
+   "arguments": "'b']'b' -2.5 x'b'",
+   "accepted": false
+  },
+  {
+   "arguments": " 'b'\"a\"",
+   "accepted": false
+  },
+  {
+   "arguments": "}[",
+   "accepted": false
+  },
+  {
+   "arguments": "\"a\":} 'b'1",
+   "accepted": false
+  }
+ ]
+}

@@ -1,0 +1,767 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "gitGraph\ncommit id: \"A\" tag: \"v1\"\nbranch develop\ncommit id: \"B\"\ncheckout main\ncommit id: \"C\"\nmerge develop id: \"M\"",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [
+              "v1"
+            ],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          },
+          {
+            "id": "B",
+            "customId": true,
+            "message": "",
+            "seq": 1,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "develop",
+            "astId": "c:B"
+          },
+          {
+            "id": "C",
+            "customId": true,
+            "message": "",
+            "seq": 2,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "main",
+            "astId": "c:C"
+          },
+          {
+            "id": "M",
+            "customId": true,
+            "message": "merged branch develop into main",
+            "seq": 3,
+            "type": "MERGE",
+            "tags": [],
+            "parents": [
+              "C",
+              "B"
+            ],
+            "branch": "main",
+            "astId": "m:develop#1"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "M"
+          },
+          {
+            "name": "develop",
+            "order": 0,
+            "head": "B",
+            "astId": "b:develop"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "M",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "types",
+      "source": "gitGraph\ncommit id: \"A\" type: HIGHLIGHT\ncommit id: \"B\" type: REVERSE\ncommit id: \"C\" type: NORMAL",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "HIGHLIGHT",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          },
+          {
+            "id": "B",
+            "customId": true,
+            "message": "",
+            "seq": 1,
+            "type": "REVERSE",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "main",
+            "astId": "c:B"
+          },
+          {
+            "id": "C",
+            "customId": true,
+            "message": "",
+            "seq": 2,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "B"
+            ],
+            "branch": "main",
+            "astId": "c:C"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "C"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "C",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "switch",
+      "source": "gitGraph\ncommit id: \"A\"\nbranch feature order: 2\nswitch main\ncommit id: \"B\"",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          },
+          {
+            "id": "B",
+            "customId": true,
+            "message": "",
+            "seq": 1,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "main",
+            "astId": "c:B"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "B"
+          },
+          {
+            "name": "feature",
+            "order": 2,
+            "head": "A",
+            "astId": "b:feature"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "B",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "cherry",
+      "source": "gitGraph\ncommit id: \"A\"\nbranch feature\ncommit id: \"B\"\ncheckout main\ncherry-pick id: \"B\"",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          },
+          {
+            "id": "B",
+            "customId": true,
+            "message": "",
+            "seq": 1,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "feature",
+            "astId": "c:B"
+          },
+          {
+            "id": "2-daa66d1",
+            "customId": false,
+            "message": "cherry-picked  into main",
+            "seq": 2,
+            "type": "CHERRY_PICK",
+            "tags": [
+              "cherry-pick:B"
+            ],
+            "parents": [
+              "A",
+              "B"
+            ],
+            "branch": "main",
+            "astId": "cp:B#1"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "2-daa66d1"
+          },
+          {
+            "name": "feature",
+            "order": 0,
+            "head": "B",
+            "astId": "b:feature"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "2-daa66d1",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "emptyBranch",
+      "source": "gitGraph\nbranch feature\ncommit id: \"A\"",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "feature",
+            "astId": "c:A"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": null
+          },
+          {
+            "name": "feature",
+            "order": 0,
+            "head": "A",
+            "astId": "b:feature"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "feature",
+        "head": "A",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "duplicate",
+      "source": "gitGraph\ncommit id: \"A\"\ncommit id: \"A\"",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 1,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "main",
+            "astId": "c:A@2"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "A"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "A",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "GIT_DUPLICATE_ID",
+            "message": "The commit id `A` is already used: this commit replaces the earlier one, which is no longer drawn. Give each commit its own id.",
+            "range": {
+              "start": 35,
+              "end": 38
+            },
+            "related": [
+              {
+                "message": "`A` is first used here",
+                "range": {
+                  "start": 20,
+                  "end": 23
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "missingBranch",
+      "source": "gitGraph\ncommit id: \"A\"\ncheckout missing",
+      "error": true,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "A"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "A",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "selfMerge",
+      "source": "gitGraph\ncommit id: \"A\"\nmerge main",
+      "error": true,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "A"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "A",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badId",
+      "source": "gitGraph\ncommit id: bare\ncommit id: \"Recovered\"",
+      "error": true,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "Recovered",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:Recovered"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "Recovered"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "Recovered",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "gitGraph\naccTitle: Access\naccDescr: Description\ncommit id: \"A\"",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "A"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "A",
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "message",
+      "source": "gitGraph\ncommit id: \"A\" msg: \"Readable message\" tag: \"v1\" tag: \"stable\"",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "Readable message",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [
+              "v1",
+              "stable"
+            ],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "A"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "A",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "mergeParent",
+      "source": "gitGraph\ncommit id: \"A\"\nbranch feature\ncommit id: \"B\"\ncheckout main\nmerge feature id: \"M\"\nbranch release\ncherry-pick id: \"M\" parent: \"A\"",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          },
+          {
+            "id": "B",
+            "customId": true,
+            "message": "",
+            "seq": 1,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "feature",
+            "astId": "c:B"
+          },
+          {
+            "id": "M",
+            "customId": true,
+            "message": "merged branch feature into main",
+            "seq": 2,
+            "type": "MERGE",
+            "tags": [],
+            "parents": [
+              "A",
+              "B"
+            ],
+            "branch": "main",
+            "astId": "m:feature#1"
+          },
+          {
+            "id": "3-78dde6c",
+            "customId": false,
+            "message": "cherry-picked merged branch feature into main into release",
+            "seq": 3,
+            "type": "CHERRY_PICK",
+            "tags": [
+              "cherry-pick:M|parent:A"
+            ],
+            "parents": [
+              "M",
+              "M"
+            ],
+            "branch": "release",
+            "astId": "cp:M#1"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "M"
+          },
+          {
+            "name": "feature",
+            "order": 0,
+            "head": "B",
+            "astId": "b:feature"
+          },
+          {
+            "name": "release",
+            "order": 0,
+            "head": "3-78dde6c",
+            "astId": "b:release"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "release",
+        "head": "3-78dde6c",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionLR",
+      "source": "gitGraph LR:\ncommit id: \"A\"\ncommit id: \"B\"",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          },
+          {
+            "id": "B",
+            "customId": true,
+            "message": "",
+            "seq": 1,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "main",
+            "astId": "c:B"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "B"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "B",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionTB",
+      "source": "gitGraph TB:\ncommit id: \"A\"\ncommit id: \"B\"",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          },
+          {
+            "id": "B",
+            "customId": true,
+            "message": "",
+            "seq": 1,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "main",
+            "astId": "c:B"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "B"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "B",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionBT",
+      "source": "gitGraph BT:\ncommit id: \"A\"\ncommit id: \"B\"",
+      "error": false,
+      "model": {
+        "direction": "BT",
+        "commits": [
+          {
+            "id": "A",
+            "customId": true,
+            "message": "",
+            "seq": 0,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [],
+            "branch": "main",
+            "astId": "c:A"
+          },
+          {
+            "id": "B",
+            "customId": true,
+            "message": "",
+            "seq": 1,
+            "type": "NORMAL",
+            "tags": [],
+            "parents": [
+              "A"
+            ],
+            "branch": "main",
+            "astId": "c:B"
+          }
+        ],
+        "branches": [
+          {
+            "name": "main",
+            "order": 0,
+            "head": "B"
+          }
+        ],
+        "mainBranch": "main",
+        "currentBranch": "main",
+        "head": "B",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

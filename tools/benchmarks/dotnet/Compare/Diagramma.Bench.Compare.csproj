@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Diagramma against the .NET Mermaid renderers: support matrix, BenchmarkDotNet throughput, cold start and peak
+       working set. Diagramma comes in as a project reference so the numbers follow the working tree. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <DefineConstants>$(DefineConstants);ENGINE_DIAGRAMMA;ENGINE_MERMAIDER;ENGINE_CHARTFORGEX;ENGINE_MEZIANTOU;ENGINE_CANVASNET</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Engines.cs" Link="Engines.cs" />
+    <ProjectReference Include="../../../../src/Diagramma/Diagramma.csproj" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="ChartForgeX.Mermaid" Version="5.5.0" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Mermaid" Version="0.3.0" />
+    <PackageReference Include="Mermaider" Version="0.20.2" />
+    <PackageReference Include="Meziantou.Framework.Mermaid" Version="1.0.18" />
+  </ItemGroup>
+</Project>

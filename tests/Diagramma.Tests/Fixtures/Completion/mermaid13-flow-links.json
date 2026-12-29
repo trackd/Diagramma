@@ -1,0 +1,246 @@
+{
+ "reference": "mermaid@13.0.0",
+ "note": "Flowchart links continued on the next line, links opening with a dot, class targets with *, and block spans past the 1,000-column cap, with near misses. accepted is whether mermaid@13.0.0 parses and renders the source. The meaning corpus (meaning-corpus.mjs) re-judges every case against Mermaid 13.",
+ "cases": [
+  {
+   "id": "continued-chain",
+   "source": "flowchart TD\nA --> B\n--> C",
+   "accepted": true
+  },
+  {
+   "id": "continued-chain-indented",
+   "source": "flowchart TD\nA --> Sys1\n  --> B\n  --> C",
+   "accepted": true
+  },
+  {
+   "id": "continued-after-blank-line",
+   "source": "flowchart TD\nA\n\n  --> B",
+   "accepted": true
+  },
+  {
+   "id": "continued-past-comment",
+   "source": "flowchart TD\nA --> B\n  %% a comment\n  --> C",
+   "accepted": true
+  },
+  {
+   "id": "continued-with-text",
+   "source": "flowchart TD\nA --> B\n-- text --> C",
+   "accepted": true
+  },
+  {
+   "id": "continued-with-pipe-label",
+   "source": "flowchart TD\nA --> B\n-->|Agree| C",
+   "accepted": true
+  },
+  {
+   "id": "continued-dotted-thick-invisible",
+   "source": "flowchart TD\nA --> B\n-.-> C\n==> D\n~~~ E",
+   "accepted": true
+  },
+  {
+   "id": "continued-crlf",
+   "source": "flowchart TD\r\nA\r\n  --> B",
+   "accepted": true
+  },
+  {
+   "id": "continued-cross-start",
+   "source": "flowchart TD\nA\nx--> B",
+   "accepted": true
+  },
+  {
+   "id": "continued-both-arrows",
+   "source": "flowchart TD\nA\n<--> B",
+   "accepted": true
+  },
+  {
+   "id": "continued-dot-opened",
+   "source": "flowchart TD\nA\n.-> B",
+   "accepted": true
+  },
+  {
+   "id": "continued-text-line-break",
+   "source": "flowchart TD\nA -- x\n--> B",
+   "accepted": true
+  },
+  {
+   "id": "new-statement-odd",
+   "source": "flowchart TD\nA\nodd --> B",
+   "accepted": true
+  },
+  {
+   "id": "new-statement-x-spaced",
+   "source": "flowchart TD\nA\nx --> B",
+   "accepted": true
+  },
+  {
+   "id": "near-miss-after-semicolon",
+   "source": "flowchart TD\nA --> B;\n--> C",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-first-statement",
+   "source": "flowchart TD\n--> C",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-after-classdef",
+   "source": "flowchart TD\nclassDef x fill:red\n--> B",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-after-style",
+   "source": "flowchart TD\nA --> B\nstyle B fill:red\n--> C",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-after-end",
+   "source": "flowchart TD\nsubgraph S\nA\nend\n--> B",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-single-dash",
+   "source": "flowchart TD\nA --> B\n- C",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-dangling",
+   "source": "flowchart TD\nA --> B\n-->",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-unclosed-text",
+   "source": "flowchart TD\nA\n  -- B",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-dots-only",
+   "source": "flowchart TD\nA\n.. B",
+   "accepted": false
+  },
+  {
+   "id": "dot-arrow",
+   "source": "flowchart TD\nR1 .-> R2",
+   "accepted": true
+  },
+  {
+   "id": "dot-both-arrows",
+   "source": "flowchart TD\nR2 <.-> C",
+   "accepted": true
+  },
+  {
+   "id": "dot-open",
+   "source": "flowchart TD\nA .- B",
+   "accepted": true
+  },
+  {
+   "id": "dot-longer",
+   "source": "flowchart TD\nA ..-> B",
+   "accepted": true
+  },
+  {
+   "id": "dot-cross",
+   "source": "flowchart TD\nA x.-x B",
+   "accepted": true
+  },
+  {
+   "id": "dot-circle",
+   "source": "flowchart TD\nA o..-o B",
+   "accepted": true
+  },
+  {
+   "id": "dot-chain",
+   "source": "flowchart TD\nA .-> B .-> C",
+   "accepted": true
+  },
+  {
+   "id": "dot-opened-text",
+   "source": "flowchart TD\nA .- text .-> B",
+   "accepted": true
+  },
+  {
+   "id": "near-miss-dot-head",
+   "source": "flowchart TD\nA .> B",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-dot-alone",
+   "source": "flowchart TD\nA . B",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-dot-start-head",
+   "source": "flowchart TD\nA <. B",
+   "accepted": false
+  },
+  {
+   "id": "class-star-suffix",
+   "source": "flowchart TD\nC1\nC*\nclassDef teal fill:#f0fdfa\nclass C* teal",
+   "accepted": true
+  },
+  {
+   "id": "class-star-alone",
+   "source": "flowchart TD\nC\nclass * teal",
+   "accepted": true
+  },
+  {
+   "id": "class-star-list",
+   "source": "flowchart TD\nC\nclass C*,D teal",
+   "accepted": true
+  },
+  {
+   "id": "class-stars",
+   "source": "flowchart TD\nC\nclass C** teal",
+   "accepted": true
+  },
+  {
+   "id": "near-miss-class-bracket",
+   "source": "flowchart TD\nC\nclass C[ teal",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-class-no-name",
+   "source": "flowchart TD\nC\nclass C*",
+   "accepted": false
+  },
+  {
+   "id": "block-span-over-cap",
+   "source": "block\n  columns 2\n  a:5000 b",
+   "accepted": true
+  },
+  {
+   "id": "block-span-just-over-cap",
+   "source": "block\na:1001",
+   "accepted": true
+  },
+  {
+   "id": "block-span-at-cap",
+   "source": "block\na:1000",
+   "accepted": true
+  },
+  {
+   "id": "block-composite-span-over-cap",
+   "source": "block\nblock:g:2000\na\nend",
+   "accepted": true
+  },
+  {
+   "id": "block-space-over-cap",
+   "source": "block\nspace:100001\na",
+   "accepted": true
+  },
+  {
+   "id": "block-two-cut-spans",
+   "source": "block\na:5000 b:5000",
+   "accepted": true
+  },
+  {
+   "id": "near-miss-block-span-sign",
+   "source": "block\na:-5 b",
+   "accepted": false
+  },
+  {
+   "id": "near-miss-block-span-empty",
+   "source": "block\na: b",
+   "accepted": false
+  }
+ ]
+}

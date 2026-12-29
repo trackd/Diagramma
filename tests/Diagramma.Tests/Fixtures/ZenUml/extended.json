@@ -1,0 +1,882 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "typedAssignment",
+      "source": "zenuml\nSomeType result = Api.read\nconst value = await Store.load(id)",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "assignee": "result",
+            "assigneeType": "SomeType",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "id",
+            "assignee": "value",
+            "method": "load",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "replyAnnotation",
+      "source": "zenuml\nClient->Api.run() {\n@return\nApi->Client: result\n}",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "Client",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "Client",
+                "label": "result",
+                "explicitArrow": true
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "emptyReply",
+      "source": "zenuml\nApi.run() {\n@return\n}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a sender participant after `@return`, got `}`.",
+          "range": {
+            "start": 27,
+            "end": 28
+          }
+        }
+      ]
+    },
+    {
+      "id": "spacedArguments",
+      "source": "zenuml\nApi.run( id, \"a(b)\" )",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "id, \"a(b)\"",
+            "method": "run",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "commentArguments",
+      "source": "zenuml\nApi.run(id /* ) */, other)",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "id /* ) */, other",
+            "method": "run",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "unicodeQuoted",
+      "source": "zenuml\n\"👩‍💻 client\"->\"Service Å\": Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "👩‍💻 client",
+            "label": "👩‍💻 client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Service Å",
+            "label": "Service Å",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "👩‍💻 client",
+            "to": "Service Å",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "escapedNames",
+      "source": "zenuml\n\"A\\u0070i\".run()\nApi->Store: Read",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Au0070i",
+            "label": "Au0070i",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Au0070i",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "async",
+            "from": "Api",
+            "to": "Store",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "escapedAlias",
+      "source": "zenuml\n@Actor Client as \"First\\nsecond\"\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "First\nsecond",
+            "kind": "actor",
+            "annotator": "Actor",
+            "explicit": true
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "emptyAlias",
+      "source": "zenuml\nApi as \"\"\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "decimalWidth",
+      "source": "zenuml\nApi 140.5\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "width": 140.5,
+            "explicit": true
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "zeroWidth",
+      "source": "zenuml\nApi 0\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "ZENUML_INVALID_WIDTH",
+            "message": "Participant width `0` is outside the allowed range (1–2000) and was ignored.",
+            "range": {
+              "start": 11,
+              "end": 12
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "ZENUML_INVALID_WIDTH",
+          "message": "Participant width `0` is outside the allowed range (1–2000) and was ignored.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "anonymousGroup",
+      "source": "zenuml\ngroup {\nApi\nStore\n}\nApi->Store: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "participants": [
+              "Api",
+              "Store"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Api",
+            "to": "Store",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "referenceOnly",
+      "source": "zenuml\nref \"Read operation\"",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "Read operation"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "dividerOnly",
+      "source": "zenuml\n== Read operation ==",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "divider",
+            "label": "Read operation"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "frameOnly",
+      "source": "zenuml\nsection \"Read\" {}",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "label": "Read",
+            "sections": [
+              {
+                "kind": "section",
+                "label": "Read",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "commentMessage",
+      "source": "zenuml\n// Important request\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read",
+            "comment": "Important request"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "commentDeclaration",
+      "source": "zenuml\n// Not a message note\nApi\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "multilineComment",
+      "source": "zenuml\n// First line\n// Second line\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read",
+            "comment": "First line\nSecond line"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "topReturn",
+      "source": "zenuml\nreturn result",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "label": "result"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "semicolonLabel",
+      "source": "zenuml\nClient->Api: First; second",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "First; second"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "emptyReturn",
+      "source": "zenuml\nApi.run() { return }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "_STARTER_",
+                "label": ""
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "elseIf",
+      "source": "zenuml\nif(a){Api.one()} else if(b){Api.two()} else {Api.three()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "a",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "a",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "one",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "else if",
+                "label": "b",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "two",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "else",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "three",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "repeatedCreation",
+      "source": "zenuml\nApi.run() { new Entry() new Entry() }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Api>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "",
+                "statements": []
+              },
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "declarationAfterMention",
+      "source": "zenuml\nClient->Api: Read\n@Database Api as \"Store API\"",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Store API",
+            "kind": "database",
+            "annotator": "Database",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "crComments",
+      "source": "zenuml\r// Request\rApi\rClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    }
+  ]
+}

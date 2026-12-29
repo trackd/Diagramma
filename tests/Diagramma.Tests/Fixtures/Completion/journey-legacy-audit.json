@@ -1,0 +1,988 @@
+{
+  "versions": {
+    "v12": "12.4.1",
+    "v13": "13.0.0-beta.5"
+  },
+  "checkedAt": "2026-12-08T21:35:24.734Z",
+  "body": "journey\ntitle Palette audit\nsection Section 0\nTask 0: 3: User\nsection Section 1\nTask 1: 3: User\nsection Section 2\nTask 2: 3: User\nsection Section 3\nTask 3: 3: User\nsection Section 4\nTask 4: 3: User\nsection Section 5\nTask 5: 3: User\nsection Section 6\nTask 6: 3: User\nsection Section 7\nTask 7: 3: User\nsection Section 8\nTask 8: 3: User",
+  "trace": {
+    "sequenceItems": [
+      {
+        "line": 209,
+        "text": "sequenceItems: [],"
+      },
+      {
+        "line": 211,
+        "text": "this.sequenceItems = [];"
+      },
+      {
+        "line": 237,
+        "text": "const n = _self.sequenceItems.length - cnt + 1;"
+      },
+      {
+        "line": 254,
+        "text": "this.sequenceItems.forEach(updateFn());"
+      }
+    ],
+    "boxMarginConsumersInEmptyLoop": 8,
+    "sectionFills": "Captured module-level palette; classes cycle by captured length; theme CSS overrides the first eight fill slots.",
+    "textPlacement": "v12 SVG DOM selector: foreignObject with tspan fallback, old plain text, or tspans.",
+    "v13Consumers": [],
+    "sourceDigests": {
+      "v12": "14978823d749b3dd474df546496a11b210206035f95802125493eb6704fe26b0",
+      "v13": "320f6cd72ccdac4b49bc293d9fd21c8f9ee7bb5a4bc4893c348bc57e5f90b149"
+    }
+  },
+  "cases": [
+    {
+      "id": "boxMargin",
+      "finding": "v12 margin consumers are in a loop over an always-empty private list; no v13 consumer. Source rendering needs no margin implementation."
+    },
+    {
+      "id": "sectionFills",
+      "finding": "Source palettes do not affect either reference in fresh or warmed renders. v12 startup initialization has different captured-array/class-cycle behavior; do not infer source palette support from startup behavior."
+    },
+    {
+      "id": "textPlacement",
+      "finding": "Legacy SVG DOM backend selection in v12, absent in v13. Diagramma retains measured text, line breaks and font roles across SVG and CPU instead of emulating old DOM quirks."
+    }
+  ],
+  "observations": [
+    {
+      "engine": "v12",
+      "count": 1,
+      "mode": "source-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "rgb(255, 236, 254)",
+          "fill": "#4B0082"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "rgb(222, 255, 224)",
+          "fill": "#2F4F4F"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "rgb(236, 255, 254)",
+          "fill": "#800000"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "rgb(255, 222, 224)",
+          "fill": "#8B4513"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "rgb(255, 239, 236)",
+          "fill": "#00008B"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        }
+      ]
+    },
+    {
+      "engine": "v13",
+      "count": 1,
+      "mode": "source-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "var(--_jf1)"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "color(srgb 1 0.92549 0.995033)",
+          "fill": "var(--_jf2)"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "color(srgb 0.870588 1 0.879216)",
+          "fill": "var(--_jf3)"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "color(srgb 0.92549 1 0.995033)",
+          "fill": "var(--_jf4)"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "color(srgb 1 0.870588 0.879216)",
+          "fill": "var(--_jf5)"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "color(srgb 1 0.935425 0.92549)",
+          "fill": "var(--_jf6)"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "color(srgb 0.870588 0.982745 1)",
+          "fill": "var(--_jf7)"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        }
+      ]
+    },
+    {
+      "engine": "v12",
+      "count": 1,
+      "mode": "baseline-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "rgb(255, 236, 254)",
+          "fill": "#4B0082"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "rgb(222, 255, 224)",
+          "fill": "#2F4F4F"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "rgb(236, 255, 254)",
+          "fill": "#800000"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "rgb(255, 222, 224)",
+          "fill": "#8B4513"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "rgb(255, 239, 236)",
+          "fill": "#00008B"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        }
+      ]
+    },
+    {
+      "engine": "v13",
+      "count": 1,
+      "mode": "baseline-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "var(--_jf1)"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "color(srgb 1 0.92549 0.995033)",
+          "fill": "var(--_jf2)"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "color(srgb 0.870588 1 0.879216)",
+          "fill": "var(--_jf3)"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "color(srgb 0.92549 1 0.995033)",
+          "fill": "var(--_jf4)"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "color(srgb 1 0.870588 0.879216)",
+          "fill": "var(--_jf5)"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "color(srgb 1 0.935425 0.92549)",
+          "fill": "var(--_jf6)"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "color(srgb 0.870588 0.982745 1)",
+          "fill": "var(--_jf7)"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        }
+      ]
+    },
+    {
+      "engine": "v12",
+      "count": 1,
+      "mode": "initialize",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "rgb(255, 236, 254)",
+          "fill": "#4B0082"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "rgb(222, 255, 224)",
+          "fill": "#2F4F4F"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "rgb(236, 255, 254)",
+          "fill": "#800000"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "rgb(255, 222, 224)",
+          "fill": "#8B4513"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "rgb(255, 239, 236)",
+          "fill": "#00008B"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "rgb(222, 251, 255)",
+          "fill": "#ff0000"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        }
+      ]
+    },
+    {
+      "engine": "v13",
+      "count": 1,
+      "mode": "initialize",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "var(--_jf1)"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "color(srgb 1 0.92549 0.995033)",
+          "fill": "var(--_jf2)"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "color(srgb 0.870588 1 0.879216)",
+          "fill": "var(--_jf3)"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "color(srgb 0.92549 1 0.995033)",
+          "fill": "var(--_jf4)"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "color(srgb 1 0.870588 0.879216)",
+          "fill": "var(--_jf5)"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "color(srgb 1 0.935425 0.92549)",
+          "fill": "var(--_jf6)"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "color(srgb 0.870588 0.982745 1)",
+          "fill": "var(--_jf7)"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        }
+      ]
+    },
+    {
+      "engine": "v12",
+      "count": 3,
+      "mode": "source-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "rgb(255, 236, 254)",
+          "fill": "#4B0082"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "rgb(222, 255, 224)",
+          "fill": "#2F4F4F"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "rgb(236, 255, 254)",
+          "fill": "#800000"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "rgb(255, 222, 224)",
+          "fill": "#8B4513"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "rgb(255, 239, 236)",
+          "fill": "#00008B"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        }
+      ]
+    },
+    {
+      "engine": "v13",
+      "count": 3,
+      "mode": "source-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "var(--_jf1)"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "color(srgb 1 0.92549 0.995033)",
+          "fill": "var(--_jf2)"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "color(srgb 0.870588 1 0.879216)",
+          "fill": "var(--_jf3)"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "color(srgb 0.92549 1 0.995033)",
+          "fill": "var(--_jf4)"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "color(srgb 1 0.870588 0.879216)",
+          "fill": "var(--_jf5)"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "color(srgb 1 0.935425 0.92549)",
+          "fill": "var(--_jf6)"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "color(srgb 0.870588 0.982745 1)",
+          "fill": "var(--_jf7)"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        }
+      ]
+    },
+    {
+      "engine": "v12",
+      "count": 3,
+      "mode": "baseline-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "rgb(255, 236, 254)",
+          "fill": "#4B0082"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "rgb(222, 255, 224)",
+          "fill": "#2F4F4F"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "rgb(236, 255, 254)",
+          "fill": "#800000"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "rgb(255, 222, 224)",
+          "fill": "#8B4513"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "rgb(255, 239, 236)",
+          "fill": "#00008B"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        }
+      ]
+    },
+    {
+      "engine": "v13",
+      "count": 3,
+      "mode": "baseline-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "var(--_jf1)"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "color(srgb 1 0.92549 0.995033)",
+          "fill": "var(--_jf2)"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "color(srgb 0.870588 1 0.879216)",
+          "fill": "var(--_jf3)"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "color(srgb 0.92549 1 0.995033)",
+          "fill": "var(--_jf4)"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "color(srgb 1 0.870588 0.879216)",
+          "fill": "var(--_jf5)"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "color(srgb 1 0.935425 0.92549)",
+          "fill": "var(--_jf6)"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "color(srgb 0.870588 0.982745 1)",
+          "fill": "var(--_jf7)"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        }
+      ]
+    },
+    {
+      "engine": "v12",
+      "count": 3,
+      "mode": "initialize",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "rgb(255, 236, 254)",
+          "fill": "#4B0082"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "rgb(222, 255, 224)",
+          "fill": "#2F4F4F"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "rgb(236, 255, 254)",
+          "fill": "#800000"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "rgb(255, 222, 224)",
+          "fill": "#8B4513"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "rgb(255, 239, 236)",
+          "fill": "#00008B"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "rgb(222, 251, 255)",
+          "fill": "#ff0000"
+        },
+        {
+          "slot": "task task-type-8",
+          "color": "rgb(0, 255, 0)",
+          "fill": "#00ff00"
+        }
+      ]
+    },
+    {
+      "engine": "v13",
+      "count": 3,
+      "mode": "initialize",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "var(--_jf1)"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "color(srgb 1 0.92549 0.995033)",
+          "fill": "var(--_jf2)"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "color(srgb 0.870588 1 0.879216)",
+          "fill": "var(--_jf3)"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "color(srgb 0.92549 1 0.995033)",
+          "fill": "var(--_jf4)"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "color(srgb 1 0.870588 0.879216)",
+          "fill": "var(--_jf5)"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "color(srgb 1 0.935425 0.92549)",
+          "fill": "var(--_jf6)"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "color(srgb 0.870588 0.982745 1)",
+          "fill": "var(--_jf7)"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        }
+      ]
+    },
+    {
+      "engine": "v12",
+      "count": 9,
+      "mode": "source-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "rgb(255, 236, 254)",
+          "fill": "#4B0082"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "rgb(222, 255, 224)",
+          "fill": "#2F4F4F"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "rgb(236, 255, 254)",
+          "fill": "#800000"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "rgb(255, 222, 224)",
+          "fill": "#8B4513"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "rgb(255, 239, 236)",
+          "fill": "#00008B"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        }
+      ]
+    },
+    {
+      "engine": "v13",
+      "count": 9,
+      "mode": "source-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "var(--_jf1)"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "color(srgb 1 0.92549 0.995033)",
+          "fill": "var(--_jf2)"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "color(srgb 0.870588 1 0.879216)",
+          "fill": "var(--_jf3)"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "color(srgb 0.92549 1 0.995033)",
+          "fill": "var(--_jf4)"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "color(srgb 1 0.870588 0.879216)",
+          "fill": "var(--_jf5)"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "color(srgb 1 0.935425 0.92549)",
+          "fill": "var(--_jf6)"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "color(srgb 0.870588 0.982745 1)",
+          "fill": "var(--_jf7)"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        }
+      ]
+    },
+    {
+      "engine": "v12",
+      "count": 9,
+      "mode": "baseline-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "rgb(255, 236, 254)",
+          "fill": "#4B0082"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "rgb(222, 255, 224)",
+          "fill": "#2F4F4F"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "rgb(236, 255, 254)",
+          "fill": "#800000"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "rgb(255, 222, 224)",
+          "fill": "#8B4513"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "rgb(255, 239, 236)",
+          "fill": "#00008B"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        }
+      ]
+    },
+    {
+      "engine": "v13",
+      "count": 9,
+      "mode": "baseline-first",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "var(--_jf1)"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "color(srgb 1 0.92549 0.995033)",
+          "fill": "var(--_jf2)"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "color(srgb 0.870588 1 0.879216)",
+          "fill": "var(--_jf3)"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "color(srgb 0.92549 1 0.995033)",
+          "fill": "var(--_jf4)"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "color(srgb 1 0.870588 0.879216)",
+          "fill": "var(--_jf5)"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "color(srgb 1 0.935425 0.92549)",
+          "fill": "var(--_jf6)"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "color(srgb 0.870588 0.982745 1)",
+          "fill": "var(--_jf7)"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        }
+      ]
+    },
+    {
+      "engine": "v12",
+      "count": 9,
+      "mode": "initialize",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "#191970"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "#8B008B"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "rgb(255, 236, 254)",
+          "fill": "#4B0082"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "rgb(222, 255, 224)",
+          "fill": "#2F4F4F"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "rgb(236, 255, 254)",
+          "fill": "#800000"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "rgb(255, 222, 224)",
+          "fill": "#8B4513"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "rgb(255, 239, 236)",
+          "fill": "#00008B"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "rgb(222, 251, 255)",
+          "fill": "#ff0000"
+        },
+        {
+          "slot": "task task-type-8",
+          "color": "rgb(0, 255, 0)",
+          "fill": "#00ff00"
+        }
+      ]
+    },
+    {
+      "engine": "v13",
+      "count": 9,
+      "mode": "initialize",
+      "tasks": [
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        },
+        {
+          "slot": "task task-type-1",
+          "color": "rgb(255, 255, 222)",
+          "fill": "var(--_jf1)"
+        },
+        {
+          "slot": "task task-type-2",
+          "color": "color(srgb 1 0.92549 0.995033)",
+          "fill": "var(--_jf2)"
+        },
+        {
+          "slot": "task task-type-3",
+          "color": "color(srgb 0.870588 1 0.879216)",
+          "fill": "var(--_jf3)"
+        },
+        {
+          "slot": "task task-type-4",
+          "color": "color(srgb 0.92549 1 0.995033)",
+          "fill": "var(--_jf4)"
+        },
+        {
+          "slot": "task task-type-5",
+          "color": "color(srgb 1 0.870588 0.879216)",
+          "fill": "var(--_jf5)"
+        },
+        {
+          "slot": "task task-type-6",
+          "color": "color(srgb 1 0.935425 0.92549)",
+          "fill": "var(--_jf6)"
+        },
+        {
+          "slot": "task task-type-7",
+          "color": "color(srgb 0.870588 0.982745 1)",
+          "fill": "var(--_jf7)"
+        },
+        {
+          "slot": "task task-type-0",
+          "color": "rgb(236, 236, 255)",
+          "fill": "var(--_jf0)"
+        }
+      ]
+    }
+  ]
+}

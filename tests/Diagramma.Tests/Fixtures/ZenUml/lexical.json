@@ -1,0 +1,1948 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "hyphenNames",
+      "source": "zenuml\nOrder-Service->Data-Store: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Order-Service",
+            "label": "Order-Service",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Data-Store",
+            "label": "Data-Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Order-Service",
+            "to": "Data-Store",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "mixedDigitName",
+      "source": "zenuml\n123Api->Store: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "123Api",
+            "label": "123Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "123Api",
+            "to": "Store",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "exponentWidth",
+      "source": "zenuml\nApi 1e3\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `1e3` after participant declaration.",
+          "range": {
+            "start": 11,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "nanWidth",
+      "source": "zenuml\nApi NaN\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `NaN` after participant declaration.",
+          "range": {
+            "start": 11,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "infinityWidth",
+      "source": "zenuml\nApi Infinity\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `Infinity` after participant declaration.",
+          "range": {
+            "start": 11,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "titleParticipant",
+      "source": "zenuml\ntitle\ntitle->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "title",
+            "label": "title",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "title",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "titleTarget",
+      "source": "zenuml\nClient->title: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "title",
+            "label": "title",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "title",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "titleMethod",
+      "source": "zenuml\nApi.title()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "title",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "titleBodyMethod",
+      "source": "zenuml\ntitle.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "title",
+            "label": "title",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "title",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "titleArgument",
+      "source": "zenuml\nApi.read(title)",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "title",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "titleBodyBrace",
+      "source": "zenuml\ntitle Read } operation\nApi.read()",
+      "model": {
+        "title": "Read } operation",
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "titleInside",
+      "source": "zenuml\nApi.read(){ title Read }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `Read` after participant declaration.",
+          "range": {
+            "start": 25,
+            "end": 29
+          }
+        }
+      ]
+    },
+    {
+      "id": "doubledAlias",
+      "source": "zenuml\nApi as \"Say \"\"hello\"\"\"\nApi.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Say \"hello\"",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "doubledName",
+      "source": "zenuml\n\"A\"\"pi\"->Store: Read\n\"A\\\"pi\"->Store: Again",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A\"pi",
+            "label": "A\"pi",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A\"pi",
+            "to": "Store",
+            "label": "Read"
+          },
+          {
+            "kind": "async",
+            "from": "A\"pi",
+            "to": "Store",
+            "label": "Again"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "doubledMethod",
+      "source": "zenuml\nApi.\"read\"\"value\"()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read\"value",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "singleQuotedName",
+      "source": "zenuml\n'Client'->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `'`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "singleQuotedArgument",
+      "source": "zenuml\nApi.read('value')",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "'value'",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "multilineAlias",
+      "source": "zenuml\nApi as \"First\nSecond\"\nClient->Store: Recover",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "First",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Store",
+            "label": "Recover"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 14,
+            "end": 20
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `\"` after participant declaration.",
+          "range": {
+            "start": 27,
+            "end": 28
+          }
+        }
+      ]
+    },
+    {
+      "id": "unclosedAliasRecovery",
+      "source": "zenuml\nApi as \"First\nClient->Store: Recover",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "First",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Store",
+            "label": "Recover"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 14,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixedWrapper",
+      "source": "zenuml\n@StartUML\nApi.read()\n@EndUML",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "hyphenAnnotation",
+      "source": "zenuml\n@my-service Api\nApi.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "annotator": "my-service",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "trailingHyphenAnnotation",
+      "source": "zenuml\n@my-service- Api\nApi.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "annotator": "my-service-",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "invalidLongHex",
+      "source": "zenuml\nApi #123456789\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `#` after participant declaration.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "invalidMixedColor",
+      "source": "zenuml\nApi #red123\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `#` after participant declaration.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "rootClosingLabel",
+      "source": "zenuml\nClient->Api: Read } operation",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read } operation"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "nestedClosingLabel",
+      "source": "zenuml\nApi.read(){Client->Store: Read }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "async",
+                "from": "Client",
+                "to": "Store",
+                "label": "Read"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "rawParentheses",
+      "source": "zenuml\nApi.read() { Store->Api: Load (id) }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "async",
+                "from": "Store",
+                "to": "Api",
+                "label": "Load (id)"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "bareCall",
+      "source": "zenuml\nread()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "astralName",
+      "source": "zenuml\n𐐀pi->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `𐐀`.",
+          "range": {
+            "start": 7,
+            "end": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "emojiName",
+      "source": "zenuml\n😀->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `😀`.",
+          "range": {
+            "start": 7,
+            "end": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-zenuml",
+      "source": "zenuml\nClient->zenuml: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `zenuml`.",
+          "range": {
+            "start": 15,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-as",
+      "source": "zenuml\nClient->as: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `as`.",
+          "range": {
+            "start": 15,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-group",
+      "source": "zenuml\nClient->group: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `group`.",
+          "range": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-new",
+      "source": "zenuml\nClient->new: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name after `new`, got `:`.",
+          "range": {
+            "start": 18,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-return",
+      "source": "zenuml\nClient->return: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `return`.",
+          "range": {
+            "start": 15,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-if",
+      "source": "zenuml\nClient->if: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `if`.",
+          "range": {
+            "start": 15,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-else",
+      "source": "zenuml\nClient->else: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `else`.",
+          "range": {
+            "start": 15,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-while",
+      "source": "zenuml\nClient->while: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `while`.",
+          "range": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-for",
+      "source": "zenuml\nClient->for: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `for`.",
+          "range": {
+            "start": 15,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-forEach",
+      "source": "zenuml\nClient->forEach: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `forEach`.",
+          "range": {
+            "start": 15,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-loop",
+      "source": "zenuml\nClient->loop: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `loop`.",
+          "range": {
+            "start": 15,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-opt",
+      "source": "zenuml\nClient->opt: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `opt`.",
+          "range": {
+            "start": 15,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-par",
+      "source": "zenuml\nClient->par: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `par`.",
+          "range": {
+            "start": 15,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-try",
+      "source": "zenuml\nClient->try: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `try`.",
+          "range": {
+            "start": 15,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-catch",
+      "source": "zenuml\nClient->catch: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `catch`.",
+          "range": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-finally",
+      "source": "zenuml\nClient->finally: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `finally`.",
+          "range": {
+            "start": 15,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-critical",
+      "source": "zenuml\nClient->critical: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `critical`.",
+          "range": {
+            "start": 15,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-section",
+      "source": "zenuml\nClient->section: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `section`.",
+          "range": {
+            "start": 15,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-frame",
+      "source": "zenuml\nClient->frame: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `frame`.",
+          "range": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-ref",
+      "source": "zenuml\nClient->ref: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `ref`.",
+          "range": {
+            "start": 15,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-const",
+      "source": "zenuml\nClient->const: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `const`.",
+          "range": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-readonly",
+      "source": "zenuml\nClient->readonly: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `readonly`.",
+          "range": {
+            "start": 15,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-static",
+      "source": "zenuml\nClient->static: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `static`.",
+          "range": {
+            "start": 15,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-await",
+      "source": "zenuml\nClient->await: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `await`.",
+          "range": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-true",
+      "source": "zenuml\nClient->true: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `true`.",
+          "range": {
+            "start": 15,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-false",
+      "source": "zenuml\nClient->false: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `false`.",
+          "range": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-null",
+      "source": "zenuml\nClient->null: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `null`.",
+          "range": {
+            "start": 15,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-nil",
+      "source": "zenuml\nClient->nil: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `nil`.",
+          "range": {
+            "start": 15,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-let",
+      "source": "zenuml\nClient->let: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "let",
+            "label": "let",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "let",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "target-var",
+      "source": "zenuml\nClient->var: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "var",
+            "label": "var",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "var",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "target-accTitle",
+      "source": "zenuml\nClient->accTitle: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `accTitle: Read`.",
+          "range": {
+            "start": 15,
+            "end": 29
+          }
+        }
+      ]
+    },
+    {
+      "id": "target-accDescr",
+      "source": "zenuml\nClient->accDescr: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `accDescr: Read`.",
+          "range": {
+            "start": 15,
+            "end": 29
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+agentflow-beta LR
+connectors@{label: 123, shape: banana}
+flow work[Processing]@{shape: banana, label: 123}
+A[Receive request] --> B[Process request]
+A --> connectors
+end
+connector service[External service]@{shape: banana, label: 123}
+B --> service

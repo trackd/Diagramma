@@ -1,0 +1,185 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "|-lines",
+      "source": "agentflow-beta\nA@{\n label: |\n    First\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First\nSecond\n"
+    },
+    {
+      "id": "|-paragraph",
+      "source": "agentflow-beta\nA@{\n label: |\n    First\n\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First\n\nSecond\n"
+    },
+    {
+      "id": "|-indented",
+      "source": "agentflow-beta\nA@{\n label: |\n    First\n      Detail\n    Last\n shape: task\n}\nA --> B",
+      "expected": "First\n  Detail\nLast\n"
+    },
+    {
+      "id": "|-trailing",
+      "source": "agentflow-beta\nA@{\n label: |\n    First\n\n\n shape: task\n}\nA --> B",
+      "expected": "First\n"
+    },
+    {
+      "id": "|--lines",
+      "source": "agentflow-beta\nA@{\n label: |-\n    First\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First\nSecond"
+    },
+    {
+      "id": "|--paragraph",
+      "source": "agentflow-beta\nA@{\n label: |-\n    First\n\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First\n\nSecond"
+    },
+    {
+      "id": "|--indented",
+      "source": "agentflow-beta\nA@{\n label: |-\n    First\n      Detail\n    Last\n shape: task\n}\nA --> B",
+      "expected": "First\n  Detail\nLast"
+    },
+    {
+      "id": "|--trailing",
+      "source": "agentflow-beta\nA@{\n label: |-\n    First\n\n\n shape: task\n}\nA --> B",
+      "expected": "First"
+    },
+    {
+      "id": "|+-lines",
+      "source": "agentflow-beta\nA@{\n label: |+\n    First\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First\nSecond\n"
+    },
+    {
+      "id": "|+-paragraph",
+      "source": "agentflow-beta\nA@{\n label: |+\n    First\n\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First\n\nSecond\n"
+    },
+    {
+      "id": "|+-indented",
+      "source": "agentflow-beta\nA@{\n label: |+\n    First\n      Detail\n    Last\n shape: task\n}\nA --> B",
+      "expected": "First\n  Detail\nLast\n"
+    },
+    {
+      "id": "|+-trailing",
+      "source": "agentflow-beta\nA@{\n label: |+\n    First\n\n\n shape: task\n}\nA --> B",
+      "expected": "First\n\n\n"
+    },
+    {
+      "id": ">-lines",
+      "source": "agentflow-beta\nA@{\n label: >\n    First\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First Second\n"
+    },
+    {
+      "id": ">-paragraph",
+      "source": "agentflow-beta\nA@{\n label: >\n    First\n\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First\nSecond\n"
+    },
+    {
+      "id": ">-indented",
+      "source": "agentflow-beta\nA@{\n label: >\n    First\n      Detail\n    Last\n shape: task\n}\nA --> B",
+      "expected": "First\n  Detail\nLast\n"
+    },
+    {
+      "id": ">-trailing",
+      "source": "agentflow-beta\nA@{\n label: >\n    First\n\n\n shape: task\n}\nA --> B",
+      "expected": "First\n"
+    },
+    {
+      "id": ">--lines",
+      "source": "agentflow-beta\nA@{\n label: >-\n    First\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First Second"
+    },
+    {
+      "id": ">--paragraph",
+      "source": "agentflow-beta\nA@{\n label: >-\n    First\n\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First\nSecond"
+    },
+    {
+      "id": ">--indented",
+      "source": "agentflow-beta\nA@{\n label: >-\n    First\n      Detail\n    Last\n shape: task\n}\nA --> B",
+      "expected": "First\n  Detail\nLast"
+    },
+    {
+      "id": ">--trailing",
+      "source": "agentflow-beta\nA@{\n label: >-\n    First\n\n\n shape: task\n}\nA --> B",
+      "expected": "First"
+    },
+    {
+      "id": ">+-lines",
+      "source": "agentflow-beta\nA@{\n label: >+\n    First\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First Second\n"
+    },
+    {
+      "id": ">+-paragraph",
+      "source": "agentflow-beta\nA@{\n label: >+\n    First\n\n    Second\n shape: task\n}\nA --> B",
+      "expected": "First\nSecond\n"
+    },
+    {
+      "id": ">+-indented",
+      "source": "agentflow-beta\nA@{\n label: >+\n    First\n      Detail\n    Last\n shape: task\n}\nA --> B",
+      "expected": "First\n  Detail\nLast\n"
+    },
+    {
+      "id": ">+-trailing",
+      "source": "agentflow-beta\nA@{\n label: >+\n    First\n\n\n shape: task\n}\nA --> B",
+      "expected": "First\n\n\n"
+    },
+    {
+      "id": "|2-lines",
+      "source": "agentflow-beta\nA@{\n label: |2\n    First\n    Second\n shape: task\n}\nA --> B",
+      "expected": " First\n Second\n"
+    },
+    {
+      "id": "|2-paragraph",
+      "source": "agentflow-beta\nA@{\n label: |2\n    First\n\n    Second\n shape: task\n}\nA --> B",
+      "expected": " First\n\n Second\n"
+    },
+    {
+      "id": "|2-indented",
+      "source": "agentflow-beta\nA@{\n label: |2\n    First\n      Detail\n    Last\n shape: task\n}\nA --> B",
+      "expected": " First\n   Detail\n Last\n"
+    },
+    {
+      "id": "|2-trailing",
+      "source": "agentflow-beta\nA@{\n label: |2\n    First\n\n\n shape: task\n}\nA --> B",
+      "expected": " First\n"
+    },
+    {
+      "id": ">2--lines",
+      "source": "agentflow-beta\nA@{\n label: >2-\n    First\n    Second\n shape: task\n}\nA --> B",
+      "expected": " First\n Second"
+    },
+    {
+      "id": ">2--paragraph",
+      "source": "agentflow-beta\nA@{\n label: >2-\n    First\n\n    Second\n shape: task\n}\nA --> B",
+      "expected": " First\n Second"
+    },
+    {
+      "id": ">2--indented",
+      "source": "agentflow-beta\nA@{\n label: >2-\n    First\n      Detail\n    Last\n shape: task\n}\nA --> B",
+      "expected": " First\n   Detail\n Last"
+    },
+    {
+      "id": ">2--trailing",
+      "source": "agentflow-beta\nA@{\n label: >2-\n    First\n\n\n shape: task\n}\nA --> B",
+      "expected": " First"
+    },
+    {
+      "id": "|-2-lines",
+      "source": "agentflow-beta\nA@{\n label: |-2\n    First\n    Second\n shape: task\n}\nA --> B",
+      "expected": " First\n Second"
+    },
+    {
+      "id": "|-2-paragraph",
+      "source": "agentflow-beta\nA@{\n label: |-2\n    First\n\n    Second\n shape: task\n}\nA --> B",
+      "expected": " First\n\n Second"
+    },
+    {
+      "id": "|-2-indented",
+      "source": "agentflow-beta\nA@{\n label: |-2\n    First\n      Detail\n    Last\n shape: task\n}\nA --> B",
+      "expected": " First\n   Detail\n Last"
+    },
+    {
+      "id": "|-2-trailing",
+      "source": "agentflow-beta\nA@{\n label: |-2\n    First\n\n\n shape: task\n}\nA --> B",
+      "expected": " First"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+flowchart TB
+  web[Web app] --> gateway
+  phone[Phone app] --> gateway
+  gateway{{API gateway}}
+  subgraph services [Services]
+    catalog[Catalogue]
+    basket[Basket]
+    orders[Orders]
+    mail[Mail]
+  end
+  gateway --> catalog & basket & orders
+  catalog --> search[(Search index)]
+  basket --> cache[(Cache)]
+  orders --> db[(Order database)]
+  orders -. order placed .-> bus>Event bus]
+  bus -.-> mail

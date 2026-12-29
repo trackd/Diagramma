@@ -1,0 +1,1104 @@
+{
+ "policy": "Pairs of the visual review that were looked at, by corpus id. A pair is flagged when Mermaid draws words Diagramma does not (text recall below 1) or the node or edge counts differ, or Diagramma fails (visual-metrics.mjs `flagged`); visual-review.mjs marks the pairs listed here as reviewed and counts the flagged pairs that are not. Verdicts: a (meaning difference, fixed; `fixedBy` names the commit), a-left (meaning difference left, with the reason), b (cosmetic or layout), c (deliberate, recorded in deliberate-differences.json). Reviewed against Mermaid 13.0.0 with the e2e-mmd and review sources (review: no pair flagged).",
+ "reviewed": {
+  "docs/syntax/agentflow.md#6": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; same nodes, flows and edges. The Output flow is fitted tighter, so the edge to Publish crosses the flow's title (layout)."
+  },
+  "docs/syntax/embedded-diagrams.md#1": {
+   "verdict": "b",
+   "note": "Counts differ by the embedded sequence's actors and messages counted as nodes and edges; the drawings match."
+  },
+  "docs/syntax/embedded-diagrams.md#2": {
+   "verdict": "b",
+   "note": "Counts differ by the embedded sequence's actors and messages counted as nodes and edges; mirrorActors: false honoured, the drawings match."
+  },
+  "docs/syntax/flowchart.md#105": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed subgraph counted as a node; Mermaid fills the collapsed group pink, ours the theme's cluster colour (styling)."
+  },
+  "docs/syntax/flowchart.md#82": {
+   "verdict": "b",
+   "note": "Mermaid counts the invisible ~~~ link as an edge element; neither draws it, the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/handdrawn/default.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/handdrawn/neo-dark.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/handdrawn/neo.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/handdrawn/redux.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/layout/collapsed-flow-keeps-authored-self-loop.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/layout/edge-into-own-collapsed-flow.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/layout/every-shape-many-ends-lr.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/layout/every-shape-many-ends-tb.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/layout/nested-collapsed-flows.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/palette/off.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/palette/on-dark.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/palette/on.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/palette/style-beats-the-palette.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/themes/classic.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/themes/neo-dark.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/themes/neo.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/baseline/themes/redux.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/nightly-check/11-should-render-every-container-kind-with-the-dark-theme.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/nightly-check/8-should-redirect-cross-boundary-edges-to-the-collapsed-parent.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/nightly-check/layout-tala.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/pr-check/11-should-render-every-container-kind-with-the-base-theme.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/pr-check/11-should-render-every-container-kind-with-the-default-theme.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/pr-check/4-should-render-collapsed-view.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/pr-check/should-render-every-container-kind.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/06-collapsing-a-container.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/10-every-container-kind.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/11-redirect-cross-boundary-edges-to-the-collapsed-parent.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/11-should-render-every-container-kind-with-the-forest-theme.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/11-should-render-every-container-kind-with-the-neutral-theme.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/15-support-triage-dark-theme.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/15-support-triage-default-theme.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/15-support-triage-redux-color-theme.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/15-support-triage-redux-dark-color-theme.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/agentflow/visual-check/15-support-triage.mmd": {
+   "verdict": "b",
+   "note": "Counts differ by the collapsed flow counted as a node; the drawings match."
+  },
+  "e2e-mmd/architecture/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/architecture/nightly-check/layout-level-edge-label-wraps-to-the-line.mmd": {
+   "verdict": "a",
+   "note": "The label stood on one line across both services, for a word wider than the line; Mermaid breaks the word.",
+   "fixedBy": "Break an architecture label's word that is wider than its level line"
+  },
+  "e2e-mmd/block/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/block/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/c4beta/pr-check/style-colour-alpha.mmd": {
+   "verdict": "a",
+   "note": "A style colour with an alpha channel was reported NotRendered and the theme colour drawn; now drawn over what lies under it (fill over the page, outline and text over the fill).",
+   "fixedBy": "Draw c4-beta style colours with an alpha channel"
+  },
+  "e2e-mmd/c4beta/pr-check/style-colour-forms.mmd": {
+   "verdict": "a",
+   "note": "The #rgba, #rrggbbaa, rgba() and hsla() colours were reported NotRendered and the theme colour drawn, so two fills, three outlines, a relation line and two legend rows were missing; now drawn composited as the browser draws them. Text on a styled fill still takes our readable contrast where Mermaid keeps the theme colour (styling).",
+   "fixedBy": "Draw c4-beta style colours with an alpha channel"
+  },
+  "e2e-mmd/class-diagram/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/class-diagram/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/conf-and-directives/nightly-check/label-syntax-title-compat.mmd": {
+   "verdict": "b",
+   "note": "The title is italic, bold and subscript in both, split into words differently by the text extraction; its place and the page's height are the same. Looked at again on 2026-12-28, when the title began to be read as a label."
+  },
+  "e2e-mmd/conf-and-directives/nightly-check/label-syntax-title.mmd": {
+   "verdict": "b",
+   "note": "The title has its tags drawn and its markdown marks as written in both, split into words differently by the text extraction; its place and the page's height are the same. Looked at again on 2026-12-28, when the title began to be read as a label."
+  },
+  "e2e-mmd/cynefin/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/cynefin/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/er-diagram/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/er-diagram/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/flowchart/baseline/edges/arrow-open.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/baseline/embedded/eventmodeling-data-indented.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/baseline/embedded/folded.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/baseline/embedded/mindmap-and-pie.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/baseline/embedded/nested-four-deep.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/baseline/embedded/nested-three-levels.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/baseline/embedded/sequence-titled.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/baseline/subgraphs/own-member-chain-and-ids.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/baseline/subgraphs/own-member-direction-lr.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/baseline/subgraphs/own-member-nested-subgraphs.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/baseline/subgraphs/own-member-node-to-subgraph.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/baseline/subgraphs/own-member-several-children.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/baseline/subgraphs/own-member-subgraph-to-child.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/baseline/subgraphs/own-member-three-levels-up.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/baseline/subgraphs/own-member-three-levels.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/baseline/text/cjk.mmd": {
+   "verdict": "b",
+   "note": "CJK labels wrap at different characters; the same text is drawn."
+  },
+  "e2e-mmd/flowchart/nightly-check/classic/03-40-should-add-edge-animation.mmd": {
+   "verdict": "a",
+   "note": "`L_B_D_0@{…}` made a stray node; generated edge ids now take metadata.",
+   "fixedBy": "Give flowchart metadata to an edge by its generated id"
+  },
+  "e2e-mmd/flowchart/nightly-check/dagre/07-render-with-stylized-arrows.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/nightly-check/embedded/987-unmentioned-node.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/nightly-check/handdrawn/03-fdh49-should-add-edge-animation.mmd": {
+   "verdict": "a",
+   "note": "`L_B_D_0@{…}` made a stray node; generated edge ids now take metadata.",
+   "fixedBy": "Give flowchart metadata to an edge by its generated id"
+  },
+  "e2e-mmd/flowchart/nightly-check/handdrawn/should-redirect-a-collapsed-subgraph-using-the-handdrawn-look.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/nightly-check/layered/subgraph-to-member-edge.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/nightly-check/redux-color-subgraphs/03-should-render-collapsed-subgraph-containers.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/nightly-check/redux-color-subgraphs/07-should-render-collapsed-subgraph-containers.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/nightly-check/redux-color-subgraphs/11-should-render-collapsed-subgraph-containers.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/nightly-check/redux-color-subgraphs/15-should-render-collapsed-subgraph-containers.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/nightly-check/step-animation-badges.mmd": {
+   "verdict": "a",
+   "note": "Edge `@{ step }` badges (D948, #9384) were not drawn and reported NotRendered; with flowchart.stepNumbers each step is now drawn in an 11 px number badge placed as render/step.ts places it. Positions differ with the layout (styling). The animation has no still frame; Mermaid's ASCII output drops it with a warning, so the cell path draws no badge.",
+   "fixedBy": "Draw flowchart step number badges"
+  },
+  "e2e-mmd/flowchart/pr-check/circle-content-sizing.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/pr-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/pr-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/visual-check/3192-it-should-be-possible-to-render-flowcharts-with-invisible-edges.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/visual-check/5064-should-render-when-subgraph-child-has-links-to-outside-node-and-subgraph.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/flowchart/visual-check/should-collapse-nested-subgraphs-to-the-outermost-collapsed-ancestor.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/visual-check/should-redirect-an-edge-targeting-a-deeply-nested-node-to-the-outermost-collapsed-subgraph.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/visual-check/should-render-a-collapsed-subgraph-alongside-an-expanded-one.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/flowchart/visual-check/should-render-a-collapsed-subgraph-as-a-single-node-with-edges-redirected-to-it.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/gantt/baseline/config/axis.mmd": {
+   "verdict": "a",
+   "note": "gantt.axisFormat config ignored; now statement, %d for dateFormat D, config, default.",
+   "fixedBy": "Label gantt axes with gantt.axisFormat and %d for dateFormat D"
+  },
+  "e2e-mmd/gantt/baseline/config/use-width.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/baseline/features/excludes.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/baseline/features/top-axis.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "a",
+   "note": "Under markdownAlwaysOn section, task, milestone, vert and title labels drew their markers as text, and two sections that read alike merged; now read as markdown, section names and title drawn bold, italic and code in styled runs, one band per section statement. Task emphasis still drawn plain, and a monospace section name wraps where Mermaid's does not (styling).",
+   "fixedBy": "Read gantt section names as Mermaid reads them"
+  },
+  "e2e-mmd/gantt/nightly-check/label-syntax.mmd": {
+   "verdict": "a",
+   "note": "Section names were decoded with bare backticks as markdown and tags dropped, so the quoted-markdown and bare-backtick sections merged into one band; now read as Mermaid's readLabel reads them (env.ts), drawn in styled runs, one band per section statement, and the title drawn styled. Task, milestone and vert texts now read the same way; their emphasis is still drawn plain (styling).",
+   "fixedBy": "Read gantt section names as Mermaid reads them"
+  },
+  "e2e-mmd/gantt/nightly-check/should-handle-milliseconds.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-handle-numeric-timestamps-with-dateformat-x-2.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-handle-relative-end-date-based-on-id-regardless-of-sections.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-handle-relative-start-date-based-on-multiple-id.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-handle-seconds-only-format-with-tickinterval-issue-5496.mmd": {
+   "verdict": "c",
+   "note": "Mermaid's strict read rejects `0` under `dateFormat ss` and the Date constructor reads it as 2000-01-01; the end `20` is 20 s past midnight of the drawing day, so its axis runs 2000 to today with clock-dependent year ticks. We draw the 20-second bar with 1-second ticks; recorded in deliberate-differences.json (Gantt schedule, one-field date formats)."
+  },
+  "e2e-mmd/gantt/nightly-check/should-hint-at-a-milestone-id-written-as-its-duration-issue-4121.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-render-a-gantt-diagram-excluding-friday-and-saturday.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-render-a-gantt-diagram-excluding-saturday-and-sunday.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-render-a-gantt-diagram-with-tick-is-1-day-and-topaxis-is-true.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-render-a-gantt-diagram-with-tick-is-1-day.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-render-a-gantt-diagram-with-tick-is-15-minutes.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-render-a-gantt-diagram-with-tick-is-2-milliseconds.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-render-a-gantt-diagram-with-tick-is-6-hours.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-render-multi-line-excludes-issue-6270.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-warn-about-unknown-ids-in-an-after-statement-issue-4121.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-warn-about-unknown-ids-in-an-until-statement.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/nightly-check/should-work-when-end-date-is-the-31st.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/pr-check/should-render-a-gantt-diagram-excluding-saturday-and-sunday-in-yyyy-mm-dd-hh-mm-ss-format.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/gantt/pr-check/should-render-done-task-inside-text-readable-in-dark-mode.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/git/baseline/features/text-as-written.mmd": {
+   "verdict": "a",
+   "note": "Ids, tags and names lost markup; drawn as written now.",
+   "fixedBy": "Draw the gitGraph title and its ids, tags and names as written"
+  },
+  "e2e-mmd/git/nightly-check/115-should-render-markup-characters-in-messages-branch-names-and-tags.mmd": {
+   "verdict": "a",
+   "note": "`<br>` in a message was read as a break; drawn as written now.",
+   "fixedBy": "Draw the gitGraph title and its ids, tags and names as written"
+  },
+  "e2e-mmd/git/nightly-check/118-should-render-an-in-text-title-with-acctitle-and-accdescr.mmd": {
+   "verdict": "a",
+   "note": "gitGraph title not drawn.",
+   "fixedBy": "Draw the gitGraph title and its ids, tags and names as written"
+  },
+  "e2e-mmd/git/nightly-check/119-should-render-a-repeated-in-text-title-vertical-branch.mmd": {
+   "verdict": "a",
+   "note": "gitGraph title not drawn (the last one wins).",
+   "fixedBy": "Draw the gitGraph title and its ids, tags and names as written"
+  },
+  "e2e-mmd/git/nightly-check/122-should-render-a-title-on-the-header-line.mmd": {
+   "verdict": "a",
+   "note": "gitGraph title not drawn.",
+   "fixedBy": "Draw the gitGraph title and its ids, tags and names as written"
+  },
+  "e2e-mmd/grid/pr-check/06-flowchart-edges-to-and-from-subgraphs.mmd": {
+   "verdict": "a",
+   "note": "An edge between a subgraph and its own member was not drawn; drawn through the subgraph border (Mermaid 13 #415).",
+   "fixedBy": "Draw flowchart edges between a subgraph and its own members"
+  },
+  "e2e-mmd/info/baseline/config/theme-variables.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/text/accessibility.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/text/front-matter-title.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/text/show-info-own-line.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/base.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/classic-dark.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/classic.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/forest.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/neo-dark.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/neo.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/neutral.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/redux-color.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/redux-dark-color.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/redux-dark.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/baseline/themes/redux.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/pr-check/should-handle-an-info-definition-with-showinfo.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/info/pr-check/should-handle-an-info-definition.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/ishikawa/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/ishikawa/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/journey/baseline/actors/legend.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/journey/nightly-check/single-word-hyphenation.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/json/nightly-check/large-deep.mmd": {
+   "verdict": "a",
+   "note": "Nested JSON boxes were headed by their full path, cut; headed by key now.",
+   "fixedBy": "Head a JSON box with its key, as Mermaid does"
+  },
+  "e2e-mmd/json/nightly-check/values.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/kanban/nightly-check/html-attribute-in-quoted-label.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/kanban/nightly-check/long-words.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/packet/baseline/text/long-label-one-bit.mmd": {
+   "verdict": "c",
+   "note": "Narrow packet field: reference plus legend (deliberate-differences \"Chart labels / narrow packet field\")."
+  },
+  "e2e-mmd/packet/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/packet/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/pie/baseline/data/many-slices.mmd": {
+   "verdict": "c",
+   "note": "Crowded pie shares left out (deliberate-differences \"Chart labels / crowded pie shares\")."
+  },
+  "e2e-mmd/pie/baseline/legend/many-rows-columns.mmd": {
+   "verdict": "c",
+   "note": "Crowded pie shares left out (deliberate-differences \"Chart labels / crowded pie shares\")."
+  },
+  "e2e-mmd/pie/baseline/text/markdown-and-tall-labels.mmd": {
+   "verdict": "c",
+   "note": "Crowded pie shares left out (deliberate-differences \"Chart labels / crowded pie shares\")."
+  },
+  "e2e-mmd/pie/nightly-check/redux-color-theme.mmd": {
+   "verdict": "c",
+   "note": "Crowded pie shares left out (deliberate-differences \"Chart labels / crowded pie shares\")."
+  },
+  "e2e-mmd/pie/nightly-check/redux-dark-color-theme.mmd": {
+   "verdict": "c",
+   "note": "Crowded pie shares left out (deliberate-differences \"Chart labels / crowded pie shares\")."
+  },
+  "e2e-mmd/pie/nightly-check/redux-dark-theme.mmd": {
+   "verdict": "c",
+   "note": "Crowded pie shares left out (deliberate-differences \"Chart labels / crowded pie shares\")."
+  },
+  "e2e-mmd/pie/nightly-check/redux-theme.mmd": {
+   "verdict": "c",
+   "note": "Crowded pie shares left out (deliberate-differences \"Chart labels / crowded pie shares\")."
+  },
+  "e2e-mmd/quadrant-chart/baseline/text/labels.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/quadrant-chart/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/quadrant-chart/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/radar/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/radar/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/railroad/nightly-check/label-markup.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/railroad/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/railroad/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/requirement/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "a",
+   "note": "With markdownAlwaysOn false, requirement names kept backticks and tags; read as plain labels now.",
+   "fixedBy": "Read requirement names as plain labels without markdownAlwaysOn"
+  },
+  "e2e-mmd/requirement/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/sequence/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/state-diagram-v2/baseline/embedded/eventmodeling-data-indented.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/state-diagram-v2/baseline/embedded/sequence-titled.mmd": {
+   "verdict": "b",
+   "note": "Count difference only: embedded diagrams, invisible edges or collapsed subgraphs are counted differently; the drawings match."
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/base.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/classic-dark.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/classic.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/dark.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/forest.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/neo-dark.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/neo.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/neutral.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/redux-color.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/redux-dark-color.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/redux-dark.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/baseline/themes/redux.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/nightly-check/default-theme-base-colour-overrides.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/nightly-check/layout-tala.mmd": {
+   "verdict": "a",
+   "note": "A state named before `state x <<choice>>` took the choice shape; shape comes from the first mention now.",
+   "fixedBy": "Give a state its shape at its first mention"
+  },
+  "e2e-mmd/state-diagram-v2/nightly-check/v2-should-render-a-simple-info.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "e2e-mmd/swimlanes/nightly-check/handdrawn/4-car-fun-sales-tb.mmd": {
+   "verdict": "b",
+   "note": "Swimlane decision label \"No\" is extracted as \"N\" from Mermaid's path; the drawings match."
+  },
+  "e2e-mmd/swimlanes/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/swimlanes/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/swimlanes/pr-check/4-car-fun-sales-tb.mmd": {
+   "verdict": "b",
+   "note": "Swimlane decision label \"No\" is extracted as \"N\" from Mermaid's path; the drawings match."
+  },
+  "e2e-mmd/swimlanes/pr-check/7-car-sales-constr.mmd": {
+   "verdict": "b",
+   "note": "Swimlane decision label \"No\" is extracted as \"N\" from Mermaid's path; the drawings match."
+  },
+  "e2e-mmd/swimlanes/pr-check/line-hops-gap.mmd": {
+   "verdict": "b",
+   "note": "Swimlane decision label \"No\" is extracted as \"N\" from Mermaid's path; the drawings match."
+  },
+  "e2e-mmd/swimlanes/pr-check/line-hops-off.mmd": {
+   "verdict": "b",
+   "note": "Swimlane decision label \"No\" is extracted as \"N\" from Mermaid's path; the drawings match."
+  },
+  "e2e-mmd/timeline/nightly-check/label-markup.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/timeline/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/timeline/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-dark-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-default-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-forest-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-neo-dark-theme-classic-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-neo-dark-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-neo-theme-classic-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-neo-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-neutral-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-redux-color-theme-classic-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-redux-color-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-redux-dark-color-theme-classic-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-redux-dark-color-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-redux-dark-theme-classic-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-redux-dark-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-redux-theme-classic-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/space-exploration-redux-theme-neo-look.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/nightly-check/zero-width-space-kept.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/pr-check/12-should-render-timeline-with-proper-vertical-line-lengths-for-all-columns.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/timeline/pr-check/long-word-stays-whole.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/tree-view/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/tree-view/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/treemap/baseline/data/complex-many-leaves.mmd": {
+   "verdict": "a",
+   "note": "Small leaves of a treemap past 20 leaves lost their labels; complex profile ported.",
+   "fixedBy": "Fit treemap leaf labels by Mermaid's complex profile past 20 leaves"
+  },
+  "e2e-mmd/treemap/baseline/text/long-labels.mmd": {
+   "verdict": "a",
+   "note": "A one-line leaf label too wide was wrapped; Mermaid leaves it out (simple profile).",
+   "fixedBy": "Fit treemap leaf labels by Mermaid's simple profile too"
+  },
+  "e2e-mmd/treemap/baseline/themes/base.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/classic-dark.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/classic.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/dark.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/forest.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/neo-dark.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/neo.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/neutral.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/redux-color.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/redux-dark-color.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/redux-dark.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/baseline/themes/redux.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "a",
+   "note": "Under markdownAlwaysOn the labels drew their markers, tags and backticks as text, and the two sections whose names read alike shared a colour; now drawn bold, italic and code in styled runs, colour keyed by the name as written (sectionOf colorKey).",
+   "fixedBy": "Draw treemap labels in their styled runs"
+  },
+  "e2e-mmd/treemap/nightly-check/label-syntax.mmd": {
+   "verdict": "a",
+   "note": "Treemap labels read no tags (<b>, <i>, <sub>, <br>) and a section header wrapped; now read as Mermaid's readTreemapLabel reads them and drawn in styled runs, a leaf block fitted as one block, a header kept to its first line with ... (sectionLabel). Line spacing of styled blocks differs (styling).",
+   "fixedBy": "Draw treemap labels in their styled runs"
+  },
+  "e2e-mmd/treemap/nightly-check/parser-model.mmd": {
+   "verdict": "b",
+   "note": "Narrowed to the page, a leaf keeps its label size, so which small labels and values fit differs."
+  },
+  "e2e-mmd/treemap/pr-check/19-should-render-labels-in-complex-treemap-with-many-nested-blocks.mmd": {
+   "verdict": "a",
+   "note": "Small leaves of a treemap past 20 leaves lost their labels; complex profile ported.",
+   "fixedBy": "Fit treemap leaf labels by Mermaid's complex profile past 20 leaves"
+  },
+  "e2e-mmd/usecase/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/usecase/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/venn/nightly-check/duplicate-sets.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/venn/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/venn/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/venn/nightly-check/layout/added-pairs-and-repeats.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/venn/nightly-check/layout/label-three-lines.mmd": {
+   "verdict": "b",
+   "note": "Wrapping, hyphenation or layout difference; the same text is drawn."
+  },
+  "e2e-mmd/wardley/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/wardley/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/xychart/nightly-check/label-syntax-compat.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/xychart/nightly-check/label-syntax.mmd": {
+   "verdict": "b",
+   "note": "H<sub>2</sub>O and styled runs are split into words differently by the text extraction; the drawings match."
+  },
+  "e2e-mmd/xychart/nightly-check/should-drop-the-title-when-the-chart-is-too-short.mmd": {
+   "verdict": "a",
+   "note": "A 60 px xychart dropped its axes (the layout fell back to a bare plot); Mermaid's default 50% plot share now reserves the axis parts (allotSpace/calculateSpace), so the title is dropped and the x line, labels, y labels and y title kept. Still flagged by the crowded y ticks (deliberate, as the other crowded xychart ticks); the y title is drawn small to stay on the 60 px canvas where Mermaid's viewBox grows past it (styling).",
+   "fixedBy": "Reserve the xychart plot share by Mermaid's default"
+  },
+  "e2e-mmd/xychart/nightly-check/should-render-horizontal-bar-chart-with-labels-outside-bar.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/xychart/nightly-check/should-render-horizontal-bar-chart-without-labels-by-default.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/xychart/nightly-check/should-use-all-the-config-from-directive.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/xychart/nightly-check/should-use-all-the-config-from-yaml.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-mmd/xychart/pr-check/should-render-horizontal-bar-chart-with-labels.mmd": {
+   "verdict": "c",
+   "note": "Crowded tick labels left out (deliberate-differences \"Chart axes / crowded tick labels\")."
+  },
+  "e2e-rendering/error/pr-check/errorDiagram.spec.ts#1:12": {
+   "verdict": "b",
+   "note": "Mermaid rejects it (`error` is no diagram type); Diagramma rejects it too (ExpectedHeader). Nothing to compare."
+  },
+  "e2e-rendering/error/pr-check/errorDiagram.spec.ts#2:23": {
+   "verdict": "b",
+   "note": "Mermaid rejects the unclosed edge label `--|Get money|`; Diagramma rejects it too (InvalidEdgeLabel). Nothing to compare."
+  },
+  "e2e-rendering/error/pr-check/errorDiagram.spec.ts#3:35": {
+   "verdict": "b",
+   "note": "Mermaid rejects the relationship with no second entity; Diagramma rejects it too (InvalidIdentifier). Nothing to compare."
+  },
+  "e2e-rendering/sequence/nightly-check/sequencediagram.spec.js#6:150": {
+   "verdict": "b",
+   "note": "Mermaid rejects `destroy Bo` for an unknown participant; Diagramma rejects it too (InvalidParticipant). Nothing to compare."
+  },
+  "e2e-rendering/usecase/nightly-check/usecase.spec.ts#7:456": {
+   "verdict": "b",
+   "note": "Mermaid rejects the edge `A -->` with no target; Diagramma rejects it too (InvalidIdentifier). Nothing to compare."
+  },
+  "e2e/error/pr-check/errorDiagram.spec.ts#1": {
+   "verdict": "b",
+   "note": "Mermaid rejects it (`error` is no diagram type); Diagramma rejects it too (ExpectedHeader). Nothing to compare."
+  },
+  "e2e/error/pr-check/errorDiagram.spec.ts#2": {
+   "verdict": "b",
+   "note": "Mermaid rejects the unclosed edge label `--|Get money|`; Diagramma rejects it too (InvalidEdgeLabel). Nothing to compare."
+  },
+  "e2e/error/pr-check/errorDiagram.spec.ts#3": {
+   "verdict": "b",
+   "note": "Mermaid rejects the relationship with no second entity; Diagramma rejects it too (InvalidIdentifier). Nothing to compare."
+  },
+  "e2e/sequence/nightly-check/sequencediagram.spec.js#6": {
+   "verdict": "b",
+   "note": "Mermaid rejects `destroy Bo` for an unknown participant; Diagramma rejects it too (InvalidParticipant). Nothing to compare."
+  },
+  "fixtures/mermaid.md#13": {
+   "verdict": "b",
+   "note": "Mermaid writes a tick label every half day, overlapping and repeated; ours one per day. Bars, milestone and excluded weekend match."
+  },
+  "grammar/gantt/gantt.agree.mmd": {
+   "verdict": "b",
+   "note": "Mermaid writes a tick label every day, overlapping; ours thins the labels to every other day so they stay readable. Bars, excluded weekends and sections match."
+  },
+  "grammar/info/info.agree.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\"). The classic-dark init theme is reported NotRendered, as for e2e-mmd info/baseline/themes/classic-dark."
+  },
+  "grammar/info/info.sample.mmd": {
+   "verdict": "c",
+   "note": "Version shown is Diagramma's (deliberate-differences \"Info / version\")."
+  },
+  "grammar/xychart/xychart.agree.mmd": {
+   "verdict": "b",
+   "note": "Mermaid ticks every 500 and its labels run together past 9500; ours ticks every 1000. Bars, lines, axis titles and legend match."
+  }
+ }
+}

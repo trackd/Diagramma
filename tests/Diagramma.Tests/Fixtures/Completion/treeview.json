@@ -1,0 +1,1086 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "treeView-beta\ntitle Project\nProject/\n  src/\n    app.cs\n  README.md",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "name": "Project",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "src",
+                "directory": true,
+                "depth": 1,
+                "level": 2,
+                "children": [
+                  {
+                    "name": "app.cs",
+                    "directory": false,
+                    "depth": 2,
+                    "level": 4,
+                    "children": [],
+                    "astId": "node:Project/src/app.cs",
+                    "range": {
+                      "start": 48,
+                      "end": 54
+                    }
+                  }
+                ],
+                "astId": "node:Project/src",
+                "range": {
+                  "start": 39,
+                  "end": 43
+                }
+              },
+              {
+                "name": "README.md",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Project/README.md",
+                "range": {
+                  "start": 57,
+                  "end": 66
+                }
+              }
+            ],
+            "astId": "node:Project",
+            "range": {
+              "start": 28,
+              "end": 36
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Project",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "src",
+                "directory": true,
+                "depth": 1,
+                "level": 2,
+                "children": [
+                  {
+                    "name": "app.cs",
+                    "directory": false,
+                    "depth": 2,
+                    "level": 4,
+                    "children": [],
+                    "astId": "node:Project/src/app.cs",
+                    "range": {
+                      "start": 48,
+                      "end": 54
+                    }
+                  }
+                ],
+                "astId": "node:Project/src",
+                "range": {
+                  "start": 39,
+                  "end": 43
+                }
+              },
+              {
+                "name": "README.md",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Project/README.md",
+                "range": {
+                  "start": 57,
+                  "end": 66
+                }
+              }
+            ],
+            "astId": "node:Project",
+            "range": {
+              "start": 28,
+              "end": 36
+            }
+          },
+          {
+            "name": "src",
+            "directory": true,
+            "depth": 1,
+            "level": 2,
+            "children": [
+              {
+                "name": "app.cs",
+                "directory": false,
+                "depth": 2,
+                "level": 4,
+                "children": [],
+                "astId": "node:Project/src/app.cs",
+                "range": {
+                  "start": 48,
+                  "end": 54
+                }
+              }
+            ],
+            "astId": "node:Project/src",
+            "range": {
+              "start": 39,
+              "end": 43
+            }
+          },
+          {
+            "name": "app.cs",
+            "directory": false,
+            "depth": 2,
+            "level": 4,
+            "children": [],
+            "astId": "node:Project/src/app.cs",
+            "range": {
+              "start": 48,
+              "end": 54
+            }
+          },
+          {
+            "name": "README.md",
+            "directory": false,
+            "depth": 1,
+            "level": 2,
+            "children": [],
+            "astId": "node:Project/README.md",
+            "range": {
+              "start": 57,
+              "end": 66
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "title": "Project",
+        "titleAstId": "title",
+        "warnings": []
+      }
+    },
+    {
+      "id": "roots",
+      "source": "treeView-beta\nOne\nTwo",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "name": "One",
+            "directory": false,
+            "depth": 0,
+            "level": 0,
+            "children": [],
+            "astId": "node:One",
+            "range": {
+              "start": 14,
+              "end": 17
+            }
+          },
+          {
+            "name": "Two",
+            "directory": false,
+            "depth": 0,
+            "level": 0,
+            "children": [],
+            "astId": "node:Two",
+            "range": {
+              "start": 18,
+              "end": 21
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "One",
+            "directory": false,
+            "depth": 0,
+            "level": 0,
+            "children": [],
+            "astId": "node:One",
+            "range": {
+              "start": 14,
+              "end": 17
+            }
+          },
+          {
+            "name": "Two",
+            "directory": false,
+            "depth": 0,
+            "level": 0,
+            "children": [],
+            "astId": "node:Two",
+            "range": {
+              "start": 18,
+              "end": 21
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "tabs",
+      "source": "treeView-beta\nRoot/\n\tFolder/\n\t\tFile",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "name": "Root",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "Folder",
+                "directory": true,
+                "depth": 1,
+                "level": 1,
+                "children": [
+                  {
+                    "name": "File",
+                    "directory": false,
+                    "depth": 2,
+                    "level": 2,
+                    "children": [],
+                    "astId": "node:Root/Folder/File",
+                    "range": {
+                      "start": 31,
+                      "end": 35
+                    }
+                  }
+                ],
+                "astId": "node:Root/Folder",
+                "range": {
+                  "start": 21,
+                  "end": 28
+                }
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 19
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Root",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "Folder",
+                "directory": true,
+                "depth": 1,
+                "level": 1,
+                "children": [
+                  {
+                    "name": "File",
+                    "directory": false,
+                    "depth": 2,
+                    "level": 2,
+                    "children": [],
+                    "astId": "node:Root/Folder/File",
+                    "range": {
+                      "start": 31,
+                      "end": 35
+                    }
+                  }
+                ],
+                "astId": "node:Root/Folder",
+                "range": {
+                  "start": 21,
+                  "end": 28
+                }
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 19
+            }
+          },
+          {
+            "name": "Folder",
+            "directory": true,
+            "depth": 1,
+            "level": 1,
+            "children": [
+              {
+                "name": "File",
+                "directory": false,
+                "depth": 2,
+                "level": 2,
+                "children": [],
+                "astId": "node:Root/Folder/File",
+                "range": {
+                  "start": 31,
+                  "end": 35
+                }
+              }
+            ],
+            "astId": "node:Root/Folder",
+            "range": {
+              "start": 21,
+              "end": 28
+            }
+          },
+          {
+            "name": "File",
+            "directory": false,
+            "depth": 2,
+            "level": 2,
+            "children": [],
+            "astId": "node:Root/Folder/File",
+            "range": {
+              "start": 31,
+              "end": 35
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "boxes",
+      "source": "treeView-beta\nRoot/\n├── Folder/\n│   └── File\n└── Other",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "name": "Root",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "Folder",
+                "directory": true,
+                "depth": 1,
+                "level": 4,
+                "children": [
+                  {
+                    "name": "File",
+                    "directory": false,
+                    "depth": 2,
+                    "level": 8,
+                    "children": [],
+                    "astId": "node:Root/Folder/File",
+                    "range": {
+                      "start": 40,
+                      "end": 44
+                    }
+                  }
+                ],
+                "astId": "node:Root/Folder",
+                "range": {
+                  "start": 24,
+                  "end": 31
+                }
+              },
+              {
+                "name": "Other",
+                "directory": false,
+                "depth": 1,
+                "level": 4,
+                "children": [],
+                "astId": "node:Root/Other",
+                "range": {
+                  "start": 49,
+                  "end": 54
+                }
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 19
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Root",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "Folder",
+                "directory": true,
+                "depth": 1,
+                "level": 4,
+                "children": [
+                  {
+                    "name": "File",
+                    "directory": false,
+                    "depth": 2,
+                    "level": 8,
+                    "children": [],
+                    "astId": "node:Root/Folder/File",
+                    "range": {
+                      "start": 40,
+                      "end": 44
+                    }
+                  }
+                ],
+                "astId": "node:Root/Folder",
+                "range": {
+                  "start": 24,
+                  "end": 31
+                }
+              },
+              {
+                "name": "Other",
+                "directory": false,
+                "depth": 1,
+                "level": 4,
+                "children": [],
+                "astId": "node:Root/Other",
+                "range": {
+                  "start": 49,
+                  "end": 54
+                }
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 19
+            }
+          },
+          {
+            "name": "Folder",
+            "directory": true,
+            "depth": 1,
+            "level": 4,
+            "children": [
+              {
+                "name": "File",
+                "directory": false,
+                "depth": 2,
+                "level": 8,
+                "children": [],
+                "astId": "node:Root/Folder/File",
+                "range": {
+                  "start": 40,
+                  "end": 44
+                }
+              }
+            ],
+            "astId": "node:Root/Folder",
+            "range": {
+              "start": 24,
+              "end": 31
+            }
+          },
+          {
+            "name": "File",
+            "directory": false,
+            "depth": 2,
+            "level": 8,
+            "children": [],
+            "astId": "node:Root/Folder/File",
+            "range": {
+              "start": 40,
+              "end": 44
+            }
+          },
+          {
+            "name": "Other",
+            "directory": false,
+            "depth": 1,
+            "level": 4,
+            "children": [],
+            "astId": "node:Root/Other",
+            "range": {
+              "start": 49,
+              "end": 54
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "descriptions",
+      "source": "treeView-beta\nRoot/\n  app.cs ## Entry point",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "name": "Root",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "app.cs",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Root/app.cs",
+                "range": {
+                  "start": 22,
+                  "end": 43
+                },
+                "description": "Entry point"
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 19
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Root",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "app.cs",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Root/app.cs",
+                "range": {
+                  "start": 22,
+                  "end": 43
+                },
+                "description": "Entry point"
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 19
+            }
+          },
+          {
+            "name": "app.cs",
+            "directory": false,
+            "depth": 1,
+            "level": 2,
+            "children": [],
+            "astId": "node:Root/app.cs",
+            "range": {
+              "start": 22,
+              "end": 43
+            },
+            "description": "Entry point"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "icon",
+      "source": "treeView-beta\nRoot/\n  app.cs icon(fa:fa-file) ## Entry point",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "name": "Root",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "app.cs",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Root/app.cs",
+                "range": {
+                  "start": 22,
+                  "end": 60
+                },
+                "icon": "fa:fa-file",
+                "description": "Entry point"
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 19
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Root",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "app.cs",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Root/app.cs",
+                "range": {
+                  "start": 22,
+                  "end": 60
+                },
+                "icon": "fa:fa-file",
+                "description": "Entry point"
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 19
+            }
+          },
+          {
+            "name": "app.cs",
+            "directory": false,
+            "depth": 1,
+            "level": 2,
+            "children": [],
+            "astId": "node:Root/app.cs",
+            "range": {
+              "start": 22,
+              "end": 60
+            },
+            "icon": "fa:fa-file",
+            "description": "Entry point"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "headerLine",
+      "source": "treeView-beta Root\n  Child",
+      "error": true,
+      "model": {
+        "roots": [
+          {
+            "name": "Child",
+            "directory": false,
+            "depth": 0,
+            "level": 2,
+            "children": [],
+            "astId": "node:Child",
+            "range": {
+              "start": 21,
+              "end": 26
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Child",
+            "directory": false,
+            "depth": 0,
+            "level": 2,
+            "children": [],
+            "astId": "node:Child",
+            "range": {
+              "start": 21,
+              "end": 26
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "inconsistent",
+      "source": "treeView-beta\nRoot\n    Deep\n  Shallow",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "name": "Root",
+            "directory": false,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "Deep",
+                "directory": false,
+                "depth": 1,
+                "level": 4,
+                "children": [],
+                "astId": "node:Root/Deep",
+                "range": {
+                  "start": 23,
+                  "end": 27
+                }
+              },
+              {
+                "name": "Shallow",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Root/Shallow",
+                "range": {
+                  "start": 30,
+                  "end": 37
+                }
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 18
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Root",
+            "directory": false,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "Deep",
+                "directory": false,
+                "depth": 1,
+                "level": 4,
+                "children": [],
+                "astId": "node:Root/Deep",
+                "range": {
+                  "start": 23,
+                  "end": 27
+                }
+              },
+              {
+                "name": "Shallow",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Root/Shallow",
+                "range": {
+                  "start": 30,
+                  "end": 37
+                }
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 18
+            }
+          },
+          {
+            "name": "Deep",
+            "directory": false,
+            "depth": 1,
+            "level": 4,
+            "children": [],
+            "astId": "node:Root/Deep",
+            "range": {
+              "start": 23,
+              "end": 27
+            }
+          },
+          {
+            "name": "Shallow",
+            "directory": false,
+            "depth": 1,
+            "level": 2,
+            "children": [],
+            "astId": "node:Root/Shallow",
+            "range": {
+              "start": 30,
+              "end": 37
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "comments",
+      "source": "treeView-beta\nRoot\n  %% comment\n  Child",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "name": "Root",
+            "directory": false,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "Child",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Root/Child",
+                "range": {
+                  "start": 34,
+                  "end": 39
+                }
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 18
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Root",
+            "directory": false,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "Child",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Root/Child",
+                "range": {
+                  "start": 34,
+                  "end": 39
+                }
+              }
+            ],
+            "astId": "node:Root",
+            "range": {
+              "start": 14,
+              "end": 18
+            }
+          },
+          {
+            "name": "Child",
+            "directory": false,
+            "depth": 1,
+            "level": 2,
+            "children": [],
+            "astId": "node:Root/Child",
+            "range": {
+              "start": 34,
+              "end": 39
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "treeView-beta\naccTitle: Access\naccDescr: Description\ntitle Project\nProject/\n  src/\n    app.cs\n  README.md",
+      "error": false,
+      "model": {
+        "roots": [
+          {
+            "name": "Project",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "src",
+                "directory": true,
+                "depth": 1,
+                "level": 2,
+                "children": [
+                  {
+                    "name": "app.cs",
+                    "directory": false,
+                    "depth": 2,
+                    "level": 4,
+                    "children": [],
+                    "astId": "node:Project/src/app.cs",
+                    "range": {
+                      "start": 87,
+                      "end": 93
+                    }
+                  }
+                ],
+                "astId": "node:Project/src",
+                "range": {
+                  "start": 78,
+                  "end": 82
+                }
+              },
+              {
+                "name": "README.md",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Project/README.md",
+                "range": {
+                  "start": 96,
+                  "end": 105
+                }
+              }
+            ],
+            "astId": "node:Project",
+            "range": {
+              "start": 67,
+              "end": 75
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Project",
+            "directory": true,
+            "depth": 0,
+            "level": 0,
+            "children": [
+              {
+                "name": "src",
+                "directory": true,
+                "depth": 1,
+                "level": 2,
+                "children": [
+                  {
+                    "name": "app.cs",
+                    "directory": false,
+                    "depth": 2,
+                    "level": 4,
+                    "children": [],
+                    "astId": "node:Project/src/app.cs",
+                    "range": {
+                      "start": 87,
+                      "end": 93
+                    }
+                  }
+                ],
+                "astId": "node:Project/src",
+                "range": {
+                  "start": 78,
+                  "end": 82
+                }
+              },
+              {
+                "name": "README.md",
+                "directory": false,
+                "depth": 1,
+                "level": 2,
+                "children": [],
+                "astId": "node:Project/README.md",
+                "range": {
+                  "start": 96,
+                  "end": 105
+                }
+              }
+            ],
+            "astId": "node:Project",
+            "range": {
+              "start": 67,
+              "end": 75
+            }
+          },
+          {
+            "name": "src",
+            "directory": true,
+            "depth": 1,
+            "level": 2,
+            "children": [
+              {
+                "name": "app.cs",
+                "directory": false,
+                "depth": 2,
+                "level": 4,
+                "children": [],
+                "astId": "node:Project/src/app.cs",
+                "range": {
+                  "start": 87,
+                  "end": 93
+                }
+              }
+            ],
+            "astId": "node:Project/src",
+            "range": {
+              "start": 78,
+              "end": 82
+            }
+          },
+          {
+            "name": "app.cs",
+            "directory": false,
+            "depth": 2,
+            "level": 4,
+            "children": [],
+            "astId": "node:Project/src/app.cs",
+            "range": {
+              "start": 87,
+              "end": 93
+            }
+          },
+          {
+            "name": "README.md",
+            "directory": false,
+            "depth": 1,
+            "level": 2,
+            "children": [],
+            "astId": "node:Project/README.md",
+            "range": {
+              "start": 96,
+              "end": 105
+            }
+          }
+        ],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "title": "Project",
+        "titleAstId": "title",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "treeView-beta",
+      "error": false,
+      "model": {
+        "roots": [],
+        "nodes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "json-theme",
+      "source": "%%{init: {\"theme\":\"da\\u0072k\"}}%%\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "theme"
+      ],
+      "expected": "dark"
+    },
+    {
+      "id": "json-theme-key",
+      "source": "%%{init: {\"\\u0074heme\":\"dark\"}}%%\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "theme"
+      ],
+      "expected": "dark"
+    },
+    {
+      "id": "json-scoped-theme",
+      "source": "%%{init: {\"flowchart\":{\"\\u0074heme\":\"dark\"}}}%%\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "theme"
+      ],
+      "expected": "dark"
+    },
+    {
+      "id": "json-spacing-key",
+      "source": "%%{init: {\"flowchart\":{\"node\\u0053pacing\":90}}}%%\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "flowchart",
+        "nodeSpacing"
+      ],
+      "expected": 90
+    },
+    {
+      "id": "json-scope-key",
+      "source": "%%{init: {\"flow\\u0063hart\":{\"nodeSpacing\":90}}}%%\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "flowchart",
+        "nodeSpacing"
+      ],
+      "expected": 90
+    },
+    {
+      "id": "json-duplicate-key",
+      "source": "%%{init: {\"flowchart\":{\"nodeSpacing\":40,\"node\\u0053pacing\":90}}}%%\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "flowchart",
+        "nodeSpacing"
+      ],
+      "expected": 90
+    },
+    {
+      "id": "json-color",
+      "source": "%%{init: {\"theme\":\"base\",\"themeVariables\":{\"mainBkg\":\"\\u0023123456\"}}}%%\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "themeVariables",
+        "mainBkg"
+      ],
+      "expected": "#123456"
+    },
+    {
+      "id": "json-color-key",
+      "source": "%%{init: {\"theme\":\"base\",\"themeVariables\":{\"main\\u0042kg\":\"#123456\"}}}%%\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "themeVariables",
+        "mainBkg"
+      ],
+      "expected": "#123456"
+    },
+    {
+      "id": "json-prefix-quote",
+      "source": "%%{init: {\"sankey\":{\"prefix\":\"USD \\\"net\\\" \"}}}%%\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "USD \"net\" "
+    },
+    {
+      "id": "json-prefix-slash",
+      "source": "%%{init: {\"sankey\":{\"prefix\":\"USD\\/\"}}}%%\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "USD/"
+    },
+    {
+      "id": "json-prefix-backslash",
+      "source": "%%{init: {\"sankey\":{\"prefix\":\"C:\\\\orders\\\\ \"}}}%%\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "C:\\orders\\ "
+    },
+    {
+      "id": "json-prefix-astral",
+      "source": "%%{init: {\"sankey\":{\"prefix\":\"\\ud83d\\ude80 \"}}}%%\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "🚀 "
+    },
+    {
+      "id": "json-prefix-newline",
+      "source": "%%{init: {\"sankey\":{\"prefix\":\"USD\\nnet \"}}}%%\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "USD\nnet "
+    },
+    {
+      "id": "json-svg-key",
+      "source": "%%{init: {\"pie\":{\"useMax\\u0057idth\":false}}}%%\npie\n\"A\": 1",
+      "path": [
+        "pie",
+        "useMaxWidth"
+      ],
+      "expected": false
+    },
+    {
+      "id": "json-numeric-string",
+      "source": "%%{init: {\"xyChart\":{\"width\":\"5\\u00320\",\"height\":360}}}%%\nxychart\nbar [1,2]",
+      "path": [
+        "xyChart",
+        "width"
+      ],
+      "expected": "520"
+    },
+    {
+      "id": "yaml-theme-key",
+      "source": "---\nconfig:\n  \"\\u0074heme\": dark\n---\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "theme"
+      ],
+      "expected": "dark"
+    },
+    {
+      "id": "yaml-spacing-key",
+      "source": "---\nconfig:\n  flowchart:\n    \"node\\u0053pacing\": 90\n---\nflowchart TD\nA[Start] --> B[Finish]",
+      "path": [
+        "flowchart",
+        "nodeSpacing"
+      ],
+      "expected": 90
+    },
+    {
+      "id": "yaml-prefix-quote",
+      "source": "---\nconfig:\n  sankey:\n    prefix: \"USD \\\"net\\\" \"\n---\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "USD \"net\" "
+    },
+    {
+      "id": "yaml-prefix-apostrophe",
+      "source": "---\nconfig:\n  sankey:\n    prefix: 'it''s '\n---\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "it's "
+    },
+    {
+      "id": "yaml-prefix-backslash",
+      "source": "---\nconfig:\n  sankey:\n    prefix: 'C:\\orders\\ '\n---\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "C:\\orders\\ "
+    },
+    {
+      "id": "yaml-inline-apostrophe",
+      "source": "---\nconfig: {sankey: {prefix: 'it''s '}}\n---\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "it's "
+    },
+    {
+      "id": "yaml-prefix-hash",
+      "source": "---\nconfig:\n  sankey:\n    prefix: \"cost #net \" # outside\n---\nsankey-beta\nSource,Target,12",
+      "path": [
+        "sankey",
+        "prefix"
+      ],
+      "expected": "cost #net "
+    }
+  ]
+}

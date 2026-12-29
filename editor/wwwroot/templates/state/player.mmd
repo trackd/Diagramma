@@ -1,0 +1,16 @@
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Active: open file
+  state Active {
+    [*] --> Loading
+    Loading --> Playing: enough data
+    Playing --> Paused: space bar
+    Paused --> Playing: space bar
+    Playing --> Loading: data runs out
+  }
+  state next <<choice>>
+  Active --> next: end of file
+  next --> Active: more in the list
+  next --> Idle: list is empty
+  Active --> Failed: cannot read
+  Failed --> Idle: close message

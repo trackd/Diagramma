@@ -1,0 +1,579 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "wardley-beta\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "User",
+            "label": "User",
+            "drawn": {
+              "text": "User"
+            },
+            "x": 63,
+            "y": 95,
+            "className": "anchor",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:User"
+          },
+          {
+            "id": "Tea",
+            "label": "Tea",
+            "drawn": {
+              "text": "Tea"
+            },
+            "x": 61,
+            "y": 79,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:Tea"
+          },
+          {
+            "id": "Kettle",
+            "label": "Kettle",
+            "drawn": {
+              "text": "Kettle"
+            },
+            "x": 35,
+            "y": 43,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:Kettle"
+          }
+        ],
+        "links": [
+          {
+            "source": "User",
+            "target": "Tea",
+            "dashed": false,
+            "astId": "link:User->Tea"
+          },
+          {
+            "source": "Tea",
+            "target": "Kettle",
+            "dashed": false,
+            "astId": "link:Tea->Kettle"
+          }
+        ],
+        "trends": [],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "title": "Tea",
+        "drawnTitle": {
+          "text": "Tea"
+        },
+        "titleAstId": "title",
+        "warnings": []
+      }
+    },
+    {
+      "id": "bounds",
+      "source": "wardley-beta\ncomponent A [0.0,0.0]\ncomponent B [1.0,1.0]\nA -> B",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "drawn": {
+              "text": "A"
+            },
+            "x": 0,
+            "y": 0,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:A"
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "drawn": {
+              "text": "B"
+            },
+            "x": 100,
+            "y": 100,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:B"
+          }
+        ],
+        "links": [
+          {
+            "source": "A",
+            "target": "B",
+            "dashed": false,
+            "astId": "link:A->B"
+          }
+        ],
+        "trends": [],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "evolve",
+      "source": "wardley-beta\ncomponent A [0.5,0.2]\nevolve A 0.8",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "drawn": {
+              "text": "A"
+            },
+            "x": 20,
+            "y": 50,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:A"
+          }
+        ],
+        "links": [],
+        "trends": [
+          {
+            "nodeId": "A",
+            "targetX": 80,
+            "targetY": 50,
+            "astId": "evolve:A"
+          }
+        ],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "inertia",
+      "source": "wardley-beta\ncomponent A [0.5,0.2] inertia",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "drawn": {
+              "text": "A"
+            },
+            "x": 20,
+            "y": 50,
+            "className": "component",
+            "inertia": true,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:A"
+          }
+        ],
+        "links": [],
+        "trends": [],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "pipeline",
+      "source": "wardley-beta\ncomponent A [0.5,0.2]\npipeline A {\ncomponent B [0.4]\n}",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "drawn": {
+              "text": "A"
+            },
+            "x": 20,
+            "y": 50,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": true,
+            "astId": "node:A"
+          },
+          {
+            "id": "A_B",
+            "label": "B",
+            "drawn": {
+              "text": "B"
+            },
+            "x": 40,
+            "y": 50,
+            "className": "pipeline-component",
+            "inertia": false,
+            "inPipeline": true,
+            "isPipelineParent": false,
+            "astId": "node:A_B"
+          }
+        ],
+        "links": [],
+        "trends": [],
+        "pipelines": [
+          {
+            "nodeId": "A",
+            "componentIds": [
+              "A_B"
+            ],
+            "astId": "pipeline:A"
+          }
+        ],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "note",
+      "source": "wardley-beta\ncomponent A [0.5,0.2]\nnote \"Details\" [0.7,0.4]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "drawn": {
+              "text": "A"
+            },
+            "x": 20,
+            "y": 50,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:A"
+          }
+        ],
+        "links": [],
+        "trends": [],
+        "pipelines": [],
+        "notes": [
+          {
+            "text": "Details",
+            "drawn": {
+              "text": "Details"
+            },
+            "x": 40,
+            "y": 70,
+            "astId": "note:1"
+          }
+        ],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "wardley-beta\ncomponent A [0.5,0.2]\ncomponent A [0.8,0.6]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "drawn": {
+              "text": "A"
+            },
+            "x": 60,
+            "y": 80,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:A"
+          }
+        ],
+        "links": [],
+        "trends": [],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "forward",
+      "source": "wardley-beta\nA -> B\ncomponent A [0.5,0.2]\ncomponent B [0.8,0.6]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "drawn": {
+              "text": "A"
+            },
+            "x": 20,
+            "y": 50,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:A"
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "drawn": {
+              "text": "B"
+            },
+            "x": 60,
+            "y": 80,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:B"
+          }
+        ],
+        "links": [
+          {
+            "source": "A",
+            "target": "B",
+            "dashed": false,
+            "astId": "link:A->B"
+          }
+        ],
+        "trends": [],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unknown",
+      "source": "wardley-beta\ncomponent A [0.5,0.2]\nA -> Missing",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "drawn": {
+              "text": "A"
+            },
+            "x": 20,
+            "y": 50,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:A"
+          }
+        ],
+        "links": [
+          {
+            "source": "A",
+            "target": "Missing",
+            "dashed": false,
+            "astId": "link:A->Missing"
+          }
+        ],
+        "trends": [],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "WARDLEY_LINK_DROPPED",
+            "message": "The link `A -> Missing` is not drawn: `Missing` names no anchor or component.",
+            "range": {
+              "start": 35,
+              "end": 47
+            },
+            "astIds": [
+              "link:A->Missing"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "wardley-beta\ncomponent Wrong [x,y]\ncomponent Recovered [0.5,0.5]",
+      "error": true,
+      "model": {
+        "nodes": [
+          {
+            "id": "Recovered",
+            "label": "Recovered",
+            "drawn": {
+              "text": "Recovered"
+            },
+            "x": 50,
+            "y": 50,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:Recovered"
+          }
+        ],
+        "links": [],
+        "trends": [],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "wardley-beta\naccTitle: Access\naccDescr: Description\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "User",
+            "label": "User",
+            "drawn": {
+              "text": "User"
+            },
+            "x": 63,
+            "y": 95,
+            "className": "anchor",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:User"
+          },
+          {
+            "id": "Tea",
+            "label": "Tea",
+            "drawn": {
+              "text": "Tea"
+            },
+            "x": 61,
+            "y": 79,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:Tea"
+          },
+          {
+            "id": "Kettle",
+            "label": "Kettle",
+            "drawn": {
+              "text": "Kettle"
+            },
+            "x": 35,
+            "y": 43,
+            "className": "component",
+            "inertia": false,
+            "inPipeline": false,
+            "isPipelineParent": false,
+            "astId": "node:Kettle"
+          }
+        ],
+        "links": [
+          {
+            "source": "User",
+            "target": "Tea",
+            "dashed": false,
+            "astId": "link:User->Tea"
+          },
+          {
+            "source": "Tea",
+            "target": "Kettle",
+            "dashed": false,
+            "astId": "link:Tea->Kettle"
+          }
+        ],
+        "trends": [],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "title": "Tea",
+        "drawnTitle": {
+          "text": "Tea"
+        },
+        "titleAstId": "title",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "wardley-beta",
+      "error": false,
+      "model": {
+        "nodes": [],
+        "links": [],
+        "trends": [],
+        "pipelines": [],
+        "notes": [],
+        "annotations": [],
+        "accelerators": [],
+        "deaccelerators": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

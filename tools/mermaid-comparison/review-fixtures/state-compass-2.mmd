@@ -1,0 +1,11 @@
+---
+config:
+  layout: compass
+---
+stateDiagram-v2
+  direction LR
+  [*] --> Draft
+  Draft --> Review : submit
+  Review --> Draft : reject
+  Review --> Published : approve
+  Published --> [*]

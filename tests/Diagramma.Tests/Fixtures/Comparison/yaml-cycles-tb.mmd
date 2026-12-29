@@ -1,0 +1,8 @@
+yaml
+direction TB
+root: &r
+  name: Root
+  self: *r
+  child: &c
+    parent: *r
+copy: *c

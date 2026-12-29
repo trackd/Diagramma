@@ -1,0 +1,35 @@
+<Project Sdk="NetWasm.Sdk/0.17.1">
+  <!-- The live editor: a static page in wwwroot/ with the library compiled to WebAssembly beside it.
+         dotnet publish editor -c Release    the site is in editor/bin/Release/net10.0-netwasm/publish/wwwroot
+       NetWasm is a build tool only. The library itself has no dependencies. -->
+  <PropertyGroup>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <AssemblyName>Editor</AssemblyName>
+    <RootNamespace>Diagramma.Editor</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- A project of its own: the same calls on ordinary .NET. -->
+    <Compile Remove="DevServer/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/Diagramma/Diagramma.csproj" />
+  </ItemGroup>
+  <Target Name="PublishSite" AfterTargets="Publish">
+    <PropertyGroup>
+      <SiteDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)', 'wwwroot'))</SiteDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <SiteFile Include="wwwroot/**" />
+      <ModuleFile Include="$(PublishDir)browser/**" />
+    </ItemGroup>
+    <RemoveDir Directories="$(SiteDirectory)" />
+    <Copy SourceFiles="@(SiteFile)" DestinationFolder="$(SiteDirectory)%(RecursiveDir)" />
+    <Copy SourceFiles="@(ModuleFile)" DestinationFolder="$(SiteDirectory)browser/%(RecursiveDir)" />
+  </Target>
+</Project>

@@ -1,0 +1,577 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "labelType",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed,}@{labelType: text}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "typeLabel",
+      "source": "agentflow-beta\nA[Original]\nA@{labelType: string,}@{label: Changed}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "string",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "shape",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed,}@{shape: tool}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "three",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed,}@{labelType: string,}@{shape: tool}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "string",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "leadingComma",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed}@{, shape: tool}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "emptyBefore",
+      "source": "agentflow-beta\nA[Original]\nA@{}@{label: Changed}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "emptyAfter",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed}@{}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "emptyMiddle",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed,}@{}@{shape: tool}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "emptyMany",
+      "source": "agentflow-beta\nA[Original]\nA@{}@{}@{}@{label: Changed}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "coercion",
+      "source": "agentflow-beta\nA[Original]\nA@{label: [one, two],}@{shape: task}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "one,two",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{label: [one, two],}@{shape: task}"
+        }
+      ]
+    },
+    {
+      "id": "coercionType",
+      "source": "agentflow-beta\nA[Original]\nA@{label: [one, two],}@{labelType: text}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "one,two",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{label: [one, two],}@{labelType: text}"
+        }
+      ]
+    },
+    {
+      "id": "invalidType",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed,}@{labelType: unknown}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "markdown",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{label: Changed,}@{labelType: unknown}"
+        }
+      ]
+    },
+    {
+      "id": "badAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed,}@{payload: *missing}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "badTag",
+      "source": "agentflow-beta\nA[Original]\nA@{shape: tool,}@{label: Changed,}@{payload: !tag value}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "badList",
+      "source": "agentflow-beta\nA[Original]\nA@{label: [one, two],}@{payload: [*missing]}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "duplicate",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed,}@{label: Other}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "duplicateIgnored",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, payload: first,}@{payload: other}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "noSeparator",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed}@{labelType: text}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "noSeparatorShape",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed}@{shape: tool}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "multiline",
+      "source": "agentflow-beta\nA[Original]\nA@{\n label: Changed\n}@{\n labelType: text\n}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "multilineThree",
+      "source": "agentflow-beta\nA[Original]\nA@{\n labelType: string\n}@{\n label: Changed\n}@{\n shape: tool\n}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "string",
+          "shape": "fr-rect"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "multilineBad",
+      "source": "agentflow-beta\nA[Original]\nA@{\n label: Changed\n}@{\n payload: *missing\n}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "multilineDuplicate",
+      "source": "agentflow-beta\nA[Original]\nA@{\n label: Changed\n}@{\n label: Other\n}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracketBefore",
+      "source": "agentflow-beta\nA[Original]\nA[Bracket]@{label: Changed,}@{payload: *missing}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Bracket",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "previousStatement",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Previous}\nA@{label: Changed,}@{payload: *missing}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Previous",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "falsy",
+      "source": "agentflow-beta\nA[Original]\nA@{label: false,}@{labelType: text}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"Quoted: text\",}@{labelType: string}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Quoted: text",
+          "type": "string",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "emptyOnly",
+      "source": "agentflow-beta\nA[Original]\nA@{}@{}@{}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "shape": "rounded"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "shape": "rounded"
+        }
+      ],
+      "warnings": []
+    }
+  ]
+}

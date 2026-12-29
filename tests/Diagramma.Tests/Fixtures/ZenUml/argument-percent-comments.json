@@ -1,0 +1,1568 @@
+{
+  "cases": [
+    {
+      "id": "boundary-0-1-11-0",
+      "source": "zenuml\nApi.read('a %% )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "'a %% )\nb, second",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-0-1-11-1",
+      "source": "zenuml\nApi.read('a %% )\nb', second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "'a %% )\nb', second",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-0-2-11-0",
+      "source": "zenuml\nApi.read(`a %% )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "`a %% )\nb, second",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-0-2-11-1",
+      "source": "zenuml\nApi.read(`a %% )\nb`, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "`a %% )\nb`, second",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-1-1-11-0",
+      "source": "zenuml\nnew Entry('a %% )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "'a %% )\nb, second",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Entry",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-1-1-11-1",
+      "source": "zenuml\nnew Entry('a %% )\nb', second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "'a %% )\nb', second",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Entry",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-1-2-11-0",
+      "source": "zenuml\nnew Entry(`a %% )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "`a %% )\nb, second",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Entry",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-1-2-11-1",
+      "source": "zenuml\nnew Entry(`a %% )\nb`, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "`a %% )\nb`, second",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Entry",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-2-1-11-0",
+      "source": "zenuml\nif('a %% )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "'a %% )\nb, second",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "'a %% )\nb, second",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-2-1-11-1",
+      "source": "zenuml\nif('a %% )\nb', second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "'a %% )\nb', second",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "'a %% )\nb', second",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-2-2-11-0",
+      "source": "zenuml\nif(`a %% )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "`a %% )\nb, second",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "`a %% )\nb, second",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "boundary-2-2-11-1",
+      "source": "zenuml\nif(`a %% )\nb`, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "`a %% )\nb`, second",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "`a %% )\nb`, second",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-0-0",
+      "source": "zenuml\nApi.read(a %% ordinary )\n, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "a %% ordinary )\n, b",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-0-1",
+      "source": "zenuml\nApi.read(a %%{init: {\"theme\":\"dark\"}}%%, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "a %%{init: {\"theme\":\"dark\"}}%%, b",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-0-2",
+      "source": "zenuml\nApi.read(a %%{init: {\"theme\":\"dark\"}}%%\n, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "a %%{init: {\"theme\":\"dark\"}}%%\n, b",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-0-3",
+      "source": "zenuml\nApi.read(a %%{bad )\n, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "a %%{bad )\n, b){Store.load()}\nEnd.read()",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "UNCLOSED_DIRECTIVE",
+            "message": "This directive is never closed, so it takes the text after it. Add `}%%`.",
+            "range": {
+              "start": 18,
+              "end": 21
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "UNCLOSED_DIRECTIVE",
+          "message": "This directive is never closed, so it takes the text after it. Add `}%%`.",
+          "range": {
+            "start": 18,
+            "end": 21
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "ZENUML_INCOMPLETE",
+          "message": "Unclosed `(` in method arguments; expected `)`.",
+          "range": {
+            "start": 15,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "directive-0-4",
+      "source": "zenuml\nApi.read(a %%{init: {\"theme\":\"dark\"}}%% )\nEnd.read()){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "a %%{init: {\"theme\":\"dark\"}}%%",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 59,
+            "end": 60
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 73,
+            "end": 74
+          }
+        }
+      ]
+    },
+    {
+      "id": "directive-1-0",
+      "source": "zenuml\nnew Entry(a %% ordinary )\n, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "a %% ordinary )\n, b",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Entry",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-1-1",
+      "source": "zenuml\nnew Entry(a %%{init: {\"theme\":\"dark\"}}%%, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "a %%{init: {\"theme\":\"dark\"}}%%, b",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Entry",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-1-2",
+      "source": "zenuml\nnew Entry(a %%{init: {\"theme\":\"dark\"}}%%\n, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "a %%{init: {\"theme\":\"dark\"}}%%\n, b",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Entry",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-1-3",
+      "source": "zenuml\nnew Entry(a %%{bad )\n, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "a %%{bad )\n, b){Store.load()}\nEnd.read()",
+            "statements": []
+          }
+        ],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "UNCLOSED_DIRECTIVE",
+            "message": "This directive is never closed, so it takes the text after it. Add `}%%`.",
+            "range": {
+              "start": 19,
+              "end": 22
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "UNCLOSED_DIRECTIVE",
+          "message": "This directive is never closed, so it takes the text after it. Add `}%%`.",
+          "range": {
+            "start": 19,
+            "end": 22
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "ZENUML_INCOMPLETE",
+          "message": "Unclosed `(` in constructor arguments; expected `)`.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "directive-1-4",
+      "source": "zenuml\nnew Entry(a %%{init: {\"theme\":\"dark\"}}%% )\nEnd.read()){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "a %%{init: {\"theme\":\"dark\"}}%%",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 60,
+            "end": 61
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 74,
+            "end": 75
+          }
+        }
+      ]
+    },
+    {
+      "id": "directive-2-0",
+      "source": "zenuml\nif(a %% ordinary )\n, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "a %% ordinary )\n, b",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "a %% ordinary )\n, b",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-2-1",
+      "source": "zenuml\nif(a %%{init: {\"theme\":\"dark\"}}%%, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "a %%{init: {\"theme\":\"dark\"}}%%, b",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "a %%{init: {\"theme\":\"dark\"}}%%, b",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-2-2",
+      "source": "zenuml\nif(a %%{init: {\"theme\":\"dark\"}}%%\n, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "a %%{init: {\"theme\":\"dark\"}}%%\n, b",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "a %%{init: {\"theme\":\"dark\"}}%%\n, b",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "directive-2-3",
+      "source": "zenuml\nif(a %%{bad )\n, b){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "label": "a %%{bad )\n, b){Store.load()}\nEnd.read()",
+            "fragment": "alt",
+            "sections": [
+              {
+                "kind": "if",
+                "statements": [],
+                "label": "a %%{bad )\n, b){Store.load()}\nEnd.read()"
+              }
+            ]
+          }
+        ],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "UNCLOSED_DIRECTIVE",
+            "message": "This directive is never closed, so it takes the text after it. Add `}%%`.",
+            "range": {
+              "start": 12,
+              "end": 15
+            }
+          },
+          {
+            "severity": "warning",
+            "code": "ZENUML_INCOMPLETE",
+            "message": "Unclosed `(` in `if` condition; expected `)`.",
+            "range": {
+              "start": 9,
+              "end": 10
+            }
+          },
+          {
+            "severity": "warning",
+            "code": "ZENUML_INCOMPLETE",
+            "message": "`if` has no `{ \u2026 }` body yet; it is drawn empty.",
+            "range": {
+              "start": 7,
+              "end": 50
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "UNCLOSED_DIRECTIVE",
+          "message": "This directive is never closed, so it takes the text after it. Add `}%%`.",
+          "range": {
+            "start": 12,
+            "end": 15
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "ZENUML_INCOMPLETE",
+          "message": "Unclosed `(` in `if` condition; expected `)`.",
+          "range": {
+            "start": 9,
+            "end": 10
+          }
+        },
+        {
+          "severity": "warning",
+          "code": "ZENUML_INCOMPLETE",
+          "message": "`if` has no `{ \u2026 }` body yet; it is drawn empty.",
+          "range": {
+            "start": 7,
+            "end": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "directive-2-4",
+      "source": "zenuml\nif(a %%{init: {\"theme\":\"dark\"}}%% )\nEnd.read()){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `End`.",
+          "range": {
+            "start": 43,
+            "end": 46
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 67,
+            "end": 68
+          }
+        }
+      ]
+    }
+  ],
+  "reference": "13.0.0-beta.6"
+}

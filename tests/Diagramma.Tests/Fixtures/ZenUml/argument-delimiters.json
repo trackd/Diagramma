@@ -1,0 +1,345 @@
+{
+  "reference": "13.0.0-beta.6",
+  "provenance": "Both Mermaid 13 native model and Mermaid 12 official ZenUML extension retain structural parentheses inside single quotes and backticks.",
+  "baselineReference": "12.4.1",
+  "cases": [
+    {
+      "id": "arguments-call-3",
+      "source": "zenuml\nApi.read(`a) b`, c) {Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "`a",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected ``` after participant declaration.",
+          "range": {
+            "start": 21,
+            "end": 22
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 40,
+            "end": 41
+          }
+        }
+      ]
+    },
+    {
+      "id": "arguments-frame-3",
+      "source": "zenuml\nif(`a) b`, c) {Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `b`.",
+          "range": {
+            "start": 14,
+            "end": 15
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 34,
+            "end": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "arguments-create-3",
+      "source": "zenuml\nnew Entry(`a) b`, c) {Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "`a",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected ``` after participant declaration.",
+          "range": {
+            "start": 22,
+            "end": 23
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 41,
+            "end": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "arguments-call-4",
+      "source": "zenuml\nApi.read('a) b', c) {Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "'a",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `'` after participant declaration.",
+          "range": {
+            "start": 21,
+            "end": 22
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 40,
+            "end": 41
+          }
+        }
+      ]
+    },
+    {
+      "id": "arguments-frame-4",
+      "source": "zenuml\nif('a) b', c) {Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `b`.",
+          "range": {
+            "start": 14,
+            "end": 15
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 34,
+            "end": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "arguments-create-4",
+      "source": "zenuml\nnew Entry('a) b', c) {Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "'a",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `'` after participant declaration.",
+          "range": {
+            "start": 22,
+            "end": 23
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 41,
+            "end": 42
+          }
+        }
+      ]
+    }
+  ]
+}

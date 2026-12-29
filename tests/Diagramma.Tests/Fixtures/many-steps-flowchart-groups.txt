@@ -1,0 +1,270 @@
+flowchart TB
+N0["wwwwww wwwwwww w wwwwwwwwww wwwww wwwww ww ww"]
+N1["wwwwwwwwwww wwwwwwwwww wwwwwwwww ww wwwwwwwwww"]
+N2["wwwwww ww wwwwww wwww wwww ww wwwwwwwwwww ww ww"]
+N3["w wwwwww www wwwwww wwwwwwwww w wwwww wwwwwww ww"]
+N4["wwwwwww wwwwwwwww wwwwwwwwww wwwwwwwww www wwwwww"]
+N5["w w wwwwwww wwwwwwwwwww wwwwwwww wwwwwwwww wwww ww"]
+N6["wwwwwww wwww wwww ww ww wwwwwwww wwwwwwwww ww wwww"]
+N7["ww wwwwwwww wwwwwwwwwww wwwww wwwwwww wwwwww www www"]
+N8["wwwwwwww wwwwwwwwwww wwwwwwww wwwwwww w wwwww wwwwwww"]
+N9["ww www wwwww wwwwwwwww wwwwww wwww ww wwwwwww wwwwwwww"]
+N10["wwwwwwww wwwwww w w wwwwwwwwww ww wwwwwww ww wwwwwwwwww"]
+N11["www wwwwwwwww wwwwwwwww www wwww w w wwwwwww wwwwwwwwwww"]
+N12["wwwwwwwww ww wwwwww wwwww wwwwwwwww wwwwwwwwwww wwwwww ww"]
+N13["www wwwww ww wwwwwwww www wwwwwwwww wwwwwwwwwww wwwwwww ww"]
+N14["wwwwwwwww wwwwwwww wwwwwwwwww wwwwwwwwww wwwwwwww wwwwwwww"]
+N15["wwww wwwwwwwwwww wwwwwww ww ww wwwwww wwwwwwwwww wwwwwww www"]
+N16["w"]
+N17["ww"]
+N18["www"]
+N19["wwww"]
+N20["wwwww"]
+N21["wwwww"]
+N22["wwwwwww"]
+N23["wwwwww w"]
+N24["wwwwwwwww"]
+N25["wwwwww www"]
+N26["w www www w"]
+N27["wwwwwww wwww"]
+N28["w wwwwwwwww w"]
+N29["wwwwwww ww www"]
+N30["ww wwwww w wwww"]
+N31["wwwwwwww wwwwwww"]
+N32["ww wwwwwwwwwww ww"]
+N33["wwwwwwww wwww ww w"]
+N34["www wwwwwww wwwwwww"]
+N35["wwwwwwwww wwwwwwwwww"]
+N36["www ww www wwwwwww ww"]
+N37["wwwwwwwww wwwww wwwwww"]
+N38["wwww wwwwwwwww wwwwwwww"]
+N39["wwwwwwwwww w wwww www w"]
+N40["wwww wwww w wwwww wwwww w"]
+N41["wwwwwwwwww wwwwwww wwwwwww"]
+N42["wwwww wwwwwwwwwww wwwww www"]
+N43["wwwwwwwwwww www ww w wwwwwww"]
+N44["wwwww wwwwww wwwwwwwwww wwww"]
+N45["wwwwwwwwwww wwwwwwwww wwwwww w"]
+N46["wwwwww w www wwwwwwww ww wwwwww"]
+N47["w wwwww wwwwwwwwwww wwwwwwwwwww"]
+N48["wwwwww wwwwwwww wwwwwwww ww w www"]
+N49["w wwwwwwwwwww wwww wwww wwwwww www"]
+N50["wwwwwww www w wwwwwww wwwwwwwwwww w"]
+N51["ww wwwwwww wwwwwwwww wwwwwwwww wwwww"]
+N52["wwwwwww wwwwwwwwww wwwww wwwwwwwwwww"]
+N53["ww ww ww www wwww wwwwwwwww wwwwwwwwww"]
+N54["wwwwwwww wwwww wwwwwwwwww wwwww wwwwwww"]
+N55["www wwwwwwwww wwwwww wwwwwww www wwwwww"]
+N56["wwwwwwww w www wwwwwwwwww wwwwwwww wwwww"]
+N57["www wwww wwwwwwwwwww w ww www wwwwwwww www"]
+N58["wwwwwwwww wwwwwww wwwwwww wwww wwwwwww ww w"]
+N59["wwww wwwwwwwwww wwww wwwwww w wwwwwwwwwww ww"]
+N60["wwwwwwwww www w wwwwwwww wwwwww wwwwwwwwww ww"]
+N61["wwww wwwwww wwwwwwww wwwwwwwwwww wwwwwwwwwww w"]
+N62["wwwwwwwwww wwwwwwwww wwwww ww wwwww wwwwwww www"]
+N63["wwwww w ww wwww wwwwwwwwww wwwwww wwww wwwwwwww"]
+N64["wwwwwwwwww wwwww wwwwwwwwww wwwwwww wwww wwww www"]
+N65["wwwww wwwwwwww wwwwww wwwwwwwww wwwwwwwww www www"]
+N66["wwwwwwwwwww wwwwwwwwwww www wwwwwwwwwww www ww wwww"]
+N67["wwwwww www wwwwwwwwwww www wwwwwwww wwwwwwwwwww ww w"]
+N68["wwwwwwwwwww wwwwww wwwwwww wwwww ww wwwwwwwwww wwwwww"]
+N69["wwwwww wwwwwwwwww wwww wwwwwww wwwwwww wwwwwwww w wwww"]
+N70["w ww w wwwwwwwwww wwwwwwwwwww wwwwwww wwwwww www www ww"]
+N71["wwwwwww wwwww wwwwwwww w wwwww wwwwww wwwwwwwwwww wwwwww"]
+N72["w wwwwwwww wwwww www wwwwwwwwww wwww wwww www wwwwww wwww"]
+N73["wwwwwww w ww wwwwww wwww www wwwwwwwww wwwwwwww wwwwwwww w"]
+N74["ww wwww wwwwwwwww wwwwwwww wwwwwwwww ww www www wwwwwwwww w"]
+N75["wwwwwwww wwwwwww wwwwww wwwwwwwwww www wwwwwwwwwww wwwwwwww"]
+N76["w"]
+N77["ww"]
+N78["www"]
+N79["wwww"]
+N80["www w"]
+N81["wwwwww"]
+N82["wwww ww"]
+N83["wwwwwwww"]
+N84["wwww www"]
+N85["wwwwwwwwww"]
+N86["wwwww wwwww"]
+N87["wwwwwwwwwww"]
+N88["wwwww wwwww w"]
+N89["wwwwwwwwwww ww"]
+N0 -->|w| N1
+N0 -->|ww| N2
+N0 -->|www| N3
+N0 -.->|w ww| N4
+N0 -->|wwwww| N5
+N5 <-->|w w ww| N2
+N0 -->|wwwwwww| N6
+N0 -->|ww wwwww| N7
+N0 -->|wwwwwwww| N8
+N1 -->|ww www www| N9
+N2 -.->|wwwwwwww ww| N10
+N10 -->|www wwwwwwww| N5
+N3 -->|wwwwwwwww ww| N11
+N4 -->|www wwwww ww w| N12
+N5 -->|wwwwwwwww wwwww| N13
+N6 -->|w| N14
+N7 <-->|ww| N15
+N15 -.->|www| N7
+N8 -->|wwww| N16
+N9 -->|wwwww| N17
+N1 -->|wwwwww| N17
+N10 -->|wwwww w| N18
+N2 -->|wwwwwwww| N18
+N11 -->|wwwwww ww| N19
+N3 -.->|wwwwwwwwww| N19
+N12 -->|wwwwww wwww| N20
+N20 -->|w www www ww| N10
+N4 <-->|wwwwwww wwwww| N20
+N13 -->|w wwwwwwwww ww| N21
+N5 -->|wwwwwww ww wwww| N21
+N14 -->|w| N22
+N6 -.->|ww| N22
+N15 -->|ww| N23
+N7 -->|wwww| N23
+N16 -->|www w| N24
+N8 -->|wwwwww| N24
+N17 -->|www ww| N25
+N25 -->|wwwwwwww| N12
+N9 -.->|wwww wwww| N25
+N18 -->|wwwwwwwwww| N26
+N10 -->|wwww wwww w| N26
+N19 -->|wwwwwwwwww w| N27
+N11 -->|wwwww wwwwwww| N27
+N20 -->|wwwwwwwwwww ww| N28
+N12 -->|wwwww wwwwww ww| N28
+N21 -.->|w| N29
+N13 -->|ww| N29
+N22 -->|w w| N30
+N30 -->|wwww| N15
+N14 <-->|w www| N30
+N23 -->|wwwwww| N31
+N15 -->|ww wwww| N31
+N24 -.->|wwwwwww| N32
+N16 -->|ww ww ww| N32
+N25 -->|wwwwwwww w| N33
+N17 -->|www wwwwwww| N33
+N26 -->|wwwwwwww w w| N34
+N18 -->|www wwww wwww| N34
+N27 -->|wwwwwwwww wwww| N35
+N35 -.->|wwww wwwwwwwwww| N17
+N19 <-->|w| N35
+N28 -->|ww| N36
+N20 -->|www| N36
+N29 -->|wwww| N37
+N21 -->|wwwww| N37
+N30 -->|wwwww| N38
+N22 -.->|wwwwwww| N38
+N31 -->|wwwwww w| N39
+N23 -->|wwwwwwwww| N39
+N32 -->|wwwwww www| N40
+N40 -->|w ww w wwww| N20
+N24 <-->|wwwwwww wwww| N40
+N33 -->|w wwwwwwww ww| N41
+N25 -.->|wwwwwww w ww w| N41
+N34 -->|ww wwww wwwwwww| N42
+N26 -->|w| N42
+N35 -->|ww| N43
+N27 -->|www| N43
+N36 -->|www| N44
+N28 -->|wwwww| N44
+N37 -.->|www w| N45
+N45 -->|wwwwwww| N22
+N29 <-->|wwww www| N45
+N38 -->|wwwwwwwww| N46
+N30 -->|wwww www w| N46
+N39 -->|wwwwwwwwww| N47
+N31 -->|wwwww wwwwww| N47
+N40 -.->|wwwwwwwwwww w| N48
+N32 -->|wwwww wwwww ww| N48
+N41 -->|wwwwwwwwwww www| N49
+N33 -->|w| N49
+N42 -->|ww| N50
+N50 -->|www| N25
+N34 <-->|w ww| N50
+N43 -.->|wwwww| N51
+N35 -->|w wwww| N51
+N44 -->|wwwwwww| N52
+N36 -->|ww w www| N52
+N45 -->|wwwwwwww| N53
+N37 -->|ww wwwwwww| N53
+N46 -->|wwwwwwww ww| N54
+N38 -.->|www www wwww| N54
+N47 -->|wwwwwwwww www| N55
+N55 -->|www wwwwwwwww| N27
+N39 <-->|wwwwwwwww ww ww| N55
+N48 -->|w| N56
+N40 -->|ww| N56
+N49 -->|www| N57
+N41 -.->|wwww| N57
+N50 -->|wwwww| N58
+N42 -->|wwwwww| N58
+N51 -->|wwwww w| N59
+N43 -->|wwwwwwww| N59
+N52 -->|wwwwww ww| N60
+N60 -->|w w wwwwww| N30
+N44 -.->|wwwwww wwww| N60
+N53 -->|w wwwwwww ww| N61
+N45 -->|wwwwwww wwwww| N61
+N54 -->|ww www wwwwwww| N62
+N46 -->|wwwwwww wwwwww| N62
+N55 -->|w| N63
+N47 -->|ww| N63
+N56 -.->|www| N64
+N48 -->|wwww| N64
+N57 -->|www w| N65
+N65 -->|wwwwww| N32
+N49 <-->|wwww ww| N65
+N58 -->|wwwwwwww| N66
+N50 -->|wwww ww w| N66
+N59 -.->|wwwwwwwwww| N67
+N51 -->|wwwww wwwww| N67
+N60 -->|wwwwwwwwww w| N68
+N52 -->|wwwww wwww ww| N68
+N61 -->|wwwwwwwwwww ww| N69
+N53 -->|wwwwww wwwwwwww| N69
+N62 -->|w| N70
+N70 -.->|ww| N35
+N54 <-->|w w| N70
+N63 -->|wwww| N71
+N55 -->|w www| N71
+N64 -->|wwwwww| N72
+N56 -->|ww wwww| N72
+N65 -->|wwwwwwww| N73
+N57 -.->|ww wwwwww| N73
+N66 -->|wwwwwwww w| N74
+N58 -->|www ww wwww| N74
+N67 -->|wwwwwwwww ww| N75
+N75 -->|www wwwwwwww| N37
+N59 <-->|wwwwwwwww w ww| N75
+N68 -->|wwww wwww www w| N76
+N60 -.->|w| N76
+N69 -->|ww| N77
+N61 -->|www| N77
+N70 -->|wwww| N78
+N62 -->|wwwww| N78
+N71 -->|wwwww| N79
+N63 -->|wwwwwww| N79
+N72 -.->|wwwwww w| N80
+N80 -->|w wwwwwww| N40
+N64 <-->|wwwwww www| N80
+N73 -->|w wwwwww ww| N81
+N65 -->|wwwwwww wwww| N81
+N74 -->|ww ww wwww ww| N82
+N66 -->|wwwwwww wwwww| N82
+N75 -.->|ww wwwwwwww www| N83
+N67 -->|w| N83
+N76 -->|ww| N84
+N68 -->|www| N84
+N77 -->|www| N85
+N85 -->|wwwww| N42
+N69 <-->|www ww| N85
+N78 -.->|wwwwwww| N86
+N70 -->|wwww w w| N86
+N79 -->|wwwwwwwww| N87
+N71 -->|wwww wwwww| N87
+N80 -->|wwwwwwwwww| N88
+N72 -->|wwwww www ww| N88
+N81 -->|wwwwwwwwwww w| N89
+N73 -.->|wwwww wwwwwwww| N89

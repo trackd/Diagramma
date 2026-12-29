@@ -1,0 +1,242 @@
+using System.Buffers;
+using Diagramma.Imaging;
+using Diagramma.Rendering;
+using Diagramma.Text;
+
+namespace Diagramma.Mermaid;
+
+/// <summary>The outputs every diagram builder shares. Text given to a builder is literal: it can never become Mermaid syntax.</summary>
+/// <remarks>
+/// Builders are mutable and belong to one thread at a time, like <see cref="StringBuilder"/>. Every output can be asked for more
+/// than once, and the diagram can grow in between.
+/// </remarks>
+public abstract class MermaidBuilder {
+    [ThreadStatic] private static MermaidParserContext? t_context;
+
+    private protected MermaidBuilder(string keyword, SourceSyntax syntax) : this(new MermaidSource(keyword, syntax)) { }
+
+    /// <summary>A second view of the same diagram, with other methods.</summary>
+    private protected MermaidBuilder(MermaidSource source) => Source = source;
+
+    private protected MermaidSource Source { get; }
+
+    /// <summary>The container that elements added here stand in; zero for the diagram itself.</summary>
+    private protected int Container { get; init; }
+
+    /// <summary>The end of the sentence that says how to add an element that is used but missing.</summary>
+    private protected virtual string Missing => "first.";
+
+    /// <summary>Why the diagram cannot be written yet; null if it can.</summary>
+    private protected virtual string? Incomplete => null;
+
+    /// <summary>Writes what stands before the first element.</summary>
+    private protected virtual void Start() { }
+
+    /// <summary>Writes the end of the innermost block.</summary>
+    private protected virtual void Close(byte kind) { }
+
+    /// <summary>
+    /// Sets the title drawn with the diagram. In C#, <see cref="MermaidBuilderExtensions.Title"/> does the same and keeps a chain going.
+    /// </summary>
+    /// <param name="title">The title.</param>
+    public void SetTitle(string title) {
+        ArgumentNullException.ThrowIfNull(title);
+        Source.SetTitle(title);
+    }
+
+    /// <summary>
+    /// Replaces the diagram's Mermaid settings, which are written as the <c>config</c> of its front matter. In C#,
+    /// <see cref="MermaidBuilderExtensions.Settings"/> does the same and keeps a chain going.
+    /// </summary>
+    /// <param name="settings">The settings, or null for none.</param>
+    public void SetSettings(MermaidSettings? settings) => Source.SetSettings(settings);
+
+    /// <summary>
+    /// Adds Mermaid source as written, for a feature the builder does not have. It is not checked or escaped, so never pass
+    /// untrusted text. A sequence diagram gets it at this point of the script, the other diagrams after their last statement.
+    /// In C#, <see cref="MermaidBuilderExtensions.Raw"/> does the same and keeps a chain going.
+    /// </summary>
+    /// <param name="source">The Mermaid source.</param>
+    public void AddRaw(string source) {
+        ArgumentNullException.ThrowIfNull(source);
+        WriteRaw(source);
+    }
+
+    private protected virtual void WriteRaw(string source) => SourceWriter.Raw(Source.Tail, source);
+
+    internal void CloseScope(int depth, byte kind) {
+        if (Source.Depth != depth)
+            throw new InvalidOperationException("End each block once, the innermost first.");
+        Close(kind);
+    }
+
+    /// <summary>Empties the builder and keeps its memory, so that the next diagram of about the same size needs no more.</summary>
+    /// <remarks>The settings stay. Parts of the diagram, such as a subgraph kept in a variable, are gone with it.</remarks>
+    /// <exception cref="InvalidOperationException">This is only a part of a diagram.</exception>
+    public void Clear() {
+        if (Container != 0)
+            throw new InvalidOperationException("Clear the diagram itself, not a part of it.");
+        Source.Clear();
+        Start();
+    }
+
+    /// <summary>The Mermaid source.</summary>
+    public string ToMermaid() {
+        ThrowIfIncomplete();
+        return Source.ToText(Missing);
+    }
+
+    /// <summary>The Mermaid source, as <see cref="ToMermaid"/> gives it.</summary>
+    public override string ToString() => ToMermaid();
+
+    /// <summary>Writes the Mermaid source to a buffer, without creating a string.</summary>
+    public void WriteTo(IBufferWriter<char> destination) {
+        ArgumentNullException.ThrowIfNull(destination);
+        TextBufferWriter output = Write();
+        try {
+            destination.Write(output.WrittenSpan);
+        }
+        finally {
+            TextBufferWriter.Return(output);
+        }
+    }
+
+    /// <summary>Writes the Mermaid source to a file, the console or another writer, without creating a string.</summary>
+    public void WriteTo(TextWriter destination) {
+        ArgumentNullException.ThrowIfNull(destination);
+        TextBufferWriter output = Write();
+        try {
+            destination.Write(output.WrittenSpan);
+        }
+        finally {
+            TextBufferWriter.Return(output);
+        }
+    }
+
+    /// <summary>Arranges the diagram for drawing.</summary>
+    /// <param name="theme">
+    /// The colours and fonts. They win over a theme in the diagram's settings; when null, the settings' theme is used, or else
+    /// that of <paramref name="layout"/>, or else Mermaid's own look.
+    /// </param>
+    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <exception cref="MermaidException">Raw source is invalid, or the diagram exceeds a layout limit. The message quotes the line of the written source.</exception>
+    public PixelScene Arrange(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null) {
+        LayoutSettings options = Options(theme, width, layout);
+        TextBufferWriter output = Write();
+        try {
+            if (SceneParser.RefusedForPixels(output.WrittenSpan.Length, options.Security))
+                throw MermaidException.From(output.ToString(), [SceneParser.Refusal(DiagnosticCode.SourceOverSecurityLimit, output.WrittenSpan.Length, options.Security)]);
+            MermaidDocument document = (t_context ??= new MermaidParserContext()).Parse(output.WrittenSpan);
+            return SceneParser.Arrange(document, options)
+                ?? throw MermaidException.From(output.ToString(), document.Diagnostics);
+        }
+        finally {
+            TextBufferWriter.Return(output);
+        }
+    }
+
+    /// <summary>Draws the diagram as an SVG document, within the links and the length that the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
+    /// <inheritdoc cref="Arrange" path="/param"/>
+    /// <inheritdoc cref="Arrange" path="/exception"/>
+    public string ToSvg(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null) =>
+        new ImageRenderer().RenderSvg(Arrange(theme, width, layout), new ImageOptions { Security = layout?.Security });
+
+    /// <summary>Draws the diagram as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
+    /// <inheritdoc cref="Arrange" path="/param"/>
+    /// <inheritdoc cref="Arrange" path="/exception"/>
+    public byte[] ToPng(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null) =>
+        new ImageRenderer().RenderPng(Arrange(theme, width, layout), new ImageOptions { Security = layout?.Security });
+
+    /// <summary>Draws the diagram as text that a terminal shows as an image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
+    /// <param name="theme">
+    /// The colours and fonts. They win over a theme in the diagram's settings; when null, the settings' theme is used, or else
+    /// that of <paramref name="layout"/>, or else Mermaid's own look.
+    /// </param>
+    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="protocol">What the terminal supports: sixel, kitty or iTerm2.</param>
+    /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <inheritdoc cref="Arrange" path="/exception"/>
+    public string ToTerminal(DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null) =>
+        new ImageRenderer().RenderToString(Arrange(theme, width, layout), new ImageOptions { Protocol = protocol, Security = layout?.Security });
+
+    /// <summary>Draws the diagram as terminal text: box drawing in cells, as Mermaid 13's text output.</summary>
+    /// <param name="width">The columns to fit into, at least 8; when null, those of <paramref name="layout"/>, 80 by default.</param>
+    /// <param name="charset">
+    /// The glyphs: Unicode box drawing or ASCII. When null, the diagram's own <c>ascii.charset</c> setting, or else Unicode.
+    /// </param>
+    /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <exception cref="MermaidException">Raw source is invalid, over a limit, or Diagramma cannot draw it as cells.</exception>
+    public string ToText(int? width = null, CellCharset? charset = null, TextLayoutOptions? layout = null) {
+        layout ??= TextLayoutOptions.Default;
+        int columns = width ?? layout.Width;
+        ArgumentOutOfRangeException.ThrowIfLessThan(columns, 8, nameof(width));
+        TextBufferWriter output = Write();
+        try {
+            if (SceneParser.Refused(output.WrittenSpan.Length, layout.Security) is { } limit)
+                throw MermaidException.From(output.ToString(), [SceneParser.Refusal(limit, output.WrittenSpan.Length, layout.Security)]);
+            MermaidDocument document = (t_context ??= new MermaidParserContext()).Parse(output.WrittenSpan);
+            if (!SceneParser.TryLower(document, columns, layout.Culture, layout.Now, layout.Security, out TextScene? scene))
+                throw MermaidException.From(output.ToString(), document.Diagnostics);
+            return charset is { } chosen ? scene!.ToText(chosen) : scene!.ToText();
+        }
+        finally {
+            TextBufferWriter.Return(output);
+        }
+    }
+
+    /// <summary>The layout for an output: the theme and the width given here go before the options' own.</summary>
+    internal static LayoutSettings Options(DiagramTheme? theme, float? width, PixelLayoutOptions? layout) {
+        LayoutSettings options = layout;
+        options = options with { AvailableWidth = width ?? options.AvailableWidth };
+        // A theme given here wins over one in the source; otherwise the source's own theme still replaces the default.
+        return theme is not null ? options with { Theme = theme, UseSourceTheme = false } : options;
+    }
+
+    private void ThrowIfIncomplete() {
+        if (Incomplete is { } message)
+            throw new InvalidOperationException(message);
+    }
+
+    private TextBufferWriter Write() {
+        ThrowIfIncomplete();
+        TextBufferWriter output = TextBufferWriter.Rent();
+        try {
+            Source.WriteTo(output, Missing);
+            return output;
+        }
+        catch {
+            TextBufferWriter.Return(output);
+            throw;
+        }
+    }
+}
+
+/// <summary>What every diagram builder can be given. These are extension methods so that a chain keeps the builder's own type.</summary>
+public static class MermaidBuilderExtensions {
+    /// <summary>Sets the title drawn with the diagram.</summary>
+    public static TBuilder Title<TBuilder>(this TBuilder builder, string title) where TBuilder : MermaidBuilder {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.SetTitle(title);
+        return builder;
+    }
+
+    /// <summary>Replaces the diagram's Mermaid settings, which are written as the <c>config</c> of its front matter.</summary>
+    /// <param name="builder">The diagram.</param>
+    /// <param name="settings">The settings, or null for none.</param>
+    public static TBuilder Settings<TBuilder>(this TBuilder builder, MermaidSettings? settings) where TBuilder : MermaidBuilder {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.SetSettings(settings);
+        return builder;
+    }
+
+    /// <summary>
+    /// Adds Mermaid source as written, for a feature the builder does not have. It is not checked or escaped, so never pass
+    /// untrusted text. A sequence diagram gets it at this point of the script, the other diagrams after their last statement.
+    /// </summary>
+    public static TBuilder Raw<TBuilder>(this TBuilder builder, string source) where TBuilder : MermaidBuilder {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.AddRaw(source);
+        return builder;
+    }
+}

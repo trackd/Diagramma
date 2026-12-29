@@ -1,0 +1,403 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Text;
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Cartesian;
+using Diagramma.Mermaid.Diagrams.Flowchart;
+using Diagramma.Mermaid.Diagrams.Gantt;
+using Diagramma.Mermaid.Diagrams.Pie;
+using Diagramma.Mermaid.Syntax;
+
+namespace Diagramma.Editor;
+
+/// <summary>
+/// Writes a diagram as calls of the library's builder. What the builder has no call for goes through <c>Raw</c>, with the ids
+/// the builder gives; what that cannot hold either is named in a comment.
+/// </summary>
+internal abstract class CSharpDiagram(DiagramModel model, CSharpCode code) {
+    private readonly StringBuilder _raw = new();
+    private readonly Dictionary<string, string> _ids = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _names = new(StringComparer.Ordinal);
+    private int _known;
+
+    protected DiagramModel Model { get; } = model;
+    protected CSharpCode Code { get; } = code;
+
+    /// <summary>The names the program adds, in that order: another order can give other ids.</summary>
+    private List<string> Names { get; } = [];
+
+    /// <summary>The call that makes the builder.</summary>
+    protected abstract string Factory { get; }
+
+    /// <summary>Writes the diagram's own calls.</summary>
+    protected abstract void Write();
+
+    /// <summary>Adds the elements to a builder whose source says how it names them, each with its label from <paramref name="label"/>.</summary>
+    protected abstract string Declare(List<string> names, Func<int, string> label);
+
+    /// <summary>What stands around an id where <see cref="Declare"/> wrote it.</summary>
+    protected virtual (string Before, string After) IdBetween => ("", "[\"");
+
+    public static string Write(MermaidDocument document, CSharpCode code) {
+        var model = new DiagramModel(document);
+        CSharpDiagram? diagram = model.Type switch {
+            "flowchart" => new CSharpFlowchart(model, code),
+            "sequence" => new CSharpSequence(model, code),
+            "class" => new CSharpClasses(model, code),
+            "state" => new CSharpStates(model, code),
+            "er" => new CSharpEntities(model, code),
+            "gantt" => new CSharpGantt(model, code),
+            "pie" => new CSharpPie(model, code),
+            "xychart" => new CSharpXyChart(model, code),
+            _ => null,
+        };
+        code.Using<MermaidBuilder>();
+        if (diagram is null) {
+            code.Note($"There is no builder for this type ({model.Type}), so the program draws the Mermaid source.");
+            return code.FinishSource(document.Source);
+        }
+        diagram.WriteSettings();
+        diagram.Write();
+        diagram.EndRaw();
+        return code.Finish($"{CSharpNames.Mermaid}.{diagram.Factory}");
+    }
+
+    protected static string Text(string text) => CSharpText.Literal(text);
+
+    protected static bool IsMarkdown(TextForm form) => (form & TextForm.Markdown) != 0;
+
+    protected static string? Named(string argument, string? value) => string.IsNullOrEmpty(value) ? null : $"{argument}: {value}";
+
+    /// <summary>A label as it is read. Tags, icons and formulas are not text, so they are none for a builder: see <see cref="IsMarkup"/>.</summary>
+    protected static string Decode(ReadOnlySpan<char> label) => MermaidText.Decode(label);
+
+    /// <summary>Whether a label holds what a builder would show as text: a tag other than a line break, an icon or a formula.</summary>
+    protected static bool IsMarkup(ReadOnlySpan<char> label) {
+        if (label.Contains("$$", StringComparison.Ordinal) || label.Contains(":fa", StringComparison.Ordinal))
+            return true;
+        for (int at; (at = label.IndexOf('<')) >= 0 && at + 1 < label.Length;) {
+            label = label[(at + 1)..];
+            if ((char.IsAsciiLetter(label[0]) || label[0] == '/') && !label.StartsWith("br", StringComparison.OrdinalIgnoreCase) && label.Contains('>'))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>The diagram's direction as an argument; empty for the one that is meant without it.</summary>
+    protected string Direction() => Model.Direction switch {
+        "LR" => Of(DiagramDirection.LeftToRight),
+        "RL" => Of(DiagramDirection.RightToLeft),
+        "BT" => Of(DiagramDirection.BottomToTop),
+        _ => "",
+    };
+
+    /// <summary>A value of an enum, whose namespace the program then needs.</summary>
+    protected string Of<T>(T value) where T : struct, Enum {
+        Code.Using<T>();
+        return $"{CSharpNames.Of<T>().Name}.{value}";
+    }
+
+    /// <summary>The id the builder gives a name in the source it writes.</summary>
+    protected string Id(string name) {
+        if (_known != Names.Count) {
+            _known = Names.Count;
+            (string before, string after) = IdBetween;
+            // The label says which name a line is for.
+            string source = Declare(Names, i => string.Create(CultureInfo.InvariantCulture, $"?{i}?"));
+            foreach (ReadOnlySpan<char> line in source.AsSpan().EnumerateLines()) {
+                int mark = line.IndexOf('?');
+                if (mark < 0 || !int.TryParse(line[(mark + 1)..line.LastIndexOf('?')], NumberStyles.None, CultureInfo.InvariantCulture, out int at))
+                    continue;
+                int start = line.IndexOf(before) + before.Length, end = after.Length == 0 ? line.Length : start + line[start..].IndexOf(after);
+                _ids[Names[at]] = line[start..end].ToString();
+            }
+        }
+        return _ids.GetValueOrDefault(name, name);
+    }
+
+    protected bool IsKnown(string name) => _names.Contains(name);
+
+    protected void AddName(string name) {
+        if (_names.Add(name))
+            Names.Add(name);
+    }
+
+    /// <summary>A line of Mermaid for the one <c>Raw</c> at the end.</summary>
+    protected void Raw(ReadOnlySpan<char> line, string? note = null) {
+        _raw.Append(line).Append('\n');
+        if (note is not null)
+            Code.Note(note);
+    }
+
+    /// <summary>Source with the builder's ids for the names in <paramref name="names"/>.</summary>
+    protected string Rewrite(SourceSpan span, params ReadOnlySpan<SourceSpan> names) {
+        string source = Model.Document.Source;
+        var text = new StringBuilder();
+        int at = span.Start;
+        foreach (SourceSpan name in names) {
+            if (name.IsEmpty || name.Start < at || name.End > span.End)
+                continue;
+            text.Append(source, at, name.Start - at).Append(Id(name.Of(source).ToString()));
+            at = name.End;
+        }
+        return text.Append(source, at, span.End - at).ToString();
+    }
+
+    private void EndRaw() {
+        if (_raw.Length > 0)
+            Code.Call(CSharpNames.Raw, Code.Source(_raw.ToString()));
+    }
+
+    /// <summary>Writes the statements that several types share; false for any other.</summary>
+    protected bool TryShared(SyntaxNode node) {
+        const string Classes = "The builders have no call for classDef and class: Raw has them.";
+        const string Accessible = "The builders have no call for accTitle and accDescr: Raw has them.";
+        switch (node.Kind) {
+            case SyntaxKind.Directive:
+                if (node.As<Directive>().Name is not ("init" or "initialize"))
+                    RawStatement(node.Text.ToString(), null);
+                return true;
+            case SyntaxKind.AccessibleTitle or SyntaxKind.AccessibleDescription:
+                RawStatement(node.Text.ToString(), Accessible);
+                return true;
+            case SyntaxKind.Title:
+                return true; // written with the settings
+            case SyntaxKind.StyleClassDefinition:
+                RawStatement(node.Text.ToString(), Classes);
+                return true;
+            case SyntaxKind.StyleClassAssignment: {
+                var assignment = node.As<StyleClassAssignment>();
+                RawStatement(assignment.IsCssClass ? $"cssClass \"{Ids(assignment.Targets)}\" {assignment.ClassesSpan.Of(Model.Document.Source)}" : $"class {Ids(assignment.Targets)} {assignment.ClassesSpan.Of(Model.Document.Source)}", Classes);
+                return true;
+            }
+            case SyntaxKind.StyleStatement: {
+                var style = node.As<StyleStatement>();
+                if (Model.Type != "flowchart" || !TryStyle(style.Declarations, out string? given) || !AllKnown(style.Targets)) {
+                    RawStatement($"style {Ids(style.Targets)} {style.Value}", Model.Type == "flowchart"
+                        ? "MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles." : "Only the flowchart's builder has a call for style: Raw has the others.");
+                    return true;
+                }
+                var names = new List<string?> { given };
+                foreach (SourceSpan name in style.Targets)
+                    names.Add(Text(name.Of(Model.Document.Source).ToString()));
+                Code.Call(CSharpNames.Style, names.ToArray());
+                return true;
+            }
+            case SyntaxKind.Click:
+                WriteClick(node);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>A whole statement for <c>Raw</c>; a sequence diagram has it where it stands.</summary>
+    protected virtual void RawStatement(string statement, string? note) => Raw(statement, note);
+
+    protected string ClassesOf(string name, SyntaxNode node) {
+        var classes = new StringBuilder();
+        foreach (SyntaxNode child in node.Children()) {
+            if (child.Kind == SyntaxKind.StyleClassReference)
+                classes.Append(classes.Length == 0 ? "" : "\n").Append(Model.Type == "class" ? $"cssClass \"{Id(name)}\" {child.As<StyleClassReference>().Name}" : $"class {Id(name)} {child.As<StyleClassReference>().Name}");
+        }
+        return classes.ToString();
+    }
+
+    private void WriteClick(SyntaxNode node) {
+        var click = node.As<Click>();
+        string source = Model.Document.Source;
+        string? tooltip = click.HasTooltip ? Text(Decode(click.Tooltip)) : null;
+        bool isPlain = click.Action == ClickAction.Link && click.Window != LinkTarget.Unknown && AllKnown(click.Targets) && !(click.HasTooltip && IsMarkup(click.Tooltip));
+        if (!isPlain) {
+            RawStatement(Rewrite(node.Span, click.TargetSpan), "The builders have no call for click with a function: Raw has it.");
+            return;
+        }
+        MermaidLinkTarget target = click.Window switch {
+            LinkTarget.Self => MermaidLinkTarget.Self,
+            LinkTarget.Blank => MermaidLinkTarget.Blank,
+            LinkTarget.Parent => MermaidLinkTarget.Parent,
+            LinkTarget.Top => MermaidLinkTarget.Top,
+            _ => MermaidLinkTarget.Default,
+        };
+        if (target != MermaidLinkTarget.Default && Model.Type == "state") {
+            Code.Lost("A state's link has no target window in the builder.");
+            target = MermaidLinkTarget.Default;
+        }
+        foreach (SourceSpan name in click.Targets) {
+            Code.Call(CSharpNames.Link, Text(name.Of(source).ToString()), Text(Decode(click.Value)), tooltip,
+                target == MermaidLinkTarget.Default ? null : tooltip is null ? $"{CSharpNames.Target}: {Of(target)}" : Of(target));
+        }
+    }
+
+    protected string Ids(NameList names) {
+        var ids = new List<string>();
+        foreach (SourceSpan name in names)
+            ids.Add(Id(name.Of(Model.Document.Source).ToString()));
+        return string.Join(',', ids);
+    }
+
+    private bool AllKnown(NameList names) {
+        foreach (SourceSpan name in names) {
+            if (!IsKnown(name.Of(Model.Document.Source).ToString()))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>The style declarations as a <see cref="MermaidStyle"/>; false when it has no place for one of them.</summary>
+    protected static bool TryStyle(SyntaxChildren declarations, [NotNullWhen(true)] out string? style) {
+        style = null;
+        string fill = "", stroke = "", text = "", width = "", marks = "";
+        foreach (SyntaxNode node in declarations) {
+            if (node.Kind != SyntaxKind.StyleDeclaration)
+                continue;
+            var declaration = node.As<StyleDeclaration>();
+            ReadOnlySpan<char> value = declaration.Value.Trim();
+            if (declaration.IsImportant)
+                return false;
+            switch (declaration.Property) {
+                case "fill" or "stroke" or "color" when TryColor(value, out int rgb, out byte alpha) && alpha == 255:
+                    string color = CSharpText.Color(rgb);
+                    (fill, stroke, text) = declaration.Property switch { "fill" => (color, stroke, text), "stroke" => (fill, color, text), _ => (fill, stroke, color) };
+                    break;
+                case "stroke-width" when int.TryParse(value.EndsWith("px") ? value[..^2] : value, NumberStyles.None, CultureInfo.InvariantCulture, out int pixels) && pixels is > 0 and < 1000:
+                    width = pixels.ToString(CultureInfo.InvariantCulture);
+                    break;
+                case "stroke-dasharray" when value is "5 5" or "5" or "5,5":
+                    marks += $", {CSharpNames.Dashed} = true";
+                    break;
+                case "font-weight" when value is "bold" or "700":
+                    marks += $", {CSharpNames.Bold} = true";
+                    break;
+                default:
+                    return false;
+            }
+        }
+        string parts = Part(CSharpNames.Fill, fill) + Part(CSharpNames.Stroke, stroke) + Part(CSharpNames.TextColor, text) + Part(CSharpNames.StrokeWidth, width) + marks;
+        if (parts.Length == 0)
+            return false;
+        style = $"new {CSharpNames.StyleType} {{ {parts[2..]} }}";
+        return true;
+
+        static string Part(string name, string value) => value.Length == 0 ? "" : $", {name} = {value}";
+    }
+
+    /// <summary>A colour as <c>#rgb</c>, by its name or as <c>rgb(…)</c>.</summary>
+    protected static bool TryColor(ReadOnlySpan<char> text, out int rgb, out byte alpha) {
+        (rgb, alpha) = (0, 255);
+        if (text.StartsWith("#")) {
+            bool isHex = Diagramma.Text.TextColor.TryParse(text, out Diagramma.Text.TextColor hex);
+            rgb = hex.Rgb;
+            return isHex;
+        }
+        if (text.StartsWith("rgb", StringComparison.OrdinalIgnoreCase) && text.IndexOf('(') is var open and > 0 && text[^1] == ')') {
+            Span<Range> parts = stackalloc Range[5];
+            ReadOnlySpan<char> inner = text[(open + 1)..^1];
+            int count = inner.Split(parts, ',', StringSplitOptions.TrimEntries);
+            if (count is not (3 or 4))
+                return false;
+            foreach (Range part in parts[..3]) {
+                if (!byte.TryParse(inner[part], NumberStyles.None, CultureInfo.InvariantCulture, out byte channel))
+                    return false;
+                rgb = rgb << 8 | channel;
+            }
+            if (count == 3)
+                return true;
+            bool isOpacity = double.TryParse(inner[parts[3]], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double opacity) && opacity <= 1;
+            alpha = isOpacity ? (byte)Math.Round(opacity * 255) : (byte)255;
+            return isOpacity;
+        }
+        var named = System.Drawing.Color.FromName(text.ToString());
+        rgb = named.ToArgb() & 0xffffff;
+        return named is { IsKnownColor: true, IsSystemColor: false, A: 255 };
+    }
+
+    /// <summary>The title that a statement gives.</summary>
+    private string Title() {
+        foreach (SyntaxNode node in Model.Nodes) {
+            if (node.Kind == SyntaxKind.Title) {
+                ReadOnlySpan<char> title = node.As<Title>().Text;
+                return Decode(Model.Type == "pie" && title is ['"', .. var quoted, '"'] ? quoted : title);
+            }
+        }
+        return "";
+    }
+
+    private static bool IsName(string key) {
+        foreach (char c in key) {
+            if (!char.IsAsciiLetterOrDigit(c) && c != '_')
+                return false;
+        }
+        return key.Length > 0;
+    }
+
+    private void WriteSettings() {
+        List<ConfigValue> settings = new ConfigEdit(Model.Document).Settings();
+        var given = new List<string>();
+        string section = Model.Type;
+        string? family = null, size = null, curve = null, theme = null;
+        var variables = new List<string>();
+        for (int i = settings.Count - 1; i >= 0; i--) {
+            ConfigValue setting = settings[i];
+            bool taken = true;
+            switch (setting.Key) {
+                case "theme" when Enum.TryParse(setting.Text.Replace("-", "", StringComparison.Ordinal), ignoreCase: true, out MermaidTheme known) && char.IsAsciiLetter(setting.Text[0]):
+                    theme = $"{CSharpNames.Theme} = {Of(known)}";
+                    break;
+                case "fontFamily" when setting.Children is null:
+                    family = $"{CSharpNames.FontFamily} = {Text(setting.Text)}";
+                    break;
+                case "themeVariables" when setting.Children is { } inner:
+                    for (int at = 0; at < inner.Count; at++) {
+                        ConfigValue variable = inner[at];
+                        if (variable.Children is not null || !IsName(variable.Key) || variable.Written.StartsWith('['))
+                            continue;
+                        if (variable.Key == "fontSize" && variable.Text.EndsWith("px", StringComparison.Ordinal) && int.TryParse(variable.Text.AsSpan(0, variable.Text.Length - 2), NumberStyles.None, CultureInfo.InvariantCulture, out int pixels) && pixels > 0)
+                            size = string.Create(CultureInfo.InvariantCulture, $"{CSharpNames.FontSize} = {pixels}");
+                        else
+                            variables.Add($"[{Text(variable.Key)}] = {Text(variable.Text)},");
+                        inner.RemoveAt(at--);
+                    }
+                    taken = inner.Count == 0;
+                    break;
+                case "flowchart" or "state" when setting.Key == section && setting.Children is { } inner:
+                    int found = inner.FindIndex(entry => entry.Key == "curve");
+                    if (found >= 0 && Enum.TryParse(inner[found].Text, ignoreCase: true, out MermaidCurve line) && char.IsAsciiLetter(inner[found].Text[0])) {
+                        curve = $"{CSharpNames.Curve} = {Of(line)}";
+                        inner.RemoveAt(found);
+                    }
+                    taken = inner.Count == 0;
+                    break;
+                default:
+                    taken = false;
+                    break;
+            }
+            if (taken)
+                settings.RemoveAt(i);
+        }
+        foreach (string? part in (ReadOnlySpan<string?>)[theme, family, size, curve]) {
+            if (part is not null)
+                given.Add(part);
+        }
+        if (variables.Count > 0) {
+            var lines = new List<string>();
+            foreach (string part in given)
+                lines.Add(part + ",");
+            lines.Add($"{CSharpNames.ThemeVariables} = new Dictionary<string, string> {{");
+            foreach (string variable in variables)
+                lines.Add("    " + variable);
+            lines.Add("},");
+            Code.Call(CSharpNames.Settings, $"new {CSharpNames.SettingsType} {{{Code.Block(lines, "}")}");
+        }
+        else if (given.Count > 0)
+            Code.Call(CSharpNames.Settings, $"new {CSharpNames.SettingsType} {{ {string.Join(", ", given)} }}");
+        if (Model.Document.TryGetFrontMatter(out FrontMatter front) && front.HasTitle)
+            Code.Call(CSharpNames.Title, Text(Decode(new ConfigValue("", front.Title.ToString(), null).Text)));
+        else if (Title() is { Length: > 0 } title)
+            Code.Call(CSharpNames.Title, Text(title));
+        if (settings.Count > 0) {
+            RawStatement($"%%{{init: {new ConfigValue("", "", settings).Json()}}}%%", "MermaidSettings has no place for some settings ("
+                + string.Join(", ", settings.ConvertAll(setting => setting.Key)) + "): Raw has them.");
+        }
+    }
+}

@@ -1,0 +1,3755 @@
+{
+  "reference": "13.0.0",
+  "policy": "Source-matched current native semantic review for strict title-first references and declaration/self-call context. Existing explicit valid-control recovery policies remain source matched.",
+  "cases": [
+    {
+      "id": "referenceDivider",
+      "source": "zenuml\nApi.read()\n== Processing ==\nref (Api, Store) \"Stored record\"",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "divider",
+            "label": "Processing"
+          },
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "referenceOnly",
+      "source": "zenuml\nref \"Read operation\"",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "escapedReference",
+      "source": "zenuml\nref(Api) \"Read\\nresult\"",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "Api"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "bareNested",
+      "source": "zenuml\nApi.read(){ load }",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Api",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "unquotedReference",
+      "source": "zenuml\nref(Api) Read operation",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "operation",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "referenceRepeated",
+      "source": "zenuml\nref(Api,Api) \"Read\"",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Api"
+            ],
+            "label": "Api"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "titleInside",
+      "source": "zenuml\nApi.read(){ title Read }",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Api",
+                "method": "title",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Api",
+                "method": "Read",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "intersection-nestedTypes",
+      "source": "zenuml\nApi.read(){\"Record\" \"value\" = Store.load(){return data}\nreturn value}",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Api",
+                "method": "Record",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "assignee": "value",
+                "method": "load",
+                "statements": [
+                  {
+                    "kind": "return",
+                    "from": "Store",
+                    "to": "Api",
+                    "label": "data"
+                  }
+                ]
+              },
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "_STARTER_",
+                "label": "value"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "intersection-trailingRefComma",
+      "source": "zenuml\nref(Api,Store,) \"Read\"",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "intersection-referenceEscapes",
+      "source": "zenuml\nref(\"A\\nB\",\"A\"\"B\") \"Read\\nflow\"",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A\"B",
+            "label": "A\"B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "A\"B"
+            ],
+            "label": "A\nB"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "separator-refSeparated",
+      "source": "zenuml\nref(Api) \"Read\";Store.load()\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "load",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "separator-bareRefSeparated",
+      "source": "zenuml\nref(Api) Read;Store.load()\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "load",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "separator-refQuotedSemicolon",
+      "source": "zenuml\nref(Api) \"Read;result\";Store.load()\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "load",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "boundary-0-0-5-1",
+      "source": "zenuml\nApi.read(\"a\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a\nb",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nApi.read()\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "boundary-0-0-6-1",
+      "source": "zenuml\nApi.read(\"a\r\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a\r\nb",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nApi.read()\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "boundary-0-0-7-1",
+      "source": "zenuml\nApi.read(\"a\rb)\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a\rb",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nApi.read()\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "boundary-0-0-10-1",
+      "source": "zenuml\nApi.read(\"a // )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nApi.read()\r\nEnd.read()",
+      "policy": "Structural model from the explicit complete-call control; first-line arguments remain the exact malformed source slice. Unterminated strings remain errors; following End.read is no longer swallowed.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a // )",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "boundary-0-0-11-1",
+      "source": "zenuml\nApi.read(\"a %% )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nApi.read()\r\nEnd.read()",
+      "policy": "Structural model from the explicit complete-call control; first-line arguments remain the exact malformed source slice. Unterminated strings remain errors; following End.read is no longer swallowed.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a %% )",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "boundary-1-0-5-1",
+      "source": "zenuml\nnew Entry(\"a\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a\nb",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nnew Entry()\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "boundary-1-0-6-1",
+      "source": "zenuml\nnew Entry(\"a\r\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a\r\nb",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nnew Entry()\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "boundary-1-0-7-1",
+      "source": "zenuml\nnew Entry(\"a\rb)\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a\rb",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nnew Entry()\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "boundary-1-0-10-1",
+      "source": "zenuml\nnew Entry(\"a // )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nnew Entry()\r\nEnd.read()",
+      "policy": "Structural model from the explicit complete-call control; first-line arguments remain the exact malformed source slice. Unterminated strings remain errors; following End.read is no longer swallowed.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a // )",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "boundary-1-0-11-1",
+      "source": "zenuml\nnew Entry(\"a %% )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nnew Entry()\r\nEnd.read()",
+      "policy": "Structural model from the explicit complete-call control; first-line arguments remain the exact malformed source slice. Unterminated strings remain errors; following End.read is no longer swallowed.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a %% )",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-1",
+      "source": "zenuml\nref(Api,Store) Don't retry\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nref(Api,Store)\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "tail-referenceTop-2",
+      "source": "zenuml\nref(Api,Store) It's {safe}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nref(Api,Store)\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "tail-referenceTop-7",
+      "source": "zenuml\nref(Api,Store) Don't retry}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nref(Api,Store)\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "tail-referenceTop-8",
+      "source": "zenuml\nref(Api,Store) Result \"pending\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Result",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nref(Api,Store) Result\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "tail-referenceTop-10",
+      "source": "zenuml\nref(Api,Store) pending 'value\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "pending",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-15",
+      "source": "zenuml\nref(Api,Store) 'Result; More'\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nref(Api,Store) \nEnd.read()",
+      "policy": "Structural expectation from a valid native control after removing the malformed tail payload. Local strict malformed-body/tail errors remain; actual parsed source is unchanged.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-16",
+      "source": "zenuml\nref(Api,Store) result %% explanation\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "result",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-17",
+      "source": "zenuml\nref(Api,Store) result // explanation\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "result",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "comment": "explanation",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-18",
+      "source": "zenuml\nref(Api,Store) result /* explanation */\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "result",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-19",
+      "source": "zenuml\nref(Api,Store) result /* ) } */\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "result",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-20",
+      "source": "zenuml\nref(Api,Store) {ok: true}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Current native semantics at the unchanged source: anonymous section bodies now support implied-sender async messages.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "ok",
+            "label": "ok",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "async",
+                    "from": "_STARTER_",
+                    "to": "ok",
+                    "label": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-21",
+      "source": "zenuml\nref(Api,Store) {nested: {ok: true}}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Current native semantics at the unchanged source: anonymous section bodies now support implied-sender async messages.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "nested",
+            "label": "nested",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "async",
+                    "from": "_STARTER_",
+                    "to": "nested",
+                    "label": "{ok: true}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-1",
+      "source": "zenuml\nClient.run(){ref(Api,Store) Don't retry\nStore.load()}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nClient.run(){ref(Api,Store)\nStore.load()}\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "tail-referenceNested-2",
+      "source": "zenuml\nClient.run(){ref(Api,Store) It's {safe}\nStore.load()}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "load",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nClient.run(){ref(Api,Store)}\nStore.load()\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "tail-referenceNested-7",
+      "source": "zenuml\nClient.run(){ref(Api,Store) Don't retry}\nStore.load()}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "load",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nClient.run(){ref(Api,Store)}\nStore.load()\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "tail-referenceNested-8",
+      "source": "zenuml\nClient.run(){ref(Api,Store) Result \"pending\nStore.load()}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "Result",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nClient.run(){ref(Api,Store) Result\nStore.load()}\nEnd.read()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    },
+    {
+      "id": "tail-referenceNested-10",
+      "source": "zenuml\nClient.run(){ref(Api,Store) pending 'value\nStore.load()}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "pending",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-15",
+      "source": "zenuml\nClient.run(){ref(Api,Store) 'Result; More'\nStore.load()}\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nClient.run(){ref(Api,Store) \nStore.load()}\nEnd.read()",
+      "policy": "Structural expectation from a valid native control after removing the malformed tail payload. Local strict malformed-body/tail errors remain; actual parsed source is unchanged.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-16",
+      "source": "zenuml\nClient.run(){ref(Api,Store) result %% explanation\nStore.load()}\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "result",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-17",
+      "source": "zenuml\nClient.run(){ref(Api,Store) result // explanation\nStore.load()}\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "result",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "comment": "explanation",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-18",
+      "source": "zenuml\nClient.run(){ref(Api,Store) result /* explanation */\nStore.load()}\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "result",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-19",
+      "source": "zenuml\nClient.run(){ref(Api,Store) result /* ) } */\nStore.load()}\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "result",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-20",
+      "source": "zenuml\nClient.run(){ref(Api,Store) {ok: true}\nStore.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Current native semantics at the unchanged source: anonymous section bodies now support implied-sender async messages.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "ok",
+            "label": "ok",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "fragment",
+                "fragment": "section",
+                "sections": [
+                  {
+                    "kind": "section",
+                    "statements": [
+                      {
+                        "kind": "async",
+                        "from": "Client",
+                        "to": "ok",
+                        "label": "true"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-21",
+      "source": "zenuml\nClient.run(){ref(Api,Store) {nested: {ok: true}}\nStore.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Current native semantics at the unchanged source: anonymous section bodies now support implied-sender async messages.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "nested",
+            "label": "nested",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "fragment",
+                "fragment": "section",
+                "sections": [
+                  {
+                    "kind": "section",
+                    "statements": [
+                      {
+                        "kind": "async",
+                        "from": "Client",
+                        "to": "nested",
+                        "label": "{ok: true}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "assignment-boundary-0-lf-1",
+      "source": "zenuml\nClient.run(){Type value\n= Api.read(){Store.load()}\nEnd.read()}",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "Type",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "value",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "assignment-boundary-0-crlf-1",
+      "source": "zenuml\nClient.run(){Type value\r\n= Api.read(){Store.load()}\nEnd.read()}",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "Type",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "value",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "assignment-boundary-0-cr-1",
+      "source": "zenuml\nClient.run(){Type value\r= Api.read(){Store.load()}\nEnd.read()}",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "Type",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "value",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "assignment-boundary-0-blockThenLf-1",
+      "source": "zenuml\nClient.run(){Type value /* comment */\n= Api.read(){Store.load()}\nEnd.read()}",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "Type",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "value",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "assignment-boundary-0-lfThenBlock-1",
+      "source": "zenuml\nClient.run(){Type value\n/* comment */ = Api.read(){Store.load()}\nEnd.read()}",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "Type",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Client",
+                "method": "value",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-0",
+      "source": "zenuml\nref(A,\n B\n) Review\nEnd.x()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "B"
+            ],
+            "label": "A"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Review",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-1",
+      "source": "zenuml\nref(// first\nA, /* second */\nB) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-2",
+      "source": "zenuml\nref(A;\nB) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-3",
+      "source": "zenuml\nApi.run(){ref(A,=) Review\nStore.load()}\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-4",
+      "source": "zenuml\nApi.run(){ref(A,=}\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-5",
+      "source": "zenuml\nref(\"A,B\", \"C)D\") Review\nEnd.x()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "C)D",
+            "label": "C)D",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "C)D"
+            ],
+            "label": "A,B"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Review",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-6",
+      "source": "zenuml\nref(A,\n) Review\nEnd.x()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "A"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Review",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-9",
+      "source": "zenuml\nref(A,=) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-10",
+      "source": "zenuml\nref(A,B Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-11",
+      "source": "zenuml\nref(A B) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-12",
+      "source": "zenuml\nref(\nA,B) Review\nEnd.x()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "B"
+            ],
+            "label": "A"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Review",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-13",
+      "source": "zenuml\nref() Review",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-14",
+      "source": "zenuml\nref(A,) Review",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "A"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Review",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-15",
+      "source": "zenuml\nref(A,,B) Review",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-16",
+      "source": "zenuml\nref(A\nEnd.x()",
+      "hasErrors": true,
+      "control": "zenuml\nEnd.x()",
+      "policy": "Valid following-call control; original missing reference closer remains an error.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-17",
+      "source": "zenuml\nref(A) \"Read\"",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "A"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-18",
+      "source": "zenuml\nref Review",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-21",
+      "source": "zenuml\nref(A) \"unterminated",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "A"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ref-comment-empty",
+      "source": "zenuml\nref(// comment\n) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ref-comment-after-name",
+      "source": "zenuml\nref(A // comment\n) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ref-comment-after-comma",
+      "source": "zenuml\nref(A, // comment\nB) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ref-comment-before-comma",
+      "source": "zenuml\nref(A // comment\n,B) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ref-block-comment",
+      "source": "zenuml\nref(/* comment */A, /* second */B) Review\nEnd.x()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "B"
+            ],
+            "label": "A"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Review",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ref-newline-comments",
+      "source": "zenuml\nref(\n// comment\nA) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ref-percent-comment",
+      "source": "zenuml\nref(A, %% comment\nB) Review\nEnd.x()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "B"
+            ],
+            "label": "A"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Review",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ref-nested-list-invalid",
+      "source": "zenuml\nref(A,(B)) Review\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "partial-reference",
+      "source": "zenuml\nApi\nref(Api) \"\\Read",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "Api"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "mode-reference-semicolon",
+      "source": "zenuml\nref(A,=;B)\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "mode-reference-colon",
+      "source": "zenuml\nref(A,= : ignore )\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "mode-async-adjacent-declaration",
+      "source": "zenuml\nA->B R",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "R",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "mode-return-adjacent-declaration",
+      "source": "zenuml\n@return A->B C",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "explicitArrow": true
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "C",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "mode-async-adjacent-nested",
+      "source": "zenuml\nif(x){A->B C}",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "x",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "x",
+                "statements": [
+                  {
+                    "kind": "async",
+                    "from": "A",
+                    "to": "B",
+                    "label": ""
+                  },
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "_STARTER_",
+                    "method": "C",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "mode-async-opaque-quoted-brace",
+      "source": "zenuml\nApi.run(){Api->Store: text \"}\" more}\nEnd.x()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "async",
+                "from": "Api",
+                "to": "Store",
+                "label": "text \""
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "control": "zenuml\nApi.run(){Api->Store: text \"}\nEnd.x()",
+      "policy": "Independent valid native structural control for retained strict malformed-token recovery. Original argument text, where present, is sliced from the unchanged original source."
+    }
+  ]
+}

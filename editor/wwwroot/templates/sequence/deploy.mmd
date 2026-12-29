@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor Dev as Developer
+  actor Lead
+  participant Bot
+  participant CI as Build server
+  Dev->>Bot: deploy web 2.4
+  Bot->>Lead: Approve?
+  Lead-->>Bot: Yes
+  Bot->>CI: Start release
+  par Server A
+    CI->>CI: Update A
+  and Server B
+    CI->>CI: Update B
+  end
+  CI-->>Bot: Done in 3 min
+  Bot-->>Dev: web 2.4 is live

@@ -1,0 +1,247 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "bold",
+      "source": "agentflow-beta\nA@{label: \"<b>Bold</b> <i>Italic</i>\"}",
+      "warnings": []
+    },
+    {
+      "id": "break",
+      "source": "agentflow-beta\nA@{label: \"First<br>second\"}",
+      "warnings": []
+    },
+    {
+      "id": "html",
+      "source": "agentflow-beta\nA@{label: \"<u>Under</u>\"}",
+      "warnings": []
+    },
+    {
+      "id": "tags",
+      "source": "agentflow-beta\nA@{label: \"<span>Span</span><code>Code</code>\"}",
+      "warnings": []
+    },
+    {
+      "id": "encoded",
+      "source": "agentflow-beta\nA@{label: \"&lt;u&gt;Literal&lt;/u&gt;\"}",
+      "warnings": []
+    },
+    {
+      "id": "code",
+      "source": "agentflow-beta\nA@{label: \"`<u>Code</u>`\"}",
+      "warnings": []
+    },
+    {
+      "id": "script",
+      "source": "agentflow-beta\nA@{label: \"<script>hidden</script>After\"}",
+      "warnings": []
+    },
+    {
+      "id": "style",
+      "source": "agentflow-beta\nA@{label: \"<style>hidden</style>After\"}",
+      "warnings": []
+    },
+    {
+      "id": "math",
+      "source": "agentflow-beta\nA@{label: \"$$x+1$$\"}",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "emptyMath",
+      "source": "agentflow-beta\nA@{label: \"$$$$\"}",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "openMath",
+      "source": "agentflow-beta\nA@{label: \"$$x\"}",
+      "warnings": []
+    },
+    {
+      "id": "icon",
+      "source": "agentflow-beta\nA@{label: \"fa:fa-user\"}",
+      "warnings": [
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "iconPrefixes",
+      "source": "agentflow-beta\nA@{label: \"fab:fa-user fad:fa-user fak:fa-user fal:fa-user far:fa-user fas:fa-user\"}",
+      "warnings": [
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "iconBoundary",
+      "source": "agentflow-beta\nA@{label: \"sofa:fa-user\"}",
+      "warnings": [
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "emptyIcon",
+      "source": "agentflow-beta\nA@{label: \"fa:fa-\"}",
+      "warnings": []
+    },
+    {
+      "id": "unknownIconPrefix",
+      "source": "agentflow-beta\nA@{label: \"fax:fa-user\"}",
+      "warnings": []
+    },
+    {
+      "id": "codeFeatures",
+      "source": "agentflow-beta\nA@{label: \"`$$x$$ fa:fa-user`\"}",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        },
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "encodedMath",
+      "source": "agentflow-beta\nA@{label: \"&#36;&#36;x&#36;&#36;\"}",
+      "warnings": []
+    },
+    {
+      "id": "mixed",
+      "source": "agentflow-beta\nA@{label: \"<u>Under</u> $$x$$ fa:fa-user\"}",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        },
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "text",
+      "source": "agentflow-beta\nA@{label: \"<u>Under</u> $$x$$ fa:fa-user\", labelType: text}",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        },
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "string",
+      "source": "agentflow-beta\nA@{label: \"<u>Under</u> $$x$$ fa:fa-user\", labelType: string}",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        },
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "source": "agentflow-beta\nA -->|\"`<u>Edge</u> $$x$$ fa:fa-user`\"| B",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        },
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "source": "agentflow-beta\nflow work[\"`<u>Work</u> $$x$$ fa:fa-user`\"]\nA\nend",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        },
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "collapsed",
+      "source": "agentflow-beta\nflow work[\"`<u>Work</u> $$x$$ fa:fa-user`\"]@{view: collapsed}\nA\nend",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        },
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "hidden",
+      "source": "agentflow-beta\nflow work[Work]@{view: collapsed}\nA@{label: \"<u>Hidden</u> $$x$$ fa:fa-user\"}\nend",
+      "warnings": []
+    },
+    {
+      "id": "hiddenEdge",
+      "source": "agentflow-beta\nflow work[Work]@{view: collapsed}\nA -->|\"`<u>Hidden</u> $$x$$ fa:fa-user`\"| B\nend",
+      "warnings": []
+    },
+    {
+      "id": "repeated",
+      "source": "agentflow-beta\nA@{label: \"<u>First</u> $$x$$ fa:fa-user\"}\nB@{label: \"<span>Second</span> $$y$$ fa:fa-house\"}",
+      "warnings": [
+        {
+          "code": "MATH_NOT_RENDERED",
+          "message": "Math ($$…$$) is not rendered without a math extension: the TeX is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        },
+        {
+          "code": "ICON_NOT_RENDERED",
+          "message": "Icons (fa:fa-…) are not rendered without an icons extension: the text is shown as written. Use @mermaid-js/mermaid-max or see the v13 migration guide."
+        }
+      ]
+    },
+    {
+      "id": "tooltip",
+      "source": "agentflow-beta\nA[Visible]\nclick A \"https://example.test\" \"<u>Tooltip</u> $$x$$ fa:fa-user\"",
+      "warnings": []
+    },
+    {
+      "id": "ignored",
+      "source": "agentflow-beta\nA@{label: Visible, payload: \"<u>Ignored</u> $$x$$ fa:fa-user\"}",
+      "warnings": []
+    }
+  ]
+}

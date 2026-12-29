@@ -1,0 +1,2311 @@
+{
+  "reference": "13.0.0-beta.6",
+  "moduleSha256": "af41b6555b4c0643f002175144e8af8b1fac8ab380258617dd4e2677c02e860f",
+  "policy": "Independent native preparation corpus; no local ZenUML support is claimed. Versioned snapshot, not the default live reference. Source ranges observe upstream ownership, not a requirement for identical local AST structure.",
+  "cases": [
+    {
+      "id": "empty",
+      "source": "zenuml",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        }
+      ]
+    },
+    {
+      "id": "async",
+      "source": "zenuml\nClient->Api: Request\nApi->Client: Response",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Request"
+          },
+          {
+            "kind": "async",
+            "from": "Api",
+            "to": "Client",
+            "label": "Response"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 49,
+          "text": "zenuml\nClient->Api: Request\nApi->Client: Response"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 7,
+          "end": 27,
+          "text": "Client->Api: Request"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 28,
+          "end": 49,
+          "text": "Api->Client: Response"
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "source": "zenuml\nApi.run() {\nStore.read()\nreturn result\n}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "read",
+                "statements": []
+              },
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "_STARTER_",
+                "label": "result"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 47,
+          "text": "zenuml\nApi.run() {\nStore.read()\nreturn result\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 47,
+          "text": "Api.run() {\nStore.read()\nreturn result\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 19,
+          "end": 31,
+          "text": "Store.read()"
+        },
+        {
+          "type": "ZenumlReturn",
+          "start": 32,
+          "end": 45,
+          "text": "return result"
+        }
+      ]
+    },
+    {
+      "id": "self",
+      "source": "zenuml\nApi.run() {\nrefresh()\n}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Api",
+                "args": "",
+                "method": "refresh",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 30,
+          "text": "zenuml\nApi.run() {\nrefresh()\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 30,
+          "text": "Api.run() {\nrefresh()\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 19,
+          "end": 28,
+          "text": "refresh()"
+        }
+      ]
+    },
+    {
+      "id": "starter",
+      "source": "zenuml\n@Starter Client\nApi.run() {\nreturn result\n}",
+      "model": {
+        "starter": "Client",
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "starter",
+            "isStarter": true,
+            "explicit": true
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "Client",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "Client",
+                "label": "result"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 50,
+          "text": "zenuml\n@Starter Client\nApi.run() {\nreturn result\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 7,
+          "end": 22,
+          "text": "@Starter Client"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 23,
+          "end": 50,
+          "text": "Api.run() {\nreturn result\n}"
+        },
+        {
+          "type": "ZenumlReturn",
+          "start": 35,
+          "end": 48,
+          "text": "return result"
+        }
+      ]
+    },
+    {
+      "id": "participants",
+      "source": "zenuml\n@Actor Client as \"Mobile user\"\n@Database Db\nClient->Db: Load",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Mobile user",
+            "kind": "actor",
+            "annotator": "Actor",
+            "explicit": true
+          },
+          {
+            "id": "Db",
+            "label": "Db",
+            "kind": "database",
+            "annotator": "Database",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Db",
+            "label": "Load"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 67,
+          "text": "zenuml\n@Actor Client as \"Mobile user\"\n@Database Db\nClient->Db: Load"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 7,
+          "end": 37,
+          "text": "@Actor Client as \"Mobile user\""
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 38,
+          "end": 50,
+          "text": "@Database Db"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 51,
+          "end": 67,
+          "text": "Client->Db: Load"
+        }
+      ]
+    },
+    {
+      "id": "group",
+      "source": "zenuml\ngroup Storage {\n@Database Db\nWorker\n}\nClient->Worker: Start\nWorker->Db: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Db",
+            "label": "Db",
+            "kind": "database",
+            "annotator": "Database",
+            "groupId": "g:1",
+            "explicit": true
+          },
+          {
+            "id": "Worker",
+            "label": "Worker",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Storage",
+            "participants": [
+              "Db",
+              "Worker"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Worker",
+            "label": "Start"
+          },
+          {
+            "kind": "async",
+            "from": "Worker",
+            "to": "Db",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 83,
+          "text": "zenuml\ngroup Storage {\n@Database Db\nWorker\n}\nClient->Worker: Start\nWorker->Db: Read"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlGroup",
+          "start": 7,
+          "end": 44,
+          "text": "group Storage {\n@Database Db\nWorker\n}"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 23,
+          "end": 35,
+          "text": "@Database Db"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 36,
+          "end": 42,
+          "text": "Worker"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 45,
+          "end": 66,
+          "text": "Client->Worker: Start"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 67,
+          "end": 83,
+          "text": "Worker->Db: Read"
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "source": "zenuml\nApi.run() {\nentry = new Entry(id)\nreturn entry\n}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Api>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "id",
+                "assignee": "entry",
+                "statements": []
+              },
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "_STARTER_",
+                "label": "entry"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 55,
+          "text": "zenuml\nApi.run() {\nentry = new Entry(id)\nreturn entry\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 55,
+          "text": "Api.run() {\nentry = new Entry(id)\nreturn entry\n}"
+        },
+        {
+          "type": "ZenumlCreate",
+          "start": 19,
+          "end": 40,
+          "text": "entry = new Entry(id)"
+        },
+        {
+          "type": "ZenumlReturn",
+          "start": 41,
+          "end": 53,
+          "text": "return entry"
+        }
+      ]
+    },
+    {
+      "id": "conditional",
+      "source": "zenuml\nApi.run() {\nif(ready) {\nStore.write()\n} else {\nCache.read()\n}\n}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Cache",
+            "label": "Cache",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "fragment",
+                "fragment": "alt",
+                "label": "ready",
+                "sections": [
+                  {
+                    "kind": "if",
+                    "label": "ready",
+                    "statements": [
+                      {
+                        "kind": "sync",
+                        "from": "Api",
+                        "to": "Store",
+                        "args": "",
+                        "method": "write",
+                        "statements": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "else",
+                    "statements": [
+                      {
+                        "kind": "sync",
+                        "from": "Api",
+                        "to": "Cache",
+                        "args": "",
+                        "method": "read",
+                        "statements": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 70,
+          "text": "zenuml\nApi.run() {\nif(ready) {\nStore.write()\n} else {\nCache.read()\n}\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 70,
+          "text": "Api.run() {\nif(ready) {\nStore.write()\n} else {\nCache.read()\n}\n}"
+        },
+        {
+          "type": "ZenumlFragment",
+          "start": 19,
+          "end": 68,
+          "text": "if(ready) {\nStore.write()\n} else {\nCache.read()\n}"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 19,
+          "end": 46,
+          "text": "if(ready) {\nStore.write()\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 31,
+          "end": 44,
+          "text": "Store.write()"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 47,
+          "end": 68,
+          "text": "else {\nCache.read()\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 54,
+          "end": 66,
+          "text": "Cache.read()"
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "source": "zenuml\nApi.run() {\nwhile(hasNext) {\nStore.read()\n}\n}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "fragment",
+                "fragment": "loop",
+                "label": "hasNext",
+                "sections": [
+                  {
+                    "kind": "while",
+                    "label": "hasNext",
+                    "statements": [
+                      {
+                        "kind": "sync",
+                        "from": "Api",
+                        "to": "Store",
+                        "args": "",
+                        "method": "read",
+                        "statements": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 52,
+          "text": "zenuml\nApi.run() {\nwhile(hasNext) {\nStore.read()\n}\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 52,
+          "text": "Api.run() {\nwhile(hasNext) {\nStore.read()\n}\n}"
+        },
+        {
+          "type": "ZenumlFragment",
+          "start": 19,
+          "end": 50,
+          "text": "while(hasNext) {\nStore.read()\n}"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 19,
+          "end": 50,
+          "text": "while(hasNext) {\nStore.read()\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 36,
+          "end": 48,
+          "text": "Store.read()"
+        }
+      ]
+    },
+    {
+      "id": "exception",
+      "source": "zenuml\nApi.run() {\ntry {\nStore.read()\n} catch (Failure) {\nLog.record()\n} finally {\nStore.close()\n}\n}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Log",
+            "label": "Log",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "fragment",
+                "fragment": "try",
+                "sections": [
+                  {
+                    "kind": "try",
+                    "statements": [
+                      {
+                        "kind": "sync",
+                        "from": "Api",
+                        "to": "Store",
+                        "args": "",
+                        "method": "read",
+                        "statements": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "catch",
+                    "label": "Failure",
+                    "statements": [
+                      {
+                        "kind": "sync",
+                        "from": "Api",
+                        "to": "Log",
+                        "args": "",
+                        "method": "record",
+                        "statements": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "finally",
+                    "statements": [
+                      {
+                        "kind": "sync",
+                        "from": "Api",
+                        "to": "Store",
+                        "args": "",
+                        "method": "close",
+                        "statements": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 100,
+          "text": "zenuml\nApi.run() {\ntry {\nStore.read()\n} catch (Failure) {\nLog.record()\n} finally {\nStore.close()\n}\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 100,
+          "text": "Api.run() {\ntry {\nStore.read()\n} catch (Failure) {\nLog.record()\n} finally {\nStore.close()\n}\n}"
+        },
+        {
+          "type": "ZenumlFragment",
+          "start": 19,
+          "end": 98,
+          "text": "try {\nStore.read()\n} catch (Failure) {\nLog.record()\n} finally {\nStore.close()\n}"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 19,
+          "end": 39,
+          "text": "try {\nStore.read()\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 25,
+          "end": 37,
+          "text": "Store.read()"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 40,
+          "end": 72,
+          "text": "catch (Failure) {\nLog.record()\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 58,
+          "end": 70,
+          "text": "Log.record()"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 73,
+          "end": 98,
+          "text": "finally {\nStore.close()\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 83,
+          "end": 96,
+          "text": "Store.close()"
+        }
+      ]
+    },
+    {
+      "id": "assignment",
+      "source": "zenuml\nApi.run() {\nresult = Store.read(id)\nreturn result\n}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "id",
+                "assignee": "result",
+                "method": "read",
+                "statements": []
+              },
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "_STARTER_",
+                "label": "result"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 58,
+          "text": "zenuml\nApi.run() {\nresult = Store.read(id)\nreturn result\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 58,
+          "text": "Api.run() {\nresult = Store.read(id)\nreturn result\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 19,
+          "end": 42,
+          "text": "result = Store.read(id)"
+        },
+        {
+          "type": "ZenumlReturn",
+          "start": 43,
+          "end": 56,
+          "text": "return result"
+        }
+      ]
+    },
+    {
+      "id": "quoted",
+      "source": "zenuml\n\"Mobile client\"->\"Public API\": Request",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Mobile client",
+            "label": "Mobile client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Public API",
+            "label": "Public API",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Mobile client",
+            "to": "Public API",
+            "label": "Request"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 45,
+          "text": "zenuml\n\"Mobile client\"->\"Public API\": Request"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 7,
+          "end": 45,
+          "text": "\"Mobile client\"->\"Public API\": Request"
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "source": "zenuml\ntitle Read operation\nClient->Api: Read",
+      "model": {
+        "title": "Read operation",
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 45,
+          "text": "zenuml\ntitle Read operation\nClient->Api: Read"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlTitle",
+          "start": 7,
+          "end": 27,
+          "text": "title Read operation"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 28,
+          "end": 45,
+          "text": "Client->Api: Read"
+        }
+      ]
+    },
+    {
+      "id": "duplicate",
+      "source": "zenuml\n@Actor Client\n@Database Client\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "database",
+            "annotator": "Database",
+            "explicit": true
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 55,
+          "text": "zenuml\n@Actor Client\n@Database Client\nClient->Api: Read"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 7,
+          "end": 20,
+          "text": "@Actor Client"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 21,
+          "end": 37,
+          "text": "@Database Client"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 38,
+          "end": 55,
+          "text": "Client->Api: Read"
+        }
+      ]
+    },
+    {
+      "id": "unclosed",
+      "source": "zenuml\nApi.run() {\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_UNCLOSED_BLOCK",
+          "message": "Unclosed `{` block; expected `}`.",
+          "range": {
+            "start": 17,
+            "end": 18
+          }
+        }
+      ],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 31,
+          "text": "zenuml\nApi.run() {\nStore.read()"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 31,
+          "text": "Api.run() {\nStore.read()"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 19,
+          "end": 31,
+          "text": "Store.read()"
+        }
+      ]
+    },
+    {
+      "id": "unexpectedCloser",
+      "source": "zenuml\n}\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 26,
+          "text": "zenuml\n}\nClient->Api: Read"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 9,
+          "end": 26,
+          "text": "Client->Api: Read"
+        }
+      ]
+    },
+    {
+      "id": "duplicateStarter",
+      "source": "zenuml\n@Starter Client\n@Starter Other\nClient->Api: Read",
+      "model": {
+        "starter": "Other",
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "starter",
+            "isStarter": true,
+            "explicit": true
+          },
+          {
+            "id": "Other",
+            "label": "Other",
+            "kind": "starter",
+            "isStarter": true,
+            "explicit": true
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "ZENUML_DUPLICATE_STARTER",
+            "message": "Starter `Client` was already declared; `Other` replaces it.",
+            "range": {
+              "start": 32,
+              "end": 37
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "ZENUML_DUPLICATE_STARTER",
+          "message": "Starter `Client` was already declared; `Other` replaces it.",
+          "range": {
+            "start": 32,
+            "end": 37
+          }
+        }
+      ],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 55,
+          "text": "zenuml\n@Starter Client\n@Starter Other\nClient->Api: Read"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 7,
+          "end": 22,
+          "text": "@Starter Client"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 23,
+          "end": 37,
+          "text": "@Starter Other"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 38,
+          "end": 55,
+          "text": "Client->Api: Read"
+        }
+      ]
+    },
+    {
+      "id": "badWidth",
+      "source": "zenuml\nApi -10\nClient->Api: Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `-` after participant declaration.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        }
+      ],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 32,
+          "text": "zenuml\nApi -10\nClient->Api: Read"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 15,
+          "end": 32,
+          "text": "Client->Api: Read"
+        }
+      ]
+    },
+    {
+      "id": "emptyTarget",
+      "source": "zenuml\nClient->: Read\nClient->Api: Recover",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Recover"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a target participant after `->`, got `:`.",
+          "range": {
+            "start": 15,
+            "end": 16
+          }
+        }
+      ],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 42,
+          "text": "zenuml\nClient->: Read\nClient->Api: Recover"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 22,
+          "end": 42,
+          "text": "Client->Api: Recover"
+        }
+      ]
+    },
+    {
+      "id": "referenceDivider",
+      "source": "zenuml\nApi.read()\n== Processing ==\nref (Api, Store) \"Stored record\"",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "divider",
+            "label": "Processing"
+          },
+          {
+            "kind": "ref",
+            "participants": [
+              "Api",
+              "Store"
+            ],
+            "label": "Stored record"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 67,
+          "text": "zenuml\nApi.read()\n== Processing ==\nref (Api, Store) \"Stored record\""
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 17,
+          "text": "Api.read()"
+        },
+        {
+          "type": "ZenumlDivider",
+          "start": 18,
+          "end": 34,
+          "text": "== Processing =="
+        },
+        {
+          "type": "ZenumlRef",
+          "start": 35,
+          "end": 67,
+          "text": "ref (Api, Store) \"Stored record\""
+        }
+      ]
+    },
+    {
+      "id": "optional",
+      "source": "zenuml\nopt { Client->Api: Maybe }",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "opt",
+            "sections": [
+              {
+                "kind": "opt",
+                "statements": [
+                  {
+                    "kind": "async",
+                    "from": "Client",
+                    "to": "Api",
+                    "label": "Maybe"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 33,
+          "text": "zenuml\nopt { Client->Api: Maybe }"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlFragment",
+          "start": 7,
+          "end": 33,
+          "text": "opt { Client->Api: Maybe }"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 7,
+          "end": 33,
+          "text": "opt { Client->Api: Maybe }"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 13,
+          "end": 31,
+          "text": "Client->Api: Maybe"
+        }
+      ]
+    },
+    {
+      "id": "parallel",
+      "source": "zenuml\npar {\nClient->Api: First\nClient->Store: Second\n}",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "par",
+            "sections": [
+              {
+                "kind": "par",
+                "statements": [
+                  {
+                    "kind": "async",
+                    "from": "Client",
+                    "to": "Api",
+                    "label": "First"
+                  },
+                  {
+                    "kind": "async",
+                    "from": "Client",
+                    "to": "Store",
+                    "label": "Second"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 55,
+          "text": "zenuml\npar {\nClient->Api: First\nClient->Store: Second\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlFragment",
+          "start": 7,
+          "end": 55,
+          "text": "par {\nClient->Api: First\nClient->Store: Second\n}"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 7,
+          "end": 55,
+          "text": "par {\nClient->Api: First\nClient->Store: Second\n}"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 13,
+          "end": 31,
+          "text": "Client->Api: First"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 32,
+          "end": 53,
+          "text": "Client->Store: Second"
+        }
+      ]
+    },
+    {
+      "id": "critical",
+      "source": "zenuml\ncritical (\"transaction\") { Api.commit() }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "critical",
+            "label": "\"transaction\"",
+            "sections": [
+              {
+                "kind": "critical",
+                "label": "\"transaction\"",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "commit",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 48,
+          "text": "zenuml\ncritical (\"transaction\") { Api.commit() }"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlFragment",
+          "start": 7,
+          "end": 48,
+          "text": "critical (\"transaction\") { Api.commit() }"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 7,
+          "end": 48,
+          "text": "critical (\"transaction\") { Api.commit() }"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 34,
+          "end": 46,
+          "text": "Api.commit()"
+        }
+      ]
+    },
+    {
+      "id": "section",
+      "source": "zenuml\nsection \"Prepare\" { Api.init() }\nframe \"Finish\" { Api.close() }",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "label": "Prepare",
+            "sections": [
+              {
+                "kind": "section",
+                "label": "Prepare",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "init",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "label": "Finish",
+            "sections": [
+              {
+                "kind": "frame",
+                "label": "Finish",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "close",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 70,
+          "text": "zenuml\nsection \"Prepare\" { Api.init() }\nframe \"Finish\" { Api.close() }"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlFragment",
+          "start": 7,
+          "end": 39,
+          "text": "section \"Prepare\" { Api.init() }"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 7,
+          "end": 39,
+          "text": "section \"Prepare\" { Api.init() }"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 27,
+          "end": 37,
+          "text": "Api.init()"
+        },
+        {
+          "type": "ZenumlFragment",
+          "start": 40,
+          "end": 70,
+          "text": "frame \"Finish\" { Api.close() }"
+        },
+        {
+          "type": "ZenumlFragmentSection",
+          "start": 40,
+          "end": 70,
+          "text": "frame \"Finish\" { Api.close() }"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 57,
+          "end": 68,
+          "text": "Api.close()"
+        }
+      ]
+    },
+    {
+      "id": "replies",
+      "source": "zenuml\nClient->Api.run() {\nStore.read()\n@reply Api->Client: result\nApi-->Client: done\n}",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "Client",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "read",
+                "statements": []
+              },
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "Client",
+                "label": "result",
+                "explicitArrow": true
+              },
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "Client",
+                "label": "done",
+                "explicitArrow": true
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 87,
+          "text": "zenuml\nClient->Api.run() {\nStore.read()\n@reply Api->Client: result\nApi-->Client: done\n}"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 7,
+          "end": 87,
+          "text": "Client->Api.run() {\nStore.read()\n@reply Api->Client: result\nApi-->Client: done\n}"
+        },
+        {
+          "type": "ZenumlSync",
+          "start": 27,
+          "end": 39,
+          "text": "Store.read()"
+        },
+        {
+          "type": "ZenumlReturn",
+          "start": 40,
+          "end": 66,
+          "text": "@reply Api->Client: result"
+        },
+        {
+          "type": "ZenumlReturn",
+          "start": 67,
+          "end": 85,
+          "text": "Api-->Client: done"
+        }
+      ]
+    },
+    {
+      "id": "annotators",
+      "source": "zenuml\n@Actor Human\n@Boundary Api\n@Control Flow\n@Entity Order\n@Database Store\n@Collections Items\n@Queue Jobs\n@Cloud Runtime\n@Starter Caller\nCaller->Other: Begin",
+      "model": {
+        "starter": "Caller",
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Human",
+            "label": "Human",
+            "kind": "actor",
+            "annotator": "Actor",
+            "explicit": true
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "boundary",
+            "annotator": "Boundary",
+            "explicit": true
+          },
+          {
+            "id": "Flow",
+            "label": "Flow",
+            "kind": "control",
+            "annotator": "Control",
+            "explicit": true
+          },
+          {
+            "id": "Order",
+            "label": "Order",
+            "kind": "entity",
+            "annotator": "Entity",
+            "explicit": true
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "database",
+            "annotator": "Database",
+            "explicit": true
+          },
+          {
+            "id": "Items",
+            "label": "Items",
+            "kind": "collections",
+            "annotator": "Collections",
+            "explicit": true
+          },
+          {
+            "id": "Jobs",
+            "label": "Jobs",
+            "kind": "queue",
+            "annotator": "Queue",
+            "explicit": true
+          },
+          {
+            "id": "Runtime",
+            "label": "Runtime",
+            "kind": "cloud",
+            "annotator": "Cloud",
+            "explicit": true
+          },
+          {
+            "id": "Caller",
+            "label": "Caller",
+            "kind": "starter",
+            "isStarter": true,
+            "explicit": true
+          },
+          {
+            "id": "Other",
+            "label": "Other",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Caller",
+            "to": "Other",
+            "label": "Begin"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 0,
+          "end": 160,
+          "text": "zenuml\n@Actor Human\n@Boundary Api\n@Control Flow\n@Entity Order\n@Database Store\n@Collections Items\n@Queue Jobs\n@Cloud Runtime\n@Starter Caller\nCaller->Other: Begin"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 0,
+          "end": 6,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 7,
+          "end": 19,
+          "text": "@Actor Human"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 20,
+          "end": 33,
+          "text": "@Boundary Api"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 34,
+          "end": 47,
+          "text": "@Control Flow"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 48,
+          "end": 61,
+          "text": "@Entity Order"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 62,
+          "end": 77,
+          "text": "@Database Store"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 78,
+          "end": 96,
+          "text": "@Collections Items"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 97,
+          "end": 108,
+          "text": "@Queue Jobs"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 109,
+          "end": 123,
+          "text": "@Cloud Runtime"
+        },
+        {
+          "type": "ZenumlParticipant",
+          "start": 124,
+          "end": 139,
+          "text": "@Starter Caller"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 140,
+          "end": 160,
+          "text": "Caller->Other: Begin"
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "source": "---\ntitle: Read operation\n---\nzenuml\naccTitle: Service read\naccDescr {\nRequest and response\n}\nClient->Api: Read",
+      "model": {
+        "title": "Read operation",
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "accTitle": "Service read",
+        "accDescr": "Request and response",
+        "warnings": []
+      },
+      "diagnostics": [],
+      "sourceRanges": [
+        {
+          "type": "ZenumlDocument",
+          "start": 30,
+          "end": 111,
+          "text": "zenuml\naccTitle: Service read\naccDescr {\nRequest and response\n}\nClient->Api: Read"
+        },
+        {
+          "type": "ZenumlHeader",
+          "start": 30,
+          "end": 36,
+          "text": "zenuml"
+        },
+        {
+          "type": "ZenumlAccTitle",
+          "start": 37,
+          "end": 59,
+          "text": "accTitle: Service read"
+        },
+        {
+          "type": "ZenumlAccDescr",
+          "start": 60,
+          "end": 93,
+          "text": "accDescr {\nRequest and response\n}"
+        },
+        {
+          "type": "ZenumlAsync",
+          "start": 94,
+          "end": 111,
+          "text": "Client->Api: Read"
+        }
+      ]
+    }
+  ]
+}

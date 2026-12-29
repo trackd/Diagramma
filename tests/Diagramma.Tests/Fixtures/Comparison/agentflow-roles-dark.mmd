@@ -1,0 +1,8 @@
+%%{init: {"agentflow": {"theme": "redux-dark-color"}}}%%
+agentflow-beta LR
+flow intake[Intake]
+    request@{ shape: input, label: Request } --> lookup@{ shape: tool, label: Look up account }
+end
+lookup --> choice@{ shape: decision, label: Approved? }
+choice --> action@{ shape: action, label: Create order }
+action -.- policy@{ shape: refdoc, label: Order policy }

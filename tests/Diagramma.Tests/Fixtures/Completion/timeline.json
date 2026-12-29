@@ -1,0 +1,619 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "timeline\ntitle Delivery\n2025 : Design\n2026 : Build : Ship",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Design"
+              }
+            ]
+          },
+          {
+            "ast": "per:2",
+            "text": "2026 ",
+            "events": [
+              {
+                "ast": "ev:2.1",
+                "text": "Build "
+              },
+              {
+                "ast": "ev:2.2",
+                "text": "Ship"
+              }
+            ]
+          }
+        ],
+        "warnings": [],
+        "title": "Delivery"
+      }
+    },
+    {
+      "id": "down",
+      "source": "timeline TD\n2025 : Design\n2026 : Ship",
+      "error": false,
+      "model": {
+        "direction": "TD",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Design"
+              }
+            ]
+          },
+          {
+            "ast": "per:2",
+            "text": "2026 ",
+            "events": [
+              {
+                "ast": "ev:2.1",
+                "text": "Ship"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "lowerDirection",
+      "source": "timeline td\n2025 : Design",
+      "error": false,
+      "model": {
+        "direction": "TD",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Design"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "keywords",
+      "source": "timeline\nTITLE Delivery\nSECTION Phase\n2025 : Design",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [
+          {
+            "ast": "sec:1",
+            "text": "Phase"
+          }
+        ],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "section": 0,
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Design"
+              }
+            ]
+          }
+        ],
+        "warnings": [],
+        "title": "Delivery"
+      }
+    },
+    {
+      "id": "tabs",
+      "source": "timeline\ntitle\tDelivery\nsection\tPhase\n2025 : Design",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [
+          {
+            "ast": "sec:1",
+            "text": "Phase"
+          }
+        ],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "section": 0,
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Design"
+              }
+            ]
+          }
+        ],
+        "warnings": [],
+        "title": "Delivery"
+      }
+    },
+    {
+      "id": "sections",
+      "source": "timeline\nsection Early\n2025 : Design\nsection Later\n2026 : Ship",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [
+          {
+            "ast": "sec:1",
+            "text": "Early"
+          },
+          {
+            "ast": "sec:2",
+            "text": "Later"
+          }
+        ],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "section": 0,
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Design"
+              }
+            ]
+          },
+          {
+            "ast": "per:2",
+            "text": "2026 ",
+            "section": 1,
+            "events": [
+              {
+                "ast": "ev:2.1",
+                "text": "Ship"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "continuation",
+      "source": "timeline\n2025 : Design\n: Review\n: Ship",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Design"
+              },
+              {
+                "ast": "ev:1.2",
+                "text": "Review"
+              },
+              {
+                "ast": "ev:1.3",
+                "text": "Ship"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "sectionContinuation",
+      "source": "timeline\nsection Early\n2025 : Design\nsection Later\n: Review\n2026 : Ship",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [
+          {
+            "ast": "sec:1",
+            "text": "Early"
+          },
+          {
+            "ast": "sec:2",
+            "text": "Later"
+          }
+        ],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "section": 0,
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Design"
+              },
+              {
+                "ast": "ev:1.2",
+                "text": "Review"
+              }
+            ]
+          },
+          {
+            "ast": "per:2",
+            "text": "2026 ",
+            "section": 1,
+            "events": [
+              {
+                "ast": "ev:2.1",
+                "text": "Ship"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "url",
+      "source": "timeline\n2025 : https://example.com/v1:8080",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "https://example.com/v1:8080"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "literalColon",
+      "source": "timeline\n2025 : A:B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "A:B"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "doubleColon",
+      "source": "timeline\n2025 : A:: B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "A:"
+              },
+              {
+                "ast": "ev:1.2",
+                "text": "B"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "hash",
+      "source": "timeline\n2025 : A # detail",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "A # detail"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "entities",
+      "source": "timeline\n2025 : A #38; B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "A &#38; B"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "timeline\naccTitle: Access\naccDescr {\nDescription\n}\n2025 : Design",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Design"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeatedPeriods",
+      "source": "timeline\n2025 : First\n2025 : Second",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "First"
+              }
+            ]
+          },
+          {
+            "ast": "per:2",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:2.1",
+                "text": "Second"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "emptySection",
+      "source": "timeline\nsection Empty\nsection Real\n2025 : First",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [
+          {
+            "ast": "sec:1",
+            "text": "Empty"
+          },
+          {
+            "ast": "sec:2",
+            "text": "Real"
+          }
+        ],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "section": 1,
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "First"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "missingSpace",
+      "source": "timeline\n2025:Wrong\nRecovered : Fine",
+      "error": true,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025",
+            "events": []
+          },
+          {
+            "ast": "per:2",
+            "text": "Recovered ",
+            "events": [
+              {
+                "ast": "ev:2.1",
+                "text": "Fine"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "emptyEvent",
+      "source": "timeline\n2025 :\nRecovered : Fine",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Recovered "
+              },
+              {
+                "ast": "ev:1.2",
+                "text": "Fine"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "trailing",
+      "source": "timeline\n2025 : First :\nRecovered : Fine",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "2025 ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "First "
+              },
+              {
+                "ast": "ev:1.2",
+                "text": "Recovered "
+              },
+              {
+                "ast": "ev:1.3",
+                "text": "Fine"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "noPeriod",
+      "source": "timeline\n: Wrong\nRecovered : Fine",
+      "error": true,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "sections": [],
+        "periods": [
+          {
+            "ast": "per:1",
+            "text": "Recovered ",
+            "events": [
+              {
+                "ast": "ev:1.1",
+                "text": "Fine"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

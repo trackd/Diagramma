@@ -1,0 +1,622 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "xychart-beta\ntitle Throughput\nx-axis [Jan, Feb, Mar]\ny-axis \"Operations\" 0 --> 100\nbar [40,65,90]\nline [50,70,95]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "band",
+          "title": "",
+          "categories": [
+            "Jan",
+            "Feb",
+            "Mar"
+          ],
+          "ast": "x-axis"
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "Operations",
+          "min": 0,
+          "max": 100,
+          "explicit": true,
+          "ast": "y-axis"
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "bar",
+            "name": "",
+            "index": 0,
+            "values": [
+              40,
+              65,
+              90
+            ],
+            "data": [
+              {
+                "x": "Jan",
+                "y": 40
+              },
+              {
+                "x": "Feb",
+                "y": 65
+              },
+              {
+                "x": "Mar",
+                "y": 90
+              }
+            ]
+          },
+          {
+            "ast": "plot:2",
+            "kind": "line",
+            "name": "",
+            "index": 1,
+            "values": [
+              50,
+              70,
+              95
+            ],
+            "data": [
+              {
+                "x": "Jan",
+                "y": 50
+              },
+              {
+                "x": "Feb",
+                "y": 70
+              },
+              {
+                "x": "Mar",
+                "y": 95
+              }
+            ]
+          }
+        ],
+        "warnings": [],
+        "title": "Throughput",
+        "titleAst": "title"
+      }
+    },
+    {
+      "id": "horizontal",
+      "source": "xychart-beta horizontal\nx-axis [A,B,C]\ny-axis 0 --> 10\nbar [2,5,8]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "band",
+          "title": "",
+          "categories": [
+            "A",
+            "B",
+            "C"
+          ],
+          "ast": "x-axis"
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 0,
+          "max": 10,
+          "explicit": true,
+          "ast": "y-axis"
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "bar",
+            "name": "",
+            "index": 0,
+            "values": [
+              2,
+              5,
+              8
+            ],
+            "data": [
+              {
+                "x": "A",
+                "y": 2
+              },
+              {
+                "x": "B",
+                "y": 5
+              },
+              {
+                "x": "C",
+                "y": 8
+              }
+            ]
+          }
+        ],
+        "warnings": [],
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": "numeric",
+      "source": "xychart-beta\nx-axis 0 --> 10\ny-axis -5 --> 5\nline [-2,0,3]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 0,
+          "max": 10,
+          "ast": "x-axis"
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": -5,
+          "max": 5,
+          "explicit": true,
+          "ast": "y-axis"
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "line",
+            "name": "",
+            "index": 0,
+            "values": [
+              -2,
+              0,
+              3
+            ],
+            "data": [
+              {
+                "x": "0",
+                "y": -2
+              },
+              {
+                "x": "5",
+                "y": 0
+              },
+              {
+                "x": "10",
+                "y": 3
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "fractional",
+      "source": "xychart-beta\nx-axis [A,B,C]\nline [0.1,0.2,0.3]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "band",
+          "title": "",
+          "categories": [
+            "A",
+            "B",
+            "C"
+          ],
+          "ast": "x-axis"
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 0.1,
+          "max": 0.3,
+          "explicit": false
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "line",
+            "name": "",
+            "index": 0,
+            "values": [
+              0.1,
+              0.2,
+              0.3
+            ],
+            "data": [
+              {
+                "x": "A",
+                "y": 0.1
+              },
+              {
+                "x": "B",
+                "y": 0.2
+              },
+              {
+                "x": "C",
+                "y": 0.3
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "implied",
+      "source": "xychart-beta\nbar [1,2,3]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 1,
+          "max": 3
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 1,
+          "max": 3,
+          "explicit": false
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "bar",
+            "name": "",
+            "index": 0,
+            "values": [
+              1,
+              2,
+              3
+            ],
+            "data": [
+              {
+                "x": "1",
+                "y": 1
+              },
+              {
+                "x": "2",
+                "y": 2
+              },
+              {
+                "x": "3",
+                "y": 3
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "xychart-beta\nx-axis [A,B]\nbar [1,2]\nbar [3,4]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "band",
+          "title": "",
+          "categories": [
+            "A",
+            "B"
+          ],
+          "ast": "x-axis"
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 1,
+          "max": 4,
+          "explicit": false
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "bar",
+            "name": "",
+            "index": 0,
+            "values": [
+              1,
+              2
+            ],
+            "data": [
+              {
+                "x": "A",
+                "y": 1
+              },
+              {
+                "x": "B",
+                "y": 2
+              }
+            ]
+          },
+          {
+            "ast": "plot:2",
+            "kind": "bar",
+            "name": "",
+            "index": 1,
+            "values": [
+              3,
+              4
+            ],
+            "data": [
+              {
+                "x": "A",
+                "y": 3
+              },
+              {
+                "x": "B",
+                "y": 4
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "mismatch",
+      "source": "xychart-beta\nx-axis [A,B,C]\nbar [1,2]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "band",
+          "title": "",
+          "categories": [
+            "A",
+            "B",
+            "C"
+          ],
+          "ast": "x-axis"
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 1,
+          "max": 2,
+          "explicit": false
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "bar",
+            "name": "",
+            "index": 0,
+            "values": [
+              1,
+              2
+            ],
+            "data": [
+              {
+                "x": "A",
+                "y": 1
+              },
+              {
+                "x": "B",
+                "y": 2
+              },
+              {
+                "x": "C"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "negative",
+      "source": "xychart-beta\nx-axis [A,B]\nbar [-1,2]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "band",
+          "title": "",
+          "categories": [
+            "A",
+            "B"
+          ],
+          "ast": "x-axis"
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": -1,
+          "max": 2,
+          "explicit": false
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "bar",
+            "name": "",
+            "index": 0,
+            "values": [
+              -1,
+              2
+            ],
+            "data": [
+              {
+                "x": "A",
+                "y": -1
+              },
+              {
+                "x": "B",
+                "y": 2
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "xychart-beta\nbar [1,nope,3]\nline [1,2,3]",
+      "error": true,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 1,
+          "max": 3
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 1,
+          "max": 3,
+          "explicit": false
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "line",
+            "name": "",
+            "index": 0,
+            "values": [
+              1,
+              2,
+              3
+            ],
+            "data": [
+              {
+                "x": "1",
+                "y": 1
+              },
+              {
+                "x": "2",
+                "y": 2
+              },
+              {
+                "x": "3",
+                "y": 3
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "xychart-beta\naccTitle: Access\naccDescr: Description\ntitle Throughput\nx-axis [Jan, Feb, Mar]\ny-axis \"Operations\" 0 --> 100\nbar [40,65,90]\nline [50,70,95]",
+      "error": false,
+      "model": {
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "xAxis": {
+          "kind": "band",
+          "title": "",
+          "categories": [
+            "Jan",
+            "Feb",
+            "Mar"
+          ],
+          "ast": "x-axis"
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "Operations",
+          "min": 0,
+          "max": 100,
+          "explicit": true,
+          "ast": "y-axis"
+        },
+        "plots": [
+          {
+            "ast": "plot:1",
+            "kind": "bar",
+            "name": "",
+            "index": 0,
+            "values": [
+              40,
+              65,
+              90
+            ],
+            "data": [
+              {
+                "x": "Jan",
+                "y": 40
+              },
+              {
+                "x": "Feb",
+                "y": 65
+              },
+              {
+                "x": "Mar",
+                "y": 90
+              }
+            ]
+          },
+          {
+            "ast": "plot:2",
+            "kind": "line",
+            "name": "",
+            "index": 1,
+            "values": [
+              50,
+              70,
+              95
+            ],
+            "data": [
+              {
+                "x": "Jan",
+                "y": 50
+              },
+              {
+                "x": "Feb",
+                "y": 70
+              },
+              {
+                "x": "Mar",
+                "y": 95
+              }
+            ]
+          }
+        ],
+        "warnings": [],
+        "title": "Throughput",
+        "titleAst": "title"
+      }
+    },
+    {
+      "id": "empty",
+      "source": "xychart-beta",
+      "error": true,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "xAxis": {
+          "kind": "band",
+          "title": "",
+          "categories": []
+        },
+        "yAxis": {
+          "kind": "linear",
+          "title": "",
+          "min": 0,
+          "max": 0,
+          "explicit": false
+        },
+        "plots": [],
+        "warnings": []
+      }
+    }
+  ]
+}

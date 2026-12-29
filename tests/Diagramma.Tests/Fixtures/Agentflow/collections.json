@@ -1,0 +1,908 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "payload-empty",
+      "source": "agentflow-beta\nA@{ label: Work, payload: {} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-empty",
+      "source": "agentflow-beta\nA@{ label: {} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-flat",
+      "source": "agentflow-beta\nA@{ label: Work, payload: { count: 2, tags: [one, two] } }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-flat",
+      "source": "agentflow-beta\nA@{ label: { count: 2, tags: [one, two] } }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-nested",
+      "source": "agentflow-beta\nA@{ label: Work, payload: { outer: { inner: value }, flag: true } }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-nested",
+      "source": "agentflow-beta\nA@{ label: { outer: { inner: value }, flag: true } }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-quoted",
+      "source": "agentflow-beta\nA@{ label: Work, payload: { \"name\": \"a,b\", 'other': 'it''s ready' } }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-quoted",
+      "source": "agentflow-beta\nA@{ label: { \"name\": \"a,b\", 'other': 'it''s ready' } }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-list",
+      "source": "agentflow-beta\nA@{ label: Work, payload: [{a: 1}, [null, {b: 2}]] }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-list",
+      "source": "agentflow-beta\nA@{ label: [{a: 1}, [null, {b: 2}]] }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-duplicate",
+      "source": "agentflow-beta\nA@{ label: Work, payload: {a: 1, a: 2} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-duplicate",
+      "source": "agentflow-beta\nA@{ label: {a: 1, a: 2} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-mismatched",
+      "source": "agentflow-beta\nA@{ label: Work, payload: {a: [one, two} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-mismatched",
+      "source": "agentflow-beta\nA@{ label: {a: [one, two} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-invalidEscape",
+      "source": "agentflow-beta\nA@{ label: Work, payload: {a: \"Bad\\q\"} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-invalidEscape",
+      "source": "agentflow-beta\nA@{ label: {a: \"Bad\\q\"} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-missingColon",
+      "source": "agentflow-beta\nA@{ label: Work, payload: {a, b} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-missingColon",
+      "source": "agentflow-beta\nA@{ label: {a, b} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-trailing",
+      "source": "agentflow-beta\nA@{ label: Work, payload: {a: 1,} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-trailing",
+      "source": "agentflow-beta\nA@{ label: {a: 1,} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-colonText",
+      "source": "agentflow-beta\nA@{ label: Work, payload: {a: \"key: value\"} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-colonText",
+      "source": "agentflow-beta\nA@{ label: {a: \"key: value\"} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "payload-braces",
+      "source": "agentflow-beta\nA@{ label: Work, payload: {a: \"{ braces }\"} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-braces",
+      "source": "agentflow-beta\nA@{ label: {a: \"{ braces }\"} }\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-payload",
+      "source": "agentflow-beta\nA@{\n label: Work\n payload:\n   count: 2\n   tags: [one, two]\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label",
+        "payload"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-label",
+      "source": "agentflow-beta\nA@{\n label:\n   name: Work\n   count: 2\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "[object Object]",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{\n label:\n   name: Work\n   count: 2\n}"
+        }
+      ]
+    },
+    {
+      "id": "block-nested",
+      "source": "agentflow-beta\nA@{\n label: Work\n payload:\n   outer:\n     inner: value\n   active: true\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label",
+        "payload"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-list-label",
+      "source": "agentflow-beta\nA@{\n label:\n   - one\n   - two\n   - 12\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "one,two,12",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{\n label:\n   - one\n   - two\n   - 12\n}"
+        }
+      ]
+    },
+    {
+      "id": "block-list-maps",
+      "source": "agentflow-beta\nA@{\n label:\n   - name: First\n     count: 1\n   - name: Second\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "[object Object],[object Object]",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{\n label:\n   - name: First\n     count: 1\n   - name: Second\n}"
+        }
+      ]
+    },
+    {
+      "id": "block-empty-value",
+      "source": "agentflow-beta\nA@{\n label: Work\n payload:\n shape: tool\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label",
+        "payload",
+        "shape"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-duplicate",
+      "source": "agentflow-beta\nA@{\n label: Work\n payload:\n   count: 1\n   count: 2\n}\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-map-list",
+      "source": "agentflow-beta\nA@{\n label: Work\n payload:\n   items:\n     - first\n     - second\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label",
+        "payload"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-label-number",
+      "source": "agentflow-beta\nA@{\n label:\n   12\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "12",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{\n label:\n   12\n}"
+        }
+      ]
+    },
+    {
+      "id": "block-label-quoted",
+      "source": "agentflow-beta\nA@{\n label:\n   \"Ready\"\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Ready",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-label-plain",
+      "source": "agentflow-beta\nA@{\n label:\n   First line\n   second line\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "First line second line",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-list-empty",
+      "source": "agentflow-beta\nA@{\n label:\n   - one\n   -\n   - two\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "one,,two",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{\n label:\n   - one\n   -\n   - two\n}"
+        }
+      ]
+    },
+    {
+      "id": "block-list-comment",
+      "source": "agentflow-beta\nA@{\n label:\n   - one # first\n   # comment\n   - two\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "one,two",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{\n label:\n   - one # first\n   # comment\n   - two\n}"
+        }
+      ]
+    },
+    {
+      "id": "block-map-comment",
+      "source": "agentflow-beta\nA@{\n label: Work # label comment\n # outer comment\n payload:\n   # nested comment\n   count: 2 # count\n   active: true\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label",
+        "payload"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-indentless",
+      "source": "agentflow-beta\nA@{\n label:\n - one\n - two\n shape: task\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label",
+        "shape"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "one,two",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{\n label:\n - one\n - two\n shape: task\n}"
+        }
+      ]
+    },
+    {
+      "id": "block-nested-indentless",
+      "source": "agentflow-beta\nA@{\n label: Work\n payload:\n   items:\n   - one\n   - two\n   next: value\n}\nB[Recovered]",
+      "error": false,
+      "keys": [
+        "label",
+        "payload"
+      ],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-invalid-indent",
+      "source": "agentflow-beta\nA@{\n label: Work\n payload:\n   first: 1\n    second: 2\n}\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-mixed",
+      "source": "agentflow-beta\nA@{\n label:\n   - one\n   wrong: value\n}\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-comment-quotes",
+      "source": "agentflow-beta\nA@{\n # ignored \" and }\n label: Work\n payload:\n   count: 2\n}\nB[Recovered]",
+      "error": true,
+      "keys": [],
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "#",
+          "label": "#",
+          "type": "text"
+        },
+        {
+          "id": "label:",
+          "label": "label:",
+          "type": "text"
+        },
+        {
+          "id": "payload:",
+          "label": "payload:",
+          "type": "text"
+        },
+        {
+          "id": "count:",
+          "label": "count:",
+          "type": "text"
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    }
+  ]
+}

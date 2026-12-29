@@ -1,0 +1,329 @@
+{
+  "referenceVersions": {
+    "v12": "12.4.1",
+    "v13": "13.0.0-beta.5"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "source": "classDiagram\nnamespace A {}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "empty-lines",
+      "source": "classDiagram\nnamespace A {\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "empty-comment",
+      "source": "classDiagram\nnamespace A {\n%% explanation\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "empty-spaces",
+      "source": "classDiagram\nnamespace A {   }",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "reopen-empty-lines",
+      "source": "classDiagram\nnamespace A { class X }\nnamespace A {\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "empty-caption",
+      "source": "classDiagram\nnamespace A[\"Empty\"] {}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "empty-nested",
+      "source": "classDiagram\nnamespace A { namespace B {} }",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "empty-dotted",
+      "source": "classDiagram\nnamespace A.B {}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "literal-dot",
+      "source": "classDiagram\nnamespace `A.B` { class X }",
+      "valid": true,
+      "expected": {
+        "groups": [
+          {
+            "label": "A",
+            "parent": -1
+          },
+          {
+            "label": "B",
+            "parent": 0
+          }
+        ],
+        "classes": [
+          {
+            "id": "X",
+            "parent": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "literal-dot-empty",
+      "source": "classDiagram\nnamespace `A.B` {}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "literal-leading-dot",
+      "source": "classDiagram\nnamespace `.A` { class X }",
+      "valid": true,
+      "expected": {
+        "groups": [
+          {
+            "label": "",
+            "parent": -1
+          },
+          {
+            "label": "A",
+            "parent": 0
+          }
+        ],
+        "classes": [
+          {
+            "id": "X",
+            "parent": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "reopen-empty",
+      "source": "classDiagram\nnamespace A { class X }\nnamespace A {}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "reopen-caption",
+      "source": "classDiagram\nnamespace A { class X }\nnamespace A[\"Last\"] {}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "reparent-empty",
+      "source": "classDiagram\nnamespace A { class X }\nnamespace B { class X }",
+      "valid": true,
+      "expected": {
+        "groups": [
+          {
+            "label": "A",
+            "parent": -1
+          },
+          {
+            "label": "B",
+            "parent": -1
+          }
+        ],
+        "classes": [
+          {
+            "id": "X",
+            "parent": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "relation-body",
+      "source": "classDiagram\nnamespace A {\nX --> Y\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "member-body",
+      "source": "classDiagram\nnamespace A {\nX : +field\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "bare-body",
+      "source": "classDiagram\nnamespace A {\nX\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "direction-body",
+      "source": "classDiagram\nnamespace A {\ndirection LR\nclass X\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "style-body",
+      "source": "classDiagram\nnamespace A {\nclass X\nstyle X fill:red\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "annotation-body",
+      "source": "classDiagram\nnamespace A {\n<<service>> X\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "literal-caption",
+      "source": "classDiagram\nnamespace `A.B`[\"Caption\"] { class X }",
+      "valid": true,
+      "expected": {
+        "groups": [
+          {
+            "label": "A",
+            "parent": -1
+          },
+          {
+            "label": "Caption",
+            "parent": 0
+          }
+        ],
+        "classes": [
+          {
+            "id": "X",
+            "parent": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-literal-paths",
+      "source": "classDiagram\nnamespace `A.B` { class X }\nnamespace A.B { class Y }",
+      "valid": true,
+      "expected": {
+        "groups": [
+          {
+            "label": "A",
+            "parent": -1
+          },
+          {
+            "label": "B",
+            "parent": 0
+          }
+        ],
+        "classes": [
+          {
+            "id": "X",
+            "parent": 1
+          },
+          {
+            "id": "Y",
+            "parent": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty-with-class",
+      "source": "classDiagram\nnamespace A {}\nclass X",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "empty-relation-only",
+      "source": "classDiagram\nnamespace A {}\nX --> Y",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "note-only",
+      "source": "classDiagram\nnamespace A { note \"Information\" }",
+      "valid": true,
+      "expected": {
+        "groups": [
+          {
+            "label": "A",
+            "parent": -1
+          }
+        ],
+        "classes": []
+      }
+    },
+    {
+      "id": "nested-note",
+      "source": "classDiagram\nnamespace A { namespace B { note \"Information\" }}",
+      "valid": true,
+      "expected": {
+        "groups": [
+          {
+            "label": "A",
+            "parent": -1
+          },
+          {
+            "label": "B",
+            "parent": 0
+          }
+        ],
+        "classes": []
+      }
+    },
+    {
+      "id": "long-name",
+      "source": "classDiagram\nnamespace NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN { class X }",
+      "valid": true,
+      "expected": {
+        "groups": [
+          {
+            "label": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+            "parent": -1
+          }
+        ],
+        "classes": [
+          {
+            "id": "X",
+            "parent": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "scoped-title",
+      "source": "classDiagram\nnamespace A {\naccTitle: Title\nclass X\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "scoped-description",
+      "source": "classDiagram\nnamespace A {\naccDescr: Description\nclass X\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "scoped-block-description",
+      "source": "classDiagram\nnamespace A {\naccDescr {\nDescription\n}\nclass X\n}",
+      "valid": false,
+      "expected": null
+    },
+    {
+      "id": "scoped-init",
+      "source": "classDiagram\nnamespace A {\n%%{init: {\"theme\":\"dark\"}}%%\nclass X\n}",
+      "valid": true,
+      "expected": {
+        "groups": [
+          {
+            "label": "A",
+            "parent": -1
+          }
+        ],
+        "classes": [
+          {
+            "id": "X",
+            "parent": 0
+          }
+        ]
+      }
+    }
+  ]
+}

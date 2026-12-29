@@ -1,0 +1,12 @@
+---
+config:
+  layout: compass
+---
+usecase-beta
+actor User
+systemBoundary Shop
+  Login("Sign in")
+  Reset[Reset password]
+end
+User --> Login
+User --> Reset

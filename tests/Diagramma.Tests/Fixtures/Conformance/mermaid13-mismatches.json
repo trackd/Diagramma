@@ -1,0 +1,10 @@
+{"reference":"mermaid@13.0.0","policy":"Known differences from Mermaid 13: rejects-valid, accepts-invalid, no-scene (accepted without errors but nothing drawn, where Mermaid renders it) and crash. ConformanceAcceptanceTests fails when this list and Diagramma disagree; fixes remove entries.","mismatches":[
+ {"id":"agentflow-cases/agentflow-cases/link-style","module":"agentflow","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
+ {"id":"agentflow-cases/agentflow-cases/v12-max-text-size-4000","module":"agentflow","kind":"accepts-invalid","diagramma":[],"mermaid":"LIMIT"},
+ {"id":"flowchart-v12-specs/v12-specs/parser/flow-style.spec.js#7","module":"flowchart","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
+ {"id":"flowchart-v12-specs/v12-specs/parser/flow-style.spec.js#8","module":"flowchart","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
+ {"id":"flowchart-v12-specs/v12-specs/parser/flow-style.spec.js#15","module":"flowchart","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
+ {"id":"radar-cases/radar-cases/parser-huge-number","module":"radar","kind":"no-scene","diagramma":[]},
+ {"id":"treemap-cases/treemap-cases/layout-huge-value","module":"treemap","kind":"no-scene","diagramma":[]},
+ {"id":"treemap-cases/treemap-cases/layout-overflow","module":"treemap","kind":"no-scene","diagramma":[]}
+]}

@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  actor User
+  participant App
+  participant Auth as Sign-in service
+  participant Phone
+  User->>App: Name and password
+  App->>+Auth: Check
+  Auth->>Phone: Send a code
+  Auth-->>-App: Code needed
+  App-->>User: Ask for the code
+  Phone-->>User: 482 913
+  User->>App: Enter the code
+  App->>Auth: Check the code
+  alt Code is right
+    Auth-->>App: Session token
+    App-->>User: Welcome
+  else Code is wrong
+    Auth-->>App: Refused
+    App-->>User: Try again
+  end

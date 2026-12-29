@@ -1,0 +1,1034 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "assignment-boundary-0-lf-0",
+      "source": "zenuml\nType value\n= Api.read(){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 12,
+            "end": 17
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 18,
+            "end": 19
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 43,
+            "end": 44
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-0-lf-1",
+      "source": "zenuml\nClient.run(){Type value\n= Api.read(){Store.load()}\nEnd.read()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 25,
+            "end": 30
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 31,
+            "end": 32
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 68,
+            "end": 69
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-0-crlf-0",
+      "source": "zenuml\nType value\r\n= Api.read(){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 12,
+            "end": 17
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 19,
+            "end": 20
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 44,
+            "end": 45
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-0-crlf-1",
+      "source": "zenuml\nClient.run(){Type value\r\n= Api.read(){Store.load()}\nEnd.read()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 25,
+            "end": 30
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 32,
+            "end": 33
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 69,
+            "end": 70
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-0-cr-0",
+      "source": "zenuml\nType value\r= Api.read(){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 12,
+            "end": 17
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 18,
+            "end": 19
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 43,
+            "end": 44
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-0-cr-1",
+      "source": "zenuml\nClient.run(){Type value\r= Api.read(){Store.load()}\nEnd.read()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 25,
+            "end": 30
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 31,
+            "end": 32
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 68,
+            "end": 69
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-0-multilineBlock-0",
+      "source": "zenuml\nType value /* first\nsecond */ = Api.read(){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "value",
+            "assigneeType": "Type",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "assignment-boundary-0-multilineBlock-1",
+      "source": "zenuml\nClient.run(){Type value /* first\nsecond */ = Api.read(){Store.load()}\nEnd.read()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Api",
+                "args": "",
+                "assignee": "value",
+                "assigneeType": "Type",
+                "method": "read",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "Api",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "End",
+                "args": "",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "assignment-boundary-0-blockThenLf-0",
+      "source": "zenuml\nType value /* comment */\n= Api.read(){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 12,
+            "end": 17
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 32,
+            "end": 33
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 57,
+            "end": 58
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-0-blockThenLf-1",
+      "source": "zenuml\nClient.run(){Type value /* comment */\n= Api.read(){Store.load()}\nEnd.read()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 25,
+            "end": 30
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 45,
+            "end": 46
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 82,
+            "end": 83
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-0-lfThenBlock-0",
+      "source": "zenuml\nType value\n/* comment */ = Api.read(){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 12,
+            "end": 17
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 32,
+            "end": 33
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 57,
+            "end": 58
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-0-lfThenBlock-1",
+      "source": "zenuml\nClient.run(){Type value\n/* comment */ = Api.read(){Store.load()}\nEnd.read()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `value` after participant declaration.",
+          "range": {
+            "start": 25,
+            "end": 30
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `=`.",
+          "range": {
+            "start": 45,
+            "end": 46
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 82,
+            "end": 83
+          }
+        }
+      ]
+    },
+    {
+      "id": "assignment-boundary-1-multilineBlock-0",
+      "source": "zenuml\nreadonly Type value /* first\nsecond */ = Api.read(){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "value",
+            "assigneeType": "Type",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "assignment-boundary-1-multilineBlock-1",
+      "source": "zenuml\nClient.run(){readonly Type value /* first\nsecond */ = Api.read(){Store.load()}\nEnd.read()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Api",
+                "args": "",
+                "assignee": "value",
+                "assigneeType": "Type",
+                "method": "read",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "Api",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "End",
+                "args": "",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "assignment-boundary-2-multilineBlock-0",
+      "source": "zenuml\nconst Type value /* first\nsecond */ = Api.read(){Store.load()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "value",
+            "assigneeType": "Type",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "assignment-boundary-2-multilineBlock-1",
+      "source": "zenuml\nClient.run(){const Type value /* first\nsecond */ = Api.read(){Store.load()}\nEnd.read()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Api",
+                "args": "",
+                "assignee": "value",
+                "assigneeType": "Type",
+                "method": "read",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "Api",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "End",
+                "args": "",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    }
+  ]
+}

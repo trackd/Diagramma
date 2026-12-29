@@ -1,0 +1,15 @@
+flowchart TD
+  report[New bug report] --> repro{Can we repeat it?}
+  repro -->|No| ask[Ask for details]
+  ask --> waiting([Wait two weeks])
+  waiting -->|Reply| repro
+  waiting -->|Silence| close[Close politely]
+  repro -->|Yes| data{Is data at risk?}
+  data -->|Yes| now[Fix today]
+  data -->|No| users{Many users hit?}
+  users -->|Yes| sprint[Put in this sprint]
+  users -->|No| backlog[(Backlog)]
+  now --> review[Review and release]
+  sprint --> review
+  classDef urgent fill:#ffe1dd,stroke:#c0392b,color:#5b1a12
+  class now urgent

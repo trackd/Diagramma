@@ -1,0 +1,646 @@
+using System.Numerics;
+using Diagramma.Layout.Pixels;
+
+namespace Diagramma.Charts;
+
+/// <summary>A point of a chart, as hovering or selecting finds it.</summary>
+/// <param name="Series">The index of its series in the model.</param>
+/// <param name="Index">The index of the point in its series; of the range in a histogram, and 0 in a box plot.</param>
+/// <param name="X">Its X coordinate: the start of the range in a histogram.</param>
+/// <param name="Y">Its value: the count in a histogram, the median in a box plot.</param>
+/// <param name="Position">Where it is in the drawing, in pixels at scale 1.</param>
+internal readonly record struct ChartHit(int Series, int Index, double X, double Y, Vector2 Position);
+
+/// <summary>
+/// An arranged chart: the drawing, and where everything in it is. It does not change when its model or data does:
+/// <see cref="Update()"/> arranges it again in its own buffers, and <see cref="Mark"/> moves the crosshair and highlight without
+/// doing that. Neither may run while another thread draws or reads it.
+/// </summary>
+internal sealed partial class ChartView {
+    private readonly ChartModel _model;
+    private readonly PixelChart _chart;
+    private Plotted[] _series = [];
+    private AxisScale _x, _y;
+    private readonly AxisScale _ownX, _ownY;
+    private readonly PixelSceneBuilder _marks = new();
+    // Null on another diagram's canvas, which cannot be arranged again by itself.
+    private ChartOptions? _options;
+    private double? _crosshair;
+    private (int Series, int Index)? _highlight;
+    // The model's, when it was arranged: it can be hovered after they change.
+    private bool _horizontal, _content;
+    private float _hole;
+    // The plot's rectangle. Points run along one side and values along the other.
+    private float _left, _top, _right, _bottom;
+    private float _barHalf;
+    private int _barCount;
+    private bool _stacked;
+
+    /// <summary>A series' points as they were when it was arranged.</summary>
+    /// <summary>The series shown, in order.</summary>
+    private Plotted[] Shown() {
+        var shown = new List<Plotted>(_series.Length);
+        foreach (Plotted series in _series) {
+            if (series.Shown)
+                shown.Add(series);
+        }
+        return [.. shown];
+    }
+
+    private static string[] Seconds(List<(double, string)> names) {
+        var seconds = new string[names.Count];
+        for (int i = 0; i < seconds.Length; i++)
+            seconds[i] = names[i].Item2;
+        return seconds;
+    }
+
+    private bool AnyThreshold(Func<ChartThreshold, bool> match) {
+        for (int i = 0; i < _model.Thresholds.Count; i++) {
+            if (match(_model.Thresholds[i]))
+                return true;
+        }
+        return false;
+    }
+
+    private sealed class Plotted {
+        private double[] _from = [], _to = [], _spareX = [], _spareY = [];
+        internal ChartSeries Source = null!;
+        internal int Color;
+        internal double[] X = [], Y = [];
+        /// <summary>Where each bar or area starts and ends, when they are stacked.</summary>
+        internal double[]? From, To;
+        internal int Count;
+        internal int Bar = -1;
+        internal BoxSummary Box;
+        internal ChartKind Kind;
+        internal bool Shown;
+
+        internal void Reset(ChartSeries source, int color) {
+            (Source, Color, Kind, Shown) = (source, color, source.Kind, source.Visible);
+            (From, To, Count, Bar, Box) = (null, null, 0, -1, default);
+        }
+
+        /// <summary>Gives it <see cref="From"/> and <see cref="To"/>, with anything in them.</summary>
+        internal void Stand() {
+            (From, To) = (Sized(ref _from, Count), Sized(ref _to, Count));
+        }
+
+        /// <summary>Other arrays in place of <see cref="X"/> and <see cref="Y"/>, which it keeps for the next time.</summary>
+        internal (double[] X, double[] Y) Spare(int count) {
+            Sized(ref _spareX, count).AsSpan(0, count).Clear();
+            Sized(ref _spareY, count).AsSpan(0, count).Clear();
+            return (_spareX, _spareY);
+        }
+
+        internal void Swap() => (X, Y, _spareX, _spareY) = (_spareX, _spareY, X, Y);
+
+        private static double[] Sized(ref double[] values, int count) {
+            if (values.Length < count)
+                values = new double[Math.Max(count, 16)];
+            return values;
+        }
+
+        internal double Top(int i) => To is null ? Y[i] : To[i];
+        internal double Base(int i) => From is null ? 0 : From[i];
+    }
+
+    private ChartView(ChartModel model, PixelChart chart) {
+        _model = model;
+        _chart = chart;
+        (_x, _y) = (_ownX, _ownY) = (new AxisScale(model.XAxis), new AxisScale(model.YAxis));
+    }
+
+    /// <summary>Forgets the last drawing, but not the memory it is in.</summary>
+    private void Reset() {
+        if (_series.Length != _model.Series.Count) {
+            int kept = _series.Length;
+            Array.Resize(ref _series, _model.Series.Count);
+            for (int i = kept; i < _series.Length; i++)
+                _series[i] = new Plotted();
+        }
+        for (int i = 0; i < _series.Length; i++)
+            _series[i].Reset(_model.Series[i], _model.Series[i].Color ?? _chart.SeriesColor(i));
+        (_horizontal, _content, _hole) = (_model.Horizontal, _model.Content is not null, _model.InnerRadius);
+        _stacked = _model.Stacking != ChartStacking.None;
+        (_x, _y) = (_ownX, _ownY);
+        _x.Reset(_model.XAxis);
+        _y.Reset(_model.YAxis);
+        (_radial, _shaped, _nameOf, _barCount, _barHalf, _spokes, First) = (false, false, null, 0, 0, 0, 0);
+        _shapes.Clear();
+        _kagi.Clear();
+    }
+
+    /// <summary>The drawing, for <c>ImageRenderer</c> and <c>SvgEncoder</c>.</summary>
+    public PixelScene Scene { get; private set; } = null!;
+    /// <summary>The model it was arranged from.</summary>
+    public ChartModel Model => _model;
+    /// <summary>The plot's corners, in pixels at scale 1.</summary>
+    public (Vector2 Min, Vector2 Max) Plot => (new(_left, _top), new(_right, _bottom));
+    /// <summary>The range of the X axis.</summary>
+    public (double Minimum, double Maximum) XRange => (_x.Minimum, _x.Maximum);
+    /// <summary>The range of the Y axis.</summary>
+    public (double Minimum, double Maximum) YRange => (_y.Minimum, _y.Maximum);
+
+    internal static ChartView Create(ChartModel model, in ChartOptions options) {
+        var chart = new PixelChart(Canvas(options), null);
+        var view = new ChartView(model, chart);
+        view.Build(options);
+        view.Scene = chart.Scene.Build(chart.Size.X, chart.Size.Y, model.Title, null, options.Theme);
+        view.Scene.Chart = view;
+        view._options = options;
+        view.Mark(options.Crosshair, options.Highlight);
+        return view;
+    }
+
+    /// <summary>Arranges it again with the same options, and the crosshair and highlight it has now; see <see cref="Update(in ChartOptions)"/>.</summary>
+    public void Update() => Update((_options ?? default) with { Crosshair = _crosshair, Highlight = _highlight });
+
+    /// <summary>
+    /// Arranges it again from what its model and data are now. <see cref="Scene"/> is the same object with a new drawing. Charts with
+    /// axes allocate nothing for it once their buffers are large enough, except for labels they did not have before.
+    /// </summary>
+    /// <exception cref="ArgumentException">As from arranging the model. The chart is empty until an update succeeds.</exception>
+    /// <exception cref="InvalidOperationException">It is part of a Mermaid diagram, which is arranged as a whole.</exception>
+    public void Update(in ChartOptions options) {
+        if (_options is null)
+            throw new InvalidOperationException("A chart in a Mermaid diagram cannot be updated; arrange the diagram again.");
+        options.Validate();
+        try {
+            _chart.Reset(Canvas(options));
+            Build(options);
+        }
+        catch {
+            Vacate();
+            throw;
+        }
+        _chart.Scene.BuildInto(Scene, _chart.Size.X, _chart.Size.Y);
+        (Scene.Look, Scene.AuthoredTitle, _options) = (options.Theme, _model.Title, options);
+        (_crosshair, _highlight) = (options.Crosshair, options.Highlight);
+        DrawMarks();
+    }
+
+    /// <summary>
+    /// Moves the crosshair (an X coordinate) and the highlight, or takes them away, without arranging anything; the drawing is
+    /// as if they had been in the options. Works on Mermaid's charts too. Returns false when they are where they were.
+    /// </summary>
+    public bool Mark(double? crosshair = null, (int Series, int Index)? highlight = null) {
+        if (_crosshair == crosshair && _highlight == highlight)
+            return false;
+        (_crosshair, _highlight) = (crosshair, highlight);
+        DrawMarks();
+        return true;
+    }
+
+    /// <summary>Moves the highlight alone, to a hit.</summary>
+    internal bool MarkHit(ChartHit? hit) => Mark(_crosshair, hit is { } at ? (at.Series, at.Index) : null);
+
+    /// <summary>A hit in words, for a tooltip.</summary>
+    internal string Describe(in ChartHit hit) {
+        string name = _content || hit.Series >= _series.Length ? string.Empty : _series[hit.Series].Source.Name ?? string.Empty;
+        string at = DescribeX(hit), value = DescribeY(hit);
+        return (name.Length == 0 || name == at ? string.Empty : name + ", ") + at + ": " + value;
+    }
+
+    private void DrawMarks() {
+        _marks.Clear();
+        if (_content || _shaped)
+            MarkShape();
+        else if (_radial)
+            MarkRadial();
+        else
+            MarkPlot();
+        Scene.SetMarks(_marks.Commands, _marks.Points, _marks.Dashes);
+    }
+
+    /// <summary>After an update that failed: nothing is drawn or found.</summary>
+    private void Vacate() {
+        (_series, _radial, _shaped, _content, _nameOf) = ([], false, false, false, null);
+        (_left, _top, _right, _bottom) = (0, 0, 0, 0);
+        _shapes.Clear();
+        _chart.Reset(_chart.Options);
+        _chart.Scene.BuildInto(Scene, _chart.Size.X, _chart.Size.Y);
+        (_x, _y) = (_ownX, _ownY);
+        DrawMarks();
+    }
+
+    private static LayoutSettings Canvas(in ChartOptions options) => new() { Font = options.Font, Margin = options.Margin, Theme = options.Theme, Culture = options.Culture };
+
+    /// <summary>Draws on another diagram's canvas, as Mermaid's charts do, at the size the chart needs.</summary>
+    internal static ChartView Draw(ChartModel model, PixelChart chart, int width = 0, int height = 0) => Draw(model, chart, width, height, out _);
+
+    internal static ChartView Draw(ChartModel model, PixelChart chart, int width, int height, out int valueLabels, float? availableWidth = null) {
+        var view = new ChartView(model, chart);
+        valueLabels = view.Build(new ChartOptions { Width = width, Height = height, Margin = chart.Margin, Font = chart.Font, Theme = chart.Options.Theme, Culture = chart.Options.Culture }, availableWidth);
+        chart.Scene.Chart = view;
+        return view;
+    }
+
+    private int Build(in ChartOptions options, float? availableWidth = null) {
+        Reset();
+        if (_model.Content is { } content) {
+            DrawContent(content, options);
+            return 0;
+        }
+        Read();
+        return Draw(options, availableWidth);
+    }
+
+    internal void Attach(PixelScene scene) {
+        Scene = scene;
+        if (scene.AuthoredTitle is null && !string.IsNullOrEmpty(_model.Title))
+            scene.AuthoredTitle = _model.Title;
+        if (_highlight is not null)
+            DrawMarks();
+    }
+
+    // ----- data
+
+    private static ArgumentException Wrong(string message) => new(message);
+
+    private void Read() {
+        bool histogram = false, box = false, others = false, round = false, shaped = false;
+        foreach (Plotted series in _series) {
+            if (series.Kind > ChartKind.Kagi)
+                throw Wrong($"There is no chart kind {series.Kind}.");
+            if (!(series.Source.LineWidth is >= 0 and <= 64))
+                throw Wrong("A line's width must be from 0 to 64.");
+            if (!series.Shown)
+                continue;
+            series.Count = series.Source.Data.CopyTo(ref series.X, ref series.Y);
+            histogram |= series.Kind == ChartKind.Histogram;
+            box |= series.Kind == ChartKind.BoxPlot;
+            others |= series.Kind is < ChartKind.Histogram or ChartKind.Waterfall;
+            shaped |= IsShaped(series.Kind);
+            round |= IsRadial(series.Kind);
+            if (series.Kind == ChartKind.ErrorBars && (series.Source.Lower.Length != series.Count || series.Source.Upper.Length != series.Count))
+                throw Wrong("Error bars need a lower and an upper end for each value.");
+        }
+        if ((histogram ? 1 : 0) + (box ? 1 : 0) + (others ? 1 : 0) + (round ? 1 : 0) + (shaped ? 1 : 0) > 1)
+            throw Wrong("Histograms, box plots, round charts, heatmaps, Marimekko and Kagi charts cannot share a chart with other kinds.");
+        if (_horizontal && shaped)
+            throw Wrong("Heatmaps, Marimekko and Kagi charts cannot be turned.");
+        if (_model.YAxis.Scale == ChartScale.Category)
+            throw Wrong("The Y axis cannot have categories; turn the chart instead.");
+        if (round)
+            Radial();
+        else if (shaped)
+            Shaped();
+        else if (histogram)
+            Histogram();
+        else if (box)
+            Boxes();
+        else
+            Cartesian();
+    }
+
+    private void Cartesian() {
+        int categories = 0;
+        bool category = _model.XAxis.Scale == ChartScale.Category;
+        double low = double.PositiveInfinity, high = double.NegativeInfinity, spacing = double.PositiveInfinity;
+        int most = 0;
+        foreach (Plotted series in _series) {
+            if (!series.Shown)
+                continue;
+            most = Math.Max(most, series.Count);
+            bool bar = series.Kind is ChartKind.Bars or ChartKind.Waterfall;
+            double previous = double.NaN;
+            for (int i = 0; i < series.Count; i++) {
+                double x = _x.Transform(series.X[i]);
+                if (!double.IsFinite(x)) {
+                    // A point that cannot be placed is a gap.
+                    series.Y[i] = double.NaN;
+                    continue;
+                }
+                (low, high) = (Math.Min(low, series.X[i]), Math.Max(high, series.X[i]));
+                if (category)
+                    categories = Math.Max(categories, (int)Math.Min(int.MaxValue - 1, Math.Floor(series.X[i] + 1.5)));
+                if (bar && x > previous)
+                    spacing = Math.Min(spacing, x - previous);
+                else if (bar && x < previous)
+                    spacing = Math.Min(spacing, previous - x);
+                previous = x;
+            }
+            if (bar && (!_stacked || _barCount == 0))
+                series.Bar = _barCount++;
+            else if (bar)
+                series.Bar = 0;
+        }
+        categories = Math.Max(categories, _model.XAxis.Categories?.Count ?? 0);
+        if (category && categories > 100_000)
+            throw Wrong("A category axis can have at most 100000 categories.");
+        _x.Reset(_model.XAxis, categories);
+        double pad = 0;
+        if (_barCount > 0 && !category) {
+            if (double.IsInfinity(spacing))
+                spacing = most > 1 && high > low ? (high - low) / (most - 1) : _model.XAxis.Scale == ChartScale.Time ? 1 : _model.XAxis.Scale == ChartScale.Logarithmic ? 0.1 : 1;
+            pad = spacing / 2;
+        }
+        // Points fill the plot's width, so the ends of X stay where the data's are.
+        _x.Fit(low, high, pad, 8, nice: false, reversible: _model.CartesianSource);
+        double slots = category ? Math.Max(1, categories) : _barCount == 0 ? 1 : Math.Max(1, (Math.Abs(_x.Span) / spacing) + (_model.XAxis.Minimum is null || _model.XAxis.Maximum is null ? 0 : 1));
+        _barHalf = (float)(0.35 / slots);
+        if (_stacked) {
+            Stack(areas: false);
+            Stack(areas: true);
+        }
+        Waterfall();
+        (low, high) = (double.PositiveInfinity, double.NegativeInfinity);
+        bool logarithmic = _model.YAxis.Scale == ChartScale.Logarithmic;
+        foreach (Plotted series in _series) {
+            if (!series.Shown)
+                continue;
+            ReadOnlySpan<double> lower = series.Source.Lower.Span, upper = series.Source.Upper.Span;
+            for (int i = 0; i < series.Count; i++) {
+                double value = series.Top(i);
+                if (!double.IsFinite(_y.Transform(value)))
+                    continue;
+                (low, high) = (Math.Min(low, value), Math.Max(high, value));
+                // Bars and areas show a distance from zero, which a logarithmic axis does not have.
+                if (!logarithmic && series.Kind is ChartKind.Bars or ChartKind.Area or ChartKind.Stem or ChartKind.Waterfall)
+                    (low, high) = (Math.Min(low, 0), Math.Max(high, 0));
+                if (series.Kind == ChartKind.ErrorBars) {
+                    if (double.IsFinite(_y.Transform(lower[i])))
+                        low = Math.Min(low, lower[i]);
+                    if (double.IsFinite(_y.Transform(upper[i])))
+                        high = Math.Max(high, upper[i]);
+                }
+            }
+        }
+        if (_model.Stacking == ChartStacking.Percent && _model.YAxis.Scale != ChartScale.Linear)
+            throw Wrong("Percentages need a linear Y axis.");
+        if (_stacked && logarithmic)
+            throw Wrong("A logarithmic Y axis cannot show stacks.");
+        _y.Fit(low, high, 0, 8, reversible: _model.CartesianSource);
+    }
+
+    private readonly Dictionary<double, (double Up, double Down, double Sum, int Present)> _totals = [];
+
+    /// <summary>Where each stacked value starts and ends. Points stack on those with the same X.</summary>
+    private void Stack(bool areas) {
+        ChartKind kind = areas ? ChartKind.Area : ChartKind.Bars;
+        int height = 0;
+        bool percent = _model.Stacking == ChartStacking.Percent;
+        Dictionary<double, (double Up, double Down, double Sum, int Present)> totals = _totals;
+        totals.Clear();
+        foreach (Plotted series in _series) {
+            if (!series.Shown || series.Kind != kind)
+                continue;
+            height++;
+            series.Stand();
+            double previous = double.NegativeInfinity;
+            for (int i = 0; i < series.Count; i++) {
+                if (areas) {
+                    if (!(series.X[i] > previous))
+                        throw Wrong("Stacked areas need X coordinates that increase.");
+                    previous = series.X[i];
+                }
+                if (double.IsNaN(series.Y[i]))
+                    continue;
+                if (series.Y[i] < 0 && (areas || percent))
+                    throw Wrong(areas ? "Stacked areas cannot be negative." : "Percentages cannot be negative.");
+                (double up, double down, double sum, int present) = totals.GetValueOrDefault(series.X[i]);
+                totals[series.X[i]] = (up, down, sum + series.Y[i], present + 1);
+            }
+        }
+        foreach (Plotted series in _series) {
+            if (!series.Shown || series.Kind != kind)
+                continue;
+            for (int i = 0; i < series.Count; i++) {
+                (double up, double down, double sum, int present) = totals.GetValueOrDefault(series.X[i]);
+                // Where one area has a gap, those above it have nothing to stand on.
+                if (double.IsNaN(series.Y[i]) || (areas && present != height) || (percent && sum == 0)) {
+                    series.From![i] = series.To![i] = double.NaN;
+                    continue;
+                }
+                double value = percent ? series.Y[i] / sum * 100 : series.Y[i], from = value >= 0 ? up : down;
+                (series.From![i], series.To![i]) = (from, from + value);
+                if (!double.IsFinite(from + value))
+                    throw Wrong("A stack's total is too large.");
+                totals[series.X[i]] = value >= 0 ? (from + value, down, sum, present) : (up, from + value, sum, present);
+            }
+        }
+    }
+
+    private void Histogram() {
+        if (_model.XAxis.Scale is ChartScale.Category)
+            throw Wrong("A histogram's X axis is its values, which are not categories.");
+        if (_model.Bins is < 1 or > 1000)
+            throw Wrong("A histogram has from 1 to 1000 ranges.");
+        double low = double.PositiveInfinity, high = double.NegativeInfinity;
+        int count = 0;
+        foreach (Plotted series in _series) {
+            if (!series.Shown)
+                continue;
+            int own = 0;
+            for (int i = 0; i < series.Count; i++) {
+                if (!double.IsFinite(_x.Transform(series.Y[i])))
+                    continue;
+                own++;
+                (low, high) = (Math.Min(low, series.Y[i]), Math.Max(high, series.Y[i]));
+            }
+            count = Math.Max(count, own);
+            series.Bar = _barCount++;
+        }
+        _x.Fit(low, high, 0, 8, nice: false);
+        int bins = _model.Bins ?? Math.Clamp((int)Math.Ceiling(Math.Sqrt(count)), 1, 100);
+        double most = 0;
+        foreach (Plotted series in _series) {
+            if (!series.Shown)
+                continue;
+            (double[] starts, double[] counts) = series.Spare(bins);
+            for (int i = 0; i < series.Count; i++) {
+                double at = _x.Fraction(series.Y[i]);
+                if (at is >= 0 and <= 1)
+                    counts[Math.Min(bins - 1, (int)(at * bins))]++;
+            }
+            for (int i = 0; i < bins; i++) {
+                starts[i] = _x.At((i + 0.5) / bins);
+                most = Math.Max(most, counts[i]);
+            }
+            series.Swap();
+            series.Count = bins;
+        }
+        _barHalf = 0.5f / bins;
+        _y.Fit(_model.YAxis.Scale == ChartScale.Logarithmic ? Math.Min(1, Math.Max(1, most)) : 0, Math.Max(1, most), 0, 8);
+    }
+
+    private void Boxes() {
+        double low = double.PositiveInfinity, high = double.NegativeInfinity;
+        int at = 0;
+        var names = new List<(double, string)>();
+        foreach (Plotted series in Shown()) {
+            var kept = new List<double>(series.Count);
+            foreach (double value in series.Y.AsSpan(0, Math.Min(series.Count, series.Y.Length))) {
+                if (double.IsFinite(_y.Transform(value)))
+                    kept.Add(value);
+            }
+            double[] values = [.. kept];
+            Array.Sort(values);
+            names.Add((at, series.Source.Name ?? (at + 1).ToString(CultureInfo.InvariantCulture)));
+            // Kept in order, so the points beyond the whiskers are at its ends.
+            (series.Y, series.Count) = (values, values.Length);
+            series.X = new double[Math.Max(1, values.Length)];
+            Array.Fill(series.X, at++);
+            if (values.Length == 0)
+                continue;
+            series.Box = ChartStatistics.Summarize(values);
+            (low, high) = (Math.Min(low, values[0]), Math.Max(high, values[^1]));
+        }
+        _x = new AxisScale(new ChartAxis { Title = _model.XAxis.Title, Scale = ChartScale.Category, Categories = [.. Seconds(names)] }, names.Count);
+        _x.Fit(0, 0, 0, 8);
+        _barHalf = 0.25f / Math.Max(1, names.Count);
+        _y.Fit(low, high, 0, 8);
+    }
+
+    private bool IsBoxes => Array.Exists(_series, static series => series.Shown && series.Kind == ChartKind.BoxPlot);
+
+    // ----- places
+
+    private Vector2 Place(double x, double y) => PlaceAt(_x.Fraction(x), _y.Fraction(y));
+
+    private Vector2 PlaceAt(double alongX, double alongY) {
+        // Far outside is as good as anywhere outside, and a float can hold it.
+        float fx = (float)Math.Clamp(alongX, -1e4, 1e4), fy = (float)Math.Clamp(alongY, -1e4, 1e4);
+        return _horizontal ? new(Between.Lerp(_left, _right, fy), ReverseHorizontalX ? Between.Lerp(_bottom, _top, fx) : Between.Lerp(_top, _bottom, fx))
+            : new(Between.Lerp(_left, _right, fx), Between.Lerp(_bottom, _top, fy));
+    }
+
+    private bool ReverseHorizontalX => _horizontal && _model.CartesianSource && !_x.IsCategory;
+
+    /// <summary>Zero, or the end of the axis nearest to it.</summary>
+    private double Baseline => _y.Scale == ChartScale.Logarithmic || _model.CartesianSource && (_y.Minimum >= 0 || _y.Maximum < 0)
+        ? 0 : Math.Clamp(_y.Fraction(0), 0, 1);
+
+    /// <summary>A bar's corners, inside the plot. Empty for a gap and for one outside.</summary>
+    private (Vector2 Min, Vector2 Max) Bar(Plotted series, int index) {
+        double value = _y.Fraction(series.Top(index)), from = series.From is null ? Baseline : _y.Fraction(series.From[index]), x = _x.Fraction(series.X[index]);
+        if (!double.IsFinite(value) || !double.IsFinite(from) || !double.IsFinite(x))
+            return default;
+        double width = 2.0 * _barHalf / (_model.MermaidCartesian ? 1 : Math.Max(1, _barCount));
+        double start = x - _barHalf + (_model.MermaidCartesian ? 0 : width * Math.Max(0, series.Bar));
+        double low = Math.Clamp(start, 0, 1), high = Math.Clamp(start + width, 0, 1);
+        Vector2 a = PlaceAt(low, Math.Clamp(from, 0, 1)), b = PlaceAt(high, Math.Clamp(value, 0, 1));
+        return (Vector2.Min(a, b), Vector2.Max(a, b));
+    }
+
+    /// <summary>Where a series shows a point, whether or not that is inside the plot. NaN for a gap.</summary>
+    private Vector2 Point(Plotted series, int index) {
+        double x = _x.Fraction(series.X[index]), y = _y.Fraction(series.Top(index));
+        if (!double.IsFinite(x) || !double.IsFinite(y))
+            return new(float.NaN);
+        if (!_model.MermaidCartesian && series.Kind is (ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall)) {
+            double width = 2.0 * _barHalf / Math.Max(1, _barCount);
+            x = x - _barHalf + (width * (Math.Max(0, series.Bar) + 0.5));
+        }
+        return PlaceAt(x, y);
+    }
+
+    private bool Inside(Vector2 point) => point.X >= _left - 0.01f && point.X <= _right + 0.01f && point.Y >= _top - 0.01f && point.Y <= _bottom + 0.01f;
+
+    // ----- hovering
+
+    /// <summary>The data coordinates of a point of the drawing, or null outside the plot and where there are no axes of numbers: on round charts, heatmaps, Marimekko and Kagi charts, and content.</summary>
+    public (double X, double Y)? ToData(Vector2 position) {
+        if (_radial || _shaped || !Inside(position) || _right <= _left || _bottom <= _top)
+            return null;
+        double across = (position.X - _left) / (_right - _left), down = (position.Y - _top) / (_bottom - _top);
+        return _horizontal ? (_x.At(ReverseHorizontalX ? 1 - down : down), _y.At(across)) : (_x.At(across), _y.At(1 - down));
+    }
+
+    /// <summary>The pixel at the middle of a terminal cell of the drawing, at scale 1.</summary>
+    public static Vector2 OfCell(int column, int row, in RasterSettings options) =>
+        new((column + 0.5f) * options.CellWidth, (row + 0.5f) * options.CellHeight);
+
+    /// <summary>
+    /// What is at a point of the drawing: the bar, box, slice, ring, cell or part of content it is in, else the nearest point within <paramref name="reach"/>
+    /// pixels. Null when there is nothing. Allocates nothing.
+    /// </summary>
+    public ChartHit? HitTest(Vector2 position, float reach = 12) {
+        if (_shaped)
+            return HitShape(position);
+        if (_radial)
+            return HitRadial(position, reach);
+        ChartHit? found = null;
+        float nearest = reach * reach;
+        // The last drawn is on top.
+        for (int s = _series.Length - 1; s >= 0; s--) {
+            Plotted series = _series[s];
+            if (!series.Shown)
+                continue;
+            if (series.Kind == ChartKind.BoxPlot) {
+                if (series.Count > 0 && BoxCorners(series) is var box && Within(position, box.Min, box.Max))
+                    return BoxHit(s);
+                continue;
+            }
+            bool bars = series.Kind is ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall;
+            for (int i = 0; i < series.Count; i++) {
+                Vector2 at = Point(series, i);
+                if (!float.IsFinite(at.X))
+                    continue;
+                if (bars) {
+                    (Vector2 min, Vector2 max) = Bar(series, i);
+                    if (max.X > min.X && max.Y > min.Y && Within(position, min, max))
+                        return Hit(s, i, at);
+                    continue;
+                }
+                float distance = Vector2.DistanceSquared(at, position);
+                if (distance < nearest && Inside(at)) {
+                    nearest = distance;
+                    found = Hit(s, i, at);
+                }
+            }
+        }
+        return found;
+
+        static bool Within(Vector2 point, Vector2 min, Vector2 max) => Vector2.Clamp(point, min, max) == point;
+    }
+
+    /// <summary>What is in a terminal cell of the drawing; see <see cref="HitTest"/>.</summary>
+    public ChartHit? HitTestCell(int column, int row, in RasterSettings options) =>
+        HitTest(OfCell(column, row, options), MathF.Max(options.CellWidth, options.CellHeight));
+
+    /// <summary>
+    /// Each visible series' point nearest an X coordinate, for a tooltip beside a <see cref="ChartOptions.Crosshair"/>. Series
+    /// with no points are left out. Writes as many as fit in <paramref name="hits"/> and returns how many that is.
+    /// </summary>
+    public int NearestAt(double x, Span<ChartHit> hits) {
+        if (_shaped)
+            return NearestShapes(x, hits);
+        if (_radial)
+            return NearestRadial(x, hits);
+        int written = 0;
+        double at = _x.Fraction(x);
+        for (int s = 0; s < _series.Length && written < hits.Length; s++) {
+            Plotted series = _series[s];
+            if (!series.Shown || series.Kind == ChartKind.BoxPlot)
+                continue;
+            int best = -1;
+            double nearest = double.PositiveInfinity;
+            for (int i = 0; i < series.Count; i++) {
+                double distance = Math.Abs(_x.Fraction(series.X[i]) - at);
+                if (distance < nearest && double.IsFinite(series.Top(i)))
+                    (nearest, best) = (distance, i);
+            }
+            if (best >= 0)
+                hits[written++] = Hit(s, best, Point(series, best));
+        }
+        return written;
+    }
+
+    private ChartHit Hit(int series, int index, Vector2 at) {
+        Plotted plotted = _series[series];
+        double x = plotted.Kind == ChartKind.Histogram ? _x.At(index / (double)plotted.Count) : plotted.X[index];
+        return new(series, index, x, plotted.Y[index], at);
+    }
+
+    private ChartHit BoxHit(int series) {
+        Plotted box = _series[series];
+        return new(series, 0, box.X[0], box.Box.Median, Place(box.X[0], box.Box.Median));
+    }
+
+    /// <summary>A hit's X coordinate as the axis would show it, with a time in full.</summary>
+    public string DescribeX(in ChartHit hit) => _nameOf is not null ? _nameOf(hit.Series, hit.Index) : _x.Describe(hit.X, _chart.Options.Culture);
+
+    /// <summary>A hit's value as the axis would show it.</summary>
+    public string DescribeY(in ChartHit hit) => _shaped && (_y.IsCategory || _content) ? PixelChart.Number(hit.Y, _chart.Options.Culture) : _y.Describe(hit.Y, _chart.Options.Culture);
+}

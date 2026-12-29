@@ -1,0 +1,18 @@
+swimlane-beta LR
+  subgraph Product
+    need[Describe the need]
+    accept[Accept]
+  end
+  subgraph Design
+    sketch[Sketch]
+  end
+  subgraph Engineering
+    build[Build]
+    fix[Fix]
+  end
+  subgraph Quality
+    test{Works?}
+  end
+  need --> sketch --> build --> test
+  test -->|No| fix --> test
+  test -->|Yes| accept

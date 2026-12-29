@@ -1,0 +1,296 @@
+{
+  "reference": "13.0.0",
+  "policy": "An established block ending at EOF is previewed with an unclosed-block warning. Historical sources are unchanged. Expected models come from current native parsing with ast, hasBlock and warnings metadata omitted by the existing model projection.",
+  "cases": [
+    {
+      "id": "declaration-unclosedCallOwner",
+      "source": "zenuml\nApi.read(){Store.load()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "declaration-unclosedGroupOwner",
+      "source": "zenuml\ngroup Storage {Api",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Storage",
+            "participants": [
+              "Api"
+            ]
+          }
+        ],
+        "statements": []
+      }
+    },
+    {
+      "id": "declaration-unclosedFragmentOwner",
+      "source": "zenuml\nif(ready){Api.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "ready",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "ready",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "missingClose",
+      "source": "zenuml\nApi.run() {\nStore.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "zenuml\nApi.run() {\nStore.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tail-inlineReturn-16",
+      "source": "zenuml\nClient.run(){return result %% explanation}\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "Client",
+                "to": "_STARTER_",
+                "label": "result"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "End",
+                "args": "",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tail-inlineReturn-17",
+      "source": "zenuml\nClient.run(){return result // explanation}\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "Client",
+                "to": "_STARTER_",
+                "label": "result"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "End",
+                "args": "",
+                "comment": "explanation}",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

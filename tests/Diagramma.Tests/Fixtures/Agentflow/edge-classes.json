@@ -1,0 +1,944 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "class",
+      "source": "agentflow-beta\nA e@--> B\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "forward-class",
+      "source": "agentflow-beta\nclass e hot\nA e@--> B\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "repeated",
+      "source": "agentflow-beta\nA e@--> B\nclass e hot\nclass e cold\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot",
+            "cold",
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "literal-class-list",
+      "source": "agentflow-beta\nA e@--> B\nclass e hot,cold\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot,cold"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "mixed-targets",
+      "source": "agentflow-beta\nA e@--> B\nclass A,e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "direct-style",
+      "source": "agentflow-beta\nA e@--> B\nclass e hot\nstyle e stroke:#fedcba\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "link-style",
+      "source": "agentflow-beta\nA e@--> B\nclass e hot\nlinkStyle 0 stroke:#fedcba\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#fedcba",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "link-default",
+      "source": "agentflow-beta\nA e@--> B\nclass e hot\nlinkStyle default stroke:#fedcba\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#fedcba",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "class-def-after",
+      "source": "agentflow-beta\nA e@--> B\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "class-def-before",
+      "source": "agentflow-beta\nclassDef hot stroke:#123456\nA e@--> B\nclass e hot",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "default-class",
+      "source": "agentflow-beta\nA e@--> B\nclassDef default stroke:#123456",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "metadata-class",
+      "source": "agentflow-beta\nA e@--> B\ne@{ class: hot }\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "inline-reference",
+      "source": "agentflow-beta\nA e@--> B\ne:::hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "collapsed",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\nA\nend\nA e@--> B\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "same-node-edge-id",
+      "source": "agentflow-beta\ne[Vertex]\nA e@--> B\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "fanout",
+      "source": "agentflow-beta\nA e@--> B & C\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        },
+        {
+          "id": "L_A_C_0",
+          "ast": "e:A>C",
+          "from": "A",
+          "to": "C",
+          "classes": [],
+          "authored": false
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        },
+        {
+          "ast": "e:A>C",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-edge-id",
+      "source": "agentflow-beta\nA e@--> B\nC e@--> D\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        },
+        {
+          "id": "L_C_D_0",
+          "ast": "e:C>D",
+          "from": "C",
+          "to": "D",
+          "classes": [],
+          "authored": false
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        },
+        {
+          "ast": "e:C>D",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "inline-shared-id",
+      "source": "agentflow-beta\ne[Vertex]\nA e@--> B\ne:::hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "label-color",
+      "source": "agentflow-beta\nA e@-->|Status| B\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "cold",
+      "source": "agentflow-beta\nA e@--> B\nclass e cold\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "cold"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#abcdef",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "parallel",
+      "source": "agentflow-beta\nA e@--> B\nA --> B\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        },
+        {
+          "id": "L_A_B_2",
+          "ast": "e:A>B#2",
+          "from": "A",
+          "to": "B",
+          "classes": [],
+          "authored": false
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        },
+        {
+          "ast": "e:A>B#2",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "generated-reference",
+      "source": "agentflow-beta\nA --> B\nclass L_A_B_0 hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "L_A_B_0",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "hot"
+          ],
+          "authored": false
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "bare-reference",
+      "source": "agentflow-beta\nA e@--> B\ne\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "explicit-default-class",
+      "source": "agentflow-beta\nA e@--> B\nclassDef default stroke:#123456\nclass e default",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "default"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#123456",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "fanin",
+      "source": "agentflow-beta\nA & B e@--> C\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "L_A_C_0",
+          "ast": "e:A>C",
+          "from": "A",
+          "to": "C",
+          "classes": [],
+          "authored": false
+        },
+        {
+          "id": "e",
+          "ast": "e:B>C",
+          "from": "B",
+          "to": "C",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>C",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        },
+        {
+          "ast": "e:B>C",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "many-to-many",
+      "source": "agentflow-beta\nA & B e@--> C & D\nclass e hot\nclassDef hot stroke:#123456,stroke-width:3px,color:#654321\nclassDef cold stroke:#abcdef,stroke-width:2px",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "L_A_C_0",
+          "ast": "e:A>C",
+          "from": "A",
+          "to": "C",
+          "classes": [],
+          "authored": false
+        },
+        {
+          "id": "L_A_D_0",
+          "ast": "e:A>D",
+          "from": "A",
+          "to": "D",
+          "classes": [],
+          "authored": false
+        },
+        {
+          "id": "e",
+          "ast": "e:B>C",
+          "from": "B",
+          "to": "C",
+          "classes": [
+            "hot"
+          ],
+          "authored": true
+        },
+        {
+          "id": "L_B_D_0",
+          "ast": "e:B>D",
+          "from": "B",
+          "to": "D",
+          "classes": [],
+          "authored": false
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>C",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        },
+        {
+          "ast": "e:A>D",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        },
+        {
+          "ast": "e:B>C",
+          "stroke": "#123456",
+          "width": 3,
+          "dash": "none"
+        },
+        {
+          "ast": "e:B>D",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "named-click",
+      "source": "agentflow-beta\nA e@--> B\nclick e inspect\nclassDef clickable stroke:#7799aa,stroke-width:4px",
+      "error": false,
+      "warnings": [
+        {
+          "code": "CALLBACK_IGNORED",
+          "text": "click e inspect"
+        }
+      ],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "clickable"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#7799aa",
+          "width": 4,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "generated-click",
+      "source": "agentflow-beta\nA --> B\nclick L_A_B_0 inspect\nclassDef clickable stroke:#7799aa,stroke-width:4px",
+      "error": false,
+      "warnings": [
+        {
+          "code": "CALLBACK_IGNORED",
+          "text": "click L_A_B_0 inspect"
+        }
+      ],
+      "edges": [
+        {
+          "id": "L_A_B_0",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "clickable"
+          ],
+          "authored": false
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#7799aa",
+          "width": 4,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "shared-click",
+      "source": "agentflow-beta\ne[Vertex]\nA e@--> B\nclick e inspect\nclassDef clickable stroke:#7799aa,stroke-width:4px",
+      "error": false,
+      "warnings": [
+        {
+          "code": "CALLBACK_IGNORED",
+          "text": "click e inspect"
+        }
+      ],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "clickable"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#7799aa",
+          "width": 4,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "class-dash",
+      "source": "agentflow-beta\nA e@--> B\nclass e dashed\nclassDef dashed stroke-dasharray:6 3",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "dashed"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "6px, 3px"
+        }
+      ]
+    },
+    {
+      "id": "class-solid",
+      "source": "agentflow-beta\nA e@-.- B\nclass e solid\nclassDef solid stroke-dasharray:none",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "solid"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    },
+    {
+      "id": "link-solid",
+      "source": "agentflow-beta\nA e@--> B\nclass e dashed\nlinkStyle 0 stroke-dasharray:none\nclassDef dashed stroke-dasharray:6 3",
+      "error": false,
+      "warnings": [],
+      "edges": [
+        {
+          "id": "e",
+          "ast": "e:A>B",
+          "from": "A",
+          "to": "B",
+          "classes": [
+            "dashed"
+          ],
+          "authored": true
+        }
+      ],
+      "painted": [
+        {
+          "ast": "e:A>B",
+          "stroke": "#1f2240",
+          "width": 2,
+          "dash": "none"
+        }
+      ]
+    }
+  ]
+}

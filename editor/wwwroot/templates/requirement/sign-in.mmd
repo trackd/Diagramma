@@ -1,0 +1,29 @@
+requirementDiagram
+  requirement signin {
+    id: SEC_1
+    text: Only known people get in
+    risk: high
+    verifymethod: test
+  }
+  functionalRequirement second {
+    id: SEC_2
+    text: A second step is asked for
+    risk: medium
+    verifymethod: test
+  }
+  performanceRequirement quick {
+    id: SEC_3
+    text: Signing in takes under two seconds
+    risk: low
+    verifymethod: analysis
+  }
+  element service {
+    type: service
+  }
+  element suite {
+    type: tests
+  }
+  signin - contains -> second
+  signin - contains -> quick
+  service - satisfies -> second
+  suite - verifies -> second

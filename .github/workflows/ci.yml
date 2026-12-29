@@ -1,0 +1,130 @@
+# Off until the repository variable CI is "on" (Settings > Secrets and variables > Actions > Variables): a skipped job costs nothing.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    if: vars.CI == 'on'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: windows-latest, rid: win-x64 }
+          - { os: macos-latest, rid: osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet test tests/Diagramma.Tests
+      - run: dotnet test tests/Diagramma.Editor.Tests
+      - if: runner.os == 'Windows'
+        run: dotnet test tests/Diagramma.Fonts.Windows.Tests
+      # Every fixture in every format as one hash: with the JIT, without AVX2, without vectors, and as native code.
+      - run: dotnet run -c Release --project tests/Diagramma.AotCheck -- tests/Diagramma.Tests/Fixtures/mermaid.md --processors
+      - run: dotnet run -c Release --project tests/Diagramma.AotCheck -- tests/Diagramma.Tests/Fixtures/mermaid.md | tee jit.txt
+      - run: dotnet publish -c Release -r ${{ matrix.rid }} -o native tests/Diagramma.AotCheck
+      - run: |
+          ./native/Diagramma.AotCheck tests/Diagramma.Tests/Fixtures/mermaid.md | tee native.txt
+          diff --strip-trailing-cr jit.txt native.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: hash-${{ matrix.rid }}
+          path: jit.txt
+
+  same-output:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: hash-*
+          path: hashes
+      - name: The same drawings on every system and processor
+        run: |
+          for file in hashes/*/jit.txt; do
+            echo "$file"
+            diff --strip-trailing-cr hashes/hash-linux-x64/jit.txt "$file"
+          done
+
+  package:
+    if: vars.CI == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet pack src/Diagramma -c Release -o package
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package
+          path: package
+
+  # A project outside this repository refers to the source with whatever SDK it has.
+  newest-sdk:
+    if: vars.CI == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+      - run: rm global.json && dotnet --version && dotnet build src/Diagramma
+
+  # Every comparison with Mermaid 13.0.0, once a week and by hand.
+  mermaid:
+    if: vars.CI == 'on' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: git clone --quiet --depth 1 --branch mermaid@13.0.0 https://github.com/mermaid-js/mermaid.git "$RUNNER_TEMP/mermaid"
+      # Chromium's sandbox needs user namespaces, which Ubuntu keeps from it.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - working-directory: tools/mermaid-comparison
+        run: |
+          npm ci --ignore-scripts
+          npx browsers install chrome-headless-shell@stable --path "$RUNNER_TEMP/browser"
+          CHROME_PATH=$(find "$RUNNER_TEMP/browser" -type f -name chrome-headless-shell)
+          export CHROME_PATH
+          npm run check -- --source-root "$RUNNER_TEMP/mermaid"
+      - if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: comparison-logs
+          path: tools/mermaid-comparison/output/check

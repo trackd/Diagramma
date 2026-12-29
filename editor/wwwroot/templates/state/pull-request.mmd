@@ -1,0 +1,19 @@
+stateDiagram-v2
+  direction LR
+  [*] --> Draft
+  Draft --> Review: mark as ready
+  state Review {
+    [*] --> Unread
+    Unread --> Changes: comments
+    Changes --> Unread: new commits
+    Unread --> Approved: looks good
+    --
+    [*] --> Running
+    Running --> Green: tests pass
+    Running --> Red: tests fail
+    Red --> Running: new commits
+  }
+  Review --> Merged: approved and green
+  Review --> Closed: not needed
+  Merged --> [*]
+  Closed --> [*]

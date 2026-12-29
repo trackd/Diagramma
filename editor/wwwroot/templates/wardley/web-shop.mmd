@@ -1,0 +1,14 @@
+wardley-beta
+  title Web shop
+  anchor Customer [0.95, 0.65]
+  component Shop [0.82, 0.55]
+  component Advice [0.70, 0.20]
+  component Payment [0.62, 0.85]
+  component Search [0.55, 0.45]
+  component Hosting [0.25, 0.92]
+  Customer -> Shop
+  Shop -> Advice
+  Shop -> Payment
+  Shop -> Search
+  Search -> Hosting
+  evolve Search 0.70

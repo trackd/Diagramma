@@ -1,0 +1,272 @@
+// The page around the designer: typing, mistakes, templates, links, files, drafts, keys and small screens.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { after, before, test } from 'node:test';
+import { root, start } from './page.mjs';
+
+let site;
+before(async () => { site = await start(); }, { timeout: 600_000 });
+after(() => site?.stop());
+const it = (name, work, options = {}) => test(name, { timeout: 25_000, ...options }, work);
+const flow = 'flowchart LR\n  a[Alpha] --> b[Beta]\n';
+
+it('typing draws, and indents', async () => {
+    const at = await site.open(), { page } = at;
+    await page.fill('#source', '');
+    await page.focus('#source');
+    await page.keyboard.type('flowchart LR\nsubgraph g\na[One] --> b[Two]\n');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.type('end');
+    await at.drawn();
+    assert.equal(await at.source(), 'flowchart LR\nsubgraph g\n  a[One] --> b[Two]\nend');
+    await at.at('Two');
+    await at.close();
+});
+
+it('the colours lie exactly under the letters, with tabs, wide letters and long lines', async () => {
+    const at = await site.open(), { page } = at;
+    const text = `flowchart LR\n\ta["漢字 und \u{1F680} é"] --> b["${'long '.repeat(80)}"]\n${'  c --> d\n'.repeat(300)}`;
+    await at.write(text);
+    await page.evaluate(() => document.getElementById('source').scrollTo(0, 0));
+    await page.waitForSelector('.ink [data-line="1"]');
+    const same = await page.evaluate(() => {
+        // The pane's own scroll size says how wide its longest line is: as wide as the coloured one with the space before it.
+        const area = document.getElementById('source'), row = document.querySelector('.ink [data-line="1"]'), range = document.createRange();
+        range.selectNodeContents(row);
+        return [range.getBoundingClientRect().width + 4, area.scrollWidth, area.scrollHeight, area.value.split('\n').length];
+    });
+    assert.ok(Math.abs(same[0] - same[1]) < 1, String(same));
+    assert.equal(same[2], same[3] * 20 + 16);
+    await at.close();
+});
+
+it('a mistake is marked at its place, listed, and keeps the last good drawing', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    await at.write(`${flow}  c[Open --> d\n`);
+    assert.ok(await page.locator('.ink [data-line="2"] .is-error').count() > 0);
+    assert.ok(await page.locator('#stage.is-stale').count());
+    await at.at('Alpha');
+    await page.locator('.problem').first().click();
+    const line = await page.evaluate(() => { const s = document.getElementById('source'); return s.value.slice(0, s.selectionStart).split('\n').length; });
+    assert.equal(line, 3);
+    await at.write(flow);
+    assert.equal(await page.locator('#problems').isVisible(), false);
+    assert.equal(await page.locator('#stage.is-stale').count(), 0);
+    await at.close();
+});
+
+it('each template of every type draws without a remark', async () => {
+    const index = JSON.parse(await readFile(`${root}wwwroot/templates/index.json`, 'utf8')), wrong = [];
+    const at = await site.open(), { page } = at;
+    for (const { file, type } of index.templates) {
+        const source = await readFile(`${root}wwwroot/templates/${file}`, 'utf8');
+        const answer = await page.evaluate(async text => (await import('./engine.mjs')).render(text), source);
+        if (!answer.svg || answer.type !== type || answer.diagnostics.length) wrong.push(`${file}: ${answer.type} ${answer.diagnostics.map(d => d.message)}`);
+    }
+    assert.deepEqual(wrong, []);
+    await at.close();
+    for (const { id } of index.types) assert.ok(index.templates.filter(t => t.type === id).length >= 2, id);
+});
+
+it('the gallery finds, filters, draws and opens a template as a new draft', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('.thumb img');
+    await page.getByLabel('Search templates').fill('binary');
+    assert.equal(await page.locator('.card').count(), 1);
+    await page.getByLabel('Search templates').fill('');
+    await page.locator('.type', { hasText: 'Gantt' }).click();
+    assert.equal(await page.locator('.card').count(), 3);
+    await page.locator('.card').first().click();
+    await page.waitForFunction(() => document.getElementById('source').value.startsWith('gantt'));
+    await at.drawn();
+    await page.click('#drafts');
+    assert.equal(await page.locator('.draft-row').count(), 2);
+    await page.locator('.draft-row', { hasText: 'My first diagram' }).locator('.menu-item').click();
+    await at.drawn();
+    assert.equal(await at.source(), flow);
+    await at.close();
+});
+
+it('a link holds the diagram and opens beside the reader’s own', async () => {
+    const text = 'flowchart LR\n  a["Grüße, 漢字 & <b>"] --> b\n';
+    const at = await site.open({ source: text, permissions: ['clipboard-read', 'clipboard-write'] }), { page } = at;
+    await page.click('#share');
+    await page.waitForSelector('#toast:not([hidden])');
+    const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    assert.match(link.hash, /^#d=[\w-]+$/);
+    assert.doesNotMatch(link.search, /d=/);
+    await at.close();
+    const other = await site.open({ source: flow });
+    await other.page.waitForTimeout(350);
+    await other.page.goto('about:blank');
+    await other.page.goto(link.href);
+    await other.page.waitForFunction(wanted => document.getElementById('source')?.value === wanted, text);
+    assert.equal(new URL(other.page.url()).hash, '');
+    await other.page.click('#drafts');
+    assert.equal(await other.page.locator('.draft-row').count(), 2);
+    await other.close();
+    const broken = await site.open({ hash: '#d=AAAA_broken' });
+    assert.match(await broken.page.locator('#toast').innerText(), /damaged/);
+    await broken.close();
+});
+
+it('every export gives a file', async () => {
+    const at = await site.open({ source: flow, permissions: ['clipboard-read', 'clipboard-write'] }), { page } = at;
+    await page.keyboard.press('Control+e');
+    const file = async (tab, button = 'Save') => {
+        await page.locator('#export-kinds').getByRole('tab', { name: tab }).click();
+        await page.waitForSelector('#export-panel:not(:has([aria-busy]))');
+        const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-panel').getByRole('button', { name: button }).click()]);
+        return { name: download.suggestedFilename(), data: await readFile(await download.path()) };
+    };
+    const svg = await file('SVG');
+    assert.match(svg.name, /\.svg$/);
+    assert.match(String(svg.data), /<svg[^]*Alpha/);
+    const widths = [];
+    for (const size of ['1x', '4x']) {
+        await page.locator('#export-kinds').getByRole('tab', { name: 'PNG' }).click();
+        await page.getByRole('radio', { name: size }).check();
+        await page.waitForSelector('#export-panel:not(:has([aria-busy]))');
+        const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save PNG' }).click()]);
+        widths.push((await readFile(await download.path())).readUInt32BE(16));
+    }
+    assert.ok(Math.abs(widths[1] - 4 * widths[0]) <= 4, String(widths));
+    const text = await file('Terminal text');
+    assert.match(String(text.data), /[─│][^]*Alpha|Alpha[^]*[─│]/);
+    await page.getByRole('radio', { name: 'ASCII' }).check();
+    await page.waitForFunction(() => /\+-/.test(document.querySelector('#export-panel pre').textContent) && !/[─│]/.test(document.querySelector('#export-panel pre').textContent));
+    await page.locator('#export-kinds').getByRole('tab', { name: 'Terminal picture' }).click();
+    for (const [name, begin] of [['Sixel', '\x1bP'], ['Kitty', '\x1b_G'], ['iTerm2', '\x1b]1337']]) {
+        await page.getByRole('radio', { name }).check();
+        const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as a file' }).click()]);
+        assert.ok(String(await readFile(await download.path())).startsWith(begin), name);
+    }
+    assert.equal(String((await file('Mermaid')).data), flow);
+    await page.locator('#export-kinds').getByRole('tab', { name: 'Link' }).click();
+    await page.waitForFunction(() => document.querySelector('.link-text').value.includes('#d='));
+    await at.close();
+});
+
+it('C# with colours', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    await page.keyboard.press('Control+e');
+    await page.locator('#export-kinds').getByRole('tab', { name: 'C#' }).click();
+    await page.waitForSelector('#export-panel .t-string');
+    const program = await page.locator('#export-panel pre').innerText();
+    assert.match(program, /Alpha/);
+    // Names of types and namespaces, which WebAssembly does not know at run time.
+    assert.match(program, /^using Diagramma\.Mermaid;$/m);
+    assert.match(program, /DiagramDirection\.LeftToRight/);
+    await at.close();
+});
+
+it('theme, look and direction are written into the source, and undone', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    await page.selectOption('#direction', 'TB');
+    await page.waitForFunction(() => /flowchart T[BD]/.test(document.getElementById('source').value));
+    await at.drawn();
+    await page.selectOption('#theme', 'forest');
+    await page.waitForFunction(() => /theme: forest/.test(document.getElementById('source').value));
+    await at.drawn();
+    assert.equal(await page.inputValue('#theme'), 'forest');
+    await page.click('#undo');
+    await page.click('#undo');
+    await at.drawn();
+    assert.equal(await at.source(), flow);
+    await at.close();
+});
+
+it('the draft is there after a reload, and undo works in the code', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    await page.focus('#source');
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('  b --> c');
+    await page.keyboard.press('Control+z');
+    assert.equal(await at.source(), flow);
+    await page.keyboard.press('Control+Shift+z');
+    assert.equal(await at.source(), `${flow}  b --> c`);
+    await page.reload();
+    await page.waitForSelector('html[data-ready]');
+    assert.equal(await at.source(), `${flow}  b --> c`);
+    await at.close();
+});
+
+it('works when the browser refuses storage, and says so', async () => {
+    const at = await site.open({ before: () => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }) }), { page } = at;
+    await at.write(flow);
+    await page.waitForFunction(() => /Not saved/.test(document.getElementById('saved').textContent));
+    await at.close();
+});
+
+it('find counts and moves on', async () => {
+    const at = await site.open({ source: 'flowchart LR\n  one --> two\n  two --> one\n' }), { page } = at;
+    await page.focus('#source');
+    await page.keyboard.press('Control+f');
+    await page.keyboard.type('two');
+    assert.equal(await page.locator('#find-count').innerText(), '1 of 2');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#find-count').innerText(), '2 of 2');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => { const s = document.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), 'two');
+    await at.close();
+});
+
+it('wheel and buttons zoom, a drag moves, and Fit brings it back', async () => {
+    const at = await site.open({ source: flow }), { page } = at, before = await at.at('Alpha');
+    await page.click('#zoom-in');
+    assert.notDeepEqual(await at.at('Alpha'), before);
+    const stage = await page.locator('#stage').boundingBox();
+    const from = { x: stage.x + stage.width / 2, y: stage.y + stage.height - 40 }, old = await at.at('Alpha');
+    await at.drag(from, { x: from.x + 50, y: from.y - 30 });
+    const moved = await at.at('Alpha');
+    assert.ok(Math.abs(moved.x - old.x - 50) < 2 && Math.abs(moved.y - old.y + 30) < 2);
+    await page.mouse.wheel(0, 240);
+    await page.click('#zoom-fit');
+    const now = await at.at('Alpha');
+    assert.ok(Math.abs(now.x - before.x) < 1 && Math.abs(now.y - before.y) < 1);
+    await at.close();
+});
+
+it('a phone has tabs, no sideways scrolling, and the designer by touch', async () => {
+    const at = await site.open({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), { page } = at;
+    assert.equal(await page.locator('#code-pane').isVisible(), false);
+    await page.locator('#tab-code').tap();
+    await at.write(flow);
+    await page.locator('#tab-drawing').tap();
+    await page.waitForTimeout(100);
+    const beta = await at.at('Beta');
+    await page.touchscreen.tap(beta.x, beta.y);
+    await page.waitForSelector('#tools:not([hidden])');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.locator('#templates').tap();
+    await page.waitForSelector('.card');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await at.close();
+});
+
+it('every control has a name, and text has a contrast of 4.5 in light and dark', async () => {
+    for (const colorScheme of ['light', 'dark']) {
+        const at = await site.open({ source: flow, colorScheme }), { page } = at;
+        await at.click('Beta');
+        const wrong = await page.evaluate(() => {
+            const out = [], canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+            const rgb = color => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = color; canvas.fillRect(0, 0, 1, 1); return [...canvas.getImageData(0, 0, 1, 1).data]; };
+            const light = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+            const behind = node => { for (; node; node = node.parentElement) { const c = rgb(getComputedStyle(node).backgroundColor); if (c[3] > 200) return c; } return [255, 255, 255, 255]; };
+            for (const node of document.querySelectorAll('button, input, select, textarea, [role=separator]')) {
+                if (!node.checkVisibility()) continue;
+                const name = node.getAttribute('aria-label') || node.labels?.[0]?.textContent || node.textContent;
+                if (!name.trim()) out.push(`No name: ${node.outerHTML.slice(0, 120)}`);
+            }
+            for (const node of document.querySelectorAll('.bar *, .code-pane *, .foot *, .details *, .palette *')) {
+                if (!node.checkVisibility({ visibilityProperty: true }) || node.closest(':disabled, .hidden-text, select:disabled') || ![...node.childNodes].some(c => c.nodeType === 3 && c.data.trim()) || node.matches('option, textarea#source, optgroup')) continue;
+                const a = light(rgb(getComputedStyle(node).color)), b = light(behind(node)), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+                if (ratio < 4.5) out.push(`${ratio.toFixed(2)}: ${node.className} ${node.textContent.slice(0, 30)}`);
+            }
+            return out;
+        });
+        assert.deepEqual(wrong, [], colorScheme);
+        await at.close();
+    }
+});

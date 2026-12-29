@@ -1,0 +1,773 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "role-sizes",
+      "source": "%%{init: {\"sequence\":{\"actorFontSize\":24,\"messageFontSize\":18,\"noteFontSize\":22}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 18,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 22,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 14,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "root-size",
+      "source": "%%{init: {\"fontSize\":20}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 20,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 20,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 20,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 14,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "theme-size",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"24px\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 24,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "precedence",
+      "source": "%%{init: {\"fontSize\":20,\"themeVariables\":{\"fontSize\":\"24px\"},\"sequence\":{\"actorFontSize\":30,\"messageFontSize\":\"2em\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 30,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 48,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 20,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 24,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "families",
+      "source": "%%{init: {\"sequence\":{\"actorFontFamily\":\"monospace\",\"messageFontFamily\":\"Arial\",\"noteFontFamily\":\"monospace\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [],
+      "families": [
+        "actor",
+        "message",
+        "note"
+      ],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 14,
+          "family": "monospace",
+          "weight": 400
+        },
+        "message": {
+          "size": 14,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 14,
+          "family": "monospace",
+          "weight": 400
+        },
+        "title": {
+          "size": 14,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "root-family",
+      "source": "%%{init: {\"fontFamily\":\"monospace\"}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [],
+      "families": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 14,
+          "family": "monospace",
+          "weight": 400
+        },
+        "message": {
+          "size": 14,
+          "family": "monospace",
+          "weight": 400
+        },
+        "note": {
+          "size": 14,
+          "family": "monospace",
+          "weight": 400
+        },
+        "title": {
+          "size": 14,
+          "family": "monospace"
+        }
+      }
+    },
+    {
+      "id": "theme-family",
+      "source": "%%{init: {\"fontFamily\":\"monospace\",\"themeVariables\":{\"fontFamily\":\"Arial\"},\"sequence\":{\"noteFontFamily\":\"monospace\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [],
+      "families": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 14,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 14,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 14,
+          "family": "monospace",
+          "weight": 400
+        },
+        "title": {
+          "size": 14,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "weights",
+      "source": "%%{init: {\"sequence\":{\"actorFontWeight\":700,\"messageFontWeight\":\"bold\",\"noteFontWeight\":\"400\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [],
+      "families": [],
+      "weights": [
+        "actor",
+        "message",
+        "note"
+      ],
+      "native": {
+        "actor": {
+          "size": 14,
+          "family": "Arial",
+          "weight": 700
+        },
+        "message": {
+          "size": 14,
+          "family": "Arial",
+          "weight": 700
+        },
+        "note": {
+          "size": 14,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 14,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "normal-weights",
+      "source": "%%{init: {\"sequence\":{\"actorFontWeight\":\"normal\",\"messageFontWeight\":400,\"noteFontWeight\":\"bolder\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [],
+      "families": [],
+      "weights": [
+        "actor",
+        "message",
+        "note"
+      ],
+      "native": {
+        "actor": {
+          "size": 14,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 14,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 14,
+          "family": "Arial",
+          "weight": 700
+        },
+        "title": {
+          "size": 14,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "relative-sizes",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"16px\"},\"sequence\":{\"actorFontSize\":\"1.5em\",\"messageFontSize\":\"150%\",\"noteFontSize\":\"2rem\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 32,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 16,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "keyword-sizes",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"16px\"},\"sequence\":{\"actorFontSize\":\"large\",\"messageFontSize\":\"smaller\",\"noteFontSize\":\"x-large\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 18,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 13.33,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 16,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "numeric-string",
+      "source": "%%{init: {\"sequence\":{\"actorFontSize\":\"24\",\"messageFontSize\":\"18.5px\",\"noteFontSize\":22}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 18.5,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 22,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 14,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  fontSize: 20\n  sequence:\n    actorFontSize: 28\n    messageFontFamily: monospace\n    noteFontSize: 24px\n    noteFontWeight: bold\n---\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note"
+      ],
+      "families": [
+        "message"
+      ],
+      "weights": [
+        "note"
+      ],
+      "native": {
+        "actor": {
+          "size": 28,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 20,
+          "family": "monospace",
+          "weight": 400
+        },
+        "note": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 700
+        },
+        "title": {
+          "size": 14,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "null-omitted",
+      "source": "---\nconfig: {fontSize: 20, fontFamily: monospace, sequence: {actorFontSize: 28, messageFontSize: 18, noteFontSize: 22, actorFontFamily: Arial, messageFontWeight: bold}}\n---\n%%{init: {\"fontSize\":null,\"fontFamily\":null,\"sequence\":{\"actorFontSize\":null,\"messageFontSize\":null,\"noteFontSize\":null,\"actorFontFamily\":null,\"messageFontWeight\":null}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note"
+      ],
+      "families": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "weights": [
+        "message"
+      ],
+      "native": {
+        "actor": {
+          "size": 28,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 18,
+          "family": "monospace",
+          "weight": 700
+        },
+        "note": {
+          "size": 22,
+          "family": "monospace",
+          "weight": 400
+        },
+        "title": {
+          "size": 14,
+          "family": "monospace"
+        }
+      }
+    },
+    {
+      "id": "theme-null-omitted",
+      "source": "---\nconfig: {themeVariables: {fontSize: 24px, fontFamily: monospace}}\n---\n%%{init: {\"themeVariables\":{\"fontSize\":null,\"fontFamily\":null}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 24,
+          "family": "monospace",
+          "weight": 400
+        },
+        "message": {
+          "size": 24,
+          "family": "monospace",
+          "weight": 400
+        },
+        "note": {
+          "size": 24,
+          "family": "monospace",
+          "weight": 400
+        },
+        "title": {
+          "size": 24,
+          "family": "monospace"
+        }
+      }
+    },
+    {
+      "id": "escaped-fonts",
+      "source": "%%{init: {\"sequence\":{\"actorFont\\u0053ize\":\"2\\u0034px\",\"messageFontSize\":18,\"noteFontSize\":22,\"noteFontFamily\":\"mono\\u0073pace\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note"
+      ],
+      "families": [
+        "note"
+      ],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 18,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 22,
+          "family": "monospace",
+          "weight": 400
+        },
+        "title": {
+          "size": 14,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "unit-18pt",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"16px\"},\"sequence\":{\"actorFontSize\":\"18pt\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 24,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 16,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "unit-2pc",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"16px\"},\"sequence\":{\"actorFontSize\":\"2pc\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 32,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 16,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "unit-1in",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"16px\"},\"sequence\":{\"actorFontSize\":\"1in\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 96,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 16,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "unit-1cm",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"16px\"},\"sequence\":{\"actorFontSize\":\"1cm\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 37.8,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 16,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "unit-10mm",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"16px\"},\"sequence\":{\"actorFontSize\":\"10mm\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 37.8,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 16,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "unit-2ex",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"16px\"},\"sequence\":{\"actorFontSize\":\"2ex\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 16,
+          "family": "Arial"
+        }
+      }
+    },
+    {
+      "id": "unit-2ch",
+      "source": "%%{init: {\"themeVariables\":{\"fontSize\":\"16px\"},\"sequence\":{\"actorFontSize\":\"2ch\"}}}%%\nsequenceDiagram\ntitle Font review\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Request record\nNote over A,B: Waiting for response\nloop Retry request\nB-->>A: Return record\nend",
+      "sizes": [
+        "actor",
+        "message",
+        "note",
+        "title"
+      ],
+      "families": [],
+      "weights": [],
+      "native": {
+        "actor": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "message": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "note": {
+          "size": 16,
+          "family": "Arial",
+          "weight": 400
+        },
+        "title": {
+          "size": 16,
+          "family": "Arial"
+        }
+      }
+    }
+  ]
+}

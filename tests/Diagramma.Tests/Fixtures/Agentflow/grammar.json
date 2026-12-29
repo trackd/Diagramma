@@ -1,0 +1,2890 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "header-0",
+      "source": "agentflow",
+      "error": false,
+      "nodes": [],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "header-1",
+      "source": "agentflow-beta;a",
+      "error": true
+    },
+    {
+      "id": "header-2",
+      "source": "agentflow;a-->b",
+      "error": true
+    },
+    {
+      "id": "header-3",
+      "source": "agentflow%%{init: {}}%%\na",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "header-4",
+      "source": "agentflow TD%% c\na",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "header-5",
+      "source": "agentflow %% c\na",
+      "error": true
+    },
+    {
+      "id": "header-6",
+      "source": "agentflow LR a",
+      "error": true
+    },
+    {
+      "id": "header-7",
+      "source": "agentflow-betax\na",
+      "error": true
+    },
+    {
+      "id": "header-8",
+      "source": "agentflow TB;TB",
+      "error": false,
+      "nodes": [
+        {
+          "id": "TB",
+          "label": "TB",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "header-9",
+      "source": "agentflow a",
+      "error": true
+    },
+    {
+      "id": "header-10",
+      "source": "agentflow\r\na\r\nb",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "header-11",
+      "source": "agentflow LR\ra",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "flows-0",
+      "source": "agentflow\nflow\na\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "subGraph0"
+        }
+      ],
+      "flows": [
+        {
+          "id": "subGraph0",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "flows-1",
+      "source": "agentflow\nflow f[T]\na\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "f"
+        }
+      ],
+      "flows": [
+        {
+          "id": "f",
+          "title": "T",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "flows-2",
+      "source": "agentflow\nflow \"t u\"\na\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "t u"
+        }
+      ],
+      "flows": [
+        {
+          "id": "t u",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "flows-3",
+      "source": "agentflow\nflow f\na",
+      "error": true
+    },
+    {
+      "id": "flows-4",
+      "source": "agentflow\nend",
+      "error": true
+    },
+    {
+      "id": "flows-5",
+      "source": "agentflow\nflow f[a[b]]\nend",
+      "error": true
+    },
+    {
+      "id": "flows-6",
+      "source": "agentflow\nsubgraph s\na\nend",
+      "error": true
+    },
+    {
+      "id": "flows-7",
+      "source": "agentflow\nflowx\na",
+      "error": false,
+      "nodes": [
+        {
+          "id": "flowx",
+          "label": "flowx",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "flows-8",
+      "source": "agentflow\nendx",
+      "error": false,
+      "nodes": [
+        {
+          "id": "endx",
+          "label": "endx",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "flows-9",
+      "source": "agentflow\nconnector c\nc-->a",
+      "error": false,
+      "nodes": [
+        {
+          "id": "c",
+          "label": "c",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "c",
+          "to": "a",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "flows-10",
+      "source": "agentflow\nconnector c[T]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "c",
+          "label": "T",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "flows-11",
+      "source": "agentflow\nflow f\ndirection LR\na\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "f"
+        }
+      ],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "flows-12",
+      "source": "agentflow\ndirection LR\na",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "flows-13",
+      "source": "agentflow\nflow f\ndirection LRX\nend",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "links-0",
+      "source": "agentflow\na---->b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "links-1",
+      "source": "agentflow\na-....->b",
+      "error": true
+    },
+    {
+      "id": "links-2",
+      "source": "agentflow\na====>b",
+      "error": true
+    },
+    {
+      "id": "links-3",
+      "source": "agentflow\na-->|x|b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "x"
+        }
+      ]
+    },
+    {
+      "id": "links-4",
+      "source": "agentflow\na-->|\"x|y\"|b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "x|y"
+        }
+      ]
+    },
+    {
+      "id": "links-5",
+      "source": "agentflow\na-->|x|y|b",
+      "error": true
+    },
+    {
+      "id": "links-6",
+      "source": "agentflow\na-- x -->b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "x"
+        }
+      ]
+    },
+    {
+      "id": "links-7",
+      "source": "agentflow\na-. x .->b",
+      "error": true
+    },
+    {
+      "id": "links-8",
+      "source": "agentflow\na== x ==>b",
+      "error": true
+    },
+    {
+      "id": "links-9",
+      "source": "agentflow\na-- x --> y -->b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "y",
+          "label": "y",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "y",
+          "label": "x"
+        },
+        {
+          "from": "y",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "links-10",
+      "source": "agentflow\na--xb",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "links-11",
+      "source": "agentflow\na--ob",
+      "error": true
+    },
+    {
+      "id": "links-12",
+      "source": "agentflow\na<-->b",
+      "error": true
+    },
+    {
+      "id": "links-13",
+      "source": "agentflow\na~~~b",
+      "error": true
+    },
+    {
+      "id": "links-14",
+      "source": "agentflow\na & b --> c & d",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "c",
+          "label": "c",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "d",
+          "label": "d",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "c",
+          "label": ""
+        },
+        {
+          "from": "a",
+          "to": "d",
+          "label": ""
+        },
+        {
+          "from": "b",
+          "to": "c",
+          "label": ""
+        },
+        {
+          "from": "b",
+          "to": "d",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "links-15",
+      "source": "agentflow\na&b-->c",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a&b",
+          "label": "a&b",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "c",
+          "label": "c",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a&b",
+          "to": "c",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "links-16",
+      "source": "agentflow\na->b",
+      "error": true
+    },
+    {
+      "id": "links-17",
+      "source": "agentflow\na--b",
+      "error": true
+    },
+    {
+      "id": "links-18",
+      "source": "agentflow\na-->",
+      "error": true
+    },
+    {
+      "id": "links-19",
+      "source": "agentflow\na e1@--> b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "links-20",
+      "source": "agentflow\na e1@--> b\ne1@{animate: true}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "links-21",
+      "source": "agentflow\na e1@--> b\ne1@{ animation: fast }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "links-22",
+      "source": "agentflow\na e1@--> b\ne1 --> c",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "c",
+          "label": "c",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        },
+        {
+          "from": "e1",
+          "to": "c",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "shapes-0",
+      "source": "agentflow\nA(-)",
+      "error": true
+    },
+    {
+      "id": "shapes-1",
+      "source": "agentflow\nA(--)",
+      "error": true
+    },
+    {
+      "id": "shapes-2",
+      "source": "agentflow\nA(-x)",
+      "error": true
+    },
+    {
+      "id": "shapes-3",
+      "source": "agentflow\nA([x])",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-4",
+      "source": "agentflow\nA[[x]]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "fr-rect",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-5",
+      "source": "agentflow\nA[(x)]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-6",
+      "source": "agentflow\nA((x))",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-7",
+      "source": "agentflow\nA(((x)))",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-8",
+      "source": "agentflow\nA>x]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-9",
+      "source": "agentflow\nA{x}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "diam",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-10",
+      "source": "agentflow\nA{{x}}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "hex",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-11",
+      "source": "agentflow\nA[/x/]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "lean-r",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-12",
+      "source": "agentflow\nA[\\x\\]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-13",
+      "source": "agentflow\nA[/x\\]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-14",
+      "source": "agentflow\nA[\\x/]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-15",
+      "source": "agentflow\nA[|w:1|x]",
+      "error": true
+    },
+    {
+      "id": "shapes-16",
+      "source": "agentflow\nA(-x-)",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-17",
+      "source": "agentflow\nA[x",
+      "error": true
+    },
+    {
+      "id": "shapes-18",
+      "source": "agentflow\nA[/ \"q\"/]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "q",
+          "shape": "lean-r",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-19",
+      "source": "agentflow\nA[\\\n\"\"/]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-20",
+      "source": "agentflow\na-->|x \"q\"|b",
+      "error": true
+    },
+    {
+      "id": "shapes-21",
+      "source": "agentflow\nA[\"x]",
+      "error": true
+    },
+    {
+      "id": "shapes-22",
+      "source": "agentflow\nA[\"x\" y]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x y",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-23",
+      "source": "agentflow\nA[x\"y\"]",
+      "error": true
+    },
+    {
+      "id": "shapes-24",
+      "source": "agentflow\nA[a(b)]",
+      "error": true
+    },
+    {
+      "id": "shapes-25",
+      "source": "agentflow\nA[]",
+      "error": true
+    },
+    {
+      "id": "shapes-26",
+      "source": "agentflow\nA[\"\"]",
+      "error": true
+    },
+    {
+      "id": "shapes-27",
+      "source": "agentflow\nA[x%%y\nz]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x\nz",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-28",
+      "source": "agentflow\nA%b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A%b",
+          "label": "A%b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "shapes-29",
+      "source": "agentflow\nA%%b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A%%b",
+          "label": "A%%b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-0",
+      "source": "agentflow\nA@{shape: tool}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "shape": "fr-rect",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-1",
+      "source": "agentflow\nA @{shape: tool}",
+      "error": true
+    },
+    {
+      "id": "data-2",
+      "source": "agentflow\nA@{shape: icon}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-3",
+      "source": "agentflow\nA@{shape: nope}",
+      "error": true
+    },
+    {
+      "id": "data-4",
+      "source": "agentflow\nA@{shape: Tool}",
+      "error": true
+    },
+    {
+      "id": "data-5",
+      "source": "agentflow\nA@{label: \"a\\\"b\"}",
+      "error": true
+    },
+    {
+      "id": "data-6",
+      "source": "agentflow\nA@{label: \"a}b\"}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "a}b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-7",
+      "source": "agentflow\nA@{label: a}b}",
+      "error": true
+    },
+    {
+      "id": "data-8",
+      "source": "agentflow\nA@{label: |\n x\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x\n",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-9",
+      "source": "agentflow\nA@{\n label: |\n  x\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x\n",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-10",
+      "source": "agentflow\nA@{\n label: >-\n  x\n  y\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x y",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-11",
+      "source": "agentflow\nA@{\n label: |0\n  x\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x\n",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-12",
+      "source": "agentflow\nA@{label: x",
+      "error": true
+    },
+    {
+      "id": "data-13",
+      "source": "agentflow\nA@{}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-14",
+      "source": "agentflow\nA@{,}",
+      "error": true
+    },
+    {
+      "id": "data-15",
+      "source": "agentflow\nA@{label: x,}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-16",
+      "source": "agentflow\nA@{label}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-17",
+      "source": "agentflow\nA@{label: &x y}",
+      "error": true
+    },
+    {
+      "id": "data-18",
+      "source": "agentflow\nA@{label: *x}",
+      "error": true
+    },
+    {
+      "id": "data-19",
+      "source": "agentflow\nA@{label: !!str x}",
+      "error": true
+    },
+    {
+      "id": "data-20",
+      "source": "agentflow\nA@{label: #lt;}",
+      "error": true
+    },
+    {
+      "id": "data-21",
+      "source": "agentflow\nA@{label: a #lt; b}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "a &lt; b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-22",
+      "source": "agentflow\nA@{label: x # c\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-23",
+      "source": "agentflow\nA@{\n label: x # \"c\"\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-24",
+      "source": "agentflow\nA@{\n label: x # c\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-25",
+      "source": "agentflow\nA@{\n  a: 1\n  a: 2\n}",
+      "error": true
+    },
+    {
+      "id": "data-26",
+      "source": "agentflow\nA@{\n  a: 1\n b: 2\n}",
+      "error": true
+    },
+    {
+      "id": "data-27",
+      "source": "agentflow\nA@{label: x}^b",
+      "error": true
+    },
+    {
+      "id": "data-28",
+      "source": "agentflow\nA@{label: x} --> B@{label: y}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "B",
+          "label": "y",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "data-29",
+      "source": "agentflow\nA@{label: x}:::k",
+      "error": true
+    },
+    {
+      "id": "data-30",
+      "source": "agentflow\nA:::k@{label: x}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "data-31",
+      "source": "agentflow\nA[x]@{shape: tool}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "fr-rect",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "styles-0",
+      "source": "agentflow\na\nstyle a fill:red",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "styles-1",
+      "source": "agentflow\na\nstyle a fill:red;",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "styles-2",
+      "source": "agentflow\na\nstyle a fill:#f00;",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "styles-3",
+      "source": "agentflow\na\nstyle a",
+      "error": true
+    },
+    {
+      "id": "styles-4",
+      "source": "agentflow\nclassDef k fill:red\na:::k",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "styles-5",
+      "source": "agentflow\nclassDef a,b fill:red",
+      "error": false,
+      "nodes": [],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "styles-6",
+      "source": "agentflow\na\nclass a k",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "styles-7",
+      "source": "agentflow\na-->b\nlinkStyle 0 stroke:red",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "styles-8",
+      "source": "agentflow\na-->b\nlinkStyle 1 stroke:red",
+      "error": true
+    },
+    {
+      "id": "styles-9",
+      "source": "agentflow\na-->b\nlinkStyle default stroke:red",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "styles-10",
+      "source": "agentflow\na-->b\nlinkStyle 0,0 stroke:red",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "styles-11",
+      "source": "agentflow\na-->b\nlinkStyle 0 interpolate basis stroke:red",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "styles-12",
+      "source": "agentflow\na-->b\nlinkStyle 0 interpolate basis",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "styles-13",
+      "source": "agentflow\na-->b\nlinkStyle x stroke:red",
+      "error": true
+    },
+    {
+      "id": "click-0",
+      "source": "agentflow\na\nclick a \"u\"",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "click-1",
+      "source": "agentflow\na\nclick a href \"u\" \"t\" _blank",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "click-2",
+      "source": "agentflow\na\nclick a \"u\" _other",
+      "error": true
+    },
+    {
+      "id": "click-3",
+      "source": "agentflow\na\nclick a \"\"",
+      "error": true
+    },
+    {
+      "id": "click-4",
+      "source": "agentflow\na\nclick a call f()",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "click-5",
+      "source": "agentflow\na\nclick a call f(x) \"t\"",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "click-6",
+      "source": "agentflow\na\nclick a f",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "click-7",
+      "source": "agentflow\na\nclick a \"u\" \"\"",
+      "error": true
+    },
+    {
+      "id": "click-8",
+      "source": "agentflow\na\nclick a",
+      "error": true
+    },
+    {
+      "id": "cuts-0",
+      "source": "agentflow\na%%{init: {}}%%b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "ab",
+          "label": "ab",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "cuts-1",
+      "source": "agentflow\na[x%%{a}%%y]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "xy",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "cuts-2",
+      "source": "agentflow\na--%%{a}%%>b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "cuts-3",
+      "source": "agentflow\n%%{a",
+      "error": false,
+      "nodes": [],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "cuts-4",
+      "source": "agentflow\r\na[x\r\ny]\r\nb",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "x\ny",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "cuts-5",
+      "source": "agentflow\ra\rb",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "cuts-6",
+      "source": "agentflow\na %% c\rb",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "cuts-7",
+      "source": "agentflow\na b",
+      "error": true
+    },
+    {
+      "id": "cuts-8",
+      "source": "agentflow\na[x y]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "x y",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "cuts-9",
+      "source": "agentflow\na-->b c-->d",
+      "error": true
+    },
+    {
+      "id": "cuts-10",
+      "source": "agentflow\n%% c a",
+      "error": false,
+      "nodes": [],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "cuts-11",
+      "source": "agentflow\r\nA@{\r\n label: x\r\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "cuts-12",
+      "source": "agentflow\rA@{\r label: x\r}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "x",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "misc-0",
+      "source": "agentflow\naccTitle: t",
+      "error": false,
+      "nodes": [],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "misc-1",
+      "source": "agentflow\naccDescr {\nx\n}",
+      "error": false,
+      "nodes": [],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "misc-2",
+      "source": "agentflow\naccDescr {\nx",
+      "error": false,
+      "nodes": [],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "misc-3",
+      "source": "agentflow\naccTitle",
+      "error": false,
+      "nodes": [
+        {
+          "id": "accTitle",
+          "label": "accTitle",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "misc-4",
+      "source": "agentflow\ntitle x",
+      "error": true
+    },
+    {
+      "id": "misc-5",
+      "source": "agentflow\na b",
+      "error": true
+    },
+    {
+      "id": "misc-6",
+      "source": "agentflow\na;b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "misc-7",
+      "source": "agentflow\na;;b;",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "misc-8",
+      "source": "agentflow\né-->漢",
+      "error": false,
+      "nodes": [
+        {
+          "id": "é",
+          "label": "é",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "漢",
+          "label": "漢",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "é",
+          "to": "漢",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "misc-9",
+      "source": "agentflow\na.b-->c-d",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a.b",
+          "label": "a.b",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "c-d",
+          "label": "c-d",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a.b",
+          "to": "c-d",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "misc-10",
+      "source": "agentflow\n-->b",
+      "error": true
+    },
+    {
+      "id": "misc-11",
+      "source": "agentflow\nstyle",
+      "error": true
+    },
+    {
+      "id": "misc-12",
+      "source": "agentflow\nclassDef",
+      "error": true
+    },
+    {
+      "id": "misc-13",
+      "source": "agentflow\ndefault",
+      "error": false,
+      "nodes": [
+        {
+          "id": "default",
+          "label": "default",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "misc-14",
+      "source": "agentflow\n1-->2",
+      "error": false,
+      "nodes": [
+        {
+          "id": "1",
+          "label": "1",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "2",
+          "label": "2",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "1",
+          "to": "2",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "containment-0",
+      "source": "agentflow\nflow h\nflow\nf --> a\nglobal\nsubGraph0\nend\nend\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "f",
+          "label": "f",
+          "shape": "rounded",
+          "parent": "subGraph0"
+        },
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "subGraph0"
+        }
+      ],
+      "flows": [
+        {
+          "id": "subGraph0",
+          "title": "",
+          "parent": null
+        },
+        {
+          "id": "h",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "f",
+          "to": "a",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "containment-1",
+      "source": "agentflow\nflow g\nglobal\nflow\nend\nend\nflow subGraph0\nend\nend",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "subGraph0",
+          "title": "",
+          "parent": null
+        },
+        {
+          "id": "g",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "containment-2",
+      "source": "agentflow\nflow h\nsubGraph0\nflow f\nglobal\nflow\nend\nend\nend\nend",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "subGraph0",
+          "title": "",
+          "parent": null
+        },
+        {
+          "id": "f",
+          "title": "",
+          "parent": "h"
+        },
+        {
+          "id": "h",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "containment-3",
+      "source": "agentflow\nflow f\nend\nflow f\nflow g\na\nend\na\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "g"
+        }
+      ],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        },
+        {
+          "id": "g",
+          "title": "",
+          "parent": "f"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "containment-4",
+      "source": "agentflow\nflow f\nf\nflow g\na\nend\na\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "g"
+        }
+      ],
+      "flows": [
+        {
+          "id": "g",
+          "title": "",
+          "parent": "f"
+        },
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "containment-5",
+      "source": "agentflow\nflow f\nflow f\nend\nflow g\na\nend\na\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "g"
+        }
+      ],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        },
+        {
+          "id": "g",
+          "title": "",
+          "parent": "f"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "containment-6",
+      "source": "agentflow\nflow f\na\nend\nflow g\nflow f\na\nend\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "f"
+        }
+      ],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": "g"
+        },
+        {
+          "id": "g",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "containment-7",
+      "source": "agentflow\nflow f g\nd --> c\nflow f\nd\nflow f g\na --> c\nend\nend\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "d",
+          "label": "d",
+          "shape": "rounded",
+          "parent": "f"
+        },
+        {
+          "id": "c",
+          "label": "c",
+          "shape": "rounded",
+          "parent": "f g"
+        },
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "f g"
+        }
+      ],
+      "flows": [
+        {
+          "id": "f g",
+          "title": "",
+          "parent": "f"
+        },
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "d",
+          "to": "c",
+          "label": ""
+        },
+        {
+          "from": "a",
+          "to": "c",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "containment-8",
+      "source": "agentflow\nflow\na\nflow\nb\na\nend\nsubGraph0\nend\nsubGraph1 --> c",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "subGraph0"
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": "subGraph0"
+        },
+        {
+          "id": "c",
+          "label": "c",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [
+        {
+          "id": "subGraph0",
+          "title": "",
+          "parent": "subGraph1"
+        },
+        {
+          "id": "subGraph1",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "subGraph1",
+          "to": "c",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "containment-9",
+      "source": "agentflow\nflow f\na\nend\nglobal\na\nb\nend\nflow g\nb\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        },
+        {
+          "id": "g",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "containment-10",
+      "source": "agentflow\nflow b\nconnectors --> e\nend\nconnector connectors",
+      "error": false,
+      "nodes": [
+        {
+          "id": "e",
+          "label": "e",
+          "shape": "rounded",
+          "parent": "b"
+        },
+        {
+          "id": "connectors",
+          "label": "connectors",
+          "shape": "rounded",
+          "parent": "b"
+        }
+      ],
+      "flows": [
+        {
+          "id": "b",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "connectors",
+          "to": "e",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "containment-11",
+      "source": "agentflow\nflow b\nconnectors --> e\nend\nflow connectors\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "e",
+          "label": "e",
+          "shape": "rounded",
+          "parent": "b"
+        }
+      ],
+      "flows": [
+        {
+          "id": "b",
+          "title": "",
+          "parent": null
+        },
+        {
+          "id": "connectors",
+          "title": "",
+          "parent": "b"
+        }
+      ],
+      "edges": [
+        {
+          "from": "connectors",
+          "to": "e",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "containment-12",
+      "source": "agentflow\nflow b\nconnectors\nend\nconnectors",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "b",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "names-0",
+      "source": "agentflow\nflow \"`f`\"\na\nend\nf --> b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "f"
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "f",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "names-1",
+      "source": "agentflow\nflow \"` f `\"\na\nend\nf --> b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": "f"
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": [
+        {
+          "from": "f",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "names-2",
+      "source": "agentflow\nconnector \"`f`\"\nf --> b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "f",
+          "label": "f",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "f",
+          "to": "b",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": "names-3",
+      "source": "agentflow\nflow f[A]\nflow f[B]\nend\nend",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "f",
+          "title": "A",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "names-4",
+      "source": "agentflow\nflow f[A]\nend\nflow f[B]\nend",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "f",
+          "title": "B",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "names-5",
+      "source": "agentflow\nflow f[A]\nend\nflow f[\" \"]\nend",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "f",
+          "title": "A",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "names-6",
+      "source": "agentflow\nconnector connectors[\"S\"]\nconnectors[T]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "connectors",
+          "label": "S",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "names-7",
+      "source": "agentflow\nconnector f\nflow f\nf@{ shape: nope }\nend",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "names-8",
+      "source": "agentflow\nflow f\nconnector f[S]\nf@{ shape: nope }\nend",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "f",
+          "title": "",
+          "parent": null
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "ends-0",
+      "source": "agentflow\na\nclick a \"u\" \"t\"_parent",
+      "error": true
+    },
+    {
+      "id": "ends-1",
+      "source": "agentflow\na\nclick a \"u\" \"t\" _parent",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "ends-2",
+      "source": "agentflow\na\nclick a \"u\"_parent",
+      "error": true
+    },
+    {
+      "id": "ends-3",
+      "source": "agentflow\na\nclick a call f() \"t\"_parent",
+      "error": true
+    },
+    {
+      "id": "ends-4",
+      "source": "agentflow\na\nclick a f \"t\"_parent",
+      "error": true
+    },
+    {
+      "id": "ends-5",
+      "source": "agent%%{x}%%flow\nstyle f fill:#a;b:#c;\nc",
+      "error": true
+    },
+    {
+      "id": "ends-6",
+      "source": "agent%%{x}%%flow\nstyle f fill:#a;\nc",
+      "error": false,
+      "nodes": [
+        {
+          "id": "f",
+          "label": "f",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "c",
+          "label": "c",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "ends-7",
+      "source": "agentflow\nstyle f fill:#a;b:#c;\nc",
+      "error": true
+    },
+    {
+      "id": "backticks-0",
+      "source": "agentflow\na[\" `m`\"]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "`m`",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "backticks-1",
+      "source": "agentflow\na[\"`m` \"]",
+      "error": true
+    },
+    {
+      "id": "backticks-2",
+      "source": "agentflow\na[\"`m`\"]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "m",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "backticks-3",
+      "source": "agentflow\na[`m`]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "`m`",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": []
+    },
+    {
+      "id": "backticks-4",
+      "source": "agentflow\na-->|\" `m`\"|b",
+      "error": false,
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a",
+          "shape": "rounded",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "shape": "rounded",
+          "parent": null
+        }
+      ],
+      "flows": [],
+      "edges": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "`m`"
+        }
+      ]
+    },
+    {
+      "id": "backticks-5",
+      "source": "agentflow\nflow f[\" `m`\"]\nend",
+      "error": false,
+      "nodes": [],
+      "flows": [
+        {
+          "id": "f",
+          "title": "`m`",
+          "parent": null
+        }
+      ],
+      "edges": []
+    }
+  ]
+}

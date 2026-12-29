@@ -1,0 +1,263 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "kanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {},
+      "viewBox": [
+        91.25,
+        -308.75,
+        423,
+        130
+      ],
+      "widths": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "padding-0",
+      "source": "%%{init: {\"kanban\":{\"padding\":0}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "padding": 0
+      },
+      "viewBox": [
+        99.25,
+        -300.75,
+        407,
+        114
+      ],
+      "widths": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "padding-8",
+      "source": "%%{init: {\"kanban\":{\"padding\":8}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "padding": 8
+      },
+      "viewBox": [
+        91.25,
+        -308.75,
+        423,
+        130
+      ],
+      "widths": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "padding-32",
+      "source": "%%{init: {\"kanban\":{\"padding\":32}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "padding": 32
+      },
+      "viewBox": [
+        67.25,
+        -332.75,
+        471,
+        178
+      ],
+      "widths": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "padding-12.5",
+      "source": "%%{init: {\"kanban\":{\"padding\":12.5}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "padding": 12.5
+      },
+      "viewBox": [
+        86.75,
+        -313.25,
+        432,
+        139
+      ],
+      "widths": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "width-0",
+      "source": "%%{init: {\"kanban\":{\"sectionWidth\":0}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "sectionWidth": 200
+      },
+      "viewBox": [
+        91.25,
+        -308.75,
+        423,
+        130
+      ],
+      "widths": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "width-120",
+      "source": "%%{init: {\"kanban\":{\"sectionWidth\":120}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "sectionWidth": 120
+      },
+      "viewBox": [
+        51.25,
+        -188.75,
+        263,
+        130
+      ],
+      "widths": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "width-320",
+      "source": "%%{init: {\"kanban\":{\"sectionWidth\":320}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "sectionWidth": 320
+      },
+      "viewBox": [
+        151.25,
+        -488.75,
+        663,
+        130
+      ],
+      "widths": [
+        320,
+        320
+      ]
+    },
+    {
+      "id": "width-25",
+      "source": "%%{init: {\"kanban\":{\"sectionWidth\":25}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "sectionWidth": 36
+      },
+      "viewBox": [
+        9.25,
+        -62.75,
+        95,
+        307
+      ],
+      "widths": [
+        36,
+        36
+      ]
+    },
+    {
+      "id": "width-26",
+      "source": "%%{init: {\"kanban\":{\"sectionWidth\":26}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "sectionWidth": 36
+      },
+      "viewBox": [
+        9.25,
+        -62.75,
+        95,
+        307
+      ],
+      "widths": [
+        36,
+        36
+      ]
+    },
+    {
+      "id": "combined",
+      "source": "%%{init: {\"kanban\":{\"padding\":32,\"sectionWidth\":320}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "padding": 32,
+        "sectionWidth": 320
+      },
+      "viewBox": [
+        127.25,
+        -512.75,
+        711,
+        178
+      ],
+      "widths": [
+        320,
+        320
+      ]
+    },
+    {
+      "id": "strings",
+      "source": "%%{init: {\"kanban\":{\"padding\":\"16\",\"sectionWidth\":\"2.4e2\"}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "padding": 16,
+        "sectionWidth": 240
+      },
+      "viewBox": [
+        103.25,
+        -376.75,
+        519,
+        146
+      ],
+      "widths": [
+        240,
+        240
+      ]
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  kanban:\n    padding: 24\n    sectionWidth: 300\n---\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "padding": 24,
+        "sectionWidth": 300
+      },
+      "viewBox": [
+        125.25,
+        -474.75,
+        655,
+        162
+      ],
+      "widths": [
+        300,
+        300
+      ]
+    },
+    {
+      "id": "null-omitted",
+      "source": "---\nconfig: {kanban: {padding: 24, sectionWidth: 300}}\n---\n%%{init: {\"kanban\":{\"padding\":null,\"sectionWidth\":null}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "padding": 24,
+        "sectionWidth": 300
+      },
+      "viewBox": [
+        125.25,
+        -474.75,
+        655,
+        162
+      ],
+      "widths": [
+        300,
+        300
+      ]
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig: {kanban: {padding: 24, sectionWidth: 300}}\n---\n%%{init: {\"kanban\":{\"padding\":0,\"sectionWidth\":120}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "padding": 0,
+        "sectionWidth": 120
+      },
+      "viewBox": [
+        59.25,
+        -180.75,
+        247,
+        114
+      ],
+      "widths": [
+        120,
+        120
+      ]
+    }
+  ]
+}

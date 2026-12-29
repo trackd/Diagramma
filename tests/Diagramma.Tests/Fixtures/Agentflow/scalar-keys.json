@@ -1,0 +1,1464 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "empty",
+      "source": "agentflow-beta\nA[Original]\nA@{: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "null",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "tilde",
+      "source": "agentflow-beta\nA[Original]\nA@{~: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "null",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "null",
+      "source": "agentflow-beta\nA[Original]\nA@{null: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "null",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "nullTitle",
+      "source": "agentflow-beta\nA[Original]\nA@{Null: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "null",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "nullUpper",
+      "source": "agentflow-beta\nA[Original]\nA@{NULL: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "null",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "true",
+      "source": "agentflow-beta\nA[Original]\nA@{true: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "true",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "trueTitle",
+      "source": "agentflow-beta\nA[Original]\nA@{True: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "true",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "trueUpper",
+      "source": "agentflow-beta\nA[Original]\nA@{TRUE: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "true",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "false",
+      "source": "agentflow-beta\nA[Original]\nA@{false: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "false",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "falseUpper",
+      "source": "agentflow-beta\nA[Original]\nA@{FALSE: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "false",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "decimal",
+      "source": "agentflow-beta\nA[Original]\nA@{012: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "12",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "signed",
+      "source": "agentflow-beta\nA[Original]\nA@{+12: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "12",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "source": "agentflow-beta\nA[Original]\nA@{-12: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "-12",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "source": "agentflow-beta\nA[Original]\nA@{-0: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "0",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "fraction",
+      "source": "agentflow-beta\nA[Original]\nA@{1.50: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "1.5",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "exponent",
+      "source": "agentflow-beta\nA[Original]\nA@{1e3: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "1000",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "hex",
+      "source": "agentflow-beta\nA[Original]\nA@{0xFF: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "255",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "octal",
+      "source": "agentflow-beta\nA[Original]\nA@{0o17: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "15",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "binary",
+      "source": "agentflow-beta\nA[Original]\nA@{0b11: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "3",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "infinity",
+      "source": "agentflow-beta\nA[Original]\nA@{.inf: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "Infinity",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "negativeInfinity",
+      "source": "agentflow-beta\nA[Original]\nA@{-.inf: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "-Infinity",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "nan",
+      "source": "agentflow-beta\nA[Original]\nA@{.NaN: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "NaN",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "overflow",
+      "source": "agentflow-beta\nA[Original]\nA@{1e309: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "Infinity",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedNull",
+      "source": "agentflow-beta\nA[Original]\nA@{\"~\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "~",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedBoolean",
+      "source": "agentflow-beta\nA[Original]\nA@{\"FALSE\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "FALSE",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedNumber",
+      "source": "agentflow-beta\nA[Original]\nA@{\"012\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "012",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedEmpty",
+      "source": "agentflow-beta\nA[Original]\nA@{\"\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "source": "agentflow-beta\nA[Original]\nA@{?: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "?",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "questionText",
+      "source": "agentflow-beta\nA[Original]\nA@{? label: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "? label",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "dash",
+      "source": "agentflow-beta\nA[Original]\nA@{-: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "-",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "source": "agentflow-beta\nA[Original]\nA@{yes: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "yes",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "on",
+      "source": "agentflow-beta\nA[Original]\nA@{on: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "on",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "underscore",
+      "source": "agentflow-beta\nA[Original]\nA@{1_000: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "1_000",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "date",
+      "source": "agentflow-beta\nA[Original]\nA@{2026-01-01: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "2026-01-01",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "nullAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, ~: one, NULL: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "emptyNull",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, : one, null: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "nullQuoted",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, ~: one, \"null\": two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "trueAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, TRUE: one, true: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "falseQuoted",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, False: one, \"false\": two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "decimalAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, 012: one, 12: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "hexAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, 0x10: one, 16: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "binaryAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, 0b11: one, 3: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "exponentAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, 1e3: one, 1000: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "zeroAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, -0: one, 0: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "infinityAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, .inf: one, \"Infinity\": two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "nanAlias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, .nan: one, \"NaN\": two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "sequenceNumber",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, 012: one, [12]: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "sequenceNullDistinct",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, ~: one, [null]: two}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "keys": [
+            "label",
+            "null",
+            ""
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedNullDistinct",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, ~: one, \"~\": two}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "keys": [
+            "label",
+            "null",
+            "~"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedNumberDistinct",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, 012: one, \"012\": two}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed",
+          "type": "text",
+          "keys": [
+            "12",
+            "label",
+            "012"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "source": "agentflow-beta\nA[Original]\nA@{\n ~: ignored\n 0x10: ignored\n label: Work\n}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "16",
+            "null",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "joinedDuplicate",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, ~: one,}@{NULL: two}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "replacement",
+      "source": "agentflow-beta\nA[Original]\nA@{~: one}\nA@{NULL: two, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "null",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "aliasKey",
+      "source": "agentflow-beta\nA[Original]\nA@{*missing: ignored, label: Work}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "anchorKey",
+      "source": "agentflow-beta\nA[Original]\nA@{&anchor label: ignored, label: Work}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "standardTagKey",
+      "source": "agentflow-beta\nA[Original]\nA@{!!str label: ignored, label: Work}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "customTagKey",
+      "source": "agentflow-beta\nA[Original]\nA@{!custom label: ignored, label: Work}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "atKey",
+      "source": "agentflow-beta\nA[Original]\nA@{@label: ignored, label: Work}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "percentKey",
+      "source": "agentflow-beta\nA[Original]\nA@{%label: ignored, label: Work}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "backtickKey",
+      "source": "agentflow-beta\nA[Original]\nA@{`label: ignored, label: Work}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original",
+          "type": "text",
+          "keys": []
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedAliasKey",
+      "source": "agentflow-beta\nA[Original]\nA@{\"*missing\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "*missing",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedAnchorKey",
+      "source": "agentflow-beta\nA[Original]\nA@{\"&anchor label\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "&anchor label",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedTagKey",
+      "source": "agentflow-beta\nA[Original]\nA@{\"!!str label\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "!!str label",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedAtKey",
+      "source": "agentflow-beta\nA[Original]\nA@{\"@label\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "@label",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedPercentKey",
+      "source": "agentflow-beta\nA[Original]\nA@{\"%label\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "%label",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "quotedBacktickKey",
+      "source": "agentflow-beta\nA[Original]\nA@{\"`label\": ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "`label",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "internalAliasMark",
+      "source": "agentflow-beta\nA[Original]\nA@{a*b: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "a*b",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "internalTagMark",
+      "source": "agentflow-beta\nA[Original]\nA@{a!b: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "a!b",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    },
+    {
+      "id": "internalAnchorMark",
+      "source": "agentflow-beta\nA[Original]\nA@{a&b: ignored, label: Work}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Work",
+          "type": "text",
+          "keys": [
+            "a&b",
+            "label"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Recovered",
+          "type": "text",
+          "keys": []
+        }
+      ]
+    }
+  ]
+}

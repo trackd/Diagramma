@@ -1,0 +1,102 @@
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Class;
+using Diagramma.Mermaid.Diagrams.Entity;
+using Diagramma.Mermaid.Diagrams.Flowchart;
+using Diagramma.Mermaid.Diagrams.Gantt;
+using Diagramma.Mermaid.Diagrams.Sequence;
+using Diagramma.Mermaid.Syntax;
+using Diagramma.Rendering;
+
+namespace Diagramma.Editor;
+
+/// <summary>
+/// Every name of the library that the written C# uses, and nowhere else. The compiler checks them, so a name that changes in the
+/// library is one edit here.
+/// </summary>
+internal static class CSharpNames {
+    // The diagram and what every builder has.
+    public const string Mermaid = nameof(MermaidDiagram);
+    public const string Flowchart = nameof(MermaidDiagram.Flowchart), Sequence = nameof(MermaidDiagram.Sequence), ClassDiagram = nameof(MermaidDiagram.ClassDiagram);
+    public const string StateDiagram = nameof(MermaidDiagram.StateDiagram), EntityDiagram = nameof(MermaidDiagram.EntityDiagram);
+    public const string Direction = nameof(DiagramDirection);
+    public const string ToSvg = nameof(MermaidBuilder.ToSvg), Title = nameof(MermaidBuilderExtensions.Title), Settings = nameof(MermaidBuilderExtensions.Settings), Raw = nameof(MermaidBuilderExtensions.Raw);
+    public const string Link = nameof(FlowchartBuilder.Link), Target = "target";
+
+    // Settings and styles.
+    public const string SettingsType = nameof(MermaidSettings), Theme = nameof(MermaidSettings.Theme), ThemeType = nameof(MermaidTheme), FontFamily = nameof(MermaidSettings.FontFamily);
+    public const string FontSize = nameof(MermaidSettings.FontSize), Curve = nameof(MermaidSettings.Curve), CurveType = nameof(MermaidCurve), ThemeVariables = nameof(MermaidSettings.ThemeVariables);
+    public const string StyleType = nameof(MermaidStyle), Fill = nameof(MermaidStyle.Fill), Stroke = nameof(MermaidStyle.Stroke), TextColor = nameof(MermaidStyle.Text);
+    public const string StrokeWidth = nameof(MermaidStyle.StrokeWidth), Dashed = nameof(MermaidStyle.Dashed), Bold = nameof(MermaidStyle.Bold);
+    public const string LinkTargetType = nameof(MermaidLinkTarget), Markdown = $"{nameof(MermaidLabel)}.{nameof(MermaidLabel.Markdown)}", Ink = nameof(RgbaColor);
+
+    // Flowcharts.
+    public const string Node = nameof(FlowchartBuilder.Node), Nodes = nameof(FlowchartBuilder.Nodes), Decision = nameof(FlowchartBuilder.Decision), Database = nameof(FlowchartBuilder.Database);
+    public const string Subgraph = nameof(FlowchartBuilder.Subgraph), Edge = nameof(FlowchartBuilder.Edge), Style = nameof(FlowchartBuilder.Style);
+    public const string Shape = nameof(FlowchartNodeShape), Arrow = nameof(FlowchartArrow), ArrowLine = nameof(FlowchartArrow.Line), ArrowStart = nameof(FlowchartArrow.Start);
+    public const string ArrowEnd = nameof(FlowchartArrow.End), ArrowLength = nameof(FlowchartArrow.Length), ArrowStyle = nameof(FlowchartArrow.Style);
+    public const string LineType = nameof(FlowchartEdgeStroke), HeadType = nameof(FlowchartArrowHead), ShapeArgument = "shape", ArrowArgument = "arrow";
+
+    // Sequence diagrams.
+    public const string Participant = nameof(SequenceBuilder.Participant), Participants = nameof(SequenceBuilder.Participants), Actor = nameof(SequenceBuilder.Actor);
+    public const string ParticipantDatabase = nameof(SequenceBuilder.Database), Queue = nameof(SequenceBuilder.Queue), ParticipantKind = nameof(SequenceParticipantKind);
+    public const string Box = nameof(SequenceBuilder.Box), Call = nameof(SequenceBuilder.Call), Reply = nameof(SequenceBuilder.Reply), Send = nameof(SequenceBuilder.Send), Message = nameof(SequenceBuilder.Message);
+    public const string Create = nameof(SequenceBuilder.Create), Destroy = nameof(SequenceBuilder.Destroy), DestroySelf = nameof(SequenceBuilder.DestroySelf);
+    public const string Activate = nameof(SequenceBuilder.Activate), Deactivate = nameof(SequenceBuilder.Deactivate);
+    public const string NoteLeft = nameof(SequenceBuilder.NoteLeft), NoteRight = nameof(SequenceBuilder.NoteRight), NoteOver = nameof(SequenceBuilder.NoteOver);
+    public const string Loop = nameof(SequenceBuilder.Loop), Opt = nameof(SequenceBuilder.Opt), Break = nameof(SequenceBuilder.Break), Rect = nameof(SequenceBuilder.Rect);
+    public const string Alt = nameof(SequenceBuilder.Alt), Else = nameof(SequenceAltBuilder.Else), Par = nameof(SequenceBuilder.Par), And = nameof(SequenceParBuilder.And);
+    public const string Critical = nameof(SequenceBuilder.Critical), Option = nameof(SequenceCriticalBuilder.Option);
+    public const string MessageArrow = nameof(SequenceArrow), MessageLine = nameof(SequenceArrow.Line), MessageHead = nameof(SequenceArrow.Head), TwoWay = nameof(SequenceArrow.TwoWay);
+    public const string AtSender = nameof(SequenceArrow.AtSender), CircleAtSender = nameof(SequenceArrow.CircleAtSender), CircleAtReceiver = nameof(SequenceArrow.CircleAtReceiver);
+    public const string LineStyleType = nameof(SequenceLineStyle), MessageHeadType = nameof(SequenceArrowHead), LabelArgument = "label", KindArgument = "kind";
+
+    // Class diagrams.
+    public const string Class = nameof(ClassDiagramBuilder.Class), Interface = nameof(ClassDiagramBuilder.Interface), Enumeration = nameof(ClassDiagramBuilder.Enumeration), Namespace = nameof(ClassDiagramBuilder.Namespace);
+    public const string Annotation = nameof(ClassBuilder.Annotation), Attribute = nameof(ClassBuilder.Attribute), Method = nameof(ClassBuilder.Method), Inherits = nameof(ClassDiagramBuilder.Inherits);
+    public const string Implements = nameof(ClassDiagramBuilder.Implements), Relation = nameof(ClassDiagramBuilder.Relation), RelationKind = nameof(ClassRelationKind), ClassNote = nameof(ClassDiagramBuilder.Note);
+    public const string Visibility = nameof(ClassMemberVisibility), Classifier = nameof(ClassMemberClassifier), FromCount = "fromCount", ToCount = "toCount", TypeArgument = "type";
+    public const string VisibilityArgument = "visibility", ClassifierArgument = "classifier", ReturnsArgument = "returns", ParametersArgument = "parameters";
+
+    // State diagrams.
+    public const string State = nameof(StateDiagramBuilder.State), States = nameof(StateDiagramBuilder.States), Choice = nameof(StateDiagramBuilder.Choice), Fork = nameof(StateDiagramBuilder.Fork);
+    public const string Join = nameof(StateDiagramBuilder.Join), Composite = nameof(StateDiagramBuilder.Composite), Region = nameof(StateDiagramBuilder.Region), Start = nameof(StateDiagramBuilder.Start);
+    public const string End = nameof(StateDiagramBuilder.End), Transition = nameof(StateDiagramBuilder.Transition);
+
+    // Entity relationship diagrams.
+    public const string Entity = nameof(EntityDiagramBuilder.Entity), PrimaryKey = nameof(EntityBuilder.PrimaryKey), ForeignKey = nameof(EntityBuilder.ForeignKey), Field = nameof(EntityBuilder.Field);
+    public const string OneToOne = nameof(EntityDiagramBuilder.OneToOne), OneToMany = nameof(EntityDiagramBuilder.OneToMany), ManyToOne = nameof(EntityDiagramBuilder.ManyToOne), ManyToMany = nameof(EntityDiagramBuilder.ManyToMany);
+    public const string Relationship = nameof(EntityDiagramBuilder.Relationship), Cardinality = nameof(EntityCardinality), Keys = nameof(EntityKeys), CommentArgument = "comment", Identifying = "identifying";
+
+    // Charts.
+    public const string Gantt = nameof(MermaidDiagram.Gantt), PieChart = nameof(MermaidDiagram.PieChart), XyChart = nameof(MermaidDiagram.XyChart);
+    public const string Task = nameof(GanttBuilder.Task), Milestone = nameof(GanttBuilder.Milestone), Section = nameof(GanttBuilder.Section), Exclude = nameof(GanttBuilder.Exclude), AxisFormat = nameof(GanttBuilder.AxisFormat);
+    public const string After = $"{nameof(GanttStart)}.{nameof(GanttStart.After)}", Weekends = "weekends";
+    public const string Slice = nameof(PieChartBuilder.Slice), ShowValues = "showValues", Horizontal = "horizontal";
+    public const string XAxis = nameof(XyChartBuilder.XAxis), YAxis = nameof(XyChartBuilder.YAxis), Bar = nameof(XyChartBuilder.Bar), Line = nameof(XyChartBuilder.Line);
+
+    // By hand: WebAssembly knows a type's name only from a file beside it, which may not have come.
+    private static readonly Dictionary<Type, (string Name, string Namespace)> s_types = new() {
+        [typeof(DiagramDirection)] = (nameof(DiagramDirection), "Diagramma.Mermaid.Syntax"),
+        [typeof(MermaidTheme)] = (nameof(MermaidTheme), "Diagramma.Mermaid"),
+        [typeof(MermaidCurve)] = (nameof(MermaidCurve), "Diagramma.Mermaid"),
+        [typeof(MermaidLinkTarget)] = (nameof(MermaidLinkTarget), "Diagramma.Mermaid"),
+        [typeof(FlowchartNodeShape)] = (nameof(FlowchartNodeShape), "Diagramma.Mermaid.Diagrams.Flowchart"),
+        [typeof(FlowchartEdgeStroke)] = (nameof(FlowchartEdgeStroke), "Diagramma.Mermaid.Diagrams.Flowchart"),
+        [typeof(FlowchartArrowHead)] = (nameof(FlowchartArrowHead), "Diagramma.Mermaid.Diagrams.Flowchart"),
+        [typeof(SequenceParticipantKind)] = (nameof(SequenceParticipantKind), "Diagramma.Mermaid.Diagrams.Sequence"),
+        [typeof(SequenceLineStyle)] = (nameof(SequenceLineStyle), "Diagramma.Mermaid.Diagrams.Sequence"),
+        [typeof(SequenceArrowHead)] = (nameof(SequenceArrowHead), "Diagramma.Mermaid.Diagrams.Sequence"),
+        [typeof(SequenceArrow)] = (nameof(SequenceArrow), "Diagramma.Mermaid"),
+        [typeof(ClassMemberVisibility)] = (nameof(ClassMemberVisibility), "Diagramma.Mermaid.Diagrams.Class"),
+        [typeof(ClassMemberClassifier)] = (nameof(ClassMemberClassifier), "Diagramma.Mermaid.Diagrams.Class"),
+        [typeof(ClassRelationKind)] = (nameof(ClassRelationKind), "Diagramma.Mermaid"),
+        [typeof(EntityCardinality)] = (nameof(EntityCardinality), "Diagramma.Mermaid.Diagrams.Entity"),
+        [typeof(EntityKeys)] = (nameof(EntityKeys), "Diagramma.Mermaid.Diagrams.Entity"),
+        [typeof(GanttTags)] = (nameof(GanttTags), "Diagramma.Mermaid.Diagrams.Gantt"),
+        [typeof(MermaidBuilder)] = (nameof(MermaidBuilder), "Diagramma.Mermaid"),
+        [typeof(RgbaColor)] = (nameof(RgbaColor), "Diagramma.Rendering"),
+    };
+
+    /// <summary>A type of the library as the program writes it, and the namespace it then needs.</summary>
+    public static (string Name, string Namespace) Of<T>() => s_types[typeof(T)];
+}

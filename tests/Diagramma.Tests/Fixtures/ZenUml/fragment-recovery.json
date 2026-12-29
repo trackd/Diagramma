@@ -1,0 +1,1775 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "fragment-recovery-if-\"Read\"",
+      "source": "zenuml\nif \"Read\"\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `\"Read\"`.",
+          "range": {
+            "start": 10,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-if-Read",
+      "source": "zenuml\nif Read\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Read`.",
+          "range": {
+            "start": 10,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-if-(ready)",
+      "source": "zenuml\nif (ready)\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 18,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-try-\"Read\"",
+      "source": "zenuml\ntry \"Read\"\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `\"Read\"`.",
+          "range": {
+            "start": 11,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-try-Read",
+      "source": "zenuml\ntry Read\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Read`.",
+          "range": {
+            "start": 11,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-try-(ready)",
+      "source": "zenuml\ntry (ready)\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `(`.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-loop-\"Read\"",
+      "source": "zenuml\nloop \"Read\"\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 19,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-loop-Read",
+      "source": "zenuml\nloop Read\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 17,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-loop-(ready)",
+      "source": "zenuml\nloop (ready)\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 20,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-opt-\"Read\"",
+      "source": "zenuml\nopt \"Read\"\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 18,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-opt-Read",
+      "source": "zenuml\nopt Read\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 16,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-opt-(ready)",
+      "source": "zenuml\nopt (ready)\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 19,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-par-\"Read\"",
+      "source": "zenuml\npar \"Read\"\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 18,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-par-Read",
+      "source": "zenuml\npar Read\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 16,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-par-(ready)",
+      "source": "zenuml\npar (ready)\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 19,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-critical-\"Read\"",
+      "source": "zenuml\ncritical \"Read\"\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 23,
+            "end": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-critical-Read",
+      "source": "zenuml\ncritical Read\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 21,
+            "end": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-critical-(ready)",
+      "source": "zenuml\ncritical (ready)\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 24,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-section-\"Read\"",
+      "source": "zenuml\nsection \"Read\"\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 22,
+            "end": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-section-Read",
+      "source": "zenuml\nsection Read\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 20,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-section-(ready)",
+      "source": "zenuml\nsection (ready)\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 23,
+            "end": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-frame-\"Read\"",
+      "source": "zenuml\nframe \"Read\"\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 20,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-frame-Read",
+      "source": "zenuml\nframe Read\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 18,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-frame-(ready)",
+      "source": "zenuml\nframe (ready)\nApi.read()\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Api`.",
+          "range": {
+            "start": 21,
+            "end": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-ifStringBody",
+      "source": "zenuml\nif \"Read\" {Api.read()}\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `\"Read\"`.",
+          "range": {
+            "start": 10,
+            "end": 16
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 28,
+            "end": 29
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-tryParenBody",
+      "source": "zenuml\ntry(ready){Api.read()}\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `(`.",
+          "range": {
+            "start": 10,
+            "end": 11
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 28,
+            "end": 29
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-elseTwice",
+      "source": "zenuml\nif(ready){Api.read()}else{Store.read()}else{Other.read()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "ready",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "ready",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "else",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `else`.",
+          "range": {
+            "start": 46,
+            "end": 50
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 63,
+            "end": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-finallyTwice",
+      "source": "zenuml\ntry{Api.read()}finally{Store.read()}finally{Other.read()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "try",
+            "sections": [
+              {
+                "kind": "try",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "finally",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `finally`.",
+          "range": {
+            "start": 43,
+            "end": 50
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 63,
+            "end": 64
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-catchAfterFinally",
+      "source": "zenuml\ntry{Api.read()}finally{Store.read()}catch(error){Other.read()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "try",
+            "sections": [
+              {
+                "kind": "try",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "finally",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `catch`.",
+          "range": {
+            "start": 43,
+            "end": 48
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 68,
+            "end": 69
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-elseMissingBody",
+      "source": "zenuml\nif(ready){Api.read()}else\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Store`.",
+          "range": {
+            "start": 33,
+            "end": 38
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-elseStringBody",
+      "source": "zenuml\nif(ready){Api.read()}else \"Other\" {Store.read()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "label": "ready",
+            "fragment": "alt",
+            "sections": [
+              {
+                "kind": "if",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "method": "read",
+                    "args": "",
+                    "statements": []
+                  }
+                ],
+                "label": "ready"
+              },
+              {
+                "kind": "else",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Other",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "_STARTER_",
+                "to": "Store",
+                "method": "read",
+                "args": "",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "method": "read",
+            "args": "",
+            "statements": []
+          }
+        ],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "ZENUML_INCOMPLETE",
+            "message": "`else` has no `{ \u2026 }` body yet; it is drawn empty.",
+            "range": {
+              "start": 28,
+              "end": 33
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "ZENUML_INCOMPLETE",
+          "message": "`else` has no `{ \u2026 }` body yet; it is drawn empty.",
+          "range": {
+            "start": 28,
+            "end": 33
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-elseIfMissingBody",
+      "source": "zenuml\nif(ready){Api.read()}else if(other)\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Store`.",
+          "range": {
+            "start": 43,
+            "end": 48
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-catchMissingBody",
+      "source": "zenuml\ntry{Api.read()}catch(error)\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Store`.",
+          "range": {
+            "start": 35,
+            "end": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-nestedFailedIf",
+      "source": "zenuml\nClient.read(){if(ready){Api.read()}else\nStore.read()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Store`.",
+          "range": {
+            "start": 47,
+            "end": 52
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-failedGroupIf",
+      "source": "zenuml\nif(ready){group Data {Api}\nApi.read()}else\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Data",
+            "participants": [
+              "Api"
+            ]
+          }
+        ],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Store`.",
+          "range": {
+            "start": 50,
+            "end": 55
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-failedAliasIf",
+      "source": "zenuml\nApi as Original\nif(ready){Api as Changed\nApi.read()}else\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Changed",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `Store`.",
+          "range": {
+            "start": 64,
+            "end": 69
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-elseCondition",
+      "source": "zenuml\nif(ready){Api.read()}else(other){Store.read()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `(`.",
+          "range": {
+            "start": 32,
+            "end": 33
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 52,
+            "end": 53
+          }
+        }
+      ]
+    },
+    {
+      "id": "fragment-recovery-finallyCondition",
+      "source": "zenuml\ntry{Api.read()}finally(other){Store.read()}\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `(`.",
+          "range": {
+            "start": 29,
+            "end": 30
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 49,
+            "end": 50
+          }
+        }
+      ]
+    }
+  ]
+}

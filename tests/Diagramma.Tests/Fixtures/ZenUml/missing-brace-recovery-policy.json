@@ -1,0 +1,38 @@
+{
+  "reference": "13.0.0",
+  "policy": "Retain complete following statements; discard the incomplete fragment under the existing strict local brace policy. All listed fragments are incomplete. The existing model projection omits native hasBlock metadata; typed source ownership is tested separately.",
+  "cases": [
+    {
+      "id": "fragment-recovery-catchMissingBody",
+      "source": "zenuml\ntry{Api.read()}catch(error)\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    }
+  ]
+}

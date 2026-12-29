@@ -1,0 +1,2311 @@
+{
+ "reference": "mermaid@13.0.0",
+ "cases": [
+  {
+   "id": "front-unknown",
+   "source": "---\nconfig:\n  foo: 1\n  flowchart:\n    bogus: 2\n    curve: basis\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.bogus",
+     "message": "Unknown config key \"flowchart.bogus\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "front-removed",
+   "source": "---\nconfig:\n  themeCSS: \".a { fill: red }\"\n  htmlLabels: true\n  flowchart:\n    htmlLabels: false\n  dompurifyConfig:\n    ALLOWED_TAGS: [b]\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "themeCSS",
+     "message": "Config key \"themeCSS\" was removed in 13.0.0 and has no effect. v13 output carries no author stylesheet (R-SEC-2). Replacement: `themeVariables`, or `--mermaid-*` CSS variables set by the host page."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "htmlLabels",
+     "message": "Config key \"htmlLabels\" was removed in 13.0.0 and has no effect. Core draws labels as SVG text only (D5). Replacement: the HTML labels plugin, which reads the key as `html.labels` (D694, D696). For HTML labels, register @mermaid-js/plugin-html-labels."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "flowchart.htmlLabels",
+     "message": "Config key \"flowchart.htmlLabels\" was removed in 13.0.0 and has no effect. Core draws labels as SVG text only (D5). Replacement: the HTML labels plugin, which reads the key as `html.labels` (D694, D696). For HTML labels, register @mermaid-js/plugin-html-labels."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "dompurifyConfig",
+     "message": "Config key \"dompurifyConfig\" was removed in 13.0.0 and has no effect. v13 has no HTML sanitizer: output is safe by construction (R-SEC-1). Replacement: none."
+    }
+   ]
+  },
+  {
+   "id": "front-secure",
+   "source": "---\nconfig:\n  securityLevel: loose\n  maxEdges: 5\n  secure: [theme]\n  idPrefix: a\n  imageLabels: true\n  maxTextSize: 9\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "securityLevel",
+     "message": "Config key \"securityLevel\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "maxEdges",
+     "message": "Config key \"maxEdges\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "secure",
+     "message": "Config key \"secure\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "idPrefix",
+     "message": "Config key \"idPrefix\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "imageLabels",
+     "message": "Config key \"imageLabels\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "maxTextSize",
+     "message": "Config key \"maxTextSize\" can only be set by the integrator, not by diagram text; ignored."
+    }
+   ]
+  },
+  {
+   "id": "front-look",
+   "source": "---\nconfig:\n  look: handDrawn\n  flowchart:\n    look: neo\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "front-section-look",
+   "source": "---\nconfig:\n  flowchart:\n    look: classic\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "flowchart.look",
+     "message": "Config key \"flowchart.look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "front-order",
+   "source": "---\nconfig:\n  zeta: 1\n  look: neo\n  securityLevel: strict\n  themeCSS: x\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "securityLevel",
+     "message": "Config key \"securityLevel\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "zeta",
+     "message": "Unknown config key \"zeta\"; ignored."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "themeCSS",
+     "message": "Config key \"themeCSS\" was removed in 13.0.0 and has no effect. v13 output carries no author stylesheet (R-SEC-2). Replacement: `themeVariables`, or `--mermaid-*` CSS variables set by the host page."
+    }
+   ]
+  },
+  {
+   "id": "front-theme-variables",
+   "source": "---\nconfig:\n  themeVariables:\n    madeUpVariable: red\n    primaryColor: \"#ffcc00\"\n    look: x\n---\nflowchart LR\n  a --> b",
+   "warnings": []
+  },
+  {
+   "id": "front-nested",
+   "source": "---\nconfig:\n  xyChart:\n    xAxis:\n      bad: 1\n      labelFontSize: 12\n  gitGraph:\n    nodeLabel:\n      z: 1\n  sequence:\n    messageFont:\n      anything: 1\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "xyChart.xAxis.bad",
+     "message": "Unknown config key \"xyChart.xAxis.bad\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "gitGraph.nodeLabel.z",
+     "message": "Unknown config key \"gitGraph.nodeLabel.z\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "front-null",
+   "source": "---\nconfig:\n  foo: null\n  bar:\n  baz: ~\n  journey:\n    sectionFills: null\n---\nflowchart LR\n  a --> b",
+   "warnings": []
+  },
+  {
+   "id": "front-object",
+   "source": "---\nconfig:\n  foo:\n    a: 1\n  bar:\n    - 1\n    - 2\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "bar",
+     "message": "Unknown config key \"bar\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "front-known",
+   "source": "---\nconfig:\n  theme: forest\n  fontFamily: Arial\n  flowchart:\n    curve: basis\n    nodeSpacing: 40\n  themeVariables:\n    primaryColor: \"#ffcc00\"\n---\nflowchart LR\n  a --> b",
+   "warnings": []
+  },
+  {
+   "id": "front-json",
+   "source": "---\nconfig:\n  {\"foo\": 1, \"look\": \"neo\", \"flowchart\": {\"x\": 2}}\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.x",
+     "message": "Unknown config key \"flowchart.x\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "front-plugins",
+   "source": "---\nconfig:\n  grid:\n    columns: 2\n  tidyTree:\n    orientation: vertical\n  elk:\n    mergeEdges: true\n  handDrawn: true\n  handDrawnSeed: 1\n  html:\n    labels: true\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "tidyTree",
+     "message": "Unknown config key \"tidyTree\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "elk",
+     "message": "Unknown config key \"elk\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "handDrawn",
+     "message": "Unknown config key \"handDrawn\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "handDrawnSeed",
+     "message": "Unknown config key \"handDrawnSeed\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "html",
+     "message": "Unknown config key \"html\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "front-unknown-look",
+   "source": "---\nconfig:\n  foo:\n    look: neo\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "foo.look",
+     "message": "Config key \"foo.look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "front-removed-section",
+   "source": "---\nconfig:\n  journey:\n    sectionFills: [\"#fff\"]\n  timeline:\n    sectionFills: [\"#fff\"]\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "journey.sectionFills",
+     "message": "Config key \"journey.sectionFills\" was removed in 13.0.0 and has no effect. v12's theme rules hid it. Replacement: `fillType<n>`, n 0 to 7."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "timeline.sectionFills",
+     "message": "Config key \"timeline.sectionFills\" was removed in 13.0.0 and has no effect. v12 never read it. Replacement: `cScale<n>`, `mainBkg` or `borderColorArray` by theme."
+    }
+   ]
+  },
+  {
+   "id": "front-secure-section",
+   "source": "---\nconfig:\n  flowchart:\n    securityLevel: loose\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.securityLevel",
+     "message": "Unknown config key \"flowchart.securityLevel\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "directive-unknown",
+   "source": "%%{init: {\"foo\": 1, \"sequence\": {\"x\": 1}}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "sequence.x",
+     "message": "Unknown config key \"sequence.x\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "directive-config",
+   "source": "%%{init: {\"config\": {\"y\": 2, \"curve\": \"basis\"}}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.y",
+     "message": "Unknown config key \"flowchart.y\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "directive-secure",
+   "source": "%%{init: {\"securityLevel\": \"loose\", \"maxEdges\": 5, \"look\": \"neo\"}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "securityLevel",
+     "message": "Config key \"securityLevel\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "maxEdges",
+     "message": "Config key \"maxEdges\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "directive-initialize",
+   "source": "%%{initialize: {\"dompurifyConfig\": {}, \"journey\": {\"sectionFills\": []}, \"class\": {\"htmlLabels\": true}}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "dompurifyConfig",
+     "message": "Config key \"dompurifyConfig\" was removed in 13.0.0 and has no effect. v13 has no HTML sanitizer: output is safe by construction (R-SEC-1). Replacement: none."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "journey.sectionFills",
+     "message": "Config key \"journey.sectionFills\" was removed in 13.0.0 and has no effect. v12's theme rules hid it. Replacement: `fillType<n>`, n 0 to 7."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "class.htmlLabels",
+     "message": "Config key \"class.htmlLabels\" was removed in 13.0.0 and has no effect. Core draws labels as SVG text only (D5). Replacement: the HTML labels plugin, which reads the key as `html.labels` (D694, D696). For HTML labels, register @mermaid-js/plugin-html-labels."
+    }
+   ]
+  },
+  {
+   "id": "directive-twice",
+   "source": "%%{init: {\"foo\": 1, \"look\": \"neo\"}}%%\n%%{init: {\"foo\": 2, \"look\": \"classic\"}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "directive-duplicate",
+   "source": "%%{init: {\"foo\": 1, \"foo\": 2}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "front-and-directive",
+   "source": "---\nconfig:\n  foo: 1\n  look: neo\n---\n%%{init: {\"foo\": 2, \"look\": \"neo\", \"securityLevel\": \"loose\"}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    },
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "securityLevel",
+     "message": "Config key \"securityLevel\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "directive-sequence-config",
+   "source": "%%{init: {\"config\": {\"mirrorActors\": false, \"bogus\": 1}}}%%\nsequenceDiagram\n  a ->> b: hi",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "sequence.bogus",
+     "message": "Unknown config key \"sequence.bogus\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "directive-theme-variables",
+   "source": "%%{init: {\"theme\": \"base\", \"themeVariables\": {\"anything\": \"#fff\", \"nested\": {\"x\": 1}}}}%%\nflowchart LR\n  a --> b",
+   "warnings": []
+  },
+  {
+   "id": "unsafe-front",
+   "source": "---\nconfig:\n  fontFamily: \"<script>alert(1)</script>\"\n  altFontFamily: \"url(data:text/html,x)\"\n  flowchart:\n    curve: \"a>b\"\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "fontFamily",
+     "message": "Config value of \"fontFamily\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "altFontFamily",
+     "message": "Config value of \"altFontFamily\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "flowchart.curve",
+     "message": "Config value of \"flowchart.curve\" contains markup or a data URL; ignored."
+    }
+   ]
+  },
+  {
+   "id": "unsafe-directive",
+   "source": "%%{init: {\"fontFamily\": \"<b>\", \"gantt\": {\"axisFormat\": \"url(data:x)\"}, \"themeVariables\": {\"primaryColor\": \"<red>\"}}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "fontFamily",
+     "message": "Config value of \"fontFamily\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "gantt.axisFormat",
+     "message": "Config value of \"gantt.axisFormat\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "themeVariables.primaryColor",
+     "message": "Config value of \"themeVariables.primaryColor\" contains markup or a data URL; ignored."
+    }
+   ]
+  },
+  {
+   "id": "unsafe-unknown-key",
+   "source": "---\nconfig:\n  foo: \"<b>\"\n  themeCSS: \"<i>\"\n  securityLevel: \"<u>\"\n  look: \"<s>\"\n  flowchart:\n    bogus: \"<b>\"\n    htmlLabels: \"<b>\"\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_SECURE_KEY",
+     "path": "securityLevel",
+     "message": "Config key \"securityLevel\" can only be set by the integrator, not by diagram text; ignored."
+    },
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "themeCSS",
+     "message": "Config key \"themeCSS\" was removed in 13.0.0 and has no effect. v13 output carries no author stylesheet (R-SEC-2). Replacement: `themeVariables`, or `--mermaid-*` CSS variables set by the host page."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.bogus",
+     "message": "Unknown config key \"flowchart.bogus\"; ignored."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "flowchart.htmlLabels",
+     "message": "Config key \"flowchart.htmlLabels\" was removed in 13.0.0 and has no effect. Core draws labels as SVG text only (D5). Replacement: the HTML labels plugin, which reads the key as `html.labels` (D694, D696). For HTML labels, register @mermaid-js/plugin-html-labels."
+    }
+   ]
+  },
+  {
+   "id": "unsafe-list",
+   "source": "---\nconfig:\n  journey: { actorColours: [\"#fff\", \"<b>\", \"url(data:x)\"] }\n  themeVariables: { list: [\"x<y\"], nested: { a: \"<\" } }\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "journey.actorColours.1",
+     "message": "Config value of \"journey.actorColours.1\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "journey.actorColours.2",
+     "message": "Config value of \"journey.actorColours.2\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "themeVariables.list.0",
+     "message": "Config value of \"themeVariables.list.0\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "themeVariables.nested.a",
+     "message": "Config value of \"themeVariables.nested.a\" contains markup or a data URL; ignored."
+    }
+   ]
+  },
+  {
+   "id": "unsafe-not-strings",
+   "source": "---\nconfig:\n  fontSize: 14\n  wrap: true\n  fontFamily: \"a < b\"\n  flowchart:\n    nodeSpacing: 40\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "fontFamily",
+     "message": "Config value of \"fontFamily\" contains markup or a data URL; ignored."
+    }
+   ]
+  },
+  {
+   "id": "list-keys",
+   "source": "---\nconfig:\n  flowchart: [{ bogus: 1, curve: \"a<b\", htmlLabels: true }, { nodeSpacing: 3, zz: 2 }]\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.0.bogus",
+     "message": "Unknown config key \"flowchart.0.bogus\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "flowchart.0.curve",
+     "message": "Config value of \"flowchart.0.curve\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "flowchart.0.htmlLabels",
+     "message": "Config key \"flowchart.0.htmlLabels\" was removed in v13 and has no effect. For HTML labels, register @mermaid-js/plugin-html-labels."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.1.zz",
+     "message": "Unknown config key \"flowchart.1.zz\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "block-list-keys",
+   "source": "---\nconfig:\n  flowchart:\n    - bogus: 1\n      curve: linear\n    - other: 2\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.0.bogus",
+     "message": "Unknown config key \"flowchart.0.bogus\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.1.other",
+     "message": "Unknown config key \"flowchart.1.other\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "block-list-at-key",
+   "source": "---\nconfig:\n  flowchart:\n  - bogus: 1\n  - curve: \"a<b\"\n  foo: 1\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.0.bogus",
+     "message": "Unknown config key \"flowchart.0.bogus\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "flowchart.1.curve",
+     "message": "Config value of \"flowchart.1.curve\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "block-list-nested",
+   "source": "---\nconfig:\n  flowchart:\n    - - bogus: 1\n      - other: 2\n    -\n      bogus: 3\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.0.0.bogus",
+     "message": "Unknown config key \"flowchart.0.0.bogus\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.0.1.other",
+     "message": "Unknown config key \"flowchart.0.1.other\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.1.bogus",
+     "message": "Unknown config key \"flowchart.1.bogus\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "block-list-flow",
+   "source": "---\nconfig:\n  flowchart:\n    - {bogus: 1}\n    - \"x: y\"\n    - https://x\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.0.bogus",
+     "message": "Unknown config key \"flowchart.0.bogus\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "block-list-open",
+   "source": "---\nconfig:\n  bogus:\n    - a: 1\n  themeVariables:\n    x:\n      - \"<b>\"\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "bogus",
+     "message": "Unknown config key \"bogus\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "themeVariables.x.0",
+     "message": "Config value of \"themeVariables.x.0\" contains markup or a data URL; ignored."
+    }
+   ]
+  },
+  {
+   "id": "block-list-deeper",
+   "source": "---\nconfig:\n  flowchart:\n    - elk:\n        nope: 1\n      htmlLabels: true\n  look: neo\n  foo: 1\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "flowchart.0.elk",
+     "message": "Unknown config key \"flowchart.0.elk\"; ignored."
+    },
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "flowchart.0.htmlLabels",
+     "message": "Config key \"flowchart.0.htmlLabels\" was removed in v13 and has no effect. For HTML labels, register @mermaid-js/plugin-html-labels."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "list-keys-directive",
+   "source": "%%{init: {\"xyChart\": {\"xAxis\": [{\"bad\": 1, \"labelFontSize\": 12}, [{\"worse\": \"<\"}]]}, \"sequence\": {\"messageFont\": [{\"anything\": 1}]}}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "xyChart.xAxis.0.bad",
+     "message": "Unknown config key \"xyChart.xAxis.0.bad\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "xyChart.xAxis.1.0.worse",
+     "message": "Unknown config key \"xyChart.xAxis.1.0.worse\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "list-top",
+   "source": "---\nconfig:\n  { \"foo\": [{ \"a\": 1 }], \"themeVariables\": [{ \"b\": \"<\" }] }\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    },
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "themeVariables.0.b",
+     "message": "Config value of \"themeVariables.0.b\" contains markup or a data URL; ignored."
+    }
+   ]
+  },
+  {
+   "id": "theme-dropped-front",
+   "source": "---\nconfig:\n  themeVariables:\n    primaryColor: \"color-mix(in srgb, red, blue)\"\n    lineColor: \"light-dark(red, blue)\"\n    secondaryColor: \"rgb(255, 0, 0)\"\n  foo: 1\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.primaryColor",
+     "message": "themeVariables.primaryColor value \"color-mix(in srgb, red, blue)\" is not allowed and was dropped."
+    },
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.lineColor",
+     "message": "themeVariables.lineColor value \"light-dark(red, blue)\" is not allowed and was dropped."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "foo",
+     "message": "Unknown config key \"foo\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "theme-dropped-directive",
+   "source": "%%{init: {\"themeVariables\": {\"primaryColor\": \"light-dark(red, blue)\"}}}%%\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.primaryColor",
+     "message": "themeVariables.primaryColor value \"light-dark(red, blue)\" is not allowed and was dropped."
+    }
+   ]
+  },
+  {
+   "id": "theme-dropped-forms",
+   "source": "---\nconfig:\n  themeVariables:\n    a: \"color(display-p3 1 0 0)\"\n    b: \"rgb(255 0 0 / 50%)\"\n    c: \"lab(50% -20 30)\"\n    d: \"#111, color-mix(in srgb, red, blue)\"\n    e: \"RGB(1 2 3 / 4)\"\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.a",
+     "message": "themeVariables.a value \"color(display-p3 1 0 0)\" is not allowed and was dropped."
+    },
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.b",
+     "message": "themeVariables.b value \"rgb(255 0 0 / 50%)\" is not allowed and was dropped."
+    },
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.c",
+     "message": "themeVariables.c value \"lab(50% -20 30)\" is not allowed and was dropped."
+    },
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.d",
+     "message": "themeVariables.d value \"#111, color-mix(in srgb, red, blue)\" is not allowed and was dropped."
+    },
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.e",
+     "message": "themeVariables.e value \"RGB(1 2 3 / 4)\" is not allowed and was dropped."
+    }
+   ]
+  },
+  {
+   "id": "theme-blanked-silently",
+   "source": "---\nconfig:\n  themeVariables:\n    a: \"a$b\"\n    b: \"expression(alert-1)\"\n    c: \"rgb(1 2 3 / 4) x\"\n    d: \"color-mix(in srgb, red, blue); x: y\"\n    e: \"rgb(1 2 3 / 4\"\n    f: \"Fira-Code\"\n---\nflowchart LR\n  a --> b",
+   "warnings": []
+  },
+  {
+   "id": "theme-dropped-long",
+   "source": "---\nconfig:\n  themeVariables:\n    primaryColor: \"color-mix(in srgb, rgb(255 0 0 / 50%) 10%, rgb(0 0 255 / 50%) 90%, \\\"x\\\")\"\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.primaryColor",
+     "message": "themeVariables.primaryColor value \"color-mix(in srgb, rgb(255 0 0 / 50%) 10%, rgb(0 0 255 / 50%\" is not allowed and was dropped."
+    }
+   ]
+  },
+  {
+   "id": "theme-dropped-order",
+   "source": "---\nconfig:\n  themeVariables:\n    primaryColor: \"light-dark(red, blue)\"\n    nested: { x: \"<\" }\n  zeta: 1\n---\nflowchart LR\n  a --> b",
+   "warnings": [
+    {
+     "code": "CONFIG_UNSAFE_VALUE",
+     "path": "themeVariables.nested.x",
+     "message": "Config value of \"themeVariables.nested.x\" contains markup or a data URL; ignored."
+    },
+    {
+     "code": "THEME_VARIABLE_DROPPED",
+     "path": "themeVariables.primaryColor",
+     "message": "themeVariables.primaryColor value \"light-dark(red, blue)\" is not allowed and was dropped."
+    },
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "zeta",
+     "message": "Unknown config key \"zeta\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "architecture-ignored",
+   "source": "---\nconfig:\n  architecture:\n    randomize: true\n    seed: 3\n    fontSize: 12\n    iconSize: 40\n---\narchitecture-beta\n  service a(server)[A]",
+   "warnings": [
+    {
+     "code": "ARCHITECTURE_SETTINGS_IGNORED",
+     "path": "architecture.randomize",
+     "message": "Ignored architecture.randomize, architecture.seed, architecture.fontSize. v13 has no fcose layout, so randomize, seed do nothing. For fontSize, use themeVariables.fontSize."
+    }
+   ]
+  },
+  {
+   "id": "architecture-one",
+   "source": "---\nconfig:\n  architecture:\n    numIter: 5\n---\narchitecture-beta\n  service a(server)[A]",
+   "warnings": [
+    {
+     "code": "ARCHITECTURE_SETTINGS_IGNORED",
+     "path": "architecture.numIter",
+     "message": "Ignored architecture.numIter. v13 has no fcose layout, so numIter does nothing."
+    }
+   ]
+  },
+  {
+   "id": "architecture-use-width",
+   "source": "---\nconfig:\n  architecture:\n    useWidth: 300\n    padding: 20\n---\narchitecture-beta\n  service a(server)[A]",
+   "warnings": [
+    {
+     "code": "ARCHITECTURE_SETTINGS_IGNORED",
+     "path": "architecture.useWidth",
+     "message": "Ignored architecture.useWidth. useWidth was never read, in v12 either."
+    }
+   ]
+  },
+  {
+   "id": "architecture-all",
+   "source": "%%{init: {\"architecture\": {\"useWidth\": 1, \"fontSize\": 2, \"seed\": 3, \"numIter\": 4, \"edgeElasticity\": 5, \"idealEdgeLengthMultiplier\": 6, \"nodeSeparation\": 7, \"randomize\": false}}}%%\narchitecture-beta\n  service a(server)[A]",
+   "warnings": [
+    {
+     "code": "ARCHITECTURE_SETTINGS_IGNORED",
+     "path": "architecture.randomize",
+     "message": "Ignored architecture.randomize, architecture.nodeSeparation, architecture.idealEdgeLengthMultiplier, architecture.edgeElasticity, architecture.numIter, architecture.seed, architecture.fontSize, architecture.useWidth. v13 has no fcose layout, so randomize, nodeSeparation, idealEdgeLengthMultiplier, edgeElasticity, numIter, seed do nothing. For fontSize, use themeVariables.fontSize. useWidth was never read, in v12 either."
+    }
+   ]
+  },
+  {
+   "id": "architecture-merged",
+   "source": "---\nconfig:\n  architecture:\n    seed: 3\n    randomize: null\n---\n%%{init: {\"architecture\": {\"nodeSeparation\": 9, \"seed\": null}}}%%\narchitecture-beta\n  service a(server)[A]",
+   "warnings": [
+    {
+     "code": "ARCHITECTURE_SETTINGS_IGNORED",
+     "path": "architecture.nodeSeparation",
+     "message": "Ignored architecture.nodeSeparation, architecture.seed. v13 has no fcose layout, so nodeSeparation, seed do nothing."
+    }
+   ]
+  },
+  {
+   "id": "architecture-other-type",
+   "source": "---\nconfig:\n  architecture:\n    randomize: true\n    seed: 3\n---\nflowchart LR\n  a --> b",
+   "warnings": []
+  },
+  {
+   "id": "architecture-none",
+   "source": "---\nconfig:\n  architecture:\n    iconSize: 40\n    padding: 20\n---\narchitecture-beta\n  service a(server)[A]",
+   "warnings": []
+  },
+  {
+   "id": "directive-known",
+   "source": "%%{init: {\"theme\": \"dark\", \"flowchart\": {\"curve\": \"linear\"}, \"wrap\": true, \"fontSize\": 14}}%%\nflowchart LR\n  a --> b",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/config/plugins.md#1",
+   "source": "---\nconfig:\n  layout: elk\n---\nflowchart LR\n    A[Ingress] --> B[Service A] & C[Service B] --> D[(Cache)]\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/config/theming.md#1",
+   "source": "---\nconfig:\n  theme: base\n  themeVariables:\n    primaryColor: '#eef2ff'\n    primaryTextColor: '#1e1b4b'\n    primaryBorderColor: '#4f46e5'\n    lineColor: '#6366f1'\n    secondaryColor: '#e0e7ff'\n---\nflowchart LR\n    Design --> Build --> Ship\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/intro/common-label-handling.md#2",
+   "source": "---\nconfig:\n  markdownAlwaysOn: true\n---\nflowchart LR\n  A[**Auth** service\\nChecks `JWT` tokens] --> B[*Billing* API\\n- Invoices\\n- Refunds]\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/intro/common-label-handling.md#3",
+   "source": "---\nconfig:\n  sequence:\n    markdownAlwaysOn: true\n---\nsequenceDiagram\n  Alice->>Bob: Send **signed** `POST /orders`\n  Bob-->>Alice: Return _201 Created_\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/intro/common-label-handling.md#6",
+   "source": "---\nconfig:\n  htmlLabels: true\n---\nflowchart LR\n  R[\"<ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp>字<rp>(</rp><rt>じ</rt><rp>)</rp></ruby> annotations\"]\n  K[\"Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to <mark>search</mark>\"]\n  R --> K\n",
+   "warnings": [
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "htmlLabels",
+     "message": "Config key \"htmlLabels\" was removed in 13.0.0 and has no effect. Core draws labels as SVG text only (D5). Replacement: the HTML labels plugin, which reads the key as `html.labels` (D694, D696). For HTML labels, register @mermaid-js/plugin-html-labels."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/intro/common-label-handling.md#7",
+   "source": "---\nconfig:\n  markdownAlwaysOn: true\n---\nflowchart LR\n  Fmt[\"**Bold**, *italic*, __also bold__, _also italic_\\nInline `const x = 1` and snake_case_var\\nEscaped \\*stars\\* and \\[brackets\\]\"]\n  List[\"**Release checklist**\\n- Run unit tests\\n  - Verify core package\\n  - Verify docs build\\n- Publish release\"]\n  Fmt --> List\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/intro/common-label-handling.md#9",
+   "source": "---\nconfig:\n  markdownAlwaysOn: true\n---\nflowchart LR\n  Fmt[\"Formatted [**bold** and `code` link](https://mermaid.js.org)\"]\n  Esc[\"Literal `[text](https://example.com)` and `<a href='https://example.com'>x</a>`\"]\n  Fmt --> Esc\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/intro/common-label-handling.md#13",
+   "source": "---\nconfig:\n  markdownAlwaysOn: true\n---\nflowchart TB\n  Start[\"**Build Pipeline** <sup>v13</sup>\\nRun `pnpm check` before merging\"]\n  Docs[\"<u>Documentation</u>\\n- Read [Common Label Handling](https://mermaid.js.org)\\n  - Covers **Markdown** &amp; <i>HTML</i> tags\\n  - Covers <a href='https://mermaid.live' title='Try it live'>Live Editor</a>\\n- Check `securityLevel` rules\"]\n  Done[\"*Ready to ship*\\nH<sub>2</sub>O &amp; <s>legacy hacks</s> removed\"]\n  Start --> Docs --> Done\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/intro/syntax-reference.md#3",
+   "source": "---\ntitle: Order Pipeline\nconfig:\n  theme: neutral\n  flowchart:\n    curve: monotoneX\n---\nflowchart LR\n    Cart --> Validate --> Charge --> Ship\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/agentflow.md#9",
+   "source": "---\nconfig:\n  agentflow:\n    nodeSpacing: 70\n    rankSpacing: 70\n---\nagentflow TB\n  a[\"A\"] --> b[\"B\"]\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/agentflow.md#10",
+   "source": "---\nconfig:\n  layout: elk\n---\nagentflow TB\n  flow tools[\"Tools\"]\n    a[\"a\"]@{ shape: tool }\n    b[\"b\"]@{ shape: tool }\n  end\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/embedded-diagrams.md#2",
+   "source": "flowchart LR\n    Start([Request]) --> auth\n    mermaid auth[\"Auth Handshake\"] {\n      ---\n      config:\n        sequence:\n          mirrorActors: false\n      ---\n      sequenceDiagram\n        Client->>IdP: Credentials\n        IdP-->>Client: Signed JWT\n    }\n    auth --> Dashboard([App])\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/entityRelationshipDiagram.md#23",
+   "source": "---\ntitle: Order example\nconfig:\n    layout: elk\n---\nerDiagram\n    CUSTOMER ||--o{ ORDER : places\n    ORDER ||--|{ LINE-ITEM : contains\n    CUSTOMER }|..|{ DELIVERY-ADDRESS : uses\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/eventmodeling.md#15",
+   "source": "---\nconfig:\n  layout: swimlane\n---\neventmodeling\n\ntf 01 ui CartUI\ntf 02 cmd AddItem { description: string }\ntf 03 evt ItemAdded { description: string }\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/gantt.md#11",
+   "source": "---\n# Frontmatter config, YAML comments\ntitle: Ignored if specified in chart\ndisplayMode: compact # gantt specific setting but works at this level too\nconfig:\n  # theme: forest\n  themeVariables:\n    activeTaskBkgColor: CadetBlue # the `active` task (item36)\n    activeTaskBorderColor: CadetBlue\n    vertLineColor: red # the `vert` markers\n  gantt:\n    useWidth: 400\n    rightPadding: 0\n    topAxis: true # false\n    numberSectionStyles: 2\n---\ngantt\n    title Timeline - Gantt Sampler\n    dateFormat YYYY\n    axisFormat %y\n    %% this next line doesn't recognise 'decade' or 'year', but will silently ignore\n    tickInterval 1decade\n\n    section Issue19062\n    71   :            item71, 1900, 1930\n    section Issue19401\n    36   : active,    item36, 1913, 1935\n    section Issue1300\n    94   :            item94, 1910, 1915\n    5    :            item5,  1920, 1925\n    0    : milestone, item0,  1918, 1s\n    9    : vert,              1906, 1s\n    64   : vert,              1923, 1s\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/gitgraph.md#28",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'classic'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/gitgraph.md#29",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'classic'\n  themeVariables:\n      'git0': '#ff0000'\n      'git1': '#00ff00'\n      'git2': '#0000ff'\n      'git3': '#ff00ff'\n      'git4': '#00ffff'\n      'git5': '#ffff00'\n      'git6': '#ff00ff'\n      'git7': '#00ffff'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/gitgraph.md#30",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'classic'\n  themeVariables:\n    'gitBranchLabel0': '#ffffff'\n    'gitBranchLabel1': '#ffffff'\n    'gitBranchLabel2': '#ffffff'\n    'gitBranchLabel3': '#ffffff'\n    'gitBranchLabel4': '#ffffff'\n    'gitBranchLabel5': '#ffffff'\n    'gitBranchLabel6': '#ffffff'\n    'gitBranchLabel7': '#ffffff'\n    'gitBranchLabel8': '#ffffff'\n    'gitBranchLabel9': '#ffffff'\n---\n  gitGraph\n    checkout main\n    branch branch1\n    branch branch2\n    branch branch3\n    branch branch4\n    branch branch5\n    branch branch6\n    branch branch7\n    branch branch8\n    branch branch9\n    checkout branch1\n    commit\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/gitgraph.md#31",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'classic'\n  themeVariables:\n    commitLabelColor: '#ff0000'\n    commitLabelBackground: '#00ff00'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/gitgraph.md#32",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'classic'\n  themeVariables:\n    commitLabelColor: '#ff0000'\n    commitLabelBackground: '#00ff00'\n    commitLabelFontSize: '16px'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/gitgraph.md#33",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'classic'\n  themeVariables:\n    commitLabelColor: '#ff0000'\n    commitLabelBackground: '#00ff00'\n    tagLabelFontSize: '16px'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/gitgraph.md#34",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'classic'\n  themeVariables:\n    tagLabelColor: '#ff0000'\n    tagLabelBackground: '#00ff00'\n    tagLabelBorder: '#0000ff'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/gitgraph.md#35",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'classic'\n  themeVariables:\n    'gitInv0': '#ff0000'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#1",
+   "source": "---\nconfig:\n  layout: grid\n---\nflowchart TB\n  A@{ row: 1, column: 1 } --> B@{ row: 1, column: 2 }\n  B --> C@{ row: 2, column: 2 }\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#2",
+   "source": "---\nconfig:\n  layout: grid\n---\nagentflow\n  request[\"Receive request\"]@{ shape: input, row: 1, column: 1 }\n  plan[\"Plan work\"]@{ shape: task, row: 1, column: 2  }\n  run[\"Run tool\"]@{ shape: tool, row: 1, column: 3  }\n  publish[\"Publish result\"]@{ shape: action, row: 1, column: 4  }\n\n  request --> plan --> run --> publish\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#3",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    columnGap: 300\n    placements:\n      Draft: { row: 1, column: 1 }\n      Review: { row: 1, column: 2 }\n      Published: { row: 2, column: 2 }\n---\nstateDiagram\n\n  Draft --> Review\n  Review --> Published\n  Review --> Draft : changes requested\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#4",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n   columnGap: 100\n   rowGap: 100\n   placements:\n    Customer: { row: 1, column: 1 }\n    Order: {row: 1, column: 2}\n    Payment: {row: 2, column: 2}\n    Shipment: {row: 1, column: 3}\n---\nclassDiagram\n  Customer --> Order : places\n  Customer --> Payment : makes\n  Order --> Payment : pays with\n  Order --> Shipment : creates\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#5",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n   columnGap: 150\n   rowGap: 100\n   placements:\n    CUSTOMER: { row: 1, column: 1 }\n    ORDER: { row: 1, column: 2 }\n    PAYMENT: { row: 2, column: 2 }\n    LINE_ITEM: { row: 1, column: 3 }\n---\nerDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE_ITEM : contains\n  ORDER ||--o| PAYMENT : has\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#6",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n   columnGap: 200\n---\nrequirementDiagram\n  requirement checkout {\n    id: 1\n    text: \"Customers can complete an order\"\n    risk: high\n    verifymethod: test\n  }\n\n  element storefront {\n    type: service\n    docref: \"checkout\"\n  }\n\n  storefront - satisfies -> checkout\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#7",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    placements:\n      Customer: {row: 2, column: 1}\n      Browse: {row: 1, column: 2}\n      Checkout: {row: 2, column: 2}\n      Track: {row: 3, column: 2}\n---\nusecase\n  actor Customer\n  Browse(\"Browse products\")\n  Checkout(\"Complete checkout\")\n  Track(\"Track order\")\n\n  Customer --> Browse\n  Customer --> Checkout\n  Customer --> Track\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#8",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    placements:\n      root: {row: 2, column: 2}\n      Plan: {row: 1, column: 1}\n      Build: {row: 1, column: 3}\n      Test: {row: 1, column: 4}\n      Deploy: {row: 3, column: 3}\n---\nmindmap\n  root((Release))\n    Plan\n    Build\n      Test\n    Deploy\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#9",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    rowGap: 32\n    columnGap: 40\n    cellGap: 12\n---\nflowchart TB\n  A@{ row: 1, column: 1 }\n  B@{ row: 2, column: 1 }\n  C@{ row: 2, column: 2, horizontalAlign: right }\n  A --> B\n  B --> C\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#10",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    placements:\n      A: { row: 1, column: 1 }\n      B: { row: 2, column: 1 }\n      C: { row: 2, column: 2 }\n---\nflowchart TB\n  A --> B\n  B --> C\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#11",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    placements:\n      service:\n        - { row: 1, column: 1 }\n        - { row: 1, column: 2 }\n---\nmindmap\n  root((Services))\n    service[API]\n    service[Worker]\n    service[Automatically placed]\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#12",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    cellGap: 25\n---\nflowchart TB\n  A[\"Alpha\"]@{ row: 1, column: 1, horizontalAlign: left, verticalAlign: bottom }\n  B[\"Beta\"]@{ row: 1, column: 1, horizontalAlign: right, verticalAlign: bottom }\n  A --> B\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#13",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    placements:\n      A: { row: 1, column: 1 }\n      B: { row: 2, column: 1 }\n      C: { row: 1, column: 2 }\n      G: { row: 1, column: 1 }\n---\nflowchart TB\n  subgraph G[\"Group One\"]\n    A[\"Alpha\"]\n    B[\"Beta\"]\n  end\n  C[\"Peer\"]\n  A --> C\n  B --> C\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#14",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    curve: rounded\n    edgeCornerRadius: 10\n---\nflowchart TB\n  A@{ row: 1, column: 1 } --> B@{ row: 2, column: 2 }\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/grid-layout.md#15",
+   "source": "---\nconfig:\n  layout: grid\n  grid:\n    curve: linear\n---\nflowchart TB\n  A@{ row: 1, column: 1 } --> B@{ row: 2, column: 2 }\n",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "grid",
+     "message": "Unknown config key \"grid\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/radar.md#3",
+   "source": "---\nconfig:\n  radar:\n    axisScaleFactor: 0.25\n    curveTension: 0.1\n  themeVariables:\n    cScale0: \"#FF0000\"\n    cScale1: \"#00FF00\"\n    cScale2: \"#0000FF\"\n    radar:\n      curveOpacity: 0\n---\nradar\n  axis A, B, C, D, E\n  curve c1{1,2,3,4,5}\n  curve c2{5,4,3,2,1}\n  curve c3{3,3,3,3,3}\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/timeline.md#8",
+   "source": "---\nconfig:\n  timeline:\n    disableMulticolor: true\n---\n    timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/timeline.md#9",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'classic'\n  themeVariables:\n    cScale0: '#ff0000'\n    cScaleLabel0: '#ffffff'\n    cScale1: '#00ff00'\n    cScale2: '#0000ff'\n    cScaleLabel2: '#ffffff'\n---\n       timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n          2007 : Tumblr\n          2008 : Instagram\n          2010 : Pinterest\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/timeline.md#10",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n  timeline:\n    disableMulticolor: true\n---\n    timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n          2007 : Tumblr\n          2008 : Instagram\n          2010 : Pinterest\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/treeView.md#6",
+   "source": "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView\n    src/\n        index.js\n    package.json\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/treeView.md#7",
+   "source": "---\nconfig:\n  treeView:\n    showIcons: true\n    defaultIconPack: material-icon-theme\n    filenameIcons:\n      Dockerfile: docker\n    extensionIcons:\n      .ts: typescript\n      .tsx: react-ts\n      .txt: none\n---\ntreeView\n    src/\n        App.tsx\n        utils.ts\n    Dockerfile\n    notes.txt\n    README.md\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/treeView.md#9",
+   "source": "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView\n    src/\n        index.js icon(none)\n    package.json\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/treeView.md#13",
+   "source": "---\nconfig:\n    treeView:\n        rowIndent: 80\n        lineThickness: 3\n    themeVariables:\n        treeView:\n            labelFontSize: '20px'\n            labelColor: '#FF0000'\n            lineColor: '#00FF00'\n---\ntreeView\n    \"packages\"\n        \"mermaid\"\n            \"src\"\n        \"parser\"\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/treemap.md#5",
+   "source": "---\nconfig:\n    theme: 'forest'\n---\ntreemap\n\"Category A\"\n    \"Item A1\": 10\n    \"Item A2\": 20\n\"Category B\"\n    \"Item B1\": 15\n    \"Item B2\": 25\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/treemap.md#6",
+   "source": "---\nconfig:\n  treemap:\n    diagramPadding: 200\n---\ntreemap\n\"Category A\"\n    \"Item A1\": 10\n    \"Item A2\": 20\n\"Category B\"\n    \"Item B1\": 15\n    \"Item B2\": 25\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/treemap.md#7",
+   "source": "---\nconfig:\n  treemap:\n    valueFormat: '$0,0'\n---\ntreemap\n\"Budget\"\n    \"Operations\"\n        \"Salaries\": 700000\n        \"Equipment\": 200000\n        \"Supplies\": 100000\n    \"Marketing\"\n        \"Advertising\": 400000\n        \"Events\": 100000\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/treemap.md#8",
+   "source": "---\nconfig:\n  treemap:\n    valueFormat: '.1%'\n---\ntreemap\n\"Market Share\"\n    \"Company A\": 0.35\n    \"Company B\": 0.25\n    \"Company C\": 0.15\n    \"Others\": 0.25\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/usecase.md#17",
+   "source": "---\nconfig:\n  theme: redux-color\n---\nusecase\ndirection LR\nactor Customer\nsystemBoundary Catalogue\n  Browse(\"Browse catalogue\")\nend\nsystemBoundary Payment\n  Checkout(\"Checkout\")\nend\nCustomer --> Browse\nBrowse --> Checkout\nCheckout ..> : include Browse\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/usecase.md#18",
+   "source": "---\nconfig:\n  theme: redux-color\n  usecase:\n    colorScheme: rotate\n---\nusecase\ndirection LR\nactor Customer\nactor Auditor\nBrowse(\"Browse catalogue\")\nCheckout(\"Checkout\")\nCustomer --> Browse\nBrowse --> Checkout\nAuditor --> Checkout\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-docs-corpus:docs/syntax/usecase.md#19",
+   "source": "---\nconfig:\n  usecase:\n    actorFontSize: 16\n    actorFontFamily: Arial\n    actorFontWeight: bold\n    usecaseFontSize: 14\n    usecaseFontFamily: Georgia\n    usecaseFontWeight: normal\n    nodeSpacing: 60\n    rankSpacing: 70\n    diagramPadding: 24\n    colorScheme: role\n    useMaxWidth: false\n---\nusecase\ndirection LR\nactor Customer\nBrowse(\"Browse catalog\")\nCustomer --> Browse\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:agentflow-cases/agentflow-cases/brace-blanks-directive",
+   "source": "agentflow-beta\n a{b} %%{init: {}}%% \n c",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:agentflow-cases/agentflow-cases/v12-render-positions",
+   "source": "---\nconfig:\n  agentflow:\n    nodeSpacing: 40\n---\nagentflow-beta TB\n  %% a comment that occupies a line\n  alpha[\"Alpha\"]\n  beta[\"Beta\"]\n  alpha --> beta",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:agentflow-v12-specs/v12-docs/agentflow.md#3",
+   "source": "---\nconfig:\n  theme: default\n  look: classic\n  layout: dagre\n---\nagentflow-beta TB\n  brief[\"Release brief\"]@{ shape: input }\n  flow writer[\"Drafting Agent\"]\n    draft[\"Draft the notes\"]@{ shape: task }\n    lookup[\"changelog_search\"]@{ shape: tool }\n    guide[\"Tone of voice\"]@{ shape: refdoc }\n    draft --> lookup\n    draft -.- guide\n  end\n  flow reviewer[\"Review Agent\"]\n    check[\"Check the claims\"]@{ shape: task }\n    ok[\"Accurate?\"]@{ shape: decision }\n    check --> ok\n  end\n  publish[\"Publish\"]@{ shape: action }\n  brief --> writer\n  writer --> reviewer\n  ok --> publish\n",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:agentflow-v12-specs/v12-docs/agentflow.md#11",
+   "source": "---\nconfig:\n  agentflow:\n    nodeSpacing: 70\n    rankSpacing: 70\n---\nagentflow-beta TB\n  a[\"A\"] --> b[\"B\"]\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:agentflow-v12-specs/v12-docs/agentflow.md#12",
+   "source": "---\nconfig:\n  layout: elk\n---\nagentflow-beta TB\n  flow tools[\"Tools\"]\n    a[\"a\"]@{ shape: tool }\n    b[\"b\"]@{ shape: tool }\n  end\n  tools@{ algorithm: \"elk.rectpacking\" }\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:architecture-cases/architecture-cases/unclosed-directive-init",
+   "source": "architecture-beta\n%%{init: {\nservice a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:architecture-cases/architecture-cases/front-matter",
+   "source": "---\ntitle: FM\nconfig:\n  architecture:\n    iconSize: 40\n---\narchitecture-beta\nservice a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:architecture-cases/architecture-cases/header-cut-by-directive",
+   "source": "archi%%{init: {}}%%tecture-beta\nservice a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:block-cases/block-cases/directive-mid-line",
+   "source": "block\n  a%%{init: {}}%%b",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:block-cases/block-cases/directive-in-string",
+   "source": "block\n  a[\"x%%{init: {}}%%y\"]",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:block-cases/block-cases/unclosed-directive-1",
+   "source": "block\n  a %%{init\n  b",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:c4-cases/c4-cases/directive-first",
+   "source": "%%{init: {\"theme\": \"dark\"}}%%\nC4Context\nPerson(a, \"A\")",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:c4-cases/c4-cases/directive-mid-line",
+   "source": "C4Context\nPerson(a, %%{init: {}}%%\"A\")",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:class-cases/class-cases/lexer case 19",
+   "source": "classDiagram\nA %%{init: {\n  %%x \"a\": 1}}%%\nB",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:class-cases/class-cases/lexer case 22",
+   "source": "classDiagram\n%%{init: {\n  %% c\n  \"x\": 1}}%%\nA",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:class-cases/class-cases/lexer case 23",
+   "source": "%%{init: {\"theme\": \"dark\"}}%%\n  %% c\n\nclassDiagram\nA",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:class-v12-specs/v12-docs/classDiagram.md#3",
+   "source": "---\nconfig:\n  theme: default\n  look: classic\n  layout: dagre\n---\nclassDiagram\n  class Customer {\n    +String name\n    +String email\n  }\n  class Order {\n    +String id\n    +Date placedAt\n    +total() Money\n  }\n  class LineItem {\n    +int quantity\n  }\n  class Payment {\n    <<interface>>\n    +authorise() bool\n  }\n  Customer \"1\" --> \"*\" Order : places\n  Order \"1\" *-- \"*\" LineItem : contains\n  Order --> Payment : settled by\n",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:class-v12-specs/v12-docs/classDiagram.md#22",
+   "source": "---\nconfig:\n  class:\n    hierarchicalNamespaces: false\n---\nclassDiagram\n    namespace Company.Engineering.Backend {\n        class Developer {\n            +writeCode()\n        }\n    }\n    namespace Company.Engineering.Frontend {\n        class Designer {\n            +createMockup()\n        }\n    }\n    namespace Company {\n        class CEO {\n            +makeDecisions()\n        }\n    }\n    CEO --> Developer : oversees\n    CEO --> Designer : oversees\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:class-v12-specs/v12-docs/classDiagram.md#38",
+   "source": "---\n  config:\n    class:\n      hideEmptyMembersBox: true\n---\nclassDiagram\n  class Duck\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:cynefin-cases/cynefin-cases/header-directive",
+   "source": "cynefin-beta %%{init: {}}%%\ncomplex",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:cynefin-cases/cynefin-cases/mid-line-init",
+   "source": "cynefin-beta\ncomplex %%{init: {}}%%\n\"a\"\nclear",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:cynefin-cases/cynefin-cases/unclosed-directive-init",
+   "source": "cynefin-beta\n%%{init: {\ncomplex",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:cynefin-cases/cynefin-cases/docs-config-front-matter",
+   "source": "---\nconfig:\n  cynefin:\n    width: 1000\n    showDomainDescriptions: false\n---\ncynefin-beta\n  complex\n    \"Adaptive work\"\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:er-cases/er-cases/preprocessing 9",
+   "source": "erDiagram\n%%{init: {\"theme\": \"dark\"}}%%\nA",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:er-cases/er-cases/preprocessing 10",
+   "source": "erDiagram\nA %%{init: {}}%% ||--o{ B : x",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:er-cases/er-cases/preprocessing 11",
+   "source": "%%{init: {}}%%\n\n  %% c\n\n erDiagram\nA",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:er-cases/er-cases/preprocessing 23",
+   "source": "erDiagram\nA %%{init: {\n  %%x \"a\": 1}}%%\nB",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:er-cases/er-cases/preprocessing 24",
+   "source": "erDiagram\nA %%{init: {\n%% c\n\"theme\": \"dark\"}}%% ||--o{ B : x",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:er-cases/er-cases/preprocessing 25",
+   "source": "erDiagram\nA %%{init: {\"style\": \"x;y\"}}%%\nB",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "style",
+     "message": "Unknown config key \"style\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:er-v12-specs/v12-docs/entityRelationshipDiagram.md#4",
+   "source": "---\nconfig:\n  theme: default\n  look: classic\n  layout: dagre\n---\nerDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE_ITEM : contains\n  PRODUCT ||--o{ LINE_ITEM : \"appears in\"\n  CUSTOMER {\n    string name\n    string email\n  }\n  ORDER {\n    int id\n    date placedAt\n  }\n  LINE_ITEM {\n    int quantity\n    float price\n  }\n  PRODUCT {\n    string sku\n    string title\n  }\n",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:er-v12-specs/v12-docs/entityRelationshipDiagram.md#25",
+   "source": "---\ntitle: Order example\nconfig:\n    layout: dagre\n---\nerDiagram\n    CUSTOMER ||--o{ ORDER : places\n    ORDER ||--|{ LINE-ITEM : contains\n    CUSTOMER }|..|{ DELIVERY-ADDRESS : uses\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:eventmodeling-cases/eventmodeling-cases/directive-in-line",
+   "source": "eventmodeling\ntf 01 evt A %%{init: {}}%%\ntf 02 evt B",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:eventmodeling-cases/eventmodeling-cases/directive-in-line-unclosed",
+   "source": "eventmodeling\ntf 01 evt A %%{init: {}\ntf 02 evt B",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:eventmodeling-cases/eventmodeling-cases/directive-line",
+   "source": "%%{init: {\"theme\": \"dark\"}}%%\neventmodeling\ntf 01 evt A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:eventmodeling-cases/eventmodeling-cases/unclosed-directive",
+   "source": "eventmodeling\n%%{init: {}\ntf 01 evt A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:eventmodeling-cases/eventmodeling-cases/directive-then-comment",
+   "source": "%%{init: {}}%%\n%% c\neventmodeling\n%% d\ntf 01 evt A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:eventmodeling-cases/eventmodeling-cases/directive-in-comment-line",
+   "source": "eventmodeling\n%% a %%{init: {}}%% b\ntf 01 evt A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:flowchart-cases/flowchart-cases/mid-line directive 0",
+   "source": "flowchart LR\nA %%{init: {\n  %%x \"a\": 1}}%%\nB",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:flowchart-cases/flowchart-cases/mid-line directive 1",
+   "source": "flowchart LR\nA[\"x %%{init: {\"a\":\"style\"}}%% :#y; z\"]\nB",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "a",
+     "message": "Unknown config key \"a\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:flowchart-cases/flowchart-cases/mid-line directive 3",
+   "source": "flowchart LR\nA\n%% c %%{init:\n{}}%% d\nB",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:flowchart-cases/flowchart-cases/mid-line directive 4",
+   "source": "flowchart LR\nA\n%%%%{init: {}}%%\nB",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:flowchart-cases/flowchart-cases/mid-line directive 5",
+   "source": "flowchart LR\nsty%%{init: {}}%%le A fill:#f00;\nB",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:flowchart-v12-specs/v12-docs/flowchart.md#4",
+   "source": "---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\n    markdown[\"`This **is** _Markdown_`\"]\n    newLines[\"`Line1\n    Line 2\n    Line 3`\"]\n    markdown --> newLines\n",
+   "warnings": [
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "htmlLabels",
+     "message": "Config key \"htmlLabels\" was removed in 13.0.0 and has no effect. Core draws labels as SVG text only (D5). Replacement: the HTML labels plugin, which reads the key as `html.labels` (D694, D696). For HTML labels, register @mermaid-js/plugin-html-labels."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:flowchart-v12-specs/v12-docs/flowchart.md#8",
+   "source": "---\nconfig:\n  theme: default\n  look: classic\n  layout: dagre\n---\nflowchart LR\n  subgraph Client\n    UI[Web app]\n    Cache[(Local cache)]\n  end\n  subgraph Services\n    API[API gateway]\n    Auth[Auth service]\n    Orders[Order service]\n  end\n  subgraph Storage\n    DB[(Orders DB)]\n  end\n  UI --> API\n  UI --> Cache\n  API --> Auth\n  API --> Orders\n  Orders --> DB\n  Auth -. token .-> UI\n",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:flowchart-v12-specs/v12-docs/flowchart.md#91",
+   "source": "---\nconfig:\n  flowchart:\n    stepDuration: 0.5\n---\nflowchart LR\n  Client e1@--> API\n  API e2@--> Client\n  e1@{ step: 1 }\n  e2@{ step: 2 }\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:flowchart-v12-specs/v12-docs/flowchart.md#105",
+   "source": "---\nconfig:\n  htmlLabels: false\n---\nflowchart LR\nsubgraph \"One\"\n  a(\"`The **cat**\n  in the hat`\") -- \"edge label\" --> b{{\"`The **dog** in the hog`\"}}\nend\nsubgraph \"`**Two**`\"\n  c(\"`The **cat**\n  in the hat`\") -- \"`Bold **edge label**`\" --> d(\"The dog in the hog\")\nend\n",
+   "warnings": [
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "htmlLabels",
+     "message": "Config key \"htmlLabels\" was removed in 13.0.0 and has no effect. Core draws labels as SVG text only (D5). Replacement: the HTML labels plugin, which reads the key as `html.labels` (D694, D696). For HTML labels, register @mermaid-js/plugin-html-labels."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:gantt-cases/gantt-cases/comments-and-directives",
+   "source": "gantt\ndateFormat YYYY-MM-DD\n%% c\na :2024-01-01,1d %% trailing\n%%{init: {}}%%\nb :1d\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gantt-v12-specs/v12-docs/gantt.md#11",
+   "source": "---\n    # Frontmatter config, YAML comments\n    title: Ignored if specified in chart\n    displayMode: compact     #gantt specific setting but works at this level too\n    config:\n#        theme: forest\n#        themeCSS: \" #item36 { fill: CadetBlue } \"\n        themeCSS: \" // YAML supports multiline strings using a newline markers: \\n\n            #item36 { fill: CadetBlue }       \\n\n\n            // Custom marker workaround CSS from forum (below)    \\n\n            rect[id^=workaround] { height: calc(100% - 50px) ; transform: translate(9px, 25px); y: 0; width: 1.5px; stroke: none; fill: red; }   \\n\n            text[id^=workaround] { fill: red; y: 100%; font-size: 15px;}\n        \"\n        gantt:\n            useWidth: 400\n            rightPadding: 0\n            topAxis: true  #false\n            numberSectionStyles: 2\n---\ngantt\n    title Timeline - Gantt Sampler\n    dateFormat YYYY\n    axisFormat %y\n    %% this next line doesn't recognise 'decade' or 'year', but will silently ignore\n    tickInterval 1decade\n\n    section Issue19062\n    71   :            item71, 1900, 1930\n    section Issue19401\n    36   :            item36, 1913, 1935\n    section Issue1300\n    94   :            item94, 1910, 1915\n    5    :            item5,  1920, 1925\n    0    : milestone, item0,  1918, 1s\n    9    : vert,              1906, 1s   %% not yet official\n    64   : workaround,        1923, 1s   %% custom CSS object https://github.com/mermaid-js/mermaid/issues/3250\n",
+   "warnings": [
+    {
+     "code": "CONFIG_REMOVED_KEY",
+     "path": "themeCSS",
+     "message": "Config key \"themeCSS\" was removed in 13.0.0 and has no effect. v13 output carries no author stylesheet (R-SEC-2). Replacement: `themeVariables`, or `--mermaid-*` CSS variables set by the host page."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#11",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n  gitGraph:\n    showBranches: false\n---\n      gitGraph\n        commit\n        branch hotfix\n        checkout hotfix\n        commit\n        branch develop\n        checkout develop\n        commit id:\"ash\" tag:\"abc\"\n        branch featureB\n        checkout featureB\n        commit type:HIGHLIGHT\n        checkout main\n        checkout hotfix\n        commit type:NORMAL\n        checkout develop\n        commit type:REVERSE\n        checkout featureB\n        commit\n        checkout main\n        merge hotfix\n        checkout featureB\n        commit\n        checkout develop\n        branch featureA\n        commit\n        checkout develop\n        merge hotfix\n        checkout featureA\n        commit\n        checkout featureB\n        commit\n        checkout develop\n        merge featureA\n        branch release\n        checkout release\n        commit\n        checkout main\n        commit\n        checkout release\n        merge main\n        checkout develop\n        merge release\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#12",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n  gitGraph:\n    rotateCommitLabel: true\n---\ngitGraph\n  commit id: \"feat(api): ...\"\n  commit id: \"a\"\n  commit id: \"b\"\n  commit id: \"fix(client): .extra long label..\"\n  branch c2\n  commit id: \"feat(modules): ...\"\n  commit id: \"test(client): ...\"\n  checkout main\n  commit id: \"fix(api): ...\"\n  commit id: \"ci: ...\"\n  branch b1\n  commit\n  branch b2\n  commit\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#13",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n  gitGraph:\n    rotateCommitLabel: false\n---\ngitGraph\n  commit id: \"feat(api): ...\"\n  commit id: \"a\"\n  commit id: \"b\"\n  commit id: \"fix(client): .extra long label..\"\n  branch c2\n  commit id: \"feat(modules): ...\"\n  commit id: \"test(client): ...\"\n  checkout main\n  commit id: \"fix(api): ...\"\n  commit id: \"ci: ...\"\n  branch b1\n  commit\n  branch b2\n  commit\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#14",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n  gitGraph:\n    showBranches: false\n    showCommitLabel: false\n---\n      gitGraph\n        commit\n        branch hotfix\n        checkout hotfix\n        commit\n        branch develop\n        checkout develop\n        commit id:\"ash\"\n        branch featureB\n        checkout featureB\n        commit type:HIGHLIGHT\n        checkout main\n        checkout hotfix\n        commit type:NORMAL\n        checkout develop\n        commit type:REVERSE\n        checkout featureB\n        commit\n        checkout main\n        merge hotfix\n        checkout featureB\n        commit\n        checkout develop\n        branch featureA\n        commit\n        checkout develop\n        merge hotfix\n        checkout featureA\n        commit\n        checkout featureB\n        commit\n        checkout develop\n        merge featureA\n        branch release\n        checkout release\n        commit\n        checkout main\n        commit\n        checkout release\n        merge main\n        checkout develop\n        merge release\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#15",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n  gitGraph:\n    showBranches: true\n    showCommitLabel: true\n    mainBranchName: 'MetroLine1'\n---\n      gitGraph\n        commit id:\"NewYork\"\n        commit id:\"Dallas\"\n        branch MetroLine2\n        commit id:\"LosAngeles\"\n        commit id:\"Chicago\"\n        commit id:\"Houston\"\n        branch MetroLine3\n        commit id:\"Phoenix\"\n        commit type: HIGHLIGHT id:\"Denver\"\n        commit id:\"Boston\"\n        checkout MetroLine1\n        commit id:\"Atlanta\"\n        merge MetroLine3\n        commit id:\"Miami\"\n        commit id:\"Washington\"\n        merge MetroLine2 tag:\"MY JUNCTION\"\n        commit id:\"Boston\"\n        commit id:\"Detroit\"\n        commit type:REVERSE id:\"SanFrancisco\"\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#16",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n  gitGraph:\n    showBranches: true\n    showCommitLabel: true\n---\n      gitGraph\n      commit\n      branch test1 order: 3\n      branch test2 order: 2\n      branch test3 order: 1\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#17",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n  gitGraph:\n    showBranches: true\n    showCommitLabel: true\n    mainBranchOrder: 2\n---\n      gitGraph\n      commit\n      branch test1 order: 3\n      branch test2\n      branch test3\n      branch test4 order: 1\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#21",
+   "source": "---\nconfig:\n  gitGraph:\n    parallelCommits: false\n---\ngitGraph:\n  commit\n  branch develop\n  commit\n  commit\n  checkout main\n  commit\n  commit\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#22",
+   "source": "---\nconfig:\n  gitGraph:\n    parallelCommits: true\n---\ngitGraph:\n  commit\n  branch develop\n  commit\n  commit\n  checkout main\n  commit\n  commit\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#23",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n---\n      gitGraph\n        commit\n        branch hotfix\n        checkout hotfix\n        commit\n        branch develop\n        checkout develop\n        commit id:\"ash\" tag:\"abc\"\n        branch featureB\n        checkout featureB\n        commit type:HIGHLIGHT\n        checkout main\n        checkout hotfix\n        commit type:NORMAL\n        checkout develop\n        commit type:REVERSE\n        checkout featureB\n        commit\n        checkout main\n        merge hotfix\n        checkout featureB\n        commit\n        checkout develop\n        branch featureA\n        commit\n        checkout develop\n        merge hotfix\n        checkout featureA\n        commit\n        checkout featureB\n        commit\n        checkout develop\n        merge featureA\n        branch release\n        checkout release\n        commit\n        checkout main\n        commit\n        checkout release\n        merge main\n        checkout develop\n        merge release\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#24",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'forest'\n---\n      gitGraph\n        commit\n        branch hotfix\n        checkout hotfix\n        commit\n        branch develop\n        checkout develop\n        commit id:\"ash\" tag:\"abc\"\n        branch featureB\n        checkout featureB\n        commit type:HIGHLIGHT\n        checkout main\n        checkout hotfix\n        commit type:NORMAL\n        checkout develop\n        commit type:REVERSE\n        checkout featureB\n        commit\n        checkout main\n        merge hotfix\n        checkout featureB\n        commit\n        checkout develop\n        branch featureA\n        commit\n        checkout develop\n        merge hotfix\n        checkout featureA\n        commit\n        checkout featureB\n        commit\n        checkout develop\n        merge featureA\n        branch release\n        checkout release\n        commit\n        checkout main\n        commit\n        checkout release\n        merge main\n        checkout develop\n        merge release\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#25",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n---\n      gitGraph\n        commit type:HIGHLIGHT\n        branch hotfix\n        checkout hotfix\n        commit\n        branch develop\n        checkout develop\n        commit id:\"ash\" tag:\"abc\"\n        branch featureB\n        checkout featureB\n        commit type:HIGHLIGHT\n        checkout main\n        checkout hotfix\n        commit type:NORMAL\n        checkout develop\n        commit type:REVERSE\n        checkout featureB\n        commit\n        checkout main\n        merge hotfix\n        checkout featureB\n        commit\n        checkout develop\n        branch featureA\n        commit\n        checkout develop\n        merge hotfix\n        checkout featureA\n        commit\n        checkout featureB\n        commit\n        checkout develop\n        merge featureA\n        branch release\n        checkout release\n        commit\n        checkout main\n        commit\n        checkout release\n        merge main\n        checkout develop\n        merge release\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#26",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'dark'\n---\n      gitGraph\n        commit\n        branch hotfix\n        checkout hotfix\n        commit\n        branch develop\n        checkout develop\n        commit id:\"ash\" tag:\"abc\"\n        branch featureB\n        checkout featureB\n        commit type:HIGHLIGHT\n        checkout main\n        checkout hotfix\n        commit type:NORMAL\n        checkout develop\n        commit type:REVERSE\n        checkout featureB\n        commit\n        checkout main\n        merge hotfix\n        checkout featureB\n        commit\n        checkout develop\n        branch featureA\n        commit\n        checkout develop\n        merge hotfix\n        checkout featureA\n        commit\n        checkout featureB\n        commit\n        checkout develop\n        merge featureA\n        branch release\n        checkout release\n        commit\n        checkout main\n        commit\n        checkout release\n        merge main\n        checkout develop\n        merge release\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#27",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'neutral'\n---\n      gitGraph\n        commit\n        branch hotfix\n        checkout hotfix\n        commit\n        branch develop\n        checkout develop\n        commit id:\"ash\" tag:\"abc\"\n        branch featureB\n        checkout featureB\n        commit type:HIGHLIGHT\n        checkout main\n        checkout hotfix\n        commit type:NORMAL\n        checkout develop\n        commit type:REVERSE\n        checkout featureB\n        commit\n        checkout main\n        merge hotfix\n        checkout featureB\n        commit\n        checkout develop\n        branch featureA\n        commit\n        checkout develop\n        merge hotfix\n        checkout featureA\n        commit\n        checkout featureB\n        commit\n        checkout develop\n        merge featureA\n        branch release\n        checkout release\n        commit\n        checkout main\n        commit\n        checkout release\n        merge main\n        checkout develop\n        merge release\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#28",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#29",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n  themeVariables:\n      'git0': '#ff0000'\n      'git1': '#00ff00'\n      'git2': '#0000ff'\n      'git3': '#ff00ff'\n      'git4': '#00ffff'\n      'git5': '#ffff00'\n      'git6': '#ff00ff'\n      'git7': '#00ffff'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#30",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n  themeVariables:\n    'gitBranchLabel0': '#ffffff'\n    'gitBranchLabel1': '#ffffff'\n    'gitBranchLabel2': '#ffffff'\n    'gitBranchLabel3': '#ffffff'\n    'gitBranchLabel4': '#ffffff'\n    'gitBranchLabel5': '#ffffff'\n    'gitBranchLabel6': '#ffffff'\n    'gitBranchLabel7': '#ffffff'\n    'gitBranchLabel8': '#ffffff'\n    'gitBranchLabel9': '#ffffff'\n---\n  gitGraph\n    checkout main\n    branch branch1\n    branch branch2\n    branch branch3\n    branch branch4\n    branch branch5\n    branch branch6\n    branch branch7\n    branch branch8\n    branch branch9\n    checkout branch1\n    commit\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#31",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n  themeVariables:\n    commitLabelColor: '#ff0000'\n    commitLabelBackground: '#00ff00'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#32",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n  themeVariables:\n    commitLabelColor: '#ff0000'\n    commitLabelBackground: '#00ff00'\n    commitLabelFontSize: '16px'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#33",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n  themeVariables:\n    commitLabelColor: '#ff0000'\n    commitLabelBackground: '#00ff00'\n    tagLabelFontSize: '16px'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#34",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n  themeVariables:\n    tagLabelColor: '#ff0000'\n    tagLabelBackground: '#00ff00'\n    tagLabelBorder: '#0000ff'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:gitGraph-v12-specs/v12-docs/gitgraph.md#35",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n  themeVariables:\n    'gitInv0': '#ff0000'\n---\n       gitGraph\n       commit\n       branch develop\n       commit tag:\"v1.0.0\"\n       commit\n       checkout main\n       commit type: HIGHLIGHT\n       commit\n       merge develop\n       commit\n       branch featureA\n       commit\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:info-cases/hidden 1",
+   "source": "info %%{init: {}}%%\ntitle a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:info-cases/hidden 10",
+   "source": "%%{init: {\"theme\": \"dark\"}}%%\ninfo",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:info-cases/unclosed directive 1",
+   "source": "info\n%%{init: {\nshowInfo",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:ishikawa-cases/ishikawa-cases/directive-before-header",
+   "source": "%%{init: {\"theme\": \"dark\"}}%%\nishikawa-beta\n  P\n  A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:ishikawa-cases/ishikawa-cases/directive-mid-line",
+   "source": "ishikawa-beta\n  P\n  A%%{init: {}}%%B\n  C",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:journey-cases/journey-cases/edge case 49",
+   "source": "%%{init: {\"theme\": \"dark\"}}%%\njourney\nT: 1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:journey-cases/journey-cases/edge case 50",
+   "source": "journey\nT: 1 %%{init: {}}%% x\nU: 2",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:journey-cases/journey-cases/edge case 51",
+   "source": "journey\nMake %%{init: {}}%%tea: 5\nT%%{init: {}}%%: 1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:journey-cases/journey-cases/parser case 16",
+   "source": "---\nconfig:\n  journey:\n    leftMargin: 10\n---\njourney\nT: 1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:kanban-cases/kanban-cases/cr-directive-lf",
+   "source": "kanban\n  a\r%%{init:{}}%%\n    b",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:kanban-cases/kanban-cases/mid-line-directive",
+   "source": "kanban\n  a %%{init: {\n  %%x \"a\": 1}}%%\n    b",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:kanban-cases/kanban-cases/mid-line-directive-shape",
+   "source": "kanban\n  a %%{init: {}}%% b\n    c(d %%{init: {}}%% e)",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:kanban-cases/kanban-cases/mid-line-directive-multi-line",
+   "source": "kanban\n  a(b\n%% c %%{init:\n{}}%% d\ne)",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:kanban-cases/kanban-cases/mid-line-directive-decorations",
+   "source": "kanban\n  a\n  ::icon(a %%{init: {}}%% b)\n  :::c %%{init: {}}%% d",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:kanban-cases/kanban-cases/mid-line-directive-shape-data",
+   "source": "kanban\n  a\n    b@{ x: 1 %%{init: {}}%% }",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:kanban-cases/kanban-cases/directive",
+   "source": "%%{init: {\"theme\": \"forest\"}}%%\nkanban\n  a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:kanban-v12-specs/v12-docs/kanban.md#3",
+   "source": "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://mermaidchart.atlassian.net/browse/#TICKET#'\n---\nkanban\n  Todo\n    [Create Documentation]\n    docs[Create Blog about the new diagram]\n  [In progress]\n    id6[Create renderer so that it works in all cases. We also add some extra text here for testing purposes. And some more just for the extra flare.]\n  id9[Ready for deploy]\n    id8[Design grammar]@{ assigned: 'knsv' }\n  id10[Ready for test]\n    id4[Create parsing tests]@{ ticket: MC-2038, assigned: 'K.Sveidqvist', priority: 'High' }\n    id66[last item]@{ priority: 'Very Low', assigned: 'knsv' }\n  id11[Done]\n    id5[define getData]\n    id2[Title of diagram is more than 100 chars when user duplicates diagram with 100 char]@{ ticket: MC-2036, priority: 'Very High'}\n    id3[Update DB function]@{ ticket: MC-2037, assigned: knsv, priority: 'High' }\n\n  id12[Can't reproduce]\n    id3[Weird flickering in Firefox]\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:mindmap-cases/mindmap-cases/edge case 41",
+   "source": "mindmap\nroot\r%%{init:{}}%%\n  a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:mindmap-cases/mindmap-cases/mid-line directive 0",
+   "source": "mindmap\nroot\n  a %%{init: {\n  %%x \"a\": 1}}%%\n  b",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:mindmap-cases/mindmap-cases/mid-line directive 1",
+   "source": "mindmap\nroot\n  a %%{init: {}}%% b\n  c(d %%{init: {}}%% e)",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:mindmap-cases/mindmap-cases/mid-line directive 2",
+   "source": "mindmap\nroot\n  a(b\n%% c %%{init:\n{}}%% d\ne)",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:mindmap-cases/mindmap-cases/mid-line directive 3",
+   "source": "mindmap\nroot\n  ::icon(a %%{init: {}}%% b)\n  :::c %%{init: {}}%% d",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:mindmap-v12-specs/v12-docs/mindmap.md#10",
+   "source": "---\nconfig:\n  mindmap:\n    colorBy: depth\n---\nmindmap\n  root((mindmap))\n    origins{{Origins}}\n      history[Long history]\n        Popularisation\n        British popular psychology author Tony Buzan\n    research{{Research}}\n      uses[Uses]\n        Creative techniques\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:mindmap-v12-specs/v12-docs/mindmap.md#11",
+   "source": "---\nconfig:\n  theme: base\n  mindmap:\n    colorBy: depth\n  themeVariables:\n    git0: '#374151'\n    gitBranchLabel0: '#ffffff'\n    cScaleLabel0: '#ffffff'\n    cScale1: '#bfdbfe'\n    cScaleLabel1: '#172554'\n    cScale2: '#bbf7d0'\n    cScaleLabel2: '#14532d'\n    cScale3: '#fde68a'\n    cScaleLabel3: '#451a03'\n---\nmindmap\n  root((mindmap))\n    origins{{Origins}}\n      history[Long history]\n        Popularisation\n        British popular psychology author Tony Buzan\n    research{{Research}}\n      uses[Uses]\n        Creative techniques\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/directive-in-line",
+   "source": "packet\n0: \"a\" %%{init: {}}%%\n1: \"b\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/directive-before",
+   "source": "%%{init: {\"packet\": {\"bitsPerRow\": 8}}}%%\npacket\n0-15: \"a\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/config-front-matter",
+   "source": "---\nconfig:\n  packet:\n    bitsPerRow: 8\n---\npacket\n0-15: \"a\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/unclosed-directive-brace",
+   "source": "packet\n%%{init: {\n0: \"a\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/parser-split-front-matter",
+   "source": "---\nconfig:\n  packet:\n    bitsPerRow: 8\n---\npacket\n0-15: \"a\"\n+12: \"b\"\n28: \"c\"\n29-40: \"d\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/parser-split-directive",
+   "source": "%%{init: {\"packet\": {\"bitsPerRow\": 16}}}%%\npacket\n0-31: \"a\"\n+20: \"b\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/parser-split-one-bit-rows",
+   "source": "---\nconfig:\n  packet:\n    bitsPerRow: 1\n---\npacket\n0-3: \"a\"\n+2: \"b\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/parser-split-string-bits-per-row",
+   "source": "---\nconfig:\n  packet:\n    bitsPerRow: \"4\"\n---\npacket\n0-9: \"a\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/config-bits-per-row-zero",
+   "source": "---\nconfig:\n  packet:\n    bitsPerRow: 0\n---\npacket\n0-15: \"a\"\n+20: \"b\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/config-bits-per-row-negative",
+   "source": "---\nconfig:\n  packet:\n    bitsPerRow: -4\n---\npacket\n0-15: \"a\"\n+20: \"b\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/config-bits-per-row-fraction",
+   "source": "---\nconfig:\n  packet:\n    bitsPerRow: 10.5\n---\npacket\n0-15: \"a\"\n+20: \"b\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/config-bits-per-row-string",
+   "source": "---\nconfig:\n  packet:\n    bitsPerRow: \"8\"\n---\npacket\n0-15: \"a\"\n+20: \"b\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/config-row-height-zero",
+   "source": "---\nconfig:\n  packet:\n    rowHeight: 0\n---\npacket\n0-15: \"a\"\n+20: \"b\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-cases/packet-cases/config-padding-negative",
+   "source": "---\nconfig:\n  packet:\n    paddingX: -1\n    paddingY: -2\n---\npacket\n0-15: \"a\"\n+20: \"b\"",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-v12-specs/v12-docs/packet.md#3",
+   "source": "---\nconfig:\n  packet:\n    showBits: true\n    bitOrder: descending\n    bitsPerRow: 16\n---\npacket\n0-7: \"DATA\"\n8-11: \"TYPE\"\n12: \"EN\"\n13-15: \"RESERVED\"\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:packet-v12-specs/v12-docs/packet.md#4 (in an HTML comment)",
+   "source": "---\nconfig:\n  packet:\n    showBits: true\n  themeVariables:\n    packet:\n      startByteColor: red\n---\npacket\n0-15: \"Source Port\"\n16-31: \"Destination Port\"\n32-63: \"Sequence Number\"\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:pie-cases/pie-cases/quirk 57",
+   "source": "pie\n\"a\": 1 %%{init: {}}%%\n\"b\": 2",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:pie-cases/pie-cases/unclosed directive 1",
+   "source": "pie\n%%{init: {\n\"a\": 1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:pie-v12-specs/v12-docs/pie.md#2",
+   "source": "---\nconfig:\n  pie:\n    textPosition: 0.5\n    donutHole: 0.2\n    highlightSlice: Potassium\n  themeVariables:\n    pieOuterStrokeWidth: \"5px\"\n---\npie showData\n    title Key elements in Product X\n    \"Calcium\" : 42.96\n    \"Potassium\" : 50.05\n    \"Magnesium\" : 10.01\n    \"Iron\" :  5\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:quadrant-cases/quadrant-cases/lexer case 41",
+   "source": "%%{init: {\"quadrantChart\": {\"chartWidth\": 400}}}%%\nquadrantChart\nquadrant-1 a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:quadrant-v12-specs/v12-docs/quadrantChart.md#2",
+   "source": "---\nconfig:\n  quadrantChart:\n    chartWidth: 400\n    chartHeight: 400\n  themeVariables:\n    quadrant1TextFill: \"ff0000\"\n---\nquadrantChart\n  x-axis Urgent --> Not Urgent\n  y-axis Not Important --> \"Important ❤\"\n  quadrant-1 Plan\n  quadrant-2 Do\n  quadrant-3 Delegate\n  quadrant-4 Delete\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:radar-cases/radar-cases/hidden-trailing",
+   "source": "radar-beta\naxis A %% c\ncurve c{1} %%{init: {}}%%\n%%",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:radar-cases/radar-cases/unclosed-directive-init",
+   "source": "radar-beta\n%%{init: {\naxis A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:radar-cases/radar-cases/render-no-max-width",
+   "source": "%%{init: {\"radar\": {\"useMaxWidth\": false}}}%%\nradar-beta\naxis A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:radar-cases/v12-run/radar.spec.ts#6",
+   "source": "\n    %%{init: {'radar': {'marginTop': 80, 'axisLabelFactor': 1.25}}}%%\n    radar-beta\n    axis A,B,C\n    curve mycurve{1,2,3}\n    ",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:radar-cases/v12-run/radar.spec.ts#7",
+   "source": "\n    %%{init: { \"theme\": \"base\", \"themeVariables\": {'fontSize': 80, 'cScale0': '#123456' }}}%%\n    radar-beta:\n    axis A,B,C\n    curve mycurve{1,2,3}\n    ",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:radar-cases/v12-run/radar.spec.ts#8",
+   "source": "\n    %%{init: { \"theme\": \"base\", \"themeVariables\": {'fontSize': 10, 'radar': { 'axisColor': '#FF0000' }}}}%%\n    radar-beta\n    axis A,B,C\n    curve mycurve{1,2,3}\n    ",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:radar-v12-specs/v12-docs/radar.md#3",
+   "source": "---\nconfig:\n  radar:\n    axisScaleFactor: 0.25\n    curveTension: 0.1\n  theme: base\n  themeVariables:\n    cScale0: \"#FF0000\"\n    cScale1: \"#00FF00\"\n    cScale2: \"#0000FF\"\n    radar:\n      curveOpacity: 0\n---\nradar-beta\n  axis A, B, C, D, E\n  curve c1{1,2,3,4,5}\n  curve c2{5,4,3,2,1}\n  curve c3{3,3,3,3,3}\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:railroad-cases/railroad-cases/header-directive",
+   "source": "%%{init: {\"theme\": \"dark\"}}%%\nrailroad-beta\na = terminal(\"x\") ;",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:railroad-cases/railroad-cases/directive-in-line",
+   "source": "railroad-beta\na = terminal(\"x\") ; %%{init: {}}%%\nb = terminal(\"y\") ;",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:railroad-cases/railroad-cases/unclosed-directive-init",
+   "source": "railroad-abnf-beta\n%%{init: {\na = \"x\"\n;",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:requirement-cases/requirement-cases/header-directive",
+   "source": "%%{init: {\"theme\": \"forest\"}}%%\nrequirementDiagram\nrequirement a {\n}",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:requirement-cases/requirement-cases/directive-mid-name",
+   "source": "requirementDiagram\nrequirement a%%{init: {}}%%b {\n}",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:requirement-cases/requirement-cases/directive-mid-keyword",
+   "source": "requirementDiagram\nrequire%%{init: {}}%%ment a {\n}",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:requirement-v12-specs/v12-docs/requirementDiagram.md#3",
+   "source": "---\nconfig:\n  theme: default\n  look: classic\n  layout: dagre\n---\nrequirementDiagram\n  requirement checkout_req {\n    id: 1\n    text: Orders must be payable online.\n    risk: high\n    verifymethod: test\n  }\n  functionalRequirement payment_req {\n    id: 1.1\n    text: Card payments must be authorised.\n    risk: high\n    verifymethod: test\n  }\n  element checkout_service {\n    type: service\n  }\n  checkout_req - contains -> payment_req\n  checkout_service - satisfies -> payment_req\n",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:sankey-cases/sankey-cases/directive-line",
+   "source": "%%{init: {\"sankey\": {\"showValues\": false}}}%%\nsankey\na,b,1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sankey-cases/sankey-cases/directive-mid-line",
+   "source": "sankey\na,%%{init: {}}%%b,1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sankey-cases/sankey-cases/directive-in-quotes",
+   "source": "sankey\n\"a%%{init: {}}%%b\",c,1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sankey-cases/sankey-cases/front-matter-config",
+   "source": "---\nconfig:\n  sankey:\n    width: 800\n---\nsankey-beta\na,b,1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sankey-v12-specs/v12-docs/sankey.md#1",
+   "source": "---\nconfig:\n  sankey:\n    showValues: false\n---\nsankey\n\nAgricultural 'waste',Bio-conversion,124.729\nBio-conversion,Liquid,0.597\nBio-conversion,Losses,26.862\nBio-conversion,Solid,280.322\nBio-conversion,Gas,81.144\nBiofuel imports,Liquid,35\nBiomass imports,Solid,35\nCoal imports,Coal,11.606\nCoal reserves,Coal,63.965\nCoal,Solid,75.571\nDistrict heating,Industry,10.639\nDistrict heating,Heating and cooling - commercial,22.505\nDistrict heating,Heating and cooling - homes,46.184\nElectricity grid,Over generation / exports,104.453\nElectricity grid,Heating and cooling - homes,113.726\nElectricity grid,H2 conversion,27.14\nElectricity grid,Industry,342.165\nElectricity grid,Road transport,37.797\nElectricity grid,Agriculture,4.412\nElectricity grid,Heating and cooling - commercial,40.858\nElectricity grid,Losses,56.691\nElectricity grid,Rail transport,7.863\nElectricity grid,Lighting & appliances - commercial,90.008\nElectricity grid,Lighting & appliances - homes,93.494\nGas imports,Ngas,40.719\nGas reserves,Ngas,82.233\nGas,Heating and cooling - commercial,0.129\nGas,Losses,1.401\nGas,Thermal generation,151.891\nGas,Agriculture,2.096\nGas,Industry,48.58\nGeothermal,Electricity grid,7.013\nH2 conversion,H2,20.897\nH2 conversion,Losses,6.242\nH2,Road transport,20.897\nHydro,Electricity grid,6.995\nLiquid,Industry,121.066\nLiquid,International shipping,128.69\nLiquid,Road transport,135.835\nLiquid,Domestic aviation,14.458\nLiquid,International aviation,206.267\nLiquid,Agriculture,3.64\nLiquid,National navigation,33.218\nLiquid,Rail transport,4.413\nMarine algae,Bio-conversion,4.375\nNgas,Gas,122.952\nNuclear,Thermal generation,839.978\nOil imports,Oil,504.287\nOil reserves,Oil,107.703\nOil,Liquid,611.99\nOther waste,Solid,56.587\nOther waste,Bio-conversion,77.81\nPumped heat,Heating and cooling - homes,193.026\nPumped heat,Heating and cooling - commercial,70.672\nSolar PV,Electricity grid,59.901\nSolar Thermal,Heating and cooling - homes,19.263\nSolar,Solar Thermal,19.263\nSolar,Solar PV,59.901\nSolid,Agriculture,0.882\nSolid,Thermal generation,400.12\nSolid,Industry,46.477\nThermal generation,Electricity grid,525.531\nThermal generation,Losses,787.129\nThermal generation,District heating,79.329\nTidal,Electricity grid,9.452\nUK land based bioenergy,Bio-conversion,182.01\nWave,Electricity grid,19.013\nWind,Electricity grid,289.366\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sankey-v12-specs/v12-docs/sankey.md#6",
+   "source": "---\nconfig:\n  sankey:\n    showValues: false\n    labelStyle: outlined\n---\nsankey\n\nElectricity grid,Heating and cooling - homes,113.726\nElectricity grid,Industry,342.165\nElectricity grid,Losses,56.691\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sankey-v12-specs/v12-docs/sankey.md#7",
+   "source": "---\nconfig:\n  sankey:\n    showValues: false\n    nodeWidth: 15\n    nodePadding: 20\n---\nsankey\n\nElectricity grid,Heating and cooling - homes,113.726\nElectricity grid,Industry,342.165\nElectricity grid,Losses,56.691\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sankey-v12-specs/v12-docs/sankey.md#8",
+   "source": "---\nconfig:\n  sankey:\n    showValues: false\n    nodeColors:\n      Electricity grid: \"#4e79a7\"\n      Industry: \"#e15759\"\n      Losses: \"#bab0ab\"\n---\nsankey\n\nElectricity grid,Heating and cooling - homes,113.726\nElectricity grid,Industry,342.165\nElectricity grid,Losses,56.691\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sequence-cases/sequence-cases/mid-line directive 0",
+   "source": "sequenceDiagram\nA->>B: x %%{init: {\n  %%x \"a\": 1}}%%\nB->>A: y",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sequence-cases/sequence-cases/mid-line directive 1",
+   "source": "sequenceDiagram\nA->>B: x %%{init: {\"a\":\"style\"}}%% :#y;\nB->>A: z",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "a",
+     "message": "Unknown config key \"a\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:sequence-cases/sequence-cases/mid-line directive 2",
+   "source": "sequenceDiagram\nNote over A: x %%{init: {\"a\":\"style\"}}%% :#y; z\nA->>B: w",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "a",
+     "message": "Unknown config key \"a\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:sequence-cases/sequence-cases/mid-line directive 3",
+   "source": "sequenceDiagram\nA->>B: x\n%% c %%{init:\n{}}%% d\nB->>A: y",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sequence-cases/sequence-cases/mid-line directive 4",
+   "source": "sequenceDiagram\nA->>B: x\n%%%%{init: {}}%%\nB->>A: y",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sequence-cases/sequence-cases/mid-line directive 5",
+   "source": "sequenceDiagram\nA->>B: sty%%{init: {}}%%le A fill:#f00;\nB->>A: y",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:sequence-v12-specs/v12-docs/sequenceDiagram.md#3",
+   "source": "---\nconfig:\n  theme: default\n  look: classic\n---\nsequenceDiagram\n  autonumber\n  actor Customer\n  participant Web as Web app\n  participant API as API gateway\n  participant Bank\n  Customer->>Web: Place order\n  Web->>API: POST /orders\n  activate API\n  API->>Bank: Authorise payment\n  Bank-->>API: Approved\n  API-->>Web: 201 Created\n  deactivate API\n  Web-->>Customer: Order confirmed\n  Note over Customer,Bank: One order, one transaction\n",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:state-cases/state-cases/edge/comment line in mid-line directive",
+   "source": "stateDiagram\nA %%{init: {\n  %%x \"a\": 1}}%%\nB",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:state-cases/state-cases/edge/style word in directive",
+   "source": "stateDiagram\nA : x %%{init: {\"a\":\"style\"}}%% :#y;",
+   "warnings": [
+    {
+     "code": "CONFIG_UNKNOWN_KEY",
+     "path": "a",
+     "message": "Unknown config key \"a\"; ignored."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:state-v12-specs/v12-docs/stateDiagram.md#4",
+   "source": "---\nconfig:\n  theme: default\n  look: classic\n  layout: dagre\n---\nstateDiagram-v2\n  [*] --> Draft\n  Draft --> Submitted : submit\n  state Review {\n    [*] --> Screening\n    Screening --> Decision\n  }\n  Submitted --> Review\n  Review --> Published : approved\n  Review --> Draft : rejected\n  Published --> [*]\n",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:timeline-cases/timeline-cases/comments",
+   "source": "timeline\n  %% a comment line\n  2002 : x %% after an event\n  %%{init: {\"theme\": \"forest\"}}%%\n  2003 : y\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-cases/timeline-cases/edge case 36",
+   "source": "timeline\ntitle\r%%{init:{}}%%\nfoo",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-cases/timeline-cases/mid-line directive 0",
+   "source": "timeline\n2002 : x %%{init: {\n  %%x \"a\": 1}}%%\n2003 : y",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-cases/timeline-cases/mid-line directive 1",
+   "source": "timeline\n2002 %%{init: {}}%% : x\n2003 : y",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-cases/timeline-cases/mid-line directive 3",
+   "source": "timeline\n2002 : x\n%% c %%{init:\n{}}%% d\n2003 : y",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-v12-specs/v12-docs/timeline.md#8",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n  timeline:\n    disableMulticolor: true\n---\n    timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-v12-specs/v12-docs/timeline.md#9",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n  themeVariables:\n    cScale0: '#ff0000'\n    cScaleLabel0: '#ffffff'\n    cScale1: '#00ff00'\n    cScale2: '#0000ff'\n    cScaleLabel2: '#ffffff'\n---\n       timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n          2007 : Tumblr\n          2008 : Instagram\n          2010 : Pinterest\n\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-v12-specs/v12-docs/timeline.md#10",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'base'\n---\n    timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n          2007 : Tumblr\n          2008 : Instagram\n          2010 : Pinterest\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-v12-specs/v12-docs/timeline.md#11",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'forest'\n---\n    timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n          2007 : Tumblr\n          2008 : Instagram\n          2010 : Pinterest\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-v12-specs/v12-docs/timeline.md#12",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'dark'\n---\n    timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n          2007 : Tumblr\n          2008 : Instagram\n          2010 : Pinterest\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-v12-specs/v12-docs/timeline.md#13",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'default'\n---\n    timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n          2007 : Tumblr\n          2008 : Instagram\n          2010 : Pinterest\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:timeline-v12-specs/v12-docs/timeline.md#14",
+   "source": "---\nconfig:\n  logLevel: 'debug'\n  theme: 'neutral'\n---\n    timeline\n        title History of Social Media Platform\n          2002 : LinkedIn\n          2004 : Facebook : Google\n          2005 : YouTube\n          2006 : Twitter\n          2007 : Tumblr\n          2008 : Instagram\n          2010 : Pinterest\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-cases/treeView-cases/directive",
+   "source": "%%{init: {'theme': 'dark'}}%%\ntreeView-beta\n  a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-cases/treeView-cases/directive-in-body",
+   "source": "treeView-beta\n%%{init: {'theme': 'dark'}}%%\n  a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-cases/treeView-cases/box-directive",
+   "source": "%%{init: {'theme': 'dark'}}%%\ntreeView-beta\n├── a\n└── b",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-cases/treeView-cases/unclosed-directive",
+   "source": "treeView-beta\n%%{init: {\n  a",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-v12-specs/v12-specs/tree-view.ts#3",
+   "source": "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n            src/\n                App.tsx :::highlight icon(logos:react) ## main component\n                index.js ## entry point\n                styles.css icon(none)\n            data/\n                model.bin icon(logos:mysql)\n            .env ## environment variables\n            Dockerfile\n            package.json",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-v12-specs/v12-specs/tree-view.ts#4",
+   "source": "---\nconfig:\n  treeView:\n    showIcons: true\n    defaultIconPack: material-icon-theme\n    filenameIcons:\n      Dockerfile: docker\n    extensionIcons:\n      .ts: typescript\n      .tsx: react-ts\n      .txt: none\n---\ntreeView-beta\n            my-project/\n                src/\n                    App.tsx\n                    utils.ts\n                Dockerfile\n                notes.txt\n                README.md",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-v12-specs/v12-docs/treeView.md#6",
+   "source": "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n    src/\n        index.js\n    package.json\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-v12-specs/v12-docs/treeView.md#7",
+   "source": "---\nconfig:\n  treeView:\n    showIcons: true\n    defaultIconPack: material-icon-theme\n    filenameIcons:\n      Dockerfile: docker\n    extensionIcons:\n      .ts: typescript\n      .tsx: react-ts\n      .txt: none\n---\ntreeView-beta\n    src/\n        App.tsx\n        utils.ts\n    Dockerfile\n    notes.txt\n    README.md\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-v12-specs/v12-docs/treeView.md#9",
+   "source": "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n    src/\n        index.js icon(none)\n    package.json\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treeView-v12-specs/v12-docs/treeView.md#13",
+   "source": "---\nconfig:\n    treeView:\n        rowIndent: 80\n        lineThickness: 3\n    themeVariables:\n        treeView:\n            labelFontSize: '20px'\n            labelColor: '#FF0000'\n            lineColor: '#00FF00'\n---\ntreeView-beta\n    \"packages\"\n        \"mermaid\"\n            \"src\"\n        \"parser\"\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treemap-cases/treemap-cases/front-matter-config",
+   "source": "---\nconfig:\n  treemap:\n    valueFormat: \"$0,0\"\n---\ntreemap-beta\n\"a\": 1000",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treemap-cases/treemap-cases/directive",
+   "source": "%%{init: {\"theme\": \"forest\"}}%%\ntreemap\n\"a\": 1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treemap-cases/treemap-cases/unclosed-directive-init",
+   "source": "treemap\n%%{init: {\n\"a\": 1",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treemap-v12-specs/v12-specs/treemap.ts#2",
+   "source": "---\nconfig:\n  treemap:\n    valueFormat: '$0,0'\n---\ntreemap-beta\n\"Monthly Budget\"\n    \"Housing\"\n        \"Rent\": 1400\n        \"Utilities\": 220\n        \"Internet\": 60\n    \"Food\"\n        \"Groceries\": 480\n        \"Dining out\": 180\n    \"Transport\"\n        \"Car payment\": 320\n        \"Fuel\": 140\n    \"Savings\"\n        \"Emergency fund\": 300\n        \"Retirement\": 400",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treemap-v12-specs/v12-docs/treemap.md#5",
+   "source": "---\nconfig:\n    theme: 'forest'\n---\ntreemap-beta\n\"Category A\"\n    \"Item A1\": 10\n    \"Item A2\": 20\n\"Category B\"\n    \"Item B1\": 15\n    \"Item B2\": 25\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treemap-v12-specs/v12-docs/treemap.md#6",
+   "source": "---\nconfig:\n  treemap:\n    diagramPadding: 200\n---\ntreemap-beta\n\"Category A\"\n    \"Item A1\": 10\n    \"Item A2\": 20\n\"Category B\"\n    \"Item B1\": 15\n    \"Item B2\": 25\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treemap-v12-specs/v12-docs/treemap.md#7",
+   "source": "---\nconfig:\n  treemap:\n    valueFormat: '$0,0'\n---\ntreemap-beta\n\"Budget\"\n    \"Operations\"\n        \"Salaries\": 700000\n        \"Equipment\": 200000\n        \"Supplies\": 100000\n    \"Marketing\"\n        \"Advertising\": 400000\n        \"Events\": 100000\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:treemap-v12-specs/v12-docs/treemap.md#8",
+   "source": "---\nconfig:\n  treemap:\n    valueFormat: '$.1%'\n---\ntreemap-beta\n\"Market Share\"\n    \"Company A\": 0.35\n    \"Company B\": 0.25\n    \"Company C\": 0.15\n    \"Others\": 0.25\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:usecase-cases/usecase-cases/entities-directive",
+   "source": "usecase-beta\nA[#am%%{init: {}}%%p;]",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:usecase-cases/usecase-cases/front-matter",
+   "source": "---\ntitle: T\nconfig:\n  usecase:\n    colorScheme: rotate\n---\nusecase-beta\nactor A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:usecase-cases/usecase-cases/directive-first",
+   "source": "%%{init: {\"theme\": \"dark\"}}%%\nusecase-beta\nactor A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:usecase-cases/usecase-cases/directive-unclosed",
+   "source": "usecase-beta\n%%{init\nactor A",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:usecase-v12-specs/v12-docs/usecase.md#3",
+   "source": "---\nconfig:\n  theme: default\n  look: classic\n  layout: dagre\n---\nusecase-beta\ndirection LR\nactor Customer\nactor Support\nsystemBoundary Storefront\n  Browse(\"Browse catalogue\")\n  Checkout(\"Checkout\")\nend\nsystemBoundary Fulfilment\n  Track(\"Track delivery\")\nend\nCustomer --> Browse\nCustomer --> Checkout\nCustomer --> Track\nSupport --> Track\nCheckout ..> : include Browse\n",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:usecase-v12-specs/v12-docs/usecase.md#19",
+   "source": "---\nconfig:\n  theme: redux-color\n---\nusecase-beta\ndirection LR\nactor Customer\nsystemBoundary Catalogue\n  Browse(\"Browse catalogue\")\nend\nsystemBoundary Payment\n  Checkout(\"Checkout\")\nend\nCustomer --> Browse\nBrowse --> Checkout\nCheckout ..> : include Browse\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:usecase-v12-specs/v12-docs/usecase.md#20",
+   "source": "---\nconfig:\n  theme: redux-color\n  usecase:\n    colorScheme: rotate\n---\nusecase-beta\ndirection LR\nactor Customer\nactor Auditor\nBrowse(\"Browse catalogue\")\nCheckout(\"Checkout\")\nCustomer --> Browse\nBrowse --> Checkout\nAuditor --> Checkout\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:usecase-v12-specs/v12-docs/usecase.md#21",
+   "source": "---\nconfig:\n  usecase:\n    actorFontSize: 16\n    actorFontFamily: Arial\n    actorFontWeight: bold\n    usecaseFontSize: 14\n    usecaseFontFamily: Georgia\n    usecaseFontWeight: normal\n    nodeSpacing: 60\n    rankSpacing: 70\n    diagramPadding: 24\n    colorScheme: role\n    useMaxWidth: false\n---\nusecase-beta\ndirection LR\nactor Customer\nBrowse(\"Browse catalog\")\nCustomer --> Browse\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:venn-v12-specs/v12-docs/venn.md#2",
+   "source": "---\nconfig:\n  theme: default\n  look: classic\n---\nvenn-beta\n  title What makes a good feature\n  set Desirable\n  set Feasible\n  set Viable\n  union Desirable,Feasible[\"Buildable\"]\n  union Feasible,Viable[\"Sustainable\"]\n  union Desirable,Viable[\"Marketable\"]\n  union Desirable,Feasible,Viable[\"Ship it\"]\n",
+   "warnings": [
+    {
+     "code": "LOOK_REMOVED",
+     "path": "look",
+     "message": "Config key \"look\" is ignored: `look` was removed in v13. For handDrawn, register @mermaid-js/plugin-hand-drawn."
+    }
+   ]
+  },
+  {
+   "id": "mermaid13-corpus:wardley-cases/wardley-cases/unclosed-directive-init",
+   "source": "wardley-beta\n%%{init: {\ncomponent A [0.5, 0.5]",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:xychart-cases/xychart-cases/directive-before-header",
+   "source": "%%{init: {\"theme\": \"dark\"}}%%\nxychart\nbar [1]",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:xychart-cases/xychart-cases/directive-mid-line",
+   "source": "xychart\nbar [1, %%{init: {}}%% 2]",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:xychart-cases/xychart-cases/front-matter",
+   "source": "---\nconfig:\n  xyChart:\n    width: 900\n---\nxychart\nbar [1]",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:xychart-cases/xychart-cases/unclosed-directive-own-line",
+   "source": "xychart\nbar [1]\n%%{init: {\nline [2]",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:xychart-cases/xychart-cases/directive-name-on-next-line",
+   "source": "xychart\nbar [1] %%{\ninit: {}}%%\nline [2]",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:xychart-v12-specs/v12-docs/xyChart.md#3",
+   "source": "---\nconfig:\n  themeVariables:\n    xyChart:\n      plotColorPalette: '#000000, #0000FF, #00FF00, #FF0000'\n---\nxychart\ntitle \"Different Colors in xyChart\"\nx-axis \"categoriesX\" [\"Category 1\", \"Category 2\", \"Category 3\", \"Category 4\"]\ny-axis \"valuesY\" 0 --> 50\n%% Black line\nline [10,20,30,40]\n%% Blue bar\nbar [20,30,25,35]\n%% Green bar\nbar [15,25,20,30]\n%% Red line\nline [5,15,25,35]\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:xychart-v12-specs/v12-docs/xyChart.md#4",
+   "source": "---\nconfig:\n    xyChart:\n        showDataLabel: true\n---\nxychart\n    title \"Genres in top 100 book survey of 2025\"\n    x-axis [comedy, romance, mystery, crime, \"non fiction\", other]\n    y-axis \"Number of Books\" 0 --> 30\n    bar [12,2,20,25,17,24]\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:xychart-v12-specs/v12-docs/xyChart.md#5",
+   "source": "---\nconfig:\n    xyChart:\n        showDataLabel: true\n        showDataLabelOutsideBar: true\n---\nxychart\n    title \"Genres in top 100 book survey of 2025\"\n    x-axis [comedy, romance, mystery, crime, \"non fiction\", other]\n    y-axis \"Number of Books\" 0 --> 30\n    bar [12,2,20,25,17,24]\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:xychart-v12-specs/v12-docs/xyChart.md#8",
+   "source": "---\nconfig:\n    xyChart:\n        width: 900\n        height: 600\n        showDataLabel: true\n    themeVariables:\n        xyChart:\n            titleColor: \"#ff0000\"\n---\nxychart\n    title \"Sales Revenue\"\n    x-axis [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec]\n    y-axis \"Revenue (in $)\" 4000 --> 11000\n    bar [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]\n    line [5000, 6000, 7500, 8200, 9500, 10500, 11000, 10200, 9200, 8500, 7000, 6000]\n",
+   "warnings": []
+  },
+  {
+   "id": "mermaid13-corpus:grammar/info/info.agree.mmd",
+   "source": "info showInfo\n  title Version\n  accDescr {\n    The version\n    of mermaid\n  }\n  %% drawn as one line\n  %%{init: {\"theme\": \"classic-dark\"}}%%\n  accTitle: Mermaid version\n",
+   "warnings": []
+  }
+ ]
+}

@@ -1,0 +1,1668 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "classDiagram\nclass Animal {\n +int age\n +speak() string\n}\nAnimal <|-- Dog\nDog : +run() void",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "Animal",
+            "ast": "n:Animal",
+            "label": "Animal",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [
+              {
+                "kind": "attribute",
+                "visibility": "+",
+                "name": "int age",
+                "parameters": "",
+                "returnType": "",
+                "classifier": "",
+                "ast": "m:Animal#1"
+              }
+            ],
+            "methods": [
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "speak",
+                "parameters": "",
+                "returnType": "string",
+                "classifier": "",
+                "ast": "m:Animal#2"
+              }
+            ]
+          },
+          {
+            "id": "Dog",
+            "ast": "n:Dog",
+            "label": "Dog",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": [
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "run",
+                "parameters": "",
+                "returnType": "void",
+                "classifier": "",
+                "ast": "m:Dog#1"
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:Animal>Dog",
+            "start": {
+              "id": "Animal",
+              "type": "extension"
+            },
+            "end": {
+              "id": "Dog",
+              "type": "none"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "alias",
+      "source": "classDiagram\nclass A[\"Readable name\"]\nA --> B: Uses",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "Readable name",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "B",
+              "type": "dependency"
+            },
+            "line": "solid",
+            "label": "Uses"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "members",
+      "source": "classDiagram\nclass Account {\n -string owner\n #int count\n ~bool enabled\n +deposit(amount) bool\n +build()$ Account\n +execute()* void\n}",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "Account",
+            "ast": "n:Account",
+            "label": "Account",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [
+              {
+                "kind": "attribute",
+                "visibility": "-",
+                "name": "string owner",
+                "parameters": "",
+                "returnType": "",
+                "classifier": "",
+                "ast": "m:Account#1"
+              },
+              {
+                "kind": "attribute",
+                "visibility": "#",
+                "name": "int count",
+                "parameters": "",
+                "returnType": "",
+                "classifier": "",
+                "ast": "m:Account#2"
+              },
+              {
+                "kind": "attribute",
+                "visibility": "~",
+                "name": "bool enabled",
+                "parameters": "",
+                "returnType": "",
+                "classifier": "",
+                "ast": "m:Account#3"
+              }
+            ],
+            "methods": [
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "deposit",
+                "parameters": "amount",
+                "returnType": "bool",
+                "classifier": "",
+                "ast": "m:Account#4"
+              },
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "build",
+                "parameters": "",
+                "returnType": "Account",
+                "classifier": "$",
+                "ast": "m:Account#5"
+              },
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "execute",
+                "parameters": "",
+                "returnType": "void",
+                "classifier": "*",
+                "ast": "m:Account#6"
+              }
+            ]
+          }
+        ],
+        "relations": [],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "annotation",
+      "source": "classDiagram\nclass Store {\n <<interface>>\n +save() void\n}\nclass StoreImpl\nStore <|.. StoreImpl",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "Store",
+            "ast": "n:Store",
+            "label": "Store",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [
+              "interface"
+            ],
+            "attributes": [],
+            "methods": [
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "save",
+                "parameters": "",
+                "returnType": "void",
+                "classifier": "",
+                "ast": "m:Store#1"
+              }
+            ]
+          },
+          {
+            "id": "StoreImpl",
+            "ast": "n:StoreImpl",
+            "label": "StoreImpl",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:Store>StoreImpl",
+            "start": {
+              "id": "Store",
+              "type": "extension"
+            },
+            "end": {
+              "id": "StoreImpl",
+              "type": "none"
+            },
+            "line": "dotted"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "cardinality",
+      "source": "classDiagram\nA \"1\" --> \"0..*\" B : Contains",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none",
+              "multiplicity": "1"
+            },
+            "end": {
+              "id": "B",
+              "type": "dependency",
+              "multiplicity": "0..*"
+            },
+            "line": "solid",
+            "label": "Contains"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "namespace",
+      "source": "classDiagram\nnamespace Domain {\n class User\n class Order\n}\nUser --> Order",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "User",
+            "ast": "n:User",
+            "label": "User",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": [],
+            "parent": "Domain"
+          },
+          {
+            "id": "Order",
+            "ast": "n:Order",
+            "label": "Order",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": [],
+            "parent": "Domain"
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:User>Order",
+            "start": {
+              "id": "User",
+              "type": "none"
+            },
+            "end": {
+              "id": "Order",
+              "type": "dependency"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [
+          {
+            "id": "Domain",
+            "label": "Domain",
+            "explicit": true,
+            "classes": [
+              "User",
+              "Order"
+            ],
+            "notes": [],
+            "children": [],
+            "ast": "s:Domain"
+          }
+        ],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "nestedNamespace",
+      "source": "classDiagram\nnamespace Outer {\n namespace Inner {\n class User\n }\n}\nUser --> Other",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "User",
+            "ast": "n:User",
+            "label": "User",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": [],
+            "parent": "Outer.Inner"
+          },
+          {
+            "id": "Other",
+            "ast": "n:Other",
+            "label": "Other",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:User>Other",
+            "start": {
+              "id": "User",
+              "type": "none"
+            },
+            "end": {
+              "id": "Other",
+              "type": "dependency"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [
+          {
+            "id": "Outer",
+            "label": "Outer",
+            "explicit": true,
+            "classes": [],
+            "notes": [],
+            "children": [
+              "Outer.Inner"
+            ],
+            "ast": "s:Outer"
+          },
+          {
+            "id": "Outer.Inner",
+            "label": "Inner",
+            "explicit": true,
+            "classes": [
+              "User"
+            ],
+            "notes": [],
+            "children": [],
+            "ast": "s:Outer.Inner",
+            "parent": "Outer"
+          }
+        ],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "generics",
+      "source": "classDiagram\nclass Store~T~ {\n +List~T~ items\n +get() T\n}\nStore --> Result",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "Store",
+            "ast": "n:Store",
+            "label": "Store",
+            "type": "T",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [
+              {
+                "kind": "attribute",
+                "visibility": "+",
+                "name": "List~T~ items",
+                "parameters": "",
+                "returnType": "",
+                "classifier": "",
+                "ast": "m:Store#1"
+              }
+            ],
+            "methods": [
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "get",
+                "parameters": "",
+                "returnType": "T",
+                "classifier": "",
+                "ast": "m:Store#2"
+              }
+            ]
+          },
+          {
+            "id": "Result",
+            "ast": "n:Result",
+            "label": "Result",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:Store>Result",
+            "start": {
+              "id": "Store",
+              "type": "none"
+            },
+            "end": {
+              "id": "Result",
+              "type": "dependency"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "notes",
+      "source": "classDiagram\nclass A\nnote for A \"Useful note\"\nnote \"General note\"",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [],
+        "namespaces": [],
+        "notes": [
+          {
+            "id": "note0",
+            "ast": "note:1",
+            "text": "Useful note",
+            "class": "A"
+          },
+          {
+            "id": "note1",
+            "ast": "note:2",
+            "text": "General note"
+          }
+        ],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "classDiagram\nclass A {\n +first()\n}\nclass A {\n +second()\n}",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": [
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "first",
+                "parameters": "",
+                "returnType": "",
+                "classifier": "",
+                "ast": "m:A#1"
+              },
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "second",
+                "parameters": "",
+                "returnType": "",
+                "classifier": "",
+                "ast": "m:A#2"
+              }
+            ]
+          }
+        ],
+        "relations": [],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "identifierWhitespace",
+      "source": "classDiagram\nA --wat B\nclass Recovered",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "watB",
+            "ast": "n:watB",
+            "label": "watB",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "Recovered",
+            "ast": "n:Recovered",
+            "label": "Recovered",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>watB",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "watB",
+              "type": "none"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "classDiagram\nclass A[\"Unclosed\nclass Recovered",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "Recovered",
+            "ast": "n:Recovered",
+            "label": "Recovered",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "classDiagram\nclass A {\n +first()",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": [
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "first",
+                "parameters": "",
+                "returnType": "",
+                "classifier": "",
+                "ast": "m:A#1"
+              }
+            ]
+          }
+        ],
+        "relations": [],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionTB",
+      "source": "classDiagram\ndirection TB\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "B",
+              "type": "dependency"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionBT",
+      "source": "classDiagram\ndirection BT\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "BT",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "B",
+              "type": "dependency"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionLR",
+      "source": "classDiagram\ndirection LR\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "B",
+              "type": "dependency"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionRL",
+      "source": "classDiagram\ndirection RL\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "RL",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "B",
+              "type": "dependency"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "relation<|--",
+      "source": "classDiagram\nA <|-- B: Relation",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "extension"
+            },
+            "end": {
+              "id": "B",
+              "type": "none"
+            },
+            "line": "solid",
+            "label": "Relation"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "relation*--",
+      "source": "classDiagram\nA *-- B: Relation",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "composition"
+            },
+            "end": {
+              "id": "B",
+              "type": "none"
+            },
+            "line": "solid",
+            "label": "Relation"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "relationo--",
+      "source": "classDiagram\nA o-- B: Relation",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "aggregation"
+            },
+            "end": {
+              "id": "B",
+              "type": "none"
+            },
+            "line": "solid",
+            "label": "Relation"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "relation-->",
+      "source": "classDiagram\nA --> B: Relation",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "B",
+              "type": "dependency"
+            },
+            "line": "solid",
+            "label": "Relation"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "relation--",
+      "source": "classDiagram\nA -- B: Relation",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "B",
+              "type": "none"
+            },
+            "line": "solid",
+            "label": "Relation"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "relation..>",
+      "source": "classDiagram\nA ..> B: Relation",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "B",
+              "type": "dependency"
+            },
+            "line": "dotted",
+            "label": "Relation"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "relation..|>",
+      "source": "classDiagram\nA ..|> B: Relation",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "none"
+            },
+            "end": {
+              "id": "B",
+              "type": "extension"
+            },
+            "line": "dotted",
+            "label": "Relation"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "relation<|--|>",
+      "source": "classDiagram\nA <|--|> B: Relation",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "label": "A",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "label": "B",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": []
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:A>B",
+            "start": {
+              "id": "A",
+              "type": "extension"
+            },
+            "end": {
+              "id": "B",
+              "type": "extension"
+            },
+            "line": "solid",
+            "label": "Relation"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "classDiagram\naccTitle: Access\naccDescr: Description\nclass Animal {\n +int age\n +speak() string\n}\nAnimal <|-- Dog\nDog : +run() void",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "classes": [
+          {
+            "id": "Animal",
+            "ast": "n:Animal",
+            "label": "Animal",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [
+              {
+                "kind": "attribute",
+                "visibility": "+",
+                "name": "int age",
+                "parameters": "",
+                "returnType": "",
+                "classifier": "",
+                "ast": "m:Animal#1"
+              }
+            ],
+            "methods": [
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "speak",
+                "parameters": "",
+                "returnType": "string",
+                "classifier": "",
+                "ast": "m:Animal#2"
+              }
+            ]
+          },
+          {
+            "id": "Dog",
+            "ast": "n:Dog",
+            "label": "Dog",
+            "type": "",
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "annotations": [],
+            "attributes": [],
+            "methods": [
+              {
+                "kind": "method",
+                "visibility": "+",
+                "name": "run",
+                "parameters": "",
+                "returnType": "void",
+                "classifier": "",
+                "ast": "m:Dog#1"
+              }
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "ast": "e:Animal>Dog",
+            "start": {
+              "id": "Animal",
+              "type": "extension"
+            },
+            "end": {
+              "id": "Dog",
+              "type": "none"
+            },
+            "line": "solid"
+          }
+        ],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "classDiagram",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "classes": [],
+        "relations": [],
+        "namespaces": [],
+        "notes": [],
+        "interfaces": [],
+        "styleClasses": [],
+        "callbacks": [],
+        "warnings": []
+      }
+    }
+  ]
+}

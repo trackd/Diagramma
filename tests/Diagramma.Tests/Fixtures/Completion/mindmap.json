@@ -1,0 +1,649 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "mindmap\n  root((Project))\n    a[Design]\n      detail[Research]\n    b[Delivery]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Project",
+            "shape": "circle",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1,
+              3
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Design",
+            "shape": "rect",
+            "level": 2,
+            "depth": 1,
+            "children": [
+              2
+            ],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          },
+          {
+            "ast": "n:detail",
+            "id": "detail",
+            "label": "Research",
+            "shape": "rect",
+            "level": 4,
+            "depth": 2,
+            "children": [],
+            "classes": [],
+            "parent": 1,
+            "section": 0
+          },
+          {
+            "ast": "n:b",
+            "id": "b",
+            "label": "Delivery",
+            "shape": "rect",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 1
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "bare",
+      "source": "mindmap\nRoot\n  Alpha\n  Beta",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:Root",
+            "id": "Root",
+            "label": "Root",
+            "shape": "default",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1,
+              2
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:Alpha",
+            "id": "Alpha",
+            "label": "Alpha",
+            "shape": "default",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          },
+          {
+            "ast": "n:Beta",
+            "id": "Beta",
+            "label": "Beta",
+            "shape": "default",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 1
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "mindmap\nroot[Root]\n  a[First]\n  a[Second]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1,
+              2
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "First",
+            "shape": "rect",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          },
+          {
+            "ast": "n:a@2",
+            "id": "a",
+            "label": "Second",
+            "shape": "rect",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 1
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeatedAncestor",
+      "source": "mindmap\n a[One]\n   a[Two]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "One",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:a@2",
+            "id": "a",
+            "label": "Two",
+            "shape": "rect",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "tabs",
+      "source": "mindmap\nroot[Root]\n\ta[Alpha]\n\tb[Beta]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1,
+              2
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Alpha",
+            "shape": "rect",
+            "level": 1,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          },
+          {
+            "ast": "n:b",
+            "id": "b",
+            "label": "Beta",
+            "shape": "rect",
+            "level": 1,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 1
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "inconsistent",
+      "source": "mindmap\nroot[Root]\n   a[Alpha]\n b[Beta]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1,
+              2
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Alpha",
+            "shape": "rect",
+            "level": 3,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          },
+          {
+            "ast": "n:b",
+            "id": "b",
+            "label": "Beta",
+            "shape": "rect",
+            "level": 1,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 1
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "multipleRoots",
+      "source": "mindmap\nA\nB",
+      "error": true,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:A",
+            "id": "A",
+            "label": "A",
+            "shape": "default",
+            "level": 0,
+            "depth": 0,
+            "children": [],
+            "classes": []
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "decorations",
+      "source": "mindmap\nroot[Root]\n  a[Alpha]\n  ::icon(fa:fa-check)\n  :::important",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Alpha",
+            "shape": "rect",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [
+              "important"
+            ],
+            "parent": 0,
+            "icon": {
+              "text": "fa:fa-check",
+              "range": {
+                "start": 39,
+                "end": 50
+              }
+            },
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "mindmap\nroot[Root]\n  a[Unclosed\n  b[Recovered]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Unclosed\n  b[Recovered",
+            "shape": "rect",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "mindmap\nroot[Root]\n  a[Unclosed",
+      "error": true,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:a",
+            "id": "a",
+            "label": "Unclosed",
+            "shape": "rect",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[Label]",
+      "source": "mindmap\nroot[Root]\n  child[Label]",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:child",
+            "id": "child",
+            "label": "Label",
+            "shape": "rect",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape(Label)",
+      "source": "mindmap\nroot[Root]\n  child(Label)",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:child",
+            "id": "child",
+            "label": "Label",
+            "shape": "rounded",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape((Label))",
+      "source": "mindmap\nroot[Root]\n  child((Label))",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:child",
+            "id": "child",
+            "label": "Label",
+            "shape": "circle",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape)Label(",
+      "source": "mindmap\nroot[Root]\n  child)Label(",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:child",
+            "id": "child",
+            "label": "Label",
+            "shape": "cloud",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape{{Label}}",
+      "source": "mindmap\nroot[Root]\n  child{{Label}}",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:child",
+            "id": "child",
+            "label": "Label",
+            "shape": "hexagon",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape))Label((",
+      "source": "mindmap\nroot[Root]\n  child))Label((",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "ast": "n:root",
+            "id": "root",
+            "label": "Root",
+            "shape": "rect",
+            "level": 0,
+            "depth": 0,
+            "children": [
+              1
+            ],
+            "classes": []
+          },
+          {
+            "ast": "n:child",
+            "id": "child",
+            "label": "Label",
+            "shape": "bang",
+            "level": 2,
+            "depth": 1,
+            "children": [],
+            "classes": [],
+            "parent": 0,
+            "section": 0
+          }
+        ],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "mindmap",
+      "error": true,
+      "model": {
+        "nodes": [],
+        "colorBy": "branch",
+        "warnings": []
+      }
+    }
+  ]
+}

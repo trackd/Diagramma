@@ -1,0 +1,1771 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "flowchart TD\nA[Start] --> B{Ready?}\nB -->|Yes| C[Done]\nB -->|No| A",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Start",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Ready?",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "diamond"
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "Done",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "Yes",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_A_0",
+            "ast": "e:B>A",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "A",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "No",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "graph",
+      "source": "graph LR\nA --> B --> C",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "C",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "expansion",
+      "source": "flowchart LR\nA & B --> C & D",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "C",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "D",
+            "ast": "n:D",
+            "text": "D",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_C_0",
+            "ast": "e:A>C",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_A_D_0",
+            "ast": "e:A>D",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "D",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_D_0",
+            "ast": "e:B>D",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "D",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "subgraph",
+      "source": "flowchart TB\nsubgraph Work[Processing]\n direction LR\n A[First] --> B[Second]\nend\nB --> C[Finish]",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "First",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Second",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "title": "Processing",
+            "labelType": "text",
+            "nodes": [
+              "B",
+              "A"
+            ],
+            "classes": [],
+            "dir": "LR"
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "nested",
+      "source": "flowchart TB\nsubgraph Outer\n subgraph Inner\n A[Work]\n end\n B[Finish]\nend\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Inner",
+            "ast": "s:Inner",
+            "title": "Inner",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          },
+          {
+            "id": "Outer",
+            "ast": "s:Outer",
+            "title": "Outer",
+            "labelType": "text",
+            "nodes": [
+              "Inner",
+              "B"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "groupEndpoint",
+      "source": "flowchart LR\nsubgraph Work\nA[Task]\nend\nWork --> B[Finish]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Task",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "Work",
+            "ast": "n:Work",
+            "text": "Work",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_Work_B_0",
+            "ast": "e:Work>B",
+            "isUserDefinedId": false,
+            "start": "Work",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "flowchart LR\nA[First]\nA[Last]\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Last",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "duplicateEdge",
+      "source": "flowchart LR\nA --> B\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_A_B_2",
+            "ast": "e:A>B#2",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "self",
+      "source": "flowchart LR\nA -->|Again| A",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_A_0",
+            "ast": "e:A>A",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "A",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "Again",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "id",
+      "source": "flowchart LR\nA e1@-->|Next| B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "e1",
+            "ast": "e:A>B",
+            "isUserDefinedId": true,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "Next",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "quoted",
+      "source": "flowchart LR\nA[\"A: B & C\"] --> B[\"Done\"]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A: B & C",
+            "labelType": "string",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Done",
+            "labelType": "string",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "metadata",
+      "source": "flowchart LR\nA@{shape: rect, label: \"Readable\"}\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Readable",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "metadata": {
+              "shape": "rect",
+              "label": "Readable"
+            },
+            "type": "rect"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "flowchart TD\nA[Unclosed\nB[Recovered]",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Recovered",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "flowchart TD\nsubgraph Work\nA --> B",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "B",
+              "A"
+            ],
+            "classes": []
+          }
+        ],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionTB",
+      "source": "flowchart TB\nA[First] --> B[Second]",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "First",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Second",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionBT",
+      "source": "flowchart BT\nA[First] --> B[Second]",
+      "error": false,
+      "model": {
+        "direction": "BT",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "First",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Second",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionLR",
+      "source": "flowchart LR\nA[First] --> B[Second]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "First",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Second",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionRL",
+      "source": "flowchart RL\nA[First] --> B[Second]",
+      "error": false,
+      "model": {
+        "direction": "RL",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "First",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Second",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[Label]",
+      "source": "flowchart LR\nA[Label] --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape(Label)",
+      "source": "flowchart LR\nA(Label) --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "round"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape((Label))",
+      "source": "flowchart LR\nA((Label)) --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "circle"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape{Label}",
+      "source": "flowchart LR\nA{Label} --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "diamond"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape{{Label}}",
+      "source": "flowchart LR\nA{{Label}} --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "hexagon"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[(Label)]",
+      "source": "flowchart LR\nA[(Label)] --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "cylinder"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[[Label]]",
+      "source": "flowchart LR\nA[[Label]] --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "subroutine"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape>Label]",
+      "source": "flowchart LR\nA>Label] --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "odd"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[/Label/]",
+      "source": "flowchart LR\nA[/Label/] --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "lean_right"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[\\Label\\]",
+      "source": "flowchart LR\nA[\\Label\\] --> B[End]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Label",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "lean_left"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "End",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "flowchart TD\naccTitle: Access\naccDescr: Description\nA[Start] --> B{Ready?}\nB -->|Yes| C[Done]\nB -->|No| A",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Start",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Ready?",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "diamond"
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "Done",
+            "labelType": "text",
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "Yes",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          },
+          {
+            "id": "L_B_A_0",
+            "ast": "e:B>A",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "A",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "No",
+            "labelType": "text",
+            "classes": [],
+            "length": 1
+          }
+        ],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "flowchart TD",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [],
+        "edges": [],
+        "classes": [],
+        "subgraphs": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

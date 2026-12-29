@@ -1,0 +1,470 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "pie showData title Pets\n\"Dogs\": 3\n\"Cats\": 1",
+      "error": false,
+      "model": {
+        "showData": true,
+        "sections": [
+          {
+            "label": "Dogs",
+            "value": 3,
+            "astId": "slice:Dogs"
+          },
+          {
+            "label": "Cats",
+            "value": 1,
+            "astId": "slice:Cats"
+          }
+        ],
+        "title": "Pets",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "headerSlice",
+      "source": "pie \"Dogs\": 3",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "Dogs",
+            "value": 3,
+            "astId": "slice:Dogs"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "headerDataSlice",
+      "source": "pie showData \"Dogs\": 3",
+      "error": false,
+      "model": {
+        "showData": true,
+        "sections": [
+          {
+            "label": "Dogs",
+            "value": 3,
+            "astId": "slice:Dogs"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "duplicate",
+      "source": "pie\n\"A\": 1\n\"A\": 9\n\"B\": 3",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "A",
+            "value": 1,
+            "astId": "slice:A"
+          },
+          {
+            "label": "B",
+            "value": 3,
+            "astId": "slice:B"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "PIE_DUPLICATE_SLICE",
+            "message": "Section \"A\" is repeated: the value 9 is ignored and the first value, 1, is kept. Give each section its own label.",
+            "range": {
+              "start": 11,
+              "end": 17
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "zeroFirst",
+      "source": "pie\n\"A\": 0\n\"A\": 9\n\"B\": 3",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "A",
+            "value": 0,
+            "astId": "slice:A"
+          },
+          {
+            "label": "B",
+            "value": 3,
+            "astId": "slice:B"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "PIE_DUPLICATE_SLICE",
+            "message": "Section \"A\" is repeated: the value 9 is ignored and the first value, 0, is kept. Give each section its own label.",
+            "range": {
+              "start": 11,
+              "end": 17
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "escapedQuote",
+      "source": "pie\n\"Say\\\"hi\": 1",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "Say\"hi",
+            "value": 1,
+            "astId": "slice:Say\"hi"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "escapedSlash",
+      "source": "pie\n\"a\\\\b\": 1",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "a\\b",
+            "value": 1,
+            "astId": "slice:a\\b"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "escapedLine",
+      "source": "pie\n\"a\\nb\": 1",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "a\nb",
+            "value": 1,
+            "astId": "slice:a\nb"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "singleQuote",
+      "source": "pie\n'It\\'s': 1",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "It's",
+            "value": 1,
+            "astId": "slice:It's"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "entities",
+      "source": "pie\n\"A #38; B\": 1",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "A &#38; B",
+            "value": 1,
+            "astId": "slice:A &%2338; B"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "distinctEntityLabels",
+      "source": "pie\n\"A #38; B\": 1\n\"A & B\": 2",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "A &#38; B",
+            "value": 1,
+            "astId": "slice:A &%2338; B"
+          },
+          {
+            "label": "A & B",
+            "value": 2,
+            "astId": "slice:A & B"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "titles",
+      "source": "pie title First\ntitle Last\n\"A\": 1",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "A",
+            "value": 1,
+            "astId": "slice:A"
+          }
+        ],
+        "title": "Last",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "pie\naccTitle: Access\naccDescr {\nDescription\n}\n\"A\": 1",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "A",
+            "value": 1,
+            "astId": "slice:A"
+          }
+        ],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "decimal",
+      "source": "pie\n\"A\": 01.25",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "A",
+            "value": 1.25,
+            "astId": "slice:A"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "comments",
+      "source": "pie\n%% comment\n\"A\": 1 %% inline",
+      "error": false,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "A",
+            "value": 1,
+            "astId": "slice:A"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badExponent",
+      "source": "pie\n\"Bad\": 1e2\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "Bad",
+            "value": 1,
+            "astId": "slice:Bad"
+          },
+          {
+            "label": "Recovered",
+            "value": 2,
+            "astId": "slice:Recovered"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badLeading",
+      "source": "pie\n\"Bad\": 01\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "Bad",
+            "value": 0,
+            "astId": "slice:Bad"
+          },
+          {
+            "label": "Recovered",
+            "value": 2,
+            "astId": "slice:Recovered"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badDot",
+      "source": "pie\n\"Bad\": .5\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "Recovered",
+            "value": 2,
+            "astId": "slice:Recovered"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badPlus",
+      "source": "pie\n\"Bad\": +1\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "Recovered",
+            "value": 2,
+            "astId": "slice:Recovered"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "negative",
+      "source": "pie\n\"Bad\": -1\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "Recovered",
+            "value": 2,
+            "astId": "slice:Recovered"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "pie\n\"Bad: 1\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "showData": false,
+        "sections": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badColon",
+      "source": "pie\n\"Bad\" 1\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "Recovered",
+            "value": 2,
+            "astId": "slice:Recovered"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "semicolon",
+      "source": "pie\n\"Bad\": 1; \"Other\": 2\n\"Recovered\": 2",
+      "error": true,
+      "model": {
+        "showData": false,
+        "sections": [
+          {
+            "label": "Bad",
+            "value": 1,
+            "astId": "slice:Bad"
+          },
+          {
+            "label": "Recovered",
+            "value": 2,
+            "astId": "slice:Recovered"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

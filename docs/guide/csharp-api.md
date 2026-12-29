@@ -1,0 +1,191 @@
+# The C# API
+
+Every drawing takes the same three steps:
+
+1. **Read** the Mermaid text.
+2. **Lay it out**: decide where everything goes, in characters or in pixels.
+3. **Write** it as text, SVG, PNG or a terminal image.
+
+| You have | You want | Call |
+|---|---|---|
+| Mermaid text | terminal text | `MermaidDiagram.ArrangeText`, then `ToText` |
+| Mermaid text | SVG, PNG or a terminal image | `MermaidDiagram.Arrange`, then an `ImageRenderer` |
+| Mermaid text | all messages, or several drawings | a `MermaidParserContext` first |
+| your own data | any of these | a [builder](builders.md) |
+
+## Terminal text
+
+`MermaidDiagram.ArrangeText` reads and lays out in one call. `width` is the number of columns to fit into, 80 if you leave it out.
+A drawing that can't be made that narrow is drawn wider, never cut off.
+
+```csharp
+using Diagramma.Mermaid;
+using Diagramma.Rendering;
+
+if (MermaidDiagram.TryArrangeText("flowchart LR\nA --> B", out TextScene? scene, new TextLayoutOptions { Width = 60 }))
+    Console.WriteLine(scene!.ToText(CellCharset.Ascii));
+```
+
+It prints:
+
+```text
++---+      +---+
+| A |----->| B |
++---+      +---+
+```
+
+`TryArrangeText` returns `false` for a diagram that has a mistake or can't be drawn. `ArrangeText` throws a `MermaidException` instead.
+
+## Pictures
+
+`MermaidDiagram.Arrange` lays a diagram out in pixels. `PixelLayoutOptions` says how:
+
+```csharp
+using Diagramma.Imaging;
+using Diagramma.Layout;
+using Diagramma.Mermaid;
+using Diagramma.Rendering;
+
+var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, NodeSpacing = 30 };
+PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", layout);
+var renderer = new ImageRenderer();
+File.WriteAllText("diagram.svg", renderer.RenderSvg(scene));
+File.WriteAllBytes("diagram.png", renderer.RenderPng(scene));
+```
+
+One layout can be written as many times and in as many formats as you like.
+
+Settings you are most likely to need:
+
+| Setting | What it does | If you leave it out |
+|---|---|---|
+| `Theme` | the colours and the look, see [Themes](themes.md) | Mermaid 13's light look |
+| `UseSourceTheme` | whether a theme written in the diagram wins over `Theme` | yes |
+| `AvailableWidth` | the width in pixels to fit into; some types can, others keep their own size | the diagram's own size |
+| `NodeSpacing`, `RankSpacing` | room between boxes, and between their rows or columns | 50 pixels each |
+| `Margin` | room around the drawing | what Mermaid leaves for the type |
+| `Culture` | the language of dates and numbers | as Mermaid writes them, in English |
+| `Now` | the time that a Gantt chart takes as now | the computer's clock |
+| `Security` | how much a diagram may do, see [Limits and security](limits-and-security.md) | no extra limits |
+| `MaxNodes`, `MaxEdges`, `MaxDepth` | how large a diagram may get | limits that suit the type |
+
+## Messages
+
+A `MermaidParserContext` gives you a `MermaidDocument`: the diagram as it was read, with a list of messages. You can lay out
+the same document several times.
+
+```csharp
+using Diagramma.Layout;
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Syntax;
+using Diagramma.Rendering;
+
+using var context = new MermaidParserContext();
+MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C");
+
+TextScene? text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 60 });
+PixelScene? picture = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 2 });
+
+Console.WriteLine(text is null ? "No text" : "Text");
+Console.WriteLine(picture is null ? "No picture" : "Picture");
+foreach (Diagnostic message in document.Diagnostics)
+    Console.WriteLine($"{message.Severity} {message.Code}: {message.Message}");
+```
+
+It prints:
+
+```text
+Text
+No picture
+Error TooManyNodes: At most 2 nodes are drawn (MaxNodes).
+```
+
+- `Severity` is `Error`, `Warning` or `Info`. A diagram with an error isn't drawn. One with a warning is.
+- `Code` says what kind of message it is. Use it in your program; the words of `Message` can change.
+- `Span` is the place in the text. `document.GetLineColumn(message.Span.Start)` turns it into a line and a column.
+- `document.Type` says which type of diagram the first line names, for example `DiagramType.Sequence`; it is null when it names none.
+- `document.GetDiagnostics()` gives the same messages as an array, for example to keep them or for LINQ.
+- Each layout replaces the messages of the layout before it. The messages from reading the text stay.
+
+## The parts of a diagram (experimental)
+
+A document also has a syntax tree: every node, link, message or slice, each with its place in the text. An editor or a check of your
+own can walk it:
+
+```csharp
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Flowchart;
+using Diagramma.Mermaid.Syntax;
+
+using var context = new MermaidParserContext();
+MermaidDocument document = context.Parse("flowchart LR\nA -->|yes| B\nB --> C");
+foreach (FlowchartEdge link in document.Descendants<FlowchartEdge>())
+    Console.WriteLine($"Line {link.Node.Line}: {link.From.Id} to {link.To.Id}");
+```
+
+It prints:
+
+```text
+Line 2: A to B
+Line 3: B to C
+```
+
+The tree can still change in any version, so the compiler reports `DIAGRAMMA001` as an error where you use it. Turn that off
+for a file with `#pragma warning disable DIAGRAMMA001`, or for a project with `<NoWarn>$(NoWarn);DIAGRAMMA001</NoWarn>`. The document itself, its messages and
+`SourceSpan` are not experimental, and neither are the values that the [builders](builders.md) take.
+
+## Pictures and icons inside a diagram
+
+Diagramma never loads anything from a disk or a network. When a diagram names a picture, your program can hand over its pixels:
+
+```csharp
+using Diagramma.Layout;
+using Diagramma.Mermaid.Syntax;
+using Diagramma.Rendering;
+
+sealed class Logos(GeometryImage logo) : IDiagramImageResolver {
+    public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image) {
+        image = logo;
+        return reference is "logo";
+    }
+}
+```
+
+Give it to the layout. The pixels are red, green, blue and alpha, one byte each:
+
+```csharp
+using Diagramma.Layout;
+using Diagramma.Mermaid;
+using Diagramma.Rendering;
+
+byte[] pixels = new byte[32 * 32 * 4];
+Array.Fill(pixels, (byte)255);
+var logo = new GeometryImage(32, 32, pixels);
+
+var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, ImageResolver = new Logos(logo) };
+PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA@{ img: \"logo\", label: \"Shop\" }", layout);
+```
+
+Without it the diagram is still drawn, with a warning. These work the same way:
+
+| Setting | Your program provides |
+|---|---|
+| `ImageResolver` | pictures |
+| `IconResolver` | icons, as characters of an icon font |
+| `FontResolver` | fonts other than the built-in one |
+| `ClassResolver` | styles for class names that come from a web page's style sheet |
+| `ThemeValueResolver` | colours for values such as `var(--accent)` |
+
+The references come from the diagram's text. If you didn't write that text, check them before you open a file or a web address.
+
+## Good to know
+
+- `MermaidParserContext` and `ImageRenderer` keep their memory for the next drawing. Reuse them, one of each per thread.
+- `context.Parse` gives back the same `MermaidDocument` each time, with the new diagram in it. Finish with one diagram before you
+  parse the next, or use one context for each document you keep. A tree node from the earlier diagram throws
+  `ObjectDisposedException`, and so does a document whose context is disposed.
+- Several threads may draw one `MermaidDocument` at the same time, while nobody parses with its context.
+- Several threads may draw one `PixelScene` at the same time, each with its own `ImageRenderer`. Only `MarkPart` and `MarkAt`
+  change a scene: call them while no other thread uses it.
+- `MermaidDiagram`'s own methods can be called from any thread.
+- The library works with trimming and Native AOT.

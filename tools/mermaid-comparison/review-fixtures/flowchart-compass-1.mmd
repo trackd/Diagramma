@@ -1,0 +1,13 @@
+---
+config:
+  layout: compass
+---
+flowchart LR
+  subgraph A [Lane A]
+    a1 --> a2
+  end
+  subgraph B [Lane B]
+    b1 --> b2
+  end
+  a2 --> b1
+  x --> a1

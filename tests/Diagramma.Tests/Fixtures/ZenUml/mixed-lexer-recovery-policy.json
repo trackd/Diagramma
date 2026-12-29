@@ -1,0 +1,181 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "boundary-0-0-10-1",
+      "source": "zenuml\nApi.read(\"a // )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nApi.read()\r\nEnd.read()",
+      "policy": "Structural model from the explicit complete-call control; first-line arguments remain the exact malformed source slice. Unterminated strings remain errors; following End.read is no longer swallowed.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a // )",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "boundary-0-0-11-1",
+      "source": "zenuml\nApi.read(\"a %% )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nApi.read()\r\nEnd.read()",
+      "policy": "Structural model from the explicit complete-call control; first-line arguments remain the exact malformed source slice. Unterminated strings remain errors; following End.read is no longer swallowed.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a %% )",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "boundary-1-0-10-1",
+      "source": "zenuml\nnew Entry(\"a // )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nnew Entry()\r\nEnd.read()",
+      "policy": "Structural model from the explicit complete-call control; first-line arguments remain the exact malformed source slice. Unterminated strings remain errors; following End.read is no longer swallowed.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a // )",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "boundary-1-0-11-1",
+      "source": "zenuml\nnew Entry(\"a %% )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nnew Entry()\r\nEnd.read()",
+      "policy": "Structural model from the explicit complete-call control; first-line arguments remain the exact malformed source slice. Unterminated strings remain errors; following End.read is no longer swallowed.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a %% )",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

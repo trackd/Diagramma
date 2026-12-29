@@ -1,0 +1,2253 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "access",
+      "source": "erDiagram\naccTitle: Access\naccDescr: Description\nA",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "basic",
+      "source": "erDiagram\nCUSTOMER ||--o{ ORDER : places",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:CUSTOMER",
+            "name": "CUSTOMER",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:ORDER",
+            "name": "ORDER",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:CUSTOMER>ORDER",
+            "from": {
+              "name": "CUSTOMER",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "ORDER",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "places"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "alias",
+      "source": "erDiagram\nA[First]\nA[Second]\nA ||--|| B : joins",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "First",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "joins"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "fields",
+      "source": "erDiagram\nA {\n int id PK, FK \"identity\"\n string? name UK\n}\nA ||--o{ B : owns",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [
+              {
+                "id": "a:A.id",
+                "type": "int",
+                "name": "id",
+                "keys": [
+                  "PK",
+                  "FK"
+                ],
+                "comment": "identity"
+              },
+              {
+                "id": "a:A.name",
+                "type": "string?",
+                "name": "name",
+                "keys": [
+                  "UK"
+                ],
+                "comment": ""
+              }
+            ],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "owns"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "quoted",
+      "source": "erDiagram\n\"Customer name\" ||--o{ \"Order name\" : \"places order\"",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:Customer name",
+            "name": "Customer name",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:Order name",
+            "name": "Order name",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:Customer name>Order name",
+            "from": {
+              "name": "Customer name",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "Order name",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "places order"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "subgraph",
+      "source": "erDiagram\nsubgraph sales [Sales]\n A\n B\n A ||--o{ B : owns\nend\nC",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:C",
+            "name": "C",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "owns"
+          }
+        ],
+        "subgraphs": [
+          {
+            "id": "s:sales",
+            "name": "sales",
+            "title": "Sales",
+            "members": [
+              "A",
+              "B"
+            ],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "nested",
+      "source": "erDiagram\nsubgraph outer [Outer]\n subgraph inner [Inner]\n A\n end\n B\nend\nA ||--|| B : joins",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "joins"
+          }
+        ],
+        "subgraphs": [
+          {
+            "id": "s:inner",
+            "name": "inner",
+            "title": "Inner",
+            "members": [
+              "A"
+            ],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "s:outer",
+            "name": "outer",
+            "title": "Outer",
+            "members": [
+              "inner",
+              "B"
+            ],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "groupEdge",
+      "source": "erDiagram\nsubgraph sales [Sales]\n A\nend\nsales ||--o{ B : owns",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:sales>B",
+            "from": {
+              "name": "sales",
+              "subgraph": true,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "owns"
+          }
+        ],
+        "subgraphs": [
+          {
+            "id": "s:sales",
+            "name": "sales",
+            "title": "Sales",
+            "members": [
+              "A"
+            ],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "invalid",
+      "source": "erDiagram\nA ||--bad B : wrong\nRecovered",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:Recovered",
+            "name": "Recovered",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "erDiagram\nsubgraph sales [Sales]\nA",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "inlineEmpty",
+      "source": "erDiagram\nA {}",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "inlineField",
+      "source": "erDiagram\nA { int id PK \"identity\" }",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [
+              {
+                "id": "a:A.id",
+                "type": "int",
+                "name": "id",
+                "keys": [
+                  "PK"
+                ],
+                "comment": "identity"
+              }
+            ],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "earlierMember",
+      "source": "erDiagram\nA\nsubgraph g [Sales]\n A\nend",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [
+          {
+            "id": "s:g",
+            "name": "g",
+            "title": "Sales",
+            "members": [
+              "A"
+            ],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "firstClosed",
+      "source": "erDiagram\nsubgraph g [Sales]\n A\nend\nsubgraph h [Other]\n A\n B\nend",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [
+          {
+            "id": "s:g",
+            "name": "g",
+            "title": "Sales",
+            "members": [
+              "A"
+            ],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "s:h",
+            "name": "h",
+            "title": "Other",
+            "members": [
+              "B"
+            ],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "localDirection",
+      "source": "erDiagram\nsubgraph g [Sales]\n direction LR\n A ||--|| B : joins\nend\nC",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:C",
+            "name": "C",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "joins"
+          }
+        ],
+        "subgraphs": [
+          {
+            "id": "s:g",
+            "name": "g",
+            "title": "Sales",
+            "members": [
+              "A",
+              "B"
+            ],
+            "classes": [],
+            "styles": [],
+            "direction": "LR"
+          }
+        ],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "relationshipClasses",
+      "source": "erDiagram\nclassDef warm fill:#123456\nA:::warm ||--o{ B:::warm : owns",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [
+              "warm"
+            ],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [
+              "warm"
+            ],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "owns"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [
+          {
+            "name": "warm",
+            "styles": [
+              "fill:#123456"
+            ],
+            "textStyles": []
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "lowerKeys",
+      "source": "erDiagram\nA {\n int id pk, fk, uk\n}",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [
+              {
+                "id": "a:A.id",
+                "type": "int",
+                "name": "id",
+                "keys": [
+                  "pk",
+                  "fk",
+                  "uk"
+                ],
+                "comment": ""
+              }
+            ],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badComment",
+      "source": "erDiagram\nA {\n int id \"unclosed\n}\nRecovered",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:Recovered",
+            "name": "Recovered",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionTB",
+      "source": "erDiagram\ndirection TB\nA ||--o{ B : owns",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "owns"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionBT",
+      "source": "erDiagram\ndirection BT\nA ||--o{ B : owns",
+      "error": false,
+      "model": {
+        "direction": "BT",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "owns"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionLR",
+      "source": "erDiagram\ndirection LR\nA ||--o{ B : owns",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "owns"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionRL",
+      "source": "erDiagram\ndirection RL\nA ||--o{ B : owns",
+      "error": false,
+      "model": {
+        "direction": "RL",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "owns"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "onesolid",
+      "source": "erDiagram\nA ||--|| B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "onedashed",
+      "source": "erDiagram\nA ||..|| B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": false,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "optionalsolid",
+      "source": "erDiagram\nA |o--o| B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "optionaldashed",
+      "source": "erDiagram\nA |o..o| B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrOne"
+            },
+            "identifying": false,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "manysolid",
+      "source": "erDiagram\nA }o--o{ B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "manydashed",
+      "source": "erDiagram\nA }o..o{ B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "identifying": false,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "requiredsolid",
+      "source": "erDiagram\nA }|--|{ B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "requireddashed",
+      "source": "erDiagram\nA }|..|{ B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "identifying": false,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "wordssolid",
+      "source": "erDiagram\nA one--one or more B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "wordsdashed",
+      "source": "erDiagram\nA one..one or more B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "identifying": false,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-one or zero",
+      "source": "erDiagram\nA one or zero to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-one or more",
+      "source": "erDiagram\nA one or more to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-one or many",
+      "source": "erDiagram\nA one or many to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-zero or one",
+      "source": "erDiagram\nA zero or one to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-zero or more",
+      "source": "erDiagram\nA zero or more to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-zero or many",
+      "source": "erDiagram\nA zero or many to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-many(0)",
+      "source": "erDiagram\nA many(0) to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-many(1)",
+      "source": "erDiagram\nA many(1) to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-only one",
+      "source": "erDiagram\nA only one to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-many",
+      "source": "erDiagram\nA many to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-one",
+      "source": "erDiagram\nA one to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-1+",
+      "source": "erDiagram\nA 1+ to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "oneOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-0+",
+      "source": "erDiagram\nA 0+ to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "zeroOrMore"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "word-1",
+      "source": "erDiagram\nA 1 to one B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "parentEnd",
+      "source": "erDiagram\nA u--|| B : relates",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:B",
+            "name": "B",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [
+          {
+            "id": "e:A>B",
+            "from": {
+              "name": "A",
+              "subgraph": false,
+              "cardinality": "mdParent"
+            },
+            "to": {
+              "name": "B",
+              "subgraph": false,
+              "cardinality": "onlyOne"
+            },
+            "identifying": true,
+            "label": "relates"
+          }
+        ],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badParentWord",
+      "source": "erDiagram\nA u to one B : relates\nRecovered",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "entities": [
+          {
+            "id": "n:A",
+            "name": "A",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:u",
+            "name": "u",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "n:Recovered",
+            "name": "Recovered",
+            "alias": "",
+            "attributes": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "relationships": [],
+        "subgraphs": [],
+        "classes": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

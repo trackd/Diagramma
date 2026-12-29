@@ -1,0 +1,81 @@
+
+namespace Diagramma.Mermaid;
+
+/// <summary>Colours and lines of an element. What is left out keeps the look of the theme.</summary>
+/// <remarks>Colours are numbers, <c>0xRRGGBB</c>.</remarks>
+public readonly record struct MermaidStyle {
+    private readonly int _fill, _stroke, _text; // one more than the colour, so that zero is none
+
+    /// <summary>The colour of the background.</summary>
+    public int? Fill { get => Get(_fill); init => _fill = Set(value); }
+
+    /// <summary>The colour of the outline, or of the line of an edge.</summary>
+    public int? Stroke { get => Get(_stroke); init => _stroke = Set(value); }
+
+    /// <summary>The colour of the text.</summary>
+    public int? Text { get => Get(_text); init => _text = Set(value); }
+
+    /// <summary>The width of the outline or line in pixels; 0 for the theme's.</summary>
+    public int StrokeWidth {
+        get;
+        init {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 100);
+            field = value;
+        }
+    }
+
+    /// <summary>Draws the outline or line dashed.</summary>
+    public bool Dashed { get; init; }
+
+    /// <summary>Draws the text bold.</summary>
+    public bool Bold { get; init; }
+
+    internal bool IsDefault => this == default;
+
+    internal void WriteTo(SourceText output) {
+        char separator = ' ';
+        WriteColor(output, ref separator, "fill:", _fill);
+        WriteColor(output, ref separator, "stroke:", _stroke);
+        WriteColor(output, ref separator, "color:", _text);
+        if (StrokeWidth > 0) {
+            output.Write(separator);
+            output.Write("stroke-width:");
+            output.Write(StrokeWidth);
+            output.Write("px");
+            separator = ',';
+        }
+        if (Dashed) {
+            output.Write(separator);
+            output.Write("stroke-dasharray:5 5");
+            separator = ',';
+        }
+        if (Bold) {
+            output.Write(separator);
+            output.Write("font-weight:bold");
+        }
+        output.Write('\n');
+    }
+
+    private static void WriteColor(SourceText output, ref char separator, string property, int stored) {
+        if (stored == 0)
+            return;
+        output.Write(separator);
+        output.Write(property);
+        output.Write('#');
+        Span<char> digits = stackalloc char[6];
+        _ = (stored - 1).TryFormat(digits, out _, "x6", CultureInfo.InvariantCulture);
+        output.Write(digits);
+        separator = ',';
+    }
+
+    private static int? Get(int stored) => stored == 0 ? null : stored - 1;
+
+    private static int Set(int? value) {
+        if (value is not { } color)
+            return 0;
+        ArgumentOutOfRangeException.ThrowIfNegative(color, nameof(value));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(color, 0xffffff, nameof(value));
+        return color + 1;
+    }
+}

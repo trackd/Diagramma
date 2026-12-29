@@ -1,0 +1,7 @@
+classDiagram
+direction BT
+Customer "1" --> "*" Order : places
+Order *-- LineItem
+Order o-- Coupon
+Order ..> Clock
+note for Order "Validated on save"

@@ -1,0 +1,14 @@
+C4Container
+direction LR
+System(a, "Alpha")
+System(b, "Beta")
+System(c, "Gamma")
+System_Boundary(g, "Services") {
+  direction TB
+  Container(web, "Web", "Browser")
+  Container(api, "API", ".NET")
+  ContainerDb(db, "Database", "SQL")
+}
+UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+Rel(a, b, "Uses")
+Rel(web, api, "Calls")

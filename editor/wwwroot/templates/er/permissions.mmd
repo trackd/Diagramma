@@ -1,0 +1,25 @@
+erDiagram
+  TENANT ||--|{ USER : employs
+  USER }|--o{ ROLE : holds
+  ROLE }o--|{ PERMISSION : grants
+  USER ||--o{ AUDIT_ENTRY : causes
+  USER {
+    uuid id PK
+    uuid tenant_id FK
+    string email UK
+    bool active
+  }
+  ROLE {
+    int id PK
+    string name
+  }
+  PERMISSION {
+    string code PK
+    string meaning
+  }
+  AUDIT_ENTRY {
+    bigint id PK
+    uuid user_id FK
+    datetime at
+    string action
+  }

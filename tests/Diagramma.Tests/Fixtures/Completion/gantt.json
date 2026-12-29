@@ -1,0 +1,1293 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "gantt\ntitle Release\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection Build\nCompile: done, compile, 2026-01-05, 2d\nTest: test, after compile, 3d\nShip: milestone, ship, after test, 0d",
+      "error": false,
+      "model": {
+        "source": "gantt\ntitle Release\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection Build\nCompile: done, compile, 2026-01-05, 2d\nTest: test, after compile, 3d\nShip: milestone, ship, after test, 0d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [
+          {
+            "ast": "s:Build",
+            "text": "Build"
+          }
+        ],
+        "tasks": [
+          {
+            "ast": "t:compile",
+            "id": "compile",
+            "text": "Compile",
+            "tags": [
+              "done"
+            ],
+            "fields": [
+              "compile",
+              "2026-01-05",
+              "2d"
+            ],
+            "end": "2d",
+            "range": {
+              "start": 72,
+              "end": 110
+            },
+            "dataRange": {
+              "start": 79,
+              "end": 110
+            },
+            "section": 0,
+            "start": "2026-01-05"
+          },
+          {
+            "ast": "t:test",
+            "id": "test",
+            "text": "Test",
+            "tags": [],
+            "fields": [
+              "test",
+              "after compile",
+              "3d"
+            ],
+            "end": "3d",
+            "range": {
+              "start": 111,
+              "end": 140
+            },
+            "dataRange": {
+              "start": 115,
+              "end": 140
+            },
+            "section": 0,
+            "start": "after compile",
+            "prevId": "compile"
+          },
+          {
+            "ast": "t:ship",
+            "id": "ship",
+            "text": "Ship",
+            "tags": [
+              "milestone"
+            ],
+            "fields": [
+              "ship",
+              "after test",
+              "0d"
+            ],
+            "end": "0d",
+            "range": {
+              "start": 141,
+              "end": 178
+            },
+            "dataRange": {
+              "start": 145,
+              "end": 178
+            },
+            "section": 0,
+            "start": "after test",
+            "prevId": "test"
+          }
+        ],
+        "clicks": [],
+        "warnings": [],
+        "title": "Release",
+        "titleAst": "st:2"
+      },
+      "scheduled": [
+        {
+          "id": "compile",
+          "label": "Compile",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-07T00:00:00.000"
+        },
+        {
+          "id": "test",
+          "label": "Test",
+          "start": "2026-01-07T00:00:00.000",
+          "end": "2026-01-10T00:00:00.000"
+        },
+        {
+          "id": "ship",
+          "label": "Ship",
+          "start": "2026-01-10T00:00:00.000",
+          "end": "2026-01-10T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "explicitEnd",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nTask: task, 2026-01-05, 2026-01-08",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nTask: task, 2026-01-05, 2026-01-08",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:task",
+            "id": "task",
+            "text": "Task",
+            "tags": [],
+            "fields": [
+              "task",
+              "2026-01-05",
+              "2026-01-08"
+            ],
+            "end": "2026-01-08",
+            "range": {
+              "start": 44,
+              "end": 78
+            },
+            "dataRange": {
+              "start": 48,
+              "end": 78
+            },
+            "start": "2026-01-05"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "task",
+          "label": "Task",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-08T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "tags",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nDone: done, doneid, 2026-01-05, 1d\nActive: active, crit, activeid, after doneid, 2d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nDone: done, doneid, 2026-01-05, 1d\nActive: active, crit, activeid, after doneid, 2d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:doneid",
+            "id": "doneid",
+            "text": "Done",
+            "tags": [
+              "done"
+            ],
+            "fields": [
+              "doneid",
+              "2026-01-05",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 44,
+              "end": 78
+            },
+            "dataRange": {
+              "start": 48,
+              "end": 78
+            },
+            "start": "2026-01-05"
+          },
+          {
+            "ast": "t:activeid",
+            "id": "activeid",
+            "text": "Active",
+            "tags": [
+              "active",
+              "crit"
+            ],
+            "fields": [
+              "activeid",
+              "after doneid",
+              "2d"
+            ],
+            "end": "2d",
+            "range": {
+              "start": 79,
+              "end": 127
+            },
+            "dataRange": {
+              "start": 85,
+              "end": 127
+            },
+            "start": "after doneid",
+            "prevId": "doneid"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "doneid",
+          "label": "Done",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-06T00:00:00.000"
+        },
+        {
+          "id": "activeid",
+          "label": "Active",
+          "start": "2026-01-06T00:00:00.000",
+          "end": "2026-01-08T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "multipleAfter",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, 2d\nB: b, 2026-01-05, 4d\nC: c, after a b, 1d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, 2d\nB: b, 2026-01-05, 4d\nC: c, after a b, 1d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-05",
+              "2d"
+            ],
+            "end": "2d",
+            "range": {
+              "start": 44,
+              "end": 64
+            },
+            "dataRange": {
+              "start": 45,
+              "end": 64
+            },
+            "start": "2026-01-05"
+          },
+          {
+            "ast": "t:b",
+            "id": "b",
+            "text": "B",
+            "tags": [],
+            "fields": [
+              "b",
+              "2026-01-05",
+              "4d"
+            ],
+            "end": "4d",
+            "range": {
+              "start": 65,
+              "end": 85
+            },
+            "dataRange": {
+              "start": 66,
+              "end": 85
+            },
+            "start": "2026-01-05",
+            "prevId": "a"
+          },
+          {
+            "ast": "t:c",
+            "id": "c",
+            "text": "C",
+            "tags": [],
+            "fields": [
+              "c",
+              "after a b",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 86,
+              "end": 105
+            },
+            "dataRange": {
+              "start": 87,
+              "end": 105
+            },
+            "start": "after a b",
+            "prevId": "b"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "a",
+          "label": "A",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-07T00:00:00.000"
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-09T00:00:00.000"
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "start": "2026-01-09T00:00:00.000",
+          "end": "2026-01-10T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "implicit",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, 2d\nB: 3d\nC: 1d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, 2d\nB: 3d\nC: 1d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-05",
+              "2d"
+            ],
+            "end": "2d",
+            "range": {
+              "start": 44,
+              "end": 64
+            },
+            "dataRange": {
+              "start": 45,
+              "end": 64
+            },
+            "start": "2026-01-05"
+          },
+          {
+            "ast": "t:task1",
+            "id": "task1",
+            "text": "B",
+            "tags": [],
+            "fields": [
+              "3d"
+            ],
+            "end": "3d",
+            "range": {
+              "start": 65,
+              "end": 70
+            },
+            "dataRange": {
+              "start": 66,
+              "end": 70
+            },
+            "prevId": "a"
+          },
+          {
+            "ast": "t:task2",
+            "id": "task2",
+            "text": "C",
+            "tags": [],
+            "fields": [
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 71,
+              "end": 76
+            },
+            "dataRange": {
+              "start": 72,
+              "end": 76
+            },
+            "prevId": "task1"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "a",
+          "label": "A",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-07T00:00:00.000"
+        },
+        {
+          "id": "task1",
+          "label": "B",
+          "start": "2026-01-07T00:00:00.000",
+          "end": "2026-01-10T00:00:00.000"
+        },
+        {
+          "id": "task2",
+          "label": "C",
+          "start": "2026-01-10T00:00:00.000",
+          "end": "2026-01-11T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "until",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, until b\nB: b, 2026-01-08, 2d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, until b\nB: b, 2026-01-08, 2d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-05",
+              "until b"
+            ],
+            "end": "until b",
+            "range": {
+              "start": 44,
+              "end": 69
+            },
+            "dataRange": {
+              "start": 45,
+              "end": 69
+            },
+            "start": "2026-01-05"
+          },
+          {
+            "ast": "t:b",
+            "id": "b",
+            "text": "B",
+            "tags": [],
+            "fields": [
+              "b",
+              "2026-01-08",
+              "2d"
+            ],
+            "end": "2d",
+            "range": {
+              "start": 70,
+              "end": 90
+            },
+            "dataRange": {
+              "start": 71,
+              "end": 90
+            },
+            "start": "2026-01-08",
+            "prevId": "a"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "a",
+          "label": "A",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-08T00:00:00.000"
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "start": "2026-01-08T00:00:00.000",
+          "end": "2026-01-10T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "weekends",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nexcludes weekends\nA: a, 2026-01-09, 2d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nexcludes weekends\nA: a, 2026-01-09, 2d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [
+          "weekends"
+        ],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-09",
+              "2d"
+            ],
+            "end": "2d",
+            "range": {
+              "start": 62,
+              "end": 82
+            },
+            "dataRange": {
+              "start": 63,
+              "end": 82
+            },
+            "start": "2026-01-09"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "a",
+          "label": "A",
+          "start": "2026-01-09T00:00:00.000",
+          "end": "2026-01-13T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "includes",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nexcludes weekends\nincludes 2026-01-10\nA: a, 2026-01-09, 2d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nexcludes weekends\nincludes 2026-01-10\nA: a, 2026-01-09, 2d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [
+          "2026-01-10"
+        ],
+        "excludes": [
+          "weekends"
+        ],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-09",
+              "2d"
+            ],
+            "end": "2d",
+            "range": {
+              "start": 82,
+              "end": 102
+            },
+            "dataRange": {
+              "start": 83,
+              "end": 102
+            },
+            "start": "2026-01-09"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "a",
+          "label": "A",
+          "start": "2026-01-09T00:00:00.000",
+          "end": "2026-01-11T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "inclusive",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\ninclusiveEndDates\nA: a, 2026-01-05, 2026-01-07",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\ninclusiveEndDates\nA: a, 2026-01-05, 2026-01-07",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": true,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-05",
+              "2026-01-07"
+            ],
+            "end": "2026-01-07",
+            "range": {
+              "start": 62,
+              "end": 90
+            },
+            "dataRange": {
+              "start": 63,
+              "end": 90
+            },
+            "start": "2026-01-05"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "a",
+          "label": "A",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-08T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "sections",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection First\nA: a, 2026-01-05, 1d\nsection Second\nB: b, after a, 1d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection First\nA: a, 2026-01-05, 1d\nsection Second\nB: b, after a, 1d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [
+          {
+            "ast": "s:First",
+            "text": "First"
+          },
+          {
+            "ast": "s:Second",
+            "text": "Second"
+          }
+        ],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-05",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 58,
+              "end": 78
+            },
+            "dataRange": {
+              "start": 59,
+              "end": 78
+            },
+            "section": 0,
+            "start": "2026-01-05"
+          },
+          {
+            "ast": "t:b",
+            "id": "b",
+            "text": "B",
+            "tags": [],
+            "fields": [
+              "b",
+              "after a",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 94,
+              "end": 111
+            },
+            "dataRange": {
+              "start": 95,
+              "end": 111
+            },
+            "section": 1,
+            "start": "after a",
+            "prevId": "a"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "a",
+          "label": "A",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-06T00:00:00.000"
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "start": "2026-01-06T00:00:00.000",
+          "end": "2026-01-07T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "repeated",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, 1d\nB: a, 2026-01-06, 1d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, 1d\nB: a, 2026-01-06, 1d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-05",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 44,
+              "end": 64
+            },
+            "dataRange": {
+              "start": 45,
+              "end": 64
+            },
+            "start": "2026-01-05"
+          },
+          {
+            "ast": "t:a@2",
+            "id": "a",
+            "text": "B",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-06",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 65,
+              "end": 85
+            },
+            "dataRange": {
+              "start": 66,
+              "end": 85
+            },
+            "start": "2026-01-06",
+            "prevId": "a"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "a",
+          "label": "A",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-06T00:00:00.000"
+        },
+        {
+          "id": "a",
+          "label": "B",
+          "start": "2026-01-06T00:00:00.000",
+          "end": "2026-01-07T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "duplicateDependency",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, 1d\nB: a, 2026-01-06, 1d\nC: c, after a, 1d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, 2026-01-05, 1d\nB: a, 2026-01-06, 1d\nC: c, after a, 1d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-05",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 44,
+              "end": 64
+            },
+            "dataRange": {
+              "start": 45,
+              "end": 64
+            },
+            "start": "2026-01-05"
+          },
+          {
+            "ast": "t:a@2",
+            "id": "a",
+            "text": "B",
+            "tags": [],
+            "fields": [
+              "a",
+              "2026-01-06",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 65,
+              "end": 85
+            },
+            "dataRange": {
+              "start": 66,
+              "end": 85
+            },
+            "start": "2026-01-06",
+            "prevId": "a"
+          },
+          {
+            "ast": "t:c",
+            "id": "c",
+            "text": "C",
+            "tags": [],
+            "fields": [
+              "c",
+              "after a",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 86,
+              "end": 103
+            },
+            "dataRange": {
+              "start": 87,
+              "end": 103
+            },
+            "start": "after a",
+            "prevId": "a"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      },
+      "scheduled": [
+        {
+          "id": "a",
+          "label": "A",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-06T00:00:00.000"
+        },
+        {
+          "id": "a",
+          "label": "B",
+          "start": "2026-01-06T00:00:00.000",
+          "end": "2026-01-07T00:00:00.000"
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "start": "2026-01-07T00:00:00.000",
+          "end": "2026-01-08T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, after missing, 1d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, after missing, 1d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "after missing",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 44,
+              "end": 67
+            },
+            "dataRange": {
+              "start": 45,
+              "end": 67
+            },
+            "start": "after missing"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "cycle",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, after b, 1d\nB: b, after a, 1d",
+      "error": false,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nA: a, after b, 1d\nB: b, after a, 1d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:a",
+            "id": "a",
+            "text": "A",
+            "tags": [],
+            "fields": [
+              "a",
+              "after b",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 44,
+              "end": 61
+            },
+            "dataRange": {
+              "start": 45,
+              "end": 61
+            },
+            "start": "after b"
+          },
+          {
+            "ast": "t:b",
+            "id": "b",
+            "text": "B",
+            "tags": [],
+            "fields": [
+              "b",
+              "after a",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 62,
+              "end": 79
+            },
+            "dataRange": {
+              "start": 63,
+              "end": 79
+            },
+            "start": "after a",
+            "prevId": "a"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nWrong\nRecovered: r, 2026-01-05, 1d",
+      "error": true,
+      "model": {
+        "source": "gantt\ndateFormat YYYY-MM-DD\ntodayMarker off\nWrong\nRecovered: r, 2026-01-05, 1d",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:r",
+            "id": "r",
+            "text": "Recovered",
+            "tags": [],
+            "fields": [
+              "r",
+              "2026-01-05",
+              "1d"
+            ],
+            "end": "1d",
+            "range": {
+              "start": 50,
+              "end": 78
+            },
+            "dataRange": {
+              "start": 59,
+              "end": 78
+            },
+            "start": "2026-01-05"
+          }
+        ],
+        "clicks": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "gantt\naccTitle: Access\naccDescr: Description\ntitle Release\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection Build\nCompile: done, compile, 2026-01-05, 2d\nTest: test, after compile, 3d\nShip: milestone, ship, after test, 0d",
+      "error": false,
+      "model": {
+        "source": "gantt\naccTitle: Access\naccDescr: Description\ntitle Release\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection Build\nCompile: done, compile, 2026-01-05, 2d\nTest: test, after compile, 3d\nShip: milestone, ship, after test, 0d",
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "dateFormat": "YYYY-MM-DD",
+        "axisFormat": "",
+        "todayMarker": "off",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [
+          {
+            "ast": "s:Build",
+            "text": "Build"
+          }
+        ],
+        "tasks": [
+          {
+            "ast": "t:compile",
+            "id": "compile",
+            "text": "Compile",
+            "tags": [
+              "done"
+            ],
+            "fields": [
+              "compile",
+              "2026-01-05",
+              "2d"
+            ],
+            "end": "2d",
+            "range": {
+              "start": 111,
+              "end": 149
+            },
+            "dataRange": {
+              "start": 118,
+              "end": 149
+            },
+            "section": 0,
+            "start": "2026-01-05"
+          },
+          {
+            "ast": "t:test",
+            "id": "test",
+            "text": "Test",
+            "tags": [],
+            "fields": [
+              "test",
+              "after compile",
+              "3d"
+            ],
+            "end": "3d",
+            "range": {
+              "start": 150,
+              "end": 179
+            },
+            "dataRange": {
+              "start": 154,
+              "end": 179
+            },
+            "section": 0,
+            "start": "after compile",
+            "prevId": "compile"
+          },
+          {
+            "ast": "t:ship",
+            "id": "ship",
+            "text": "Ship",
+            "tags": [
+              "milestone"
+            ],
+            "fields": [
+              "ship",
+              "after test",
+              "0d"
+            ],
+            "end": "0d",
+            "range": {
+              "start": 180,
+              "end": 217
+            },
+            "dataRange": {
+              "start": 184,
+              "end": 217
+            },
+            "section": 0,
+            "start": "after test",
+            "prevId": "test"
+          }
+        ],
+        "clicks": [],
+        "warnings": [],
+        "title": "Release",
+        "titleAst": "st:4"
+      },
+      "scheduled": [
+        {
+          "id": "compile",
+          "label": "Compile",
+          "start": "2026-01-05T00:00:00.000",
+          "end": "2026-01-07T00:00:00.000"
+        },
+        {
+          "id": "test",
+          "label": "Test",
+          "start": "2026-01-07T00:00:00.000",
+          "end": "2026-01-10T00:00:00.000"
+        },
+        {
+          "id": "ship",
+          "label": "Ship",
+          "start": "2026-01-10T00:00:00.000",
+          "end": "2026-01-10T00:00:00.000"
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "source": "gantt",
+      "error": false,
+      "model": {
+        "source": "gantt",
+        "accTitle": "",
+        "accDescr": "",
+        "dateFormat": "",
+        "axisFormat": "",
+        "todayMarker": "",
+        "includes": [],
+        "excludes": [],
+        "inclusiveEndDates": false,
+        "topAxis": false,
+        "weekend": "saturday",
+        "sections": [],
+        "tasks": [],
+        "clicks": [],
+        "warnings": []
+      }
+    }
+  ]
+}

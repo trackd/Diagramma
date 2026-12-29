@@ -1,0 +1,191 @@
+// The designer: every change by mouse and by keyboard, for each type that can be changed by hand.
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { start } from './page.mjs';
+
+let site;
+before(async () => { site = await start(); }, { timeout: 600_000 });
+after(() => site?.stop());
+const it = (name, work) => test(name, { timeout: 25_000 }, work);
+
+// One small diagram per type: `a` and `b` are drawn words of two elements that a link joins, `kind` another kind of element, `link` another line.
+const types = {
+    flowchart: { source: 'flowchart LR\n  %% kept\n  a[Alpha] --> b[Beta]\n  c[Gamma]\n', a: 'Alpha', b: 'Beta', c: 'Gamma', kind: 'Decision', kindText: /b\{Beta\}|shape: diam/, line: 'Dotted arrow', lineText: /-\.->/ },
+    sequence: { source: 'sequenceDiagram\n  %% kept\n  participant Alpha\n  participant Beta\n  participant Gamma\n  Alpha->>Beta: Hello\n', a: 'Alpha', b: 'Beta', c: 'Gamma', kind: 'Actor', kindText: /actor Beta/, line: 'Reply', lineText: /Alpha-->>Beta/ },
+    class: { source: 'classDiagram\n  %% kept\n  class Alpha\n  class Beta\n  class Gamma\n  Alpha --> Beta\n', a: 'Alpha', b: 'Beta', c: 'Gamma', kind: 'Interface', kindText: /<<interface>>/i, line: 'Composition', lineText: /Alpha \*-- Beta/ },
+    state: { source: 'stateDiagram-v2\n  %% kept\n  Alpha --> Beta\n  Beta --> Gamma\n', a: 'Alpha', b: 'Beta', c: 'Gamma', kind: 'Choice', kindText: /<<choice>>/ },
+    er: { source: 'erDiagram\n  %% kept\n  ALPHA ||--o{ BETA : has\n  GAMMA {\n    int id\n  }\n', a: 'ALPHA', b: 'BETA', c: 'GAMMA', line: 'One to one', lineText: /ALPHA \|\|--\|\| BETA/ },
+};
+const only = process.env.EDITOR_TYPES?.split(',');
+const handle = async (page, from) => {
+    await from.hover();
+    await page.waitForSelector('.handle');
+    const box = await page.locator('.handle').last().boundingBox();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+for (const [type, one] of Object.entries(types)) {
+    if (only && !only.includes(type)) continue;
+    const open = () => site.open({ source: one.source });
+
+    it(`${type}: add with the palette, name it, undo in one step each`, async () => {
+        const at = await open(), { page } = at;
+        await page.locator('.palette-item').first().click();
+        await page.locator('.rename').fill('Delta');
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => /Delta/.test(document.getElementById('source').value));
+        await at.drawn();
+        assert.match(await at.source(), /%% kept/);
+        await page.keyboard.press('Control+z');
+        await page.keyboard.press('Control+z');
+        await at.drawn();
+        assert.equal(await at.source(), one.source);
+        await at.close();
+    });
+
+    it(`${type}: drag from one element to another to connect`, async () => {
+        const at = await open(), { page } = at;
+        const hover = async () => { const p = await at.at(one.b); await page.mouse.move(p.x, p.y); };
+        await at.drag(await handle(page, { hover }), await at.at(one.c));
+        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        await at.drawn();
+        const line = (await at.source()).split('\n').find(l => l.includes(type === 'flowchart' ? 'b' : one.b) && l.includes(type === 'flowchart' ? 'c' : one.c) && /--|->/.test(l));
+        assert.ok(line, await at.source());
+        await at.close();
+    });
+
+    it(`${type}: double click renames in place`, async () => {
+        const at = await open(), { page } = at;
+        await at.doubleClick(one.a);
+        await page.locator('.rename').fill('Omega');
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => /Omega/.test(document.getElementById('source').value));
+        await at.drawn();
+        await at.at('Omega');
+        assert.match(await at.source(), /%% kept/);
+        await at.close();
+    });
+
+    if (one.kind) it(`${type}: another kind from the toolbar`, async () => {
+        const at = await open(), { page } = at;
+        await at.click(one.b);
+        await page.locator('#tools .tool').first().click();
+        await page.locator('.shape-menu').getByRole('menuitemradio', { name: one.kind, exact: true }).click();
+        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        assert.match(await at.source(), one.kindText);
+        await at.drawn();
+        await at.close();
+    });
+
+    if (one.line) it(`${type}: another line, then turned around`, async () => {
+        const at = await open(), { page } = at;
+        const a = await at.at(one.a);
+        await page.mouse.click(a.x, a.y);
+        await page.locator('.link-list button').first().click();
+        await page.locator('#tools .tool').first().click();
+        await page.locator('.line-menu').getByRole('menuitemradio', { name: one.line, exact: true }).click();
+        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        assert.match(await at.source(), one.lineText);
+        await at.drawn();
+        const before = await at.source();
+        await page.locator('#tools').getByRole('button', { name: 'Turn around' }).click();
+        await page.waitForFunction(old => document.getElementById('source').value !== old, before);
+        await at.drawn();
+        await at.close();
+    });
+
+    it(`${type}: delete, with the mouse and with the key`, async () => {
+        const at = await open(), { page } = at;
+        await at.click(one.b);
+        await page.locator('#tools').getByRole('button', { name: 'Delete' }).click();
+        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        await at.drawn();
+        await assert.rejects(at.at(one.b));
+        await page.keyboard.press('Control+z');
+        await at.drawn();
+        assert.equal(await at.source(), one.source);
+        await at.click(one.c);
+        await page.keyboard.press('Delete');
+        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        await at.drawn();
+        await assert.rejects(at.at(one.c));
+        await at.close();
+    });
+
+    it(`${type}: only the keyboard: select, rename, add connected, connect, let go`, async () => {
+        const at = await open(), { page } = at;
+        await page.focus('#stage');
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(() => document.querySelector('.marks .selected'));
+        await page.keyboard.press('Enter');
+        await page.locator('.rename').fill('Sigma');
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => /Sigma/.test(document.getElementById('source').value));
+        await at.drawn();
+        const count = await page.evaluate(() => document.getElementById('source').value.length);
+        await page.keyboard.press('Tab');
+        await page.locator('.rename').fill('Theta');
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => /Theta/.test(document.getElementById('source').value));
+        await at.drawn();
+        assert.ok((await at.source()).length > count);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('.marks .selected').count(), 0);
+        await at.close();
+    });
+}
+
+it('flowchart: colour, group and a shape dropped on an element', async () => {
+    const at = await site.open({ source: types.flowchart.source }), { page } = at;
+    await at.click('Alpha');
+    await page.getByRole('button', { name: 'Colour' }).click();
+    await page.getByRole('menuitem', { name: 'Green', exact: true }).click();
+    await page.waitForFunction(() => /#d3f2d9/i.test(document.getElementById('source').value));
+    await at.drawn();
+    await page.locator('#tools').getByRole('button', { name: 'Group' }).click();
+    await page.getByPlaceholder('New group').fill('Front');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /subgraph[^]*Front[^]*end/.test(document.getElementById('source').value));
+    await at.drawn();
+    await page.keyboard.press('Control+z');
+    await at.drawn();
+    assert.doesNotMatch(await at.source(), /subgraph/, 'a new group and the move into it are one step');
+    const box = await page.locator('.palette-item[data-kind=cyl]').boundingBox();
+    await at.drag({ x: box.x + 15, y: box.y + 12 }, await at.at('Gamma'));
+    await page.locator('.rename').fill('Store');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Store/.test(document.getElementById('source').value));
+    await at.drawn();
+    assert.match(await at.source(), /c --> \w+/);
+    await at.close();
+});
+
+it('sequence: a message is put where it is dropped', { skip: only && !only.includes('sequence') }, async () => {
+    const at = await site.open({ source: 'sequenceDiagram\n  participant Alpha\n  participant Beta\n  Alpha->>Beta: One\n  Beta-->>Alpha: Two\n' }), { page } = at;
+    const one = await at.at('One'), two = await at.at('Two'), beta = await at.at('Beta'), alpha = await at.at('Alpha'), y = (one.y + two.y) / 2 + 8;
+    await page.mouse.move(alpha.x, y);
+    await at.drag({ x: alpha.x, y }, { x: beta.x, y: y + 2 });
+    await page.locator('.rename').fill('Between');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /One\n[^\n]*Between\n[^\n]*Two/.test(document.getElementById('source').value));
+    await at.close();
+});
+
+it('a click in the drawing marks the code, and the caret in the code marks the drawing', async () => {
+    const at = await site.open({ source: types.flowchart.source }), { page } = at;
+    await at.click('Beta');
+    assert.equal(await page.evaluate(() => { const s = document.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), 'b[Beta]');
+    await page.locator('#source').focus();
+    await page.evaluate(() => document.getElementById('source').setSelectionRange(29, 29));
+    await page.waitForFunction(() => document.querySelector('#details textarea')?.value === 'Alpha');
+    await at.close();
+});
+
+it('a type that is changed in its text says so, and a click finds the text', async () => {
+    const at = await site.open({ source: 'pie title Fruit\n  "Pears" : 3\n  "Plums" : 5\n' }), { page } = at;
+    assert.equal(await page.locator('#palette').isVisible(), false);
+    assert.match(await page.locator('#status').innerText(), /in the code/);
+    await at.click('Pears');
+    assert.match(await page.evaluate(() => { const s = document.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), /Pears/);
+    await at.close();
+});

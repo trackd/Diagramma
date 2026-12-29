@@ -1,0 +1,2542 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "requirementDiagram\nrequirement Need {\n id: R1\n text: \"Clear behavior\"\n risk: low\n verifymethod: test\n}\nelement System {\n type: \"Application\"\n docref: \"design.md\"\n}\nSystem - satisfies -> Need",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 102
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "R1",
+            "text": "Clear behavior",
+            "risk": "Low",
+            "verifyMethod": "Test"
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:System",
+            "name": "System",
+            "range": {
+              "start": 103,
+              "end": 163
+            },
+            "nameRange": {
+              "start": 111,
+              "end": 117
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "Application",
+            "docRef": "design.md"
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:System->Need",
+            "kind": "satisfies",
+            "src": "System",
+            "dst": "Need",
+            "from": "element:System",
+            "to": "requirement:Need",
+            "range": {
+              "start": 164,
+              "end": 190
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeatedField",
+      "source": "requirementDiagram\nrequirement Need {\n id: R1\n id: R2\n text: First\n text: Last\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 80
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "R1",
+            "text": "First",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeatedDefinition",
+      "source": "requirementDiagram\nrequirement Need {\n id: R1\n}\nrequirement Need {\n id: R2\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 47
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "R1",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "REQUIREMENT_DUPLICATE",
+            "message": "The requirement \"Need\" is defined again: the earlier definition is kept, and this one is left out.",
+            "range": {
+              "start": 48,
+              "end": 76
+            },
+            "related": [
+              {
+                "message": "The requirement \"Need\" is defined again: the earlier definition is kept, and this one is left out.",
+                "range": {
+                  "start": 48,
+                  "end": 76
+                }
+              },
+              {
+                "message": "Earlier definition of \"Need\".",
+                "range": {
+                  "start": 19,
+                  "end": 47
+                }
+              }
+            ],
+            "astIds": [
+              "requirement:Need@2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sharedName",
+      "source": "requirementDiagram\nelement Shared {\n}\nrequirement Shared {\n}\nrequirement Other {\n}\nShared - traces -> Other",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Shared",
+            "name": "Shared",
+            "range": {
+              "start": 38,
+              "end": 60
+            },
+            "nameRange": {
+              "start": 50,
+              "end": 56
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          },
+          {
+            "ast": "requirement:Other",
+            "name": "Other",
+            "range": {
+              "start": 61,
+              "end": 82
+            },
+            "nameRange": {
+              "start": 73,
+              "end": 78
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:Shared",
+            "name": "Shared",
+            "range": {
+              "start": 19,
+              "end": 37
+            },
+            "nameRange": {
+              "start": 27,
+              "end": 33
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 2,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:Shared->Other",
+            "kind": "traces",
+            "src": "Shared",
+            "dst": "Other",
+            "from": "requirement:Shared",
+            "to": "requirement:Other",
+            "range": {
+              "start": 83,
+              "end": 107
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "REQUIREMENT_SHARED_NAME",
+            "message": "A requirement and an element are both named \"Shared\": both are drawn, and relations, `style` and `class` naming \"Shared\" reach the requirement.",
+            "range": {
+              "start": 38,
+              "end": 60
+            },
+            "related": [
+              {
+                "message": "A requirement and an element are both named \"Shared\": both are drawn, and relations, `style` and `class` naming \"Shared\" reach the requirement.",
+                "range": {
+                  "start": 38,
+                  "end": 60
+                }
+              },
+              {
+                "message": "Other definition of \"Shared\".",
+                "range": {
+                  "start": 19,
+                  "end": 37
+                }
+              }
+            ],
+            "astIds": [
+              "requirement:Shared"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "source": "requirementDiagram\nrequirement Need {\n}\nNeed - satisfies -> Missing",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 39
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [
+          {
+            "ast": "relation:Need->Missing",
+            "kind": "satisfies",
+            "src": "Need",
+            "dst": "Missing",
+            "from": "requirement:Need",
+            "range": {
+              "start": 40,
+              "end": 67
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "REQUIREMENT_UNKNOWN_NODE",
+            "message": "The relation from \"Need\" to \"Missing\" names \"Missing\", which no requirement or element is called: it is left out of the drawing.",
+            "range": {
+              "start": 40,
+              "end": 67
+            },
+            "related": [
+              {
+                "message": "The relation from \"Need\" to \"Missing\" names \"Missing\", which no requirement or element is called: it is left out of the drawing.",
+                "range": {
+                  "start": 40,
+                  "end": 67
+                }
+              }
+            ],
+            "astIds": [
+              "relation:Need->Missing"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "forward",
+      "source": "requirementDiagram\nSystem - satisfies -> Need\nrequirement Need {\n}\nelement System {\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 46,
+              "end": 66
+            },
+            "nameRange": {
+              "start": 58,
+              "end": 62
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:System",
+            "name": "System",
+            "range": {
+              "start": 67,
+              "end": 85
+            },
+            "nameRange": {
+              "start": 75,
+              "end": 81
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:System->Need",
+            "kind": "satisfies",
+            "src": "System",
+            "dst": "Need",
+            "from": "element:System",
+            "to": "requirement:Need",
+            "range": {
+              "start": 19,
+              "end": 45
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "quotedNames",
+      "source": "requirementDiagram\nrequirement \"Clear need\" {\n text: \"Readable result\"\n}\nelement \"Main system\" {\n}\n\"Main system\" - satisfies -> \"Clear need\"",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Clear need",
+            "name": "Clear need",
+            "range": {
+              "start": 19,
+              "end": 72
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 43
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "Readable result",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:Main system",
+            "name": "Main system",
+            "range": {
+              "start": 73,
+              "end": 98
+            },
+            "nameRange": {
+              "start": 81,
+              "end": 94
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:Main system->Clear need",
+            "kind": "satisfies",
+            "src": "Main system",
+            "dst": "Clear need",
+            "from": "element:Main system",
+            "to": "requirement:Clear need",
+            "range": {
+              "start": 99,
+              "end": 140
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "requirementDiagram\naccTitle: Access\naccDescr: Description\nrequirement Need {\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 58,
+              "end": 78
+            },
+            "nameRange": {
+              "start": 70,
+              "end": 74
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badField",
+      "source": "requirementDiagram\nrequirement Need {\n wrong: value\n}\nrequirement Recovered {\n}",
+      "error": true,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 53
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          },
+          {
+            "ast": "requirement:Recovered",
+            "name": "Recovered",
+            "range": {
+              "start": 54,
+              "end": 79
+            },
+            "nameRange": {
+              "start": 66,
+              "end": 75
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badRisk",
+      "source": "requirementDiagram\nrequirement Need {\n risk: enormous\n}\nrequirement Recovered {\n}",
+      "error": true,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 55
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          },
+          {
+            "ast": "requirement:Recovered",
+            "name": "Recovered",
+            "range": {
+              "start": 56,
+              "end": 81
+            },
+            "nameRange": {
+              "start": 68,
+              "end": 77
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badRelation",
+      "source": "requirementDiagram\nrequirement Need {\n}\nNeed - wrong -> Need\nrequirement Recovered {\n}",
+      "error": true,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 39
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          },
+          {
+            "ast": "requirement:Recovered",
+            "name": "Recovered",
+            "range": {
+              "start": 61,
+              "end": 86
+            },
+            "nameRange": {
+              "start": 73,
+              "end": 82
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "requirement",
+      "source": "requirementDiagram\nrequirement Need {\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 39
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "functionalRequirement",
+      "source": "requirementDiagram\nfunctionalRequirement Need {\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 49
+            },
+            "nameRange": {
+              "start": 41,
+              "end": 45
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Functional Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "interfaceRequirement",
+      "source": "requirementDiagram\ninterfaceRequirement Need {\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 48
+            },
+            "nameRange": {
+              "start": 40,
+              "end": 44
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Interface Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "performanceRequirement",
+      "source": "requirementDiagram\nperformanceRequirement Need {\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 42,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Performance Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "physicalRequirement",
+      "source": "requirementDiagram\nphysicalRequirement Need {\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 47
+            },
+            "nameRange": {
+              "start": 39,
+              "end": 43
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Physical Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "designConstraint",
+      "source": "requirementDiagram\ndesignConstraint Need {\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 44
+            },
+            "nameRange": {
+              "start": 36,
+              "end": 40
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Design Constraint",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "element",
+      "source": "requirementDiagram\nelement Need {\n}",
+      "error": false,
+      "model": {
+        "requirements": [],
+        "elements": [
+          {
+            "ast": "element:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 35
+            },
+            "nameRange": {
+              "start": 27,
+              "end": 31
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "containsfalse",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nB - contains -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "contains",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 68
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "containstrue",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nA <- contains - B",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "contains",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 68
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "copiesfalse",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nB - copies -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "copies",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 66
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "copiestrue",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nA <- copies - B",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "copies",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 66
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "derivesfalse",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nB - derives -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "derives",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 67
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "derivestrue",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nA <- derives - B",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "derives",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 67
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "satisfiesfalse",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nB - satisfies -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "satisfies",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 69
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "satisfiestrue",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nA <- satisfies - B",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "satisfies",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 69
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "verifiesfalse",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nB - verifies -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "verifies",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 68
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "verifiestrue",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nA <- verifies - B",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "verifies",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 68
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "refinesfalse",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nB - refines -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "refines",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 67
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "refinestrue",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nA <- refines - B",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "refines",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 67
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "tracesfalse",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nB - traces -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "traces",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 66
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "tracestrue",
+      "source": "requirementDiagram\nrequirement A {\n}\nelement B {\n}\nA <- traces - B",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 19,
+              "end": 36
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 32
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 37,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 45,
+              "end": 46
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "traces",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 51,
+              "end": 66
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionTB",
+      "source": "requirementDiagram\ndirection TB\nrequirement A {\n}\nelement B {\n}\nB - traces -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 32,
+              "end": 49
+            },
+            "nameRange": {
+              "start": 44,
+              "end": 45
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 50,
+              "end": 63
+            },
+            "nameRange": {
+              "start": 58,
+              "end": 59
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "traces",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 64,
+              "end": 79
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionBT",
+      "source": "requirementDiagram\ndirection BT\nrequirement A {\n}\nelement B {\n}\nB - traces -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 32,
+              "end": 49
+            },
+            "nameRange": {
+              "start": 44,
+              "end": 45
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 50,
+              "end": 63
+            },
+            "nameRange": {
+              "start": 58,
+              "end": 59
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "traces",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 64,
+              "end": 79
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "BT",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionLR",
+      "source": "requirementDiagram\ndirection LR\nrequirement A {\n}\nelement B {\n}\nB - traces -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 32,
+              "end": 49
+            },
+            "nameRange": {
+              "start": 44,
+              "end": 45
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 50,
+              "end": 63
+            },
+            "nameRange": {
+              "start": 58,
+              "end": 59
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "traces",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 64,
+              "end": 79
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "directionRL",
+      "source": "requirementDiagram\ndirection RL\nrequirement A {\n}\nelement B {\n}\nB - traces -> A",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:A",
+            "name": "A",
+            "range": {
+              "start": 32,
+              "end": 49
+            },
+            "nameRange": {
+              "start": 44,
+              "end": 45
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [
+          {
+            "ast": "element:B",
+            "name": "B",
+            "range": {
+              "start": 50,
+              "end": 63
+            },
+            "nameRange": {
+              "start": 58,
+              "end": 59
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 1,
+            "type": "",
+            "docRef": ""
+          }
+        ],
+        "relations": [
+          {
+            "ast": "relation:B->A",
+            "kind": "traces",
+            "src": "B",
+            "dst": "A",
+            "from": "element:B",
+            "to": "requirement:A",
+            "range": {
+              "start": 64,
+              "end": 79
+            }
+          }
+        ],
+        "classes": [],
+        "direction": "RL",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "risklow",
+      "source": "requirementDiagram\nrequirement Need {\n risk: low\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 50
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "Low",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "riskmedium",
+      "source": "requirementDiagram\nrequirement Need {\n risk: medium\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 53
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "Medium",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "riskhigh",
+      "source": "requirementDiagram\nrequirement Need {\n risk: high\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 51
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "High",
+            "verifyMethod": ""
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "verifyanalysis",
+      "source": "requirementDiagram\nrequirement Need {\n verifymethod: analysis\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 63
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": "Analysis"
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "verifyinspection",
+      "source": "requirementDiagram\nrequirement Need {\n verifymethod: inspection\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 65
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": "Inspection"
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "verifytest",
+      "source": "requirementDiagram\nrequirement Need {\n verifymethod: test\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 59
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": "Test"
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "verifydemonstration",
+      "source": "requirementDiagram\nrequirement Need {\n verifymethod: demonstration\n}",
+      "error": false,
+      "model": {
+        "requirements": [
+          {
+            "ast": "requirement:Need",
+            "name": "Need",
+            "range": {
+              "start": 19,
+              "end": 68
+            },
+            "nameRange": {
+              "start": 31,
+              "end": 35
+            },
+            "classes": [
+              "default"
+            ],
+            "styles": [],
+            "slot": 0,
+            "kind": "Requirement",
+            "requirementId": "",
+            "text": "",
+            "risk": "",
+            "verifyMethod": "Demonstration"
+          }
+        ],
+        "elements": [],
+        "relations": [],
+        "classes": [],
+        "direction": "TB",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

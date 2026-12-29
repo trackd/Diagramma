@@ -1,0 +1,99 @@
+# Output formats
+
+| Format | Good for |
+|---|---|
+| SVG | web pages and documents; stays sharp at every size |
+| PNG | everywhere else: mail, chat, office files |
+| sixel, kitty, iTerm2 | a picture inside a terminal that can show one |
+| Terminal text | every terminal, logs, code comments |
+
+SVG, PNG and the terminal images are the same drawing. Terminal text is laid out on its own, in characters.
+
+## SVG
+
+```csharp
+using Diagramma.Imaging;
+using Diagramma.Layout;
+using Diagramma.Mermaid;
+using Diagramma.Rendering;
+
+PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+var options = new ImageOptions { Svg = new SvgOptions { IdPrefix = "cart" } };
+File.WriteAllText("cart.svg", new ImageRenderer().RenderSvg(scene, options));
+```
+
+`SvgOptions` has these settings:
+
+| Setting | What it does |
+|---|---|
+| `IdPrefix` | the name of this SVG on the page. Give each one its own if you put several into one web page |
+| `CssVariables` | writes colours as CSS variables, so that the page can change them |
+| `DisableInteractions` | leaves out links and tooltips |
+| `RelativeLinksOnly` | keeps only links to the same site |
+
+- The text in an SVG is real text. You can select it, and it is drawn with the fonts of the computer that shows it.
+- An SVG holds no scripts. Links are kept only if they are web, mail or relative addresses.
+
+## PNG
+
+`Scale` makes the picture larger, for sharp text on a high-resolution screen. It is a whole number from 1 to 8.
+
+```csharp
+using Diagramma.Imaging;
+using Diagramma.Layout;
+using Diagramma.Mermaid;
+using Diagramma.Rendering;
+
+PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+var options = new ImageOptions { Raster = new RasterOptions { Scale = 2 } };
+File.WriteAllBytes("diagram.png", new ImageRenderer().RenderPng(scene, options));
+```
+
+- The built-in font has Latin, Greek and Cyrillic letters and common symbols. Other characters, such as Chinese or emoji, need a
+  font from your program (`FontResolver`). Without one, each is drawn as an empty box. An SVG doesn't have this problem.
+- A picture can have at most 16 million pixels. `RenderPng` throws an exception for a larger one, and `TryRenderPng` returns
+  `false`.
+
+## A picture in the terminal
+
+```csharp
+using Diagramma.Imaging;
+using Diagramma.Mermaid;
+
+var flow = MermaidDiagram.Flowchart().Node("Cart").Node("Paid").Edge("Cart", "Paid");
+Console.Write(flow.ToTerminal(protocol: ImageProtocol.Kitty));
+```
+
+The protocols are `Sixel`, `Kitty` and `ITerm2`. Diagramma doesn't find out which one your terminal knows: you choose. The wrong
+one shows nothing, or a lot of random characters.
+
+For a diagram from Mermaid text, use `ImageRenderer.RenderToString` with `ImageOptions.Protocol`.
+
+## Terminal text
+
+```csharp
+using Diagramma.Mermaid;
+using Diagramma.Rendering;
+
+TextScene scene = MermaidDiagram.ArrangeText("flowchart LR\nA --> B", new TextLayoutOptions { Width = 100 });
+Console.WriteLine(scene.ToText(CellCharset.Unicode));
+Console.WriteLine(scene.ToText(CellCharset.Ascii));
+```
+
+It prints:
+
+```text
+┌───┐      ┌───┐
+│ A │─────▶│ B │
+└───┘      └───┘
++---+      +---+
+| A |----->| B |
++---+      +---+
+```
+
+- `Unicode` draws with line characters, and `Ascii` with characters that every font has. Both take the same room.
+- The labels are written as they are, also with `Ascii`.
+- If the drawing doesn't fit the width, it is drawn wider, with a warning. A flowchart from left to right may be drawn from top
+  to bottom instead.
+- A diagram can set `ascii: { padding: roomy }` in its `config` for blank room in its boxes and wider gaps. The room is left out where the
+  drawing would then be too wide.

@@ -1,0 +1,185 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "flowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 50,
+        "rankSpacing": 50,
+        "diagramPadding": 8,
+        "titleTopMargin": 25,
+        "useMaxWidth": true,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 15
+      }
+    },
+    {
+      "id": "json",
+      "source": "%%{init: {\"flowchart\": {\"nodeSpacing\": 85, \"rankSpacing\": 95, \"diagramPadding\": 32, \"titleTopMargin\": 40, \"useMaxWidth\": false, \"wrappingWidth\": 75, \"minNodeWidth\": 180, \"padding\": 18}}}%%\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 85,
+        "rankSpacing": 95,
+        "diagramPadding": 32,
+        "titleTopMargin": 40,
+        "useMaxWidth": false,
+        "wrappingWidth": 75,
+        "minNodeWidth": 180,
+        "padding": 18
+      }
+    },
+    {
+      "id": "yaml",
+      "source": "---\ntitle: Processing\nconfig:\n  flowchart:\n    nodeSpacing: 85\n    rankSpacing: 95\n    diagramPadding: 32\n    titleTopMargin: 40\n    useMaxWidth: false\n    wrappingWidth: 75\n    minNodeWidth: 180\n    padding: 18\n---\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 85,
+        "rankSpacing": 95,
+        "diagramPadding": 32,
+        "titleTopMargin": 40,
+        "useMaxWidth": false,
+        "wrappingWidth": 75,
+        "minNodeWidth": 180,
+        "padding": 18
+      }
+    },
+    {
+      "id": "inline",
+      "source": "---\nconfig: {flowchart: {nodeSpacing: 85, rankSpacing: 95, diagramPadding: 32, useMaxWidth: false}}\n---\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 85,
+        "rankSpacing": 95,
+        "diagramPadding": 32,
+        "titleTopMargin": 25,
+        "useMaxWidth": false,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 15
+      }
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig:\n  flowchart:\n    nodeSpacing: 10\n    rankSpacing: 20\n    diagramPadding: 12\n---\n%%{init: {\"flowchart\": {\"nodeSpacing\": 70, \"useMaxWidth\": false}}}%%\n%%{init: {\"flowchart\": {\"nodeSpacing\": 85, \"rankSpacing\": 95}}}%%\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 85,
+        "rankSpacing": 95,
+        "diagramPadding": 12,
+        "titleTopMargin": 25,
+        "useMaxWidth": false,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 15
+      }
+    },
+    {
+      "id": "nullOmitted",
+      "source": "---\nconfig:\n  flowchart: {nodeSpacing: 85, rankSpacing: 95, useMaxWidth: false}\n---\n%%{init: {\"flowchart\": {\"nodeSpacing\": null, \"rankSpacing\": null, \"useMaxWidth\": null}}}%%\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 85,
+        "rankSpacing": 95,
+        "diagramPadding": 8,
+        "titleTopMargin": 25,
+        "useMaxWidth": false,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 15
+      }
+    },
+    {
+      "id": "scopedTheme",
+      "source": "%%{init: {\"theme\": \"forest\", \"flowchart\": {\"theme\": \"dark\"}}}%%\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "dark",
+      "flowchart": {
+        "nodeSpacing": 50,
+        "rankSpacing": 50,
+        "diagramPadding": 8,
+        "titleTopMargin": 25,
+        "useMaxWidth": true,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 15
+      }
+    },
+    {
+      "id": "mergedTheme",
+      "source": "---\nconfig: {flowchart: {theme: dark}}\n---\n%%{init: {\"theme\": \"forest\"}}%%\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "dark",
+      "flowchart": {
+        "nodeSpacing": 50,
+        "rankSpacing": 50,
+        "diagramPadding": 8,
+        "titleTopMargin": 25,
+        "useMaxWidth": true,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 15
+      }
+    },
+    {
+      "id": "unknownSection",
+      "source": "%%{init: {\"sequence\": {\"nodeSpacing\": 999}, \"flowchart\": {\"nodeSpacing\": 85}}}%%\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 85,
+        "rankSpacing": 50,
+        "diagramPadding": 8,
+        "titleTopMargin": 25,
+        "useMaxWidth": true,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 15
+      }
+    },
+    {
+      "id": "zero",
+      "source": "%%{init: {\"flowchart\": {\"nodeSpacing\": 0, \"rankSpacing\": 0, \"diagramPadding\": 0, \"titleTopMargin\": 0, \"padding\": 0}}}%%\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 0,
+        "rankSpacing": 0,
+        "diagramPadding": 0,
+        "titleTopMargin": 0,
+        "useMaxWidth": true,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 0
+      }
+    },
+    {
+      "id": "responsive",
+      "source": "%%{init: {\"flowchart\": {\"useMaxWidth\": true}}}%%\nflowchart TD\nA[Read record] --> B[Validate record]\nA --> C[Store record]",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 50,
+        "rankSpacing": 50,
+        "diagramPadding": 8,
+        "titleTopMargin": 25,
+        "useMaxWidth": true,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 15
+      }
+    },
+    {
+      "id": "lanes",
+      "source": "%%{init: {\"flowchart\": {\"nodeSpacing\": 85, \"rankSpacing\": 95, \"diagramPadding\": 32, \"useMaxWidth\": false}}}%%\nswimlane-beta LR\nsubgraph Client\nA[Request]\nend\nsubgraph Server\nB[Process]\nend\nA --> B",
+      "theme": "default",
+      "flowchart": {
+        "nodeSpacing": 85,
+        "rankSpacing": 95,
+        "diagramPadding": 32,
+        "titleTopMargin": 25,
+        "useMaxWidth": false,
+        "wrappingWidth": 120,
+        "minNodeWidth": 120,
+        "padding": 15
+      }
+    }
+  ]
+}

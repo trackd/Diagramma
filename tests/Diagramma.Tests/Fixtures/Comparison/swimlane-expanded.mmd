@@ -1,0 +1,14 @@
+swimlane-beta LR
+  subgraph Customer
+    A[Browse] --> B[Place order]
+  end
+  subgraph Fulfillment
+    C[Validate] --> D{In stock?}
+    D -->|yes| E[Pack]
+    D -->|no| F[Backorder]
+  end
+  subgraph Delivery
+    G[Ship] --> H[Notify customer]
+  end
+  B --> C
+  E --> G

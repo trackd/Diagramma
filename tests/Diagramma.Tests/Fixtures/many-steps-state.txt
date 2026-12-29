@@ -1,0 +1,244 @@
+stateDiagram-v2
+direction LR
+[*] --> S0
+state G0 {
+S0
+S0 --> S1
+S1 --> S2
+S2 --> S3
+S3 --> S4
+S4 --> S5
+S5 --> S6
+S6 --> S7
+S7 --> S8
+S8 --> S9
+S9 --> S10
+S10 --> S11
+S11 --> S12
+S12 --> S13
+S13 --> S14
+S14 --> S15
+S15 --> S16
+S16 --> S17
+S17 --> S18
+S18 --> S19
+S19 --> S20
+S20 --> S21
+S21 --> S22
+S22 --> S23
+}
+state G1 {
+S24
+S24 --> S25
+S25 --> S26
+S26 --> S27
+S27 --> S28
+S28 --> S29
+S29 --> S30
+S30 --> S31
+S31 --> S32
+S32 --> S33
+S33 --> S34
+S34 --> S35
+S35 --> S36
+S36 --> S37
+S37 --> S38
+S38 --> S39
+S39 --> S40
+S40 --> S41
+S41 --> S42
+S42 --> S43
+S43 --> S44
+S44 --> S45
+S45 --> S46
+S46 --> S47
+}
+S0 --> S1 : w
+S0 --> S1 : ww
+S0 --> S1 : www
+S0 --> S1 : w ww
+S1 --> S2 : wwwww
+S1 --> S2 : w wwww
+S1 --> S2 : wwwwwww
+S1 --> S2 : ww wwww
+S2 --> S3 : wwwwwww w
+S2 --> S3 : ww wwwwwww
+S2 --> S3 : wwwwwwww ww
+S2 --> S3 : www wwwwww w
+S3 --> S4 : wwwwwwww wwww
+S3 --> S4 : www w w wwwwww
+S3 --> S4 : wwwwwwwww wwww
+S3 --> S4 : wwww wwwwwwww ww
+S4 --> S5 : wwwwwwwww wwwwwww
+S4 --> S5 : wwww www wwwwwwwww
+S4 --> S5 : wwwwwwwwww wwwwww w
+S4 --> S5 : wwwww wwwwwwwwww www
+S5 --> S6 : wwwwwwwwww ww wwwwwww
+S5 --> S6 : wwwww wwwww wwwwwwww w
+S5 --> S6 : wwwwwwwwwww wwwwwwww ww
+S5 --> S6 : wwwwww w w wwwwwwww wwww
+S6 --> S7 : wwwwwwwwwww wwww wwwwwwww
+S6 --> S7 : wwwwww wwwwwww wwwwww w ww
+S6 --> S7 : w wwwwwwwwww ww wwww wwwwww
+S6 --> S7 : wwwwwww ww wwwwwwwwww wwwwww
+S7 --> S8 : w wwwwww wwwwwww wwwwwwww www
+S7 --> S8 : wwwwwww wwwwwwwww www wwwwwwww
+S7 --> S8 : ww w wwwwwwwwwww ww wwwwwwwww w
+S7 --> S8 : wwwwwww wwww wwwwwwww wwww www w
+S8 --> S9 : ww wwwwwwww wwwww wwwwwww wwwwwww
+S8 --> S9 : wwwwwwww wwwwwwwwwww w wwwwwwwww w
+S8 --> S9 : www www wwwwwwwww w wwwwwww wwwww w
+S8 --> S9 : wwwwwwww wwwwww wwwwww www w wwww ww
+S9 --> S10 : www wwwwwwwww ww wwwww wwwwww ww www
+S9 --> S10 : wwwwwwwww ww wwwwwwwwww wwwwwwww wwwww
+S9 --> S10 : wwww wwwww wwwwwww wwwwwwwwww wwwww www
+S9 --> S10 : w
+S10 --> S11 : ww
+S10 --> S11 : www
+S10 --> S11 : wwww
+S10 --> S11 : wwwww
+S11 --> S12 : wwwww
+S11 --> S12 : wwwwwww
+S11 --> S12 : wwwwww w
+S11 --> S12 : wwwwwwwww
+S12 --> S13 : wwwwww www
+S12 --> S13 : w wwwwwww w
+S12 --> S13 : wwwwwww wwww
+S12 --> S13 : w www wwwwwww
+S13 --> S14 : wwwwwww wwwwww
+S13 --> S14 : ww wwwwwwwww w
+S13 --> S14 : wwwwwwww ww wwww
+S13 --> S14 : ww wwwww wwwww ww
+S14 --> S15 : wwwwwwww wwwwwwww
+S14 --> S15 : www wwwwwwwwwww www
+S14 --> S15 : wwwwwwwww wwww wwwww
+S14 --> S15 : www wwwwwww www wwww
+S15 --> S16 : wwwwwwwww wwwwwwwwww w
+S15 --> S16 : wwww ww wwwwwwww wwwwww
+S15 --> S16 : wwwwwwwwww wwwww wwww ww
+S15 --> S16 : wwww wwwwwwwww w www wwww
+S16 --> S17 : wwwwwwwwww w wwwwwwwww www
+S16 --> S17 : wwwww wwww wwwww wwwwwww ww
+S16 --> S17 : wwwwwwwwwww wwwwwww ww wwwww
+S16 --> S17 : wwwww wwwwwwwwwww wwwwwwwwww
+S17 --> S18 : wwwwwwwwwww www wwwwww www www
+S17 --> S18 : wwwwww wwwwww www wwwwww wwwww
+S17 --> S18 : w wwwwwwwww wwwwwwwwwww wwwwwwww
+S17 --> S18 : wwwwww w wwwwwww wwwwwwwwww www w
+S18 --> S19 : w wwwww wwww ww wwwwwwww wwwwwww w
+S18 --> S19 : wwwwwww wwwwwwww w wwww ww wwwwww w
+S18 --> S19 : ww wwwwwwwwwww wwwwwwww wwwwww wwwww
+S18 --> S19 : wwwwwww www wwwww wwwwwwwww w www www
+S19 --> S20 : ww wwwwwww ww wwwwwwwwwww wwwwww ww ww
+S19 --> S20 : wwwwwwww wwwwwwwwww wwwwwwwwww ww wwwww
+S19 --> S20 : w
+S19 --> S20 : ww
+S20 --> S21 : www
+S20 --> S21 : wwww
+S20 --> S21 : wwww
+S20 --> S21 : wwwwww
+S21 --> S22 : wwww ww
+S21 --> S22 : wwwwwwww
+S21 --> S22 : wwwww www
+S21 --> S22 : wwwwwwwwww
+S22 --> S23 : wwwww w www
+S22 --> S23 : wwwwwwwwwww
+S22 --> S23 : wwwwww wwwwww
+S22 --> S23 : wwwwwwwwwww ww
+S23 --> S24 : wwwwww www wwww
+S23 --> S24 : w wwwwww w wwwww
+S23 --> S24 : wwwwwww wwwwwwwww
+S23 --> S24 : w ww wwwww w ww ww
+S24 --> S25 : wwwwwww wwwww ww ww
+S24 --> S25 : ww wwwwwwww wwwwwwww
+S24 --> S25 : wwwwwwww w wwwwww www
+S24 --> S25 : ww wwww www wwwwwwwwww
+S25 --> S26 : wwwwwwww wwwwwww wwwwww
+S25 --> S26 : www wwwwwwwwww wwwwwww w
+S25 --> S26 : wwwwwwwww www wwww wwwwww
+S25 --> S26 : www wwwwww wwwwwwwwwww www
+S26 --> S27 : wwwwwwwww wwwwwwwww wwwwwww
+S26 --> S27 : wwww w wwwww ww wwwwwww wwww
+S26 --> S27 : wwwwwwwww wwww ww wwwww w www
+S26 --> S27 : wwww wwwwwwww wwwwwwwww wwwwww
+S27 --> S28 : wwwwwwwwww wwwwwwwwwww wwwwww w
+S27 --> S28 : wwwww www www w wwwww wwwwwwwwww
+S27 --> S28 : wwwwwwwwww wwwwww wwwwwwwwww www
+S27 --> S28 : wwwww wwwwwwwwww wwwwwww wwwww www
+S28 --> S29 : wwwwwwwwwww ww wwww wwwwwwww wwwwww
+S28 --> S29 : wwwwww wwwww wwwwwwwwwww wwwwwwwwww
+S28 --> S29 : wwwwwwwwwww wwwwwwww wwwwwwww w wwwww
+S28 --> S29 : wwwwww wwwwwwwwwww wwwww wwww ww www w
+S29 --> S30 : w wwww w wwwwww wwwwwww w w wwwww w www
+S29 --> S30 : w
+S29 --> S30 : w
+S29 --> S30 : www
+S30 --> S31 : ww w
+S30 --> S31 : wwwww
+S30 --> S31 : ww w w
+S30 --> S31 : wwwwwww
+S31 --> S32 : www wwww
+S31 --> S32 : wwwwwwwww
+S31 --> S32 : www www w
+S31 --> S32 : wwwwwwwww w
+S32 --> S33 : wwww wwwwwww
+S32 --> S33 : wwwwwwwwww ww
+S32 --> S33 : wwww wwwww www
+S32 --> S33 : wwwwwwwwww wwww
+S33 --> S34 : wwwww wwwwwwwwww
+S33 --> S34 : wwwwwwwwwww wwww
+S33 --> S34 : wwwww wwwwwww wwww
+S33 --> S34 : wwwwwwwwwww wwwwwww
+S34 --> S35 : wwwwww ww w wwwwwwww
+S34 --> S35 : w wwwww wwwwwwwww www
+S34 --> S35 : wwwwww wwwwwwwww wwwww
+S34 --> S35 : w w ww wwwww wwwwwwwwww
+S35 --> S36 : wwwwwww wwww wwwwwwwwww
+S35 --> S36 : ww wwwwwww wwwwwww wwwwww
+S35 --> S36 : wwwwwww wwwwwwwwwww www w
+S35 --> S36 : ww www wwwwwwwwwww www wwww
+S36 --> S37 : wwwwwwww wwwwww wwwwwwww www
+S36 --> S37 : www wwwwwwwww wwww wwwwwwww w
+S36 --> S37 : wwwwwwww ww w wwwwwwwwww ww ww
+S36 --> S37 : www wwwww wwwwwwwww ww wwwwwww
+S37 --> S38 : wwwwwwwww wwwwwwww wwwww wwww w
+S37 --> S38 : wwww wwwwwwwwwww ww wwwwwww wwwww
+S37 --> S38 : wwwwwwwww www wwwwwwwwww wwwwwwwww
+S37 --> S38 : wwww wwwwwww wwwwwww wwwwwwwwwww ww
+S38 --> S39 : wwwwwwwwww wwwwwwwwww www www wwwwww
+S38 --> S39 : wwwww ww wwwwwwwwwww wwwww wwww wwwww
+S38 --> S39 : wwwwwwwwww wwwww wwwwwwww wwwwwww wwww
+S38 --> S39 : wwwww wwwwwwwww wwww wwwwwwwwww www ww
+S39 --> S40 : w
+S39 --> S40 : ww
+S39 --> S40 : www
+S39 --> S40 : wwww
+S40 --> S41 : w www
+S40 --> S41 : wwwwww
+S40 --> S41 : w wwwww
+S40 --> S41 : wwwwwww
+S41 --> S42 : ww wwwww
+S41 --> S42 : wwwwwwww w
+S41 --> S42 : ww wwwwwwww
+S41 --> S42 : wwwwwwww www
+S42 --> S43 : www wwwwwww w
+S42 --> S43 : wwwwwwwww wwww
+S42 --> S43 : www ww wwwwwwww
+S42 --> S43 : wwwwwwwww wwwww
+S43 --> S44 : wwww wwwwwwww www
+S43 --> S44 : wwwwwwwwww w wwwww
+S43 --> S44 : wwww wwww wwwwwww w
+S43 --> S44 : wwwwwwwwww wwwwwww w
+S44 --> S45 : wwwww wwwwwwwwww w ww
+S44 --> S45 : wwwwwwwwwww www wwwwww
+S44 --> S45 : wwwww wwwwww wwwww wwww
+S44 --> S45 : wwwwwwwwwww wwwwwwwww ww
+S45 --> S46 : wwwwww w wwwwwwwww ww www
+S45 --> S46 : wwwwwwwwwww wwww wwwwww ww
+S45 --> S46 : wwwwww wwwwwwww www wwwwwww
+S45 --> S46 : w wwwwwwwwwww wwwwwwwwwww ww
+S46 --> S47 : wwwwwww www wwwwwww w wwww ww
+S46 --> S47 : w wwwwww wwww www wwwwwwwww ww
+S46 --> S47 : wwwwwww wwwwwwwwww w wwwww www
+S46 --> S47 : ww ww wwwwwwww wwwwwwww wwwwwwww
+S47 --> [*]

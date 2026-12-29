@@ -1,0 +1,825 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "packet-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {},
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "15"
+      ]
+    },
+    {
+      "id": "geometry",
+      "source": "%%{init: {\"packet\":{\"bitsPerRow\":8,\"bitWidth\":40,\"rowHeight\":48,\"paddingX\":6,\"paddingY\":12}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 8,
+        "bitWidth": 40,
+        "rowHeight": 48,
+        "paddingX": 6,
+        "paddingY": 12
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 22,
+          "width": 154,
+          "height": 48
+        },
+        {
+          "field": "4-15",
+          "x": 161,
+          "y": 22,
+          "width": 154,
+          "height": 48
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 92,
+          "width": 314,
+          "height": 48
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "7",
+        "8",
+        "15"
+      ]
+    },
+    {
+      "id": "descending",
+      "source": "%%{init: {\"packet\":{\"bitsPerRow\":8,\"bitWidth\":40,\"rowHeight\":48,\"paddingX\":6,\"paddingY\":12,\"bitOrder\":\"descending\"}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 8,
+        "bitWidth": 40,
+        "rowHeight": 48,
+        "paddingX": 6,
+        "paddingY": 12,
+        "bitOrder": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 161,
+          "y": 22,
+          "width": 154,
+          "height": 48
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 22,
+          "width": 154,
+          "height": 48
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 92,
+          "width": 314,
+          "height": 48
+        }
+      ],
+      "bitLabels": [
+        "3",
+        "0",
+        "7",
+        "4",
+        "15",
+        "8"
+      ]
+    },
+    {
+      "id": "sixteen",
+      "source": "%%{init: {\"packet\":{\"bitsPerRow\":16}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 16
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "15"
+      ]
+    },
+    {
+      "id": "five",
+      "source": "%%{init: {\"packet\":{\"bitsPerRow\":5}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 5
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 27,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 62,
+          "width": 155,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 109,
+          "width": 155,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 156,
+          "width": 27,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "5",
+        "9",
+        "10",
+        "14",
+        "15"
+      ]
+    },
+    {
+      "id": "singleton",
+      "source": "%%{init: {\"packet\":{\"bitsPerRow\":1,\"bitWidth\":30,\"rowHeight\":36,\"showBits\":false}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 1,
+        "bitWidth": 30,
+        "rowHeight": 36,
+        "showBits": false
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 5,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 46,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 87,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 128,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 169,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 210,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 251,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 292,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 333,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 374,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 415,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 456,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 497,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 538,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 579,
+          "width": 25,
+          "height": 36
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 620,
+          "width": 25,
+          "height": 36
+        }
+      ],
+      "bitLabels": []
+    },
+    {
+      "id": "numeric-strings",
+      "source": "%%{init: {\"packet\":{\"bitsPerRow\":\"8\",\"bitWidth\":\"40\",\"rowHeight\":\"48.5\",\"paddingX\":\"0x6\",\"paddingY\":\"1.2e1\"}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 8,
+        "bitWidth": 40,
+        "rowHeight": 48.5,
+        "paddingX": 6,
+        "paddingY": 12
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 22,
+          "width": 154,
+          "height": 48.5
+        },
+        {
+          "field": "4-15",
+          "x": 161,
+          "y": 22,
+          "width": 154,
+          "height": 48.5
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 92.5,
+          "width": 314,
+          "height": 48.5
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "7",
+        "8",
+        "15"
+      ]
+    },
+    {
+      "id": "zero-padding",
+      "source": "%%{init: {\"packet\":{\"bitsPerRow\":8,\"paddingX\":0,\"paddingY\":0}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 8,
+        "paddingX": 0,
+        "paddingY": 0
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 10,
+          "width": 128,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 10,
+          "width": 128,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 52,
+          "width": 256,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "4",
+        "7",
+        "8",
+        "15"
+      ]
+    },
+    {
+      "id": "unknown-order",
+      "source": "%%{init: {\"packet\":{\"bitOrder\":\"DESCENDING\"}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitOrder": false
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "15"
+      ]
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  packet:\n    bitsPerRow: 8\n    bitWidth: 40\n    rowHeight: 48\n    paddingX: 6\n    paddingY: 12\n    showBits: false\n    bitOrder: descending\n---\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 8,
+        "bitWidth": 40,
+        "rowHeight": 48,
+        "paddingX": 6,
+        "paddingY": 12,
+        "showBits": false,
+        "bitOrder": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 161,
+          "y": 12,
+          "width": 154,
+          "height": 48
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 12,
+          "width": 154,
+          "height": 48
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 72,
+          "width": 314,
+          "height": 48
+        }
+      ],
+      "bitLabels": []
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig: {packet: {bitsPerRow: 16, bitWidth: 40, showBits: true, bitOrder: descending}}\n---\n%%{init: {\"packet\":{\"bitsPerRow\":8,\"showBits\":false}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 8,
+        "bitWidth": 40,
+        "showBits": false,
+        "bitOrder": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 161,
+          "y": 5,
+          "width": 155,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 5,
+          "width": 155,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 42,
+          "width": 315,
+          "height": 32
+        }
+      ],
+      "bitLabels": []
+    },
+    {
+      "id": "null-omitted",
+      "source": "---\nconfig: {packet: {bitsPerRow: 8, paddingX: 6, showBits: false, bitOrder: descending}}\n---\n%%{init: {\"packet\":{\"bitsPerRow\":null,\"paddingX\":null,\"showBits\":null,\"bitOrder\":null}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 8,
+        "paddingX": 6,
+        "showBits": false,
+        "bitOrder": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 129,
+          "y": 5,
+          "width": 122,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 5,
+          "width": 122,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 42,
+          "width": 250,
+          "height": 32
+        }
+      ],
+      "bitLabels": []
+    },
+    {
+      "id": "escaped",
+      "source": "%%{init: {\"packet\":{\"bitsPer\\u0052ow\":8,\"bitOrder\":\"desc\\u0065nding\"}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "bitsPerRow": 8,
+        "bitOrder": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 129,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 1,
+          "y": 62,
+          "width": 251,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "3",
+        "0",
+        "7",
+        "4",
+        "15",
+        "8"
+      ]
+    },
+    {
+      "id": "show-false",
+      "source": "%%{init: {\"packet\":{\"showBits\":false}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "showBits": false
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 5,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 5,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": []
+    },
+    {
+      "id": "show-true",
+      "source": "%%{init: {\"packet\":{\"showBits\":true}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "showBits": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "15"
+      ]
+    },
+    {
+      "id": "show-zero",
+      "source": "%%{init: {\"packet\":{\"showBits\":0}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "showBits": false
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 5,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 5,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": []
+    },
+    {
+      "id": "show-one",
+      "source": "%%{init: {\"packet\":{\"showBits\":1}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "showBits": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "15"
+      ]
+    },
+    {
+      "id": "show-empty",
+      "source": "%%{init: {\"packet\":{\"showBits\":\"\"}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "showBits": false
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 5,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 5,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": []
+    },
+    {
+      "id": "show-falseString",
+      "source": "%%{init: {\"packet\":{\"showBits\":\"false\"}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "showBits": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "15"
+      ]
+    },
+    {
+      "id": "show-zeroString",
+      "source": "%%{init: {\"packet\":{\"showBits\":\"0\"}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "showBits": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "15"
+      ]
+    },
+    {
+      "id": "show-array",
+      "source": "%%{init: {\"packet\":{\"showBits\":[]}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "showBits": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "15"
+      ]
+    },
+    {
+      "id": "show-object",
+      "source": "%%{init: {\"packet\":{\"showBits\":{}}}}%%\npacket-beta\n0-3: \"Header\"\n4-15: \"Payload\"",
+      "expected": {
+        "showBits": true
+      },
+      "pieces": [
+        {
+          "field": "0-3",
+          "x": 1,
+          "y": 15,
+          "width": 123,
+          "height": 32
+        },
+        {
+          "field": "4-15",
+          "x": 129,
+          "y": 15,
+          "width": 379,
+          "height": 32
+        }
+      ],
+      "bitLabels": [
+        "0",
+        "3",
+        "4",
+        "15"
+      ]
+    }
+  ]
+}

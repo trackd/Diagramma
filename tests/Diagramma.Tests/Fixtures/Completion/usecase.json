@@ -1,0 +1,657 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "usecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\n Checkout(\"Checkout\")\nend\nCustomer --> Browse\nBrowse ..> : include Checkout",
+      "error": false,
+      "model": {
+        "actors": [
+          {
+            "astId": "actor:Customer",
+            "id": "Customer",
+            "label": "Customer",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "type": "normal",
+            "labelType": "text"
+          }
+        ],
+        "useCases": [
+          {
+            "astId": "usecase:Browse",
+            "id": "Browse",
+            "label": "Browse",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "parentId": "Shop",
+            "shape": "ellipse",
+            "labelType": "text"
+          },
+          {
+            "astId": "usecase:Checkout",
+            "id": "Checkout",
+            "label": "Checkout",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "parentId": "Shop",
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [
+          {
+            "astId": "boundary:Shop",
+            "id": "Shop",
+            "label": "Shop",
+            "type": "rect",
+            "members": [
+              "Browse",
+              "Checkout"
+            ],
+            "classes": [],
+            "styles": [],
+            "labelType": "text"
+          }
+        ],
+        "relationships": [
+          {
+            "astId": "rel:Customer->Browse",
+            "id": "edge-0",
+            "explicitId": false,
+            "source": "Customer",
+            "target": "Browse",
+            "type": "association",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false
+          },
+          {
+            "astId": "rel:Browse->Checkout",
+            "id": "edge-1",
+            "explicitId": false,
+            "source": "Browse",
+            "target": "Checkout",
+            "type": "include",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false,
+            "label": "include",
+            "labelType": "text"
+          }
+        ],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "alias",
+      "source": "usecase-beta\nactor Staff(\"Order staff\")\nWork(\"Do work\")\nStaff --> Work",
+      "error": false,
+      "model": {
+        "actors": [
+          {
+            "astId": "actor:Staff",
+            "id": "Staff",
+            "label": "Order staff",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "type": "normal",
+            "labelType": "text"
+          }
+        ],
+        "useCases": [
+          {
+            "astId": "usecase:Work",
+            "id": "Work",
+            "label": "Do work",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [],
+        "relationships": [
+          {
+            "astId": "rel:Staff->Work",
+            "id": "edge-0",
+            "explicitId": false,
+            "source": "Staff",
+            "target": "Work",
+            "type": "association",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false
+          }
+        ],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "nested",
+      "source": "usecase-beta\nsystemBoundary Outer\n systemBoundary Inner\n A(\"Work\")\n end\nend\nactor User\nUser --> A",
+      "error": true,
+      "model": {
+        "actors": [
+          {
+            "astId": "actor:User",
+            "id": "User",
+            "label": "User",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "type": "normal",
+            "labelType": "text"
+          }
+        ],
+        "useCases": [
+          {
+            "astId": "usecase:A",
+            "id": "A",
+            "label": "Work",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [
+          {
+            "astId": "boundary:Outer",
+            "id": "Outer",
+            "label": "Outer",
+            "type": "rect",
+            "members": [],
+            "classes": [],
+            "styles": [],
+            "labelType": "text"
+          }
+        ],
+        "relationships": [
+          {
+            "astId": "rel:User->A",
+            "id": "edge-0",
+            "explicitId": false,
+            "source": "User",
+            "target": "A",
+            "type": "association",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false
+          }
+        ],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "inheritance",
+      "source": "usecase-beta\nactor Staff\nactor Manager\nManager --|> Staff",
+      "error": false,
+      "model": {
+        "actors": [
+          {
+            "astId": "actor:Staff",
+            "id": "Staff",
+            "label": "Staff",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "type": "normal",
+            "labelType": "text"
+          },
+          {
+            "astId": "actor:Manager",
+            "id": "Manager",
+            "label": "Manager",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "type": "normal",
+            "labelType": "text"
+          }
+        ],
+        "useCases": [],
+        "boundaries": [],
+        "relationships": [
+          {
+            "astId": "rel:Manager->Staff",
+            "id": "edge-0",
+            "explicitId": false,
+            "source": "Manager",
+            "target": "Staff",
+            "type": "generalization",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false
+          }
+        ],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "extend",
+      "source": "usecase-beta\nA(\"Base\")\nB(\"Optional\")\nB ..> : extend A",
+      "error": false,
+      "model": {
+        "actors": [],
+        "useCases": [
+          {
+            "astId": "usecase:A",
+            "id": "A",
+            "label": "Base",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "shape": "ellipse",
+            "labelType": "text"
+          },
+          {
+            "astId": "usecase:B",
+            "id": "B",
+            "label": "Optional",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [],
+        "relationships": [
+          {
+            "astId": "rel:B->A",
+            "id": "edge-0",
+            "explicitId": false,
+            "source": "B",
+            "target": "A",
+            "type": "extend",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false,
+            "label": "extend",
+            "labelType": "text"
+          }
+        ],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "notes",
+      "source": "usecase-beta\nactor User\nA(\"Work\")\nnote for A \"Details\"\nUser --> A",
+      "error": false,
+      "model": {
+        "actors": [
+          {
+            "astId": "actor:User",
+            "id": "User",
+            "label": "User",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "type": "normal",
+            "labelType": "text"
+          }
+        ],
+        "useCases": [
+          {
+            "astId": "usecase:A",
+            "id": "A",
+            "label": "Work",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [],
+        "relationships": [
+          {
+            "astId": "rel:User->A",
+            "id": "edge-0",
+            "explicitId": false,
+            "source": "User",
+            "target": "A",
+            "type": "association",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false
+          }
+        ],
+        "notes": [
+          {
+            "astId": "note:1",
+            "id": "note-0",
+            "target": "A",
+            "label": "Details",
+            "labelType": "text"
+          }
+        ],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "forward",
+      "source": "usecase-beta\nUser --> A\nactor User\nA(\"Work\")",
+      "error": false,
+      "model": {
+        "actors": [
+          {
+            "astId": "actor:User",
+            "id": "User",
+            "label": "User",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "type": "normal",
+            "labelType": "text"
+          }
+        ],
+        "useCases": [
+          {
+            "astId": "usecase:A",
+            "id": "A",
+            "label": "Work",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [],
+        "relationships": [
+          {
+            "astId": "rel:User->A",
+            "id": "edge-0",
+            "explicitId": false,
+            "source": "User",
+            "target": "A",
+            "type": "association",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false
+          }
+        ],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "usecase-beta\nA(\"First\")\nA(\"Last\")",
+      "error": true,
+      "model": {
+        "actors": [],
+        "useCases": [
+          {
+            "astId": "usecase:A",
+            "id": "A",
+            "label": "First",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [],
+        "relationships": [],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "usecase-beta\nA(\"Unclosed\nB(\"Recovered\")",
+      "error": true,
+      "model": {
+        "actors": [],
+        "useCases": [
+          {
+            "astId": "usecase:B",
+            "id": "B",
+            "label": "Recovered",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [],
+        "relationships": [],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "usecase-beta\nsystemBoundary Outer\nA(\"Work\")",
+      "error": true,
+      "model": {
+        "actors": [],
+        "useCases": [
+          {
+            "astId": "usecase:A",
+            "id": "A",
+            "label": "Work",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "parentId": "Outer",
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [
+          {
+            "astId": "boundary:Outer",
+            "id": "Outer",
+            "label": "Outer",
+            "type": "rect",
+            "members": [
+              "A"
+            ],
+            "classes": [],
+            "styles": [],
+            "labelType": "text"
+          }
+        ],
+        "relationships": [],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "usecase-beta\naccTitle: Access\naccDescr: Description\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\n Checkout(\"Checkout\")\nend\nCustomer --> Browse\nBrowse ..> : include Checkout",
+      "error": false,
+      "model": {
+        "actors": [
+          {
+            "astId": "actor:Customer",
+            "id": "Customer",
+            "label": "Customer",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "type": "normal",
+            "labelType": "text"
+          }
+        ],
+        "useCases": [
+          {
+            "astId": "usecase:Browse",
+            "id": "Browse",
+            "label": "Browse",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "parentId": "Shop",
+            "shape": "ellipse",
+            "labelType": "text"
+          },
+          {
+            "astId": "usecase:Checkout",
+            "id": "Checkout",
+            "label": "Checkout",
+            "business": false,
+            "classes": [],
+            "styles": [],
+            "parentId": "Shop",
+            "shape": "ellipse",
+            "labelType": "text"
+          }
+        ],
+        "boundaries": [
+          {
+            "astId": "boundary:Shop",
+            "id": "Shop",
+            "label": "Shop",
+            "type": "rect",
+            "members": [
+              "Browse",
+              "Checkout"
+            ],
+            "classes": [],
+            "styles": [],
+            "labelType": "text"
+          }
+        ],
+        "relationships": [
+          {
+            "astId": "rel:Customer->Browse",
+            "id": "edge-0",
+            "explicitId": false,
+            "source": "Customer",
+            "target": "Browse",
+            "type": "association",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false
+          },
+          {
+            "astId": "rel:Browse->Checkout",
+            "id": "edge-1",
+            "explicitId": false,
+            "source": "Browse",
+            "target": "Checkout",
+            "type": "include",
+            "arrowType": "point",
+            "minlen": 1,
+            "classes": [],
+            "styles": [],
+            "animate": false,
+            "label": "include",
+            "labelType": "text"
+          }
+        ],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "usecase-beta",
+      "error": false,
+      "model": {
+        "actors": [],
+        "useCases": [],
+        "boundaries": [],
+        "relationships": [],
+        "notes": [],
+        "jsonTables": [],
+        "classDefs": [],
+        "direction": "LR",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

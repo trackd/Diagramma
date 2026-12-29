@@ -1,0 +1,403 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "quadrantChart\ntitle Priorities\nx-axis Low --> High\ny-axis Weak --> Strong\nquadrant-1 Expand\nquadrant-2 Promote\nquadrant-3 Revisit\nquadrant-4 Improve\nNorth: [0.8, 0.9]\nSouth: [0.2, 0.1]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "quadrants": [
+          {
+            "ast": "q:1",
+            "text": "Expand",
+            "markdown": false
+          },
+          {
+            "ast": "q:2",
+            "text": "Promote",
+            "markdown": false
+          },
+          {
+            "ast": "q:3",
+            "text": "Revisit",
+            "markdown": false
+          },
+          {
+            "ast": "q:4",
+            "text": "Improve",
+            "markdown": false
+          }
+        ],
+        "points": [
+          {
+            "ast": "pt:North",
+            "label": {
+              "text": "North",
+              "markdown": false
+            },
+            "x": "0.8",
+            "y": "0.9",
+            "styles": {}
+          },
+          {
+            "ast": "pt:South",
+            "label": {
+              "text": "South",
+              "markdown": false
+            },
+            "x": "0.2",
+            "y": "0.1",
+            "styles": {}
+          }
+        ],
+        "classes": {},
+        "warnings": [],
+        "title": "Priorities",
+        "titleAst": "st:2",
+        "xAxis": {
+          "ast": "ax:x",
+          "start": {
+            "text": "Low",
+            "markdown": false
+          },
+          "end": {
+            "text": "High",
+            "markdown": false
+          }
+        },
+        "yAxis": {
+          "ast": "ax:y",
+          "start": {
+            "text": "Weak",
+            "markdown": false
+          },
+          "end": {
+            "text": "Strong",
+            "markdown": false
+          }
+        }
+      }
+    },
+    {
+      "id": "bounds",
+      "source": "quadrantChart\nOrigin: [0.0,0.0]\nMiddle: [0.5,0.5]\nCorner: [1,1]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "quadrants": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": [
+          {
+            "ast": "pt:Origin",
+            "label": {
+              "text": "Origin",
+              "markdown": false
+            },
+            "x": "0.0",
+            "y": "0.0",
+            "styles": {}
+          },
+          {
+            "ast": "pt:Middle",
+            "label": {
+              "text": "Middle",
+              "markdown": false
+            },
+            "x": "0.5",
+            "y": "0.5",
+            "styles": {}
+          },
+          {
+            "ast": "pt:Corner",
+            "label": {
+              "text": "Corner",
+              "markdown": false
+            },
+            "x": "1",
+            "y": "1",
+            "styles": {}
+          }
+        ],
+        "classes": {},
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "quadrantChart\nA: [0.2,0.3]\nA: [0.8,0.9]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "quadrants": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": [
+          {
+            "ast": "pt:A",
+            "label": {
+              "text": "A",
+              "markdown": false
+            },
+            "x": "0.2",
+            "y": "0.3",
+            "styles": {}
+          },
+          {
+            "ast": "pt:A@2",
+            "label": {
+              "text": "A",
+              "markdown": false
+            },
+            "x": "0.8",
+            "y": "0.9",
+            "styles": {}
+          }
+        ],
+        "classes": {},
+        "warnings": []
+      }
+    },
+    {
+      "id": "labels",
+      "source": "quadrantChart\nx-axis \"Low effort\" --> \"High effort\"\ny-axis Value\n\"A: B\": [0.2,0.3]",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "quadrants": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": [
+          {
+            "ast": "pt:A: B",
+            "label": {
+              "text": "A: B",
+              "markdown": false
+            },
+            "x": "0.2",
+            "y": "0.3",
+            "styles": {}
+          }
+        ],
+        "classes": {},
+        "warnings": [],
+        "xAxis": {
+          "ast": "ax:x",
+          "start": {
+            "text": "Low effort",
+            "markdown": false
+          },
+          "end": {
+            "text": "High effort",
+            "markdown": false
+          }
+        },
+        "yAxis": {
+          "ast": "ax:y",
+          "start": {
+            "text": "Value",
+            "markdown": false
+          }
+        }
+      }
+    },
+    {
+      "id": "negative",
+      "source": "quadrantChart\nWrong: [-.01,.5]\nRecovered: [0.5,0.5]",
+      "error": true,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "quadrants": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": [
+          {
+            "ast": "pt:Recovered",
+            "label": {
+              "text": "Recovered",
+              "markdown": false
+            },
+            "x": "0.5",
+            "y": "0.5",
+            "styles": {}
+          }
+        ],
+        "classes": {},
+        "warnings": []
+      }
+    },
+    {
+      "id": "above",
+      "source": "quadrantChart\nWrong: [.5,1.01]\nRecovered: [0.5,0.5]",
+      "error": true,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "quadrants": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": [
+          {
+            "ast": "pt:Recovered",
+            "label": {
+              "text": "Recovered",
+              "markdown": false
+            },
+            "x": "0.5",
+            "y": "0.5",
+            "styles": {}
+          }
+        ],
+        "classes": {},
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "quadrantChart\nWrong: [.5]\nRecovered: [0.5,0.5]",
+      "error": true,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "quadrants": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": [
+          {
+            "ast": "pt:Recovered",
+            "label": {
+              "text": "Recovered",
+              "markdown": false
+            },
+            "x": "0.5",
+            "y": "0.5",
+            "styles": {}
+          }
+        ],
+        "classes": {},
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "quadrantChart\naccTitle: Access\naccDescr: Description\ntitle Priorities\nx-axis Low --> High\ny-axis Weak --> Strong\nquadrant-1 Expand\nquadrant-2 Promote\nquadrant-3 Revisit\nquadrant-4 Improve\nNorth: [0.8, 0.9]\nSouth: [0.2, 0.1]",
+      "error": false,
+      "model": {
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "quadrants": [
+          {
+            "ast": "q:1",
+            "text": "Expand",
+            "markdown": false
+          },
+          {
+            "ast": "q:2",
+            "text": "Promote",
+            "markdown": false
+          },
+          {
+            "ast": "q:3",
+            "text": "Revisit",
+            "markdown": false
+          },
+          {
+            "ast": "q:4",
+            "text": "Improve",
+            "markdown": false
+          }
+        ],
+        "points": [
+          {
+            "ast": "pt:North",
+            "label": {
+              "text": "North",
+              "markdown": false
+            },
+            "x": "0.8",
+            "y": "0.9",
+            "styles": {}
+          },
+          {
+            "ast": "pt:South",
+            "label": {
+              "text": "South",
+              "markdown": false
+            },
+            "x": "0.2",
+            "y": "0.1",
+            "styles": {}
+          }
+        ],
+        "classes": {},
+        "warnings": [],
+        "title": "Priorities",
+        "titleAst": "st:4",
+        "xAxis": {
+          "ast": "ax:x",
+          "start": {
+            "text": "Low",
+            "markdown": false
+          },
+          "end": {
+            "text": "High",
+            "markdown": false
+          }
+        },
+        "yAxis": {
+          "ast": "ax:y",
+          "start": {
+            "text": "Weak",
+            "markdown": false
+          },
+          "end": {
+            "text": "Strong",
+            "markdown": false
+          }
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "source": "quadrantChart",
+      "error": false,
+      "model": {
+        "accTitle": "",
+        "accDescr": "",
+        "quadrants": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": [],
+        "classes": {},
+        "warnings": []
+      }
+    }
+  ]
+}

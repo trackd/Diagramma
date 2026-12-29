@@ -1,0 +1,63 @@
+namespace Diagramma.Tests.Mermaid.Diagrams.Architecture;
+
+public sealed class ArchitecturePortWhitespaceTests {
+    [Theory]
+    [InlineData("a : R --> L : b", "a", false)]
+    [InlineData("a\t:\tR\t-->\tL\t:\tb", "a", false)]
+    [InlineData("a--v2 : R < -[\"Flow\"]- > L : b", "a--v2", false)]
+    [InlineData("a {group} : R < -[\"Flow\"]- > L : b {group}", "a", true)]
+    public void SpacedPortsAndGroupModifiers_KeepOriginalIdentifiersAndEndpoints(string edgeSource, string id, bool grouped) {
+        string source = "architecture-beta\ngroup g1(cloud)[Left]\ngroup g2(cloud)[Right]\nservice " + id + "(server)[Alpha] in g1\nservice b(database)[Beta] in g2\n" + edgeSource;
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse(source);
+        Assert.Empty(document.Diagnostics.ToArray());
+        int count = 0;
+        foreach (var edge in document.Descendants<ArchitectureEdge>()) {
+            Assert.Equal(id, edge.From.ToString());
+            Assert.Equal("b", edge.To.ToString());
+            Assert.Equal(id, document.Text(edge.FromSpan).ToString());
+            Assert.Equal("b", document.Text(edge.ToSpan).ToString());
+            Assert.Equal(ArchitecturePort.Right, edge.FromPort);
+            Assert.Equal(ArchitecturePort.Left, edge.ToPort);
+            Assert.Equal(grouped, edge.IsFromGroup);
+            Assert.Equal(grouped, edge.IsToGroup);
+            Assert.Equal(edgeSource, edge.Node.Text.ToString());
+            count++;
+        }
+        Assert.Equal(1, count);
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+            PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
+            var edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
+            Assert.Equal(id, scene.Parts[edge.From].Id);
+            Assert.Equal("b", scene.Parts[edge.To].Id);
+        }
+        Assert.Empty(document.Diagnostics.ToArray());
+        for (int i = 0; i < 4; i++)
+            Assert.False(context.Parse(source).HasErrors);
+        long allocated = Allocations.Measure(() => context.Parse(source));
+        document = context.Parse(source);
+        Assert.False(document.HasErrors);
+        Assert.Equal(0, allocated);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IconCaptions_AreInsideTheirSourceOwnedBounds(bool modern) {
+        const string source = "architecture-beta\nservice a(server)[Alpha]\nservice b(database)[Beta]\na:B --> T:b";
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse(source);
+        Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions {
+            Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic,
+        }, null, out var builder, out var size));
+        PixelScene scene = builder.Build(size.X, size.Y);
+        foreach (string id in new[] { "a", "b" }) {
+            int index = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == id).Index;
+            var bounds = scene.PartBounds(index);
+            var label = Assert.Single(builder.Labels, label => label.Value == scene.Parts[index].Text);
+            // A caption may end on its part's lower edge, within float rounding.
+            Assert.InRange(label.Y + label.LineHeight / 2, bounds.Min.Y, bounds.Max.Y + 0.001f);
+        }
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+}

@@ -1,0 +1,240 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "sankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 600,
+        "height": 400,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "dimensions",
+      "source": "%%{init: {\"sankey\":{\"width\":520,\"height\":360}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 520,
+        "height": 360,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  sankey:\n    width: 520\n    height: 360\n---\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 520,
+        "height": 360,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig:\n  sankey: {width: 420, height: 360}\n---\n%%{init: {\"sankey\":{\"width\":520}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 520,
+        "height": 360,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "nullOmitted",
+      "source": "---\nconfig:\n  sankey: {width: 520, height: 360}\n---\n%%{init: {\"sankey\":{\"width\":null,\"height\":null}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 520,
+        "height": 360,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "scopedTheme",
+      "source": "%%{init: {\"theme\":\"forest\",\"sankey\":{\"theme\":\"dark\"}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "dark",
+      "config": {
+        "useMaxWidth": true,
+        "width": 600,
+        "height": 400,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy",
+        "theme": "dark"
+      }
+    },
+    {
+      "id": "metrics",
+      "source": "%%{init: {\"sankey\":{\"width\":520,\"height\":360,\"nodeWidth\":24,\"nodePadding\":30}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 520,
+        "height": 360,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 24,
+        "nodePadding": 30,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "values",
+      "source": "%%{init: {\"sankey\":{\"showValues\":true,\"prefix\":\"$\",\"suffix\":\" units\"}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 600,
+        "height": 400,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": true,
+        "prefix": "$",
+        "suffix": " units",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "noValues",
+      "source": "%%{init: {\"sankey\":{\"showValues\":false,\"prefix\":\"$\",\"suffix\":\" units\"}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 600,
+        "height": 400,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": false,
+        "prefix": "$",
+        "suffix": " units",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "left",
+      "source": "%%{init: {\"sankey\":{\"nodeAlignment\":\"left\"}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 600,
+        "height": 400,
+        "linkColor": "gradient",
+        "nodeAlignment": "left",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "right",
+      "source": "%%{init: {\"sankey\":{\"nodeAlignment\":\"right\"}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 600,
+        "height": 400,
+        "linkColor": "gradient",
+        "nodeAlignment": "right",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "center",
+      "source": "%%{init: {\"sankey\":{\"nodeAlignment\":\"center\"}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 600,
+        "height": 400,
+        "linkColor": "gradient",
+        "nodeAlignment": "center",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    },
+    {
+      "id": "justify",
+      "source": "%%{init: {\"sankey\":{\"nodeAlignment\":\"justify\"}}}%%\nsankey-beta\nSource,First,8\nSource,Second,4\nFirst,Finish,8\nSecond,Finish,4",
+      "theme": "default",
+      "config": {
+        "useMaxWidth": true,
+        "width": 600,
+        "height": 400,
+        "linkColor": "gradient",
+        "nodeAlignment": "justify",
+        "showValues": true,
+        "prefix": "",
+        "suffix": "",
+        "nodeWidth": 10,
+        "nodePadding": 12,
+        "labelStyle": "legacy"
+      }
+    }
+  ]
+}

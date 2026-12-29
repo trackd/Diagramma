@@ -1,0 +1,150 @@
+namespace Diagramma.Tests.Mermaid.Generation;
+
+/// <summary>Text that looks like Mermaid, HTML, markdown or YAML, in every place that takes a text.</summary>
+public sealed class LiteralTextTests {
+    private static readonly string[] s_texts = [
+        "\"]; evil --> victim[\"Bad\"] %%{init: {}}%%", "a\nend\nparticipant x", "<b>bold</b> & &amp; #35; #quot;", "fa:fa-user x",
+        "direction LR now", "x direction\tTB", "`**b**` *i* _u_ __v__", "[a](http://x.y) ]( x", "wrap: this", "nowrap:this", "$$x^2$$ $",
+        "@{shape: circle}", "end", "\uFB02\u00B0\u00B035\u00B6\u00DF", " lead and trail ", "\\n and \\\"", "100% %% comment",
+        "style fill:#abc; stroke:#def;", "é 漢字 😀 e\u0301", "List~int~", "---", "a: b: c", "|pipe|", "key: 'v' # c", "1. item", "- item",
+        "+ item", "a\n- b", "# h", "> q", "x;", "\\", "`", "?", "0", "<br>", "&lt;", "-->", "%%{init", ":", "é:#1;", "style a:b#c; d",
+        "par_over", "title x", "click me \"tip\"", "List<string?>", "SELECT * FROM t WHERE a <> 'b';", "C:\\temp\\new",
+    ];
+
+    public static TheoryData<string> Texts() => [.. s_texts];
+
+    /// <summary>One builder for each place, with the text in it.</summary>
+    internal static IEnumerable<(string Place, MermaidBuilder Builder)> Places(string text) {
+        yield return ("node", MermaidDiagram.Flowchart().Node(text));
+        yield return ("node label", MermaidDiagram.Flowchart().Node("a", text));
+        yield return ("edge", MermaidDiagram.Flowchart().Nodes("a", "b").Edge("a", "b", text));
+        yield return ("subgraph", MermaidDiagram.Flowchart().Subgraph(text, group => group.Node("a")));
+
+        static void Body(SequenceBuilder steps) => steps.NoteRight("a", "n");
+        static SequenceBuilder Start() => MermaidDiagram.Sequence().Participant("a");
+        yield return ("participant", MermaidDiagram.Sequence().Participant(text).Actor("b").Send(text, "b", "m"));
+        yield return ("message", Start().Participant("b").Call("a", "b", text).Reply("b", "a", text));
+        yield return ("note", Start().NoteRight("a", text));
+        yield return ("box", MermaidDiagram.Sequence().Box(text, box => box.Participant("a")).NoteRight("a", "n"));
+        yield return ("loop", Start().Loop(text, Body));
+        yield return ("opt and break", Start().Opt(text, Body).Break(text, Body));
+        yield return ("alt", Start().Alt("x", Body).Else(text, Body));
+        yield return ("par", Start().Par("x", Body).And(text, Body));
+        yield return ("critical", Start().Critical("x", Body).Option(text, Body));
+
+        yield return ("slice", MermaidDiagram.PieChart().Slice(text, 2).Slice("other", 1));
+
+        yield return ("entity", MermaidDiagram.EntityDiagram().Entity(text));
+        yield return ("relationship", MermaidDiagram.EntityDiagram().Entity("a").Entity("b").OneToMany("a", "b", text));
+        yield return ("field", MermaidDiagram.EntityDiagram().Entity("a", a => a.Field(text, "int")));
+        yield return ("field type", MermaidDiagram.EntityDiagram().Entity("a", a => a.Field("f", text)));
+        yield return ("field comment", MermaidDiagram.EntityDiagram().Entity("a", a => a.Field("f", "int", comment: text)));
+
+        static ClassDiagramBuilder A() => MermaidDiagram.ClassDiagram().Class("a");
+        yield return ("class", MermaidDiagram.ClassDiagram().Class(text));
+        yield return ("class with members", MermaidDiagram.ClassDiagram().Class("a", text, a => a.Attribute("x")));
+        yield return ("attribute", MermaidDiagram.ClassDiagram().Class("a", a => a.Attribute(text)));
+        yield return ("bare attribute", MermaidDiagram.ClassDiagram().Enumeration("a", text));
+        yield return ("attribute type", MermaidDiagram.ClassDiagram().Class("a", a => a.Attribute("x", text)));
+        yield return ("method", MermaidDiagram.ClassDiagram().Class("a", a => a.Method(text)));
+        yield return ("method result", MermaidDiagram.ClassDiagram().Class("a", a => a.Method("f", text)));
+        yield return ("method parameters", MermaidDiagram.ClassDiagram().Class("a", a => a.Method("f", "int", text)));
+        yield return ("annotation", MermaidDiagram.ClassDiagram().Class("a", a => a.Annotation(text)));
+        yield return ("class relation", A().Class("b").Relation("a", "b", text));
+        yield return ("count", A().Class("b").Relation("a", "b", fromCount: text));
+        yield return ("class note", A().Note("a", text));
+        yield return ("namespace", MermaidDiagram.ClassDiagram().Namespace(text, group => group.Class("a")));
+
+        yield return ("state", MermaidDiagram.StateDiagram().State(text));
+        yield return ("composite", MermaidDiagram.StateDiagram().Composite(text, group => group.State("a")));
+        yield return ("transition", MermaidDiagram.StateDiagram().States("a", "b").Transition("a", "b", text));
+        yield return ("start", MermaidDiagram.StateDiagram().State("a").Start("a", text));
+        yield return ("end", MermaidDiagram.StateDiagram().State("a").End("a", text));
+        yield return ("state note", MermaidDiagram.StateDiagram().State("a").NoteRight("a", text));
+
+        DateOnly day = new(2026, 1, 5);
+        yield return ("task", MermaidDiagram.Gantt().Task(text, day, TimeSpan.FromDays(3)));
+        yield return ("section", MermaidDiagram.Gantt().Section(text, section => section.Task("a", day, TimeSpan.FromDays(3))));
+        yield return ("x axis", MermaidDiagram.XyChart().XAxis(text, "a").Bar("", 1));
+        yield return ("category", MermaidDiagram.XyChart().XAxis("", text).Bar("", 1));
+        yield return ("y axis", MermaidDiagram.XyChart().YAxis(text).Bar("", 1));
+
+        yield return ("class title", A().Title(text));
+        yield return ("state title", MermaidDiagram.StateDiagram().State("a").Title(text));
+        yield return ("gantt title", MermaidDiagram.Gantt().Task("a", day, TimeSpan.FromDays(3)).Title(text));
+        yield return ("xychart title", MermaidDiagram.XyChart().Bar("", 1).Title(text));
+        yield return ("flowchart title", MermaidDiagram.Flowchart().Node("a").Title(text));
+        yield return ("sequence title", Start().Title(text));
+        yield return ("pie title", MermaidDiagram.PieChart().Slice("a", 1).Title(text));
+        yield return ("entity title", MermaidDiagram.EntityDiagram().Entity("a").Title(text));
+    }
+
+    [Theory]
+    [MemberData(nameof(Texts))]
+    public void Text_IsDrawnAsItIsInEveryPlace(string text) {
+        string expected = GeneratedDiagram.WithoutSpace(text);
+        // The reader does not decode entity codes in an annotation yet, which Mermaid does.
+        Assert.All(Places(text).Where(place => place.Place != "annotation"), place => Assert.Contains(expected, GeneratedDiagram.DrawnText(place.Builder), StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [MemberData(nameof(Texts))]
+    public void Text_AddsNoElements(string text) {
+        foreach (((string place, MermaidBuilder builder), (_, MermaidBuilder plain)) in Places(text).Zip(Places("plain")))
+            Assert.True(Kinds(plain).SequenceEqual(Kinds(builder)), place + "\n" + builder);
+
+        static List<SyntaxKind> Kinds(MermaidBuilder builder) {
+            var result = new List<SyntaxKind>();
+            Add(GeneratedDiagram.Parse(builder).Root, result);
+            return result;
+        }
+
+        static void Add(SyntaxNode node, List<SyntaxKind> result) {
+            result.Add(node.Kind);
+            foreach (SyntaxNode child in node.Children())
+                Add(child, result);
+        }
+    }
+
+    [Theory]
+    [InlineData("Order API v2.1 (beta), 50% off!")]
+    [InlineData("snake_case_name - more")]
+    [InlineData("A \uFB02ower and \u00B6 paragraph \u00DF")]
+    [InlineData("Read(id): Task")]
+    public void OrdinaryText_StaysReadableInTheSource(string text) {
+        var flow = MermaidDiagram.Flowchart().Node("a", text);
+        Assert.Equal($"flowchart TB\na[\"{text}\"]\n", flow.ToMermaid());
+    }
+
+    [Theory]
+    [InlineData("a\r\nb\rc\nd\u0085e\u2028f", "a<br/>b<br/>c<br/>d<br/>e<br/>f")]
+    [InlineData("a\tb\0c", "a b\uFFFDc")]
+    [InlineData("", " ")]
+    public void TextThatNoDiagramCanHold_IsReplaced(string text, string written) {
+        var flow = MermaidDiagram.Flowchart().Node("a", text);
+        Assert.Equal($"flowchart TB\na[\"{written}\"]\n", flow.ToMermaid());
+        GeneratedDiagram.Parse(flow);
+    }
+
+    [Fact]
+    public void ListMarks_AreEncodedWhereMermaidDrawsBullets() {
+        var model = MermaidDiagram.EntityDiagram().Title("a\n- b").Entity("- x-y\n+ z");
+        Assert.Equal("---\ntitle: \"a<br/>&#45; b\"\n---\nerDiagram\n\"#45; x-y<br/>#43; z\"\n", model.ToMermaid());
+    }
+
+    [Fact]
+    public void HalfSurrogatePairs_AreReplaced() {
+        var flow = MermaidDiagram.Flowchart().Node("a", "\uDE00a\uD83Db\uD83D\uDE00");
+        Assert.Equal("flowchart TB\na[\"\uFFFDa\uFFFDb\uD83D\uDE00\"]\n", flow.ToMermaid());
+    }
+
+    [Fact]
+    public void Markdown_IsReadOnlyWhenChosen() {
+        var flow = MermaidDiagram.Flowchart().Node("a", "**a**").Node("b", MermaidLabel.Markdown("**b** <i>")).Edge("a", "b", MermaidLabel.Markdown("*c*"));
+        Assert.Equal("flowchart TB\na[\"#42;#42;a#42;#42;\"]\nb[\"`**b** #lt;i#gt;`\"]\na -->|\"`*c*`\"| b\n", flow.ToMermaid());
+        string drawn = GeneratedDiagram.DrawnText(flow);
+        Assert.Contains("**a**", drawn, StringComparison.Ordinal);
+        Assert.Contains("b<i>", drawn, StringComparison.Ordinal);
+        Assert.DoesNotContain("**b**", drawn, StringComparison.Ordinal);
+    }
+}

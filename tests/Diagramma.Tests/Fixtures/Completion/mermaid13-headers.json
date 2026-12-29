@@ -1,0 +1,2811 @@
+{
+ "reference": "mermaid@13.0.0",
+ "generator": "tools/mermaid-comparison/header-corpus.mjs",
+ "note": "Header-keyword variants of one valid source per family. accepted is whether mermaid@13.0.0 parses the whole source.",
+ "exceptions": [
+  {
+   "id": "glued-header-content",
+   "reason": "Mermaid's tokenizers for these families stop at the keyword and parse the rest of the header line as content: `kanban-beta` makes a column named `-beta`, `mindmap-x` a root named `-x`. Diagramma rejects these headers instead of copying that meaning."
+  }
+ ],
+ "cases": [
+  {
+   "id": "C4Container|C4CONTAINER",
+   "family": "C4Container",
+   "header": "C4CONTAINER",
+   "source": "C4CONTAINER\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\n  Container(web, \"Web\", \"Browser\")\n  Container(api, \"API\", \".NET\")\n  Container_Boundary(data, \"Data\") {\n    ContainerDb(db, \"Database\", \"SQL\")\n    ContainerQueue(queue, \"Queue\", \"AMQP\")\n  }\n}\nSystem_Boundary(other, \"Partner\") {\n  Container(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Container|C4CONTAINER-beta",
+   "family": "C4Container",
+   "header": "C4CONTAINER-beta",
+   "source": "C4CONTAINER-beta\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\n  Container(web, \"Web\", \"Browser\")\n  Container(api, \"API\", \".NET\")\n  Container_Boundary(data, \"Data\") {\n    ContainerDb(db, \"Database\", \"SQL\")\n    ContainerQueue(queue, \"Queue\", \"AMQP\")\n  }\n}\nSystem_Boundary(other, \"Partner\") {\n  Container(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Container|C4Container",
+   "family": "C4Container",
+   "header": "C4Container",
+   "source": "C4Container\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\n  Container(web, \"Web\", \"Browser\")\n  Container(api, \"API\", \".NET\")\n  Container_Boundary(data, \"Data\") {\n    ContainerDb(db, \"Database\", \"SQL\")\n    ContainerQueue(queue, \"Queue\", \"AMQP\")\n  }\n}\nSystem_Boundary(other, \"Partner\") {\n  Container(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")\n",
+   "accepted": true
+  },
+  {
+   "id": "C4Container|C4Container-",
+   "family": "C4Container",
+   "header": "C4Container-",
+   "source": "C4Container-\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\n  Container(web, \"Web\", \"Browser\")\n  Container(api, \"API\", \".NET\")\n  Container_Boundary(data, \"Data\") {\n    ContainerDb(db, \"Database\", \"SQL\")\n    ContainerQueue(queue, \"Queue\", \"AMQP\")\n  }\n}\nSystem_Boundary(other, \"Partner\") {\n  Container(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Container|C4Container-beta",
+   "family": "C4Container",
+   "header": "C4Container-beta",
+   "source": "C4Container-beta\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\n  Container(web, \"Web\", \"Browser\")\n  Container(api, \"API\", \".NET\")\n  Container_Boundary(data, \"Data\") {\n    ContainerDb(db, \"Database\", \"SQL\")\n    ContainerQueue(queue, \"Queue\", \"AMQP\")\n  }\n}\nSystem_Boundary(other, \"Partner\") {\n  Container(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Container|C4Container-beta:",
+   "family": "C4Container",
+   "header": "C4Container-beta:",
+   "source": "C4Container-beta:\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\n  Container(web, \"Web\", \"Browser\")\n  Container(api, \"API\", \".NET\")\n  Container_Boundary(data, \"Data\") {\n    ContainerDb(db, \"Database\", \"SQL\")\n    ContainerQueue(queue, \"Queue\", \"AMQP\")\n  }\n}\nSystem_Boundary(other, \"Partner\") {\n  Container(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Container|C4Container-betax",
+   "family": "C4Container",
+   "header": "C4Container-betax",
+   "source": "C4Container-betax\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\n  Container(web, \"Web\", \"Browser\")\n  Container(api, \"API\", \".NET\")\n  Container_Boundary(data, \"Data\") {\n    ContainerDb(db, \"Database\", \"SQL\")\n    ContainerQueue(queue, \"Queue\", \"AMQP\")\n  }\n}\nSystem_Boundary(other, \"Partner\") {\n  Container(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Container|C4Container:",
+   "family": "C4Container",
+   "header": "C4Container:",
+   "source": "C4Container:\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\n  Container(web, \"Web\", \"Browser\")\n  Container(api, \"API\", \".NET\")\n  Container_Boundary(data, \"Data\") {\n    ContainerDb(db, \"Database\", \"SQL\")\n    ContainerQueue(queue, \"Queue\", \"AMQP\")\n  }\n}\nSystem_Boundary(other, \"Partner\") {\n  Container(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Container|C4Containerx",
+   "family": "C4Container",
+   "header": "C4Containerx",
+   "source": "C4Containerx\nPerson(customer, \"Customer\")\nSystem_Ext(email, \"Email\")\nSystem_Boundary(bank, \"Bank\") {\n  Container(web, \"Web\", \"Browser\")\n  Container(api, \"API\", \".NET\")\n  Container_Boundary(data, \"Data\") {\n    ContainerDb(db, \"Database\", \"SQL\")\n    ContainerQueue(queue, \"Queue\", \"AMQP\")\n  }\n}\nSystem_Boundary(other, \"Partner\") {\n  Container(service, \"Service\", \"HTTP\")\n}\nRel(customer, web, \"Uses\")\nRel(web, api, \"Calls\")\nRel(api, db, \"Reads\")\nRel(api, service, \"Requests\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Context|C4CONTEXT",
+   "family": "C4Context",
+   "header": "C4CONTEXT",
+   "source": "C4CONTEXT\n  Person(user, \"User\")\n  System(api, \"API\")\n  Rel(user, api, \"Uses\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Context|C4CONTEXT-beta",
+   "family": "C4Context",
+   "header": "C4CONTEXT-beta",
+   "source": "C4CONTEXT-beta\n  Person(user, \"User\")\n  System(api, \"API\")\n  Rel(user, api, \"Uses\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Context|C4Context",
+   "family": "C4Context",
+   "header": "C4Context",
+   "source": "C4Context\n  Person(user, \"User\")\n  System(api, \"API\")\n  Rel(user, api, \"Uses\")\n",
+   "accepted": true
+  },
+  {
+   "id": "C4Context|C4Context-",
+   "family": "C4Context",
+   "header": "C4Context-",
+   "source": "C4Context-\n  Person(user, \"User\")\n  System(api, \"API\")\n  Rel(user, api, \"Uses\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Context|C4Context-beta",
+   "family": "C4Context",
+   "header": "C4Context-beta",
+   "source": "C4Context-beta\n  Person(user, \"User\")\n  System(api, \"API\")\n  Rel(user, api, \"Uses\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Context|C4Context-beta:",
+   "family": "C4Context",
+   "header": "C4Context-beta:",
+   "source": "C4Context-beta:\n  Person(user, \"User\")\n  System(api, \"API\")\n  Rel(user, api, \"Uses\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Context|C4Context-betax",
+   "family": "C4Context",
+   "header": "C4Context-betax",
+   "source": "C4Context-betax\n  Person(user, \"User\")\n  System(api, \"API\")\n  Rel(user, api, \"Uses\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Context|C4Context:",
+   "family": "C4Context",
+   "header": "C4Context:",
+   "source": "C4Context:\n  Person(user, \"User\")\n  System(api, \"API\")\n  Rel(user, api, \"Uses\")\n",
+   "accepted": false
+  },
+  {
+   "id": "C4Context|C4Contextx",
+   "family": "C4Context",
+   "header": "C4Contextx",
+   "source": "C4Contextx\n  Person(user, \"User\")\n  System(api, \"API\")\n  Rel(user, api, \"Uses\")\n",
+   "accepted": false
+  },
+  {
+   "id": "agentflow|AGENTFLOW",
+   "family": "agentflow",
+   "header": "AGENTFLOW",
+   "source": "AGENTFLOW LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": false
+  },
+  {
+   "id": "agentflow|AGENTFLOW-beta",
+   "family": "agentflow",
+   "header": "AGENTFLOW-beta",
+   "source": "AGENTFLOW-beta LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": false
+  },
+  {
+   "id": "agentflow|Agentflow",
+   "family": "agentflow",
+   "header": "Agentflow",
+   "source": "Agentflow LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": false
+  },
+  {
+   "id": "agentflow|agentflow",
+   "family": "agentflow",
+   "header": "agentflow",
+   "source": "agentflow LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": true
+  },
+  {
+   "id": "agentflow|agentflow-",
+   "family": "agentflow",
+   "header": "agentflow-",
+   "source": "agentflow- LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": false
+  },
+  {
+   "id": "agentflow|agentflow-beta",
+   "family": "agentflow",
+   "header": "agentflow-beta",
+   "source": "agentflow-beta LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": true
+  },
+  {
+   "id": "agentflow|agentflow-beta:",
+   "family": "agentflow",
+   "header": "agentflow-beta:",
+   "source": "agentflow-beta: LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": false
+  },
+  {
+   "id": "agentflow|agentflow-betax",
+   "family": "agentflow",
+   "header": "agentflow-betax",
+   "source": "agentflow-betax LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": false
+  },
+  {
+   "id": "agentflow|agentflow:",
+   "family": "agentflow",
+   "header": "agentflow:",
+   "source": "agentflow: LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": false
+  },
+  {
+   "id": "agentflow|agentflowx",
+   "family": "agentflow",
+   "header": "agentflowx",
+   "source": "agentflowx LR\nflow\n    input@{ shape: input, label: 'Customer''s request' } --> prepare@{ label: \"Prepare \\u03a9 report\" }\nend\nsubGraph0 --> publish[Publish report]\n",
+   "accepted": false
+  },
+  {
+   "id": "architecture|ARCHITECTURE",
+   "family": "architecture",
+   "header": "ARCHITECTURE",
+   "source": "ARCHITECTURE\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": false
+  },
+  {
+   "id": "architecture|ARCHITECTURE-beta",
+   "family": "architecture",
+   "header": "ARCHITECTURE-beta",
+   "source": "ARCHITECTURE-beta\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": false
+  },
+  {
+   "id": "architecture|Architecture",
+   "family": "architecture",
+   "header": "Architecture",
+   "source": "Architecture\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": false
+  },
+  {
+   "id": "architecture|architecture",
+   "family": "architecture",
+   "header": "architecture",
+   "source": "architecture\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": true
+  },
+  {
+   "id": "architecture|architecture-",
+   "family": "architecture",
+   "header": "architecture-",
+   "source": "architecture-\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": false
+  },
+  {
+   "id": "architecture|architecture-beta",
+   "family": "architecture",
+   "header": "architecture-beta",
+   "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": true
+  },
+  {
+   "id": "architecture|architecture-beta:",
+   "family": "architecture",
+   "header": "architecture-beta:",
+   "source": "architecture-beta:\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": false
+  },
+  {
+   "id": "architecture|architecture-betax",
+   "family": "architecture",
+   "header": "architecture-betax",
+   "source": "architecture-betax\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": false
+  },
+  {
+   "id": "architecture|architecture:",
+   "family": "architecture",
+   "header": "architecture:",
+   "source": "architecture:\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": false
+  },
+  {
+   "id": "architecture|architecturex",
+   "family": "architecture",
+   "header": "architecturex",
+   "source": "architecturex\nservice a(server)[API]\nservice b(database)[Data]\njunction j\na:R -- L:j\nj:R --> L:b\n",
+   "accepted": false
+  },
+  {
+   "id": "block|BLOCK",
+   "family": "block",
+   "header": "BLOCK",
+   "source": "BLOCK\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": false
+  },
+  {
+   "id": "block|BLOCK-beta",
+   "family": "block",
+   "header": "BLOCK-beta",
+   "source": "BLOCK-beta\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": false
+  },
+  {
+   "id": "block|Block",
+   "family": "block",
+   "header": "Block",
+   "source": "Block\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": false
+  },
+  {
+   "id": "block|block",
+   "family": "block",
+   "header": "block",
+   "source": "block\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": true
+  },
+  {
+   "id": "block|block-",
+   "family": "block",
+   "header": "block-",
+   "source": "block-\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": false
+  },
+  {
+   "id": "block|block-beta",
+   "family": "block",
+   "header": "block-beta",
+   "source": "block-beta\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": true
+  },
+  {
+   "id": "block|block-beta:",
+   "family": "block",
+   "header": "block-beta:",
+   "source": "block-beta:\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": false
+  },
+  {
+   "id": "block|block-betax",
+   "family": "block",
+   "header": "block-betax",
+   "source": "block-betax\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": false
+  },
+  {
+   "id": "block|block:",
+   "family": "block",
+   "header": "block:",
+   "source": "block:\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": false
+  },
+  {
+   "id": "block|blockx",
+   "family": "block",
+   "header": "blockx",
+   "source": "blockx\ncolumns 2\nA B\nspace C\nA --> C\n",
+   "accepted": false
+  },
+  {
+   "id": "classDiagram|CLASSDIAGRAM",
+   "family": "classDiagram",
+   "header": "CLASSDIAGRAM",
+   "source": "CLASSDIAGRAM\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": false
+  },
+  {
+   "id": "classDiagram|CLASSDIAGRAM-beta",
+   "family": "classDiagram",
+   "header": "CLASSDIAGRAM-beta",
+   "source": "CLASSDIAGRAM-beta\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": false
+  },
+  {
+   "id": "classDiagram|ClassDiagram",
+   "family": "classDiagram",
+   "header": "ClassDiagram",
+   "source": "ClassDiagram\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": false
+  },
+  {
+   "id": "classDiagram|classDiagram",
+   "family": "classDiagram",
+   "header": "classDiagram",
+   "source": "classDiagram\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": true
+  },
+  {
+   "id": "classDiagram|classDiagram-",
+   "family": "classDiagram",
+   "header": "classDiagram-",
+   "source": "classDiagram-\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": false
+  },
+  {
+   "id": "classDiagram|classDiagram-beta",
+   "family": "classDiagram",
+   "header": "classDiagram-beta",
+   "source": "classDiagram-beta\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": false
+  },
+  {
+   "id": "classDiagram|classDiagram-beta:",
+   "family": "classDiagram",
+   "header": "classDiagram-beta:",
+   "source": "classDiagram-beta:\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": false
+  },
+  {
+   "id": "classDiagram|classDiagram-betax",
+   "family": "classDiagram",
+   "header": "classDiagram-betax",
+   "source": "classDiagram-betax\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": false
+  },
+  {
+   "id": "classDiagram|classDiagram:",
+   "family": "classDiagram",
+   "header": "classDiagram:",
+   "source": "classDiagram:\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": false
+  },
+  {
+   "id": "classDiagram|classDiagramx",
+   "family": "classDiagram",
+   "header": "classDiagramx",
+   "source": "classDiagramx\n  direction LR\n  A <|-- B\n  C *-- D\n  E o-- F\n  G --> H\n  I ..> J\n  K <|.. L\n",
+   "accepted": false
+  },
+  {
+   "id": "cynefin|CYNEFIN",
+   "family": "cynefin",
+   "header": "CYNEFIN",
+   "source": "CYNEFIN\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": false
+  },
+  {
+   "id": "cynefin|CYNEFIN-beta",
+   "family": "cynefin",
+   "header": "CYNEFIN-beta",
+   "source": "CYNEFIN-beta\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": false
+  },
+  {
+   "id": "cynefin|Cynefin",
+   "family": "cynefin",
+   "header": "Cynefin",
+   "source": "Cynefin\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": false
+  },
+  {
+   "id": "cynefin|cynefin",
+   "family": "cynefin",
+   "header": "cynefin",
+   "source": "cynefin\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": true
+  },
+  {
+   "id": "cynefin|cynefin-",
+   "family": "cynefin",
+   "header": "cynefin-",
+   "source": "cynefin-\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": false
+  },
+  {
+   "id": "cynefin|cynefin-beta",
+   "family": "cynefin",
+   "header": "cynefin-beta",
+   "source": "cynefin-beta\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": true
+  },
+  {
+   "id": "cynefin|cynefin-beta:",
+   "family": "cynefin",
+   "header": "cynefin-beta:",
+   "source": "cynefin-beta:\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": true
+  },
+  {
+   "id": "cynefin|cynefin-betax",
+   "family": "cynefin",
+   "header": "cynefin-betax",
+   "source": "cynefin-betax\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": false
+  },
+  {
+   "id": "cynefin|cynefin:",
+   "family": "cynefin",
+   "header": "cynefin:",
+   "source": "cynefin:\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": true
+  },
+  {
+   "id": "cynefin|cynefinx",
+   "family": "cynefin",
+   "header": "cynefinx",
+   "source": "cynefinx\n  title Work\n  complex\n    \"Discovery\"\n  complicated\n    \"Tuning\"\n  complex --> complicated : \"learn\"\n",
+   "accepted": false
+  },
+  {
+   "id": "erDiagram|ERDIAGRAM",
+   "family": "erDiagram",
+   "header": "ERDIAGRAM",
+   "source": "ERDIAGRAM\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": false
+  },
+  {
+   "id": "erDiagram|ERDIAGRAM-beta",
+   "family": "erDiagram",
+   "header": "ERDIAGRAM-beta",
+   "source": "ERDIAGRAM-beta\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": false
+  },
+  {
+   "id": "erDiagram|ErDiagram",
+   "family": "erDiagram",
+   "header": "ErDiagram",
+   "source": "ErDiagram\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": false
+  },
+  {
+   "id": "erDiagram|erDiagram",
+   "family": "erDiagram",
+   "header": "erDiagram",
+   "source": "erDiagram\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": true
+  },
+  {
+   "id": "erDiagram|erDiagram-",
+   "family": "erDiagram",
+   "header": "erDiagram-",
+   "source": "erDiagram-\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "erDiagram|erDiagram-beta",
+   "family": "erDiagram",
+   "header": "erDiagram-beta",
+   "source": "erDiagram-beta\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "erDiagram|erDiagram-beta:",
+   "family": "erDiagram",
+   "header": "erDiagram-beta:",
+   "source": "erDiagram-beta:\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": false
+  },
+  {
+   "id": "erDiagram|erDiagram-betax",
+   "family": "erDiagram",
+   "header": "erDiagram-betax",
+   "source": "erDiagram-betax\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "erDiagram|erDiagram:",
+   "family": "erDiagram",
+   "header": "erDiagram:",
+   "source": "erDiagram:\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": false
+  },
+  {
+   "id": "erDiagram|erDiagramx",
+   "family": "erDiagram",
+   "header": "erDiagramx",
+   "source": "erDiagramx\n  A ||--o| B : optional\n  A ||--|{ C : required\n  A ||--o{ D : several\n",
+   "accepted": false
+  },
+  {
+   "id": "eventmodeling|EVENTMODELING",
+   "family": "eventmodeling",
+   "header": "EVENTMODELING",
+   "source": "EVENTMODELING\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": false
+  },
+  {
+   "id": "eventmodeling|EVENTMODELING-beta",
+   "family": "eventmodeling",
+   "header": "EVENTMODELING-beta",
+   "source": "EVENTMODELING-beta\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": false
+  },
+  {
+   "id": "eventmodeling|Eventmodeling",
+   "family": "eventmodeling",
+   "header": "Eventmodeling",
+   "source": "Eventmodeling\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": false
+  },
+  {
+   "id": "eventmodeling|eventmodeling",
+   "family": "eventmodeling",
+   "header": "eventmodeling",
+   "source": "eventmodeling\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": true
+  },
+  {
+   "id": "eventmodeling|eventmodeling-",
+   "family": "eventmodeling",
+   "header": "eventmodeling-",
+   "source": "eventmodeling-\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": false
+  },
+  {
+   "id": "eventmodeling|eventmodeling-beta",
+   "family": "eventmodeling",
+   "header": "eventmodeling-beta",
+   "source": "eventmodeling-beta\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": false
+  },
+  {
+   "id": "eventmodeling|eventmodeling-beta:",
+   "family": "eventmodeling",
+   "header": "eventmodeling-beta:",
+   "source": "eventmodeling-beta:\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": false
+  },
+  {
+   "id": "eventmodeling|eventmodeling-betax",
+   "family": "eventmodeling",
+   "header": "eventmodeling-betax",
+   "source": "eventmodeling-betax\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": false
+  },
+  {
+   "id": "eventmodeling|eventmodeling:",
+   "family": "eventmodeling",
+   "header": "eventmodeling:",
+   "source": "eventmodeling:\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": false
+  },
+  {
+   "id": "eventmodeling|eventmodelingx",
+   "family": "eventmodeling",
+   "header": "eventmodelingx",
+   "source": "eventmodelingx\ntf 01 ui Shop.Browse \"Choose items\"\ntf 02 command Shop.PlaceOrder ->> 01 [[OrderData]]\ntf 03 event Shop.OrderPlaced ->> 02\ntf 04 event Shop.PaymentReceived ->> 03\ntf 05 event Shop.OrderCompleted ->> 03 ->> 05\ndata OrderData `json` {\n  orderId: 42\n  items: 3\n}\nnote 02 {\n  An order has been requested.\n}\nentity Shop.Order\ngwt 02 given event OrderPlaced when command PlaceOrder then event OrderCompleted\n",
+   "accepted": false
+  },
+  {
+   "id": "flowchart|FLOWCHART",
+   "family": "flowchart",
+   "header": "FLOWCHART",
+   "source": "FLOWCHART TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": false
+  },
+  {
+   "id": "flowchart|FLOWCHART-beta",
+   "family": "flowchart",
+   "header": "FLOWCHART-beta",
+   "source": "FLOWCHART-beta TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": false
+  },
+  {
+   "id": "flowchart|Flowchart",
+   "family": "flowchart",
+   "header": "Flowchart",
+   "source": "Flowchart TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": false
+  },
+  {
+   "id": "flowchart|flowchart",
+   "family": "flowchart",
+   "header": "flowchart",
+   "source": "flowchart TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": true
+  },
+  {
+   "id": "flowchart|flowchart-",
+   "family": "flowchart",
+   "header": "flowchart-",
+   "source": "flowchart- TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": false
+  },
+  {
+   "id": "flowchart|flowchart-beta",
+   "family": "flowchart",
+   "header": "flowchart-beta",
+   "source": "flowchart-beta TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": false
+  },
+  {
+   "id": "flowchart|flowchart-beta:",
+   "family": "flowchart",
+   "header": "flowchart-beta:",
+   "source": "flowchart-beta: TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": false
+  },
+  {
+   "id": "flowchart|flowchart-betax",
+   "family": "flowchart",
+   "header": "flowchart-betax",
+   "source": "flowchart-betax TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": false
+  },
+  {
+   "id": "flowchart|flowchart:",
+   "family": "flowchart",
+   "header": "flowchart:",
+   "source": "flowchart: TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": false
+  },
+  {
+   "id": "flowchart|flowchartx",
+   "family": "flowchart",
+   "header": "flowchartx",
+   "source": "flowchartx TD\nA -->|First| B\nA -->|Second| C\n",
+   "accepted": false
+  },
+  {
+   "id": "gantt|GANTT",
+   "family": "gantt",
+   "header": "GANTT",
+   "source": "GANTT\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": false
+  },
+  {
+   "id": "gantt|GANTT-beta",
+   "family": "gantt",
+   "header": "GANTT-beta",
+   "source": "GANTT-beta\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": false
+  },
+  {
+   "id": "gantt|Gantt",
+   "family": "gantt",
+   "header": "Gantt",
+   "source": "Gantt\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": false
+  },
+  {
+   "id": "gantt|gantt",
+   "family": "gantt",
+   "header": "gantt",
+   "source": "gantt\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": true
+  },
+  {
+   "id": "gantt|gantt-",
+   "family": "gantt",
+   "header": "gantt-",
+   "source": "gantt-\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": false
+  },
+  {
+   "id": "gantt|gantt-beta",
+   "family": "gantt",
+   "header": "gantt-beta",
+   "source": "gantt-beta\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": false
+  },
+  {
+   "id": "gantt|gantt-beta:",
+   "family": "gantt",
+   "header": "gantt-beta:",
+   "source": "gantt-beta:\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": false
+  },
+  {
+   "id": "gantt|gantt-betax",
+   "family": "gantt",
+   "header": "gantt-betax",
+   "source": "gantt-betax\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": false
+  },
+  {
+   "id": "gantt|gantt:",
+   "family": "gantt",
+   "header": "gantt:",
+   "source": "gantt:\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": false
+  },
+  {
+   "id": "gantt|ganttx",
+   "family": "gantt",
+   "header": "ganttx",
+   "source": "ganttx\n  title Release\n  dateFormat YYYY-MM-DD\n  todayMarker off\n  section Build\n    Compile: done, compile, 2026-01-05, 2d\n    Test: test, after compile, 3d\n",
+   "accepted": false
+  },
+  {
+   "id": "gitGraph|GITGRAPH",
+   "family": "gitGraph",
+   "header": "GITGRAPH",
+   "source": "GITGRAPH\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": false
+  },
+  {
+   "id": "gitGraph|GITGRAPH-beta",
+   "family": "gitGraph",
+   "header": "GITGRAPH-beta",
+   "source": "GITGRAPH-beta\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": false
+  },
+  {
+   "id": "gitGraph|GitGraph",
+   "family": "gitGraph",
+   "header": "GitGraph",
+   "source": "GitGraph\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": false
+  },
+  {
+   "id": "gitGraph|gitGraph",
+   "family": "gitGraph",
+   "header": "gitGraph",
+   "source": "gitGraph\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": true
+  },
+  {
+   "id": "gitGraph|gitGraph-",
+   "family": "gitGraph",
+   "header": "gitGraph-",
+   "source": "gitGraph-\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": false
+  },
+  {
+   "id": "gitGraph|gitGraph-beta",
+   "family": "gitGraph",
+   "header": "gitGraph-beta",
+   "source": "gitGraph-beta\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": false
+  },
+  {
+   "id": "gitGraph|gitGraph-beta:",
+   "family": "gitGraph",
+   "header": "gitGraph-beta:",
+   "source": "gitGraph-beta:\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": false
+  },
+  {
+   "id": "gitGraph|gitGraph-betax",
+   "family": "gitGraph",
+   "header": "gitGraph-betax",
+   "source": "gitGraph-betax\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": false
+  },
+  {
+   "id": "gitGraph|gitGraph:",
+   "family": "gitGraph",
+   "header": "gitGraph:",
+   "source": "gitGraph:\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": true
+  },
+  {
+   "id": "gitGraph|gitGraphx",
+   "family": "gitGraph",
+   "header": "gitGraphx",
+   "source": "gitGraphx\n  commit id: \"root\" tag: \"v1\"\n  branch feature\n  commit id: \"work\" type: HIGHLIGHT\n  checkout main\n  cherry-pick id: \"work\" tag: \"picked\"\n  commit id: \"undo\" type: REVERSE\n  merge feature id: \"release\" tag: \"v2\"\n",
+   "accepted": false
+  },
+  {
+   "id": "info|INFO",
+   "family": "info",
+   "header": "INFO",
+   "source": "INFO\nshowInfo\n",
+   "accepted": false
+  },
+  {
+   "id": "info|INFO-beta",
+   "family": "info",
+   "header": "INFO-beta",
+   "source": "INFO-beta\nshowInfo\n",
+   "accepted": false
+  },
+  {
+   "id": "info|Info",
+   "family": "info",
+   "header": "Info",
+   "source": "Info\nshowInfo\n",
+   "accepted": false
+  },
+  {
+   "id": "info|info",
+   "family": "info",
+   "header": "info",
+   "source": "info\nshowInfo\n",
+   "accepted": true
+  },
+  {
+   "id": "info|info-",
+   "family": "info",
+   "header": "info-",
+   "source": "info-\nshowInfo\n",
+   "accepted": false
+  },
+  {
+   "id": "info|info-beta",
+   "family": "info",
+   "header": "info-beta",
+   "source": "info-beta\nshowInfo\n",
+   "accepted": false
+  },
+  {
+   "id": "info|info-beta:",
+   "family": "info",
+   "header": "info-beta:",
+   "source": "info-beta:\nshowInfo\n",
+   "accepted": false
+  },
+  {
+   "id": "info|info-betax",
+   "family": "info",
+   "header": "info-betax",
+   "source": "info-betax\nshowInfo\n",
+   "accepted": false
+  },
+  {
+   "id": "info|info:",
+   "family": "info",
+   "header": "info:",
+   "source": "info:\nshowInfo\n",
+   "accepted": false
+  },
+  {
+   "id": "info|infox",
+   "family": "info",
+   "header": "infox",
+   "source": "infox\nshowInfo\n",
+   "accepted": false
+  },
+  {
+   "id": "ishikawa|ISHIKAWA",
+   "family": "ishikawa",
+   "header": "ISHIKAWA",
+   "source": "ISHIKAWA\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa|ISHIKAWA-beta",
+   "family": "ishikawa",
+   "header": "ISHIKAWA-beta",
+   "source": "ISHIKAWA-beta\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa|Ishikawa",
+   "family": "ishikawa",
+   "header": "Ishikawa",
+   "source": "Ishikawa\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa|ishikawa",
+   "family": "ishikawa",
+   "header": "ishikawa",
+   "source": "ishikawa\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa|ishikawa-",
+   "family": "ishikawa",
+   "header": "ishikawa-",
+   "source": "ishikawa-\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa|ishikawa-beta",
+   "family": "ishikawa",
+   "header": "ishikawa-beta",
+   "source": "ishikawa-beta\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa|ishikawa-beta:",
+   "family": "ishikawa",
+   "header": "ishikawa-beta:",
+   "source": "ishikawa-beta:\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa|ishikawa-betax",
+   "family": "ishikawa",
+   "header": "ishikawa-betax",
+   "source": "ishikawa-betax\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa|ishikawa:",
+   "family": "ishikawa",
+   "header": "ishikawa:",
+   "source": "ishikawa:\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": true
+  },
+  {
+   "id": "ishikawa|ishikawax",
+   "family": "ishikawa",
+   "header": "ishikawax",
+   "source": "ishikawax\n  Slow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware\n",
+   "accepted": false
+  },
+  {
+   "id": "journey|JOURNEY",
+   "family": "journey",
+   "header": "JOURNEY",
+   "source": "JOURNEY\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": false
+  },
+  {
+   "id": "journey|JOURNEY-beta",
+   "family": "journey",
+   "header": "JOURNEY-beta",
+   "source": "JOURNEY-beta\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": false
+  },
+  {
+   "id": "journey|Journey",
+   "family": "journey",
+   "header": "Journey",
+   "source": "Journey\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": false
+  },
+  {
+   "id": "journey|journey",
+   "family": "journey",
+   "header": "journey",
+   "source": "journey\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": true
+  },
+  {
+   "id": "journey|journey-",
+   "family": "journey",
+   "header": "journey-",
+   "source": "journey-\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": false
+  },
+  {
+   "id": "journey|journey-beta",
+   "family": "journey",
+   "header": "journey-beta",
+   "source": "journey-beta\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": false
+  },
+  {
+   "id": "journey|journey-beta:",
+   "family": "journey",
+   "header": "journey-beta:",
+   "source": "journey-beta:\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": false
+  },
+  {
+   "id": "journey|journey-betax",
+   "family": "journey",
+   "header": "journey-betax",
+   "source": "journey-betax\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": false
+  },
+  {
+   "id": "journey|journey:",
+   "family": "journey",
+   "header": "journey:",
+   "source": "journey:\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": false
+  },
+  {
+   "id": "journey|journeyx",
+   "family": "journey",
+   "header": "journeyx",
+   "source": "journeyx\n  title Working day\n  section Work\n    Plan: 4: User\n    Build: 3: User\n",
+   "accepted": false
+  },
+  {
+   "id": "json|JSON",
+   "family": "json",
+   "header": "JSON",
+   "source": "JSON\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": false
+  },
+  {
+   "id": "json|JSON-beta",
+   "family": "json",
+   "header": "JSON-beta",
+   "source": "JSON-beta\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": false
+  },
+  {
+   "id": "json|Json",
+   "family": "json",
+   "header": "Json",
+   "source": "Json\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": false
+  },
+  {
+   "id": "json|json",
+   "family": "json",
+   "header": "json",
+   "source": "json\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": true
+  },
+  {
+   "id": "json|json-",
+   "family": "json",
+   "header": "json-",
+   "source": "json-\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": false
+  },
+  {
+   "id": "json|json-beta",
+   "family": "json",
+   "header": "json-beta",
+   "source": "json-beta\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": true
+  },
+  {
+   "id": "json|json-beta:",
+   "family": "json",
+   "header": "json-beta:",
+   "source": "json-beta:\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": false
+  },
+  {
+   "id": "json|json-betax",
+   "family": "json",
+   "header": "json-betax",
+   "source": "json-betax\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": false
+  },
+  {
+   "id": "json|json:",
+   "family": "json",
+   "header": "json:",
+   "source": "json:\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": false
+  },
+  {
+   "id": "json|jsonx",
+   "family": "json",
+   "header": "jsonx",
+   "source": "jsonx\n{\"before\":0,\"child\":{\"before\":0,\"nested\":{\"leaf\":42},\"after\":1},\"after\":1}\n",
+   "accepted": false
+  },
+  {
+   "id": "kanban|KANBAN",
+   "family": "kanban",
+   "header": "KANBAN",
+   "source": "KANBAN\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": false
+  },
+  {
+   "id": "kanban|KANBAN-beta",
+   "family": "kanban",
+   "header": "KANBAN-beta",
+   "source": "KANBAN-beta\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": false
+  },
+  {
+   "id": "kanban|Kanban",
+   "family": "kanban",
+   "header": "Kanban",
+   "source": "Kanban\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": false
+  },
+  {
+   "id": "kanban|kanban",
+   "family": "kanban",
+   "header": "kanban",
+   "source": "kanban\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": true
+  },
+  {
+   "id": "kanban|kanban-",
+   "family": "kanban",
+   "header": "kanban-",
+   "source": "kanban-\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "kanban|kanban-beta",
+   "family": "kanban",
+   "header": "kanban-beta",
+   "source": "kanban-beta\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "kanban|kanban-beta:",
+   "family": "kanban",
+   "header": "kanban-beta:",
+   "source": "kanban-beta:\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "kanban|kanban-betax",
+   "family": "kanban",
+   "header": "kanban-betax",
+   "source": "kanban-betax\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "kanban|kanban:",
+   "family": "kanban",
+   "header": "kanban:",
+   "source": "kanban:\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "kanban|kanbanx",
+   "family": "kanban",
+   "header": "kanbanx",
+   "source": "kanbanx\n  todo[Todo]\n    docs[Write documentation]@{ assigned: 'Alice', ticket: DOC-42, priority: 'High' }\n    tests[Write tests]@{ assigned: 'Bob', priority: 'Low' }\n  done[Done]\n    release[Release]@{ priority: 'Very High', ticket: REL-3 }\n",
+   "accepted": false
+  },
+  {
+   "id": "mindmap|MINDMAP",
+   "family": "mindmap",
+   "header": "MINDMAP",
+   "source": "MINDMAP\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": false
+  },
+  {
+   "id": "mindmap|MINDMAP-beta",
+   "family": "mindmap",
+   "header": "MINDMAP-beta",
+   "source": "MINDMAP-beta\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": false
+  },
+  {
+   "id": "mindmap|Mindmap",
+   "family": "mindmap",
+   "header": "Mindmap",
+   "source": "Mindmap\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": false
+  },
+  {
+   "id": "mindmap|mindmap",
+   "family": "mindmap",
+   "header": "mindmap",
+   "source": "mindmap\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": true
+  },
+  {
+   "id": "mindmap|mindmap-",
+   "family": "mindmap",
+   "header": "mindmap-",
+   "source": "mindmap-\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": true
+  },
+  {
+   "id": "mindmap|mindmap-beta",
+   "family": "mindmap",
+   "header": "mindmap-beta",
+   "source": "mindmap-beta\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": true
+  },
+  {
+   "id": "mindmap|mindmap-beta:",
+   "family": "mindmap",
+   "header": "mindmap-beta:",
+   "source": "mindmap-beta:\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": true
+  },
+  {
+   "id": "mindmap|mindmap-betax",
+   "family": "mindmap",
+   "header": "mindmap-betax",
+   "source": "mindmap-betax\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": true
+  },
+  {
+   "id": "mindmap|mindmap:",
+   "family": "mindmap",
+   "header": "mindmap:",
+   "source": "mindmap:\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": true
+  },
+  {
+   "id": "mindmap|mindmapx",
+   "family": "mindmap",
+   "header": "mindmapx",
+   "source": "mindmapx\n  root((Project))\n    Design\n      Data[Data model]\n      Interface(Interface)\n      Review{{Review}}\n    Build\n      Backend[Backend]\n    Test\n      Unit[Unit tests]\n      Integration(Integration tests)\n    Release\n",
+   "accepted": false
+  },
+  {
+   "id": "packet|PACKET",
+   "family": "packet",
+   "header": "PACKET",
+   "source": "PACKET\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": false
+  },
+  {
+   "id": "packet|PACKET-beta",
+   "family": "packet",
+   "header": "PACKET-beta",
+   "source": "PACKET-beta\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": false
+  },
+  {
+   "id": "packet|Packet",
+   "family": "packet",
+   "header": "Packet",
+   "source": "Packet\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": false
+  },
+  {
+   "id": "packet|packet",
+   "family": "packet",
+   "header": "packet",
+   "source": "packet\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": true
+  },
+  {
+   "id": "packet|packet-",
+   "family": "packet",
+   "header": "packet-",
+   "source": "packet-\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": false
+  },
+  {
+   "id": "packet|packet-beta",
+   "family": "packet",
+   "header": "packet-beta",
+   "source": "packet-beta\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": true
+  },
+  {
+   "id": "packet|packet-beta:",
+   "family": "packet",
+   "header": "packet-beta:",
+   "source": "packet-beta:\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": false
+  },
+  {
+   "id": "packet|packet-betax",
+   "family": "packet",
+   "header": "packet-betax",
+   "source": "packet-betax\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": false
+  },
+  {
+   "id": "packet|packet:",
+   "family": "packet",
+   "header": "packet:",
+   "source": "packet:\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": false
+  },
+  {
+   "id": "packet|packetx",
+   "family": "packet",
+   "header": "packetx",
+   "source": "packetx\n  title Header\n  +8: \"Version\"\n  +8: \"Length\"\n  +16: \"Payload\"\n",
+   "accepted": false
+  },
+  {
+   "id": "pie|PIE",
+   "family": "pie",
+   "header": "PIE",
+   "source": "PIE showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": false
+  },
+  {
+   "id": "pie|PIE-beta",
+   "family": "pie",
+   "header": "PIE-beta",
+   "source": "PIE-beta showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": false
+  },
+  {
+   "id": "pie|Pie",
+   "family": "pie",
+   "header": "Pie",
+   "source": "Pie showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": false
+  },
+  {
+   "id": "pie|pie",
+   "family": "pie",
+   "header": "pie",
+   "source": "pie showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": true
+  },
+  {
+   "id": "pie|pie-",
+   "family": "pie",
+   "header": "pie-",
+   "source": "pie- showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": false
+  },
+  {
+   "id": "pie|pie-beta",
+   "family": "pie",
+   "header": "pie-beta",
+   "source": "pie-beta showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": false
+  },
+  {
+   "id": "pie|pie-beta:",
+   "family": "pie",
+   "header": "pie-beta:",
+   "source": "pie-beta: showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": false
+  },
+  {
+   "id": "pie|pie-betax",
+   "family": "pie",
+   "header": "pie-betax",
+   "source": "pie-betax showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": false
+  },
+  {
+   "id": "pie|pie:",
+   "family": "pie",
+   "header": "pie:",
+   "source": "pie: showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": false
+  },
+  {
+   "id": "pie|piex",
+   "family": "pie",
+   "header": "piex",
+   "source": "piex showData title Work\n  \"Build\": 60\n  \"Test\": 30\n  \"Docs\": 10\n",
+   "accepted": false
+  },
+  {
+   "id": "quadrantChart|QUADRANTCHART",
+   "family": "quadrantChart",
+   "header": "QUADRANTCHART",
+   "source": "QUADRANTCHART\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": false
+  },
+  {
+   "id": "quadrantChart|QUADRANTCHART-beta",
+   "family": "quadrantChart",
+   "header": "QUADRANTCHART-beta",
+   "source": "QUADRANTCHART-beta\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": false
+  },
+  {
+   "id": "quadrantChart|QuadrantChart",
+   "family": "quadrantChart",
+   "header": "QuadrantChart",
+   "source": "QuadrantChart\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": false
+  },
+  {
+   "id": "quadrantChart|quadrantChart",
+   "family": "quadrantChart",
+   "header": "quadrantChart",
+   "source": "quadrantChart\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": true
+  },
+  {
+   "id": "quadrantChart|quadrantChart-",
+   "family": "quadrantChart",
+   "header": "quadrantChart-",
+   "source": "quadrantChart-\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": false
+  },
+  {
+   "id": "quadrantChart|quadrantChart-beta",
+   "family": "quadrantChart",
+   "header": "quadrantChart-beta",
+   "source": "quadrantChart-beta\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": false
+  },
+  {
+   "id": "quadrantChart|quadrantChart-beta:",
+   "family": "quadrantChart",
+   "header": "quadrantChart-beta:",
+   "source": "quadrantChart-beta:\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": false
+  },
+  {
+   "id": "quadrantChart|quadrantChart-betax",
+   "family": "quadrantChart",
+   "header": "quadrantChart-betax",
+   "source": "quadrantChart-betax\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": false
+  },
+  {
+   "id": "quadrantChart|quadrantChart:",
+   "family": "quadrantChart",
+   "header": "quadrantChart:",
+   "source": "quadrantChart:\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": false
+  },
+  {
+   "id": "quadrantChart|quadrantChartx",
+   "family": "quadrantChart",
+   "header": "quadrantChartx",
+   "source": "quadrantChartx\n  title Priorities\n  x-axis Low --> High\n  y-axis Low --> High\n  quadrant-1 Plan\n  quadrant-2 Review\n  quadrant-3 Defer\n  quadrant-4 Start\n  Parser: [0.3, 0.8]\n  Layout: [0.7, 0.6]\n",
+   "accepted": false
+  },
+  {
+   "id": "radar|RADAR",
+   "family": "radar",
+   "header": "RADAR",
+   "source": "RADAR\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": false
+  },
+  {
+   "id": "radar|RADAR-beta",
+   "family": "radar",
+   "header": "RADAR-beta",
+   "source": "RADAR-beta\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": false
+  },
+  {
+   "id": "radar|Radar",
+   "family": "radar",
+   "header": "Radar",
+   "source": "Radar\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": false
+  },
+  {
+   "id": "radar|radar",
+   "family": "radar",
+   "header": "radar",
+   "source": "radar\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": true
+  },
+  {
+   "id": "radar|radar-",
+   "family": "radar",
+   "header": "radar-",
+   "source": "radar-\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": false
+  },
+  {
+   "id": "radar|radar-beta",
+   "family": "radar",
+   "header": "radar-beta",
+   "source": "radar-beta\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": true
+  },
+  {
+   "id": "radar|radar-beta:",
+   "family": "radar",
+   "header": "radar-beta:",
+   "source": "radar-beta:\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": true
+  },
+  {
+   "id": "radar|radar-betax",
+   "family": "radar",
+   "header": "radar-betax",
+   "source": "radar-betax\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": false
+  },
+  {
+   "id": "radar|radar:",
+   "family": "radar",
+   "header": "radar:",
+   "source": "radar:\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": true
+  },
+  {
+   "id": "radar|radarx",
+   "family": "radar",
+   "header": "radarx",
+   "source": "radarx\n  title Comparison\n  axis speed[\"Speed\"], memory[\"Memory\"], usability[\"Usability\"]\n  curve a[\"First\"]{8,6,9}, b[\"Second\"]{6,9,7}\n  max 10\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad|RAILROAD",
+   "family": "railroad",
+   "header": "RAILROAD",
+   "source": "RAILROAD\na = terminal('x');\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad|RAILROAD-beta",
+   "family": "railroad",
+   "header": "RAILROAD-beta",
+   "source": "RAILROAD-beta\na = terminal('x');\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad|Railroad",
+   "family": "railroad",
+   "header": "Railroad",
+   "source": "Railroad\na = terminal('x');\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad|railroad",
+   "family": "railroad",
+   "header": "railroad",
+   "source": "railroad\na = terminal('x');\n",
+   "accepted": true
+  },
+  {
+   "id": "railroad|railroad-",
+   "family": "railroad",
+   "header": "railroad-",
+   "source": "railroad-\na = terminal('x');\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad|railroad-beta",
+   "family": "railroad",
+   "header": "railroad-beta",
+   "source": "railroad-beta\na = terminal('x');\n",
+   "accepted": true
+  },
+  {
+   "id": "railroad|railroad-beta:",
+   "family": "railroad",
+   "header": "railroad-beta:",
+   "source": "railroad-beta:\na = terminal('x');\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad|railroad-betax",
+   "family": "railroad",
+   "header": "railroad-betax",
+   "source": "railroad-betax\na = terminal('x');\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad|railroad:",
+   "family": "railroad",
+   "header": "railroad:",
+   "source": "railroad:\na = terminal('x');\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad|railroadx",
+   "family": "railroad",
+   "header": "railroadx",
+   "source": "railroadx\na = terminal('x');\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-abnf|RAILROAD-ABNF",
+   "family": "railroad-abnf",
+   "header": "RAILROAD-ABNF",
+   "source": "RAILROAD-ABNF\na = 4b ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-abnf|RAILROAD-ABNF-beta",
+   "family": "railroad-abnf",
+   "header": "RAILROAD-ABNF-beta",
+   "source": "RAILROAD-ABNF-beta\na = 4b ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-abnf|Railroad-abnf",
+   "family": "railroad-abnf",
+   "header": "Railroad-abnf",
+   "source": "Railroad-abnf\na = 4b ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-abnf|railroad-abnf",
+   "family": "railroad-abnf",
+   "header": "railroad-abnf",
+   "source": "railroad-abnf\na = 4b ;\n",
+   "accepted": true
+  },
+  {
+   "id": "railroad-abnf|railroad-abnf-",
+   "family": "railroad-abnf",
+   "header": "railroad-abnf-",
+   "source": "railroad-abnf-\na = 4b ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-abnf|railroad-abnf-beta",
+   "family": "railroad-abnf",
+   "header": "railroad-abnf-beta",
+   "source": "railroad-abnf-beta\na = 4b ;\n",
+   "accepted": true
+  },
+  {
+   "id": "railroad-abnf|railroad-abnf-beta:",
+   "family": "railroad-abnf",
+   "header": "railroad-abnf-beta:",
+   "source": "railroad-abnf-beta:\na = 4b ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-abnf|railroad-abnf-betax",
+   "family": "railroad-abnf",
+   "header": "railroad-abnf-betax",
+   "source": "railroad-abnf-betax\na = 4b ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-abnf|railroad-abnf:",
+   "family": "railroad-abnf",
+   "header": "railroad-abnf:",
+   "source": "railroad-abnf:\na = 4b ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-abnf|railroad-abnfx",
+   "family": "railroad-abnf",
+   "header": "railroad-abnfx",
+   "source": "railroad-abnfx\na = 4b ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-ebnf|RAILROAD-EBNF",
+   "family": "railroad-ebnf",
+   "header": "RAILROAD-EBNF",
+   "source": "RAILROAD-EBNF\n  expr = term, { '+', term } ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-ebnf|RAILROAD-EBNF-beta",
+   "family": "railroad-ebnf",
+   "header": "RAILROAD-EBNF-beta",
+   "source": "RAILROAD-EBNF-beta\n  expr = term, { '+', term } ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-ebnf|Railroad-ebnf",
+   "family": "railroad-ebnf",
+   "header": "Railroad-ebnf",
+   "source": "Railroad-ebnf\n  expr = term, { '+', term } ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-ebnf|railroad-ebnf",
+   "family": "railroad-ebnf",
+   "header": "railroad-ebnf",
+   "source": "railroad-ebnf\n  expr = term, { '+', term } ;\n",
+   "accepted": true
+  },
+  {
+   "id": "railroad-ebnf|railroad-ebnf-",
+   "family": "railroad-ebnf",
+   "header": "railroad-ebnf-",
+   "source": "railroad-ebnf-\n  expr = term, { '+', term } ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-ebnf|railroad-ebnf-beta",
+   "family": "railroad-ebnf",
+   "header": "railroad-ebnf-beta",
+   "source": "railroad-ebnf-beta\n  expr = term, { '+', term } ;\n",
+   "accepted": true
+  },
+  {
+   "id": "railroad-ebnf|railroad-ebnf-beta:",
+   "family": "railroad-ebnf",
+   "header": "railroad-ebnf-beta:",
+   "source": "railroad-ebnf-beta:\n  expr = term, { '+', term } ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-ebnf|railroad-ebnf-betax",
+   "family": "railroad-ebnf",
+   "header": "railroad-ebnf-betax",
+   "source": "railroad-ebnf-betax\n  expr = term, { '+', term } ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-ebnf|railroad-ebnf:",
+   "family": "railroad-ebnf",
+   "header": "railroad-ebnf:",
+   "source": "railroad-ebnf:\n  expr = term, { '+', term } ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-ebnf|railroad-ebnfx",
+   "family": "railroad-ebnf",
+   "header": "railroad-ebnfx",
+   "source": "railroad-ebnfx\n  expr = term, { '+', term } ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-peg|RAILROAD-PEG",
+   "family": "railroad-peg",
+   "header": "RAILROAD-PEG",
+   "source": "RAILROAD-PEG\na <- 'b' ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-peg|RAILROAD-PEG-beta",
+   "family": "railroad-peg",
+   "header": "RAILROAD-PEG-beta",
+   "source": "RAILROAD-PEG-beta\na <- 'b' ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-peg|Railroad-peg",
+   "family": "railroad-peg",
+   "header": "Railroad-peg",
+   "source": "Railroad-peg\na <- 'b' ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-peg|railroad-peg",
+   "family": "railroad-peg",
+   "header": "railroad-peg",
+   "source": "railroad-peg\na <- 'b' ;\n",
+   "accepted": true
+  },
+  {
+   "id": "railroad-peg|railroad-peg-",
+   "family": "railroad-peg",
+   "header": "railroad-peg-",
+   "source": "railroad-peg-\na <- 'b' ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-peg|railroad-peg-beta",
+   "family": "railroad-peg",
+   "header": "railroad-peg-beta",
+   "source": "railroad-peg-beta\na <- 'b' ;\n",
+   "accepted": true
+  },
+  {
+   "id": "railroad-peg|railroad-peg-beta:",
+   "family": "railroad-peg",
+   "header": "railroad-peg-beta:",
+   "source": "railroad-peg-beta:\na <- 'b' ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-peg|railroad-peg-betax",
+   "family": "railroad-peg",
+   "header": "railroad-peg-betax",
+   "source": "railroad-peg-betax\na <- 'b' ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-peg|railroad-peg:",
+   "family": "railroad-peg",
+   "header": "railroad-peg:",
+   "source": "railroad-peg:\na <- 'b' ;\n",
+   "accepted": false
+  },
+  {
+   "id": "railroad-peg|railroad-pegx",
+   "family": "railroad-peg",
+   "header": "railroad-pegx",
+   "source": "railroad-pegx\na <- 'b' ;\n",
+   "accepted": false
+  },
+  {
+   "id": "requirementDiagram|REQUIREMENTDIAGRAM",
+   "family": "requirementDiagram",
+   "header": "REQUIREMENTDIAGRAM",
+   "source": "REQUIREMENTDIAGRAM\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": false
+  },
+  {
+   "id": "requirementDiagram|REQUIREMENTDIAGRAM-beta",
+   "family": "requirementDiagram",
+   "header": "REQUIREMENTDIAGRAM-beta",
+   "source": "REQUIREMENTDIAGRAM-beta\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": false
+  },
+  {
+   "id": "requirementDiagram|RequirementDiagram",
+   "family": "requirementDiagram",
+   "header": "RequirementDiagram",
+   "source": "RequirementDiagram\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": false
+  },
+  {
+   "id": "requirementDiagram|requirementDiagram",
+   "family": "requirementDiagram",
+   "header": "requirementDiagram",
+   "source": "requirementDiagram\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": true
+  },
+  {
+   "id": "requirementDiagram|requirementDiagram-",
+   "family": "requirementDiagram",
+   "header": "requirementDiagram-",
+   "source": "requirementDiagram-\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": false
+  },
+  {
+   "id": "requirementDiagram|requirementDiagram-beta",
+   "family": "requirementDiagram",
+   "header": "requirementDiagram-beta",
+   "source": "requirementDiagram-beta\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": false
+  },
+  {
+   "id": "requirementDiagram|requirementDiagram-beta:",
+   "family": "requirementDiagram",
+   "header": "requirementDiagram-beta:",
+   "source": "requirementDiagram-beta:\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": false
+  },
+  {
+   "id": "requirementDiagram|requirementDiagram-betax",
+   "family": "requirementDiagram",
+   "header": "requirementDiagram-betax",
+   "source": "requirementDiagram-betax\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": false
+  },
+  {
+   "id": "requirementDiagram|requirementDiagram:",
+   "family": "requirementDiagram",
+   "header": "requirementDiagram:",
+   "source": "requirementDiagram:\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": false
+  },
+  {
+   "id": "requirementDiagram|requirementDiagramx",
+   "family": "requirementDiagram",
+   "header": "requirementDiagramx",
+   "source": "requirementDiagramx\n  requirement reliable {\n    id: 1\n    text: Preserve source data\n    risk: high\n    verifymethod: test\n  }\n  element renderer {\n    type: software\n  }\n  renderer - satisfies -> reliable\n",
+   "accepted": false
+  },
+  {
+   "id": "sankey|SANKEY",
+   "family": "sankey",
+   "header": "SANKEY",
+   "source": "SANKEY\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": false
+  },
+  {
+   "id": "sankey|SANKEY-beta",
+   "family": "sankey",
+   "header": "SANKEY-beta",
+   "source": "SANKEY-beta\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": false
+  },
+  {
+   "id": "sankey|Sankey",
+   "family": "sankey",
+   "header": "Sankey",
+   "source": "Sankey\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": false
+  },
+  {
+   "id": "sankey|sankey",
+   "family": "sankey",
+   "header": "sankey",
+   "source": "sankey\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": true
+  },
+  {
+   "id": "sankey|sankey-",
+   "family": "sankey",
+   "header": "sankey-",
+   "source": "sankey-\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": false
+  },
+  {
+   "id": "sankey|sankey-beta",
+   "family": "sankey",
+   "header": "sankey-beta",
+   "source": "sankey-beta\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": true
+  },
+  {
+   "id": "sankey|sankey-beta:",
+   "family": "sankey",
+   "header": "sankey-beta:",
+   "source": "sankey-beta:\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": false
+  },
+  {
+   "id": "sankey|sankey-betax",
+   "family": "sankey",
+   "header": "sankey-betax",
+   "source": "sankey-betax\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": false
+  },
+  {
+   "id": "sankey|sankey:",
+   "family": "sankey",
+   "header": "sankey:",
+   "source": "sankey:\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": false
+  },
+  {
+   "id": "sankey|sankeyx",
+   "family": "sankey",
+   "header": "sankeyx",
+   "source": "sankeyx\nSource,Build,6\nSource,Test,3\nBuild,Release,6\nTest,Release,3\n",
+   "accepted": false
+  },
+  {
+   "id": "sequenceDiagram|SEQUENCEDIAGRAM",
+   "family": "sequenceDiagram",
+   "header": "SEQUENCEDIAGRAM",
+   "source": "SEQUENCEDIAGRAM\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": false
+  },
+  {
+   "id": "sequenceDiagram|SEQUENCEDIAGRAM-beta",
+   "family": "sequenceDiagram",
+   "header": "SEQUENCEDIAGRAM-beta",
+   "source": "SEQUENCEDIAGRAM-beta\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": false
+  },
+  {
+   "id": "sequenceDiagram|SequenceDiagram",
+   "family": "sequenceDiagram",
+   "header": "SequenceDiagram",
+   "source": "SequenceDiagram\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": false
+  },
+  {
+   "id": "sequenceDiagram|sequenceDiagram",
+   "family": "sequenceDiagram",
+   "header": "sequenceDiagram",
+   "source": "sequenceDiagram\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": true
+  },
+  {
+   "id": "sequenceDiagram|sequenceDiagram-",
+   "family": "sequenceDiagram",
+   "header": "sequenceDiagram-",
+   "source": "sequenceDiagram-\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": false
+  },
+  {
+   "id": "sequenceDiagram|sequenceDiagram-beta",
+   "family": "sequenceDiagram",
+   "header": "sequenceDiagram-beta",
+   "source": "sequenceDiagram-beta\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": false
+  },
+  {
+   "id": "sequenceDiagram|sequenceDiagram-beta:",
+   "family": "sequenceDiagram",
+   "header": "sequenceDiagram-beta:",
+   "source": "sequenceDiagram-beta:\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": false
+  },
+  {
+   "id": "sequenceDiagram|sequenceDiagram-betax",
+   "family": "sequenceDiagram",
+   "header": "sequenceDiagram-betax",
+   "source": "sequenceDiagram-betax\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": false
+  },
+  {
+   "id": "sequenceDiagram|sequenceDiagram:",
+   "family": "sequenceDiagram",
+   "header": "sequenceDiagram:",
+   "source": "sequenceDiagram:\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": false
+  },
+  {
+   "id": "sequenceDiagram|sequenceDiagramx",
+   "family": "sequenceDiagram",
+   "header": "sequenceDiagramx",
+   "source": "sequenceDiagramx\n  participant A\n  participant B\n  A->>B: Hello\n",
+   "accepted": false
+  },
+  {
+   "id": "stateDiagram-v2|STATEDIAGRAM-V2",
+   "family": "stateDiagram-v2",
+   "header": "STATEDIAGRAM-V2",
+   "source": "STATEDIAGRAM-V2\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": false
+  },
+  {
+   "id": "stateDiagram-v2|STATEDIAGRAM-V2-beta",
+   "family": "stateDiagram-v2",
+   "header": "STATEDIAGRAM-V2-beta",
+   "source": "STATEDIAGRAM-V2-beta\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": false
+  },
+  {
+   "id": "stateDiagram-v2|StateDiagram-v2",
+   "family": "stateDiagram-v2",
+   "header": "StateDiagram-v2",
+   "source": "StateDiagram-v2\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": false
+  },
+  {
+   "id": "stateDiagram-v2|stateDiagram-v2",
+   "family": "stateDiagram-v2",
+   "header": "stateDiagram-v2",
+   "source": "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": true
+  },
+  {
+   "id": "stateDiagram-v2|stateDiagram-v2-",
+   "family": "stateDiagram-v2",
+   "header": "stateDiagram-v2-",
+   "source": "stateDiagram-v2-\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": false
+  },
+  {
+   "id": "stateDiagram-v2|stateDiagram-v2-beta",
+   "family": "stateDiagram-v2",
+   "header": "stateDiagram-v2-beta",
+   "source": "stateDiagram-v2-beta\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": false
+  },
+  {
+   "id": "stateDiagram-v2|stateDiagram-v2-beta:",
+   "family": "stateDiagram-v2",
+   "header": "stateDiagram-v2-beta:",
+   "source": "stateDiagram-v2-beta:\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": false
+  },
+  {
+   "id": "stateDiagram-v2|stateDiagram-v2-betax",
+   "family": "stateDiagram-v2",
+   "header": "stateDiagram-v2-betax",
+   "source": "stateDiagram-v2-betax\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": false
+  },
+  {
+   "id": "stateDiagram-v2|stateDiagram-v2:",
+   "family": "stateDiagram-v2",
+   "header": "stateDiagram-v2:",
+   "source": "stateDiagram-v2:\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": false
+  },
+  {
+   "id": "stateDiagram-v2|stateDiagram-v2x",
+   "family": "stateDiagram-v2",
+   "header": "stateDiagram-v2x",
+   "source": "stateDiagram-v2x\n  [*] --> Idle\n  Idle --> Running: start\n  Running --> [*]\n",
+   "accepted": false
+  },
+  {
+   "id": "swimlane|SWIMLANE",
+   "family": "swimlane",
+   "header": "SWIMLANE",
+   "source": "SWIMLANE LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": false
+  },
+  {
+   "id": "swimlane|SWIMLANE-beta",
+   "family": "swimlane",
+   "header": "SWIMLANE-beta",
+   "source": "SWIMLANE-beta LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": false
+  },
+  {
+   "id": "swimlane|Swimlane",
+   "family": "swimlane",
+   "header": "Swimlane",
+   "source": "Swimlane LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": false
+  },
+  {
+   "id": "swimlane|swimlane",
+   "family": "swimlane",
+   "header": "swimlane",
+   "source": "swimlane LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": true
+  },
+  {
+   "id": "swimlane|swimlane-",
+   "family": "swimlane",
+   "header": "swimlane-",
+   "source": "swimlane- LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": false
+  },
+  {
+   "id": "swimlane|swimlane-beta",
+   "family": "swimlane",
+   "header": "swimlane-beta",
+   "source": "swimlane-beta LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": true
+  },
+  {
+   "id": "swimlane|swimlane-beta:",
+   "family": "swimlane",
+   "header": "swimlane-beta:",
+   "source": "swimlane-beta: LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": false
+  },
+  {
+   "id": "swimlane|swimlane-betax",
+   "family": "swimlane",
+   "header": "swimlane-betax",
+   "source": "swimlane-betax LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": false
+  },
+  {
+   "id": "swimlane|swimlane:",
+   "family": "swimlane",
+   "header": "swimlane:",
+   "source": "swimlane: LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": false
+  },
+  {
+   "id": "swimlane|swimlanex",
+   "family": "swimlane",
+   "header": "swimlanex",
+   "source": "swimlanex LR\n  subgraph Customer\n    A[Browse] --> B[Place order]\n  end\n  subgraph Fulfillment\n    C[Validate] --> D{In stock?}\n    D -->|yes| E[Pack]\n    D -->|no| F[Backorder]\n  end\n  subgraph Delivery\n    G[Ship] --> H[Notify customer]\n  end\n  B --> C\n  E --> G\n",
+   "accepted": false
+  },
+  {
+   "id": "timeline|TIMELINE",
+   "family": "timeline",
+   "header": "TIMELINE",
+   "source": "TIMELINE\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": false
+  },
+  {
+   "id": "timeline|TIMELINE-beta",
+   "family": "timeline",
+   "header": "TIMELINE-beta",
+   "source": "TIMELINE-beta\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": false
+  },
+  {
+   "id": "timeline|Timeline",
+   "family": "timeline",
+   "header": "Timeline",
+   "source": "Timeline\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": false
+  },
+  {
+   "id": "timeline|timeline",
+   "family": "timeline",
+   "header": "timeline",
+   "source": "timeline\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": true
+  },
+  {
+   "id": "timeline|timeline-",
+   "family": "timeline",
+   "header": "timeline-",
+   "source": "timeline-\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "timeline|timeline-beta",
+   "family": "timeline",
+   "header": "timeline-beta",
+   "source": "timeline-beta\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "timeline|timeline-beta:",
+   "family": "timeline",
+   "header": "timeline-beta:",
+   "source": "timeline-beta:\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "timeline|timeline-betax",
+   "family": "timeline",
+   "header": "timeline-betax",
+   "source": "timeline-betax\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": true,
+   "exception": "glued-header-content"
+  },
+  {
+   "id": "timeline|timeline:",
+   "family": "timeline",
+   "header": "timeline:",
+   "source": "timeline:\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": false
+  },
+  {
+   "id": "timeline|timelinex",
+   "family": "timeline",
+   "header": "timelinex",
+   "source": "timelinex\n  title Release\n  2025 : Design\n  2026 : Build : Ship\n",
+   "accepted": false
+  },
+  {
+   "id": "treeView|TREEVIEW",
+   "family": "treeView",
+   "header": "TREEVIEW",
+   "source": "TREEVIEW\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": false
+  },
+  {
+   "id": "treeView|TREEVIEW-beta",
+   "family": "treeView",
+   "header": "TREEVIEW-beta",
+   "source": "TREEVIEW-beta\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": false
+  },
+  {
+   "id": "treeView|TreeView",
+   "family": "treeView",
+   "header": "TreeView",
+   "source": "TreeView\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": false
+  },
+  {
+   "id": "treeView|treeView",
+   "family": "treeView",
+   "header": "treeView",
+   "source": "treeView\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": true
+  },
+  {
+   "id": "treeView|treeView-",
+   "family": "treeView",
+   "header": "treeView-",
+   "source": "treeView-\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": false
+  },
+  {
+   "id": "treeView|treeView-beta",
+   "family": "treeView",
+   "header": "treeView-beta",
+   "source": "treeView-beta\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": true
+  },
+  {
+   "id": "treeView|treeView-beta:",
+   "family": "treeView",
+   "header": "treeView-beta:",
+   "source": "treeView-beta:\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": false
+  },
+  {
+   "id": "treeView|treeView-betax",
+   "family": "treeView",
+   "header": "treeView-betax",
+   "source": "treeView-betax\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": false
+  },
+  {
+   "id": "treeView|treeView:",
+   "family": "treeView",
+   "header": "treeView:",
+   "source": "treeView:\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": false
+  },
+  {
+   "id": "treeView|treeViewx",
+   "family": "treeView",
+   "header": "treeViewx",
+   "source": "treeViewx\n  title Project\n  src\n    index.js\n    layout.js\n  docs\n",
+   "accepted": false
+  },
+  {
+   "id": "treemap|TREEMAP",
+   "family": "treemap",
+   "header": "TREEMAP",
+   "source": "TREEMAP\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": false
+  },
+  {
+   "id": "treemap|TREEMAP-beta",
+   "family": "treemap",
+   "header": "TREEMAP-beta",
+   "source": "TREEMAP-beta\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": false
+  },
+  {
+   "id": "treemap|Treemap",
+   "family": "treemap",
+   "header": "Treemap",
+   "source": "Treemap\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": false
+  },
+  {
+   "id": "treemap|treemap",
+   "family": "treemap",
+   "header": "treemap",
+   "source": "treemap\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": true
+  },
+  {
+   "id": "treemap|treemap-",
+   "family": "treemap",
+   "header": "treemap-",
+   "source": "treemap-\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": false
+  },
+  {
+   "id": "treemap|treemap-beta",
+   "family": "treemap",
+   "header": "treemap-beta",
+   "source": "treemap-beta\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": true
+  },
+  {
+   "id": "treemap|treemap-beta:",
+   "family": "treemap",
+   "header": "treemap-beta:",
+   "source": "treemap-beta:\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": false
+  },
+  {
+   "id": "treemap|treemap-betax",
+   "family": "treemap",
+   "header": "treemap-betax",
+   "source": "treemap-betax\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": false
+  },
+  {
+   "id": "treemap|treemap:",
+   "family": "treemap",
+   "header": "treemap:",
+   "source": "treemap:\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": false
+  },
+  {
+   "id": "treemap|treemapx",
+   "family": "treemap",
+   "header": "treemapx",
+   "source": "treemapx\n  \"Budget\":::parent\n    \"Build\": 6:::child\n    \"Test\": 3:::child\n    \"Docs\": 1\nclassDef parent fill:#7777ff,fill-opacity:0.7;\nclassDef child fill:#77dd77,fill-opacity:0.9;\n",
+   "accepted": false
+  },
+  {
+   "id": "usecase|USECASE",
+   "family": "usecase",
+   "header": "USECASE",
+   "source": "USECASE\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": false
+  },
+  {
+   "id": "usecase|USECASE-beta",
+   "family": "usecase",
+   "header": "USECASE-beta",
+   "source": "USECASE-beta\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": false
+  },
+  {
+   "id": "usecase|Usecase",
+   "family": "usecase",
+   "header": "Usecase",
+   "source": "Usecase\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": false
+  },
+  {
+   "id": "usecase|usecase",
+   "family": "usecase",
+   "header": "usecase",
+   "source": "usecase\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": true
+  },
+  {
+   "id": "usecase|usecase-",
+   "family": "usecase",
+   "header": "usecase-",
+   "source": "usecase-\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": false
+  },
+  {
+   "id": "usecase|usecase-beta",
+   "family": "usecase",
+   "header": "usecase-beta",
+   "source": "usecase-beta\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": true
+  },
+  {
+   "id": "usecase|usecase-beta:",
+   "family": "usecase",
+   "header": "usecase-beta:",
+   "source": "usecase-beta:\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": false
+  },
+  {
+   "id": "usecase|usecase-betax",
+   "family": "usecase",
+   "header": "usecase-betax",
+   "source": "usecase-betax\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": false
+  },
+  {
+   "id": "usecase|usecase:",
+   "family": "usecase",
+   "header": "usecase:",
+   "source": "usecase:\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": false
+  },
+  {
+   "id": "usecase|usecasex",
+   "family": "usecase",
+   "header": "usecasex",
+   "source": "usecasex\n  actor Customer\n  systemBoundary Shop\n    Browse(\"Browse\")\n  end\n  Customer --> Browse\n",
+   "accepted": false
+  },
+  {
+   "id": "venn|VENN",
+   "family": "venn",
+   "header": "VENN",
+   "source": "VENN\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": false
+  },
+  {
+   "id": "venn|VENN-beta",
+   "family": "venn",
+   "header": "VENN-beta",
+   "source": "VENN-beta\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": false
+  },
+  {
+   "id": "venn|Venn",
+   "family": "venn",
+   "header": "Venn",
+   "source": "Venn\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": false
+  },
+  {
+   "id": "venn|venn",
+   "family": "venn",
+   "header": "venn",
+   "source": "venn\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": true
+  },
+  {
+   "id": "venn|venn-",
+   "family": "venn",
+   "header": "venn-",
+   "source": "venn-\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": false
+  },
+  {
+   "id": "venn|venn-beta",
+   "family": "venn",
+   "header": "venn-beta",
+   "source": "venn-beta\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": true
+  },
+  {
+   "id": "venn|venn-beta:",
+   "family": "venn",
+   "header": "venn-beta:",
+   "source": "venn-beta:\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": false
+  },
+  {
+   "id": "venn|venn-betax",
+   "family": "venn",
+   "header": "venn-betax",
+   "source": "venn-betax\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": false
+  },
+  {
+   "id": "venn|venn:",
+   "family": "venn",
+   "header": "venn:",
+   "source": "venn:\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": false
+  },
+  {
+   "id": "venn|vennx",
+   "family": "venn",
+   "header": "vennx",
+   "source": "vennx\n  title Styled intersection\n  set A[\"Design\"]\n  set B[\"Code\"]\n  union A,B[\"Both\"]\ntext A,B note[\"Shared work\"]\n  style A fill:#7777ff,stroke:#4444aa,fill-opacity:0.2\n  style A,B fill:#ffcc00,color:#333333\n",
+   "accepted": false
+  },
+  {
+   "id": "wardley|WARDLEY",
+   "family": "wardley",
+   "header": "WARDLEY",
+   "source": "WARDLEY\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": false
+  },
+  {
+   "id": "wardley|WARDLEY-beta",
+   "family": "wardley",
+   "header": "WARDLEY-beta",
+   "source": "WARDLEY-beta\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": false
+  },
+  {
+   "id": "wardley|Wardley",
+   "family": "wardley",
+   "header": "Wardley",
+   "source": "Wardley\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": false
+  },
+  {
+   "id": "wardley|wardley",
+   "family": "wardley",
+   "header": "wardley",
+   "source": "wardley\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": true
+  },
+  {
+   "id": "wardley|wardley-",
+   "family": "wardley",
+   "header": "wardley-",
+   "source": "wardley-\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": false
+  },
+  {
+   "id": "wardley|wardley-beta",
+   "family": "wardley",
+   "header": "wardley-beta",
+   "source": "wardley-beta\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": true
+  },
+  {
+   "id": "wardley|wardley-beta:",
+   "family": "wardley",
+   "header": "wardley-beta:",
+   "source": "wardley-beta:\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": false
+  },
+  {
+   "id": "wardley|wardley-betax",
+   "family": "wardley",
+   "header": "wardley-betax",
+   "source": "wardley-betax\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": false
+  },
+  {
+   "id": "wardley|wardley:",
+   "family": "wardley",
+   "header": "wardley:",
+   "source": "wardley:\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": false
+  },
+  {
+   "id": "wardley|wardleyx",
+   "family": "wardley",
+   "header": "wardleyx",
+   "source": "wardleyx\n  title Tea\n  anchor User [0.95, 0.63]\n  component Tea [0.79, 0.61]\n  component Kettle [0.43, 0.35]\n  User -> Tea\n  Tea -> Kettle\n",
+   "accepted": false
+  },
+  {
+   "id": "xychart|XYCHART",
+   "family": "xychart",
+   "header": "XYCHART",
+   "source": "XYCHART\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": false
+  },
+  {
+   "id": "xychart|XYCHART-beta",
+   "family": "xychart",
+   "header": "XYCHART-beta",
+   "source": "XYCHART-beta\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": false
+  },
+  {
+   "id": "xychart|Xychart",
+   "family": "xychart",
+   "header": "Xychart",
+   "source": "Xychart\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": false
+  },
+  {
+   "id": "xychart|xychart",
+   "family": "xychart",
+   "header": "xychart",
+   "source": "xychart\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": true
+  },
+  {
+   "id": "xychart|xychart-",
+   "family": "xychart",
+   "header": "xychart-",
+   "source": "xychart-\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": false
+  },
+  {
+   "id": "xychart|xychart-beta",
+   "family": "xychart",
+   "header": "xychart-beta",
+   "source": "xychart-beta\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": true
+  },
+  {
+   "id": "xychart|xychart-beta:",
+   "family": "xychart",
+   "header": "xychart-beta:",
+   "source": "xychart-beta:\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": false
+  },
+  {
+   "id": "xychart|xychart-betax",
+   "family": "xychart",
+   "header": "xychart-betax",
+   "source": "xychart-betax\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": false
+  },
+  {
+   "id": "xychart|xychart:",
+   "family": "xychart",
+   "header": "xychart:",
+   "source": "xychart:\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": false
+  },
+  {
+   "id": "xychart|xychartx",
+   "family": "xychart",
+   "header": "xychartx",
+   "source": "xychartx\n  title \"Load\"\n  x-axis \"Time\" 0 --> 100\n  y-axis \"Value\" -0.4 --> 0.4\n  line [-0.3, 0, 0.3]\n",
+   "accepted": false
+  },
+  {
+   "id": "yaml|YAML",
+   "family": "yaml",
+   "header": "YAML",
+   "source": "YAML\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": false
+  },
+  {
+   "id": "yaml|YAML-beta",
+   "family": "yaml",
+   "header": "YAML-beta",
+   "source": "YAML-beta\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": false
+  },
+  {
+   "id": "yaml|Yaml",
+   "family": "yaml",
+   "header": "Yaml",
+   "source": "Yaml\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": false
+  },
+  {
+   "id": "yaml|yaml",
+   "family": "yaml",
+   "header": "yaml",
+   "source": "yaml\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": true
+  },
+  {
+   "id": "yaml|yaml-",
+   "family": "yaml",
+   "header": "yaml-",
+   "source": "yaml-\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": false
+  },
+  {
+   "id": "yaml|yaml-beta",
+   "family": "yaml",
+   "header": "yaml-beta",
+   "source": "yaml-beta\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": true
+  },
+  {
+   "id": "yaml|yaml-beta:",
+   "family": "yaml",
+   "header": "yaml-beta:",
+   "source": "yaml-beta:\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": false
+  },
+  {
+   "id": "yaml|yaml-betax",
+   "family": "yaml",
+   "header": "yaml-betax",
+   "source": "yaml-betax\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": false
+  },
+  {
+   "id": "yaml|yaml:",
+   "family": "yaml",
+   "header": "yaml:",
+   "source": "yaml:\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": false
+  },
+  {
+   "id": "yaml|yamlx",
+   "family": "yaml",
+   "header": "yamlx",
+   "source": "yamlx\nitems: &items [{name: A}, {name: B}]\ncopy: *items\n",
+   "accepted": false
+  },
+  {
+   "id": "zenuml|ZENUML",
+   "family": "zenuml",
+   "header": "ZENUML",
+   "source": "ZENUML\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": false
+  },
+  {
+   "id": "zenuml|ZENUML-beta",
+   "family": "zenuml",
+   "header": "ZENUML-beta",
+   "source": "ZENUML-beta\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": false
+  },
+  {
+   "id": "zenuml|Zenuml",
+   "family": "zenuml",
+   "header": "Zenuml",
+   "source": "Zenuml\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": false
+  },
+  {
+   "id": "zenuml|zenuml",
+   "family": "zenuml",
+   "header": "zenuml",
+   "source": "zenuml\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": true
+  },
+  {
+   "id": "zenuml|zenuml-",
+   "family": "zenuml",
+   "header": "zenuml-",
+   "source": "zenuml-\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": false
+  },
+  {
+   "id": "zenuml|zenuml-beta",
+   "family": "zenuml",
+   "header": "zenuml-beta",
+   "source": "zenuml-beta\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": false
+  },
+  {
+   "id": "zenuml|zenuml-beta:",
+   "family": "zenuml",
+   "header": "zenuml-beta:",
+   "source": "zenuml-beta:\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": false
+  },
+  {
+   "id": "zenuml|zenuml-betax",
+   "family": "zenuml",
+   "header": "zenuml-betax",
+   "source": "zenuml-betax\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": false
+  },
+  {
+   "id": "zenuml|zenuml:",
+   "family": "zenuml",
+   "header": "zenuml:",
+   "source": "zenuml:\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": false
+  },
+  {
+   "id": "zenuml|zenumlx",
+   "family": "zenuml",
+   "header": "zenumlx",
+   "source": "zenumlx\ntitle Read an order\n@Actor Client\nClient->Api.read(id) {\n  Store.find(id)\n  return order\n}\n",
+   "accepted": false
+  }
+ ]
+}

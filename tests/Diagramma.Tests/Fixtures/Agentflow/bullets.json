@@ -1,0 +1,426 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "simple",
+      "source": "agentflow-beta\nA@{label: \"- First\\n- Second\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "• Second",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "source": "agentflow-beta\nA@{label: \"- First\\n  - Nested\\n- Last\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "◦ Nested",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "• Last",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "commonIndent",
+      "source": "agentflow-beta\nA@{label: \"  - First\\n    - Nested\\n  - Last\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "◦ Nested",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "• Last",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "stars",
+      "source": "agentflow-beta\nA@{label: \"* First\\n* Second\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "• Second",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "source": "agentflow-beta\nA@{label: \"Intro\\n- **Bold** item\\n- *Italic* item\\nEnding\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Intro",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "• ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "Bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": " item",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "• ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        },
+        {
+          "text": "Italic",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 2
+        },
+        {
+          "text": " item",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        },
+        {
+          "text": "Ending",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "source": "agentflow-beta\nA@{label: \"- Use `code`\\n- Then **save**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• Use ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "code",
+          "bold": false,
+          "italic": false,
+          "mono": true,
+          "line": 0
+        },
+        {
+          "text": "• Then ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "save",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "deep",
+      "source": "agentflow-beta\nA@{label: \"- First\\n  - Second\\n    - Third\\n- Last\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "◦ Second",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "◦ Third",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        },
+        {
+          "text": "• Last",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "blank",
+      "source": "agentflow-beta\nA@{label: \"- First\\n\\n- Last\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "• Last",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "plus",
+      "source": "agentflow-beta\nA@{label: \"+ First\\n+ Second\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "+ First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "+ Second",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "source": "agentflow-beta\nA@{label: \"- \\n- Filled\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "-",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "• Filled",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "literal",
+      "source": "agentflow-beta\nA@{label: \"Text - item\\nText * item\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Text - item",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "Text * item",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "source": "agentflow-beta\nA@{label: \"  - First\\n- New top\\n  - Nested\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "• New top",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "◦ Nested",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "source": "agentflow-beta\nA@{label: \"- First\\n\\t- Nested\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "◦ Nested",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "breaks",
+      "source": "agentflow-beta\nA@{label: \"- First<br>- Second\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• First",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "• Second",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "unicode",
+      "source": "agentflow-beta\nA@{label: \"- Café 👩🏽‍💻\\n  - 漢字\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "• Café 👩🏽‍💻",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "◦ 漢字",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    }
+  ]
+}

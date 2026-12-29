@@ -1,0 +1,1102 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "vertex-before",
+      "source": "agentflow-beta\nsubGraph0[Old] --> B\nflow\nA\nend\nC --> subGraph0",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "B"
+          },
+          {
+            "from": "C",
+            "to": "subGraph0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vertex-after",
+      "source": "agentflow-beta\nflow\nA\nend\nsubGraph0[Later] --> B",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "named-before",
+      "source": "agentflow-beta\nflow subGraph1[Named]\nA\nend\nflow\nB\nend\nsubGraph1 --> C",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph1",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "subGraph1",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph1",
+            "label": "Named",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph1",
+            "to": "C"
+          }
+        ]
+      }
+    },
+    {
+      "id": "named-after",
+      "source": "agentflow-beta\nflow\nA\nend\nflow subGraph0[Named]\nB\nend\nsubGraph0 --> C",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "Named",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "C"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nested-named",
+      "source": "agentflow-beta\nflow subGraph0[Outer]\nflow\nA\nend\nB\nend\nC --> subGraph0",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "Outer",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "C",
+            "to": "subGraph0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nested-vertex",
+      "source": "agentflow-beta\nflow\nsubGraph0[Old] --> A\nend\nB --> subGraph0",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "A"
+          },
+          {
+            "from": "B",
+            "to": "subGraph0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-before",
+      "source": "agentflow-beta\nconnector subGraph0[Service]\nflow\nA\nend\nsubGraph0 --> B",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-after",
+      "source": "agentflow-beta\nflow\nA\nend\nconnector subGraph0[Service]\nsubGraph0 --> B",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "B"
+          }
+        ]
+      },
+      "ignoredTitles": 1
+    },
+    {
+      "id": "named-count",
+      "source": "agentflow-beta\nflow named[First]\nA\nend\nflow named[Again]\nB\nend\nflow\nC\nend\nsubGraph2 --> D",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "named",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "named",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": "subGraph2",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "D",
+            "label": "D",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "named",
+            "label": "Again",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          },
+          {
+            "id": "subGraph2",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph2",
+            "to": "D"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-reopen",
+      "source": "agentflow-beta\nflow\nA\nend\nflow subGraph0[Again]\nB\nend\nflow\nC\nend",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": "subGraph2",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "Again",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          },
+          {
+            "id": "subGraph2",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "id": "forward-reopen",
+      "source": "agentflow-beta\nsubGraph0 --> X\nflow\nA\nend\nflow subGraph0[Again]\nB\nend",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "X",
+            "label": "X",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "Again",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "X"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-collision",
+      "source": "agentflow-beta\nsubGraph0[Old] --> X\nflow\nA --> B\nend\nsubGraph0@{ view: collapsed }\nC --> A",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "X",
+            "label": "X",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": "subGraph0",
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": "subGraph0",
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": true
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "X"
+          },
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "C",
+            "to": "A"
+          }
+        ]
+      }
+    },
+    {
+      "id": "global-collision",
+      "source": "agentflow-beta\nglobal\nsubGraph0[Shared]\nend\nflow\nA --> subGraph0\nend",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "subGraph0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connectors-name",
+      "source": "agentflow-beta\nconnectors[Old]\nconnector service[Service]\nflow\nA --> service\nend\nconnectors --> B",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "service",
+            "label": "Service",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": true
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service"
+          },
+          {
+            "from": "connectors",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "named-connectors",
+      "source": "agentflow-beta\nflow connectors[Named]\nA\nend\nconnector service[Service]\nA --> service",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "connectors",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "service",
+            "label": "Service",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": true
+          },
+          {
+            "id": "connectors",
+            "label": "Named",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service"
+          }
+        ]
+      }
+    },
+    {
+      "id": "closed-nesting",
+      "source": "agentflow-beta\nflow\nflow named[Named]\nA\nend\nflow\nB\nend\nend\nsubGraph1 --> C",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "named",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "subGraph1",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "named",
+            "label": "Named",
+            "flow": true,
+            "parent": "subGraph2",
+            "hidden": null,
+            "collapsed": false
+          },
+          {
+            "id": "subGraph1",
+            "label": "",
+            "flow": true,
+            "parent": "subGraph2",
+            "hidden": null,
+            "collapsed": false
+          },
+          {
+            "id": "subGraph2",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph1",
+            "to": "C"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reserved-then-connector",
+      "source": "agentflow-beta\nconnectors[Ignored]\nA --> connectors\nconnector connectors[Service]\nconnectors --> B",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "connectors",
+            "label": "Service",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": true
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "connectors"
+          },
+          {
+            "from": "connectors",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reserved-then-flow",
+      "source": "agentflow-beta\nA --> connectors\nflow connectors[Named]\nB\nend\nconnectors --> C",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "connectors",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "connectors",
+            "label": "Named",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "connectors"
+          },
+          {
+            "from": "connectors",
+            "to": "C"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reserved-unbound",
+      "source": "agentflow-beta\nconnectors[Ignored]\nA --> connectors\nconnectors --> B",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "connectors"
+          },
+          {
+            "from": "connectors",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "named-bracket-reference",
+      "source": "agentflow-beta\nflow named[Original]\nA\nend\nnamed[Ignored] --> B",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "named",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "named",
+            "label": "Original",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "named",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "named-connector-reference",
+      "source": "agentflow-beta\nflow named[Original]\nA\nend\nconnector named[Ignored]\nnamed --> B",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "named",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "named",
+            "label": "Original",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "named",
+            "to": "B"
+          }
+        ]
+      },
+      "ignoredTitles": 1
+    },
+    {
+      "id": "named-collapsed-merge",
+      "source": "agentflow-beta\nflow subGraph1[Named]@{ view: collapsed }\nA\nend\nflow\nB\nend\nC --> B",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": "subGraph1",
+            "hidden": "subGraph1",
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": "subGraph1",
+            "hidden": "subGraph1",
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph1",
+            "label": "Named",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": true
+          }
+        ],
+        "edges": [
+          {
+            "from": "C",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge-id-collision",
+      "source": "agentflow-beta\nA subGraph0@--> B\nflow\nC\nend\nsubGraph0 --> D",
+      "renderingExceptions": [],
+      "expected": {
+        "error": false,
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "flow": false,
+            "parent": "subGraph0",
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "D",
+            "label": "D",
+            "flow": false,
+            "parent": null,
+            "hidden": null,
+            "connector": false
+          },
+          {
+            "id": "subGraph0",
+            "label": "",
+            "flow": true,
+            "parent": null,
+            "hidden": null,
+            "collapsed": false
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "subGraph0",
+            "to": "D"
+          }
+        ]
+      }
+    }
+  ]
+}

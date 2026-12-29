@@ -1,0 +1,1245 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "bold",
+      "source": "agentflow-beta\nA@{label: \"Ready **now**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Ready ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "now",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "italic",
+      "source": "agentflow-beta\nA@{label: \"Ready *later*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Ready ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "later",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "underscore",
+      "source": "agentflow-beta\nA@{label: \"Ready _later_\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Ready ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "later",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "doubleUnderscore",
+      "source": "agentflow-beta\nA@{label: \"Ready __now__\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Ready ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "now",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "source": "agentflow-beta\nA@{label: \"**Ready** and *waiting*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Ready",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "waiting",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "source": "agentflow-beta\nA@{label: \"**bold and *italic* still bold**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "bold and ",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "italic",
+          "bold": true,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " still bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "triple",
+      "source": "agentflow-beta\nA@{label: \"***Both***\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Both",
+          "bold": true,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "intraword",
+      "source": "agentflow-beta\nA@{label: \"snake_case and a_b_c\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "snake_case and a_b_c",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "literalMath",
+      "source": "agentflow-beta\nA@{label: \"2 * 3 and 4 _ 5\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "2 * 3 and 4 _ 5",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "unmatched",
+      "source": "agentflow-beta\nA@{label: \"left *open and __unfinished\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "left *open and __unfinished",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "source": "agentflow-beta\nA@{label: \"Use `snake_case` and `**literal**`\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Use ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "snake_case",
+          "bold": false,
+          "italic": false,
+          "mono": true,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "**literal**",
+          "bold": false,
+          "italic": false,
+          "mono": true,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "codeBold",
+      "source": "agentflow-beta\nA@{label: \"**Use `code` now**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Use ",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "code",
+          "bold": true,
+          "italic": false,
+          "mono": true,
+          "line": 0
+        },
+        {
+          "text": " now",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "emptyCode",
+      "source": "agentflow-beta\nA@{label: \"empty `` span\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "empty `` span",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "unmatchedCode",
+      "source": "agentflow-beta\nA@{label: \"open `code\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "open `code",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "escape",
+      "source": "agentflow-beta\nA@{label: \"escaped \\\\*literal\\\\* and **bold**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "escaped *literal* and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "html",
+      "source": "agentflow-beta\nA@{label: \"<b>Bold</b> and <i>Italic</i>\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "Italic",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "htmlNested",
+      "source": "agentflow-beta\nA@{label: \"<strong>Bold <em>both</em></strong>\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Bold ",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "both",
+          "bold": true,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "htmlAcrossLines",
+      "source": "agentflow-beta\nA@{label: \"<b>First\\nsecond</b>\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "First",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "second",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "entities",
+      "source": "agentflow-beta\nA@{label: \"&lt;b&gt;literal&lt;/b&gt; and **bold**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<b>literal</b> and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "entityMarks",
+      "source": "agentflow-beta\nA@{label: \"&#42;literal&#42; and *italic*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "&*literal&* and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "italic",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ],
+      "exception": {
+        "reason": "Decode standard HTML numeric entities once; the pinned preprocessor leaves an extra ampersand.",
+        "runs": [
+          {
+            "text": "*literal* and ",
+            "bold": false,
+            "italic": false,
+            "mono": false,
+            "line": 0
+          },
+          {
+            "text": "italic",
+            "bold": false,
+            "italic": true,
+            "mono": false,
+            "line": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "lineBreak",
+      "source": "agentflow-beta\nA@{label: \"**First**<br/>*second*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "First",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "second",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "whitespace",
+      "source": "agentflow-beta\nA@{label: \"  **Bold**   and\\t*italic*  \", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "italic",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "unicode",
+      "source": "agentflow-beta\nA@{label: \"**Café 👩🏽‍💻** and *漢字*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Café 👩🏽‍💻",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "漢字",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "codeEntities",
+      "source": "agentflow-beta\nA@{label: \"`&amp; **raw**`\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "&amp; **raw**",
+          "bold": false,
+          "italic": false,
+          "mono": true,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "htmlPlain",
+      "source": "agentflow-beta\nA@{label: \"List<T> and <b>bold</b>\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "List<T> and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "tagCase",
+      "source": "agentflow-beta\nA@{label: \"<B>Bold</B> and <EM>Italic</EM>\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "Italic",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "closingOnly",
+      "source": "agentflow-beta\nA@{label: \"close</b> still plain\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "close still plain",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "repeatedHtml",
+      "source": "agentflow-beta\nA@{label: \"<b>one <b>two</b> three</b>\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "one two three",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "script",
+      "source": "agentflow-beta\nA@{label: \"Before<script>hidden</script>after\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Before<script>hidden</script>after",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "style",
+      "source": "agentflow-beta\nA@{label: \"Before<style>hidden</style>after\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Before<style>hidden</style>after",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "markdownLink",
+      "source": "agentflow-beta\nA@{label: \"[visible](https://example.test)\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "visible",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "strike",
+      "source": "agentflow-beta\nA@{label: \"~~visible~~\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "~~visible~~",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "codeAcrossLines",
+      "source": "agentflow-beta\nA@{label: \"`first\\nsecond`\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "`first",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "second`",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "codeAcrossBr",
+      "source": "agentflow-beta\nA@{label: \"`first<br>second`\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "`first",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "second`",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "emphasisAcrossLines",
+      "source": "agentflow-beta\nA@{label: \"**first\\nsecond**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "**first",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "second**",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "emphasisAcrossBr",
+      "source": "agentflow-beta\nA@{label: \"**first<br>second**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "**first",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "second**",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "encodedBreak",
+      "source": "agentflow-beta\nA@{label: \"&lt;br&gt; and **bold**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<br> and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "blankParagraph",
+      "source": "agentflow-beta\nA@{label: \"**First**\\n\\n*Second*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "First",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "Second",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "htmlBlankLines",
+      "source": "agentflow-beta\nA@{label: \"<b>First\\n\\nsecond</b>\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "First",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "second",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "htmlSelfClosing",
+      "source": "agentflow-beta\nA@{label: \"<i/>Italic\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Italic",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "noCloseScript",
+      "source": "agentflow-beta\nA@{label: \"<script>visible **bold**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<script>visible ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "numericMermaid",
+      "source": "agentflow-beta\nA@{label: \"#42;literal#42; and *italic*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "*literal* and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "italic",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "namedMermaid",
+      "source": "agentflow-beta\nA@{label: \"#lt;b#gt;literal#lt;/b#gt; and **bold**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<b>literal</b> and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "codeHtmlLiteral",
+      "source": "agentflow-beta\nA@{label: \"`<b>literal</b>` and **bold**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<b>literal</b>",
+          "bold": false,
+          "italic": false,
+          "mono": true,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "encodedOnly",
+      "source": "agentflow-beta\nA@{label: \"&lt;br&gt;\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<br>",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "encodedLegacyOnly",
+      "source": "agentflow-beta\nA@{label: \"#lt;br#gt;\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<br>",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "tagAcrossLines",
+      "source": "agentflow-beta\nA@{label: \"<b\\n>literal</b>\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<b",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": ">literal",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "brAttribute",
+      "source": "agentflow-beta\nA@{label: \"first<br class='x'>second\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "firstsecond",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "brSlashSpace",
+      "source": "agentflow-beta\nA@{label: \"first<br / >second\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "firstsecond",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "brExtraSlash",
+      "source": "agentflow-beta\nA@{label: \"first<br//>second\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "first<br//>second",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "literal-text",
+      "source": "agentflow-beta\nA@{label: \"**Literal** and *stars*\",labelType: text}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "**Literal** and *stars*",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "literal-string",
+      "source": "agentflow-beta\nA@{label: \"**Literal** and *stars*\",labelType: string}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "**Literal** and *stars*",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "literal-html",
+      "source": "agentflow-beta\nA@{label: \"<b>Bold</b> and *stars*\",labelType: string}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Bold",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and *stars*",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "literal-text-entity",
+      "source": "agentflow-beta\nA@{label: \"&lt;br&gt;\",labelType: text}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<br>",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "literal-string-entity",
+      "source": "agentflow-beta\nA@{label: \"&lt;br&gt;\",labelType: string}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "<br>",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "flow-title",
+      "source": "agentflow-beta\nflow work[\"`**Work** and *review*`\"]\nA\nend",
+      "ast": "s:work",
+      "error": false,
+      "runs": [
+        {
+          "text": "Work",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "review",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "collapsed-title",
+      "source": "agentflow-beta\nflow work[\"`**Work** and *review*`\"]@{view: collapsed}\nA\nend",
+      "ast": "s:work",
+      "error": false,
+      "runs": [
+        {
+          "text": "Work",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "review",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "edge-label",
+      "source": "agentflow-beta\nA -->|\"`**Ready** and *waiting*`\"| B",
+      "ast": "e:A>B",
+      "error": false,
+      "runs": [
+        {
+          "text": "Ready",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "waiting",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "base-bold",
+      "source": "agentflow-beta\nA@{label: \"Plain and *italic*\"}\nstyle A font-weight:bold",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Plain and *italic*",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    }
+  ]
+}

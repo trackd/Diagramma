@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "reference": "13.0.0",
+  "browser": "Chrome/158.0.8127.88",
+  "lockSha256": "32d5ce4db5940fb833ac61825a8125cbd6bfb95e2a27110d68f7d2d08d31792e",
+  "sourcesSha256": "17d71fd29a4d8c58c0db391feb696608a328a048f541022c8165d782ab42523f",
+  "cases": [
+    {
+      "id": "redux-color-default",
+      "source": "%%{init: {\"theme\":\"redux-color\"}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": true
+        }
+      ]
+    },
+    {
+      "id": "redux-color-none",
+      "source": "%%{init: {\"theme\":\"redux-color\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-default",
+      "source": "%%{init: {\"theme\":\"redux\"}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": true
+        }
+      ]
+    },
+    {
+      "id": "redux-none",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-dark-color-default",
+      "source": "%%{init: {\"theme\":\"redux-dark-color\"}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": true
+        }
+      ]
+    },
+    {
+      "id": "redux-dark-color-none",
+      "source": "%%{init: {\"theme\":\"redux-dark-color\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-dark-default",
+      "source": "%%{init: {\"theme\":\"redux-dark\"}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": true
+        }
+      ]
+    },
+    {
+      "id": "redux-dark-none",
+      "source": "%%{init: {\"theme\":\"redux-dark\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-default",
+      "source": "%%{init: {\"theme\":\"neo\"}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": true
+        }
+      ]
+    },
+    {
+      "id": "neo-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-default",
+      "source": "%%{init: {\"theme\":\"neo-dark\"}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": true
+        }
+      ]
+    },
+    {
+      "id": "neo-dark-none",
+      "source": "%%{init: {\"theme\":\"neo-dark\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "default-default",
+      "source": "%%{init: {\"theme\":\"default\"}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": true
+        }
+      ]
+    },
+    {
+      "id": "default-none",
+      "source": "%%{init: {\"theme\":\"default\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "dark-default",
+      "source": "%%{init: {\"theme\":\"dark\"}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": true
+        }
+      ]
+    },
+    {
+      "id": "dark-none",
+      "source": "%%{init: {\"theme\":\"dark\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-task-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: task, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-tool-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: tool, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-input-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: input, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-decision-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: decision, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-refdoc-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: refdoc, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-action-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: action, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-connector-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nconnector A[Service]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "neo-card-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nflow work[Work]@{view: collapsed}\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-task-none",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: task, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-tool-none",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: tool, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-input-none",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: input, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-decision-none",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: decision, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-refdoc-none",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: refdoc, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-action-none",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA@{shape: action, label: Example}",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-connector-none",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nconnector A[Service]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "redux-card-none",
+      "source": "%%{init: {\"theme\":\"redux\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nflow work[Work]@{view: collapsed}\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "none-case-insensitive",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"NONE\"}}}%%\nagentflow-beta LR\nA[Task]",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "author-fill-none-shadow",
+      "source": "%%{init: {\"theme\":\"redux-color\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nA\nstyle A fill:#123456",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "expanded-and-child-none",
+      "source": "%%{init: {\"theme\":\"neo\",\"themeVariables\":{\"dropShadow\":\"none\"}}}%%\nagentflow-beta LR\nflow work[Work]\nA\nend",
+      "expected": [
+        {
+          "id": "work",
+          "shadow": false
+        },
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    },
+    {
+      "id": "frontmatter-none",
+      "source": "---\nconfig:\n  theme: neo\n  themeVariables:\n    dropShadow: none\n---\nagentflow-beta\nA",
+      "expected": [
+        {
+          "id": "A",
+          "shadow": false
+        }
+      ]
+    }
+  ]
+}

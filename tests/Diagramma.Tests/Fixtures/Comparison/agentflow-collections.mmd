@@ -1,0 +1,16 @@
+agentflow-beta LR
+A@{
+ label:
+   - Order
+   - ready
+ payload:
+   count: 2
+   tags:
+   - approved
+   - reviewed
+}
+A --> B@{
+ label:
+   status: complete
+   sequence: 12
+}

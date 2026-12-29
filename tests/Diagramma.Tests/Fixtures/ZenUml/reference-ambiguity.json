@@ -1,0 +1,653 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "ref-recovery-bare",
+      "source": "zenuml\nref(\"Review\", Api) Continue",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Api"
+            ],
+            "label": "Review"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Continue",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "ref-recovery-bareBody",
+      "source": "zenuml\nOwner.read(){ref(\"Review\", Owner, Store) Continue}\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Owner",
+            "label": "Owner",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Owner",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Owner",
+                  "Store"
+                ],
+                "label": "Review"
+              },
+              {
+                "kind": "sync",
+                "from": "Owner",
+                "to": "Owner",
+                "method": "Continue",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "ref-recovery-quoted",
+      "source": "zenuml\nref(\"Review\", Api) \"Continue\"\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Api"
+            ],
+            "label": "Review"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Write the reference title as the first argument of `ref(...)`.",
+          "range": {
+            "start": 26,
+            "end": 36
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref-recovery-bareRoot",
+      "source": "zenuml\nContinue",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Continue",
+            "label": "Continue",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "ref-recovery-bareNested",
+      "source": "zenuml\nOwner.read(){Continue}",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Owner",
+            "label": "Owner",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Owner",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Owner",
+                "to": "Owner",
+                "method": "Continue",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "ref-recovery-declaration",
+      "source": "zenuml\nref(\"Review\", Api) @Actor Client\nClient.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "actor",
+            "annotator": "Actor",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Api"
+            ],
+            "label": "Review"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "ref-recovery-named",
+      "source": "zenuml\nref(\"Review\", Api) End as Public\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "Public",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Api"
+            ],
+            "label": "Review"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "ref-recovery-bareTitle",
+      "source": "zenuml\nref(Api, Store) Review\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "method": "Review",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "ref-recovery-oldQuoted",
+      "source": "zenuml\nref(Api, Store) \"Review\"\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Write the reference title as the first argument of `ref(...)`.",
+          "range": {
+            "start": 23,
+            "end": 31
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref-recovery-invalid",
+      "source": "zenuml\nref(\"Review\", Api, =)\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name in `ref(...)`, got `=`.",
+          "range": {
+            "start": 26,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref-recovery-comment",
+      "source": "zenuml\nref(\"Review\", Api /* gap */, Store)\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Api",
+              "Store"
+            ],
+            "label": "Review"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "ref-recovery-commentBad",
+      "source": "zenuml\nref(\"Review\", // gap\nApi)\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name in `ref(...)`, got `// gap`.",
+          "range": {
+            "start": 21,
+            "end": 27
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)` after participant declaration.",
+          "range": {
+            "start": 31,
+            "end": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref-recovery-noOpen",
+      "source": "zenuml\nref \"Review\"\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `(` after `ref`, got `\"Review\"`.",
+          "range": {
+            "start": 11,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref-recovery-empty",
+      "source": "zenuml\nref()\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a title in `ref(...)`, got `)`.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref-recovery-doubleComma",
+      "source": "zenuml\nref(\"Review\", Api,, Store)\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name in `ref(...)`, got `,`.",
+          "range": {
+            "start": 25,
+            "end": 26
+          }
+        }
+      ]
+    }
+  ]
+}

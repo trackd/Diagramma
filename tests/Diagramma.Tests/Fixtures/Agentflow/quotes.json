@@ -1,0 +1,208 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "double",
+      "source": "agentflow-beta\nA@{\n label: \"First line\"\n}\nB[Recovered]",
+      "raw": "First line",
+      "expected": "First line",
+      "error": false
+    },
+    {
+      "id": "single",
+      "source": "agentflow-beta\nA@{\n label: 'First line'\n}\nB[Recovered]",
+      "raw": "First line",
+      "expected": "First line",
+      "error": false
+    },
+    {
+      "id": "apostrophe",
+      "source": "agentflow-beta\nA@{\n label: 'It''s done'\n}\nB[Recovered]",
+      "raw": "It''s done",
+      "expected": "It's done",
+      "error": false
+    },
+    {
+      "id": "double-lines",
+      "source": "agentflow-beta\nA@{\n label: \"First\n Second\"\n}\nB[Recovered]",
+      "raw": "First\n Second",
+      "expected": "First<br/>Second",
+      "error": false
+    },
+    {
+      "id": "double-blank",
+      "source": "agentflow-beta\nA@{\n label: \"First\n\n Second\"\n}\nB[Recovered]",
+      "raw": "First\n\n Second",
+      "expected": "First<br/>Second",
+      "error": false
+    },
+    {
+      "id": "double-spaces",
+      "source": "agentflow-beta\nA@{\n label: \"First  \n  Second\"\n}\nB[Recovered]",
+      "raw": "First  \n  Second",
+      "expected": "First  <br/>Second",
+      "error": false
+    },
+    {
+      "id": "single-lines",
+      "source": "agentflow-beta\nA@{\n label: 'First\n Second'\n}\nB[Recovered]",
+      "raw": "First\n Second",
+      "expected": "First Second",
+      "error": false
+    },
+    {
+      "id": "single-blank",
+      "source": "agentflow-beta\nA@{\n label: 'First\n\n Second'\n}\nB[Recovered]",
+      "raw": "First\n\n Second",
+      "expected": "First\nSecond",
+      "error": false
+    },
+    {
+      "id": "single-spaces",
+      "source": "agentflow-beta\nA@{\n label: 'First  \n  Second'\n}\nB[Recovered]",
+      "raw": "First  \n  Second",
+      "expected": "First Second",
+      "error": false
+    },
+    {
+      "id": "newline",
+      "source": "agentflow-beta\nA@{\n label: \"First\\nSecond\"\n}\nB[Recovered]",
+      "raw": "First\\nSecond",
+      "expected": "First\nSecond",
+      "error": false
+    },
+    {
+      "id": "hex",
+      "source": "agentflow-beta\nA@{\n label: \"\\x41\\u03a9\\U0001f600\"\n}\nB[Recovered]",
+      "raw": "\\x41\\u03a9\\U0001f600",
+      "expected": "AΩ😀",
+      "error": false
+    },
+    {
+      "id": "slash",
+      "source": "agentflow-beta\nA@{\n label: \"First\\/Second\"\n}\nB[Recovered]",
+      "raw": "First\\/Second",
+      "expected": "First/Second",
+      "error": false
+    },
+    {
+      "id": "backslash",
+      "source": "agentflow-beta\nA@{\n label: \"First\\\\Second\"\n}\nB[Recovered]",
+      "raw": "First\\\\Second",
+      "expected": "First\\Second",
+      "error": false
+    },
+    {
+      "id": "quote",
+      "source": "agentflow-beta\nA@{\n label: \"First\\\"Second\"\n}\nB[Recovered]",
+      "raw": "First\\\"Second",
+      "expected": "A",
+      "error": true
+    },
+    {
+      "id": "space",
+      "source": "agentflow-beta\nA@{\n label: \"First\\ Second\"\n}\nB[Recovered]",
+      "raw": "First\\ Second",
+      "expected": "First Second",
+      "error": false
+    },
+    {
+      "id": "single-literal",
+      "source": "agentflow-beta\nA@{\n label: 'First\\nSecond'\n}\nB[Recovered]",
+      "raw": "First\\nSecond",
+      "expected": "First\\nSecond",
+      "error": false
+    },
+    {
+      "id": "bad-escape",
+      "source": "agentflow-beta\nA@{\n label: \"Bad\\q escape\"\n}\nB[Recovered]",
+      "raw": "Bad\\q escape",
+      "expected": "A",
+      "error": true
+    },
+    {
+      "id": "bad-hex",
+      "source": "agentflow-beta\nA@{\n label: \"Bad\\xZZ\"\n}\nB[Recovered]",
+      "raw": "Bad\\xZZ",
+      "expected": "A",
+      "error": true
+    },
+    {
+      "id": "short-hex",
+      "source": "agentflow-beta\nA@{\n label: \"Bad\\x1\"\n}\nB[Recovered]",
+      "raw": "Bad\\x1",
+      "expected": "A",
+      "error": true
+    },
+    {
+      "id": "short-unicode",
+      "source": "agentflow-beta\nA@{\n label: \"Bad\\u123\"\n}\nB[Recovered]",
+      "raw": "Bad\\u123",
+      "expected": "A",
+      "error": true
+    },
+    {
+      "id": "large-unicode",
+      "source": "agentflow-beta\nA@{\n label: \"Bad\\U00110000\"\n}\nB[Recovered]",
+      "raw": "Bad\\U00110000",
+      "expected": "A",
+      "error": true
+    },
+    {
+      "id": "negative-unicode",
+      "source": "agentflow-beta\nA@{\n label: \"Bad\\U-0000001\"\n}\nB[Recovered]",
+      "raw": "Bad\\U-0000001",
+      "expected": "A",
+      "error": true
+    },
+    {
+      "id": "escaped-break",
+      "source": "agentflow-beta\nA@{\n label: \"First\\\n Second\"\n}\nB[Recovered]",
+      "raw": "First\\\n Second",
+      "expected": "A",
+      "error": true
+    },
+    {
+      "id": "single-trailing",
+      "source": "agentflow-beta\nA@{\n label: 'First\n'\n}\nB[Recovered]",
+      "raw": "First\n",
+      "expected": "First ",
+      "error": false
+    },
+    {
+      "id": "single-leading",
+      "source": "agentflow-beta\nA@{\n label: '\n First'\n}\nB[Recovered]",
+      "raw": "\n First",
+      "expected": " First",
+      "error": false
+    },
+    {
+      "id": "double-leading",
+      "source": "agentflow-beta\nA@{\n label: \"\n First\"\n}\nB[Recovered]",
+      "raw": "\n First",
+      "expected": "<br/>First",
+      "error": false
+    },
+    {
+      "id": "double-trailing",
+      "source": "agentflow-beta\nA@{\n label: \"First\n\"\n}\nB[Recovered]",
+      "raw": "First\n",
+      "expected": "First<br/>",
+      "error": false
+    },
+    {
+      "id": "control-escapes",
+      "source": "agentflow-beta\nA@{\n label: \"\\0\\a\\b\\t\\v\\f\\r\\e\"\n}\nB[Recovered]",
+      "raw": "\\0\\a\\b\\t\\v\\f\\r\\e",
+      "expected": "\u0000\u0007\b\t\u000b\f\r\u001b",
+      "error": false
+    },
+    {
+      "id": "unicode-escapes",
+      "source": "agentflow-beta\nA@{\n label: \"\\N\\_\\L\\P\"\n}\nB[Recovered]",
+      "raw": "\\N\\_\\L\\P",
+      "expected": "   ",
+      "error": false
+    }
+  ]
+}

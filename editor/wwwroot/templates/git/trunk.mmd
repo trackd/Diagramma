@@ -1,0 +1,14 @@
+gitGraph TB:
+  commit id: "base"
+  branch search
+  commit id: "index"
+  checkout main
+  branch prices
+  commit id: "round prices"
+  checkout main
+  merge prices
+  checkout search
+  commit id: "ranking"
+  checkout main
+  merge search tag: "nightly"
+  commit id: "clean up"

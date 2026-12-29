@@ -1,0 +1,18 @@
+gantt
+  title Launch of the new app
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  excludes weekends
+  section Product
+    Interviews        :done, talk, 2027-01-11, 8d
+    Prototype         :done, proto, after talk, 10d
+    Decide on scope   :milestone, scope, after proto, 0d
+  section Engineering
+    Build the core    :active, core, after scope, 20d
+    Test with friends :beta, after core, 8d
+    Fix what they find :crit, fix, after beta, 6d
+  section Marketing
+    Write the pages   :pages, after scope, 12d
+    Film a short tour :film, after pages, 6d
+  section Launch
+    Launch day        :milestone, crit, launch, after fix, 0d

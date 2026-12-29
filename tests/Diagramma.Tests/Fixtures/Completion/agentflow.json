@@ -1,0 +1,758 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "agentflow-beta LR\nA[Request] --> B{Ready}\nB -->|Yes| C[Deliver]\nB --x D[Failed]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Request",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Ready",
+            "labelType": "text",
+            "kind": "decision",
+            "shape": "diam",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "diamond"
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "Deliver",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "D",
+            "ast": "n:D",
+            "text": "Failed",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "Yes",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          },
+          {
+            "id": "L_B_D_0",
+            "ast": "e:B>D",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "D",
+            "type": "arrow_cross",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "failure"
+          }
+        ],
+        "flows": [],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "findings": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "group",
+      "source": "agentflow-beta\nflow work[Work]\n A[Start] --> B[Finish]\nend",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Start",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square",
+            "parent": "work"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square",
+            "parent": "work"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "ast": "s:work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "B",
+              "A"
+            ],
+            "classes": [],
+            "styles": [],
+            "collapsed": false
+          }
+        ],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "findings": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "nested",
+      "source": "agentflow-beta\nflow outer[Outer]\n flow inner[Inner]\n A[Task]\n end\n B[Finish]\n A --> B\nend",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Task",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square",
+            "parent": "inner"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Finish",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square",
+            "parent": "outer"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "inner",
+            "ast": "s:inner",
+            "title": "Inner",
+            "labelType": "text",
+            "nodes": [
+              "A"
+            ],
+            "classes": [],
+            "styles": [],
+            "collapsed": false,
+            "parent": "outer"
+          },
+          {
+            "id": "outer",
+            "ast": "s:outer",
+            "title": "Outer",
+            "labelType": "text",
+            "nodes": [
+              "inner",
+              "B"
+            ],
+            "classes": [],
+            "styles": [],
+            "collapsed": false
+          }
+        ],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "findings": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "agentflow-beta\nA[First]\nA[Last]\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Last",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "findings": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "implicit",
+      "source": "agentflow-beta\nA --> B --> C",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {}
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "C",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {}
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "findings": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "notes",
+      "source": "agentflow-beta\nA[Work]\nN[Note]@{kind: note}\nN -.- A",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Work",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "N",
+            "ast": "n:N",
+            "text": "Note",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square",
+            "metadata": {
+              "kind": "note"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_N_A_0",
+            "ast": "e:N>A",
+            "isUserDefinedId": false,
+            "start": "N",
+            "end": "A",
+            "type": "arrow_open",
+            "stroke": "dotted",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "reference"
+          }
+        ],
+        "flows": [],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "findings": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "agentflow-beta\nA[Unclosed\nB[Recovered]",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Recovered",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "findings": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "agentflow-beta\nflow work[Work]\nA --> B",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "A",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "parent": "work"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "B",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "parent": "work"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "ast": "s:work",
+            "title": "Work",
+            "labelType": "text",
+            "nodes": [
+              "B",
+              "A"
+            ],
+            "classes": [],
+            "styles": [],
+            "collapsed": false
+          }
+        ],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "findings": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "agentflow-beta LR\naccTitle: Access\naccDescr: Description\nA[Request] --> B{Ready}\nB -->|Yes| C[Deliver]\nB --x D[Failed]",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "text": "Request",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "text": "Ready",
+            "labelType": "text",
+            "kind": "decision",
+            "shape": "diam",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "diamond"
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "text": "Deliver",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          },
+          {
+            "id": "D",
+            "ast": "n:D",
+            "text": "Failed",
+            "labelType": "text",
+            "kind": "task",
+            "shape": "rounded",
+            "connector": false,
+            "styles": [],
+            "classes": [],
+            "props": {},
+            "type": "square"
+          }
+        ],
+        "edges": [
+          {
+            "id": "L_A_B_0",
+            "ast": "e:A>B",
+            "isUserDefinedId": false,
+            "start": "A",
+            "end": "B",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          },
+          {
+            "id": "L_B_C_0",
+            "ast": "e:B>C",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "C",
+            "type": "arrow_point",
+            "stroke": "normal",
+            "text": "Yes",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "sequence"
+          },
+          {
+            "id": "L_B_D_0",
+            "ast": "e:B>D",
+            "isUserDefinedId": false,
+            "start": "B",
+            "end": "D",
+            "type": "arrow_cross",
+            "stroke": "normal",
+            "text": "",
+            "labelType": "text",
+            "classes": [],
+            "length": 1,
+            "semantic": "failure"
+          }
+        ],
+        "flows": [],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "findings": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "agentflow-beta LR",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "vertices": [],
+        "edges": [],
+        "flows": [],
+        "connectors": [],
+        "globals": [],
+        "classes": [],
+        "tooltips": [],
+        "links": [],
+        "callbacks": [],
+        "accTitle": "",
+        "accDescr": "",
+        "findings": [],
+        "warnings": []
+      }
+    }
+  ]
+}

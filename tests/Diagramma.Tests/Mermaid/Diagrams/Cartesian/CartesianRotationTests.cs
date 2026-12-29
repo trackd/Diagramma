@@ -1,0 +1,156 @@
+using System.Numerics;
+using Diagramma.Imaging;
+using Diagramma.Mermaid.Diagrams.Cartesian;
+
+namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
+
+[Collection(SerialImaging.Name)]
+public sealed class CartesianRotationTests {
+    private const string Body = "xychart\ntitle Rotation probe\nx-axis Months [January,February,March]\ny-axis Revenue 0 --> 10\nbar [2,8,4]";
+    private static readonly string[] Categories = ["January", "February", "March"];
+
+    public static TheoryData<bool, float> Angles() {
+        var result = new TheoryData<bool, float>();
+        foreach (bool modern in new[] { false, true })
+            foreach (float angle in new[] { -90f, -45f, 45f, 90f })
+                result.Add(modern, angle);
+        return result;
+    }
+
+    [Theory]
+    [MemberData(nameof(Angles))]
+    public void BottomLabels_RotateWithMeasuredDepthAndStayWithinTheFrame(bool modern, float angle) {
+        using var context = new MermaidParserContext();
+        string source = Source("'xAxis':{'labelRotation':" + angle.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}");
+        var scene = Render(context, source, modern);
+        var labels = Lower(context, source, modern).Labels.Where(label => Categories.Contains(label.Value)).ToArray();
+        Assert.Equal(Categories, labels.Select(label => label.Value));
+        Assert.All(labels, label => {
+            Assert.Equal(angle, label.Rotation);
+            var (min, max) = Bounds(label);
+            Assert.InRange(min.X, 0, 700);
+            Assert.InRange(max.X, min.X, 700);
+            Assert.True(min.Y >= scene.Chart!.Plot.Max.Y);
+            Assert.InRange(max.Y, min.Y, 500);
+        });
+        var baseline = Render(context, Source(""), modern);
+        Assert.True(scene.Chart!.Plot.Max.Y < baseline.Chart!.Plot.Max.Y);
+        Assert.Equal(baseline.Chart.Plot.Min, scene.Chart.Plot.Min);
+        var raster = new RgbaRaster();
+        scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
+        Assert.Equal(scene.GetSize(), (raster.Width, raster.Height));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void LeftAndTopLabels_IgnoreRotationAsTheReferencesDo(bool modern, bool horizontal) {
+        using var context = new MermaidParserContext();
+        string settings = horizontal ? "'xAxis':{'labelRotation':45},'yAxis':{'labelRotation':-45}" : "'yAxis':{'labelRotation':45}";
+        var baseline = Render(context, Source("", horizontal), modern);
+        var actual = Render(context, Source(settings, horizontal), modern);
+        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("91")]
+    [InlineData("-91")]
+    [InlineData("180")]
+    [InlineData("'1e100'")]
+    public void FiniteAnglesOutsideTheRange_NormalizeToZeroWithoutWarnings(string value) {
+        using var context = new MermaidParserContext();
+        var baseline = Render(context, Source(""), true);
+        var actual = Render(context, Source("'xAxis':{'labelRotation':" + value + "}"), true);
+        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+    }
+
+    [Theory]
+    [InlineData("'NaN'")]
+    [InlineData("'45deg'")]
+    [InlineData("true")]
+    [InlineData("[]")]
+    [InlineData("{'bad':1}")]
+    public void InvalidAngles_WarnAtTheOriginalValueAndKeepTheDefault(string value) {
+        using var context = new MermaidParserContext();
+        string source = Source("'xAxis':{'labelRotation':" + value + "}");
+        var document = context.Parse(source);
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
+        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
+        Assert.Equal(value, document.Text(diagnostic.Span).ToString());
+        Assert.Equal(source, document.SourceText);
+    }
+
+    [Fact]
+    public void SignedStringsNullMergesAndPaletteOptOut_PreserveTheAuthoredAngle() {
+        using var context = new MermaidParserContext();
+        string source = "---\nconfig: {xyChart: {xAxis: {labelRotation: '-4.5e1'}}}\n---\n%%{init:{\"xyChart\":{\"xAxis\":{\"labelRotation\":null}}}}%%\n" + Body;
+        var document = context.Parse(source);
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
+        Assert.NotNull(MermaidDiagram.Arrange(document, options));
+        Assert.True(CartesianLowering.Lower(document, options, null, out var builder, out _));
+        Assert.All(builder.Labels.Where(label => Categories.Contains(label.Value)), label => Assert.Equal(-45, label.Rotation));
+        Assert.Empty(document.Diagnostics.ToArray());
+        Assert.Equal(source, document.SourceText);
+    }
+
+    [Fact]
+    public void VerticalLabels_KeepLongCategoryNamesVisibleInANarrowChart() {
+        using var context = new MermaidParserContext();
+        string source = Source("'xAxis':{'labelRotation':90}")
+            .Replace("January,February,March", "JanuaryReportingInterval,FebruaryReportingInterval,MarchReportingInterval", StringComparison.Ordinal)
+            .Replace("'width':700", "'width':300", StringComparison.Ordinal);
+        var scene = Render(context, source, true);
+        var labels = Lower(context, source, true).Labels.Where(label => label.Rotation == 90).ToArray();
+        Assert.Equal(new[] { "JanuaryReportingInterval", "FebruaryReportingInterval", "MarchReportingInterval" }, labels.Select(label => label.Value));
+        Assert.All(labels, label => {
+            var (min, max) = Bounds(label);
+            Assert.InRange(min.X, 0, 300);
+            Assert.InRange(max.X, min.X, 300);
+            Assert.InRange(min.Y, scene.Chart!.Plot.Max.Y, 500);
+            Assert.InRange(max.Y, min.Y, 500);
+        });
+    }
+
+    [Fact]
+    public void ASubsequentZeroAngle_ClearsTheMergedRotationAndWarmedReadsAllocateNothing() {
+        using var context = new MermaidParserContext();
+        var document = context.Parse(Source("'xAxis':{'labelRotation':-45}"));
+        _ = CartesianConfiguration.CartesianVisibility(document);
+        float current = 0;
+        void Read() {
+            current = CartesianConfiguration.CartesianVisibility(document).Typography!.X.LabelRotation;
+        }
+        for (int i = 0; i < 10; i++)
+            Read();
+        Assert.Equal(0, Allocations.Measure(Read));
+        Assert.Equal(-45, current);
+        var reset = Render(context, "---\nconfig: {xyChart: {xAxis: {labelRotation: 45}}}\n---\n" + Source("'xAxis':{'labelRotation':0}"), true);
+        var baseline = Render(context, Source(""), true);
+        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(reset, new RasterOptions()));
+    }
+
+    private static (Vector2 Min, Vector2 Max) Bounds(GeometryLabel label) {
+        float halfHeight = label.LineHeight / 2;
+        var matrix = Matrix3x2.CreateRotation(label.Rotation * MathF.PI / 180, new(label.X, label.Y));
+        Vector2 a = Vector2.Transform(new(label.Left, label.Y - halfHeight), matrix);
+        Vector2 b = Vector2.Transform(new(label.Left + label.Width, label.Y - halfHeight), matrix);
+        Vector2 c = Vector2.Transform(new(label.Left + label.Width, label.Y + halfHeight), matrix);
+        Vector2 d = Vector2.Transform(new(label.Left, label.Y + halfHeight), matrix);
+        return (Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d)), Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d)));
+    }
+    private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
+    private static PixelScene Render(MermaidParserContext context, string source, bool modern) {
+        var document = context.Parse(source);
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        Assert.Empty(document.Diagnostics.ToArray());
+        return scene;
+    }
+    private static PixelSceneBuilder Lower(MermaidParserContext context, string source, bool modern) {
+        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var builder, out _));
+        return builder;
+    }
+}

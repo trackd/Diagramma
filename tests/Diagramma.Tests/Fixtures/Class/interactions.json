@@ -1,0 +1,251 @@
+{
+  "referenceVersions": {
+    "v12": "12.4.1",
+    "v13": "13.0.0-beta.5"
+  },
+  "cases": [
+    {
+      "id": "legacy-link",
+      "source": "classDiagram\nclass A\nlink A \"https://example.test/a\" \"Details\"",
+      "classes": [
+        {
+          "id": "A",
+          "link": "https://example.test/a",
+          "target": "_blank",
+          "tooltip": "Details",
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "id": "click-link",
+      "source": "classDiagram\nclass A\nclick A href \"/a\" \"Details\" _blank",
+      "classes": [
+        {
+          "id": "A",
+          "link": "/a",
+          "target": "_blank",
+          "tooltip": "Details",
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "id": "callback",
+      "source": "classDiagram\nclass A\ncallback A \"inspect\" \"Inspect\"",
+      "classes": [
+        {
+          "id": "A",
+          "link": null,
+          "target": null,
+          "tooltip": "Inspect",
+          "callback": true
+        }
+      ],
+      "callbacks": [
+        {
+          "id": "A",
+          "name": "inspect"
+        }
+      ]
+    },
+    {
+      "id": "click-callback",
+      "source": "classDiagram\nclass A\nclick A call inspect(42, \"detail\") \"Inspect\"",
+      "classes": [
+        {
+          "id": "A",
+          "link": null,
+          "target": null,
+          "tooltip": "Inspect",
+          "callback": true
+        }
+      ],
+      "callbacks": [
+        {
+          "id": "A",
+          "name": "inspect"
+        }
+      ]
+    },
+    {
+      "id": "repeat",
+      "source": "classDiagram\nclass A\nlink A \"/one\" \"First\"\nlink A \"/two\"\ncallback A \"first\" \"Inspect\"\nclick A call last()",
+      "classes": [
+        {
+          "id": "A",
+          "link": "/two",
+          "target": "_blank",
+          "tooltip": "Inspect",
+          "callback": true
+        }
+      ],
+      "callbacks": [
+        {
+          "id": "A",
+          "name": "first"
+        },
+        {
+          "id": "A",
+          "name": "last"
+        }
+      ]
+    },
+    {
+      "id": "forward",
+      "source": "classDiagram\nlink A \"/a\" \"Before\"\ncallback A \"inspect\"\nclass A",
+      "classes": [
+        {
+          "id": "A",
+          "link": null,
+          "target": null,
+          "tooltip": null,
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "id": "unknown",
+      "source": "classDiagram\nclass A\nlink Missing \"/a\" \"Missing\"\ncallback Missing \"inspect\"",
+      "classes": [
+        {
+          "id": "A",
+          "link": null,
+          "target": null,
+          "tooltip": null,
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "id": "literal",
+      "source": "classDiagram\nclass `A-B`\nlink `A-B` \"/a\" \"Literal\"",
+      "classes": [
+        {
+          "id": "A-B",
+          "link": "/a",
+          "target": "_blank",
+          "tooltip": "Literal",
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "id": "literal-space",
+      "source": "classDiagram\nclass `A B`\nlink `A B` \"/a\" \"Literal space\"",
+      "classes": [
+        {
+          "id": "A B",
+          "link": "/a",
+          "target": "_blank",
+          "tooltip": "Literal space",
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "id": "normalized",
+      "source": "classDiagram\nclass A B\nlink AB \"/a\" \"Normalized\"",
+      "classes": [
+        {
+          "id": "AB",
+          "link": "/a",
+          "target": "_blank",
+          "tooltip": "Normalized",
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "id": "namespace",
+      "source": "classDiagram\nnamespace A { class B }\nlink A \"/group\" \"Group\"\nlink B \"/b\" \"Class\"",
+      "classes": [
+        {
+          "id": "B",
+          "link": "/b",
+          "target": "_blank",
+          "tooltip": "Class",
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "id": "empty-tooltip",
+      "source": "classDiagram\nclass A\nlink A \"/one\" \"First\"\nlink A \"/two\" \"\"",
+      "classes": [
+        {
+          "id": "A",
+          "link": "/two",
+          "target": "_blank",
+          "tooltip": "First",
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "id": "repeat-callback",
+      "source": "classDiagram\nclass A\ncallback A \"first\"\ncallback A \"last\"",
+      "classes": [
+        {
+          "id": "A",
+          "link": null,
+          "target": null,
+          "tooltip": null,
+          "callback": true
+        }
+      ],
+      "callbacks": [
+        {
+          "id": "A",
+          "name": "first"
+        },
+        {
+          "id": "A",
+          "name": "last"
+        }
+      ]
+    },
+    {
+      "id": "link-callback",
+      "source": "classDiagram\nclass A\nlink A \"/one\" \"First\"\ncallback A \"inspect\"",
+      "classes": [
+        {
+          "id": "A",
+          "link": "/one",
+          "target": "_blank",
+          "tooltip": "First",
+          "callback": true
+        }
+      ],
+      "callbacks": [
+        {
+          "id": "A",
+          "name": "inspect"
+        }
+      ]
+    },
+    {
+      "id": "empty-first-tooltip",
+      "source": "classDiagram\nclass A\nlink A \"/one\" \"\"",
+      "classes": [
+        {
+          "id": "A",
+          "link": "/one",
+          "target": "_blank",
+          "tooltip": null,
+          "callback": false
+        }
+      ],
+      "callbacks": []
+    }
+  ]
+}

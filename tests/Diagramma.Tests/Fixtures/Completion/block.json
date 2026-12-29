@@ -1,0 +1,666 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "block-beta\ncolumns 2\nA[\"Input\"] B[\"Validate\"]\nC[\"Store\"]:2\nA --> B\nB --> C",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "square",
+            "label": "Input",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:B",
+            "id": "B",
+            "type": "square",
+            "label": "Validate",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:C",
+            "id": "C",
+            "type": "square",
+            "label": "Store",
+            "span": 2,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": 2,
+        "edges": [
+          {
+            "ast": "edge:A->B",
+            "id": "1-A-B",
+            "start": "A",
+            "end": "B",
+            "label": "",
+            "arrowTypeStart": "arrow_open",
+            "arrowTypeEnd": "arrow_point",
+            "thickness": "normal",
+            "pattern": "solid"
+          },
+          {
+            "ast": "edge:B->C",
+            "id": "1-B-C",
+            "start": "B",
+            "end": "C",
+            "label": "",
+            "arrowTypeStart": "arrow_open",
+            "arrowTypeEnd": "arrow_point",
+            "thickness": "normal",
+            "pattern": "solid"
+          }
+        ],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "composite",
+      "source": "block-beta\ncolumns 2\nblock:group\n columns 1\n A[\"First\"]\n B[\"Second\"]\nend\nC[\"Outside\"]\nA --> C",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:group",
+            "id": "group",
+            "type": "composite",
+            "label": "",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": [
+              {
+                "ast": "block:A",
+                "id": "A",
+                "type": "square",
+                "label": "First",
+                "span": 1,
+                "classes": [],
+                "styles": [],
+                "children": []
+              },
+              {
+                "ast": "block:B",
+                "id": "B",
+                "type": "square",
+                "label": "Second",
+                "span": 1,
+                "classes": [],
+                "styles": [],
+                "children": []
+              }
+            ],
+            "colorIndex": 0,
+            "columns": 1
+          },
+          {
+            "ast": "block:C",
+            "id": "C",
+            "type": "square",
+            "label": "Outside",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": 2,
+        "edges": [
+          {
+            "ast": "edge:A->C",
+            "id": "1-A-C",
+            "start": "A",
+            "end": "C",
+            "label": "",
+            "arrowTypeStart": "arrow_open",
+            "arrowTypeEnd": "arrow_point",
+            "thickness": "normal",
+            "pattern": "solid"
+          }
+        ],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "space",
+      "source": "block-beta\ncolumns 3\nA space B\nC:2 D",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "na",
+            "label": "A",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:id-1",
+            "id": "id-1",
+            "type": "space",
+            "label": "",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": [],
+            "cells": 1
+          },
+          {
+            "ast": "block:B",
+            "id": "B",
+            "type": "na",
+            "label": "B",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:C",
+            "id": "C",
+            "type": "na",
+            "label": "C",
+            "span": 2,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:D",
+            "id": "D",
+            "type": "na",
+            "label": "D",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": 3,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "block-beta\nA[\"First\"]\nA[\"Last\"]",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "square",
+            "label": "Last",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "edges",
+      "source": "block-beta\ncolumns 3\nA-- \"Next\" -->B\nB -.-> C\nC ==> A",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "na",
+            "label": "A",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:B",
+            "id": "B",
+            "type": "na",
+            "label": "B",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:C",
+            "id": "C",
+            "type": "na",
+            "label": "C",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": 3,
+        "edges": [
+          {
+            "ast": "edge:A->B",
+            "id": "1-A-B",
+            "start": "A",
+            "end": "B",
+            "label": "Next",
+            "arrowTypeStart": "arrow_open",
+            "arrowTypeEnd": "arrow_point",
+            "thickness": "normal",
+            "pattern": "solid"
+          },
+          {
+            "ast": "edge:B->C",
+            "id": "1-B-C",
+            "start": "B",
+            "end": "C",
+            "label": "",
+            "arrowTypeStart": "arrow_open",
+            "arrowTypeEnd": "arrow_point",
+            "thickness": "normal",
+            "pattern": "dotted"
+          },
+          {
+            "ast": "edge:C->A",
+            "id": "1-C-A",
+            "start": "C",
+            "end": "A",
+            "label": "",
+            "arrowTypeStart": "arrow_open",
+            "arrowTypeEnd": "arrow_point",
+            "thickness": "thick",
+            "pattern": "solid"
+          }
+        ],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "auto",
+      "source": "block-beta\ncolumns auto\nA B C",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "na",
+            "label": "A",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:B",
+            "id": "B",
+            "type": "na",
+            "label": "B",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:C",
+            "id": "C",
+            "type": "na",
+            "label": "C",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "invalidSpan",
+      "source": "block-beta\ncolumns 2\nA:0\nB[Recovered]",
+      "error": true,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "na",
+            "label": "A",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          },
+          {
+            "ast": "block:B",
+            "id": "B",
+            "type": "na",
+            "label": "B",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": 2,
+        "edges": [],
+        "classDefs": [],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "BLOCK_SIZE_INVALID",
+            "message": "`columns 0` reads as `columns auto` and a span `:0` as `:1`, as mermaid@12 could not draw them.",
+            "range": {
+              "start": 22,
+              "end": 24
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "block-beta\nblock:group\nA[Work]",
+      "error": true,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:group",
+            "id": "group",
+            "type": "composite",
+            "label": "",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": [
+              {
+                "ast": "block:A",
+                "id": "A",
+                "type": "na",
+                "label": "A",
+                "span": 1,
+                "classes": [],
+                "styles": [],
+                "children": []
+              }
+            ],
+            "colorIndex": 0
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[Label]",
+      "source": "block-beta\nA[\"Label\"]",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "square",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape(Label)",
+      "source": "block-beta\nA(\"Label\")",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "round",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape((Label))",
+      "source": "block-beta\nA((\"Label\"))",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "circle",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape{Label}",
+      "source": "block-beta\nA{\"Label\"}",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "diamond",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape{{Label}}",
+      "source": "block-beta\nA{{\"Label\"}}",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "hexagon",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[(Label)]",
+      "source": "block-beta\nA[(\"Label\")]",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "cylinder",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[[Label]]",
+      "source": "block-beta\nA[[\"Label\"]]",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "subroutine",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape>Label]",
+      "source": "block-beta\nA>\"Label\"]",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "rect_left_inv_arrow",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[/Label/]",
+      "source": "block-beta\nA[/\"Label\"/]",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "lean_right",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "shape[\\Label\\]",
+      "source": "block-beta\nA[\\\"Label\"\\]",
+      "error": false,
+      "model": {
+        "blocks": [
+          {
+            "ast": "block:A",
+            "id": "A",
+            "type": "lean_left",
+            "label": "Label",
+            "span": 1,
+            "classes": [],
+            "styles": [],
+            "children": []
+          }
+        ],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "block-beta",
+      "error": true,
+      "model": {
+        "blocks": [],
+        "columns": -1,
+        "edges": [],
+        "classDefs": [],
+        "warnings": []
+      }
+    }
+  ]
+}

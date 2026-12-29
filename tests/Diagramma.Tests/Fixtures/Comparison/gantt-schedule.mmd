@@ -1,0 +1,13 @@
+%%{init: {"theme": "dark"}}%%
+gantt
+  title Release schedule
+  dateFormat YYYY-MM-DD
+  axisFormat %b %d
+  todayMarker off
+  section Design
+    Requirements: done, req, 2026-01-05, 3d
+    Review: active, review, after req, 2d
+  section Delivery
+    Build: build, after review, 4d
+    Verification: verify, after build, 2d
+    Release: milestone, release, after verify, 0d

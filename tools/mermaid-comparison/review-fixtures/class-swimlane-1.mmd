@@ -1,0 +1,16 @@
+---
+config:
+  layout: swimlane
+---
+classDiagram
+  namespace Shop {
+    class Order
+    class Line
+  }
+  namespace Bank {
+    class Account
+  }
+  class Customer
+  Customer --> Order : places
+  Order *-- Line
+  Order --> Account : pays

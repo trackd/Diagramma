@@ -1,0 +1,660 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "reply-comment-after",
+      "source": "zenuml\n@return\n// Result\nA->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true,
+            "comment": "Result"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-both",
+      "source": "zenuml\n// Before\n@return\n// After\nA->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true,
+            "comment": "Before\nAfter"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-before",
+      "source": "zenuml\n// Before\n@return\nA->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true,
+            "comment": "Before"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-empty-before",
+      "source": "zenuml\n//\n@return\n// After\nA->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true,
+            "comment": "\nAfter"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-empty-after",
+      "source": "zenuml\n// Before\n@return\n//\nA->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true,
+            "comment": "Before\n"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-empty-both",
+      "source": "zenuml\n//\n@return\n//\nA->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true,
+            "comment": "\n"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-blank-lines",
+      "source": "zenuml\n// Before\n//\n@return\n//\n// After\nA->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true,
+            "comment": "Before\n\n\nAfter"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-crlf",
+      "source": "zenuml\n// Before\r\n@reply;\r\n// After\r\nA-->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true,
+            "comment": "Before\nAfter"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-nested",
+      "source": "zenuml\nClient.run(){\n// Before\n@return\n// After\nA->B: Done\nStore.read()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "A",
+                "to": "B",
+                "label": "Done",
+                "explicitArrow": true,
+                "comment": "Before\nAfter"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-missing-arrow",
+      "source": "zenuml\n// Before\n@return\n// After\nA\n// Next\nStore.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "comment": "Next",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got a line break.",
+          "range": {
+            "start": 35,
+            "end": 36
+          }
+        }
+      ]
+    },
+    {
+      "id": "reply-comment-no-sender",
+      "source": "zenuml\n// Before\n@return\n// After\n;\n// Next\nStore.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `.`.",
+          "range": {
+            "start": 49,
+            "end": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "reply-comment-double-annotation",
+      "source": "zenuml\n// Before\n@return\n// Middle\n@reply\n// After\nA->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "comment": "After"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a sender participant after `@return`, got `@reply`.",
+          "range": {
+            "start": 35,
+            "end": 41
+          }
+        }
+      ]
+    },
+    {
+      "id": "reply-comment-single-leading-empty",
+      "source": "zenuml\n//\n// Read\n//\n// Write\n//\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "comment": "\nRead\n\nWrite\n",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-single-all-empty",
+      "source": "zenuml\n// \t \r\n//\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "comment": "\t \n",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-physical-blank",
+      "source": "zenuml\n// Before\n\n// After\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "comment": "Before\nAfter",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-wrapper",
+      "source": "zenuml\n// Before\n@startuml\n// After\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "comment": "Before\nAfter",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-single-whitespace",
+      "source": "zenuml\n//   Read\r//\tWrite\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "comment": "  Read\n\tWrite",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-trailing-spaces",
+      "source": "zenuml\n// Before  \n// After\t \nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "comment": "Before  \nAfter\t ",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-indented-comments",
+      "source": "zenuml\n  // Before\n  // After\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "comment": "Before\nAfter",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    }
+  ]
+}

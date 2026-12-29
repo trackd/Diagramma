@@ -1,0 +1,112 @@
+using System.Text.Json;
+using System.Xml.Linq;
+using Diagramma.Imaging;
+
+namespace Diagramma.Tests.Mermaid;
+
+[Collection(SerialImaging.Name)]
+public sealed class SvgConfigurationTests {
+    private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "svg-configuration.json")));
+    private static string Body(string type) {
+        using var corpus = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", type + ".json")));
+        return corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == "basic").GetProperty("source").GetString()!;
+    }
+    private static object[] Syntax(MermaidDocument document) {
+        var result = new List<object>();
+        foreach (var node in document.Descendants<SyntaxNode>())
+            result.Add((node.Kind, node.Span, Parent: node.Parent.Index, Text: node.Text.ToString()));
+        return result.ToArray();
+    }
+    private static PixelLayoutOptions Options(DiagramTheme theme) => new() { Theme = theme, Now = new DateTime(2026, 1, 7) };
+    private static (bool Responsive, string? Style) Root(PixelScene scene) {
+        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        return (svg.Root!.Attribute("width")!.Value == "100%", svg.Root.Attribute("style")?.Value);
+    }
+    public static TheoryData<string, bool> ReferenceCases {
+        get {
+            var result = new TheoryData<string, bool>();
+            using var corpus = Corpus();
+            foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray())
+                foreach (bool crlf in new[] { false, true })
+                    result.Add(entry.GetProperty("id").GetString()!, crlf);
+            return result;
+        }
+    }
+    [Theory]
+    [MemberData(nameof(ReferenceCases))]
+    public void ResponsiveSvg_MatchesReferenceWithoutChangingGeometryOrPixels(string id, bool crlf) {
+        using var corpus = Corpus();
+        var entry = corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        string source = entry.GetProperty("source").GetString()!;
+        if (crlf)
+            source = source.Replace("\n", "\r\n", StringComparison.Ordinal);
+        string type = entry.GetProperty("type").GetString()!;
+        bool expected = entry.GetProperty("responsive").GetBoolean();
+        Assert.Equal(expected, entry.GetProperty("effective").GetBoolean());
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+            using var context = new MermaidParserContext();
+            var document = context.Parse(source);
+            var before = Syntax(document);
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(theme)));
+            var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body(type), Options(theme)));
+            Assert.Empty(document.Diagnostics.ToArray());
+            Assert.Equal(before, Syntax(document));
+            Assert.Equal(expected, scene.UseMaxWidth);
+            var root = Root(scene);
+            Assert.Equal(expected, root.Responsive);
+            if (expected)
+                Assert.Contains("max-width:", root.Style!);
+            Assert.Equal(baseline.GetSize(), scene.GetSize());
+            Assert.Equal(baseline.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To)), scene.Parts.Select(part => (part.Kind, part.Id, part.Text, part.From, part.To)));
+            var plain = new RgbaRaster();
+            var configured = new RgbaRaster();
+            baseline.Rasterize(plain, new RasterOptions { Labels = RasterLabels.Bake });
+            scene.Rasterize(configured, new RasterOptions { Labels = RasterLabels.Bake });
+            Assert.True(plain.Pixels.Span.SequenceEqual(configured.Pixels.Span));
+        }
+    }
+    public static TheoryData<string, string, string> InvalidValues {
+        get {
+            var result = new TheoryData<string, string, string>();
+            using var corpus = Corpus();
+            foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray().DistinctBy(item => item.GetProperty("type").GetString()))
+                foreach (string value in new[] { "\"false\"", "0", "{}", "[]", "\"no\"" })
+                    result.Add(entry.GetProperty("type").GetString()!, entry.GetProperty("section").GetString()!, value);
+            return result;
+        }
+    }
+    [Theory]
+    [MemberData(nameof(InvalidValues))]
+    public void InvalidResponsiveSettings_WarnOnceAndAreTheDefault(string type, string section, string value) {
+        foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
+            using var context = new MermaidParserContext();
+            var document = context.Parse("%%{init: {\"" + section + "\":{\"useMaxWidth\":" + value + "}}}%%\n" + Body(type));
+            var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body(type), Options(theme)));
+            for (int repeat = 0; repeat < 2; repeat++) {
+                var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(theme)));
+                // 13.0.0 writes width="100%" for each of them; three types take the number 0 for false.
+                Assert.Equal(!(value == "0" && (section is "treemap" or "treeView" or "wardley-beta")), scene.UseMaxWidth);
+                Assert.Equal(baseline.GetSize(), scene.GetSize());
+                var warning = Assert.Single(document.Diagnostics.ToArray());
+                Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
+                Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
+                Assert.Contains(value, document.Text(warning.Span).ToString());
+            }
+        }
+    }
+    [Fact]
+    public void ResponsiveMerge_NullsPreserveValuesAndSectionsStayIndependent() {
+        using var corpus = Corpus();
+        foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray().DistinctBy(item => item.GetProperty("type").GetString())) {
+            string type = entry.GetProperty("type").GetString()!, section = entry.GetProperty("section").GetString()!;
+            string source = "---\nconfig:\n  " + section + ": {useMaxWidth: false}\n---\n"
+                + "%%{init: {\"" + section + "\":{\"useMaxWidth\":null},\"unrelated\":{\"useMaxWidth\":true}}}%%\n" + Body(type);
+            var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, Options(DiagramTheme.Classic) with { UseSourceTheme = false }));
+            Assert.False(scene.UseMaxWidth);
+            Assert.False(Root(scene).Responsive);
+            var other = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {\"unrelated\":{\"useMaxWidth\":false}}}%%\n" + Body(type), Options(DiagramTheme.Classic)));
+            var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body(type), Options(DiagramTheme.Classic)));
+            Assert.Equal(baseline.UseMaxWidth, other.UseMaxWidth);
+        }
+    }
+}

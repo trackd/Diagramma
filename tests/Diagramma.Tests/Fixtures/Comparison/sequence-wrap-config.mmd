@@ -1,0 +1,20 @@
+%%{init: {"theme": "dark", "sequence": {"wrap": true, "mirrorActors": false, "showSequenceNumbers": true}}}%%
+sequenceDiagram
+  title Request validation
+  autonumber
+  actor Client as wrap: External client application
+  participant API as nowrap: Public API gateway
+  box rgb(245,245,255) Storage
+    participant Worker as Background worker
+    participant DB as Primary database
+  end
+  Client->>API: wrap: Submit a request with several identifying fields
+  alt request is valid
+    API->>Worker: Validate and persist the submitted record
+    Worker-->>DB: Store the normalized record
+    DB-->>Worker: Return the assigned record identifier
+    Worker-->>API: Complete processing
+  else request is invalid
+    API-->>Client: nowrap: Return a detailed validation error
+  end
+  Note over Client,DB: wrap: The response includes the record status and the next action

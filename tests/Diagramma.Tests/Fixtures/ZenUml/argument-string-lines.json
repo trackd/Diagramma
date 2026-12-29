@@ -1,0 +1,1856 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "boundary-0-0-5-0",
+      "source": "zenuml\nApi.read(\"a\nb), second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a\nb",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 18
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `,`.",
+          "range": {
+            "start": 21,
+            "end": 22
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 44,
+            "end": 45
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-0-0-5-1",
+      "source": "zenuml\nApi.read(\"a\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": ", second) {Store.load()}",
+            "label": ", second) {Store.load()}",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a\nb",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 18
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 21,
+            "end": 46
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-0-0-6-0",
+      "source": "zenuml\nApi.read(\"a\r\nb), second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a\r\nb",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 18
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `,`.",
+          "range": {
+            "start": 22,
+            "end": 23
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 45,
+            "end": 46
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-0-0-6-1",
+      "source": "zenuml\nApi.read(\"a\r\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": ", second) {Store.load()}",
+            "label": ", second) {Store.load()}",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a\r\nb",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 18
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 22,
+            "end": 47
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-0-0-7-0",
+      "source": "zenuml\nApi.read(\"a\rb), second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a\rb",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 18
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `,`.",
+          "range": {
+            "start": 21,
+            "end": 22
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 44,
+            "end": 45
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-0-0-7-1",
+      "source": "zenuml\nApi.read(\"a\rb)\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": ", second) {Store.load()}",
+            "label": ", second) {Store.load()}",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a\rb",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 18
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 21,
+            "end": 46
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-0-0-10-0",
+      "source": "zenuml\nApi.read(\"a // )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a // )\nb, second",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-0-0-10-1",
+      "source": "zenuml\nApi.read(\"a // )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a // )\nb\", second) {Store.load()}\r\nEnd.read()",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 23
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 25,
+            "end": 50
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed `(` in method arguments; expected `)`.",
+          "range": {
+            "start": 15,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-0-0-11-0",
+      "source": "zenuml\nApi.read(\"a %% )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a %% )\nb, second",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-0-0-11-1",
+      "source": "zenuml\nApi.read(\"a %% )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "\"a %% )\nb\", second) {Store.load()}\r\nEnd.read()",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 16,
+            "end": 23
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 25,
+            "end": 50
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed `(` in method arguments; expected `)`.",
+          "range": {
+            "start": 15,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-5-0",
+      "source": "zenuml\nnew Entry(\"a\nb), second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a\nb",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 19
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `,`.",
+          "range": {
+            "start": 22,
+            "end": 23
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 45,
+            "end": 46
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-5-1",
+      "source": "zenuml\nnew Entry(\"a\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": ", second) {Store.load()}",
+            "label": ", second) {Store.load()}",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a\nb",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 19
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 22,
+            "end": 47
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-6-0",
+      "source": "zenuml\nnew Entry(\"a\r\nb), second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a\r\nb",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 19
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `,`.",
+          "range": {
+            "start": 23,
+            "end": 24
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 46,
+            "end": 47
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-6-1",
+      "source": "zenuml\nnew Entry(\"a\r\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": ", second) {Store.load()}",
+            "label": ", second) {Store.load()}",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a\r\nb",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 19
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 23,
+            "end": 48
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-7-0",
+      "source": "zenuml\nnew Entry(\"a\rb), second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a\rb",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 19
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `,`.",
+          "range": {
+            "start": 22,
+            "end": 23
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 45,
+            "end": 46
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-7-1",
+      "source": "zenuml\nnew Entry(\"a\rb)\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": ", second) {Store.load()}",
+            "label": ", second) {Store.load()}",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a\rb",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 19
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 22,
+            "end": 47
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-10-0",
+      "source": "zenuml\nnew Entry(\"a // )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a // )\nb, second",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Entry",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-10-1",
+      "source": "zenuml\nnew Entry(\"a // )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a // )\nb\", second) {Store.load()}\r\nEnd.read()",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 24
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 26,
+            "end": 51
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed `(` in constructor arguments; expected `)`.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-11-0",
+      "source": "zenuml\nnew Entry(\"a %% )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a %% )\nb, second",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Entry",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-1-0-11-1",
+      "source": "zenuml\nnew Entry(\"a %% )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "\"a %% )\nb\", second) {Store.load()}\r\nEnd.read()",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 17,
+            "end": 24
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 26,
+            "end": 51
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed `(` in constructor arguments; expected `)`.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-5-0",
+      "source": "zenuml\nif(\"a\nb), second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 12
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `,`.",
+          "range": {
+            "start": 15,
+            "end": 16
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 38,
+            "end": 39
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-5-1",
+      "source": "zenuml\nif(\"a\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 12
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `\", second) {Store.load()…`.",
+          "range": {
+            "start": 15,
+            "end": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-6-0",
+      "source": "zenuml\nif(\"a\r\nb), second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 12
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `,`.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 39,
+            "end": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-6-1",
+      "source": "zenuml\nif(\"a\r\nb)\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 12
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `\", second) {Store.load()…`.",
+          "range": {
+            "start": 16,
+            "end": 41
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-7-0",
+      "source": "zenuml\nif(\"a\rb), second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 12
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `,`.",
+          "range": {
+            "start": 15,
+            "end": 16
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 38,
+            "end": 39
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-7-1",
+      "source": "zenuml\nif(\"a\rb)\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 12
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `\", second) {Store.load()…`.",
+          "range": {
+            "start": 15,
+            "end": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-10-0",
+      "source": "zenuml\nif(\"a // )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "\"a // )\nb, second",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "\"a // )\nb, second",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-10-1",
+      "source": "zenuml\nif(\"a // )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 17
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 19,
+            "end": 44
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed `(` in `if` condition; expected `)`.",
+          "range": {
+            "start": 9,
+            "end": 10
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got the end of the text.",
+          "range": {
+            "start": 56,
+            "end": 56
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-11-0",
+      "source": "zenuml\nif(\"a %% )\nb, second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "alt",
+            "label": "\"a %% )\nb, second",
+            "sections": [
+              {
+                "kind": "if",
+                "label": "\"a %% )\nb, second",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "boundary-2-0-11-1",
+      "source": "zenuml\nif(\"a %% )\nb\", second) {Store.load()}\r\nEnd.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 10,
+            "end": 17
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 19,
+            "end": 44
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed `(` in `if` condition; expected `)`.",
+          "range": {
+            "start": 9,
+            "end": 10
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got the end of the text.",
+          "range": {
+            "start": 56,
+            "end": 56
+          }
+        }
+      ]
+    }
+  ]
+}

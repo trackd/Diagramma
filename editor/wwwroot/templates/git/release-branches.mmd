@@ -1,0 +1,12 @@
+gitGraph
+  commit id: "1.0 work"
+  branch release-1.0
+  commit id: "docs"
+  commit id: "ship" tag: "v1.0"
+  checkout main
+  commit id: "1.1 work"
+  checkout release-1.0
+  commit id: "fix crash" type: HIGHLIGHT tag: "v1.0.1"
+  checkout main
+  cherry-pick id: "fix crash"
+  commit id: "more 1.1"

@@ -1,0 +1,13 @@
+C4Container
+  title Booking system, containers
+  Person(guest, "Guest", "Books a room")
+  System_Boundary(sys, "Booking system") {
+    Container(web, "Web app", "TypeScript", "Search and book")
+    Container(api, "API", "C#", "Rules and prices")
+    ContainerDb(db, "Database", "SQL", "Bookings")
+    ContainerQueue(queue, "Queue", "AMQP", "Mails to send")
+  }
+  Rel(guest, web, "Uses", "HTTPS")
+  Rel(web, api, "Calls", "JSON")
+  Rel(api, db, "Reads and writes")
+  Rel(api, queue, "Adds")

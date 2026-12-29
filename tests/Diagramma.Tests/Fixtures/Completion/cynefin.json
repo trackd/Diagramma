@@ -1,0 +1,345 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "cynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"",
+      "error": false,
+      "model": {
+        "domains": [
+          {
+            "name": "clear",
+            "ast": "d:clear",
+            "items": [
+              {
+                "label": "Routine",
+                "ast": "i:clear/Routine"
+              }
+            ]
+          },
+          {
+            "name": "complicated",
+            "ast": "d:complicated",
+            "items": [
+              {
+                "label": "Analyze",
+                "ast": "i:complicated/Analyze"
+              }
+            ]
+          },
+          {
+            "name": "complex",
+            "ast": "d:complex",
+            "items": [
+              {
+                "label": "Experiment",
+                "ast": "i:complex/Experiment"
+              }
+            ]
+          },
+          {
+            "name": "chaotic",
+            "ast": "d:chaotic",
+            "items": [
+              {
+                "label": "Act",
+                "ast": "i:chaotic/Act"
+              }
+            ]
+          },
+          {
+            "name": "confusion",
+            "ast": "d:confusion",
+            "items": [
+              {
+                "label": "Investigate",
+                "ast": "i:confusion/Investigate"
+              }
+            ]
+          }
+        ],
+        "transitions": [],
+        "title": "Decisions",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "cynefin-beta\nclear \"First\"\nclear \"Second\"",
+      "error": false,
+      "model": {
+        "domains": [
+          {
+            "name": "clear",
+            "ast": "d:clear@2",
+            "items": [
+              {
+                "label": "Second",
+                "ast": "i:clear/Second"
+              }
+            ]
+          }
+        ],
+        "transitions": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "CYNEFIN_DUPLICATE_DOMAIN",
+            "message": "Only the last block of a domain is drawn: the `clear` block is replaced by a later block, and its items are not drawn. Put all the items of a domain in one block.",
+            "range": {
+              "start": 13,
+              "end": 18
+            },
+            "related": [
+              {
+                "message": "Kept: this later `clear` block is drawn.",
+                "range": {
+                  "start": 27,
+                  "end": 32
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "continuation",
+      "source": "cynefin-beta\nclear \"First\"\n\"Second\"",
+      "error": false,
+      "model": {
+        "domains": [
+          {
+            "name": "clear",
+            "ast": "d:clear",
+            "items": [
+              {
+                "label": "First",
+                "ast": "i:clear/First"
+              },
+              {
+                "label": "Second",
+                "ast": "i:clear/Second"
+              }
+            ]
+          }
+        ],
+        "transitions": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "multiple",
+      "source": "cynefin-beta\nclear \"First\" \"Second\"",
+      "error": false,
+      "model": {
+        "domains": [
+          {
+            "name": "clear",
+            "ast": "d:clear",
+            "items": [
+              {
+                "label": "First",
+                "ast": "i:clear/First"
+              },
+              {
+                "label": "Second",
+                "ast": "i:clear/Second"
+              }
+            ]
+          }
+        ],
+        "transitions": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "transition",
+      "source": "cynefin-beta\nclear \"Routine\"\ncomplex \"Explore\"\nclear --> complex: \"Change\"",
+      "error": false,
+      "model": {
+        "domains": [
+          {
+            "name": "clear",
+            "ast": "d:clear",
+            "items": [
+              {
+                "label": "Routine",
+                "ast": "i:clear/Routine"
+              }
+            ]
+          },
+          {
+            "name": "complex",
+            "ast": "d:complex",
+            "items": [
+              {
+                "label": "Explore",
+                "ast": "i:complex/Explore"
+              }
+            ]
+          }
+        ],
+        "transitions": [
+          {
+            "from": "clear",
+            "to": "complex",
+            "ast": "t:clear>complex",
+            "label": "Change"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unlabelledTransition",
+      "source": "cynefin-beta\nclear --> complex",
+      "error": false,
+      "model": {
+        "domains": [],
+        "transitions": [
+          {
+            "from": "clear",
+            "to": "complex",
+            "ast": "t:clear>complex"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "cynefin-beta\nunknown \"Wrong\"\nclear \"Recovered\"",
+      "error": true,
+      "model": {
+        "domains": [
+          {
+            "name": "clear",
+            "ast": "d:clear",
+            "items": [
+              {
+                "label": "Recovered",
+                "ast": "i:clear/Recovered"
+              }
+            ]
+          }
+        ],
+        "transitions": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "cynefin-beta\nclear \"Wrong\ncomplex \"Recovered\"",
+      "error": true,
+      "model": {
+        "domains": [
+          {
+            "name": "clear",
+            "ast": "d:clear",
+            "items": [
+              {
+                "label": "Wrong\ncomplex ",
+                "ast": "i:clear/Wrong\ncomplex "
+              }
+            ]
+          }
+        ],
+        "transitions": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "cynefin-beta\naccTitle: Access\naccDescr: Description\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"",
+      "error": false,
+      "model": {
+        "domains": [
+          {
+            "name": "clear",
+            "ast": "d:clear",
+            "items": [
+              {
+                "label": "Routine",
+                "ast": "i:clear/Routine"
+              }
+            ]
+          },
+          {
+            "name": "complicated",
+            "ast": "d:complicated",
+            "items": [
+              {
+                "label": "Analyze",
+                "ast": "i:complicated/Analyze"
+              }
+            ]
+          },
+          {
+            "name": "complex",
+            "ast": "d:complex",
+            "items": [
+              {
+                "label": "Experiment",
+                "ast": "i:complex/Experiment"
+              }
+            ]
+          },
+          {
+            "name": "chaotic",
+            "ast": "d:chaotic",
+            "items": [
+              {
+                "label": "Act",
+                "ast": "i:chaotic/Act"
+              }
+            ]
+          },
+          {
+            "name": "confusion",
+            "ast": "d:confusion",
+            "items": [
+              {
+                "label": "Investigate",
+                "ast": "i:confusion/Investigate"
+              }
+            ]
+          }
+        ],
+        "transitions": [],
+        "title": "Decisions",
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "cynefin-beta",
+      "error": false,
+      "model": {
+        "domains": [],
+        "transitions": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

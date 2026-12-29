@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- browser-wasm build of one engine, loaded into the same headless Chrome as Mermaid by tools/benchmarks/wasm.mjs.
+         dotnet publish tools/benchmarks/dotnet/Wasm -c Release -p:Engine=diagramma -o <dir>                 (interpreted)
+         dotnet publish tools/benchmarks/dotnet/Wasm -c Release -p:Engine=diagramma -p:RunAOTCompilation=true  (AOT)
+       Interpreted needs only the SDK; AOT needs the wasm-tools workload. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Engine Condition="'$(Engine)' == ''">diagramma</Engine>
+    <AssemblyName>bench-$(Engine)</AssemblyName>
+    <BaseIntermediateOutputPath>obj/$(Engine)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/$(Engine)/</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+    <DefineConstants>$(DefineConstants);ENGINE_$(Engine.ToUpperInvariant())</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <WasmEnableWebcil>true</WasmEnableWebcil>
+    <CompressionEnabled>true</CompressionEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Engines.cs" Link="Engines.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Engine)' == 'diagramma'">
+    <ProjectReference Include="../../../../src/Diagramma/Diagramma.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Mermaider" Version="0.20.2" Condition="'$(Engine)' == 'mermaider'" />
+    <PackageReference Include="ChartForgeX.Mermaid" Version="5.5.0" Condition="'$(Engine)' == 'chartforgex'" />
+    <PackageReference Include="Meziantou.Framework.Mermaid" Version="1.0.18" Condition="'$(Engine)' == 'meziantou'" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Mermaid" Version="0.3.0" Condition="'$(Engine)' == 'canvasnet'" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,466 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "recover-open-root",
+      "source": "zenuml\n(\nn(",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-open-divider",
+      "source": "zenuml\n(\n==",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-open-group",
+      "source": "zenuml\ngroup{(\nB",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [
+          {
+            "id": "g:1",
+            "participants": []
+          }
+        ],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name, got `(`.",
+          "range": {
+            "start": 13,
+            "end": 14
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNCLOSED_BLOCK",
+          "message": "Unclosed `group` block; expected `}`.",
+          "range": {
+            "start": 12,
+            "end": 13
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-open-call",
+      "source": "zenuml\nn(\"\"){(\nreturn",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "\"\"",
+            "method": "n",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 13,
+            "end": 14
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNCLOSED_BLOCK",
+          "message": "Unclosed `{` block; expected `}`.",
+          "range": {
+            "start": 12,
+            "end": 13
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-open-closed",
+      "source": "zenuml\n(\nA.read()\n)\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-open-nested",
+      "source": "zenuml\n( (\nA.read()\n)\n)\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-open-outer-close",
+      "source": "zenuml\nApi.run(){(\nA.read()}\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 17,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-semicolon",
+      "source": "zenuml\n(A.read();B.load())\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "B",
+            "args": "",
+            "method": "load",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 25,
+            "end": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-quoted-parenthesis",
+      "source": "zenuml\n(\"a)\"\nA.read())\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-comment-parenthesis",
+      "source": "zenuml\n(/* ) */\nA.read())\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-lone-dot",
+      "source": "zenuml\n.\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `.`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-closed-root",
+      "source": "zenuml\n)\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "recover-comment-empty",
+      "source": "zenuml\n)//\nreturn",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "label": ""
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-comment-text",
+      "source": "zenuml\n)// discarded\nreturn",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "label": ""
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-comment-call",
+      "source": "zenuml\nn()*// discarded\nreturn",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "n",
+            "statements": []
+          },
+          {
+            "kind": "return",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "label": ""
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `*`.",
+          "range": {
+            "start": 10,
+            "end": 11
+          }
+        }
+      ]
+    },
+    {
+      "id": "recover-comment-next",
+      "source": "zenuml\n)// discarded\n// retained\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "comment": "retained",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "reply-semicolon",
+      "source": "zenuml\n@return;A->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-semicolon-only-sender",
+      "source": "zenuml\n@return;t",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "t",
+            "label": "t",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got the end of the text.",
+          "range": {
+            "start": 16,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "reply-many-separators",
+      "source": "zenuml\n@reply;;\n;A-->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "reply-comment-broken",
+      "source": "zenuml\n@return\n// Discarded\nA.read()\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `.`.",
+          "range": {
+            "start": 29,
+            "end": 30
+          }
+        }
+      ]
+    }
+  ]
+}

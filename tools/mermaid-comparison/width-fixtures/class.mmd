@@ -1,0 +1,21 @@
+classDiagram
+  direction LR
+  class Request {
+    +string identifier
+    +validate() bool
+    +submit(payload) Result
+  }
+  class Validator {
+    +validate(request) bool
+  }
+  class Repository {
+    +save(request) string
+  }
+  class Result {
+    +bool accepted
+    +string message
+  }
+  Request --> Validator : checks
+  Request --> Repository : submits
+  Repository ..> Result : returns
+  Validator ..> Result : creates

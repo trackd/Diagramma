@@ -1,0 +1,657 @@
+{
+  "schemaVersion": 1,
+  "reference": "13.0.0",
+  "sourcesSha256": "17d71fd29a4d8c58c0db391feb696608a328a048f541022c8165d782ab42523f",
+  "cases": [
+    {
+      "id": "url-relative",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"/orders?q=one&next=two\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "/orders?q=one&next=two",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "url-parent",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"../orders\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "../orders",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "url-fragment",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"#details\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "#details",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "url-https",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"https://example.test/orders\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "https://example.test/orders",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "url-http",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"http://example.test/orders\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "http://example.test/orders",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "url-mailto",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"mailto:orders@example.test\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "mailto:orders@example.test",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "url-mixed-scheme",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"HTTPS://example.test\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "HTTPS://example.test",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "url-javascript",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"javascript:launch()\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-data",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"data:text/html,test\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-file",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"file:///orders\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-vbscript",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"vbscript:launch()\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-network",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"//example.test/orders\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-backslash-network",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"\\\\example.test/orders\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-numeric-entity",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"java&#x73;cript:launch()\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-named-entity",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"javascript&colon;launch()\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-percent-scheme",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"java%73cript%3alaunch()\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-percent-network",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"%2f%2fexample.test\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-escaped-newline",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"java\\nscript:launch()\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-zero-width",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"java​script:launch()\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-nested-entity",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"java&amp;#x73;cript:launch()\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-markup",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"/<svg>\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL",
+        "URL_REFUSED"
+      ]
+    },
+    {
+      "id": "url-entity-query",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"https://example.test/?one=1&amp;two=2\" \"Order <b>details</b> & notes\" _blank",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "https://example.test/?one=1&two=2",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "strict-web",
+      "source": "%%{init: {\"securityLevel\":\"strict\"}}%%\nagentflow-beta\nA[Order]\nclick A href \"https://example.test/orders\" \"Order <b>details</b> & notes\" _self",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "https://example.test/orders",
+            "target": "_self",
+            "rel": null
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "CONFIG_SECURE_KEY",
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "strict-relative",
+      "source": "%%{init: {\"securityLevel\":\"strict\"}}%%\nagentflow-beta\nA[Order]\nclick A href \"/orders\" \"Order <b>details</b> & notes\" _self",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "/orders",
+            "target": "_self",
+            "rel": null
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "CONFIG_SECURE_KEY",
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "host-strict-web",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"https://example.test/orders\" \"Order <b>details</b> & notes\" _self",
+      "hostStrict": true,
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "https://example.test/orders",
+            "target": "_self",
+            "rel": null
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "id": "host-strict-relative",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"/orders\" \"Order <b>details</b> & notes\" _self",
+      "hostStrict": true,
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "/orders",
+            "target": "_self",
+            "rel": null
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "id": "target-self",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"/orders\" \"Order <b>details</b> & notes\" _self",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "/orders",
+            "target": "_self",
+            "rel": null
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "target-parent",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"/orders\" \"Order <b>details</b> & notes\" _parent",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "/orders",
+            "target": "_parent",
+            "rel": null
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "target-top",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"/orders\" \"Order <b>details</b> & notes\" _top",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "/orders",
+            "target": "_top",
+            "rel": null
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Order <b>details</b> & notes"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "target-popup",
+      "source": "%%{init: {}}%%\nagentflow-beta\nA[Order]\nclick A href \"/orders\" \"Order <b>details</b> & notes\" popup",
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "id": "group-tooltip",
+      "source": "agentflow-beta\nflow work[Work]\nA\nend\nclick work href \"/work\" \"Group information\"",
+      "expected": {
+        "links": [],
+        "tooltips": []
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "multi-link",
+      "source": "agentflow-beta\nA\nB\nclick A,B href \"/orders\" \"Orders\" _blank",
+      "expected": {
+        "links": [
+          {
+            "id": "A",
+            "href": "/orders",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          },
+          {
+            "id": "B",
+            "href": "/orders",
+            "target": "_blank",
+            "rel": "noopener noreferrer"
+          }
+        ],
+        "tooltips": [
+          {
+            "id": "A",
+            "text": "Orders"
+          },
+          {
+            "id": "B",
+            "text": "Orders"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    },
+    {
+      "id": "hidden-tooltip",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\nA\nend\nclick A href \"/hidden\" \"Hidden\"\nclick work href \"/work\" \"Card information\"",
+      "expected": {
+        "links": [],
+        "tooltips": [
+          {
+            "id": "work",
+            "text": "Card information"
+          }
+        ]
+      },
+      "warnings": [
+        "SECURITY_LEVEL"
+      ]
+    }
+  ]
+}

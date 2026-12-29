@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> Pending
+  Pending --> Paid: payment received
+  Pending --> Cancelled: 24 h without payment
+  Paid --> Packed: picked
+  Packed --> Shipped: handed over
+  Shipped --> Delivered: signed for
+  Shipped --> Returned: not at home
+  Returned --> Shipped: sent again
+  Paid --> Refunded: customer cancels
+  Delivered --> [*]
+  Cancelled --> [*]
+  Refunded --> [*]

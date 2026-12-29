@@ -1,0 +1,79 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "messageAlign-left",
+      "source": "%%{init: {\"sequence\":{\"messageAlign\":\"left\"}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "messageAlign": "left"
+      }
+    },
+    {
+      "id": "noteAlign-left",
+      "source": "%%{init: {\"sequence\":{\"noteAlign\":\"left\"}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "noteAlign": "left"
+      }
+    },
+    {
+      "id": "messageAlign-center",
+      "source": "%%{init: {\"sequence\":{\"messageAlign\":\"center\"}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "messageAlign": "center"
+      }
+    },
+    {
+      "id": "noteAlign-center",
+      "source": "%%{init: {\"sequence\":{\"noteAlign\":\"center\"}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "noteAlign": "center"
+      }
+    },
+    {
+      "id": "messageAlign-right",
+      "source": "%%{init: {\"sequence\":{\"messageAlign\":\"right\"}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "messageAlign": "right"
+      }
+    },
+    {
+      "id": "noteAlign-right",
+      "source": "%%{init: {\"sequence\":{\"noteAlign\":\"right\"}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "noteAlign": "right"
+      }
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  sequence:\n    messageAlign: right\n    noteAlign: left\n---\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "messageAlign": "right",
+        "noteAlign": "left"
+      }
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig: {sequence: {messageAlign: left, noteAlign: right}}\n---\n%%{init: {\"sequence\":{\"messageAlign\":\"right\"}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "messageAlign": "right",
+        "noteAlign": "right"
+      }
+    },
+    {
+      "id": "nullOmitted",
+      "source": "---\nconfig: {sequence: {messageAlign: left, noteAlign: right}}\n---\n%%{init: {\"sequence\":{\"messageAlign\":null,\"noteAlign\":null}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "messageAlign": "left",
+        "noteAlign": "right"
+      }
+    },
+    {
+      "id": "escaped",
+      "source": "%%{init: {\"sequence\":{\"message\\u0041lign\":\"r\\u0069ght\",\"noteAlign\":\"le\\u0066t\"}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nB-->>A: Return record\nNote over A,B: Waiting\nB->>B: Validate\ndeactivate B",
+      "sequence": {
+        "messageAlign": "right",
+        "noteAlign": "left"
+      }
+    }
+  ]
+}

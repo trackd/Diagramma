@@ -1,0 +1,1672 @@
+{
+  "reference": "13.0.0",
+  "policy": "Historical sources are unchanged. Expected models are independently projected from current native parsing, omitting ast, hasBlock and warnings metadata. Per-case strict missing-brace policy is retained for invalid prefixes; full model comparison remains enabled.",
+  "cases": [
+    {
+      "id": "anonymousNested",
+      "source": "zenuml\nApi.read(){ {Store.load()} }",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "fragment",
+                "fragment": "section",
+                "sections": [
+                  {
+                    "kind": "section",
+                    "statements": [
+                      {
+                        "kind": "sync",
+                        "from": "Api",
+                        "to": "Store",
+                        "args": "",
+                        "method": "load",
+                        "statements": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymousSection",
+      "source": "zenuml\n{ Api.read() }",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mode-bare-block-label",
+      "source": "zenuml\n{\nA->B:}",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "async",
+                    "from": "A",
+                    "to": "B",
+                    "label": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-Api.read()-comment",
+      "source": "zenuml\nApi.read() // Note\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "comment": "Note",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-Api.read()-crlf",
+      "source": "zenuml\nApi.read()\r\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-Api.read()-newline",
+      "source": "zenuml\nApi.read()\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-Api.read()-semicolon",
+      "source": "zenuml\nApi.read();{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-group Data-comment",
+      "source": "zenuml\ngroup Data // Note\n{Store.load()}\nEnd.read()",
+      "hasErrors": true,
+      "policy": "Keep strict missing-brace error and discard incomplete header/frame and its comment; retain independent following anonymous section.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-group Data-semicolon",
+      "source": "zenuml\ngroup Data;{Store.load()}\nEnd.read()",
+      "hasErrors": true,
+      "policy": "Keep strict missing-brace error and discard incomplete header/frame and its comment; retain independent following anonymous section.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-if(ready)-comment",
+      "source": "zenuml\nif(ready) // Note\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Mermaid 13 draws the header with no body as an empty frame, with a ZENUML_INCOMPLETE warning; a comment after it notes the next statement, and the block after the comment or semicolon is an anonymous section of its own.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "label": "ready",
+            "fragment": "alt",
+            "sections": [
+              {
+                "kind": "if",
+                "statements": [],
+                "label": "ready"
+              }
+            ]
+          },
+          {
+            "kind": "fragment",
+            "comment": "Note",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "method": "load",
+                    "args": "",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "method": "read",
+            "args": "",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-if(ready)-semicolon",
+      "source": "zenuml\nif(ready);{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Mermaid 13 draws the header with no body as an empty frame, with a ZENUML_INCOMPLETE warning; a comment after it notes the next statement, and the block after the comment or semicolon is an anonymous section of its own.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "label": "ready",
+            "fragment": "alt",
+            "sections": [
+              {
+                "kind": "if",
+                "statements": [],
+                "label": "ready"
+              }
+            ]
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "method": "load",
+                    "args": "",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "method": "read",
+            "args": "",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-loop Read orders-comment",
+      "source": "zenuml\nloop Read orders // Note\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Mermaid 13 draws the header with no body as an empty frame, with a ZENUML_INCOMPLETE warning; a comment after it notes the next statement, and the block after the comment or semicolon is an anonymous section of its own.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "label": "Read orders",
+            "fragment": "loop",
+            "sections": [
+              {
+                "kind": "loop",
+                "statements": [],
+                "label": "Read orders"
+              }
+            ]
+          },
+          {
+            "kind": "fragment",
+            "comment": "Note",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "method": "load",
+                    "args": "",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "method": "read",
+            "args": "",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-loop Read orders-semicolon",
+      "source": "zenuml\nloop Read orders;{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Mermaid 13 draws the header with no body as an empty frame, with a ZENUML_INCOMPLETE warning; a comment after it notes the next statement, and the block after the comment or semicolon is an anonymous section of its own.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "label": "Read orders",
+            "fragment": "loop",
+            "sections": [
+              {
+                "kind": "loop",
+                "statements": [],
+                "label": "Read orders"
+              }
+            ]
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "method": "load",
+                    "args": "",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "method": "read",
+            "args": "",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-new Entry()-comment",
+      "source": "zenuml\nnew Entry() // Note\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "comment": "Note",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-new Entry()-crlf",
+      "source": "zenuml\nnew Entry()\r\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-new Entry()-newline",
+      "source": "zenuml\nnew Entry()\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-new Entry()-semicolon",
+      "source": "zenuml\nnew Entry();{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-read()-comment",
+      "source": "zenuml\nread() // Note\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "comment": "Note",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-read()-crlf",
+      "source": "zenuml\nread()\r\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-read()-newline",
+      "source": "zenuml\nread()\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-read()-semicolon",
+      "source": "zenuml\nread();{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-result = Api.read()-comment",
+      "source": "zenuml\nresult = Api.read() // Note\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "result",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "comment": "Note",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-result = Api.read()-crlf",
+      "source": "zenuml\nresult = Api.read()\r\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "result",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-result = Api.read()-newline",
+      "source": "zenuml\nresult = Api.read()\n{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "result",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-result = Api.read()-semicolon",
+      "source": "zenuml\nresult = Api.read();{Store.load()}\nEnd.read()",
+      "hasErrors": false,
+      "policy": "Accept current native anonymous section syntax.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "assignee": "result",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-try-comment",
+      "source": "zenuml\ntry // Note\n{Store.load()}\nEnd.read()",
+      "hasErrors": true,
+      "policy": "Keep strict missing-brace error and discard incomplete header/frame and its comment; retain independent following anonymous section.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator-try-semicolon",
+      "source": "zenuml\ntry;{Store.load()}\nEnd.read()",
+      "hasErrors": true,
+      "policy": "Keep strict missing-brace error and discard incomplete header/frame and its comment; retain independent following anonymous section.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,681 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "explicit-reply-0",
+      "source": "zenuml\n@return const->A: done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a sender participant after `@return`, got `const`.",
+          "range": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-1",
+      "source": "zenuml\n@return readonly->A: done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a sender participant after `@return`, got `readonly`.",
+          "range": {
+            "start": 15,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-2",
+      "source": "zenuml\n@return static->A: done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a sender participant after `@return`, got `static`.",
+          "range": {
+            "start": 15,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-3",
+      "source": "zenuml\n@return await->A: done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a sender participant after `@return`, got `await`.",
+          "range": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-4",
+      "source": "zenuml\n@return new->A: done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a sender participant after `@return`, got `new`.",
+          "range": {
+            "start": 15,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-5",
+      "source": "zenuml\n@ReTuRn A->B: done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "done",
+            "explicitArrow": true
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "explicit-reply-6",
+      "source": "zenuml\n@return A = B.x()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `=`.",
+          "range": {
+            "start": 17,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-7",
+      "source": "zenuml\n@return A /* sender */ -> B: done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "done",
+            "explicitArrow": true
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "explicit-reply-8",
+      "source": "zenuml\nApi.run(){@return B.read()} End.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `.`.",
+          "range": {
+            "start": 26,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-9",
+      "source": "zenuml\n@return A",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got the end of the text.",
+          "range": {
+            "start": 16,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-10",
+      "source": "zenuml\n@reply A",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got the end of the text.",
+          "range": {
+            "start": 15,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-11",
+      "source": "zenuml\n@return A\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got a line break.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-12",
+      "source": "zenuml\nApi.run(){@return B}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `}`.",
+          "range": {
+            "start": 26,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-13",
+      "source": "zenuml\n@return A.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `.`.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-14",
+      "source": "zenuml\n@return A()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `(`.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-15",
+      "source": "zenuml\n@return value = A.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "value",
+            "label": "value",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `=`.",
+          "range": {
+            "start": 21,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-16",
+      "source": "zenuml\n@return A->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "explicit-reply-17",
+      "source": "zenuml\n@reply A-->B: Done",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "Done",
+            "explicitArrow": true
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "explicit-reply-18",
+      "source": "zenuml\n@return A->B.read()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "return",
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "explicitArrow": true
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `.`.",
+          "range": {
+            "start": 19,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "explicit-reply-19",
+      "source": "zenuml\nApi.run(){@return Api->Client: Done}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "Client",
+                "label": "Done",
+                "explicitArrow": true
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "explicit-reply-20",
+      "source": "zenuml\n@return \"\\A\"",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A",
+            "label": "A",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got the end of the text.",
+          "range": {
+            "start": 19,
+            "end": 19
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+architecture-beta
+  group north(cloud)[Zone north]
+  group south(cloud)[Zone south]
+  service balancer(internet)[Balancer]
+  service appn(server)[App] in north
+  service dbn(database)[Main data] in north
+  service apps(server)[App] in south
+  service dbs(database)[Copy] in south
+  balancer:T --> B:appn
+  balancer:B --> T:apps
+  appn:R --> L:dbn
+  apps:R --> L:dbs

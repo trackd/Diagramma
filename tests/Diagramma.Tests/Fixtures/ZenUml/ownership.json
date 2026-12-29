@@ -1,0 +1,549 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "ownership-firstCreation",
+      "source": "zenuml\nApi.read(){entry = new Entry(id)}\nStore.read(){new Entry(other)}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Api>Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "id",
+                "assignee": "entry",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Store",
+                "to": "Entry",
+                "args": "other",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Entry",
+          "from": "Api",
+          "to": "Entry",
+          "start": 18,
+          "end": 39
+        }
+      ]
+    },
+    {
+      "id": "ownership-createAfterUse",
+      "source": "zenuml\nApi.read()\nnew Api()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Api#2"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Api",
+          "from": "_STARTER_",
+          "to": "Api",
+          "start": 18,
+          "end": 27
+        }
+      ]
+    },
+    {
+      "id": "ownership-selfCreate",
+      "source": "zenuml\nApi.read(){new Api()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Api>Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Api",
+                "args": "",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Api",
+          "from": "Api",
+          "to": "Api",
+          "start": 18,
+          "end": 27
+        }
+      ]
+    },
+    {
+      "id": "ownership-annotatedBeforeCreate",
+      "source": "zenuml\n@Database Entry\nApi.read(){new Entry()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "database",
+            "annotator": "Database",
+            "explicit": true,
+            "createdBy": "m:Api>Entry"
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Entry",
+          "from": "Api",
+          "to": "Entry",
+          "start": 34,
+          "end": 45
+        }
+      ]
+    },
+    {
+      "id": "ownership-annotatedAfterCreate",
+      "source": "zenuml\nApi.read(){new Entry()}\n@Database Entry",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "database",
+            "annotator": "Database",
+            "explicit": true,
+            "createdBy": "m:Api>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Entry",
+          "from": "Api",
+          "to": "Entry",
+          "start": 18,
+          "end": 29
+        }
+      ]
+    },
+    {
+      "id": "ownership-aliasAfterCreate",
+      "source": "zenuml\nApi.read(){new Entry()}\nEntry as \"Data entry\"",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Entry",
+            "label": "Data entry",
+            "kind": "participant",
+            "explicit": true,
+            "createdBy": "m:Api>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Entry",
+          "from": "Api",
+          "to": "Entry",
+          "start": 18,
+          "end": 29
+        }
+      ]
+    },
+    {
+      "id": "ownership-groupAfterCreate",
+      "source": "zenuml\nApi.read(){new Entry()}\ngroup Storage {Entry}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true,
+            "createdBy": "m:Api>Entry"
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Storage",
+            "participants": [
+              "Entry"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Entry",
+          "from": "Api",
+          "to": "Entry",
+          "start": 18,
+          "end": 29
+        }
+      ]
+    },
+    {
+      "id": "ownership-firstUseThenAliasCreate",
+      "source": "zenuml\nEntry.read()\nEntry as \"Data entry\"\nApi.read(){new Entry()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Data entry",
+            "kind": "participant",
+            "explicit": true,
+            "createdBy": "m:Api>Entry"
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Entry",
+          "from": "Api",
+          "to": "Entry",
+          "start": 53,
+          "end": 64
+        }
+      ]
+    },
+    {
+      "id": "ownership-explicitSelfStarter",
+      "source": "zenuml\n@Starter Client\nnew Client()",
+      "model": {
+        "starter": "Client",
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "starter",
+            "isStarter": true,
+            "explicit": true,
+            "createdBy": "m:Client>Client"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "Client",
+            "to": "Client",
+            "args": "",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Client",
+          "from": "Client",
+          "to": "Client",
+          "start": 23,
+          "end": 35
+        }
+      ]
+    },
+    {
+      "id": "ownership-explicitCreateFromOther",
+      "source": "zenuml\n@Starter Client\nClient->Api.read(){new Entry()}",
+      "model": {
+        "starter": "Client",
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "starter",
+            "isStarter": true,
+            "explicit": true
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Api>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "Client",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "Entry",
+                "args": "",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [],
+      "creationOwners": [
+        {
+          "participant": "Entry",
+          "from": "Api",
+          "to": "Entry",
+          "start": 42,
+          "end": 53
+        }
+      ]
+    }
+  ]
+}

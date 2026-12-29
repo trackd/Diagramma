@@ -1,0 +1,17 @@
+swimlane-beta LR
+  subgraph Employee
+    wish[Ask for a laptop]
+    use[Start using it]
+  end
+  subgraph Manager
+    ok{Approve?}
+  end
+  subgraph Buying
+    order[Place the order]
+    pay[Pay the bill]
+  end
+  wish --> ok
+  ok -->|Yes| order
+  ok -->|No| wish
+  order --> pay
+  order --> use

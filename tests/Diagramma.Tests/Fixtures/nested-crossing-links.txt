@@ -1,0 +1,201 @@
+flowchart RL
+subgraph G0["wwwww ww"]
+direction LR
+N0
+N1
+N2
+N3
+N4
+N5
+N6
+N7
+N8
+N9
+N10
+N11
+N12
+N13
+N14
+N15
+subgraph G1["wwwwwwww"]
+N16
+N17
+N18
+N19
+N20
+N21
+N22
+N23
+N24
+N25
+N26
+N27
+N28
+N29
+N30
+N31
+subgraph G2["wwwww ww"]
+N32
+N33
+N34
+N35
+N36
+N37
+N38
+N39
+N40
+N41
+N42
+N43
+N44
+N45
+N46
+N47
+subgraph G3["wwwwwwww"]
+N48
+N49
+N50
+N51
+N52
+N53
+N54
+N55
+N56
+N57
+N58
+N59
+N60
+N61
+N62
+N63
+end
+end
+end
+end
+N0[/"wwwww wwwwwww www wwwwwww wwww"/]
+N1[/"wwwwwwwwww wwwwwwwwww wwwwwwwww"/]
+N2[/"wwwww ww wwwwwwww wwwwwwwwwww ww"/]
+N3[/"wwwwwwwwwww wwwwww wwww www wwwww"/]
+N4[/"wwwwww wwwwwwwww w wwwww ww wwwwww"/]
+N5[/"wwwwwwwwwww w wwwwwwwww wwwwwww www"/]
+N6[/"wwwwww wwww wwwwww wwwwwwwwww w wwww"/]
+N7[/"w wwwwwww ww w wwwwww wwww wwwwwwwww"/]
+N8[/"wwwwww wwwwwwwwwww wwwwwwwwww www wwww"/]
+N9[/"w www wwwwwww wwwwww wwww w wwwwwwww w"/]
+N10[/"wwwwwww wwwwww www wwwwwwww wwwwwwwww ww"/]
+N11[/"ww wwwwwwwww wwwwwwwwwww wwwwwwwwww www w"/]
+N12[/"wwwwwww ww wwwwwwww ww wwwwwwww wwwwwwww w"/]
+N13[/"ww wwwww wwww wwww ww wwwwww wwwww w wwwww"/]
+N14[/"wwwwwwww wwwwwwww w wwwwww wwwwwww wwwww www"/]
+N15[/"www wwwwwwwwwww wwwwwwwww wwwwwwwww w wwww ww"/]
+N16[/"wwwwwwww wwww wwwww wwwwwwwwwww wwwwww ww wwww"/]
+N17[/"www wwwwwww ww ww wwwwwwwwwww w www w wwwwwwwww"/]
+N18[/"wwwwwwwww wwwwwwwwww wwwwwwwwww wwwww wwwww wwww"/]
+N19[/"wwww ww wwwwww wwwwwww wwwwwwwwww wwwwwwwww ww w"/]
+N20[/"wwwwwwwww wwwww www wwwwwwwww wwww wwwwwwww wwwwww"/]
+N21[/"wwww wwwwwwwww wwwwwwwwwww w wwwwwwwww wwwwww w w w"/]
+N22[/"wwwwwwwwww w wwwwwwww www www wwwww wwwwww wwwwww ww"/]
+N23[/"wwwww wwww wwww wwwwww wwwwwwww wwww wwwwwwwwwww w ww"/]
+N24[/"wwwwwwwwww wwwwwww w wwwwwwww ww ww wwwww wwwwww wwwww"/]
+N25[/"wwwww wwwwwwwwwww wwwwwwwww wwwwwwwwww wwwwwww w wwwwww"/]
+N26[/"wwwwwwwwwww www wwwww ww w wwwwwwwwww wwww wwwwww w wwww"/]
+N27[/"wwwwww wwwwww ww wwww wwwwww wwwwwwwww wwwwwwww w ww wwww"/]
+N28[/"wwwwwwwwwww wwwwwwwww wwwwwwwwww wwwwww wwwwwwwwwww wwwwww"/]
+N29[/"wwwwww w wwwwww wwwwwwwww wwwww wwwwww wwwwwww w wwwww wwww"/]
+N30[/"w wwwww www wwwwwwwwwww wwwwwwwwww wwwww w wwwwww wwwwww www"/]
+N31[/"w"/]
+N32[/"w"/]
+N33[/"www"/]
+N34[/"ww w"/]
+N35[/"wwwww"/]
+N36[/"ww ww"/]
+N37[/"wwwwwww"/]
+N38[/"www wwww"/]
+N39[/"wwwwwwwww"/]
+N40[/"www wwww w"/]
+N41[/"wwwwwwwww w"/]
+N42[/"wwww wwwwwww"/]
+N43[/"wwwwwwwwww ww"/]
+N44[/"wwww wwwwww w"/]
+N45[/"wwwwwwwwww wwww"/]
+N46[/"wwwww w wwwww ww"/]
+N47[/"wwwwwwwwwww wwwww"/]
+N48[/"wwwww wwwwwwww www"/]
+N49[/"wwwwwwwwwww wwwwwww"/]
+N50[/"wwwwww www www www w"/]
+N51[/"w wwwwww wwwwwwwwwww"/]
+N52[/"wwwwww wwwwwwwwww wwww"/]
+N53[/"w ww wwww wwwwwwwwww ww"/]
+N54[/"wwwwwww wwwww w w wwwwww"/]
+N55[/"ww wwwwwwww wwwwwwww wwww"/]
+N56[/"wwwwwww w wwwww wwwwww www"/]
+N57[/"ww wwww ww wwwwwwww w wwwww"/]
+N58[/"wwwwwwww wwwwwww wwwwwwwww w"/]
+N59[/"www wwwwwwwwww wwwwww ww wwww"/]
+N60[/"wwwwwwww www www wwww wwwww ww"/]
+N61[/"www wwwwww wwwwwwwwww wwwwwww w"/]
+N62[/"wwwwwwwww wwwwwwwww wwwwwww wwww"/]
+N63[/"wwww w wwww wwwwwwwwwww wwwwwwwww"/]
+N0 -->|w| N1
+N0 -->|w| N2
+N0 -->|w| N3
+N0 -.->|w| N4
+N0 -->|w| N5
+N0 <-->|w| N6
+N0 -->|w| N7
+N1 -->|w| N8
+N1 -->|w| N9
+N1 -->|w| N10
+N1 -.->|w| N11
+N1 -->|w| N12
+N1 -->|w| N13
+N1 -->|w| N14
+N2 -->|w| N15
+N2 -->|w| N16
+N2 <-->|w| N17
+N2 -.->|w| N18
+N2 -->|w| N19
+N2 -->|w| N20
+N2 -->|w| N21
+N3 -->|w| N22
+N3 -->|w| N23
+N3 -->|w| N24
+N3 -.->|w| N25
+N3 -->|w| N26
+N3 -->|w| N27
+N3 <-->|w| N28
+N4 -->|w| N29
+N4 -->|w| N30
+N4 -->|w| N31
+N4 -.->|w| N32
+N4 -->|w| N33
+N4 -->|w| N34
+N4 -->|w| N35
+N5 -->|w| N36
+N5 -->|w| N37
+N5 -->|w| N38
+N5 -.->|w| N39
+N5 -->|w| N40
+N5 -->|w| N41
+N5 -->|w| N42
+N6 -->|w| N43
+N6 -->|w| N44
+N6 -->|w| N45
+N6 -.->|w| N46
+N6 -->|w| N47
+N6 -->|w| N48
+N6 -->|w| N49
+N7 <-->|w| N50
+N7 -->|w| N51
+N7 -->|w| N52
+N7 -.->|w| N53
+N7 -->|w| N54
+N7 -->|w| N55
+N7 -->|w| N56
+N8 -->|w| N57
+N8 -->|w| N58
+N8 -->|w| N59
+N8 -.->|w| N60
+N8 <-->|w| N61
+N8 -->|w| N62
+N8 -->|w| N63

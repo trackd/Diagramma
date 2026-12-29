@@ -1,0 +1,9 @@
+C4Context
+  title Booking system, context
+  Person(guest, "Guest", "Books a room")
+  Person(desk, "Front desk", "Checks people in")
+  System(booking, "Booking system", "Rooms, prices, bookings")
+  System_Ext(pay, "Payment service", "Takes card payments")
+  Rel(guest, booking, "Books")
+  Rel(desk, booking, "Looks up")
+  Rel(booking, pay, "Charges", "HTTPS")

@@ -1,0 +1,29 @@
+{"policy":"Cases whose PNG and Chromium-rasterised SVG differ beyond the limits of png-check.mjs, with their scores when recorded, and the reason recorded for each type. png-check.mjs fails when a case outside this list differs or a listed case gets worse; fixes remove entries.",
+"scale":1,"limits":{"threshold":48,"ink":12,"geometry":0.005,"fills":0.002,"fillTolerance":6,"blocks":0.12,"blockTolerance":32,"block":8},"crashes":[],
+"summary":{"agentflow":{"cases":384,"same":384,"known":0},"architecture":{"cases":105,"same":105,"known":0},"block":{"cases":192,"same":192,"known":0},"c4":{"cases":291,"same":291,"known":0},"class":{"cases":409,"same":409,"known":0},"cynefin":{"cases":105,"same":105,"known":0},"er":{"cases":584,"same":584,"known":0},"eventmodeling":{"cases":138,"same":138,"known":0},"flowchart":{"cases":384,"same":384,"known":0},"gantt":{"cases":92,"same":92,"known":0},"gitgraph":{"cases":110,"same":110,"known":0},"info":{"cases":72,"same":72,"known":0},"ishikawa":{"cases":76,"same":76,"known":0},"journey":{"cases":75,"same":73,"known":2},"json":{"cases":31,"same":31,"known":0},"kanban":{"cases":113,"same":113,"known":0},"mindmap":{"cases":92,"same":92,"known":0},"packet":{"cases":108,"same":107,"known":1},"pie":{"cases":127,"same":127,"known":0},"quadrant":{"cases":105,"same":103,"known":2},"radar":{"cases":190,"same":190,"known":0},"railroad":{"cases":186,"same":186,"known":0},"requirement":{"cases":165,"same":165,"known":0},"sankey":{"cases":85,"same":85,"known":0},"sequence":{"cases":233,"same":233,"known":0},"state":{"cases":145,"same":145,"known":0},"swimlane":{"cases":6,"same":6,"known":0},"timeline":{"cases":107,"same":107,"known":0},"treemap":{"cases":168,"same":167,"known":1},"treeview":{"cases":221,"same":217,"known":4},"usecase":{"cases":158,"same":158,"known":0},"venn":{"cases":134,"same":133,"known":1},"wardley":{"cases":98,"same":98,"known":0},"xychart":{"cases":113,"same":111,"known":0},"yaml":{"cases":25,"same":25,"known":0},"zenuml":{"cases":3,"same":3,"known":0},"c4beta":{"cases":2,"same":1,"known":1}},
+"known":{
+ "journey": "Two journeys without a task, a title over the activity line. U+2028 in a title takes no room in Diagramma's measure and PNG, and a blank's in this Chromium. The other is font width alone: the bold title's last glyph ends a pixel past its text box.",
+ "packet": "The PNG draws a box for a character the embedded outline font has no glyph for; a browser draws its own. Here: emoji (the documented gap).",
+ "treemap": "The PNG draws a box for a character the embedded outline font has no glyph for; a browser draws its own. Here: emoji and Chinese (the documented gap).",
+ "treeview": "The PNG draws a box for a character the embedded outline font has no glyph for; a browser draws its own. Here: emoji alone (the documented gap); the connectors, places and other letters agree.",
+ "venn": "A drawing with a title and nothing else: the same text, place and size; the edges of its black glyphs are antialiased differently, and no other ink dilutes them.",
+ "quadrant": "Labels with H<sub>2</sub>O: each subscript 2 is a text box of its own, too small for one raster and the other to ink alike. Words, places and styles are the same.",
+ "c4beta": "As for quadrant: the box of a subscript 2.",
+ "xychart": "As for quadrant: the box of a subscript 2."
+},
+"cases":[
+ {"id":"labels/xychart-label-syntax-compat","module":"xychart","size":true,"geometry":0,"fills":0,"blocks":0.0003,"text":2,"pixels":0.0072,"mean":0.99},
+ {"id":"labels/xychart-label-syntax","module":"xychart","size":true,"geometry":0,"fills":0,"blocks":0.0003,"text":1,"pixels":0.0066,"mean":0.93},
+ {"id":"labels/c4beta-label-syntax","module":"c4beta","size":true,"geometry":0,"fills":0,"blocks":0.0003,"text":1,"pixels":0.0098,"mean":1.09},
+ {"id":"labels/quadrant-label-syntax-compat","module":"quadrant","size":true,"geometry":0.0003,"fills":0,"blocks":0.0047,"text":3,"pixels":0.0229,"mean":2.99},
+ {"id":"labels/quadrant-label-syntax","module":"quadrant","size":true,"geometry":0,"fills":0,"blocks":0.0014,"text":3,"pixels":0.0182,"mean":2.39},
+ {"id":"journey-cases/journey-cases/line separators 0","module":"journey","size":true,"geometry":0,"fills":0,"blocks":0.2121,"text":0,"pixels":0.0112,"mean":1.95},
+ {"id":"journey-cases/journey-cases/edge case 3","module":"journey","size":true,"geometry":0,"fills":0,"blocks":0.1333,"text":0,"pixels":0.0092,"mean":1.48},
+ {"id":"packet-cases/packet-cases/string-emoji","module":"packet","size":true,"geometry":0,"fills":0,"blocks":0.1951,"text":0,"pixels":0.0052,"mean":0.55},
+ {"id":"treeView-v12-specs/v12-specs/treeView.test.ts#14","module":"treeview","size":true,"geometry":0,"fills":0,"blocks":0.1395,"text":0,"pixels":0.0455,"mean":5.51},
+ {"id":"treeView-v12-specs/v12-specs/treeView.test.ts#15","module":"treeview","size":true,"geometry":0,"fills":0,"blocks":0.1395,"text":0,"pixels":0.0455,"mean":5.51},
+ {"id":"treeView-v12-specs/v12-specs/tree-view.ts#5","module":"treeview","size":true,"geometry":0,"fills":0,"blocks":0.1472,"text":0,"pixels":0.1202,"mean":15.09},
+ {"id":"treeView-v12-specs/v12-docs/treeView.md#12","module":"treeview","size":true,"geometry":0,"fills":0,"blocks":0.1472,"text":0,"pixels":0.1202,"mean":15.09},
+ {"id":"treemap-cases/treemap-cases/string-unicode","module":"treemap","size":true,"geometry":0,"fills":0,"blocks":0.1221,"text":0,"pixels":0.0062,"mean":0.92},
+ {"id":"venn-cases/venn-cases/title-quoted","module":"venn","size":true,"geometry":0,"fills":0,"blocks":0.1707,"text":0,"pixels":0.006,"mean":1.21}
+]}

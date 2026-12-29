@@ -1,0 +1,825 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "stateDiagram-v2\n[*] --> Idle\nIdle --> Working: Start\nWorking --> [*]: Finish",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "root_start",
+            "ast": "n:[*]start",
+            "kind": "start",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "Idle",
+            "ast": "n:Idle",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "Working",
+            "ast": "n:Working",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "root_end",
+            "ast": "n:[*]end",
+            "kind": "end",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:[*]start>Idle",
+            "from": "root_start",
+            "to": "Idle",
+            "label": ""
+          },
+          {
+            "id": "edge1",
+            "ast": "e:Idle>Working",
+            "from": "Idle",
+            "to": "Working",
+            "label": "Start"
+          },
+          {
+            "id": "edge2",
+            "ast": "e:Working>[*]end",
+            "from": "Working",
+            "to": "root_end",
+            "label": "Finish"
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "legacy",
+      "source": "stateDiagram\nA --> B: Next",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>B",
+            "from": "A",
+            "to": "B",
+            "label": "Next"
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "alias",
+      "source": "stateDiagram-v2\nstate \"Ready to work\" as Ready\nReady --> Done",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "Ready",
+            "ast": "n:Ready",
+            "kind": "plain",
+            "descriptions": [
+              "Ready to work"
+            ],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "Done",
+            "ast": "n:Done",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:Ready>Done",
+            "from": "Ready",
+            "to": "Done",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "descriptions",
+      "source": "stateDiagram-v2\nA: First line\nA: Second line\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [
+              "First line",
+              "Second line"
+            ],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>B",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "composite",
+      "source": "stateDiagram-v2\nstate Work {\n[*] --> A\nA --> B\nB --> [*]\n}\nWork --> Done",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "kind": "composite",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "Work_start",
+            "ast": "n:Work/[*]start",
+            "kind": "start",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work"
+          },
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work"
+          },
+          {
+            "id": "Work_end",
+            "ast": "n:Work/[*]end",
+            "kind": "end",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work"
+          },
+          {
+            "id": "Done",
+            "ast": "n:Done",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:Work/[*]start>A",
+            "from": "Work_start",
+            "to": "A",
+            "label": ""
+          },
+          {
+            "id": "edge1",
+            "ast": "e:A>B",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          },
+          {
+            "id": "edge2",
+            "ast": "e:B>Work/[*]end",
+            "from": "B",
+            "to": "Work_end",
+            "label": ""
+          },
+          {
+            "id": "edge3",
+            "ast": "e:Work>Done",
+            "from": "Work",
+            "to": "Done",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "concurrent",
+      "source": "stateDiagram-v2\nstate Work {\nA --> B\n--\nC --> D\n}",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "kind": "composite",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work:region1"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work:region1"
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work:region2"
+          },
+          {
+            "id": "D",
+            "ast": "n:D",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work:region2"
+          }
+        ],
+        "regions": [
+          {
+            "id": "Work:region1",
+            "ast": "r:Work#1",
+            "parent": "Work"
+          },
+          {
+            "id": "Work:region2",
+            "ast": "r:Work#2",
+            "parent": "Work"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>B",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          },
+          {
+            "id": "edge1",
+            "ast": "e:C>D",
+            "from": "C",
+            "to": "D",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "notes",
+      "source": "stateDiagram-v2\nA --> B\nnote left of A: Before\nnote right of B\nAfter\nend note",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>B",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "notes": [
+          {
+            "ast": "note:1",
+            "target": "A",
+            "side": "left",
+            "text": "Before"
+          },
+          {
+            "ast": "note:2",
+            "target": "B",
+            "side": "right",
+            "text": "After"
+          }
+        ],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "nestedDirection",
+      "source": "stateDiagram-v2\ndirection LR\nstate Work {\ndirection TB\nA --> B\n}\nWork --> Done",
+      "error": false,
+      "model": {
+        "direction": "LR",
+        "states": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "kind": "composite",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "dir": "TB"
+          },
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work"
+          },
+          {
+            "id": "Done",
+            "ast": "n:Done",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>B",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          },
+          {
+            "id": "edge1",
+            "ast": "e:Work>Done",
+            "from": "Work",
+            "to": "Done",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "stateDiagram-v2\naccTitle: Access\naccDescr: Description\nA --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>B",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "missingTarget",
+      "source": "stateDiagram-v2\nA -->\nB --> C",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "C",
+            "ast": "n:C",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:B>C",
+            "from": "B",
+            "to": "C",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "stateDiagram-v2\nstate Work {\nA --> B",
+      "error": true,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "Work",
+            "ast": "s:Work",
+            "kind": "composite",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work"
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": [],
+            "parent": "Work"
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>B",
+            "from": "A",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "choice",
+      "source": "stateDiagram-v2\nstate Gate <<choice>>\nA --> Gate\nGate --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "Gate",
+            "ast": "n:Gate",
+            "kind": "choice",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>Gate",
+            "from": "A",
+            "to": "Gate",
+            "label": ""
+          },
+          {
+            "id": "edge1",
+            "ast": "e:Gate>B",
+            "from": "Gate",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "fork",
+      "source": "stateDiagram-v2\nstate Gate <<fork>>\nA --> Gate\nGate --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "Gate",
+            "ast": "n:Gate",
+            "kind": "fork",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>Gate",
+            "from": "A",
+            "to": "Gate",
+            "label": ""
+          },
+          {
+            "id": "edge1",
+            "ast": "e:Gate>B",
+            "from": "Gate",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "join",
+      "source": "stateDiagram-v2\nstate Gate <<join>>\nA --> Gate\nGate --> B",
+      "error": false,
+      "model": {
+        "direction": "TB",
+        "states": [
+          {
+            "id": "Gate",
+            "ast": "n:Gate",
+            "kind": "join",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "A",
+            "ast": "n:A",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          },
+          {
+            "id": "B",
+            "ast": "n:B",
+            "kind": "plain",
+            "descriptions": [],
+            "classes": [],
+            "styles": []
+          }
+        ],
+        "regions": [],
+        "transitions": [
+          {
+            "id": "edge0",
+            "ast": "e:A>Gate",
+            "from": "A",
+            "to": "Gate",
+            "label": ""
+          },
+          {
+            "id": "edge1",
+            "ast": "e:Gate>B",
+            "from": "Gate",
+            "to": "B",
+            "label": ""
+          }
+        ],
+        "notes": [],
+        "classes": [],
+        "links": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

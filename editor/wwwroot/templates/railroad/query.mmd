@@ -1,0 +1,6 @@
+railroad-ebnf-beta
+title "Search"
+query = term ( ( "AND" | "OR" ) term )* ;
+term = "NOT"? ( word | phrase | "(" query ")" ) ;
+phrase = "'" word+ "'" ;
+word = letter+ ;

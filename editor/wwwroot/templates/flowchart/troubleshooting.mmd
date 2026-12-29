@@ -1,0 +1,12 @@
+flowchart TD
+  start([No network]) --> others{Do other devices work?}
+  others -->|No| router[Restart the router]
+  router --> wait{Back in 3 minutes?}
+  wait -->|Yes| done([All good])
+  wait -->|No| provider[Call the provider]
+  others -->|Yes| plane{Is flight mode on?}
+  plane -->|Yes| off[Turn it off] --> done
+  plane -->|No| forget[Forget the network and join again]
+  forget --> again{Works now?}
+  again -->|Yes| done
+  again -->|No| help[Ask the help desk]

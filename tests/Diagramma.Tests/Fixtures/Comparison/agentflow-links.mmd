@@ -1,0 +1,7 @@
+agentflow-beta LR
+flow orders[Order review]
+    request@{ shape: input, label: Customer request } --> review[Review order]
+end
+review --> approved@{ shape: decision, label: Approved? }
+click request href "/orders/new" "Create an order" _self
+click review href "https://example.test/orders" "Review order details" _blank

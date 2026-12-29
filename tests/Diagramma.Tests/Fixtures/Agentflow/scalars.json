@@ -1,0 +1,939 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "anchor",
+      "source": "agentflow-beta\nA[Original]\nA@{label: &title Ready}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-anchor",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"&title Ready\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "&title Ready"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "alias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: *missing}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-alias",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"*missing\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "*missing"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "tag",
+      "source": "agentflow-beta\nA[Original]\nA@{label: !!str 42}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-tag",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"!!str 42\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "!!str 42"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "customTag",
+      "source": "agentflow-beta\nA[Original]\nA@{label: !custom Ready}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-customTag",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"!custom Ready\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "!custom Ready"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "colon",
+      "source": "agentflow-beta\nA[Original]\nA@{label: first: second}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-colon",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"first: second\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "first: second"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "endColon",
+      "source": "agentflow-beta\nA[Original]\nA@{label: first:}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-endColon",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"first:\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "first:"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "at",
+      "source": "agentflow-beta\nA[Original]\nA@{label: @value}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-at",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"@value\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "@value"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "percent",
+      "source": "agentflow-beta\nA[Original]\nA@{label: %value}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-percent",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"%value\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "%value"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "backtick",
+      "source": "agentflow-beta\nA[Original]\nA@{label: `value}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-backtick",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"`value\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "`value"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "dash",
+      "source": "agentflow-beta\nA[Original]\nA@{label: -}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-dash",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"-\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "-"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "question",
+      "source": "agentflow-beta\nA[Original]\nA@{label: ?}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-question",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"?\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "?"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bareColon",
+      "source": "agentflow-beta\nA[Original]\nA@{label: :}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-bareColon",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \":\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": ":"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket",
+      "source": "agentflow-beta\nA[Original]\nA@{label: a[b]}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-bracket",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"a[b]\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "a[b]"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bangSuffix",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Ready!}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Ready!"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-bangSuffix",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"Ready!\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Ready!"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "ampersandMiddle",
+      "source": "agentflow-beta\nA[Original]\nA@{label: A & B}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A & B"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-ampersandMiddle",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"A & B\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A & B"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "asteriskMiddle",
+      "source": "agentflow-beta\nA[Original]\nA@{label: a*b}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "a*b"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-asteriskMiddle",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"a*b\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "a*b"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "hyphenWord",
+      "source": "agentflow-beta\nA[Original]\nA@{label: -item}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "-item"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-hyphenWord",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"-item\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "-item"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "plainHash",
+      "source": "agentflow-beta\nA[Original]\nA@{label: C#}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "C#"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-plainHash",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"C#\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "C#"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "url",
+      "source": "agentflow-beta\nA[Original]\nA@{label: https://example.test}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "https://example.test"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-url",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"https://example.test\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "https://example.test"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "questionPrefix",
+      "source": "agentflow-beta\nA[Original]\nA@{label: ?value}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "?value"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-questionPrefix",
+      "source": "agentflow-beta\nA[Original]\nA@{label: \"?value\"}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "?value"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "ignored-alias",
+      "source": "agentflow-beta\nA[Original]\nA@{payload: *missing}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "ignored-tag",
+      "source": "agentflow-beta\nA[Original]\nA@{payload: !!str 42}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "ignored-list",
+      "source": "agentflow-beta\nA[Original]\nA@{payload: [one, *missing]}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-list",
+      "source": "agentflow-beta\nA[Original]\nA@{label: [one, *missing]}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "nested-list",
+      "source": "agentflow-beta\nA[Original]\nA@{payload: [one, [two, !tag value]]}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-list",
+      "source": "agentflow-beta\nA[Original]\nA@{label: [\"&title Ready\", \"*missing\", \"!!str 42\"]}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "&title Ready,*missing,!!str 42"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": [
+        "NODE_DATA_COERCED"
+      ]
+    },
+    {
+      "id": "list-colon",
+      "source": "agentflow-beta\nA[Original]\nA@{label: [one, two: three]}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "one,two: three"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": [
+        "NODE_DATA_COERCED"
+      ]
+    },
+    {
+      "id": "list-punctuation",
+      "source": "agentflow-beta\nA[Original]\nA@{label: [a:b, A & B, a*b, Ready!]}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "a:b,A & B,a*b,Ready!"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": [
+        "NODE_DATA_COERCED"
+      ]
+    },
+    {
+      "id": "block-alias",
+      "source": "agentflow-beta\nA[Original]\nA@{\n payload:\n   nested: *missing\n}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-tag",
+      "source": "agentflow-beta\nA[Original]\nA@{\n payload:\n   nested: !!str 42\n}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-sequence",
+      "source": "agentflow-beta\nA[Original]\nA@{\n payload:\n   - one\n   - *missing\n}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-list-map",
+      "source": "agentflow-beta\nA[Original]\nA@{\n payload:\n   - name: one\n     value: !tag value\n}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-quoted",
+      "source": "agentflow-beta\nA[Original]\nA@{\n payload:\n   nested: \"*missing\"\n label: Good\n}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Good"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "literal-block",
+      "source": "agentflow-beta\nA[Original]\nA@{\n label: |-\n   &title Ready\n   *missing\n   !!str 42\n}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "&title Ready\n*missing\n!!str 42"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "label-before-bad",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Changed, payload: *missing}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "shape-before-bad",
+      "source": "agentflow-beta\nA[Original]\nA@{shape: tool, label: Changed, payload: *missing}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Original"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "bracket-before-bad",
+      "source": "agentflow-beta\nA[Original]\nA[Changed]@{payload: *missing}\nB[Recovered]",
+      "error": true,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Changed"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "comment-literal",
+      "source": "agentflow-beta\nA[Original]\nA@{label: Good # !tag &anchor *alias\n}\nB[Recovered]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Good"
+        },
+        {
+          "id": "B",
+          "label": "Recovered"
+        }
+      ],
+      "warnings": []
+    }
+  ]
+}

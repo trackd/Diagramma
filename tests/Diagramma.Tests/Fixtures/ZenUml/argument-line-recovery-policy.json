@@ -1,0 +1,161 @@
+{
+  "reference": "13.0.0",
+  "policy": "Keep the local strict missing-argument-closer error while retaining complete following statements. Sources are unchanged. Expected models come from current native parsing with ast, hasBlock and warnings metadata omitted by the existing model projection.",
+  "cases": [
+    {
+      "id": "missingArguments",
+      "source": "zenuml\nApi.run(\nClient->Store: Recover",
+      "hasErrors": true,
+      "policy": "Current native loses the following arrow caption. The expected model comes from the explicit-closer control; original parser input and spans remain unchanged.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": []
+          },
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Store",
+            "label": "Recover"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stereotype-0-4",
+      "source": "zenuml\nApi.read(a <<x\r\n(>> ,b){Store.load()}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "a <<x",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "stereotype-1-4",
+      "source": "zenuml\nnew Entry(a <<x\r\n(>> ,b){Store.load()}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Entry"
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Entry",
+            "args": "a <<x",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "stereotype-2-4",
+      "source": "zenuml\nif(a <<x\r\n(>> ,b){Store.load()}\nEnd.read()",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ]
+      }
+    }
+  ]
+}

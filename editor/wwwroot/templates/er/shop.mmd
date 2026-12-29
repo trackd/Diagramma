@@ -1,0 +1,32 @@
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ ORDER_LINE : contains
+  PRODUCT ||--o{ ORDER_LINE : "is in"
+  PRODUCT ||--|| STOCK : has
+  CUSTOMER {
+    uuid id PK
+    string email UK
+    string name
+  }
+  ORDER {
+    uuid id PK
+    uuid customer_id FK
+    datetime placed_at
+    string state
+  }
+  ORDER_LINE {
+    uuid order_id PK, FK
+    int line PK
+    string sku FK
+    int quantity
+    decimal price "at the time of the order"
+  }
+  PRODUCT {
+    string sku PK
+    string name
+    decimal price
+  }
+  STOCK {
+    string sku PK, FK
+    int on_shelf
+  }

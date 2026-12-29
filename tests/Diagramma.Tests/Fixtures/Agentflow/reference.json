@@ -1,0 +1,5493 @@
+{
+  "schemaVersion": 1,
+  "reference": "13.0.0",
+  "scope": "Initial flow-family pixel subset; not complete Agentflow support",
+  "referenceSources": {
+    "diagram-agentflow-ascii.mjs": "61b02dac7de39bbe579fc75accca1830dec1afdcc4e608b685d5eecbb9bf7657",
+    "diagram-agentflow-language.mjs": "80dc8f43eaee3ca804638c2e4db286d34687c5714d67eadb7185ddbe725816c9",
+    "diagram-agentflow.mjs": "6ca9b8ea01f1aaada161d90008beeed27eebca6ed37248fce138a7a028886b69"
+  },
+  "cases": [
+    {
+      "id": "direction-default",
+      "source": "agentflow-beta\nA[Start] --> B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "direction-TB",
+      "source": "agentflow-beta TB\nA[Start] --> B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "direction-TD",
+      "source": "agentflow-beta TD\nA[Start] --> B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "direction-BT",
+      "source": "agentflow-beta BT\nA[Start] --> B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "BT",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "direction-LR",
+      "source": "agentflow-beta LR\nA[Start] --> B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "direction-RL",
+      "source": "agentflow-beta RL\nA[Start] --> B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "RL",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "role-task",
+      "source": "agentflow-beta\nA@{ shape: task, label: Work }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "role-tool",
+      "source": "agentflow-beta\nA@{ shape: tool, label: Work }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "fr-rect",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "role-input",
+      "source": "agentflow-beta\nA@{ shape: input, label: Work }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "lean-r",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "role-decision",
+      "source": "agentflow-beta\nA@{ shape: decision, label: Work }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "diam",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "role-action",
+      "source": "agentflow-beta\nA@{ shape: action, label: Work }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "hex",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "bracket-task",
+      "source": "agentflow-beta\nA[Work]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "bracket-tool",
+      "source": "agentflow-beta\nA[[Work]]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "fr-rect",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "bracket-input",
+      "source": "agentflow-beta\nA[/Work/]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "lean-r",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "bracket-decision",
+      "source": "agentflow-beta\nA{Work}",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "diam",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "bracket-action",
+      "source": "agentflow-beta\nA{{Work}}",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Work",
+            "shape": "hex",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "edge-sequence",
+      "source": "agentflow-beta\nA[Start] --> B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge-failure",
+      "source": "agentflow-beta\nA[Start] --x B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "failure"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "failure"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge-reference",
+      "source": "agentflow-beta\nA[Start] -.- B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "reference"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "reference"
+          }
+        ]
+      }
+    },
+    {
+      "id": "named-flow",
+      "source": "agentflow-beta LR\nflow work[Work]\n A[Start] --> B{Ready}\n B --x C[Failed]\n B -.- D[Reference]\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Ready",
+            "shape": "diam",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "C",
+            "label": "Failed",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "D",
+            "label": "Reference",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "",
+            "semantic": "failure"
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "",
+            "semantic": "reference"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Ready"
+          },
+          {
+            "id": "C",
+            "label": "Failed"
+          },
+          {
+            "id": "D",
+            "label": "Reference"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "originalFrom": "B",
+            "originalTo": "C",
+            "label": "",
+            "semantic": "failure"
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "originalFrom": "B",
+            "originalTo": "D",
+            "label": "",
+            "semantic": "reference"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nested-flows",
+      "source": "agentflow-beta\nflow outer[Outer]\n flow inner[Inner]\n A[Task]\n end\n B[Finish]\n A --> B\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": "inner",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": "outer",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "inner",
+            "title": "Inner",
+            "collapsed": false,
+            "parent": "outer",
+            "collapsedInto": null
+          },
+          {
+            "id": "outer",
+            "title": "Outer",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Task"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "inner",
+            "label": "Inner"
+          },
+          {
+            "id": "outer",
+            "label": "Outer"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow-direction",
+      "source": "agentflow-beta\nflow work[Work]\n direction LR\n A --> B\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fanout",
+      "source": "agentflow-beta\nA --> B & C\n B --x D\n C -.- D",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "D",
+            "label": "D",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "",
+            "semantic": "failure"
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "label": "",
+            "semantic": "reference"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          },
+          {
+            "id": "C",
+            "label": "C"
+          },
+          {
+            "id": "D",
+            "label": "D"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "originalFrom": "A",
+            "originalTo": "C",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "originalFrom": "B",
+            "originalTo": "D",
+            "label": "",
+            "semantic": "failure"
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "originalFrom": "C",
+            "originalTo": "D",
+            "label": "",
+            "semantic": "reference"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edge-label",
+      "source": "agentflow-beta\nA -->|Accepted| B\n B --x|Failed| C",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Accepted",
+            "semantic": "sequence"
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Failed",
+            "semantic": "failure"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          },
+          {
+            "id": "C",
+            "label": "C"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "Accepted",
+            "semantic": "sequence"
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "originalFrom": "B",
+            "originalTo": "C",
+            "label": "Failed",
+            "semantic": "failure"
+          }
+        ]
+      }
+    },
+    {
+      "id": "styles",
+      "source": "agentflow-beta\nA[Start]:::task --> B[End]\nclassDef task fill:#123456,color:#ffffff\nstyle B fill:#654321",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "End",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "End"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metadata",
+      "source": "agentflow-beta\naccTitle: Workflow\naccDescr: A readable process\nA[Start] --> B[Finish]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Start"
+          },
+          {
+            "id": "B",
+            "label": "Finish"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-edge",
+      "source": "agentflow-beta\nA ==> B",
+      "expected": {
+        "errors": 1,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "unclosed-flow",
+      "source": "agentflow-beta\nflow work[Work]\nA --> B",
+      "expected": {
+        "errors": 1,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-node",
+      "source": "agentflow-beta\nA -->",
+      "expected": {
+        "errors": 1,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "connector",
+      "source": "agentflow-beta\nconnector service[External service]\nA[Task] --> service",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "service",
+            "label": "External service",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "service",
+            "label": "External service"
+          },
+          {
+            "id": "A",
+            "label": "Task"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "service",
+            "originalFrom": "A",
+            "originalTo": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-inside-flow",
+      "source": "agentflow-beta\nflow work[Work]\n connector service[External service]\n A --> service\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "service",
+            "label": "External service",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "service",
+            "label": "External service"
+          },
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "service",
+            "originalFrom": "A",
+            "originalTo": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-after-reference",
+      "source": "agentflow-beta\nA --> service\nconnector service[External service]",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "AGENTFLOW_CONNECTOR_REPLACED"
+        ],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "service",
+            "label": "External service",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "service",
+            "label": "External service"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "service",
+            "originalFrom": "A",
+            "originalTo": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-metadata",
+      "source": "agentflow-beta\nconnector service[External service]@{ system: billing }\nA --> service",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "service",
+            "label": "External service",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "service",
+            "label": "External service"
+          },
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "service",
+            "originalFrom": "A",
+            "originalTo": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "global-before-flow",
+      "source": "agentflow-beta\nglobal\n shared[Shared]\nend\nflow work[Work]\n shared --> A[Task]\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "shared",
+            "label": "Shared",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": true,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "shared",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "shared",
+            "label": "Shared"
+          },
+          {
+            "id": "A",
+            "label": "Task"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "shared",
+            "to": "A",
+            "originalFrom": "shared",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "global-after-flow",
+      "source": "agentflow-beta\nflow work[Work]\n A[Task] --> shared[Shared]\nend\nglobal\n shared\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "shared",
+            "label": "Shared",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": true,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "shared",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Task"
+          },
+          {
+            "id": "shared",
+            "label": "Shared"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "shared",
+            "originalFrom": "A",
+            "originalTo": "shared",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "global-inside-flow",
+      "source": "agentflow-beta\nflow work[Work]\n A[Task]\n global\n shared[Shared]\n end\n A --> shared\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "shared",
+            "label": "Shared",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": true,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "shared",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Task"
+          },
+          {
+            "id": "shared",
+            "label": "Shared"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "shared",
+            "originalFrom": "A",
+            "originalTo": "shared",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "global-connector",
+      "source": "agentflow-beta\nconnector service[External service]\nflow work[Work]\n A --> service\nend\nglobal\n service\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "service",
+            "label": "External service",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": true,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "service",
+            "label": "External service"
+          },
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "service",
+            "originalFrom": "A",
+            "originalTo": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\n A[Hidden start] --> B[Hidden end]\nend\nC[Outside] --> A\nB --x D[Failure]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden start",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "B",
+            "label": "Hidden end",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "C",
+            "label": "Outside",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "D",
+            "label": "Failure",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "",
+            "semantic": "failure"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "C",
+            "label": "Outside"
+          },
+          {
+            "id": "D",
+            "label": "Failure"
+          },
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "C",
+            "to": "work",
+            "originalFrom": "C",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "work",
+            "to": "D",
+            "originalFrom": "B",
+            "originalTo": "D",
+            "label": "",
+            "semantic": "failure"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-after-end",
+      "source": "agentflow-beta\nflow work[Work]\n A[Hidden start] --> B[Hidden end]\nend\nwork@{ view: collapsed }\nC[Outside] --> A",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden start",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "B",
+            "label": "Hidden end",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "C",
+            "label": "Outside",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "C",
+            "label": "Outside"
+          },
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "C",
+            "to": "work",
+            "originalFrom": "C",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-nested",
+      "source": "agentflow-beta\nflow outer[Outer]@{ view: collapsed }\n flow inner[Inner]@{ view: collapsed }\n A[Hidden]\n end\n B[Also hidden]\nend\nC[Outside] --> A",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": "outer"
+          },
+          {
+            "id": "B",
+            "label": "Also hidden",
+            "shape": "rounded",
+            "parent": "outer",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "outer"
+          },
+          {
+            "id": "C",
+            "label": "Outside",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "C",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "inner",
+            "title": "Inner",
+            "collapsed": true,
+            "parent": "outer",
+            "collapsedInto": "outer"
+          },
+          {
+            "id": "outer",
+            "title": "Outer",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "C",
+            "label": "Outside"
+          },
+          {
+            "id": "outer",
+            "label": "Outer"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "C",
+            "to": "outer",
+            "originalFrom": "C",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-inner",
+      "source": "agentflow-beta\nflow outer[Outer]\n flow inner[Inner]@{ view: collapsed }\n A[Hidden]\n end\n B[Visible]\n A --> B\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden",
+            "shape": "rounded",
+            "parent": "inner",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "inner"
+          },
+          {
+            "id": "B",
+            "label": "Visible",
+            "shape": "rounded",
+            "parent": "outer",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "inner",
+            "title": "Inner",
+            "collapsed": true,
+            "parent": "outer",
+            "collapsedInto": null
+          },
+          {
+            "id": "outer",
+            "title": "Outer",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "B",
+            "label": "Visible"
+          },
+          {
+            "id": "inner",
+            "label": "Inner"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "outer",
+            "label": "Outer"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "inner",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-internal-self",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\n A[Hidden] --> A\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "work",
+            "to": "work",
+            "originalFrom": "A",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-cross-card",
+      "source": "agentflow-beta\nflow left[Left]@{ view: collapsed }\n A[Hidden left]\nend\nflow right[Right]@{ view: collapsed }\n B[Hidden right]\nend\nA -.- B",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden left",
+            "shape": "rounded",
+            "parent": "left",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "left"
+          },
+          {
+            "id": "B",
+            "label": "Hidden right",
+            "shape": "rounded",
+            "parent": "right",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "right"
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "reference"
+          }
+        ],
+        "flows": [
+          {
+            "id": "left",
+            "title": "Left",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          },
+          {
+            "id": "right",
+            "title": "Right",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "left",
+            "label": "Left"
+          },
+          {
+            "id": "right",
+            "label": "Right"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "left",
+            "to": "right",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "reference"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-global",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\n A[Hidden] --> shared[Shared]\nend\nglobal\n shared\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "shared",
+            "label": "Shared",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": true,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "shared",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "shared",
+            "label": "Shared"
+          },
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "work",
+            "to": "shared",
+            "originalFrom": "A",
+            "originalTo": "shared",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-source-linkstyle",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\n A[Hidden start] --> B[Hidden end]\nend\nB --> C[Outside]\nlinkStyle 1 stroke:#123456",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden start",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "B",
+            "label": "Hidden end",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "C",
+            "label": "Outside",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "C",
+            "label": "Outside"
+          },
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "work",
+            "to": "C",
+            "originalFrom": "B",
+            "originalTo": "C",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "refdoc",
+      "source": "agentflow-beta\nA@{ shape: refdoc, label: Reference document } --> B[Task]",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Reference document",
+            "shape": "lin-doc",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Reference document"
+          },
+          {
+            "id": "B",
+            "label": "Task"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "refdoc-alias",
+      "source": "agentflow-beta\nA@{ shape: lin-doc, label: Reference document }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Reference document",
+            "shape": "lin-doc",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Reference document"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "refdoc-long-alias",
+      "source": "agentflow-beta\nA@{ shape: lined-document, label: Reference document }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Reference document",
+            "shape": "lin-doc",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Reference document"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "unclosed-global",
+      "source": "agentflow-beta\nglobal\nA",
+      "expected": {
+        "errors": 1,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": true,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "connector-bare",
+      "source": "agentflow-beta\nconnector service\nA --> service",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "service",
+            "label": "service",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "service",
+            "label": "service"
+          },
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "service",
+            "originalFrom": "A",
+            "originalTo": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-repeated",
+      "source": "agentflow-beta\nconnector service[First]\nconnector service[Last]\nA --> service",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "service",
+            "label": "Last",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "service",
+            "label": "Last"
+          },
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "service",
+            "originalFrom": "A",
+            "originalTo": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-reserved-id",
+      "source": "agentflow-beta\nconnector connectors[Integrations]\nA --> connectors",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "connectors",
+            "label": "Integrations",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "connectors",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "connectors",
+            "label": "Integrations"
+          },
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "connectors",
+            "originalFrom": "A",
+            "originalTo": "connectors",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow-reserved-id",
+      "source": "agentflow-beta\nflow connectors[Integrations]\n A --> B\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "connectors",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "connectors",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "connectors",
+            "title": "Integrations",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "connectors",
+            "label": "Integrations"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-replaces-metadata",
+      "source": "agentflow-beta\nservice@{ shape: tool, label: Old }\nservice:::old\nclassDef old fill:#ff0000\nconnector service[New]\nA --> service",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "AGENTFLOW_CONNECTOR_REPLACED"
+        ],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "service",
+            "label": "New",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "service",
+            "label": "New"
+          },
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "service",
+            "originalFrom": "A",
+            "originalTo": "service",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "global-fanout",
+      "source": "agentflow-beta\nflow work[Work]\n A --> B\nend\nglobal\n A --> B & C\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": true,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": true,
+            "collapsedInto": null
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": true,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          },
+          {
+            "id": "C",
+            "label": "C"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "originalFrom": "A",
+            "originalTo": "C",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "global-nested-flow",
+      "source": "agentflow-beta\nglobal\n flow work[Work]\n A --> B\n end\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-outer-expanded-inner",
+      "source": "agentflow-beta\nflow outer[Outer]@{ view: collapsed }\n flow inner[Inner]\n A[Hidden]\n end\nend\nB[Outside] --> A",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": "outer"
+          },
+          {
+            "id": "B",
+            "label": "Outside",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "B",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "inner",
+            "title": "Inner",
+            "collapsed": false,
+            "parent": "outer",
+            "collapsedInto": "outer"
+          },
+          {
+            "id": "outer",
+            "title": "Outer",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "B",
+            "label": "Outside"
+          },
+          {
+            "id": "outer",
+            "label": "Outer"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "B",
+            "to": "outer",
+            "originalFrom": "B",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-empty",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [],
+        "edges": [],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "collapsed-then-expanded",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\n A --> B\nend\nwork@{ view: expanded }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "refdoc-hidden",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\n A@{ shape: refdoc, label: Hidden document }\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden document",
+            "shape": "lin-doc",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          }
+        ],
+        "edges": [],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "metadata-before-flow",
+      "source": "agentflow-beta\nwork@{ view: collapsed, shape: tool, label: Old }\nflow work[Work]\n A --> B\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "AGENTFLOW_METADATA_DROPPED"
+        ],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow-reopened",
+      "source": "agentflow-beta\nflow work[First]\n A[Start]\nend\nflow work[Last]@{ view: collapsed }\n B[Finish]\n A --> B\nend\nC[Outside] --> A",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Start",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "B",
+            "label": "Finish",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "C",
+            "label": "Outside",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Last",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "C",
+            "label": "Outside"
+          },
+          {
+            "id": "work",
+            "label": "Last"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "C",
+            "to": "work",
+            "originalFrom": "C",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "collapsed-forward-reference-inside-parent",
+      "source": "agentflow-beta\nflow outer[Outer]\n C[Outside] --> A\n flow inner[Inner]@{ view: collapsed }\n A[Hidden] --> B[Also hidden]\n end\n B --> D[Result]\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "C",
+            "label": "Outside",
+            "shape": "rounded",
+            "parent": "outer",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "Hidden",
+            "shape": "rounded",
+            "parent": "inner",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "inner"
+          },
+          {
+            "id": "B",
+            "label": "Also hidden",
+            "shape": "rounded",
+            "parent": "inner",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "inner"
+          },
+          {
+            "id": "D",
+            "label": "Result",
+            "shape": "rounded",
+            "parent": "outer",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "C",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "inner",
+            "title": "Inner",
+            "collapsed": true,
+            "parent": "outer",
+            "collapsedInto": null
+          },
+          {
+            "id": "outer",
+            "title": "Outer",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "C",
+            "label": "Outside"
+          },
+          {
+            "id": "D",
+            "label": "Result"
+          },
+          {
+            "id": "inner",
+            "label": "Inner"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "outer",
+            "label": "Outer"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "C",
+            "to": "inner",
+            "originalFrom": "C",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "inner",
+            "to": "D",
+            "originalFrom": "B",
+            "originalTo": "D",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-closed-flow-keeps-members",
+      "source": "agentflow-beta\nA[Shared]\nflow first[First]\n A --> B\nend\nflow second[Second]\n A --> C\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Shared",
+            "shape": "rounded",
+            "parent": "first",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "first",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "shape": "rounded",
+            "parent": "second",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "first",
+            "title": "First",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Shared"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          },
+          {
+            "id": "C",
+            "label": "C"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "first",
+            "label": "First"
+          },
+          {
+            "id": "second",
+            "label": "Second"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "originalFrom": "A",
+            "originalTo": "C",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metadata-single-quotes",
+      "source": "agentflow-beta\nA@{ shape: 'task', label: 'Review, ship' }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Review, ship",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Review, ship"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "metadata-quoted-collapse",
+      "source": "agentflow-beta\nflow work[Work]@{ view: 'collapsed' }\n A[Hidden]\nend\nB[Outside] --> A",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden",
+            "shape": "rounded",
+            "parent": "work",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "work"
+          },
+          {
+            "id": "B",
+            "label": "Outside",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "B",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "work",
+            "title": "Work",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "B",
+            "label": "Outside"
+          },
+          {
+            "id": "work",
+            "label": "Work"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "B",
+            "to": "work",
+            "originalFrom": "B",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metadata-nested-map",
+      "source": "agentflow-beta\nA@{ label: Task, payload: { count: 2, tags: [one, two] } }",
+      "expected": {
+        "errors": 2,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "metadata-repeated-blocks",
+      "source": "agentflow-beta\nA@{ label: First }@{ label: Last, shape: task }",
+      "expected": {
+        "errors": 1,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "cross-flow-membership",
+      "source": "agentflow-beta\nflow first[First]\n A[Task]\nend\nflow second[Second]\n first\n B[Result]\nend\nA --> B",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": "first",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Result",
+            "shape": "rounded",
+            "parent": "second",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "first",
+            "title": "First",
+            "collapsed": false,
+            "parent": "second",
+            "collapsedInto": null
+          },
+          {
+            "id": "second",
+            "title": "Second",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Task"
+          },
+          {
+            "id": "B",
+            "label": "Result"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "first",
+            "label": "First"
+          },
+          {
+            "id": "second",
+            "label": "Second"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "containment-cycle",
+      "source": "agentflow-beta\nflow outer[Outer]\n flow inner[Inner]\n outer\n A[Task]\n end\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CONTAINMENT_VIOLATION"
+        ],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": "inner",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [
+          {
+            "id": "inner",
+            "title": "Inner",
+            "collapsed": false,
+            "parent": "outer",
+            "collapsedInto": null
+          },
+          {
+            "id": "outer",
+            "title": "Outer",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Task"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "inner",
+            "label": "Inner"
+          },
+          {
+            "id": "outer",
+            "label": "Outer"
+          }
+        ],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "containment-reopened-cycle",
+      "source": "agentflow-beta\nflow one[One]\n A\nend\nflow two[Two]\n B\nend\nflow one[One]\n two\nend\nflow two[Two]\n one\nend\nA --> B",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CONTAINMENT_VIOLATION"
+        ],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "one",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "two",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "one",
+            "title": "One",
+            "collapsed": false,
+            "parent": "two",
+            "collapsedInto": null
+          },
+          {
+            "id": "two",
+            "title": "Two",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "one",
+            "label": "One"
+          },
+          {
+            "id": "two",
+            "label": "Two"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "containment-collapsed-cycle",
+      "source": "agentflow-beta\nflow outer[Outer]\n flow inner[Inner]@{ view: collapsed }\n outer\n A[Hidden]\n end\nend\nB[Outside] --> A",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Hidden",
+            "shape": "rounded",
+            "parent": "inner",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "inner"
+          },
+          {
+            "id": "B",
+            "label": "Outside",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "B",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "inner",
+            "title": "Inner",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          },
+          {
+            "id": "outer",
+            "title": "Outer",
+            "collapsed": false,
+            "parent": "inner",
+            "collapsedInto": "inner"
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "B",
+            "label": "Outside"
+          },
+          {
+            "id": "inner",
+            "label": "Inner"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "B",
+            "to": "inner",
+            "originalFrom": "B",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metadata-array",
+      "source": "agentflow-beta\nA@{ label: Task, tags: [one, [two, three]] }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Task"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "metadata-literal-braces",
+      "source": "agentflow-beta\nA@{ label: Task, payload: \"{ count: 2 }\" }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Task",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Task"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "metadata-multiline",
+      "source": "agentflow-beta\nA@{\n shape: task\n label: 'Review, ship'\n tags: [one, two]\n}",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Review, ship",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Review, ship"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "metadata-view-ignored",
+      "source": "agentflow-beta\nA@{ view: collapsed } --> B@{ view: expanded }",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "AGENTFLOW_VIEW_IGNORED"
+        ],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-warning-group",
+      "source": "agentflow-beta\nA --> B\nconnector A[Service A]\nconnector B[Service B]",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "AGENTFLOW_CONNECTOR_REPLACED"
+        ],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Service A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "Service B",
+            "shape": "rounded",
+            "parent": null,
+            "connector": true,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Service A"
+          },
+          {
+            "id": "B",
+            "label": "Service B"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "containment-two-cycles",
+      "source": "agentflow-beta\nflow one[One]\n flow two[Two]\n one\n A\n end\nend\nflow three[Three]\n flow four[Four]\n three\n B\n end\nend\nA --> B",
+      "expected": {
+        "errors": 0,
+        "warnings": [
+          "CONTAINMENT_VIOLATION",
+          "CONTAINMENT_VIOLATION"
+        ],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "two",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "four",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "two",
+            "title": "Two",
+            "collapsed": false,
+            "parent": "one",
+            "collapsedInto": null
+          },
+          {
+            "id": "one",
+            "title": "One",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          },
+          {
+            "id": "four",
+            "title": "Four",
+            "collapsed": false,
+            "parent": "three",
+            "collapsedInto": null
+          },
+          {
+            "id": "three",
+            "title": "Three",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "two",
+            "label": "Two"
+          },
+          {
+            "id": "one",
+            "label": "One"
+          },
+          {
+            "id": "four",
+            "label": "Four"
+          },
+          {
+            "id": "three",
+            "label": "Three"
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-flow",
+      "source": "agentflow-beta\nflow\n A --> B\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "subGraph0",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "subGraph0",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "subGraph0",
+            "title": "",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "subGraph0",
+            "label": ""
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "A",
+            "to": "B",
+            "originalFrom": "A",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-after-named",
+      "source": "agentflow-beta\nflow named[Named]\n A\nend\nflow\n B\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "named",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "subGraph1",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [
+          {
+            "id": "named",
+            "title": "Named",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          },
+          {
+            "id": "subGraph1",
+            "title": "",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "named",
+            "label": "Named"
+          },
+          {
+            "id": "subGraph1",
+            "label": ""
+          }
+        ],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "anonymous-nested",
+      "source": "agentflow-beta\nflow\n flow\n A\n end\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "subGraph0",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [
+          {
+            "id": "subGraph0",
+            "title": "",
+            "collapsed": false,
+            "parent": "subGraph1",
+            "collapsedInto": null
+          },
+          {
+            "id": "subGraph1",
+            "title": "",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "subGraph0",
+            "label": ""
+          },
+          {
+            "id": "subGraph1",
+            "label": ""
+          }
+        ],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "anonymous-reference",
+      "source": "agentflow-beta\nflow\n A\nend\nsubGraph0 --> B",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "subGraph0",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "subGraph0",
+            "title": "",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "subGraph0",
+            "label": ""
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "subGraph0",
+            "to": "B",
+            "originalFrom": "subGraph0",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-collapsed",
+      "source": "agentflow-beta\nflow\n A --> B\nend\nsubGraph0@{ view: 'collapsed' }\nC --> A",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "subGraph0",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "subGraph0"
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "subGraph0",
+            "connector": false,
+            "global": false,
+            "collapsedInto": "subGraph0"
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "subGraph0",
+            "title": "",
+            "collapsed": true,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "C",
+            "label": "C"
+          },
+          {
+            "id": "subGraph0",
+            "label": ""
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": [
+          {
+            "from": "C",
+            "to": "subGraph0",
+            "originalFrom": "C",
+            "originalTo": "A",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-id-collision",
+      "source": "agentflow-beta\nsubGraph0[Old] --> B\nflow\n A\nend\nC --> subGraph0",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "subGraph0",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [
+          {
+            "from": "subGraph0",
+            "to": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "C",
+            "to": "subGraph0",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ],
+        "flows": [
+          {
+            "id": "subGraph0",
+            "title": "",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "B",
+            "label": "B"
+          },
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "C",
+            "label": "C"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "subGraph0",
+            "label": ""
+          }
+        ],
+        "visibleEdges": [
+          {
+            "from": "subGraph0",
+            "to": "B",
+            "originalFrom": "subGraph0",
+            "originalTo": "B",
+            "label": "",
+            "semantic": "sequence"
+          },
+          {
+            "from": "C",
+            "to": "subGraph0",
+            "originalFrom": "C",
+            "originalTo": "subGraph0",
+            "label": "",
+            "semantic": "sequence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-after-reopen",
+      "source": "agentflow-beta\nflow named[Named]\n A\nend\nflow named[Named]\n B\nend\nflow\n C\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "named",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "B",
+            "label": "B",
+            "shape": "rounded",
+            "parent": "named",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          },
+          {
+            "id": "C",
+            "label": "C",
+            "shape": "rounded",
+            "parent": "subGraph2",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [
+          {
+            "id": "named",
+            "title": "Named",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          },
+          {
+            "id": "subGraph2",
+            "title": "",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "label": "B"
+          },
+          {
+            "id": "C",
+            "label": "C"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "named",
+            "label": "Named"
+          },
+          {
+            "id": "subGraph2",
+            "label": ""
+          }
+        ],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "flow-quoted-identifier",
+      "source": "agentflow-beta\nflow \"Named flow\"\n A\nend",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "A",
+            "shape": "rounded",
+            "parent": "Named flow",
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [
+          {
+            "id": "Named flow",
+            "title": "",
+            "collapsed": false,
+            "parent": null,
+            "collapsedInto": null
+          }
+        ],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "A"
+          }
+        ],
+        "visibleGroups": [
+          {
+            "id": "Named flow",
+            "label": ""
+          }
+        ],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "label-single-escaped",
+      "source": "agentflow-beta\nA@{ label: 'It''s ready' }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "It's ready",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "It's ready"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "label-double-escaped",
+      "source": "agentflow-beta\nA@{ label: \"Say \\\"hello\\\"\" }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Say \"hello\"",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Say \"hello\""
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "label-double-hex",
+      "source": "agentflow-beta\nA@{ label: \"Code \\x41\" }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Code A",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Code A"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "label-double-unicode",
+      "source": "agentflow-beta\nA@{ label: \"Letter \\u03a9\" }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Letter Ω",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Letter Ω"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    },
+    {
+      "id": "label-double-unicode-scalar",
+      "source": "agentflow-beta\nA@{ label: \"Launch \\U0001f680\" }",
+      "expected": {
+        "errors": 0,
+        "warnings": [],
+        "direction": "TB",
+        "nodes": [
+          {
+            "id": "A",
+            "label": "Launch 🚀",
+            "shape": "rounded",
+            "parent": null,
+            "connector": false,
+            "global": false,
+            "collapsedInto": null
+          }
+        ],
+        "edges": [],
+        "flows": [],
+        "visibleNodes": [
+          {
+            "id": "A",
+            "label": "Launch 🚀"
+          }
+        ],
+        "visibleGroups": [],
+        "visibleEdges": []
+      }
+    }
+  ]
+}

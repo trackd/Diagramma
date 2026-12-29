@@ -1,0 +1,913 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "comment-boundary-original",
+      "source": "zenuml\n@(;d//\n(",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 14,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-word-after",
+      "source": "zenuml\n@(;d//\nNext.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Next",
+            "label": "Next",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Next",
+            "args": "",
+            "comment": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-closed-after",
+      "source": "zenuml\n@(;d//\n)\nNext.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Next",
+            "label": "Next",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Next",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `)`.",
+          "range": {
+            "start": 14,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-comment-text",
+      "source": "zenuml\n@(;d// Note\n(",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 19,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-plain-comment",
+      "source": "zenuml\nd//\n(",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 11,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-plain-comment-text",
+      "source": "zenuml\nd// Note\n(",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 16,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-plain-newline",
+      "source": "zenuml\nd\n(",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 9,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-malformed-open",
+      "source": "zenuml\n(;d//\n(",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 13,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-closed-prefix",
+      "source": "zenuml\n@();d//\n(",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `(`.",
+          "range": {
+            "start": 15,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-block-comment",
+      "source": "zenuml\n@(;d/* Note */\n(",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "d",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed `(` in method arguments; expected `)`.",
+          "range": {
+            "start": 22,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-percent-comment",
+      "source": "zenuml\n@(;d%% Note\n(",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "_STARTER_",
+            "args": "",
+            "method": "d",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed `(` in method arguments; expected `)`.",
+          "range": {
+            "start": 19,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-argument-comment",
+      "source": "zenuml\nApi.read(\n// argument context\nid\n)\nNext.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Next",
+            "label": "Next",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "// argument context\nid",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Next",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "comment-boundary-argument-trailing-comment",
+      "source": "zenuml\nApi.read(id // context\n)\nNext.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Next",
+            "label": "Next",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "id // context",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Next",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "comment-boundary-argument-semi",
+      "source": "zenuml\nApi.read(id; // context\n)\nNext.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Next",
+            "label": "Next",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "id; // context",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Next",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "comment-boundary-recover-no-semi",
+      "source": "zenuml\n@(d// Note\nNext.x()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-recover-after-semi",
+      "source": "zenuml\n@(;@d// Note\nNext.x()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a participant name, got `// Note`.",
+          "range": {
+            "start": 12,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-recover-close",
+      "source": "zenuml\n@(d// Note\n)\nNext.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Next",
+            "label": "Next",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Next",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-failed-assignment",
+      "source": "zenuml\n@(\n;result = d// Note\nNext.x()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a method call or `new` expression, got `d`.",
+          "range": {
+            "start": 20,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-failed-method",
+      "source": "zenuml\n@(;d.// Note\nNext.x()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected a method name after `.`, got `// Note`.",
+          "range": {
+            "start": 12,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-failed-reply",
+      "source": "zenuml\n@(;@return d// Note\nNext.x()",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `->` or `-->` in `@return` message, got `// Note`.",
+          "range": {
+            "start": 19,
+            "end": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-closed-call",
+      "source": "zenuml\n@(;Api.read()// Note\nNext.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Next",
+            "label": "Next",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Next",
+            "args": "",
+            "comment": "Note",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-closed-guard",
+      "source": "zenuml\n@(;if(ready)// Note\n{Next.x()}",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Expected `{` to open a block, got `// Note`.",
+          "range": {
+            "start": 19,
+            "end": 26
+          }
+        },
+        {
+          "severity": "error",
+          "code": "ZENUML_UNEXPECTED_CLOSER",
+          "message": "Unexpected `}` with no matching `{`.",
+          "range": {
+            "start": 36,
+            "end": 37
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-trailing-comment",
+      "source": "zenuml\n@(;d// Note",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "comment-boundary-two-comments",
+      "source": "zenuml\n@(;d// First\n// Second\nNext.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "d",
+            "label": "d",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "Next",
+            "label": "Next",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Next",
+            "args": "",
+            "comment": "First\nSecond",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unexpected `@`.",
+          "range": {
+            "start": 7,
+            "end": 8
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+agentflow-beta LR
+accTitle: Collapsed validation and global integrations
+connector billing[Billing system]
+global
+  billing
+  policy@{ shape: refdoc, label: Shipping policy }
+end
+flow order[Order processing]
+  receive@{ shape: input, label: Receive order } --> A
+  flow validation[Validation]@{ view: collapsed }
+    A[Check order] --> B{Valid?}
+  end
+  B --x rejected[Reject order]
+  B --> billing
+  receive -.- policy
+end

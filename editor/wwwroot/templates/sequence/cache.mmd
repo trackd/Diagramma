@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant App
+  participant Cache
+  participant DB as Database
+  App->>Cache: Get product 42
+  alt Hit
+    Cache-->>App: Product
+  else Miss
+    Cache-->>App: Nothing
+    App->>DB: Read product 42
+    DB-->>App: Product
+    App->>Cache: Keep for 5 minutes
+  end

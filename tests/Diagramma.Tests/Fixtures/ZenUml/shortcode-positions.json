@@ -1,0 +1,583 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "prefix-constructor",
+      "source": "zenuml\nnew [rocket] Api()\nApi.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "emoji": "rocket",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-assigned-constructor",
+      "source": "zenuml\nresult = new [rocket] Api()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "result:Api",
+            "label": "result:Api",
+            "kind": "participant",
+            "emoji": "rocket",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>result:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "result:Api",
+            "args": "",
+            "assignee": "result",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-starter",
+      "source": "zenuml\n@Starter [person] Client\nClient.read()",
+      "hasErrors": false,
+      "model": {
+        "starter": "Client",
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "starter",
+            "emoji": "person",
+            "isStarter": true,
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "Client",
+            "to": "Client",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-group-later",
+      "source": "zenuml\ngroup Public [rocket] Backend {Api}\nApi.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Public [rocket] Backend",
+            "participants": [
+              "Api"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-group-color",
+      "source": "zenuml\ngroup #f00 [rocket] Backend {Api}\nApi.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "color": "#f00",
+            "label": "[rocket] Backend",
+            "participants": [
+              "Api"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-loop-later",
+      "source": "zenuml\nloop Read [rocket] orders {Api.read()}",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "loop",
+            "label": "Read [rocket] orders",
+            "sections": [
+              {
+                "kind": "loop",
+                "label": "Read [rocket] orders",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-loop-tab",
+      "source": "zenuml\nloop [rocket]\tRead {Api.read()}",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "loop",
+            "label": "[rocket] Read",
+            "sections": [
+              {
+                "kind": "loop",
+                "label": "[rocket] Read",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-metadata-tab",
+      "source": "zenuml\n[rocket]\tApi\nApi.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "emoji": "rocket",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-quoted-method",
+      "source": "zenuml\nApi.[rocket] \"read orders\"()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "[rocket]read orders",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-quoted-receiver",
+      "source": "zenuml\n[rocket] \"Public API\".read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Public API",
+            "label": "Public API",
+            "kind": "participant",
+            "emoji": "rocket",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Public API",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-alias",
+      "source": "zenuml\nApi as [rocket] \"Public API\"\nApi.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Public API",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-mid-receiver",
+      "source": "zenuml\nClient-> [rocket] Api: Read",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "emoji": "rocket",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "async",
+            "from": "Client",
+            "to": "Api",
+            "label": "Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-annotation-after",
+      "source": "zenuml\n@Actor [person] Api\nApi.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "actor",
+            "annotator": "Actor",
+            "emoji": "person",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-keyword",
+      "source": "zenuml\n[rocket] loop Read {Api.read()}",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "loop",
+            "label": "Read",
+            "sections": [
+              {
+                "kind": "loop",
+                "label": "Read",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "read",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-nonlatin",
+      "source": "zenuml\n[rocket] Åpi\nÅpi.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Åpi",
+            "label": "Åpi",
+            "kind": "participant",
+            "emoji": "rocket",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Åpi",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-name-space",
+      "source": "zenuml\n[not an icon] Api\nApi.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "emoji": "not an icon",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "prefix-name-tabs",
+      "source": "zenuml\n[not\tan\ticon] Api\nApi.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "emoji": "not\tan\ticon",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    }
+  ],
+  "projection": "Normalized semantic model; native coreRecovery is renderer-adapter metadata and remains in the raw observation evidence."
+}

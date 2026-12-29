@@ -1,0 +1,8 @@
+C4Container
+Person(user, "Customer")
+Container(api, "API", "C#", "Serves requests")
+ContainerDb(db, "Database", "SQL", "Stores orders")
+ContainerQueue(queue, "Queue", "AMQP", "Buffers work")
+Rel(user, api, "Uses")
+Rel(api, db, "Reads")
+Rel(api, queue, "Publishes")

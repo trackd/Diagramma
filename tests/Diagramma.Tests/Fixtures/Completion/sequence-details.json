@@ -1,0 +1,115 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "sequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {}
+    },
+    {
+      "id": "activation",
+      "source": "%%{init: {\"sequence\":{\"activationWidth\":30}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "activationWidth": 30
+      }
+    },
+    {
+      "id": "note",
+      "source": "%%{init: {\"sequence\":{\"noteMargin\":24}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "noteMargin": 24
+      }
+    },
+    {
+      "id": "frames",
+      "source": "%%{init: {\"sequence\":{\"boxMargin\":28,\"boxTextMargin\":16}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "boxMargin": 28,
+        "boxTextMargin": 16
+      }
+    },
+    {
+      "id": "tabs",
+      "source": "%%{init: {\"sequence\":{\"labelBoxWidth\":120,\"labelBoxHeight\":55}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "labelBoxWidth": 120,
+        "labelBoxHeight": 55
+      }
+    },
+    {
+      "id": "square",
+      "source": "%%{init: {\"sequence\":{\"rightAngles\":true}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "rightAngles": true
+      }
+    },
+    {
+      "id": "curved",
+      "source": "%%{init: {\"sequence\":{\"rightAngles\":false}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "rightAngles": false
+      }
+    },
+    {
+      "id": "combined",
+      "source": "%%{init: {\"sequence\":{\"activationWidth\":26,\"noteMargin\":18,\"boxMargin\":22,\"boxTextMargin\":12,\"labelBoxWidth\":100,\"labelBoxHeight\":40,\"rightAngles\":true}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "activationWidth": 26,
+        "noteMargin": 18,
+        "boxMargin": 22,
+        "boxTextMargin": 12,
+        "labelBoxWidth": 100,
+        "labelBoxHeight": 40,
+        "rightAngles": true
+      }
+    },
+    {
+      "id": "zero",
+      "source": "%%{init: {\"sequence\":{\"activationWidth\":0,\"noteMargin\":0,\"boxMargin\":0,\"boxTextMargin\":0,\"labelBoxWidth\":0,\"labelBoxHeight\":0,\"rightAngles\":false}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "activationWidth": 0,
+        "noteMargin": 0,
+        "boxMargin": 0,
+        "boxTextMargin": 0,
+        "labelBoxWidth": 0,
+        "labelBoxHeight": 0,
+        "rightAngles": false
+      }
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  sequence:\n    activationWidth: 26\n    noteMargin: 18\n    boxMargin: 22\n    boxTextMargin: 12\n    labelBoxWidth: 100\n    labelBoxHeight: 40\n    rightAngles: true\n---\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "activationWidth": 26,
+        "noteMargin": 18,
+        "boxMargin": 22,
+        "boxTextMargin": 12,
+        "labelBoxWidth": 100,
+        "labelBoxHeight": 40,
+        "rightAngles": true
+      }
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig: {sequence: {activationWidth: 26, noteMargin: 18, rightAngles: true}}\n---\n%%{init: {\"sequence\":{\"noteMargin\":24,\"rightAngles\":false}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "activationWidth": 26,
+        "noteMargin": 24,
+        "rightAngles": false
+      }
+    },
+    {
+      "id": "nullOmitted",
+      "source": "---\nconfig: {sequence: {activationWidth: 26, noteMargin: 18, boxMargin: 22, boxTextMargin: 12, labelBoxWidth: 100, labelBoxHeight: 40, rightAngles: true}}\n---\n%%{init: {\"sequence\":{\"activationWidth\":null,\"noteMargin\":null,\"boxMargin\":null,\"boxTextMargin\":null,\"labelBoxWidth\":null,\"labelBoxHeight\":null,\"rightAngles\":null}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>+B: Request record\nactivate B\nloop Retry request\nNote right of B: Waiting for response\nB->>B: Validate record\nalt Found record\nB-->>A: Return record\nelse No record\nB-->>A: Report missing\nend\nend\ndeactivate B\ndeactivate B",
+      "sequence": {
+        "activationWidth": 26,
+        "noteMargin": 18,
+        "boxMargin": 22,
+        "boxTextMargin": 12,
+        "labelBoxWidth": 100,
+        "labelBoxHeight": 40,
+        "rightAngles": true
+      }
+    }
+  ]
+}

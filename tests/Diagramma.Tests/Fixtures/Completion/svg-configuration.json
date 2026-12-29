@@ -1,0 +1,977 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "architecture-json-false",
+      "type": "architecture",
+      "section": "architecture",
+      "source": "%%{init: {\"architecture\":{\"useMaxWidth\":false}}}%%\narchitecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R --> L:b",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "300"
+    },
+    {
+      "id": "architecture-yaml-false",
+      "type": "architecture",
+      "section": "architecture",
+      "source": "---\nconfig:\n  architecture:\n    useMaxWidth: false\n---\narchitecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R --> L:b",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "300"
+    },
+    {
+      "id": "architecture-json-true",
+      "type": "architecture",
+      "section": "architecture",
+      "source": "%%{init: {\"architecture\":{\"useMaxWidth\":true}}}%%\narchitecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R --> L:b",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "architecture-yaml-true",
+      "type": "architecture",
+      "section": "architecture",
+      "source": "---\nconfig:\n  architecture:\n    useMaxWidth: true\n---\narchitecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R --> L:b",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "block-json-false",
+      "type": "block",
+      "section": "block",
+      "source": "%%{init: {\"block\":{\"useMaxWidth\":false}}}%%\nblock-beta\ncolumns 2\nA[\"Input\"] B[\"Validate\"]\nC[\"Store\"]:2\nA --> B\nB --> C",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "184"
+    },
+    {
+      "id": "block-yaml-false",
+      "type": "block",
+      "section": "block",
+      "source": "---\nconfig:\n  block:\n    useMaxWidth: false\n---\nblock-beta\ncolumns 2\nA[\"Input\"] B[\"Validate\"]\nC[\"Store\"]:2\nA --> B\nB --> C",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "184"
+    },
+    {
+      "id": "block-json-true",
+      "type": "block",
+      "section": "block",
+      "source": "%%{init: {\"block\":{\"useMaxWidth\":true}}}%%\nblock-beta\ncolumns 2\nA[\"Input\"] B[\"Validate\"]\nC[\"Store\"]:2\nA --> B\nB --> C",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "block-yaml-true",
+      "type": "block",
+      "section": "block",
+      "source": "---\nconfig:\n  block:\n    useMaxWidth: true\n---\nblock-beta\ncolumns 2\nA[\"Input\"] B[\"Validate\"]\nC[\"Store\"]:2\nA --> B\nB --> C",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "c4-json-false",
+      "type": "c4",
+      "section": "c4",
+      "source": "%%{init: {\"c4\":{\"useMaxWidth\":false}}}%%\nC4Context\ntitle Delivery\nPerson(user, \"User\", \"Customer\")\nSystem(app, \"Application\", \"Does work\")\nRel(user, app, \"Uses\", \"HTTPS\")",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "632"
+    },
+    {
+      "id": "c4-yaml-false",
+      "type": "c4",
+      "section": "c4",
+      "source": "---\nconfig:\n  c4:\n    useMaxWidth: false\n---\nC4Context\ntitle Delivery\nPerson(user, \"User\", \"Customer\")\nSystem(app, \"Application\", \"Does work\")\nRel(user, app, \"Uses\", \"HTTPS\")",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "632"
+    },
+    {
+      "id": "c4-json-true",
+      "type": "c4",
+      "section": "c4",
+      "source": "%%{init: {\"c4\":{\"useMaxWidth\":true}}}%%\nC4Context\ntitle Delivery\nPerson(user, \"User\", \"Customer\")\nSystem(app, \"Application\", \"Does work\")\nRel(user, app, \"Uses\", \"HTTPS\")",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "c4-yaml-true",
+      "type": "c4",
+      "section": "c4",
+      "source": "---\nconfig:\n  c4:\n    useMaxWidth: true\n---\nC4Context\ntitle Delivery\nPerson(user, \"User\", \"Customer\")\nSystem(app, \"Application\", \"Does work\")\nRel(user, app, \"Uses\", \"HTTPS\")",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "class-json-false",
+      "type": "class",
+      "section": "class",
+      "source": "%%{init: {\"class\":{\"useMaxWidth\":false}}}%%\nclassDiagram\nclass Animal {\n +int age\n +speak() string\n}\nAnimal <|-- Dog\nDog : +run() void",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "141"
+    },
+    {
+      "id": "class-yaml-false",
+      "type": "class",
+      "section": "class",
+      "source": "---\nconfig:\n  class:\n    useMaxWidth: false\n---\nclassDiagram\nclass Animal {\n +int age\n +speak() string\n}\nAnimal <|-- Dog\nDog : +run() void",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "141"
+    },
+    {
+      "id": "class-json-true",
+      "type": "class",
+      "section": "class",
+      "source": "%%{init: {\"class\":{\"useMaxWidth\":true}}}%%\nclassDiagram\nclass Animal {\n +int age\n +speak() string\n}\nAnimal <|-- Dog\nDog : +run() void",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "class-yaml-true",
+      "type": "class",
+      "section": "class",
+      "source": "---\nconfig:\n  class:\n    useMaxWidth: true\n---\nclassDiagram\nclass Animal {\n +int age\n +speak() string\n}\nAnimal <|-- Dog\nDog : +run() void",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "cynefin-json-false",
+      "type": "cynefin",
+      "section": "cynefin",
+      "source": "%%{init: {\"cynefin\":{\"useMaxWidth\":false}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "880"
+    },
+    {
+      "id": "cynefin-yaml-false",
+      "type": "cynefin",
+      "section": "cynefin",
+      "source": "---\nconfig:\n  cynefin:\n    useMaxWidth: false\n---\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "880"
+    },
+    {
+      "id": "cynefin-json-true",
+      "type": "cynefin",
+      "section": "cynefin",
+      "source": "%%{init: {\"cynefin\":{\"useMaxWidth\":true}}}%%\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "cynefin-yaml-true",
+      "type": "cynefin",
+      "section": "cynefin",
+      "source": "---\nconfig:\n  cynefin:\n    useMaxWidth: true\n---\ncynefin-beta\ntitle Decisions\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Investigate\"",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "er-json-false",
+      "type": "er",
+      "section": "er",
+      "source": "%%{init: {\"er\":{\"useMaxWidth\":false}}}%%\nerDiagram\nCUSTOMER ||--o{ ORDER : places",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "151"
+    },
+    {
+      "id": "er-yaml-false",
+      "type": "er",
+      "section": "er",
+      "source": "---\nconfig:\n  er:\n    useMaxWidth: false\n---\nerDiagram\nCUSTOMER ||--o{ ORDER : places",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "151"
+    },
+    {
+      "id": "er-json-true",
+      "type": "er",
+      "section": "er",
+      "source": "%%{init: {\"er\":{\"useMaxWidth\":true}}}%%\nerDiagram\nCUSTOMER ||--o{ ORDER : places",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "er-yaml-true",
+      "type": "er",
+      "section": "er",
+      "source": "---\nconfig:\n  er:\n    useMaxWidth: true\n---\nerDiagram\nCUSTOMER ||--o{ ORDER : places",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "gantt-json-false",
+      "type": "gantt",
+      "section": "gantt",
+      "source": "%%{init: {\"gantt\":{\"useMaxWidth\":false}}}%%\ngantt\ntitle Release\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection Build\nCompile: done, compile, 2026-01-05, 2d\nTest: test, after compile, 3d\nShip: milestone, ship, after test, 0d",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "1200"
+    },
+    {
+      "id": "gantt-yaml-false",
+      "type": "gantt",
+      "section": "gantt",
+      "source": "---\nconfig:\n  gantt:\n    useMaxWidth: false\n---\ngantt\ntitle Release\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection Build\nCompile: done, compile, 2026-01-05, 2d\nTest: test, after compile, 3d\nShip: milestone, ship, after test, 0d",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "1200"
+    },
+    {
+      "id": "gantt-json-true",
+      "type": "gantt",
+      "section": "gantt",
+      "source": "%%{init: {\"gantt\":{\"useMaxWidth\":true}}}%%\ngantt\ntitle Release\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection Build\nCompile: done, compile, 2026-01-05, 2d\nTest: test, after compile, 3d\nShip: milestone, ship, after test, 0d",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "gantt-yaml-true",
+      "type": "gantt",
+      "section": "gantt",
+      "source": "---\nconfig:\n  gantt:\n    useMaxWidth: true\n---\ngantt\ntitle Release\ndateFormat YYYY-MM-DD\ntodayMarker off\nsection Build\nCompile: done, compile, 2026-01-05, 2d\nTest: test, after compile, 3d\nShip: milestone, ship, after test, 0d",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "gitgraph-json-false",
+      "type": "gitgraph",
+      "section": "gitGraph",
+      "source": "%%{init: {\"gitGraph\":{\"useMaxWidth\":false}}}%%\ngitGraph\ncommit id: \"A\" tag: \"v1\"\nbranch develop\ncommit id: \"B\"\ncheckout main\ncommit id: \"C\"\nmerge develop id: \"M\"",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "323"
+    },
+    {
+      "id": "gitgraph-yaml-false",
+      "type": "gitgraph",
+      "section": "gitGraph",
+      "source": "---\nconfig:\n  gitGraph:\n    useMaxWidth: false\n---\ngitGraph\ncommit id: \"A\" tag: \"v1\"\nbranch develop\ncommit id: \"B\"\ncheckout main\ncommit id: \"C\"\nmerge develop id: \"M\"",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "323"
+    },
+    {
+      "id": "gitgraph-json-true",
+      "type": "gitgraph",
+      "section": "gitGraph",
+      "source": "%%{init: {\"gitGraph\":{\"useMaxWidth\":true}}}%%\ngitGraph\ncommit id: \"A\" tag: \"v1\"\nbranch develop\ncommit id: \"B\"\ncheckout main\ncommit id: \"C\"\nmerge develop id: \"M\"",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "gitgraph-yaml-true",
+      "type": "gitgraph",
+      "section": "gitGraph",
+      "source": "---\nconfig:\n  gitGraph:\n    useMaxWidth: true\n---\ngitGraph\ncommit id: \"A\" tag: \"v1\"\nbranch develop\ncommit id: \"B\"\ncheckout main\ncommit id: \"C\"\nmerge develop id: \"M\"",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "ishikawa-json-false",
+      "type": "ishikawa",
+      "section": "ishikawa",
+      "source": "%%{init: {\"ishikawa\":{\"useMaxWidth\":false}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "289"
+    },
+    {
+      "id": "ishikawa-yaml-false",
+      "type": "ishikawa",
+      "section": "ishikawa",
+      "source": "---\nconfig:\n  ishikawa:\n    useMaxWidth: false\n---\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "289"
+    },
+    {
+      "id": "ishikawa-json-true",
+      "type": "ishikawa",
+      "section": "ishikawa",
+      "source": "%%{init: {\"ishikawa\":{\"useMaxWidth\":true}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "ishikawa-yaml-true",
+      "type": "ishikawa",
+      "section": "ishikawa",
+      "source": "---\nconfig:\n  ishikawa:\n    useMaxWidth: true\n---\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "journey-json-false",
+      "type": "journey",
+      "section": "journey",
+      "source": "%%{init: {\"journey\":{\"useMaxWidth\":false}}}%%\njourney\ntitle Delivery\nsection Work\nDesign: 5: Alice, Bob\nBuild: 3: Bob\nsection Release\nShip: 1: Alice",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "838"
+    },
+    {
+      "id": "journey-yaml-false",
+      "type": "journey",
+      "section": "journey",
+      "source": "---\nconfig:\n  journey:\n    useMaxWidth: false\n---\njourney\ntitle Delivery\nsection Work\nDesign: 5: Alice, Bob\nBuild: 3: Bob\nsection Release\nShip: 1: Alice",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "838"
+    },
+    {
+      "id": "journey-json-true",
+      "type": "journey",
+      "section": "journey",
+      "source": "%%{init: {\"journey\":{\"useMaxWidth\":true}}}%%\njourney\ntitle Delivery\nsection Work\nDesign: 5: Alice, Bob\nBuild: 3: Bob\nsection Release\nShip: 1: Alice",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "journey-yaml-true",
+      "type": "journey",
+      "section": "journey",
+      "source": "---\nconfig:\n  journey:\n    useMaxWidth: true\n---\njourney\ntitle Delivery\nsection Work\nDesign: 5: Alice, Bob\nBuild: 3: Bob\nsection Release\nShip: 1: Alice",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "kanban-json-false",
+      "type": "kanban",
+      "section": "kanban",
+      "source": "%%{init: {\"kanban\":{\"useMaxWidth\":false}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "423"
+    },
+    {
+      "id": "kanban-yaml-false",
+      "type": "kanban",
+      "section": "kanban",
+      "source": "---\nconfig:\n  kanban:\n    useMaxWidth: false\n---\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "423"
+    },
+    {
+      "id": "kanban-json-true",
+      "type": "kanban",
+      "section": "kanban",
+      "source": "%%{init: {\"kanban\":{\"useMaxWidth\":true}}}%%\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "kanban-yaml-true",
+      "type": "kanban",
+      "section": "kanban",
+      "source": "---\nconfig:\n  kanban:\n    useMaxWidth: true\n---\nkanban\n  todo[To do]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "mindmap-json-false",
+      "type": "mindmap",
+      "section": "mindmap",
+      "source": "%%{init: {\"mindmap\":{\"useMaxWidth\":false}}}%%\nmindmap\n  root((Project))\n    a[Design]\n      detail[Research]\n    b[Delivery]",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "473"
+    },
+    {
+      "id": "mindmap-yaml-false",
+      "type": "mindmap",
+      "section": "mindmap",
+      "source": "---\nconfig:\n  mindmap:\n    useMaxWidth: false\n---\nmindmap\n  root((Project))\n    a[Design]\n      detail[Research]\n    b[Delivery]",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "473"
+    },
+    {
+      "id": "mindmap-json-true",
+      "type": "mindmap",
+      "section": "mindmap",
+      "source": "%%{init: {\"mindmap\":{\"useMaxWidth\":true}}}%%\nmindmap\n  root((Project))\n    a[Design]\n      detail[Research]\n    b[Delivery]",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "mindmap-yaml-true",
+      "type": "mindmap",
+      "section": "mindmap",
+      "source": "---\nconfig:\n  mindmap:\n    useMaxWidth: true\n---\nmindmap\n  root((Project))\n    a[Design]\n      detail[Research]\n    b[Delivery]",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "packet-json-false",
+      "type": "packet",
+      "section": "packet",
+      "source": "%%{init: {\"packet\":{\"useMaxWidth\":false}}}%%\npacket-beta\ntitle Message\n0-7: \"Header\"\n8-15: \"Flags\"\n16-47: \"Payload\"",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "1026"
+    },
+    {
+      "id": "packet-yaml-false",
+      "type": "packet",
+      "section": "packet",
+      "source": "---\nconfig:\n  packet:\n    useMaxWidth: false\n---\npacket-beta\ntitle Message\n0-7: \"Header\"\n8-15: \"Flags\"\n16-47: \"Payload\"",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "1026"
+    },
+    {
+      "id": "packet-json-true",
+      "type": "packet",
+      "section": "packet",
+      "source": "%%{init: {\"packet\":{\"useMaxWidth\":true}}}%%\npacket-beta\ntitle Message\n0-7: \"Header\"\n8-15: \"Flags\"\n16-47: \"Payload\"",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "packet-yaml-true",
+      "type": "packet",
+      "section": "packet",
+      "source": "---\nconfig:\n  packet:\n    useMaxWidth: true\n---\npacket-beta\ntitle Message\n0-7: \"Header\"\n8-15: \"Flags\"\n16-47: \"Payload\"",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "pie-json-false",
+      "type": "pie",
+      "section": "pie",
+      "source": "%%{init: {\"pie\":{\"useMaxWidth\":false}}}%%\npie showData title Pets\n\"Dogs\": 3\n\"Cats\": 1",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "576"
+    },
+    {
+      "id": "pie-yaml-false",
+      "type": "pie",
+      "section": "pie",
+      "source": "---\nconfig:\n  pie:\n    useMaxWidth: false\n---\npie showData title Pets\n\"Dogs\": 3\n\"Cats\": 1",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "576"
+    },
+    {
+      "id": "pie-json-true",
+      "type": "pie",
+      "section": "pie",
+      "source": "%%{init: {\"pie\":{\"useMaxWidth\":true}}}%%\npie showData title Pets\n\"Dogs\": 3\n\"Cats\": 1",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "pie-yaml-true",
+      "type": "pie",
+      "section": "pie",
+      "source": "---\nconfig:\n  pie:\n    useMaxWidth: true\n---\npie showData title Pets\n\"Dogs\": 3\n\"Cats\": 1",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "quadrant-json-false",
+      "type": "quadrant",
+      "section": "quadrantChart",
+      "source": "%%{init: {\"quadrantChart\":{\"useMaxWidth\":false}}}%%\nquadrantChart\ntitle Priorities\nx-axis Low --> High\ny-axis Weak --> Strong\nquadrant-1 Expand\nquadrant-2 Promote\nquadrant-3 Revisit\nquadrant-4 Improve\nNorth: [0.8, 0.9]\nSouth: [0.2, 0.1]",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "500"
+    },
+    {
+      "id": "quadrant-yaml-false",
+      "type": "quadrant",
+      "section": "quadrantChart",
+      "source": "---\nconfig:\n  quadrantChart:\n    useMaxWidth: false\n---\nquadrantChart\ntitle Priorities\nx-axis Low --> High\ny-axis Weak --> Strong\nquadrant-1 Expand\nquadrant-2 Promote\nquadrant-3 Revisit\nquadrant-4 Improve\nNorth: [0.8, 0.9]\nSouth: [0.2, 0.1]",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "500"
+    },
+    {
+      "id": "quadrant-json-true",
+      "type": "quadrant",
+      "section": "quadrantChart",
+      "source": "%%{init: {\"quadrantChart\":{\"useMaxWidth\":true}}}%%\nquadrantChart\ntitle Priorities\nx-axis Low --> High\ny-axis Weak --> Strong\nquadrant-1 Expand\nquadrant-2 Promote\nquadrant-3 Revisit\nquadrant-4 Improve\nNorth: [0.8, 0.9]\nSouth: [0.2, 0.1]",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "quadrant-yaml-true",
+      "type": "quadrant",
+      "section": "quadrantChart",
+      "source": "---\nconfig:\n  quadrantChart:\n    useMaxWidth: true\n---\nquadrantChart\ntitle Priorities\nx-axis Low --> High\ny-axis Weak --> Strong\nquadrant-1 Expand\nquadrant-2 Promote\nquadrant-3 Revisit\nquadrant-4 Improve\nNorth: [0.8, 0.9]\nSouth: [0.2, 0.1]",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "radar-json-false",
+      "type": "radar",
+      "section": "radar",
+      "source": "%%{init: {\"radar\":{\"useMaxWidth\":false}}}%%\nradar-beta\ntitle Product\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"]\ncurve x[\"Current\"]{3,4,5}\ncurve y[\"Target\"]{5,5,4}",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "700"
+    },
+    {
+      "id": "radar-yaml-false",
+      "type": "radar",
+      "section": "radar",
+      "source": "---\nconfig:\n  radar:\n    useMaxWidth: false\n---\nradar-beta\ntitle Product\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"]\ncurve x[\"Current\"]{3,4,5}\ncurve y[\"Target\"]{5,5,4}",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "700"
+    },
+    {
+      "id": "radar-json-true",
+      "type": "radar",
+      "section": "radar",
+      "source": "%%{init: {\"radar\":{\"useMaxWidth\":true}}}%%\nradar-beta\ntitle Product\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"]\ncurve x[\"Current\"]{3,4,5}\ncurve y[\"Target\"]{5,5,4}",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "radar-yaml-true",
+      "type": "radar",
+      "section": "radar",
+      "source": "---\nconfig:\n  radar:\n    useMaxWidth: true\n---\nradar-beta\ntitle Product\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"]\ncurve x[\"Current\"]{3,4,5}\ncurve y[\"Target\"]{5,5,4}",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "railroad-json-false",
+      "type": "railroad",
+      "section": "railroad",
+      "source": "%%{init: {\"railroad\":{\"useMaxWidth\":false}}}%%\nrailroad-ebnf-beta\nexpr = term, { \"+\", term };\nterm = \"number\" | \"name\";",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "300.81"
+    },
+    {
+      "id": "railroad-yaml-false",
+      "type": "railroad",
+      "section": "railroad",
+      "source": "---\nconfig:\n  railroad:\n    useMaxWidth: false\n---\nrailroad-ebnf-beta\nexpr = term, { \"+\", term };\nterm = \"number\" | \"name\";",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "300.81"
+    },
+    {
+      "id": "railroad-json-true",
+      "type": "railroad",
+      "section": "railroad",
+      "source": "%%{init: {\"railroad\":{\"useMaxWidth\":true}}}%%\nrailroad-ebnf-beta\nexpr = term, { \"+\", term };\nterm = \"number\" | \"name\";",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "railroad-yaml-true",
+      "type": "railroad",
+      "section": "railroad",
+      "source": "---\nconfig:\n  railroad:\n    useMaxWidth: true\n---\nrailroad-ebnf-beta\nexpr = term, { \"+\", term };\nterm = \"number\" | \"name\";",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "requirement-json-false",
+      "type": "requirement",
+      "section": "requirement",
+      "source": "%%{init: {\"requirement\":{\"useMaxWidth\":false}}}%%\nrequirementDiagram\nrequirement Need {\n id: R1\n text: \"Clear behavior\"\n risk: low\n verifymethod: test\n}\nelement System {\n type: \"Application\"\n docref: \"design.md\"\n}\nSystem - satisfies -> Need",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "163"
+    },
+    {
+      "id": "requirement-yaml-false",
+      "type": "requirement",
+      "section": "requirement",
+      "source": "---\nconfig:\n  requirement:\n    useMaxWidth: false\n---\nrequirementDiagram\nrequirement Need {\n id: R1\n text: \"Clear behavior\"\n risk: low\n verifymethod: test\n}\nelement System {\n type: \"Application\"\n docref: \"design.md\"\n}\nSystem - satisfies -> Need",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "163"
+    },
+    {
+      "id": "requirement-json-true",
+      "type": "requirement",
+      "section": "requirement",
+      "source": "%%{init: {\"requirement\":{\"useMaxWidth\":true}}}%%\nrequirementDiagram\nrequirement Need {\n id: R1\n text: \"Clear behavior\"\n risk: low\n verifymethod: test\n}\nelement System {\n type: \"Application\"\n docref: \"design.md\"\n}\nSystem - satisfies -> Need",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "requirement-yaml-true",
+      "type": "requirement",
+      "section": "requirement",
+      "source": "---\nconfig:\n  requirement:\n    useMaxWidth: true\n---\nrequirementDiagram\nrequirement Need {\n id: R1\n text: \"Clear behavior\"\n risk: low\n verifymethod: test\n}\nelement System {\n type: \"Application\"\n docref: \"design.md\"\n}\nSystem - satisfies -> Need",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "sankey-json-false",
+      "type": "sankey",
+      "section": "sankey",
+      "source": "%%{init: {\"sankey\":{\"useMaxWidth\":false}}}%%\nsankey-beta\nSource,Build,10\nBuild,Ship,7\nBuild,Waste,3",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "600"
+    },
+    {
+      "id": "sankey-yaml-false",
+      "type": "sankey",
+      "section": "sankey",
+      "source": "---\nconfig:\n  sankey:\n    useMaxWidth: false\n---\nsankey-beta\nSource,Build,10\nBuild,Ship,7\nBuild,Waste,3",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "600"
+    },
+    {
+      "id": "sankey-json-true",
+      "type": "sankey",
+      "section": "sankey",
+      "source": "%%{init: {\"sankey\":{\"useMaxWidth\":true}}}%%\nsankey-beta\nSource,Build,10\nBuild,Ship,7\nBuild,Waste,3",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "sankey-yaml-true",
+      "type": "sankey",
+      "section": "sankey",
+      "source": "---\nconfig:\n  sankey:\n    useMaxWidth: true\n---\nsankey-beta\nSource,Build,10\nBuild,Ship,7\nBuild,Waste,3",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "state-json-false",
+      "type": "state",
+      "section": "state",
+      "source": "%%{init: {\"state\":{\"useMaxWidth\":false}}}%%\nstateDiagram-v2\n[*] --> Idle\nIdle --> Working: Start\nWorking --> [*]: Finish",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "152"
+    },
+    {
+      "id": "state-yaml-false",
+      "type": "state",
+      "section": "state",
+      "source": "---\nconfig:\n  state:\n    useMaxWidth: false\n---\nstateDiagram-v2\n[*] --> Idle\nIdle --> Working: Start\nWorking --> [*]: Finish",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "152"
+    },
+    {
+      "id": "state-json-true",
+      "type": "state",
+      "section": "state",
+      "source": "%%{init: {\"state\":{\"useMaxWidth\":true}}}%%\nstateDiagram-v2\n[*] --> Idle\nIdle --> Working: Start\nWorking --> [*]: Finish",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "state-yaml-true",
+      "type": "state",
+      "section": "state",
+      "source": "---\nconfig:\n  state:\n    useMaxWidth: true\n---\nstateDiagram-v2\n[*] --> Idle\nIdle --> Working: Start\nWorking --> [*]: Finish",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "timeline-json-false",
+      "type": "timeline",
+      "section": "timeline",
+      "source": "%%{init: {\"timeline\":{\"useMaxWidth\":false}}}%%\ntimeline\ntitle Delivery\n2025 : Design\n2026 : Build : Ship",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "895"
+    },
+    {
+      "id": "timeline-yaml-false",
+      "type": "timeline",
+      "section": "timeline",
+      "source": "---\nconfig:\n  timeline:\n    useMaxWidth: false\n---\ntimeline\ntitle Delivery\n2025 : Design\n2026 : Build : Ship",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "895"
+    },
+    {
+      "id": "timeline-json-true",
+      "type": "timeline",
+      "section": "timeline",
+      "source": "%%{init: {\"timeline\":{\"useMaxWidth\":true}}}%%\ntimeline\ntitle Delivery\n2025 : Design\n2026 : Build : Ship",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "timeline-yaml-true",
+      "type": "timeline",
+      "section": "timeline",
+      "source": "---\nconfig:\n  timeline:\n    useMaxWidth: true\n---\ntimeline\ntitle Delivery\n2025 : Design\n2026 : Build : Ship",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "treemap-json-false",
+      "type": "treemap",
+      "section": "treemap",
+      "source": "%%{init: {\"treemap\":{\"useMaxWidth\":false}}}%%\ntreemap-beta\n\"Products\"\n  \"Hardware\": 30\n  \"Software\"\n    \"Desktop\": 20\n    \"Mobile\": 10",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "998"
+    },
+    {
+      "id": "treemap-yaml-false",
+      "type": "treemap",
+      "section": "treemap",
+      "source": "---\nconfig:\n  treemap:\n    useMaxWidth: false\n---\ntreemap-beta\n\"Products\"\n  \"Hardware\": 30\n  \"Software\"\n    \"Desktop\": 20\n    \"Mobile\": 10",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "998"
+    },
+    {
+      "id": "treemap-json-true",
+      "type": "treemap",
+      "section": "treemap",
+      "source": "%%{init: {\"treemap\":{\"useMaxWidth\":true}}}%%\ntreemap-beta\n\"Products\"\n  \"Hardware\": 30\n  \"Software\"\n    \"Desktop\": 20\n    \"Mobile\": 10",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "treemap-yaml-true",
+      "type": "treemap",
+      "section": "treemap",
+      "source": "---\nconfig:\n  treemap:\n    useMaxWidth: true\n---\ntreemap-beta\n\"Products\"\n  \"Hardware\": 30\n  \"Software\"\n    \"Desktop\": 20\n    \"Mobile\": 10",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "treeview-json-false",
+      "type": "treeview",
+      "section": "treeView",
+      "source": "%%{init: {\"treeView\":{\"useMaxWidth\":false}}}%%\ntreeView-beta\ntitle Project\nProject/\n  src/\n    app.cs\n  README.md",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "135.12"
+    },
+    {
+      "id": "treeview-yaml-false",
+      "type": "treeview",
+      "section": "treeView",
+      "source": "---\nconfig:\n  treeView:\n    useMaxWidth: false\n---\ntreeView-beta\ntitle Project\nProject/\n  src/\n    app.cs\n  README.md",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "135.12"
+    },
+    {
+      "id": "treeview-json-true",
+      "type": "treeview",
+      "section": "treeView",
+      "source": "%%{init: {\"treeView\":{\"useMaxWidth\":true}}}%%\ntreeView-beta\ntitle Project\nProject/\n  src/\n    app.cs\n  README.md",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "treeview-yaml-true",
+      "type": "treeview",
+      "section": "treeView",
+      "source": "---\nconfig:\n  treeView:\n    useMaxWidth: true\n---\ntreeView-beta\ntitle Project\nProject/\n  src/\n    app.cs\n  README.md",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "usecase-json-false",
+      "type": "usecase",
+      "section": "usecase",
+      "source": "%%{init: {\"usecase\":{\"useMaxWidth\":false}}}%%\nusecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\n Checkout(\"Checkout\")\nend\nCustomer --> Browse\nBrowse ..> : include Checkout",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "660"
+    },
+    {
+      "id": "usecase-yaml-false",
+      "type": "usecase",
+      "section": "usecase",
+      "source": "---\nconfig:\n  usecase:\n    useMaxWidth: false\n---\nusecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\n Checkout(\"Checkout\")\nend\nCustomer --> Browse\nBrowse ..> : include Checkout",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "660"
+    },
+    {
+      "id": "usecase-json-true",
+      "type": "usecase",
+      "section": "usecase",
+      "source": "%%{init: {\"usecase\":{\"useMaxWidth\":true}}}%%\nusecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\n Checkout(\"Checkout\")\nend\nCustomer --> Browse\nBrowse ..> : include Checkout",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "usecase-yaml-true",
+      "type": "usecase",
+      "section": "usecase",
+      "source": "---\nconfig:\n  usecase:\n    useMaxWidth: true\n---\nusecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\n Checkout(\"Checkout\")\nend\nCustomer --> Browse\nBrowse ..> : include Checkout",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "venn-json-false",
+      "type": "venn",
+      "section": "venn",
+      "source": "%%{init: {\"venn\":{\"useMaxWidth\":false}}}%%\nvenn-beta\ntitle Interests\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "800"
+    },
+    {
+      "id": "venn-yaml-false",
+      "type": "venn",
+      "section": "venn",
+      "source": "---\nconfig:\n  venn:\n    useMaxWidth: false\n---\nvenn-beta\ntitle Interests\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "800"
+    },
+    {
+      "id": "venn-json-true",
+      "type": "venn",
+      "section": "venn",
+      "source": "%%{init: {\"venn\":{\"useMaxWidth\":true}}}%%\nvenn-beta\ntitle Interests\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "venn-yaml-true",
+      "type": "venn",
+      "section": "venn",
+      "source": "---\nconfig:\n  venn:\n    useMaxWidth: true\n---\nvenn-beta\ntitle Interests\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "wardley-json-false",
+      "type": "wardley",
+      "section": "wardley-beta",
+      "source": "%%{init: {\"wardley-beta\":{\"useMaxWidth\":false}}}%%\nwardley-beta\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "900"
+    },
+    {
+      "id": "wardley-yaml-false",
+      "type": "wardley",
+      "section": "wardley-beta",
+      "source": "---\nconfig:\n  wardley-beta:\n    useMaxWidth: false\n---\nwardley-beta\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "900"
+    },
+    {
+      "id": "wardley-json-true",
+      "type": "wardley",
+      "section": "wardley-beta",
+      "source": "%%{init: {\"wardley-beta\":{\"useMaxWidth\":true}}}%%\nwardley-beta\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "wardley-yaml-true",
+      "type": "wardley",
+      "section": "wardley-beta",
+      "source": "---\nconfig:\n  wardley-beta:\n    useMaxWidth: true\n---\nwardley-beta\ntitle Tea\nanchor User [0.95, 0.63]\ncomponent Tea [0.79, 0.61]\ncomponent Kettle [0.43, 0.35]\nUser -> Tea\nTea -> Kettle",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "xychart-json-false",
+      "type": "xychart",
+      "section": "xyChart",
+      "source": "%%{init: {\"xyChart\":{\"useMaxWidth\":false}}}%%\nxychart-beta\ntitle Throughput\nx-axis [Jan, Feb, Mar]\ny-axis \"Operations\" 0 --> 100\nbar [40,65,90]\nline [50,70,95]",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "701"
+    },
+    {
+      "id": "xychart-yaml-false",
+      "type": "xychart",
+      "section": "xyChart",
+      "source": "---\nconfig:\n  xyChart:\n    useMaxWidth: false\n---\nxychart-beta\ntitle Throughput\nx-axis [Jan, Feb, Mar]\ny-axis \"Operations\" 0 --> 100\nbar [40,65,90]\nline [50,70,95]",
+      "responsive": false,
+      "effective": false,
+      "referenceWidth": "701"
+    },
+    {
+      "id": "xychart-json-true",
+      "type": "xychart",
+      "section": "xyChart",
+      "source": "%%{init: {\"xyChart\":{\"useMaxWidth\":true}}}%%\nxychart-beta\ntitle Throughput\nx-axis [Jan, Feb, Mar]\ny-axis \"Operations\" 0 --> 100\nbar [40,65,90]\nline [50,70,95]",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    },
+    {
+      "id": "xychart-yaml-true",
+      "type": "xychart",
+      "section": "xyChart",
+      "source": "---\nconfig:\n  xyChart:\n    useMaxWidth: true\n---\nxychart-beta\ntitle Throughput\nx-axis [Jan, Feb, Mar]\ny-axis \"Operations\" 0 --> 100\nbar [40,65,90]\nline [50,70,95]",
+      "responsive": true,
+      "effective": true,
+      "referenceWidth": "100%"
+    }
+  ]
+}

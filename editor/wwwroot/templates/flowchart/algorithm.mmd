@@ -1,0 +1,13 @@
+flowchart TD
+  start([Start]) --> init["low = 0, high = n - 1"]
+  init --> check{low <= high?}
+  check -->|No| none[/Not found/]
+  check -->|Yes| mid["mid = (low + high) / 2"]
+  mid --> equal{Is it the one?}
+  equal -->|Yes| found[/Return mid/]
+  equal -->|Too small| right["low = mid + 1"]
+  equal -->|Too large| left["high = mid - 1"]
+  right --> check
+  left --> check
+  found --> stop([End])
+  none --> stop

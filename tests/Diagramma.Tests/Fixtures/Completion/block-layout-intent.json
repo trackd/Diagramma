@@ -1,0 +1,45 @@
+{
+  "reference": "https://mermaid.js.org/syntax/block.html",
+  "purpose": "Documented authored-grid semantics, independent of native SVG geometry. Sources below are verbatim documentation examples; expectations describe their meaning.",
+  "cases": [
+    {
+      "id": "documented-spaced-link",
+      "section": "Text on Links",
+      "source": "block\n  A space:2 B\n  A-- \"X\" -->B\n",
+      "intent": "A and B occupy separate grid cells with two empty cells between them. X labels the directed connection from A to B.",
+      "rows": [["A", "B"]],
+      "edges": [["A", "B", "X"]]
+    },
+    {
+      "id": "documented-column-wrap",
+      "section": "Defining the number of columns to use",
+      "source": "block\n  columns 3\n  a b c d\n",
+      "intent": "a, b and c fill the first row; d starts the second row in the same column as a. Newlines in the source do not define rows.",
+      "rows": [["a", "b", "c"], ["d"]],
+      "aligned": [["a", "d"]],
+      "edges": []
+    },
+    {
+      "id": "documented-nested-spans",
+      "section": "Column Width Dynamics",
+      "source": "block\n  columns 3\n  a:3\n  block:group1:2\n    columns 2\n    h i j k\n  end\n  g\n  block:group2:3\n    l m n o p q r\n  end\n",
+      "intent": "a spans the first row. group1 spans two columns beside g and contains its own two-column grid. group2 spans the final row with an independent automatic grid.",
+      "rows": [["h", "i"], ["j", "k"], ["l", "m", "n", "o", "p", "q", "r"]],
+      "aligned": [["h", "j"], ["i", "k"]],
+      "contains": {"group1": ["h", "i", "j", "k"], "group2": ["l", "m", "n", "o", "p", "q", "r"]},
+      "before": [["a", "group1"], ["group1", "group2"]],
+      "beside": [["group1", "g"]],
+      "edges": []
+    },
+    {
+      "id": "documented-system-architecture",
+      "section": "Practical Examples - System Architecture",
+      "source": "block\n  columns 3\n  Frontend blockArrowId6<[\" \"]>(right) Backend\n  space:2 down<[\" \"]>(down)\n  Disk left<[\" \"]>(left) Database[(\"Database\")]\n\n  classDef front fill:#696,stroke:#333;\n  classDef back fill:#969,stroke:#333;\n  class Frontend front\n  class Backend,Database back\n",
+      "intent": "The frontend sends to the backend; the backend points down to the database; the database points left toward disk. Block arrows are actual authored grid cells, not graph edges.",
+      "rows": [["Frontend", "blockArrowId6", "Backend"], ["Disk", "left", "Database"]],
+      "aligned": [["Backend", "down", "Database"]],
+      "before": [["Backend", "down"], ["down", "Database"]],
+      "edges": []
+    }
+  ]
+}

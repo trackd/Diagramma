@@ -1,0 +1,15 @@
+usecase-beta
+  direction LR
+  actor Customer
+  systemBoundary Shop
+    Browse("Browse")
+    Checkout
+    Review
+    Search
+    Pay
+  end
+  Customer --> Browse
+  Browse --> Checkout
+  Checkout --> Review
+  Review --> Search
+  Search --> Pay

@@ -1,0 +1,28 @@
+<Project Sdk="NetWasm.Sdk/0.17.1">
+  <!-- NetWasm 0.17.1 (a third-party .NET-to-WebAssembly toolchain, not Microsoft's browser-wasm) build of one engine.
+       Restores from the local package cache only (nuget.config). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <Engine Condition="'$(Engine)' == ''">diagramma</Engine>
+    <AssemblyName>netwasm-$(Engine)</AssemblyName>
+    <BaseIntermediateOutputPath>obj/$(Engine)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/$(Engine)/</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+    <DefineConstants>$(DefineConstants);ENGINE_$(Engine.ToUpperInvariant())</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Engines.cs" Link="Engines.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Mermaider" Version="0.20.2" Condition="'$(Engine)' == 'mermaider'" />
+    <PackageReference Include="ChartForgeX.Mermaid" Version="5.5.0" Condition="'$(Engine)' == 'chartforgex'" />
+    <PackageReference Include="Meziantou.Framework.Mermaid" Version="1.0.18" Condition="'$(Engine)' == 'meziantou'" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Mermaid" Version="0.3.0" Condition="'$(Engine)' == 'canvasnet'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Engine)' == 'diagramma'">
+    <ProjectReference Include="../../../../src/Diagramma/Diagramma.csproj" />
+  </ItemGroup>
+</Project>

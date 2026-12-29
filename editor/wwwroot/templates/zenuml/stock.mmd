@@ -1,0 +1,10 @@
+zenuml
+  title Is it in stock?
+  @Actor Clerk
+  Clerk->Stock.find(sku) {
+    if (found) {
+      return shelf
+    } else {
+      Supplier.ask(sku)
+    }
+  }

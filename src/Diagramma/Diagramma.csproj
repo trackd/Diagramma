@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Diagramma</RootNamespace>
+    <PackageId>Diagramma</PackageId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Parses Mermaid diagrams and renders them as SVG, PNG and terminal images (sixel, kitty, iTerm2) in .NET, with no browser or JavaScript. Targets Mermaid 13. Trimming and Native AOT compatible.</Description>
+    <PackageTags>mermaid;diagram;svg;png;terminal</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Rendering\OutlineFont.bin" LogicalName="Diagramma.OutlineFont.bin" />
+    <!-- The project license and the third-party notices travel with the package (see SOURCES.md). -->
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.Liberation.txt" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.Mermaid.txt" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.Pele.txt" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.SvgLinks.txt" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.ThirdParty.txt" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.Unicode.txt" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="Diagramma.Tests" />
+    <!-- Ours, and run from this repository only. Samples and the fonts package see the public API alone. -->
+    <InternalsVisibleTo Include="Diagramma.Benchmarks" />
+    <InternalsVisibleTo Include="Exporter" />
+    <!-- No implicit LINQ: a file that uses it says so, and SourceConventionTests keeps it out of the per-render folders. -->
+    <Using Remove="System.Linq" />
+  </ItemGroup>
+  <!-- The public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+</Project>

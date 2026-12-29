@@ -1,0 +1,13 @@
+usecase-beta
+  direction LR
+  actor Reader
+  actor Librarian
+  systemBoundary "Library system"
+    Search("Search for a book")
+    Borrow("Borrow a book")
+    Register("Add a new book")
+  end
+  Reader --> Search
+  Reader --> Borrow
+  Librarian --> Register
+  Librarian --> Search

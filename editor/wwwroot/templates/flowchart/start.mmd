@@ -1,0 +1,5 @@
+flowchart LR
+  idea([Idea]) --> draft[Write a draft]
+  draft --> ready{Ready?}
+  ready -->|Yes| share[Share it]
+  ready -->|No| draft

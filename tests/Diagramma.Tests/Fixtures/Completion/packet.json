@@ -1,0 +1,425 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "legacy",
+      "source": "packet\n0-7: \"Header\"",
+      "error": false,
+      "model": {
+        "fields": [
+          {
+            "start": 0,
+            "end": 7,
+            "bits": 8,
+            "label": "Header",
+            "astId": "field:0-7"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 0,
+              "end": 7
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "basic",
+      "source": "packet-beta\ntitle Message\n0-7: \"Header\"\n8-15: \"Flags\"\n16-47: \"Payload\"",
+      "error": false,
+      "model": {
+        "fields": [
+          {
+            "start": 0,
+            "end": 7,
+            "bits": 8,
+            "label": "Header",
+            "astId": "field:0-7"
+          },
+          {
+            "start": 8,
+            "end": 15,
+            "bits": 8,
+            "label": "Flags",
+            "astId": "field:8-15"
+          },
+          {
+            "start": 16,
+            "end": 47,
+            "bits": 32,
+            "label": "Payload",
+            "astId": "field:16-47"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 0,
+              "end": 7
+            },
+            {
+              "field": 1,
+              "start": 8,
+              "end": 15
+            },
+            {
+              "field": 2,
+              "start": 16,
+              "end": 31
+            }
+          ],
+          [
+            {
+              "field": 2,
+              "start": 32,
+              "end": 47
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "title": "Message",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "relative",
+      "source": "packet-beta\n+8: \"Header\"\n+16: \"Payload\"",
+      "error": false,
+      "model": {
+        "fields": [
+          {
+            "start": 0,
+            "end": 7,
+            "bits": 8,
+            "label": "Header",
+            "astId": "field:0-7"
+          },
+          {
+            "start": 8,
+            "end": 23,
+            "bits": 16,
+            "label": "Payload",
+            "astId": "field:8-23"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 0,
+              "end": 7
+            },
+            {
+              "field": 1,
+              "start": 8,
+              "end": 23
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "single",
+      "source": "packet-beta\n0: \"Flag\"\n1-7: \"Rest\"",
+      "error": false,
+      "model": {
+        "fields": [
+          {
+            "start": 0,
+            "end": 0,
+            "bits": 1,
+            "label": "Flag",
+            "astId": "field:0-0"
+          },
+          {
+            "start": 1,
+            "end": 7,
+            "bits": 7,
+            "label": "Rest",
+            "astId": "field:1-7"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 0,
+              "end": 0
+            },
+            {
+              "field": 1,
+              "start": 1,
+              "end": 7
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "gap",
+      "source": "packet-beta\n0-7: \"First\"\n16-23: \"Last\"",
+      "error": true,
+      "model": {
+        "fields": [
+          {
+            "start": 0,
+            "end": 7,
+            "bits": 8,
+            "label": "First",
+            "astId": "field:0-7"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 0,
+              "end": 7
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "overlap",
+      "source": "packet-beta\n0-7: \"First\"\n4-10: \"Overlap\"",
+      "error": true,
+      "model": {
+        "fields": [
+          {
+            "start": 0,
+            "end": 7,
+            "bits": 8,
+            "label": "First",
+            "astId": "field:0-7"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 0,
+              "end": 7
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "reverse",
+      "source": "packet-beta\n7-0: \"Wrong\"\n8-15: \"Recovered\"",
+      "error": true,
+      "model": {
+        "fields": [
+          {
+            "start": 8,
+            "end": 15,
+            "bits": 8,
+            "label": "Recovered",
+            "astId": "field:8-15"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 8,
+              "end": 15
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "zero",
+      "source": "packet-beta\n+0: \"Wrong\"\n+8: \"Recovered\"",
+      "error": true,
+      "model": {
+        "fields": [
+          {
+            "start": 0,
+            "end": 7,
+            "bits": 8,
+            "label": "Recovered",
+            "astId": "field:0-7"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 0,
+              "end": 7
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "escape",
+      "source": "packet-beta\n0-7: \"A \\\"quote\\\"\"",
+      "error": false,
+      "model": {
+        "fields": [
+          {
+            "start": 0,
+            "end": 7,
+            "bits": 8,
+            "label": "A \"quote\"",
+            "astId": "field:0-7"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 0,
+              "end": 7
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "packet-beta\n0-7: Missing\n8-15: \"Recovered\"",
+      "error": true,
+      "model": {
+        "fields": [
+          {
+            "start": 8,
+            "end": 15,
+            "bits": 8,
+            "label": "Recovered",
+            "astId": "field:8-15"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 8,
+              "end": 15
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "packet-beta\naccTitle: Access\naccDescr: Description\ntitle Message\n0-7: \"Header\"\n8-15: \"Flags\"\n16-47: \"Payload\"",
+      "error": false,
+      "model": {
+        "fields": [
+          {
+            "start": 0,
+            "end": 7,
+            "bits": 8,
+            "label": "Header",
+            "astId": "field:0-7"
+          },
+          {
+            "start": 8,
+            "end": 15,
+            "bits": 8,
+            "label": "Flags",
+            "astId": "field:8-15"
+          },
+          {
+            "start": 16,
+            "end": 47,
+            "bits": 32,
+            "label": "Payload",
+            "astId": "field:16-47"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "field": 0,
+              "start": 0,
+              "end": 7
+            },
+            {
+              "field": 1,
+              "start": 8,
+              "end": 15
+            },
+            {
+              "field": 2,
+              "start": 16,
+              "end": 31
+            }
+          ],
+          [
+            {
+              "field": 2,
+              "start": 32,
+              "end": 47
+            }
+          ]
+        ],
+        "bitsPerRow": 32,
+        "title": "Message",
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "packet-beta",
+      "error": false,
+      "model": {
+        "fields": [],
+        "rows": [],
+        "bitsPerRow": 32,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "venn-beta\ntitle Interests\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3",
+      "error": false,
+      "model": {
+        "subsets": [
+          {
+            "ast": "set:A",
+            "sets": [
+              "A"
+            ],
+            "size": 10,
+            "label": "Alpha"
+          },
+          {
+            "ast": "set:B",
+            "sets": [
+              "B"
+            ],
+            "size": 8,
+            "label": "Beta"
+          },
+          {
+            "ast": "union:A+B",
+            "sets": [
+              "A",
+              "B"
+            ],
+            "size": 3
+          }
+        ],
+        "textNodes": [],
+        "styles": [],
+        "title": "Interests",
+        "warnings": []
+      }
+    },
+    {
+      "id": "triple",
+      "source": "venn-beta\nset A: 10\nset B: 10\nset C: 10\nunion A,B: 3\nunion A,C: 3\nunion B,C: 3\nunion A,B,C: 1",
+      "error": false,
+      "model": {
+        "subsets": [
+          {
+            "ast": "set:A",
+            "sets": [
+              "A"
+            ],
+            "size": 10
+          },
+          {
+            "ast": "set:B",
+            "sets": [
+              "B"
+            ],
+            "size": 10
+          },
+          {
+            "ast": "set:C",
+            "sets": [
+              "C"
+            ],
+            "size": 10
+          },
+          {
+            "ast": "union:A+B",
+            "sets": [
+              "A",
+              "B"
+            ],
+            "size": 3
+          },
+          {
+            "ast": "union:A+C",
+            "sets": [
+              "A",
+              "C"
+            ],
+            "size": 3
+          },
+          {
+            "ast": "union:B+C",
+            "sets": [
+              "B",
+              "C"
+            ],
+            "size": 3
+          },
+          {
+            "ast": "union:A+B+C",
+            "sets": [
+              "A",
+              "B",
+              "C"
+            ],
+            "size": 1
+          }
+        ],
+        "textNodes": [],
+        "styles": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "text",
+      "source": "venn-beta\nset A[Alpha]: 10\n  text \"Inside\"\nset B[Beta]: 8\ntext A,B \"Together\"",
+      "error": false,
+      "model": {
+        "subsets": [
+          {
+            "ast": "set:A",
+            "sets": [
+              "A"
+            ],
+            "size": 10,
+            "label": "Alpha"
+          },
+          {
+            "ast": "set:B",
+            "sets": [
+              "B"
+            ],
+            "size": 8,
+            "label": "Beta"
+          }
+        ],
+        "textNodes": [
+          {
+            "ast": "text:Inside",
+            "sets": [
+              "A"
+            ],
+            "id": "Inside"
+          },
+          {
+            "ast": "text:Together",
+            "sets": [
+              "A",
+              "B"
+            ],
+            "id": "Together"
+          }
+        ],
+        "styles": [],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "VENN_UNKNOWN_TARGET",
+            "message": "Not drawn: the text node `\"Together\"` names no declared set, overlap or text node. Declare it with `set` or `union`.",
+            "range": {
+              "start": 58,
+              "end": 77
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "venn-beta\nset A[First]: 10\nset A[Second]: 20",
+      "error": false,
+      "model": {
+        "subsets": [
+          {
+            "ast": "set:A",
+            "sets": [
+              "A"
+            ],
+            "size": 10,
+            "label": "First"
+          },
+          {
+            "ast": "set:A@2",
+            "sets": [
+              "A"
+            ],
+            "size": 20,
+            "label": "Second"
+          }
+        ],
+        "textNodes": [],
+        "styles": [],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "VENN_DUPLICATE",
+            "message": "A set or overlap is declared more than once: `set A[Second]: 20` repeats an earlier one. Each copy is drawn, and the last size counts; declare each once.",
+            "range": {
+              "start": 27,
+              "end": 44
+            },
+            "related": [
+              {
+                "message": "First declared here: `set A[First]: 10`.",
+                "range": {
+                  "start": 10,
+                  "end": 26
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "forward",
+      "source": "venn-beta\nunion A,B: 3\nset A: 10\nset B: 8",
+      "error": true,
+      "model": {
+        "subsets": [
+          {
+            "ast": "set:A",
+            "sets": [
+              "A"
+            ],
+            "size": 10
+          },
+          {
+            "ast": "set:B",
+            "sets": [
+              "B"
+            ],
+            "size": 8
+          }
+        ],
+        "textNodes": [],
+        "styles": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "zero",
+      "source": "venn-beta\nset A: 0\nset B: 10",
+      "error": false,
+      "model": {
+        "subsets": [
+          {
+            "ast": "set:A",
+            "sets": [
+              "A"
+            ],
+            "size": 0
+          },
+          {
+            "ast": "set:B",
+            "sets": [
+              "B"
+            ],
+            "size": 10
+          }
+        ],
+        "textNodes": [],
+        "styles": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "allZero",
+      "source": "venn-beta\nset A: 0\nset B: 0",
+      "error": false,
+      "model": {
+        "subsets": [
+          {
+            "ast": "set:A",
+            "sets": [
+              "A"
+            ],
+            "size": 0
+          },
+          {
+            "ast": "set:B",
+            "sets": [
+              "B"
+            ],
+            "size": 0
+          }
+        ],
+        "textNodes": [],
+        "styles": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "negative",
+      "source": "venn-beta\nset A: -1\nset B: 10",
+      "error": false,
+      "model": {
+        "subsets": [
+          {
+            "ast": "set:A",
+            "sets": [
+              "A"
+            ],
+            "size": -1
+          },
+          {
+            "ast": "set:B",
+            "sets": [
+              "B"
+            ],
+            "size": 10
+          }
+        ],
+        "textNodes": [],
+        "styles": [],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "VENN_INVALID_SIZE",
+            "message": "A size below 0 is laid out as 0: `set A: -1`. Use a size of 0 or more.",
+            "range": {
+              "start": 10,
+              "end": 19
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "venn-beta\nset A: nope\nset B: 10",
+      "error": true,
+      "model": {
+        "subsets": [
+          {
+            "ast": "set:B",
+            "sets": [
+              "B"
+            ],
+            "size": 10
+          }
+        ],
+        "textNodes": [],
+        "styles": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "venn-beta",
+      "error": false,
+      "model": {
+        "subsets": [],
+        "textNodes": [],
+        "styles": [],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "VENN_EMPTY",
+            "message": "The diagram has no sets, so only its title is drawn. Add a set with `set A`.",
+            "range": {
+              "start": 0,
+              "end": 9
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

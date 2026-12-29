@@ -1,0 +1,22 @@
+using Xunit.Abstractions;
+
+namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
+
+[Collection(SerialAllocations.Name)]
+public sealed class CartesianWidthAllocationTests(ITestOutputHelper output) {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FittingHints_KeepNaturalAllocationCost(bool modern) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse("xychart\ntitle Revenue\nx-axis [Jan,Feb,Mar]\ny-axis 0 --> 100\nbar [20,40,60]");
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var wide = options with { AvailableWidth = 1600 };
+        long baseline = Allocations.Measure(() => CartesianLowering.Lower(document, options, null, out _, out _), warmup: 256);
+        long hinted = Allocations.Measure(() => CartesianLowering.Lower(document, wide, null, out _, out _), warmup: 256);
+        output.WriteLine($"Natural {baseline / 32} bytes/render; fitting {hinted / 32}.");
+        Assert.Equal(baseline, hinted);
+        Assert.True(baseline > 0);
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+}

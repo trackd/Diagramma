@@ -1,0 +1,12 @@
+yaml-beta
+service: web
+replicas: 3
+image:
+  name: shop/web
+  tag: "2.4"
+ports:
+  - 80
+  - 443
+health:
+  path: /ready
+  every: 10s

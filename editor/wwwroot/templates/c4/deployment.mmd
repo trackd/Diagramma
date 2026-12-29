@@ -1,0 +1,11 @@
+C4Deployment
+  title Booking system, live
+  Deployment_Node(cloud, "Cloud region", "North") {
+    Deployment_Node(front, "Web servers", "2 machines") {
+      Container(api, "API", "C#", "Rules and prices")
+    }
+    Deployment_Node(data, "Database server", "1 machine") {
+      ContainerDb(db, "Database", "SQL", "Bookings")
+    }
+  }
+  Rel(api, db, "Reads and writes")

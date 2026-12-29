@@ -1,0 +1,136 @@
+using System.Xml.Linq;
+using Diagramma.Imaging;
+
+namespace Diagramma.Tests.Mermaid.Diagrams.Pie;
+
+public sealed class PieRecoveryTests {
+    [Theory]
+    [InlineData("\"Bad\": 1e2")]
+    [InlineData("\"Bad\": 01")]
+    [InlineData("\"Bad\": 1; \"Other\": 2")]
+    public void InvalidStatements_DoNotCommitPartialNumbersOrConsumeTheFollowingSlice(string invalid) {
+        string source = "pie\n" + invalid + "\n\"Recovered\": 2";
+        using var context = new MermaidParserContext();
+        var document = context.Parse(source);
+        Assert.True(document.HasErrors);
+        var slices = new List<PieSlice>();
+        foreach (var slice in document.Descendants<PieSlice>())
+            slices.Add(slice);
+        var recovered = Assert.Single(slices);
+        Assert.Equal("Recovered", recovered.GetLabelText());
+        Assert.Equal(2, recovered.Value);
+        Assert.Equal("\"Recovered\": 2", document.Text(recovered.Node.Span).ToString());
+        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Assert.True(diagnostic.Span.End <= source.IndexOf("\"Recovered\"", StringComparison.Ordinal));
+        Assert.Empty(context.Parse("pie\n\"Fresh\": 1").Diagnostics.ToArray());
+    }
+
+    [Fact]
+    public void ReusedContext_OversizedValueParsingAndSpanTraversalDoNotAllocate() {
+        string source = "pie\n\"Ignored\": " + new string('9', 400) + "\n\"Visible\": 1";
+        using var context = new MermaidParserContext();
+        int spanLength = 0;
+        void ParseAndRead() {
+            var document = context.Parse(source);
+            spanLength = 0;
+            foreach (var slice in document.Descendants<PieSlice>())
+                spanLength += slice.ValueSpan.Length;
+        }
+        for (int i = 0; i < 10; i++)
+            ParseAndRead();
+        Assert.Equal(0, Allocations.Measure(ParseAndRead));
+        Assert.Equal(401, spanLength);
+        Assert.Equal(DiagnosticSeverity.Warning, Assert.Single(context.Parse(source).Diagnostics.ToArray()).Severity);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OversizedOnlyValues_RenderTheCaptionWithoutInventedSlices(bool modern) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse("pie title Empty data\n\"Ignored\": " + new string('9', 400));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value);
+        Assert.Equal(new[] { "Empty data" }, labels);
+        Assert.Empty(scene.Parts);
+        Assert.Equal(DiagnosticSeverity.Warning, Assert.Single(document.Diagnostics.ToArray()).Severity);
+        var raster = new RgbaRaster();
+        scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
+        Assert.InRange(raster.Width, 1, 2000);
+        Assert.InRange(raster.Height, 1, 2000);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LargeFiniteValues_NormalizeWithoutOverflowingTheirCombinedTotal(bool modern) {
+        string value = "1" + new string('0', 308);
+        using var context = new MermaidParserContext();
+        var document = context.Parse("pie\n\"First\": " + value + "\n\"Second\": " + value);
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var expected = MermaidDiagram.Arrange("pie\n\"First\": 1\n\"Second\": 1", options);
+        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OversizedValues_WarnWithTheirOriginalSpanAndAllowAValidSameLabel(bool modern) {
+        string oversized = new('9', 400);
+        string source = "pie\n\"Same\": " + oversized + "\n\"Same\": 2\n\"Other\": 3";
+        using var context = new MermaidParserContext();
+        var document = context.Parse(source);
+        Assert.False(document.HasErrors);
+        var warning = Assert.Single(document.Diagnostics.ToArray());
+        Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.Equal(DiagnosticCode.InvalidValue, warning.Code);
+        Assert.Equal(oversized, document.Text(warning.Span).ToString());
+        var slices = new List<PieSlice>();
+        foreach (var slice in document.Descendants<PieSlice>())
+            slices.Add(slice);
+        Assert.Equal(3, slices.Count);
+        Assert.True(double.IsPositiveInfinity(slices[0].Value));
+        Assert.Equal(oversized, document.Text(slices[0].ValueSpan).ToString());
+        Assert.Equal(new[] { 2d, 3d }, slices.Skip(1).Select(slice => slice.Value));
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        string expected = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("pie\n\"Same\": 2\n\"Other\": 3", options), new RasterOptions());
+        Assert.Equal(expected, SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Single(document.Diagnostics.ToArray());
+        Assert.Empty(context.Parse("pie\n\"Same\": 1").Diagnostics.ToArray());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ZeroValues_KeepTheirLegendWithoutDrawingSectorsOrNonfiniteCoordinates(bool modern) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse("pie\n\"First\": 0\n\"Second\": 0");
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
+        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        var labels = XDocument.Parse(svg).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
+        Assert.Contains("First", labels);
+        Assert.Contains("Second", labels);
+        Assert.DoesNotContain("NaN", svg);
+        Assert.DoesNotContain("Infinity", svg);
+        Assert.True(PieLowering.Lower(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }, null, out var commands, out _));
+        Assert.DoesNotContain(commands.Commands, command => command.Kind == PixelCommandKind.FillSector);
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Fact]
+    public void NegativeOverflow_RemainsAnErrorAndTheNextSliceSurvives() {
+        using var context = new MermaidParserContext();
+        var document = context.Parse("pie\n\"Bad\": -" + new string('9', 400) + "\n\"Good\": 1");
+        Assert.True(document.HasErrors);
+        var error = Assert.Single(document.Diagnostics.ToArray());
+        Assert.Equal(DiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(DiagnosticCode.InvalidValue, error.Code);
+        var slices = new List<PieSlice>();
+        foreach (var slice in document.Descendants<PieSlice>())
+            slices.Add(slice);
+        Assert.Equal("Good", Assert.Single(slices).Label.ToString());
+    }
+}

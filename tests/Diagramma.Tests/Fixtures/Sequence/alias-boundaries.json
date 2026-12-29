@@ -1,0 +1,127 @@
+{
+  "versions": {
+    "v12": "12.4.1",
+    "v13": "13.0.0-beta.6"
+  },
+  "cases": [
+    {
+      "id": "metadata-plain",
+      "source": "sequenceDiagram\nparticipant target as Value @{type:actor}\nclient->>target: Read",
+      "label": "Value @{type:actor}",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "metadata-actor",
+      "source": "sequenceDiagram\nactor target as Value @{type:actor}\nclient->>target: Read",
+      "label": "Value @{type:actor}",
+      "kind": "actor",
+      "participantId": "target"
+    },
+    {
+      "id": "metadata-reopened",
+      "source": "sequenceDiagram\nparticipant target as Original\nparticipant target as Value @{type:actor}\nclient->>target: Read",
+      "label": "Value @{type:actor}",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "metadata-boxed",
+      "source": "sequenceDiagram\nbox Team\nparticipant target as Value @{type:actor}\nend\nclient->>target: Read",
+      "label": "Value @{type:actor}",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "unclosed-plain",
+      "source": "sequenceDiagram\nparticipant target as @{\nclient->>target: Read",
+      "label": "@{",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "unclosed-actor",
+      "source": "sequenceDiagram\nactor target as @{\nclient->>target: Read",
+      "label": "@{",
+      "kind": "actor",
+      "participantId": "target"
+    },
+    {
+      "id": "unclosed-reopened",
+      "source": "sequenceDiagram\nparticipant target as Original\nparticipant target as @{\nclient->>target: Read",
+      "label": "@{",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "unclosed-boxed",
+      "source": "sequenceDiagram\nbox Team\nparticipant target as @{\nend\nclient->>target: Read",
+      "label": "@{",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "repeatedAs-plain",
+      "source": "sequenceDiagram\nparticipant target as Label as Value @{type:actor}\nclient->>target: Read",
+      "label": "Label as Value @{type:actor}",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "repeatedAs-actor",
+      "source": "sequenceDiagram\nactor target as Label as Value @{type:actor}\nclient->>target: Read",
+      "label": "Label as Value @{type:actor}",
+      "kind": "actor",
+      "participantId": "target"
+    },
+    {
+      "id": "repeatedAs-reopened",
+      "source": "sequenceDiagram\nparticipant target as Original\nparticipant target as Label as Value @{type:actor}\nclient->>target: Read",
+      "label": "Label as Value @{type:actor}",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "repeatedAs-boxed",
+      "source": "sequenceDiagram\nbox Team\nparticipant target as Label as Value @{type:actor}\nend\nclient->>target: Read",
+      "label": "Label as Value @{type:actor}",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "settingsThenAlias-plain",
+      "source": "sequenceDiagram\nparticipant target as Value @{alias:Replacement}\nclient->>target: Read",
+      "label": "Value @{alias:Replacement}",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "settingsThenAlias-actor",
+      "source": "sequenceDiagram\nactor target as Value @{alias:Replacement}\nclient->>target: Read",
+      "label": "Value @{alias:Replacement}",
+      "kind": "actor",
+      "participantId": "target"
+    },
+    {
+      "id": "settingsThenAlias-reopened",
+      "source": "sequenceDiagram\nparticipant target as Original\nparticipant target as Value @{alias:Replacement}\nclient->>target: Read",
+      "label": "Value @{alias:Replacement}",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "settingsThenAlias-boxed",
+      "source": "sequenceDiagram\nbox Team\nparticipant target as Value @{alias:Replacement}\nend\nclient->>target: Read",
+      "label": "Value @{alias:Replacement}",
+      "kind": "participant",
+      "participantId": "target"
+    },
+    {
+      "id": "realMetadata",
+      "source": "sequenceDiagram\nparticipant target@{\"type\":\"actor\"} as Value @{type:participant}\nclient->>target: Read",
+      "label": "Value @{type:participant}",
+      "kind": "actor",
+      "participantId": "target"
+    }
+  ]
+}

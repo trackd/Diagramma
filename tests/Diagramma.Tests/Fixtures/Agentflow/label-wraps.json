@@ -1,0 +1,669 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "cjk-40",
+      "width": 40,
+      "source": "agentflow-beta\nA@{label: \"**漢字漢字漢字漢字**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        },
+        {
+          "text": "漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "cjk-80",
+      "width": 80,
+      "source": "agentflow-beta\nA@{label: \"**漢字漢字漢字漢字**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "漢字漢字漢",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "字漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "cjk-160",
+      "width": 160,
+      "source": "agentflow-beta\nA@{label: \"**漢字漢字漢字漢字**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "漢字漢字漢字漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "japanese-40",
+      "width": 40,
+      "source": "agentflow-beta\nA@{label: \"**「東京」、京都。大阪！**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "「東",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "京」、",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "京",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        },
+        {
+          "text": "都。",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 3
+        },
+        {
+          "text": "大",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 4
+        },
+        {
+          "text": "阪！",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 5
+        }
+      ]
+    },
+    {
+      "id": "japanese-80",
+      "width": 80,
+      "source": "agentflow-beta\nA@{label: \"**「東京」、京都。大阪！**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "「東京」、",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "京都。大",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "阪！",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "japanese-160",
+      "width": 160,
+      "source": "agentflow-beta\nA@{label: \"**「東京」、京都。大阪！**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "「東京」、京都。大阪！",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "mixed-40",
+      "width": 40,
+      "source": "agentflow-beta\nA@{label: \"**Order漢字漢字** *ready漢字*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Order",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        },
+        {
+          "text": "ready",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 3
+        },
+        {
+          "text": "漢字",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "mixed-80",
+      "width": 80,
+      "source": "agentflow-beta\nA@{label: \"**Order漢字漢字** *ready漢字*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Order漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "ready",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "漢字",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "mixed-160",
+      "width": 160,
+      "source": "agentflow-beta\nA@{label: \"**Order漢字漢字** *ready漢字*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "Order漢字漢字",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "ready漢",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "字",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "hyphen-40",
+      "width": 40,
+      "source": "agentflow-beta\nA@{label: \"**request-response-status**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "request-",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "response-",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "status",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "hyphen-80",
+      "width": 80,
+      "source": "agentflow-beta\nA@{label: \"**request-response-status**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "request-",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "response-",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "status",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "hyphen-160",
+      "width": 160,
+      "source": "agentflow-beta\nA@{label: \"**request-response-status**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "request-response-",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "status",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "zeroWidth-40",
+      "width": 40,
+      "source": "agentflow-beta\nA@{label: \"**alpha​beta​gamma**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "alpha​",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "beta​",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "gamma",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "zeroWidth-80",
+      "width": 80,
+      "source": "agentflow-beta\nA@{label: \"**alpha​beta​gamma**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "alpha​beta​",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "gamma",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "zeroWidth-160",
+      "width": 160,
+      "source": "agentflow-beta\nA@{label: \"**alpha​beta​gamma**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "alpha​beta​gamma",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "softHyphen-40",
+      "width": 40,
+      "source": "agentflow-beta\nA@{label: \"**co­operate**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "co-",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "operate",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "softHyphen-80",
+      "width": 80,
+      "source": "agentflow-beta\nA@{label: \"**co­operate**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "cooperate",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "softHyphen-160",
+      "width": 160,
+      "source": "agentflow-beta\nA@{label: \"**co­operate**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "cooperate",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "multipleSoft-40",
+      "width": 40,
+      "source": "agentflow-beta\nA@{label: \"**inter­oper­ability**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "inter-",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "oper-",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "ability",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "multipleSoft-80",
+      "width": 80,
+      "source": "agentflow-beta\nA@{label: \"**inter­oper­ability**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "interoper-",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "ability",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "multipleSoft-160",
+      "width": 160,
+      "source": "agentflow-beta\nA@{label: \"**inter­oper­ability**\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "interoperability",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "id": "emoji-40",
+      "width": 40,
+      "source": "agentflow-beta\nA@{label: \"**👩🏽‍💻👩🏽‍💻** and *done*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "👩🏽‍💻👩🏽‍💻",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "and",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 1
+        },
+        {
+          "text": "done",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "emoji-80",
+      "width": 80,
+      "source": "agentflow-beta\nA@{label: \"**👩🏽‍💻👩🏽‍💻** and *done*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "👩🏽‍💻👩🏽‍💻",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "done",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "emoji-160",
+      "width": 160,
+      "source": "agentflow-beta\nA@{label: \"**👩🏽‍💻👩🏽‍💻** and *done*\", labelType: markdown}",
+      "ast": "n:A",
+      "error": false,
+      "runs": [
+        {
+          "text": "👩🏽‍💻👩🏽‍💻",
+          "bold": true,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false,
+          "line": 0
+        },
+        {
+          "text": "done",
+          "bold": false,
+          "italic": true,
+          "mono": false,
+          "line": 0
+        }
+      ]
+    }
+  ]
+}

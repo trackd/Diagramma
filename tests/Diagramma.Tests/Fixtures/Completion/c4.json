@@ -1,0 +1,1231 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "C4Context\ntitle Delivery\nPerson(user, \"User\", \"Customer\")\nSystem(app, \"Application\", \"Does work\")\nRel(user, app, \"Uses\", \"HTTPS\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:user",
+            "alias": "user",
+            "kind": "person",
+            "label": "User",
+            "parent": -1,
+            "extra": [],
+            "descr": "Customer"
+          },
+          {
+            "ast": "element:app",
+            "alias": "app",
+            "kind": "system",
+            "label": "Application",
+            "parent": -1,
+            "extra": [],
+            "descr": "Does work"
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:user->app",
+            "kind": "rel",
+            "from": "user",
+            "to": "app",
+            "label": "Uses",
+            "extra": [],
+            "techn": "HTTPS",
+            "descr": ""
+          }
+        ],
+        "title": "Delivery",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "boundary",
+      "source": "C4Container\nSystem_Boundary(system, \"System\") {\nContainer(app, \"Application\", \"C#\", \"Does work\")\nContainerDb(db, \"Database\", \"SQL\", \"Stores data\")\nRel(app, db, \"Writes\")\n}",
+      "error": false,
+      "model": {
+        "c4Type": "C4Container",
+        "elements": [
+          {
+            "ast": "element:app",
+            "alias": "app",
+            "kind": "container",
+            "label": "Application",
+            "parent": 0,
+            "extra": [],
+            "techn": "C#",
+            "descr": "Does work"
+          },
+          {
+            "ast": "element:db",
+            "alias": "db",
+            "kind": "container_db",
+            "label": "Database",
+            "parent": 0,
+            "extra": [],
+            "techn": "SQL",
+            "descr": "Stores data"
+          }
+        ],
+        "boundaries": [
+          {
+            "ast": "boundary:system",
+            "alias": "system",
+            "label": "System",
+            "parent": -1,
+            "extra": [],
+            "type": "SYSTEM"
+          }
+        ],
+        "relations": [
+          {
+            "ast": "rel:app->db",
+            "kind": "rel",
+            "from": "app",
+            "to": "db",
+            "label": "Writes",
+            "extra": [],
+            "techn": "",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "nested",
+      "source": "C4Deployment\nDeployment_Node(cloud, \"Cloud\", \"Provider\") {\nDeployment_Node(host, \"Host\", \"Linux\") {\nContainer(app, \"Application\", \"C#\")\n}\n}",
+      "error": false,
+      "model": {
+        "c4Type": "C4Deployment",
+        "elements": [
+          {
+            "ast": "element:app",
+            "alias": "app",
+            "kind": "container",
+            "label": "Application",
+            "parent": 1,
+            "extra": [],
+            "techn": "C#",
+            "descr": ""
+          }
+        ],
+        "boundaries": [
+          {
+            "ast": "boundary:cloud",
+            "alias": "cloud",
+            "label": "Cloud",
+            "parent": -1,
+            "extra": [],
+            "type": "Provider",
+            "descr": "",
+            "nodeKind": "node"
+          },
+          {
+            "ast": "boundary:host",
+            "alias": "host",
+            "label": "Host",
+            "parent": 0,
+            "extra": [],
+            "type": "Linux",
+            "descr": "",
+            "nodeKind": "node"
+          }
+        ],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "forward",
+      "source": "C4Context\nRel(user, app, \"Uses\")\nPerson(user, \"User\")\nSystem(app, \"Application\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:user",
+            "alias": "user",
+            "kind": "person",
+            "label": "User",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:app",
+            "alias": "app",
+            "kind": "system",
+            "label": "Application",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:user->app",
+            "kind": "rel",
+            "from": "user",
+            "to": "app",
+            "label": "Uses",
+            "extra": [],
+            "techn": "",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "escaped",
+      "source": "C4Context\nPerson(user, \"A, B\", \"Says \\\"Hello\\\"\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:user",
+            "alias": "user",
+            "kind": "person",
+            "label": "A, B",
+            "parent": -1,
+            "extra": [],
+            "descr": "Says \\",
+            "sprite": "Hello\\\"\""
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "C4_QUOTE_IN_ARGUMENT",
+            "message": "This argument holds a `\"`, which does not escape a quote: a quoted text ends at the next `\"`. Write `'` or `#quot;` for a quote inside the text.",
+            "range": {
+              "start": 39,
+              "end": 47
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknownRelation",
+      "source": "C4Context\nPerson(user, \"User\")\nRel(user, missing, \"Uses\")",
+      "error": true,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:user",
+            "alias": "user",
+            "kind": "person",
+            "label": "User",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:user->missing",
+            "kind": "rel",
+            "from": "user",
+            "to": "missing",
+            "label": "Uses",
+            "extra": [],
+            "techn": "",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "duplicate",
+      "source": "C4Context\nPerson(user, \"First\")\nPerson(user, \"Second\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:user",
+            "alias": "user",
+            "kind": "person",
+            "label": "Second",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "missingArgs",
+      "source": "C4Context\nPerson(user)\nSystem(recovered, \"Recovered\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:user",
+            "alias": "user",
+            "kind": "person",
+            "label": "",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:recovered",
+            "alias": "recovered",
+            "kind": "system",
+            "label": "Recovered",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unclosed",
+      "source": "C4Context\nBoundary(b, \"Boundary\") {\nSystem(app, \"Application\")",
+      "error": true,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:app",
+            "alias": "app",
+            "kind": "system",
+            "label": "Application",
+            "parent": 0,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [
+          {
+            "ast": "boundary:b",
+            "alias": "b",
+            "label": "Boundary",
+            "parent": -1,
+            "extra": [],
+            "type": "system"
+          }
+        ],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "C4Context\naccTitle: Access\naccDescr: Description\nPerson(user, \"User\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:user",
+            "alias": "user",
+            "kind": "person",
+            "label": "User",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "indexed",
+      "source": "C4Dynamic\nPerson(a, \"Alice\")\nSystem(b, \"System\")\nRelIndex(1, a, b, \"Uses\", \"HTTPS\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Dynamic",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "person",
+            "label": "Alice",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:b",
+            "alias": "b",
+            "kind": "system",
+            "label": "System",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:a->b",
+            "kind": "rel",
+            "from": "a",
+            "to": "b",
+            "label": "Uses",
+            "extra": [],
+            "techn": "HTTPS",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Person",
+      "source": "C4Component\nPerson(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "person",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "descr": "Technology",
+            "sprite": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Person_Ext",
+      "source": "C4Component\nPerson_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_person",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "descr": "Technology",
+            "sprite": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "System",
+      "source": "C4Component\nSystem(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "system",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "descr": "Technology",
+            "sprite": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "System_Ext",
+      "source": "C4Component\nSystem_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_system",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "descr": "Technology",
+            "sprite": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "SystemDb",
+      "source": "C4Component\nSystemDb(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "system_db",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "descr": "Technology",
+            "sprite": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "SystemDb_Ext",
+      "source": "C4Component\nSystemDb_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_system_db",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "descr": "Technology",
+            "sprite": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "SystemQueue",
+      "source": "C4Component\nSystemQueue(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "system_queue",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "descr": "Technology",
+            "sprite": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "SystemQueue_Ext",
+      "source": "C4Component\nSystemQueue_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_system_queue",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "descr": "Technology",
+            "sprite": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Container",
+      "source": "C4Component\nContainer(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "container",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Container_Ext",
+      "source": "C4Component\nContainer_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_container",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "ContainerDb",
+      "source": "C4Component\nContainerDb(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "container_db",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "ContainerDb_Ext",
+      "source": "C4Component\nContainerDb_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_container_db",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "ContainerQueue",
+      "source": "C4Component\nContainerQueue(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "container_queue",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "ContainerQueue_Ext",
+      "source": "C4Component\nContainerQueue_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_container_queue",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Component",
+      "source": "C4Component\nComponent(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "component",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Component_Ext",
+      "source": "C4Component\nComponent_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_component",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "ComponentDb",
+      "source": "C4Component\nComponentDb(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "component_db",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "ComponentDb_Ext",
+      "source": "C4Component\nComponentDb_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_component_db",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "ComponentQueue",
+      "source": "C4Component\nComponentQueue(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "component_queue",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "ComponentQueue_Ext",
+      "source": "C4Component\nComponentQueue_Ext(a, \"Readable\", \"Technology\", \"Description\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Component",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "external_component_queue",
+            "label": "Readable",
+            "parent": -1,
+            "extra": [],
+            "techn": "Technology",
+            "descr": "Description"
+          }
+        ],
+        "boundaries": [],
+        "relations": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Rel",
+      "source": "C4Context\nPerson(a, \"Alice\")\nSystem(b, \"System\")\nRel(a, b, \"Uses\", \"HTTPS\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "person",
+            "label": "Alice",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:b",
+            "alias": "b",
+            "kind": "system",
+            "label": "System",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:a->b",
+            "kind": "rel",
+            "from": "a",
+            "to": "b",
+            "label": "Uses",
+            "extra": [],
+            "techn": "HTTPS",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "BiRel",
+      "source": "C4Context\nPerson(a, \"Alice\")\nSystem(b, \"System\")\nBiRel(a, b, \"Uses\", \"HTTPS\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "person",
+            "label": "Alice",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:b",
+            "alias": "b",
+            "kind": "system",
+            "label": "System",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:a->b",
+            "kind": "birel",
+            "from": "a",
+            "to": "b",
+            "label": "Uses",
+            "extra": [],
+            "techn": "HTTPS",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Rel_U",
+      "source": "C4Context\nPerson(a, \"Alice\")\nSystem(b, \"System\")\nRel_U(a, b, \"Uses\", \"HTTPS\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "person",
+            "label": "Alice",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:b",
+            "alias": "b",
+            "kind": "system",
+            "label": "System",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:a->b",
+            "kind": "rel_u",
+            "from": "a",
+            "to": "b",
+            "label": "Uses",
+            "extra": [],
+            "techn": "HTTPS",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Rel_D",
+      "source": "C4Context\nPerson(a, \"Alice\")\nSystem(b, \"System\")\nRel_D(a, b, \"Uses\", \"HTTPS\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "person",
+            "label": "Alice",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:b",
+            "alias": "b",
+            "kind": "system",
+            "label": "System",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:a->b",
+            "kind": "rel_d",
+            "from": "a",
+            "to": "b",
+            "label": "Uses",
+            "extra": [],
+            "techn": "HTTPS",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Rel_L",
+      "source": "C4Context\nPerson(a, \"Alice\")\nSystem(b, \"System\")\nRel_L(a, b, \"Uses\", \"HTTPS\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "person",
+            "label": "Alice",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:b",
+            "alias": "b",
+            "kind": "system",
+            "label": "System",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:a->b",
+            "kind": "rel_l",
+            "from": "a",
+            "to": "b",
+            "label": "Uses",
+            "extra": [],
+            "techn": "HTTPS",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Rel_R",
+      "source": "C4Context\nPerson(a, \"Alice\")\nSystem(b, \"System\")\nRel_R(a, b, \"Uses\", \"HTTPS\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "person",
+            "label": "Alice",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:b",
+            "alias": "b",
+            "kind": "system",
+            "label": "System",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:a->b",
+            "kind": "rel_r",
+            "from": "a",
+            "to": "b",
+            "label": "Uses",
+            "extra": [],
+            "techn": "HTTPS",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "Rel_Back",
+      "source": "C4Context\nPerson(a, \"Alice\")\nSystem(b, \"System\")\nRel_Back(a, b, \"Uses\", \"HTTPS\")",
+      "error": false,
+      "model": {
+        "c4Type": "C4Context",
+        "elements": [
+          {
+            "ast": "element:a",
+            "alias": "a",
+            "kind": "person",
+            "label": "Alice",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          },
+          {
+            "ast": "element:b",
+            "alias": "b",
+            "kind": "system",
+            "label": "System",
+            "parent": -1,
+            "extra": [],
+            "descr": ""
+          }
+        ],
+        "boundaries": [],
+        "relations": [
+          {
+            "ast": "rel:a->b",
+            "kind": "rel_b",
+            "from": "a",
+            "to": "b",
+            "label": "Uses",
+            "extra": [],
+            "techn": "HTTPS",
+            "descr": ""
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

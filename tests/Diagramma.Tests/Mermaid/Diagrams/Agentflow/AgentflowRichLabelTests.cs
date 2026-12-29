@@ -1,0 +1,97 @@
+using System.Text.Json;
+using System.Security.Cryptography;
+using Diagramma.Imaging;
+using Diagramma.Mermaid.Parsing;
+
+namespace Diagramma.Tests.Mermaid;
+
+[Collection(SerialImaging.Name)]
+public sealed class AgentflowRichLabelTests {
+    private static readonly JsonDocument Corpus = JsonDocument.Parse(File.ReadAllText(
+        Path.Combine(AppContext.BaseDirectory, "Fixtures", "Agentflow", "rich-labels.json")));
+    public static TheoryData<string> Cases() => new(Corpus.RootElement.GetProperty("cases").EnumerateArray().Select(entry => entry.GetProperty("id").GetString()!));
+
+    [Theory]
+    [InlineData(60)]
+    [InlineData(120)]
+    public void StyledWrapping_MeasuresAdjacentRunsAndKeepsLongWordsWhole(int width) {
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":" + width + "}}}%%\nagentflow-beta\nA@{label: 'One **bold word** and *italic ending*', labelType: markdown}");
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, WrapWidth = width };
+        Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out _, out _));
+        var words = string.Join(' ', builder.Labels.Select(label => label.Value)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(new[] { "One", "bold", "word", "and", "italic", "ending" }, words);
+        Assert.True(builder.Labels.Select(label => label.Y).Distinct().Count() > 1);
+        foreach (var line in builder.Labels.GroupBy(label => label.Y)) {
+            GeometryLabel[] runs = line.ToArray();
+            for (int index = 1; index < runs.Length; index++)
+                Assert.Equal(runs[index - 1].X + runs[index - 1].Width, runs[index].X, 3);
+            Assert.True(runs.Sum(run => run.Width) <= width + 0.01f, string.Join(" | ", runs.Select(run => $"{run.Value}: {run.Width}")));
+        }
+        MermaidDocument longWord = context.Parse("agentflow-beta\nA@{label: '**Supercalifragilisticexpialidocious**', labelType: markdown}");
+        Assert.True(FlowchartPixelLowering.Lower(longWord, options, null, true, out var longBuilder, out _, out _));
+        GeometryLabel whole = Assert.Single(longBuilder.Labels);
+        Assert.Equal("Supercalifragilisticexpialidocious", whole.Value);
+        Assert.True(whole.Width > width);
+    }
+
+    [Fact]
+    public void InlineStyles_ReachCpuRasterAndDoNotLeakAcrossParserReuse() {
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse("agentflow-beta\nA@{label: '**Bold** and *italic*', labelType: markdown}");
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
+        Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out _));
+        var styled = new PixelSceneBuilder();
+        var plain = new PixelSceneBuilder();
+        foreach (GeometryLabel label in builder.Labels) {
+            styled.Label(label);
+            plain.Label(label with { Decoration = LabelDecoration.None });
+        }
+        var raster = new RgbaRaster();
+        var rasterOptions = new RasterOptions { Labels = RasterLabels.Bake, Scale = 2 };
+        styled.Build(size.X, size.Y, theme: options.Theme).Rasterize(raster, rasterOptions);
+        byte[] styledHash = SHA256.HashData(raster.Pixels.Span);
+        plain.Build(size.X, size.Y, theme: options.Theme).Rasterize(raster, rasterOptions);
+        Assert.NotEqual(styledHash, SHA256.HashData(raster.Pixels.Span));
+        MermaidDocument fresh = context.Parse("agentflow-beta\nA[Plain]");
+        Assert.True(FlowchartPixelLowering.Lower(fresh, options, null, true, out var clean, out _, out _));
+        Assert.Equal(LabelDecoration.None, Assert.Single(clean.Labels).Decoration);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void RichLabels_MatchBrowserTextStylesWithoutChangingSourceSpans(string id) {
+        JsonElement entry = Corpus.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("id").GetString() == id);
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":1000}}}%%\n" + entry.GetProperty("source").GetString()!);
+        Assert.False(document.HasErrors);
+        var sourceSpans = new List<SourceSpan>();
+        foreach (FlowchartNode node in document.Descendants<FlowchartNode>())
+            sourceSpans.Add(node.LabelSpan);
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, WrapWidth = 1000 };
+        Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out _));
+        PixelScene scene = builder.Build(size.X, size.Y, theme: options.Theme);
+        GeometryLabel[] labels = builder.Labels.Where(label => label.Value is not ("A" or "B")).ToArray();
+        float[] baselines = labels.Select(label => label.Y).Distinct().Order().ToArray();
+        var actual = labels.Select(label => (label.Value, (label.Decoration & LabelDecoration.Bold) != 0,
+            (label.Decoration & LabelDecoration.Italic) != 0, label.FontFamily.Contains("mono", StringComparison.OrdinalIgnoreCase), Array.IndexOf(baselines, label.Y))).ToArray();
+        JsonElement painted = entry.TryGetProperty("exception", out JsonElement exception) ? exception : entry;
+        var expected = painted.GetProperty("runs").EnumerateArray().Select(run => (run.GetProperty("text").GetString()!, run.GetProperty("bold").GetBoolean(),
+            run.GetProperty("italic").GetBoolean(), run.GetProperty("mono").GetBoolean(), run.GetProperty("line").GetInt32())).ToArray();
+        Assert.Equal(expected, actual);
+        Assert.All(labels, label => Assert.True(float.IsFinite(label.Width) && label.Width >= 0));
+        var after = new List<SourceSpan>();
+        foreach (FlowchartNode node in document.Descendants<FlowchartNode>())
+            after.Add(node.LabelSpan);
+        Assert.Equal(sourceSpans, after);
+        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        // A tag shown as written is escaped text, never a live element.
+        Assert.DoesNotContain("<script", svg, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<style>hidden", svg, StringComparison.OrdinalIgnoreCase);
+        if (expected.Any(run => run.Item2))
+            Assert.Contains("font-weight=\"bold\"", svg);
+        if (expected.Any(run => run.Item3))
+            Assert.Contains("font-style=\"italic\"", svg);
+        Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
+    }
+}

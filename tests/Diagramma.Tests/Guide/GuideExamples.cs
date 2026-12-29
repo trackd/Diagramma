@@ -1,0 +1,426 @@
+using Diagramma.Layout;
+using System.Runtime.CompilerServices;
+using Diagramma.Imaging;
+
+namespace Diagramma.Tests.Guide;
+
+/// <summary>
+/// The C# examples of the pages in docs/guide. Each stands between two marks, runs here, and is on its page word for word; what it
+/// writes is the output that the page shows (<see cref="GuidePageTests"/>). To change an example, change it here and on the page.
+/// </summary>
+public sealed class GuideExamples : IDisposable {
+    // What the examples write to is this test's own, not the process's console or disk.
+#pragma warning disable IDE1006 // Named as what an example calls.
+    private readonly StringWriter Console = new() { NewLine = "\n" };
+#pragma warning restore IDE1006
+    private readonly Files File = new();
+
+    private sealed class Files {
+        internal Dictionary<string, string> Texts { get; } = [];
+        internal Dictionary<string, byte[]> Bytes { get; } = [];
+        internal void WriteAllText(string path, string text) => Texts[path] = text;
+        internal void WriteAllBytes(string path, byte[] bytes) => Bytes[path] = bytes;
+    }
+
+    public void Dispose() => Console.Dispose();
+
+    private void OnPage(string page, [CallerMemberName] string example = "") {
+        GuidePageTests.Matches(page, example, Console.ToString());
+        Assert.All(File.Texts, static file => Assert.StartsWith("<svg", file.Value));
+        Assert.All(File.Bytes, static file => Assert.Equal("PNG"u8.ToArray(), file.Value[1..4]));
+    }
+
+    [Fact]
+    public void WalkTheTree() {
+        // example: WalkTheTree
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse("flowchart LR\nA -->|yes| B\nB --> C");
+        foreach (FlowchartEdge link in document.Descendants<FlowchartEdge>())
+            Console.WriteLine($"Line {link.Node.Line}: {link.From.Id} to {link.To.Id}");
+        // end
+        OnPage("csharp-api.md");
+    }
+
+    // example: Logos
+    sealed class Logos(GeometryImage logo) : IDiagramImageResolver {
+        public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image) {
+            image = logo;
+            return reference is "logo";
+        }
+    }
+    // end
+
+    [Fact]
+    public void DrawText() {
+        // example: DrawText
+        string source = """
+            flowchart LR
+            A[Start] --> B{Ready?}
+            B -->|yes| C[Go]
+            """;
+
+        TextScene scene = MermaidDiagram.ArrangeText(source);
+        Console.WriteLine(scene.ToText(CellCharset.Unicode));
+        // end
+        OnPage("getting-started.md");
+        GuidePageTests.Shows("index.md", Console.ToString());
+
+        // The picture beside it is of the same source.
+        PixelScene picture = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        Assert.Equal(GuidePageTests.Read(Path.Combine(GuidePageTests.Folder, "images", "first.svg")).TrimEnd(), new ImageRenderer().RenderSvg(picture).TrimEnd());
+    }
+
+    [Fact]
+    public void WriteSvg() {
+        // example: WriteSvg
+        string source = "flowchart LR\nA[Start] --> B{Ready?}";
+
+        string svg = MermaidDiagram.ToSvg(source);
+        File.WriteAllText("diagram.svg", svg);
+        // end
+        OnPage("getting-started.md");
+    }
+
+    [Fact]
+    public void BuildInCode() {
+        // example: BuildInCode
+        var flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
+            .Node("Cart")
+            .Decision("paid", "Paid?")
+            .Edge("Cart", "paid", "check out");
+
+        File.WriteAllText("cart.svg", flow.ToSvg());
+        Console.WriteLine(flow.ToText());
+        // end
+        OnPage("getting-started.md");
+    }
+
+    [Fact]
+    public void CatchAnError() {
+        // example: CatchAnError
+        try {
+            MermaidDiagram.ArrangeText("flowchart LR\nA[Start --> B");
+        } catch (MermaidException error) {
+            Console.WriteLine($"Line {error.Line}, column {error.Column}: {error.ShortMessage}");
+        }
+        // end
+        OnPage("getting-started.md");
+    }
+
+    [Fact]
+    public void ListAllMessages() {
+        // example: ListAllMessages
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse("flowchart LR\nA[Start --> B");
+        foreach (Diagnostic found in document.Diagnostics) {
+            var (line, column) = document.GetLineColumn(found.Span.Start);
+            Console.WriteLine($"{found.Severity} at {line}:{column}: {found.Message}");
+        }
+
+        PixelScene? scene = MermaidDiagram.Arrange(document);
+        Console.WriteLine(scene is null ? "Not drawn" : "Drawn");
+        // end
+        OnPage("getting-started.md");
+    }
+
+    [Fact]
+    public void FitTextIntoColumns() {
+        // example: FitTextIntoColumns
+        if (MermaidDiagram.TryArrangeText("flowchart LR\nA --> B", out TextScene? scene, new TextLayoutOptions { Width = 60 }))
+            Console.WriteLine(scene!.ToText(CellCharset.Ascii));
+        // end
+        OnPage("csharp-api.md");
+    }
+
+    [Fact]
+    public void SetTheLayout() {
+        // example: SetTheLayout
+        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, NodeSpacing = 30 };
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", layout);
+        var renderer = new ImageRenderer();
+        File.WriteAllText("diagram.svg", renderer.RenderSvg(scene));
+        File.WriteAllBytes("diagram.png", renderer.RenderPng(scene));
+        // end
+        OnPage("csharp-api.md");
+    }
+
+    [Fact]
+    public void DrawOneDocumentTwice() {
+        // example: DrawOneDocumentTwice
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C");
+
+        TextScene? text = MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = 60 });
+        PixelScene? picture = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 2 });
+
+        Console.WriteLine(text is null ? "No text" : "Text");
+        Console.WriteLine(picture is null ? "No picture" : "Picture");
+        foreach (Diagnostic message in document.Diagnostics)
+            Console.WriteLine($"{message.Severity} {message.Code}: {message.Message}");
+        // end
+        OnPage("csharp-api.md");
+    }
+
+    [Fact]
+    public void ShowAPictureInABox() {
+        // example: ShowAPictureInABox
+        byte[] pixels = new byte[32 * 32 * 4];
+        Array.Fill(pixels, (byte)255);
+        var logo = new GeometryImage(32, 32, pixels);
+
+        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, ImageResolver = new Logos(logo) };
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA@{ img: \"logo\", label: \"Shop\" }", layout);
+        // end
+        OnPage("csharp-api.md");
+        GuidePageTests.Matches("csharp-api.md", nameof(Logos), "");
+        Assert.Contains("<image", new ImageRenderer().RenderSvg(scene!));
+    }
+
+    [Fact]
+    public void PickATheme() {
+        // example: PickATheme
+        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13Dark };
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", layout);
+        File.WriteAllText("dark.svg", new ImageRenderer().RenderSvg(scene));
+        // end
+        OnPage("themes.md");
+    }
+
+    [Fact]
+    public void KeepYourOwnTheme() {
+        // example: KeepYourOwnTheme
+        var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
+        // end
+        OnPage("themes.md");
+    }
+
+    [Fact]
+    public void ChangeColours() {
+        // example: ChangeColours
+        DiagramTheme shop = DiagramTheme.Mermaid13 with {
+            NodeFill = 0xFFF3E0,
+            NodeStroke = 0xE65100,
+            Line = 0x5D4037,
+        };
+        var layout = new PixelLayoutOptions { Theme = shop };
+        // end
+        OnPage("themes.md");
+    }
+
+    [Fact]
+    public void UseMermaidsNames() {
+        // example: UseMermaidsNames
+        var settings = new MermaidSettings {
+            Theme = MermaidTheme.Base,
+            ThemeVariables = new Dictionary<string, string> { ["primaryColor"] = "#ffe0b2" },
+        };
+        var flow = MermaidDiagram.Flowchart(settings: settings).Node("Cart");
+        Console.WriteLine(flow.ToMermaid());
+        // end
+        OnPage("themes.md");
+    }
+
+    [Fact]
+    public void WriteAnSvgWithItsOwnId() {
+        // example: WriteAnSvgWithItsOwnId
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var options = new ImageOptions { Svg = new SvgOptions { IdPrefix = "cart" } };
+        File.WriteAllText("cart.svg", new ImageRenderer().RenderSvg(scene, options));
+        // end
+        OnPage("output-formats.md");
+    }
+
+    [Fact]
+    public void WriteALargerPng() {
+        // example: WriteALargerPng
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        var options = new ImageOptions { Raster = new RasterOptions { Scale = 2 } };
+        File.WriteAllBytes("diagram.png", new ImageRenderer().RenderPng(scene, options));
+        // end
+        OnPage("output-formats.md");
+    }
+
+    [Fact]
+    public void ShowInTheTerminal() {
+        // example: ShowInTheTerminal
+        var flow = MermaidDiagram.Flowchart().Node("Cart").Node("Paid").Edge("Cart", "Paid");
+        Console.Write(flow.ToTerminal(protocol: ImageProtocol.Kitty));
+        // end
+        // The page can't show the picture, so it shows no output.
+        Assert.StartsWith("\u001b_G", Console.ToString());
+        Console.GetStringBuilder().Clear();
+        OnPage("output-formats.md");
+    }
+
+    [Fact]
+    public void WriteBothKindsOfText() {
+        // example: WriteBothKindsOfText
+        TextScene scene = MermaidDiagram.ArrangeText("flowchart LR\nA --> B", new TextLayoutOptions { Width = 100 });
+        Console.WriteLine(scene.ToText(CellCharset.Unicode));
+        Console.WriteLine(scene.ToText(CellCharset.Ascii));
+        // end
+        OnPage("output-formats.md");
+    }
+
+    [Fact]
+    public void BuildAFlowchart() {
+        // example: BuildAFlowchart
+        var flow = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
+            .Node("Cart")
+            .Decision("paid", "Paid?")
+            .Subgraph("Shipping", shipping => shipping.Database("Orders"))
+            .Edge("Cart", "paid", "check out")
+            .Edge("paid", "Orders", "yes");
+
+        Console.WriteLine(flow.ToMermaid());
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildWithIfAndLoops() {
+        // example: BuildWithIfAndLoops
+        bool checksFraud = true;
+        string[] regions = ["Europe", "Asia"];
+
+        var plan = MermaidDiagram.Flowchart();
+        var shop = plan.InSubgraph("Shop");
+        shop.Node("api", "Order API");
+
+        if (checksFraud)
+            shop.Node("fraud", "Fraud check").Edge("api", "fraud");
+        else
+            plan.Node("unchecked", "No fraud check").Edge("api", "unchecked");
+
+        foreach (string region in regions) {
+            shop.Subgraph(region, inner => {
+                inner.Database(region + " orders");
+                plan.Node(region + " bank").Edge(region + " orders", region + " bank");
+            });
+        }
+
+        shop.Node("Cache").Edge("api", "Cache");
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildFromAList() {
+        // example: BuildFromAList
+        var projects = new[] {
+            (Name: "Web", Uses: new[] { "Orders", "Billing" }),
+            (Name: "Orders", Uses: new[] { "Billing" }),
+            (Name: "Billing", Uses: Array.Empty<string>()),
+        };
+
+        var flow = MermaidDiagram.Flowchart()
+            .Nodes(projects, project => project.Name)
+            .Edges(projects, project => project.Name, project => project.Uses);
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildASequence() {
+        // example: BuildASequence
+        var login = MermaidDiagram.Sequence()
+            .Actor("user", "User")
+            .Participant("api", "Order API")
+            .Call("user", "api", "GET /orders/42", call => call
+                .Alt("found", found => found.Reply("api", "user", "200 order"))
+                .Else("missing", missing => missing.Reply("api", "user", "404")));
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildTheOtherTypes() {
+        // example: BuildTheOtherTypes
+        var classes = MermaidDiagram.ClassDiagram()
+            .Class("Order", order => order.Attribute("Id", "int"))
+            .Class("Line")
+            .Relation("Order", "Line", "has");
+
+        var states = MermaidDiagram.StateDiagram()
+            .Start("Open")
+            .State("Open")
+            .State("Paid")
+            .Transition("Open", "Paid", "pay")
+            .End("Paid");
+
+        var tables = MermaidDiagram.EntityDiagram()
+            .Entity("Customer", customer => customer.PrimaryKey("id", "int"))
+            .Entity("Order", order => order.PrimaryKey("id", "int").ForeignKey("customer_id", "int"))
+            .OneToMany("Customer", "Order", "places");
+
+        var plan = MermaidDiagram.Gantt()
+            .Section("Build", build => build
+                .Task("code", "Write it", new DateOnly(2026, 1, 5), TimeSpan.FromDays(5))
+                .Task("test", "Test it", GanttStart.After("code"), TimeSpan.FromDays(3)));
+
+        var shares = MermaidDiagram.PieChart()
+            .Slice("Paid", 42)
+            .Slice("Open", 8);
+
+        var orders = MermaidDiagram.XyChart()
+            .XAxis("Month", "Jan", "Feb", "Mar")
+            .YAxis("Orders", 0, 60)
+            .Bar("2026", 31, 42, 55);
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void DrawForAStranger() {
+        // example: DrawForAStranger
+        string source = "flowchart LR\nA[Read me] --> B";
+        var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Security = SecurityProfile.Strict };
+
+        var renderer = new ImageRenderer();
+        if (MermaidDiagram.TryArrange(source, out PixelScene? scene, options) && renderer.TryRenderSvg(scene, out string? svg))
+            File.WriteAllText("diagram.svg", svg);
+        // end
+        Assert.Single(File.Texts);
+        // What the page says of links: the SVG never has a dangerous one, and under Strict the program isn't given it either.
+        const string Click = "flowchart LR\nA\nclick A href \"javascript:alert(1)\"";
+        Assert.DoesNotContain("javascript", new ImageRenderer().RenderSvg(MermaidDiagram.Arrange(Click)), StringComparison.Ordinal);
+        Assert.Contains(MermaidDiagram.Arrange(Click).Parts, static part => part.Link is not null);
+        Assert.DoesNotContain(MermaidDiagram.Arrange(Click, options).Parts, static part => part.Link is not null);
+        OnPage("limits-and-security.md");
+    }
+
+    [Fact]
+    public void RefuseALongText() {
+        // example: RefuseALongText
+        string longText = "flowchart LR\n" + new string('A', 60_000);
+
+        if (!MermaidDiagram.TryArrangeText(longText, out TextScene? drawing, new TextLayoutOptions { Security = SecurityProfile.Strict }))
+            Console.WriteLine("This diagram can't be drawn.");
+        // end
+        Assert.Null(drawing);
+        Assert.Equal("LIMIT", Assert.Throws<MermaidException>(() => MermaidDiagram.ArrangeText(longText)).Code);
+        OnPage("limits-and-security.md");
+    }
+
+    [Fact]
+    public void ChangeAProfile() {
+        // example: ChangeAProfile
+        SecurityProfile mine = SecurityProfile.Strict with { MaxSourceLength = 10_000, References = ReferencePolicy.None };
+        // end
+        Assert.Equal(SecurityProfile.Strict.Deadline, mine.Deadline);
+        OnPage("limits-and-security.md");
+    }
+
+    [Fact]
+    public void TellALimit() {
+        // example: TellALimit
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse("flowchart LR\nA --> B --> C --> D");
+
+        if (MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxNodes = 3 }) is null)
+            foreach (Diagnostic message in document.Diagnostics)
+                Console.WriteLine($"{(message.Code.IsLimit() ? "Too large" : "Mistake")}: {message.Message}");
+        // end
+        OnPage("limits-and-security.md");
+    }
+}

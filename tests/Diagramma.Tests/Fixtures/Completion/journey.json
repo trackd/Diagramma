@@ -1,0 +1,606 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "journey\ntitle Delivery\nsection Work\nDesign: 5: Alice, Bob\nBuild: 3: Bob\nsection Release\nShip: 1: Alice",
+      "error": false,
+      "model": {
+        "sections": [
+          {
+            "ast": "s:Work",
+            "name": "Work"
+          },
+          {
+            "ast": "s:Release",
+            "name": "Release"
+          }
+        ],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Design",
+            "score": 5,
+            "people": [
+              "Alice",
+              "Bob"
+            ],
+            "mentions": [
+              "a:Alice",
+              "a:Bob"
+            ],
+            "section": "Work",
+            "sectionIndex": 0
+          },
+          {
+            "ast": "t:2",
+            "name": "Build",
+            "score": 3,
+            "people": [
+              "Bob"
+            ],
+            "mentions": [
+              "a:Bob@2"
+            ],
+            "section": "Work",
+            "sectionIndex": 0
+          },
+          {
+            "ast": "t:3",
+            "name": "Ship",
+            "score": 1,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice@2"
+            ],
+            "section": "Release",
+            "sectionIndex": 1
+          }
+        ],
+        "actors": [
+          "Alice",
+          "Bob"
+        ],
+        "title": "Delivery",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unsectioned",
+      "source": "journey\nTask: 3: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 3,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "noActors",
+      "source": "journey\nTask: 3",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 3,
+            "people": [],
+            "mentions": [],
+            "section": ""
+          }
+        ],
+        "actors": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "emptyActors",
+      "source": "journey\nTask: 3:",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 3,
+            "people": [
+              ""
+            ],
+            "mentions": [],
+            "section": ""
+          }
+        ],
+        "actors": [
+          ""
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "journey\nsection Work\nTask: 3: Alice\nsection Work\nTask: 4: Alice, Alice",
+      "error": false,
+      "model": {
+        "sections": [
+          {
+            "ast": "s:Work",
+            "name": "Work"
+          },
+          {
+            "ast": "s:Work@2",
+            "name": "Work"
+          }
+        ],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 3,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": "Work",
+            "sectionIndex": 0
+          },
+          {
+            "ast": "t:2",
+            "name": "Task",
+            "score": 4,
+            "people": [
+              "Alice",
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice@2",
+              "a:Alice@3"
+            ],
+            "section": "Work",
+            "sectionIndex": 1
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "keywords",
+      "source": "journey\nTITLE Delivery\nSECTION Work\nTask: 3: Alice",
+      "error": false,
+      "model": {
+        "sections": [
+          {
+            "ast": "s:Work",
+            "name": "Work"
+          }
+        ],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 3,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": "Work",
+            "sectionIndex": 0
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "title": "Delivery",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "tabs",
+      "source": "journey\ntitle\tDelivery\nsection\tWork\nTask: 3: Alice",
+      "error": false,
+      "model": {
+        "sections": [
+          {
+            "ast": "s:Work",
+            "name": "Work"
+          }
+        ],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 3,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": "Work",
+            "sectionIndex": 0
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "title": "Delivery",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "hash",
+      "source": "journey\nTask #1: 3: Alice # team",
+      "error": true,
+      "model": {
+        "sections": [],
+        "tasks": [],
+        "actors": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "journey\naccTitle: Access\naccDescr: Description\nTask: 3: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 3,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badScore",
+      "source": "journey\nWrong: nope: Alice\nRecovered: 3: Bob",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Wrong",
+            "score": null,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          },
+          {
+            "ast": "t:2",
+            "name": "Recovered",
+            "score": 3,
+            "people": [
+              "Bob"
+            ],
+            "mentions": [
+              "a:Bob"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice",
+          "Bob"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "missingColon",
+      "source": "journey\nWrong\nRecovered: 3: Bob",
+      "error": true,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Recovered",
+            "score": 3,
+            "people": [
+              "Bob"
+            ],
+            "mentions": [
+              "a:Bob"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Bob"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "score0",
+      "source": "journey\nTask: 0: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 0,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "score1",
+      "source": "journey\nTask: 1: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 1,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "score5",
+      "source": "journey\nTask: 5: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 5,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "score6",
+      "source": "journey\nTask: 6: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 6,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "score-1",
+      "source": "journey\nTask: -1: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": -1,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "score2.5",
+      "source": "journey\nTask: 2.5: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 2.5,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "score1e2",
+      "source": "journey\nTask: 1e2: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 100,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "score+3",
+      "source": "journey\nTask: +3: Alice",
+      "error": false,
+      "model": {
+        "sections": [],
+        "tasks": [
+          {
+            "ast": "t:1",
+            "name": "Task",
+            "score": 3,
+            "people": [
+              "Alice"
+            ],
+            "mentions": [
+              "a:Alice"
+            ],
+            "section": ""
+          }
+        ],
+        "actors": [
+          "Alice"
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

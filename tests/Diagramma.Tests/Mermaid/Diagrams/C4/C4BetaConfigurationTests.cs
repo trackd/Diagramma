@@ -1,0 +1,201 @@
+using Diagramma.Layout.Pixels;
+using Diagramma.Mermaid.Diagrams.C4;
+using Diagramma.Mermaid.Parsing;
+
+namespace Diagramma.Tests.Mermaid.Diagrams.C4;
+
+public sealed class C4BetaConfigurationTests {
+    private const string Body = "c4-beta\nlegend off\nperson user \"One two three four five six seven eight nine ten\"\ncontainer app \"App\" \"Description\" \"C#\"\nuser --> app : \"Uses\"";
+    private static string Init(string settings, string body = Body) => "%%{init:{\"c4beta\":{" + settings + "}}}%%\n" + body;
+
+    [Theory]
+    [InlineData("false", false)]
+    [InlineData("true", true)]
+    [InlineData("\"false\"", true)]
+    [InlineData("0", true)]
+    [InlineData("{}", true)]
+    [InlineData("[]", true)]
+    public void Stereotypes_OnlyBooleanFalseHidesTheKindWhileTechnologyRemains(string value, bool shown) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse(Init("\"showStereotypes\":" + value));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal) == shown);
+        Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text == (shown ? "App\n[Container: C#]\nDescription" : "App\n[C#]\nDescription"));
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Theory]
+    [InlineData("[\"person\",\"container\"]", true, true)]
+    [InlineData("[\"per\\u0073on\"]", true, false)]
+    [InlineData("[\"Person\",null,5,{},[\"container\"]]", false, false)]
+    [InlineData("\"person\"", false, false)]
+    [InlineData("{\"person\":true}", false, false)]
+    public void HiddenKinds_UseExactDecodedArrayMembersWithoutTreatingOtherValuesAsLists(string value, bool person, bool container) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse(Init("\"hideStereotypes\":" + value));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal) != person);
+        Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text.Contains("[Container: C#]", StringComparison.Ordinal) != container);
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Theory]
+    [InlineData("[person, container]")]
+    [InlineData("\n      - person\n      - container")]
+    [InlineData("[\"per\\u0073on\", 'container']")]
+    public void YamlHiddenKinds_ReadFlowAndBlockListsAndKeepConfigurationSpans(string value) {
+        string source = "---\nconfig:\n  c4beta:\n    hideStereotypes: " + value + "\n---\n" + Body;
+        using var context = new MermaidParserContext();
+        var document = context.Parse(source);
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.DoesNotContain(scene.Parts, part => part.Text.Contains("[Person]", StringComparison.Ordinal) || part.Text.Contains("[Container:", StringComparison.Ordinal));
+        Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text.Contains("[C#]", StringComparison.Ordinal));
+        Assert.Equal(source, document.SourceText.ToString());
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("30", 30)]
+    [InlineData("\" 0x20 \"", 32)]
+    public void DiagramPadding_ChangesOuterGeometryWithoutChangingParts(string value, float padding) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse(Init("\"diagramPadding\":" + value, "c4-beta\nlegend off\nsoftwareSystem app \"App\""));
+        string? title = null;
+        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions(), ref title));
+        var drawing = new PixelSceneBuilder();
+        graph.Draw(drawing, null);
+        Assert.Equal(padding, graph.Boxes[0].Outline.Min(point => point.X), 3);
+        Assert.Equal(padding, graph.Boxes[0].Outline.Min(point => point.Y), 3);
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Theory]
+    [InlineData("false", false)]
+    [InlineData("true", true)]
+    [InlineData("\"false\"", true)]
+    [InlineData("0", true)]
+    public void SvgSizing_UsesTheBetaSectionAndOnlyBooleanFalseDisablesIt(string value, bool responsive) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse(Init("\"useMaxWidth\":" + value));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.Equal(responsive, scene.UseMaxWidth);
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Fact]
+    public void MacroSection_SuppliesSharedSvgSizingWithoutSupplyingBetaSpecificSettings() {
+        using var context = new MermaidParserContext();
+        var document = context.Parse("%%{init:{\"c4\":{\"showStereotypes\":false,\"diagramPadding\":60,\"personWrappingWidth\":30,\"useMaxWidth\":false}}}%%\n" + Body);
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.False(scene.UseMaxWidth);
+        Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal));
+        Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PersonWrapping_ChangesOnlyPersonMeasurementAndHonorsWrapFalse(bool modern) {
+        using var context = new MermaidParserContext();
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        string? title = null;
+        var baseline = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse(Body), options, ref title));
+        var narrow = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse(Init("\"personWrappingWidth\":60")), options, ref title));
+        Assert.True(narrow.Boxes[0].LabelSize.Y > baseline.Boxes[0].LabelSize.Y);
+        Assert.Equal(baseline.Boxes[1].LabelSize, narrow.Boxes[1].LabelSize);
+        var unwrapped = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse("%%{init:{\"wrap\":false,\"c4beta\":{\"personWrappingWidth\":60}}}%%\n" + Body), options, ref title));
+        Assert.True(unwrapped.Boxes[0].LabelSize.X > narrow.Boxes[0].LabelSize.X);
+        Assert.True(unwrapped.Boxes[0].LabelSize.Y < narrow.Boxes[0].LabelSize.Y);
+    }
+
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("{}")]
+    [InlineData("10001")]
+    public void InvalidOrExcessiveNumericSettings_KeepHostDefaultsAndReportTheOriginalValue(string value) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse(Init("\"diagramPadding\":" + value));
+        var metrics = C4Configuration.C4BetaGeometry(document);
+        Assert.Null(metrics.Padding);
+        var diagnostic = Assert.Single(document.Diagnostics.ToArray());
+        Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
+        Assert.Equal(value, document.Text(diagnostic.Span).ToString());
+    }
+
+    [Theory]
+    [InlineData("[\"container\"]", true, true)]
+    [InlineData("[]", true, false)]
+    [InlineData("null", true, false)]
+    [InlineData("\"person\"", false, false)]
+    public void HiddenKindLists_UnionAcrossSourcesWhileNullPreservesAndScalarReplacementClears(string later, bool person, bool container) {
+        string source = "---\nconfig:\n  c4beta:\n    hideStereotypes: [person]\n---\n" + Init("\"hideStereotypes\":" + later);
+        using var context = new MermaidParserContext();
+        var document = context.Parse(source);
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal) != person);
+        Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text.Contains("[Container: C#]", StringComparison.Ordinal) != container);
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Fact]
+    public void SharedRoleFonts_ReachElementBoundaryRelationAndLegendMeasurementAndPaint() {
+        const string source = "%%{init:{\"c4\":{\"personFontSize\":20,\"containerFontSize\":18,\"boundaryFontSize\":22,\"messageFontSize\":24}}}%%\nc4-beta\ngroup g \"Boundary\" {\ncontainer app \"App\"\n}\nperson user \"User\"\nuser --> app : \"Uses\"";
+        using var context = new MermaidParserContext();
+        var document = context.Parse(source);
+        Assert.True(C4BetaLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out _));
+        Assert.Equal(20, Assert.Single(drawing.Labels, label => label.Value == "User").FontSize);
+        Assert.Equal(18, Assert.Single(drawing.Labels, label => label.Value == "App").FontSize);
+        Assert.Equal(24, Assert.Single(drawing.Labels, label => label.Value == "Boundary").FontSize);
+        Assert.Equal(24, Assert.Single(drawing.Labels, label => label.Value == "Uses").FontSize);
+        Assert.Equal(22, Assert.Single(drawing.Labels, label => label.Value == "Legend").FontSize);
+        Assert.Equal(24, Assert.Single(drawing.Labels, label => label.Value == "Person").FontSize);
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Fact]
+    public void HiddenStereotypes_DoNotRemoveBoundaryTechnologyOrDeploymentInstances() {
+        using var context = new MermaidParserContext();
+        var document = context.Parse(Init("\"showStereotypes\":false", "c4-beta deployment\nlegend off\ndeploymentNode host \"Host\" \"Region\" \"Linux\" instances \"3\" {\ncontainer app \"App\" \"Description\" \"C#\"\n}"));
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.Contains(scene.Parts, part => part.Id == "host" && part.Text == "Host\n[Linux] x3\nRegion");
+        Assert.Contains(scene.Parts, part => part.Id == "app" && part.Text == "App\n[C#]\nDescription");
+        Assert.Empty(document.Diagnostics.ToArray());
+    }
+
+    [Theory]
+    [InlineData("false", true)]
+    [InlineData("[]", true)]
+    [InlineData("\"ignored\"", true)]
+    [InlineData("\"{}\"", true)]
+    [InlineData("{}", false)]
+    [InlineData("null", false)]
+    public void WholeSectionReplacement_ResetsBetaFieldsWhileEmptyObjectsAndNullPreserveThem(string later, bool resets) {
+        string source = "---\nconfig:\n  c4beta:\n    showStereotypes: false\n    diagramPadding: 30\n    useMaxWidth: false\n---\n%%{init:{\"c4beta\":" + later + "}}%%\n" + Body;
+        using var context = new MermaidParserContext();
+        var document = context.Parse(source);
+        var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
+        Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text.Contains("[Person]", StringComparison.Ordinal) == resets);
+        var metrics = C4Configuration.C4BetaGeometry(document);
+        Assert.Equal(resets ? null : (float?)30, metrics.Padding);
+        Assert.Equal(resets ? null : (bool?)false, scene.UseMaxWidth);
+    }
+
+    [Fact]
+    public void RepeatedSourceSettingsReads_AllocateNothingAndResetWithTheParserContext() {
+        using var context = new MermaidParserContext();
+        var document = context.Parse(Init("\"diagramPadding\":20,\"hideStereotypes\":[\"person\",\"container\"]"));
+        for (int repeat = 0; repeat < 100; repeat++)
+            C4Configuration.C4BetaGeometry(document);
+        Assert.Equal(0, Allocations.Measure(() => {
+            for (int repeat = 0; repeat < 500; repeat++)
+                C4Configuration.C4BetaGeometry(document);
+        }));
+        Assert.False(C4Configuration.C4BetaGeometry(document).Shows(C4BetaElementKind.Person));
+        document = context.Parse(Init("\"diagramPadding\":40"));
+        var settings = C4Configuration.C4BetaGeometry(document);
+        Assert.Equal(40, settings.Padding);
+        Assert.True(settings.Shows(C4BetaElementKind.Person));
+        Assert.True(settings.Shows(C4BetaElementKind.Container));
+    }
+}

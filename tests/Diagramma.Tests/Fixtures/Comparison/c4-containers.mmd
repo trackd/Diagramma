@@ -1,0 +1,9 @@
+C4Container
+Person(user, "Customer")
+Container(api, "API", "C#", "Serves requests")
+ContainerDb(db, "Database", "SQL", "Stores orders")
+ContainerQueue(queue, "Queue", "AMQP", "Buffers work")
+Rel(user, api, "Uses")
+Rel(api, db, "Reads")
+Rel(api, queue, "Publishes")
+UpdateElementStyle(api, $bgColor="#315d92", $fontColor="#ffffff", $borderColor="#234566")

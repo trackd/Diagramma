@@ -1,0 +1,201 @@
+flowchart LR
+subgraph G0["www wwww"]
+direction LR
+N0
+N1
+N2
+N3
+N4
+N5
+N6
+N7
+N8
+N9
+N10
+N11
+N12
+N13
+N14
+N15
+subgraph G1["wwwwwwww"]
+N16
+N17
+N18
+N19
+N20
+N21
+N22
+N23
+N24
+N25
+N26
+N27
+N28
+N29
+N30
+N31
+subgraph G2["wwww www"]
+N32
+N33
+N34
+N35
+N36
+N37
+N38
+N39
+N40
+N41
+N42
+N43
+N44
+N45
+N46
+N47
+subgraph G3["wwwwwwww"]
+N48
+N49
+N50
+N51
+N52
+N53
+N54
+N55
+N56
+N57
+N58
+N59
+N60
+N61
+N62
+N63
+end
+end
+end
+end
+N0(["www wwww"])
+N1(["wwwwwwwww"])
+N2(["wwww wwwww"])
+N3(["wwwwwwwww w"])
+N4(["wwww wwwwwww"])
+N5(["wwwwwwwwww ww"])
+N6(["wwwww ww wwwww"])
+N7(["wwwwwwwwww wwww"])
+N8(["wwwww wwwwwwww w"])
+N9(["wwwwwwwwwww w www"])
+N10(["wwwwww wwww wwwwww"])
+N11(["wwwwwwwwwww wwwwwww"])
+N12(["wwwwww wwwwwwwwww ww"])
+N13(["w www wwwwwww wwwwww"])
+N14(["wwwwww wwwwww wwww www"])
+N15(["w wwwwwwwww w wwwwwwwww"])
+N16(["wwwwwww w wwwwwwww ww ww"])
+N17(["ww wwwww wwwww wwwww wwww"])
+N18(["wwwwwww wwwwwwww ww wwwwww"])
+N19(["ww wwwwwwwwwww wwwwwwwww ww"])
+N20(["wwwwwwww www wwwwww w wwwwww"])
+N21(["www wwwwww www www www wwwww"])
+N22(["wwwwwwww wwwwwwwwww wwwwwwwwww"])
+N23(["www ww wwwwwww wwwwwwww ww ww w"])
+N24(["wwwwwwwww wwwww wwww wwwwwwwwww"])
+N25(["wwww wwwwwwww w w w wwwwwwwwww w"])
+N26(["wwwwwwwww w wwwwwwww wwww wwwwww w"])
+N27(["wwww wwww wwwww wwwwww wwwwwwwwwww"])
+N28(["wwwwwwwwww wwwwwww ww wwwwwwww wwwww"])
+N29(["wwwww wwwwwwwwww wwwwwwwww wwwwwwwwww"])
+N30(["wwwwwwwwww ww wwwwww ww wwww www wwww"])
+N31(["wwwww wwwwww www wwww wwwwwwwww ww wwww"])
+N32(["wwwwwwwwwww wwwwwwwww wwwwwwwwww wwwwwww"])
+N33(["wwwwww w wwwwwww wwwwwwwww wwwwwwww wwwww"])
+N34(["wwwwwwwwwww wwww wwww wwwwwwwwwww ww wwwww"])
+N35(["wwwwww wwwwwwww wwwwwwwwwww www wwwwwww www"])
+N36(["w wwwwwwwwwww wwwwwwww wwwww w wwwwww w wwww"])
+N37(["wwwwwww www wwwww wwwwwww wwwwww wwww wwwww w"])
+N38(["w wwwwww ww wwwwwwwwww wwwwwwwwwww www wwwwwww"])
+N39(["wwwwwww wwwwwwwwww wwwwwwwww w wwwww ww wwww ww"])
+N40(["ww ww wwwwww wwww wwwwwwwwww wwwwwwwwwww wwwwwww"])
+N41(["wwwwwwww wwwww www wwwwww wwww wwwwwwwwww www www"])
+N42(["ww wwwwwwww wwwwwwwwww wwwwwwww wwwwwwwww wwwwwwww"])
+N43(["wwwwwwww wwwwwwwwwww wwwwwww wwwwwwwwwww ww wwwwwww"])
+N44(["www wwww wwww ww wwwwwww wwwwww wwwwwww wwwwwwwwww w"])
+N45(["wwwwwwwww wwwwwww wwwwwwwwwww wwww w wwww w wwww w ww"])
+N46(["www wwwwwwwwww wwwwwwww wwwwwww wwwwww www wwwwww wwww"])
+N47(["wwwwwwwww ww wwwww wwwwwwwww wwwwwwwwwww ww wwwwwwwwwww"])
+N48(["wwww wwwwww w wwwwwwwwwww wwwww wwwwwwwwwww wwwww wwwwww"])
+N49(["wwwwwwwwww wwwwwwwww wwwwwwwww www wwwwwwwwww wwwwwwwwww"])
+N50(["wwww w wwwwww wwwww wwww wwwwwwww wwww wwwwwwwwww wwwwwww"])
+N51(["wwwwwwwwww wwww ww wwwwwww wwwwwwwww wwwwwww wwwwwwww wwww"])
+N52(["wwwww wwwwwwww wwwwwwwwww wwwwwwwwww www wwwwww ww wwwwwwwww"])
+N53(["w"])
+N54(["ww"])
+N55(["www"])
+N56(["wwww"])
+N57(["w ww"])
+N58(["wwwwww"])
+N59(["w wwwww"])
+N60(["wwwwwww"])
+N61(["ww wwww w"])
+N62(["wwwwwww ww"])
+N63(["ww wwwwwwww"])
+N0 -->|w| N1
+N0 -->|ww| N2
+N0 -->|www| N3
+N0 -.->|wwww| N4
+N0 -->|wwww| N5
+N0 <-->|wwwwww| N6
+N1 -->|wwwww w| N7
+N1 -->|wwwwwwww| N8
+N1 -->|w| N9
+N1 -->|ww| N10
+N1 -.->|www| N11
+N1 -->|wwww| N12
+N2 -->|wwwww| N13
+N2 -->|w www| N14
+N2 -->|wwwwww| N15
+N2 -->|w wwwwww| N16
+N2 <-->|w| N17
+N2 -.->|ww| N18
+N3 -->|www| N19
+N3 -->|ww w| N20
+N3 -->|wwwww| N21
+N3 -->|www ww| N22
+N3 -->|wwwwwww| N23
+N3 -->|www ww w| N24
+N4 -.->|w| N25
+N4 -->|ww| N26
+N4 -->|www| N27
+N4 <-->|wwww| N28
+N4 -->|wwwww| N29
+N4 -->|wwwww| N30
+N5 -->|wwwwwww| N31
+N5 -.->|wwwww ww| N32
+N5 -->|w| N33
+N5 -->|ww| N34
+N5 -->|www| N35
+N5 -->|wwww| N36
+N6 -->|w www| N37
+N6 -->|wwwwww| N38
+N6 -.->|w wwwww| N39
+N6 -->|wwwwwww| N40
+N6 -->|w| N41
+N6 -->|ww| N42
+N7 -->|ww| N43
+N7 -->|wwww| N44
+N7 -->|www w| N45
+N7 -.->|wwwwww| N46
+N7 -->|www www| N47
+N7 -->|wwwwwwww| N48
+N8 -->|w| N49
+N8 <-->|ww| N50
+N8 -->|www| N51
+N8 -->|wwww| N52
+N8 -.->|wwwww| N53
+N8 -->|wwwwww| N54
+N9 -->|wwwww w| N55
+N9 -->|wwwwwwww| N56
+N9 -->|w| N57
+N9 -->|w| N58
+N9 -->|www| N59
+N9 -.->|w ww| N60
+N10 <-->|wwwww| N61
+N10 -->|ww www| N62
+N10 -->|wwwwwww| N63

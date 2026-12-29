@@ -1,0 +1,15 @@
+---
+config:
+  sequence:
+    width: 220
+    height: 80
+    actorMargin: 35
+    wrapPadding: 15
+    wrap: true
+    mirrorActors: false
+---
+sequenceDiagram
+  participant A as A long participant name that wraps
+  participant B
+  A->>B: Hello
+  Note over A,B: An explanatory note spanning both participants

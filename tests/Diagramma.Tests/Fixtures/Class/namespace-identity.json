@@ -1,0 +1,285 @@
+{
+  "referenceVersions": {
+    "v12": "12.4.1",
+    "v13": "13.0.0-beta.5"
+  },
+  "cases": [
+    {
+      "id": "relabel",
+      "source": "classDiagram\nnamespace N[\"First\"] {\nclass A\n}\nnamespace N[\"Last\"] {\nclass B\n}",
+      "rejected": false,
+      "groups": [
+        "Last"
+      ],
+      "classes": [
+        {
+          "id": "A",
+          "parent": "Last"
+        },
+        {
+          "id": "B",
+          "parent": "Last"
+        }
+      ]
+    },
+    {
+      "id": "unlabeled-reopen",
+      "source": "classDiagram\nnamespace N[\"First\"] {\nclass A\n}\nnamespace N {\nclass B\n}",
+      "rejected": false,
+      "groups": [
+        "First"
+      ],
+      "classes": [
+        {
+          "id": "A",
+          "parent": "First"
+        },
+        {
+          "id": "B",
+          "parent": "First"
+        }
+      ]
+    },
+    {
+      "id": "dotted-then-nested",
+      "source": "classDiagram\nnamespace A.B {\nclass X\n}\nnamespace A {\nnamespace B {\nclass Y\n}\n}",
+      "rejected": false,
+      "groups": [
+        "A",
+        "A/B"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A/B"
+        },
+        {
+          "id": "Y",
+          "parent": "A/B"
+        }
+      ]
+    },
+    {
+      "id": "nested-then-dotted",
+      "source": "classDiagram\nnamespace A {\nnamespace B {\nclass X\n}\n}\nnamespace A.B {\nclass Y\n}",
+      "rejected": false,
+      "groups": [
+        "A",
+        "A/B"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A/B"
+        },
+        {
+          "id": "Y",
+          "parent": "A/B"
+        }
+      ]
+    },
+    {
+      "id": "literal-dot",
+      "source": "classDiagram\nnamespace `A.B` {\nclass X\n}",
+      "rejected": false,
+      "groups": [
+        "A",
+        "A/B"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A/B"
+        }
+      ]
+    },
+    {
+      "id": "literal-dot-label",
+      "source": "classDiagram\nnamespace `A.B`[\"Caption\"] {\nclass X\n}",
+      "rejected": false,
+      "groups": [
+        "A",
+        "A/Caption"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A/Caption"
+        }
+      ]
+    },
+    {
+      "id": "nested-dotted",
+      "source": "classDiagram\nnamespace A {\nnamespace B.C {\nclass X\n}\n}",
+      "rejected": false,
+      "groups": [
+        "A",
+        "A/B",
+        "A/B/C"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A/B/C"
+        }
+      ]
+    },
+    {
+      "id": "sibling-names",
+      "source": "classDiagram\nnamespace A {\nnamespace Child {\nclass X\n}\n}\nnamespace B {\nnamespace Child {\nclass Y\n}\n}",
+      "rejected": false,
+      "groups": [
+        "A",
+        "A/Child",
+        "B",
+        "B/Child"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A/Child"
+        },
+        {
+          "id": "Y",
+          "parent": "B/Child"
+        }
+      ]
+    },
+    {
+      "id": "whitespace-reopen",
+      "source": "classDiagram\nnamespace A B {\nclass X\n}\nnamespace AB {\nclass Y\n}",
+      "rejected": false,
+      "groups": [
+        "AB"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "AB"
+        },
+        {
+          "id": "Y",
+          "parent": "AB"
+        }
+      ]
+    },
+    {
+      "id": "literal-spaced-distinct",
+      "source": "classDiagram\nnamespace `A B` {\nclass X\n}\nnamespace AB {\nclass Y\n}",
+      "rejected": false,
+      "groups": [
+        "A B",
+        "AB"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A B"
+        },
+        {
+          "id": "Y",
+          "parent": "AB"
+        }
+      ]
+    },
+    {
+      "id": "class-cross-namespace",
+      "source": "classDiagram\nnamespace A {\nclass X\n}\nnamespace B {\nclass X\nclass Y\n}",
+      "rejected": false,
+      "groups": [
+        "A",
+        "B"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "B"
+        },
+        {
+          "id": "Y",
+          "parent": "B"
+        }
+      ]
+    },
+    {
+      "id": "implicit-parent-label",
+      "source": "classDiagram\nnamespace A.B {\nclass X\n}\nnamespace A[\"Parent\"] {\nclass Y\n}",
+      "rejected": false,
+      "groups": [
+        "Parent",
+        "Parent/B"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "Parent/B"
+        },
+        {
+          "id": "Y",
+          "parent": "Parent"
+        }
+      ]
+    },
+    {
+      "id": "nested-root-same",
+      "source": "classDiagram\nnamespace A {\nnamespace A {\nclass X\n}\n}",
+      "rejected": false,
+      "groups": [
+        "A",
+        "A/A"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A/A"
+        }
+      ]
+    },
+    {
+      "id": "literal-empty-segment",
+      "source": "classDiagram\nnamespace `A..B` {\nclass X\n}",
+      "rejected": false,
+      "groups": [
+        "A",
+        "A/",
+        "A//B"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A//B"
+        }
+      ]
+    },
+    {
+      "id": "literal-spaced-segments",
+      "source": "classDiagram\nnamespace `A . B` {\nclass X\n}",
+      "rejected": false,
+      "groups": [
+        "A ",
+        "A / B"
+      ],
+      "classes": [
+        {
+          "id": "X",
+          "parent": "A / B"
+        }
+      ]
+    },
+    {
+      "id": "leading-dot",
+      "source": "classDiagram\nnamespace .A {\nclass X\n}",
+      "rejected": true
+    },
+    {
+      "id": "trailing-dot",
+      "source": "classDiagram\nnamespace A. {\nclass X\n}",
+      "rejected": true
+    },
+    {
+      "id": "double-dot",
+      "source": "classDiagram\nnamespace A..B {\nclass X\n}",
+      "rejected": true
+    }
+  ]
+}

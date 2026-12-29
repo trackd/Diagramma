@@ -1,0 +1,27 @@
+---
+config:
+  sequence:
+    actorFontSize: 20
+    messageFontSize: 18
+    noteFontSize: 18
+    actorMargin: 80
+    activationWidth: 24
+    noteMargin: 16
+    noteAlign: left
+    messageAlign: center
+    rightAngles: true
+---
+sequenceDiagram
+participant C as Request client
+participant S as Processing service
+C->>+S: Request record
+loop Retry when needed
+Note right of S: Validate before responding
+S->>S: Check record
+alt Record found
+S-->>C: Return record
+else Record missing
+S-->>C: Explain missing record
+end
+end
+deactivate S

@@ -1,0 +1,2137 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "title",
+      "source": "sequenceDiagram\ntitle Delivery\nA->>B: Hello",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Hello",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "title": "Delivery"
+      },
+      "numbers": []
+    },
+    {
+      "id": "colonTitle",
+      "source": "sequenceDiagram\ntitle: Delivery\nA->>B: Hello",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Hello",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [],
+        "title": "Delivery"
+      },
+      "numbers": []
+    },
+    {
+      "id": "basic",
+      "source": "sequenceDiagram\nparticipant A as Alice\nparticipant B as Bob\nA->>B: Hello\nB-->>A: Reply",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "Alice",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "Bob",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Hello",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:B>A",
+            "from": "B",
+            "to": "A",
+            "text": "Reply",
+            "arrow": "dotted"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "implicit",
+      "source": "sequenceDiagram\nA->>B: Hello\nB->>C: Forward",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          },
+          {
+            "id": "C",
+            "ast": "p:C",
+            "label": "C",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Hello",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:B>C",
+            "from": "B",
+            "to": "C",
+            "text": "Forward",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "self",
+      "source": "sequenceDiagram\nA->>A: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>A",
+            "from": "A",
+            "to": "A",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "activation",
+      "source": "sequenceDiagram\nA->>+B: Work\nB-->>-A: Done",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid",
+            "activation": "activate"
+          },
+          {
+            "kind": "message",
+            "ast": "m:B>A",
+            "from": "B",
+            "to": "A",
+            "text": "Done",
+            "arrow": "dotted",
+            "activation": "deactivate"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "explicitActivation",
+      "source": "sequenceDiagram\nparticipant A\nactivate A\nA->>A: Work\ndeactivate A",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "activation",
+            "ast": "st:1",
+            "participant": "A",
+            "active": true
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>A",
+            "from": "A",
+            "to": "A",
+            "text": "Work",
+            "arrow": "solid"
+          },
+          {
+            "kind": "activation",
+            "ast": "st:2",
+            "participant": "A",
+            "active": false
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "notes",
+      "source": "sequenceDiagram\nparticipant A\nparticipant B\nnote left of A: Before\nnote over A,B: Shared\nnote right of B: After\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "note",
+            "ast": "note:1",
+            "placement": "left",
+            "participants": [
+              "A"
+            ],
+            "text": "Before"
+          },
+          {
+            "kind": "note",
+            "ast": "note:2",
+            "placement": "over",
+            "participants": [
+              "A",
+              "B"
+            ],
+            "text": "Shared"
+          },
+          {
+            "kind": "note",
+            "ast": "note:3",
+            "placement": "right",
+            "participants": [
+              "B"
+            ],
+            "text": "After"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "loop",
+      "source": "sequenceDiagram\nloop Retry\nA->>B: Work\nend",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "ast": "f:loop#1",
+            "fragment": "loop",
+            "sections": [
+              {
+                "label": "Retry",
+                "statements": [
+                  {
+                    "kind": "message",
+                    "ast": "m:A>B",
+                    "from": "A",
+                    "to": "B",
+                    "text": "Work",
+                    "arrow": "solid"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "optional",
+      "source": "sequenceDiagram\nopt Ready\nA->>B: Work\nend",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "ast": "f:opt#1",
+            "fragment": "opt",
+            "sections": [
+              {
+                "label": "Ready",
+                "statements": [
+                  {
+                    "kind": "message",
+                    "ast": "m:A>B",
+                    "from": "A",
+                    "to": "B",
+                    "text": "Work",
+                    "arrow": "solid"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "break",
+      "source": "sequenceDiagram\nbreak Stop\nA->>B: Work\nend",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "ast": "f:break#1",
+            "fragment": "break",
+            "sections": [
+              {
+                "label": "Stop",
+                "statements": [
+                  {
+                    "kind": "message",
+                    "ast": "m:A>B",
+                    "from": "A",
+                    "to": "B",
+                    "text": "Work",
+                    "arrow": "solid"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "rectangle",
+      "source": "sequenceDiagram\nrect rgb(200, 220, 240)\nA->>B: Work\nend",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "rect",
+            "ast": "st:1",
+            "color": "rgb(200, 220, 240)",
+            "statements": [
+              {
+                "kind": "message",
+                "ast": "m:A>B",
+                "from": "A",
+                "to": "B",
+                "text": "Work",
+                "arrow": "solid"
+              }
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "alt",
+      "source": "sequenceDiagram\nalt Ready\nA->>B: Work\nelse Later\nB-->>A: Wait\nend",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "ast": "f:alt#1",
+            "fragment": "alt",
+            "sections": [
+              {
+                "label": "Ready",
+                "statements": [
+                  {
+                    "kind": "message",
+                    "ast": "m:A>B",
+                    "from": "A",
+                    "to": "B",
+                    "text": "Work",
+                    "arrow": "solid"
+                  }
+                ]
+              },
+              {
+                "ast": "st:1",
+                "label": "Later",
+                "statements": [
+                  {
+                    "kind": "message",
+                    "ast": "m:B>A",
+                    "from": "B",
+                    "to": "A",
+                    "text": "Wait",
+                    "arrow": "dotted"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "nested",
+      "source": "sequenceDiagram\nloop Retry\nalt Ready\nA->>B: Work\nelse Later\nB-->>A: Wait\nend\nend",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "ast": "f:loop#1",
+            "fragment": "loop",
+            "sections": [
+              {
+                "label": "Retry",
+                "statements": [
+                  {
+                    "kind": "fragment",
+                    "ast": "f:alt#1",
+                    "fragment": "alt",
+                    "sections": [
+                      {
+                        "label": "Ready",
+                        "statements": [
+                          {
+                            "kind": "message",
+                            "ast": "m:A>B",
+                            "from": "A",
+                            "to": "B",
+                            "text": "Work",
+                            "arrow": "solid"
+                          }
+                        ]
+                      },
+                      {
+                        "ast": "st:1",
+                        "label": "Later",
+                        "statements": [
+                          {
+                            "kind": "message",
+                            "ast": "m:B>A",
+                            "from": "B",
+                            "to": "A",
+                            "text": "Wait",
+                            "arrow": "dotted"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "parallel",
+      "source": "sequenceDiagram\npar First\nA->>B: Work\nand Second\nA->>C: More\nend",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          },
+          {
+            "id": "C",
+            "ast": "p:C",
+            "label": "C",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "ast": "f:par#1",
+            "fragment": "par",
+            "sections": [
+              {
+                "label": "First",
+                "statements": [
+                  {
+                    "kind": "message",
+                    "ast": "m:A>B",
+                    "from": "A",
+                    "to": "B",
+                    "text": "Work",
+                    "arrow": "solid"
+                  }
+                ]
+              },
+              {
+                "ast": "st:1",
+                "label": "Second",
+                "statements": [
+                  {
+                    "kind": "message",
+                    "ast": "m:A>C",
+                    "from": "A",
+                    "to": "C",
+                    "text": "More",
+                    "arrow": "solid"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "critical",
+      "source": "sequenceDiagram\ncritical Transaction\nA->>B: Work\noption Fallback\nB-->>A: Retry\nend",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "ast": "f:critical#1",
+            "fragment": "critical",
+            "sections": [
+              {
+                "label": "Transaction",
+                "statements": [
+                  {
+                    "kind": "message",
+                    "ast": "m:A>B",
+                    "from": "A",
+                    "to": "B",
+                    "text": "Work",
+                    "arrow": "solid"
+                  }
+                ]
+              },
+              {
+                "ast": "st:1",
+                "label": "Fallback",
+                "statements": [
+                  {
+                    "kind": "message",
+                    "ast": "m:B>A",
+                    "from": "B",
+                    "to": "A",
+                    "text": "Retry",
+                    "arrow": "dotted"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "boxes",
+      "source": "sequenceDiagram\nbox Group\nparticipant A as Alice\nparticipant B as Bob\nend\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "Alice",
+            "kind": "participant",
+            "box": 0
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "Bob",
+            "kind": "participant",
+            "box": 0
+          }
+        ],
+        "boxes": [
+          {
+            "ast": "box:1",
+            "label": "Group",
+            "participants": [
+              "A",
+              "B"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "create",
+      "source": "sequenceDiagram\nparticipant A\ncreate participant B\nA->>B: Start",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant",
+            "createAst": "p:B",
+            "createdBy": "m:A>B"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Start",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "destroy",
+      "source": "sequenceDiagram\nparticipant A\nparticipant B\ndestroy B\nA-xB: Stop",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant",
+            "destroyAst": "st:1",
+            "destroyedBy": "m:A>B"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Stop",
+            "arrow": "solid_cross"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "access",
+      "source": "sequenceDiagram\naccTitle: Access\naccDescr: Description\nA->>B: Hello",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Hello",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "numbers",
+      "source": "sequenceDiagram\nautonumber\nA->>B: First\nB-->>A: Second",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "autonumber",
+            "ast": "st:1",
+            "visible": true
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "First",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:B>A",
+            "from": "B",
+            "to": "A",
+            "text": "Second",
+            "arrow": "dotted"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "id": "hiddenNumbers",
+      "source": "sequenceDiagram\nautonumber 10 2\nA->>B: First\nautonumber off\nA->>B: Hidden\nautonumber\nA->>B: Last",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "autonumber",
+            "ast": "st:1",
+            "visible": true,
+            "start": 10,
+            "step": 2
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "First",
+            "arrow": "solid"
+          },
+          {
+            "kind": "autonumber",
+            "ast": "st:2",
+            "visible": false
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#2",
+            "from": "A",
+            "to": "B",
+            "text": "Hidden",
+            "arrow": "solid"
+          },
+          {
+            "kind": "autonumber",
+            "ast": "st:3",
+            "visible": true
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#3",
+            "from": "A",
+            "to": "B",
+            "text": "Last",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": [
+        "10",
+        "14"
+      ]
+    },
+    {
+      "id": "beforeNumbers",
+      "source": "sequenceDiagram\nA->>B: Hidden\nautonumber\nA->>B: Last",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Hidden",
+            "arrow": "solid"
+          },
+          {
+            "kind": "autonumber",
+            "ast": "st:1",
+            "visible": true
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#2",
+            "from": "A",
+            "to": "B",
+            "text": "Last",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": [
+        "2"
+      ]
+    },
+    {
+      "id": "fractionalNumbers",
+      "source": "sequenceDiagram\nautonumber 1.5 0.25\nA->>B: First\nB-->>A: Second\nA->>B: Last",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "autonumber",
+            "ast": "st:1",
+            "visible": true,
+            "start": 1.5,
+            "step": 0.25
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "First",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:B>A",
+            "from": "B",
+            "to": "A",
+            "text": "Second",
+            "arrow": "dotted"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#2",
+            "from": "A",
+            "to": "B",
+            "text": "Last",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": [
+        "1.5",
+        "1.75",
+        "2"
+      ]
+    },
+    {
+      "id": "driftNumbers",
+      "source": "sequenceDiagram\nautonumber 0.1 0.1\nA->>B: Item0\nA->>B: Item1\nA->>B: Item2\nA->>B: Item3\nA->>B: Item4\nA->>B: Item5\nA->>B: Item6\nA->>B: Item7\nA->>B: Item8\nA->>B: Item9",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "autonumber",
+            "ast": "st:1",
+            "visible": true,
+            "start": 0.1,
+            "step": 0.1
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Item0",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#2",
+            "from": "A",
+            "to": "B",
+            "text": "Item1",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#3",
+            "from": "A",
+            "to": "B",
+            "text": "Item2",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#4",
+            "from": "A",
+            "to": "B",
+            "text": "Item3",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#5",
+            "from": "A",
+            "to": "B",
+            "text": "Item4",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#6",
+            "from": "A",
+            "to": "B",
+            "text": "Item5",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#7",
+            "from": "A",
+            "to": "B",
+            "text": "Item6",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#8",
+            "from": "A",
+            "to": "B",
+            "text": "Item7",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#9",
+            "from": "A",
+            "to": "B",
+            "text": "Item8",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#10",
+            "from": "A",
+            "to": "B",
+            "text": "Item9",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4",
+        "0.5",
+        "0.6",
+        "0.7",
+        "0.8",
+        "0.9",
+        "1"
+      ]
+    },
+    {
+      "id": "largeNumbers",
+      "source": "sequenceDiagram\nautonumber 3000000000 1\nA->>B: First\nA->>B: Last",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "autonumber",
+            "ast": "st:1",
+            "visible": true,
+            "start": 3000000000,
+            "step": 1
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "First",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#2",
+            "from": "A",
+            "to": "B",
+            "text": "Last",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": [
+        "3000000000",
+        "3000000001"
+      ]
+    },
+    {
+      "id": "resetNumbers",
+      "source": "sequenceDiagram\nautonumber 5 2\nA->>B: First\nautonumber 20\nA->>B: Next\nA->>B: Last",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "autonumber",
+            "ast": "st:1",
+            "visible": true,
+            "start": 5,
+            "step": 2
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "First",
+            "arrow": "solid"
+          },
+          {
+            "kind": "autonumber",
+            "ast": "st:2",
+            "visible": true,
+            "start": 20,
+            "step": 1
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#2",
+            "from": "A",
+            "to": "B",
+            "text": "Next",
+            "arrow": "solid"
+          },
+          {
+            "kind": "message",
+            "ast": "m:A>B#3",
+            "from": "A",
+            "to": "B",
+            "text": "Last",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": [
+        "5",
+        "20",
+        "21"
+      ]
+    },
+    {
+      "id": "badNumber",
+      "source": "sequenceDiagram\nautonumber -1\nA->>B: Recovered",
+      "error": true,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Recovered",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badMessage",
+      "source": "sequenceDiagram\nA->>: Wrong\nA->>B: Recovered",
+      "error": true,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Recovered",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrow->>",
+      "source": "sequenceDiagram\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "arrow-->>",
+      "source": "sequenceDiagram\nA-->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "dotted"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "arrow->",
+      "source": "sequenceDiagram\nA->B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid_open"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "arrow-->",
+      "source": "sequenceDiagram\nA-->B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "dotted_open"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "arrow-x",
+      "source": "sequenceDiagram\nA-xB: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid_cross"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "arrow--x",
+      "source": "sequenceDiagram\nA--xB: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "dotted_cross"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "arrow-)",
+      "source": "sequenceDiagram\nA-)B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid_point"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "arrow--)",
+      "source": "sequenceDiagram\nA--)B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "dotted_point"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "arrow<<->>",
+      "source": "sequenceDiagram\nA<<->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "bidirectional_solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "arrow<<-->>",
+      "source": "sequenceDiagram\nA<<-->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "participant"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "bidirectional_dotted"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "roleactor",
+      "source": "sequenceDiagram\nparticipant A@{ \"type\": \"actor\" }\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "actor"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "roleboundary",
+      "source": "sequenceDiagram\nparticipant A@{ \"type\": \"boundary\" }\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "boundary"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "rolecontrol",
+      "source": "sequenceDiagram\nparticipant A@{ \"type\": \"control\" }\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "control"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "roleentity",
+      "source": "sequenceDiagram\nparticipant A@{ \"type\": \"entity\" }\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "entity"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "roledatabase",
+      "source": "sequenceDiagram\nparticipant A@{ \"type\": \"database\" }\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "database"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "rolecollections",
+      "source": "sequenceDiagram\nparticipant A@{ \"type\": \"collections\" }\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "collections"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    },
+    {
+      "id": "rolequeue",
+      "source": "sequenceDiagram\nparticipant A@{ \"type\": \"queue\" }\nA->>B: Work",
+      "error": false,
+      "model": {
+        "participants": [
+          {
+            "id": "A",
+            "ast": "p:A",
+            "label": "A",
+            "kind": "queue"
+          },
+          {
+            "id": "B",
+            "ast": "p:B",
+            "label": "B",
+            "kind": "participant"
+          }
+        ],
+        "boxes": [],
+        "statements": [
+          {
+            "kind": "message",
+            "ast": "m:A>B",
+            "from": "A",
+            "to": "B",
+            "text": "Work",
+            "arrow": "solid"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      },
+      "numbers": []
+    }
+  ]
+}

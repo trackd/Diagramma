@@ -1,0 +1,884 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "radar-beta\ntitle Product\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"]\ncurve x[\"Current\"]{3,4,5}\ncurve y[\"Target\"]{5,5,4}",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "Speed",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "Quality",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "Cost",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "x",
+            "label": "Current",
+            "entries": [
+              {
+                "value": 3,
+                "astId": "curve:x#0"
+              },
+              {
+                "value": 4,
+                "astId": "curve:x#1"
+              },
+              {
+                "value": 5,
+                "astId": "curve:x#2"
+              }
+            ],
+            "astId": "curve:x"
+          },
+          {
+            "name": "y",
+            "label": "Target",
+            "entries": [
+              {
+                "value": 5,
+                "astId": "curve:y#0"
+              },
+              {
+                "value": 5,
+                "astId": "curve:y#1"
+              },
+              {
+                "value": 4,
+                "astId": "curve:y#2"
+              }
+            ],
+            "astId": "curve:y"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "title": "Product",
+        "titleAstId": "title",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "keyed",
+      "source": "radar-beta\naxis a, b, c\ncurve x{b:4,a:3,c:5}",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "x",
+            "label": "x",
+            "entries": [
+              {
+                "value": 3,
+                "astId": "curve:x>a"
+              },
+              {
+                "value": 4,
+                "astId": "curve:x>b"
+              },
+              {
+                "value": 5,
+                "astId": "curve:x>c"
+              }
+            ],
+            "astId": "curve:x"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "forward",
+      "source": "radar-beta\ncurve x{3,4,5}\naxis a,b,c",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "x",
+            "label": "x",
+            "entries": [
+              {
+                "value": 3,
+                "astId": "curve:x#0"
+              },
+              {
+                "value": 4,
+                "astId": "curve:x#1"
+              },
+              {
+                "value": 5,
+                "astId": "curve:x#2"
+              }
+            ],
+            "astId": "curve:x"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "multiline",
+      "source": "radar-beta\naxis a,b,c\ncurve x{\n3,\n4,\n5\n}",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "x",
+            "label": "x",
+            "entries": [
+              {
+                "value": 3,
+                "astId": "curve:x#0"
+              },
+              {
+                "value": 4,
+                "astId": "curve:x#1"
+              },
+              {
+                "value": 5,
+                "astId": "curve:x#2"
+              }
+            ],
+            "astId": "curve:x"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "options",
+      "source": "radar-beta\naxis a,b,c\ncurve x{1,2,3}\nmin 0, max 5, ticks 4, graticule polygon, showLegend false",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "x",
+            "label": "x",
+            "entries": [
+              {
+                "value": 1,
+                "astId": "curve:x#0"
+              },
+              {
+                "value": 2,
+                "astId": "curve:x#1"
+              },
+              {
+                "value": 3,
+                "astId": "curve:x#2"
+              }
+            ],
+            "astId": "curve:x"
+          }
+        ],
+        "options": {
+          "showLegend": false,
+          "ticks": 4,
+          "max": 5,
+          "min": 0,
+          "graticule": "polygon"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "radar-beta\naxis a,b,c\naxis a[\"Again\"]\ncurve x{1,2,3}",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          },
+          {
+            "name": "a",
+            "label": "Again",
+            "astId": "axis:a@2"
+          }
+        ],
+        "curves": [
+          {
+            "name": "x",
+            "label": "x",
+            "entries": [
+              {
+                "value": 1,
+                "astId": "curve:x#0"
+              },
+              {
+                "value": 2,
+                "astId": "curve:x#1"
+              },
+              {
+                "value": 3,
+                "astId": "curve:x#2"
+              }
+            ],
+            "astId": "curve:x"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "RADAR_CURVE_SKIPPED",
+            "message": "The curve `x` has 3 values for 4 axes: it is not drawn. Give it one value per axis.",
+            "range": {
+              "start": 44,
+              "end": 52
+            },
+            "related": [
+              {
+                "message": "The first of the 4 axes.",
+                "range": {
+                  "start": 16,
+                  "end": 17
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "repeatedCurves",
+      "source": "radar-beta\naxis a,b,c\ncurve x[\"First\"]{1,2,3}\ncurve x[\"Second\"]{3,2,1}",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "x",
+            "label": "First",
+            "entries": [
+              {
+                "value": 1,
+                "astId": "curve:x#0"
+              },
+              {
+                "value": 2,
+                "astId": "curve:x#1"
+              },
+              {
+                "value": 3,
+                "astId": "curve:x#2"
+              }
+            ],
+            "astId": "curve:x"
+          },
+          {
+            "name": "x",
+            "label": "Second",
+            "entries": [
+              {
+                "value": 3,
+                "astId": "curve:x@2#0"
+              },
+              {
+                "value": 2,
+                "astId": "curve:x@2#1"
+              },
+              {
+                "value": 1,
+                "astId": "curve:x@2#2"
+              }
+            ],
+            "astId": "curve:x@2"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "radar-beta\naxis a,b,c\ncurve bad{1,nope,3}\ncurve recovered{1,2,3}",
+      "error": true,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "recovered",
+            "label": "recovered",
+            "entries": [
+              {
+                "value": 1,
+                "astId": "curve:recovered#0"
+              },
+              {
+                "value": 2,
+                "astId": "curve:recovered#1"
+              },
+              {
+                "value": 3,
+                "astId": "curve:recovered#2"
+              }
+            ],
+            "astId": "curve:recovered"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "missing",
+      "source": "radar-beta\naxis a,b,c\ncurve x{1,2}",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "x",
+            "label": "x",
+            "entries": [
+              {
+                "value": 1,
+                "astId": "curve:x#0"
+              },
+              {
+                "value": 2,
+                "astId": "curve:x#1"
+              }
+            ],
+            "astId": "curve:x"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "RADAR_CURVE_SKIPPED",
+            "message": "The curve `x` has 2 values for 3 axes: it is not drawn. Give it one value per axis.",
+            "range": {
+              "start": 28,
+              "end": 34
+            },
+            "related": [
+              {
+                "message": "The first of the 3 axes.",
+                "range": {
+                  "start": 16,
+                  "end": 17
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "source": "radar-beta\naxis a,b,c\ncurve bad{1,2}\ncurve good[\"Visible\"]{3,4,5}",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "bad",
+            "label": "bad",
+            "entries": [
+              {
+                "value": 1,
+                "astId": "curve:bad#0"
+              },
+              {
+                "value": 2,
+                "astId": "curve:bad#1"
+              }
+            ],
+            "astId": "curve:bad"
+          },
+          {
+            "name": "good",
+            "label": "Visible",
+            "entries": [
+              {
+                "value": 3,
+                "astId": "curve:good#0"
+              },
+              {
+                "value": 4,
+                "astId": "curve:good#1"
+              },
+              {
+                "value": 5,
+                "astId": "curve:good#2"
+              }
+            ],
+            "astId": "curve:good"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "RADAR_CURVE_SKIPPED",
+            "message": "The curve `bad` has 2 values for 3 axes: it is not drawn. Give it one value per axis.",
+            "range": {
+              "start": 28,
+              "end": 36
+            },
+            "related": [
+              {
+                "message": "The first of the 3 axes.",
+                "range": {
+                  "start": 16,
+                  "end": 17
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "badKey",
+      "source": "radar-beta\naxis a,b,c\ncurve bad{a:1,b:2,missing:3}",
+      "error": true,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "bad",
+            "label": "bad",
+            "entries": [
+              {
+                "value": 1,
+                "astId": "curve:bad>a"
+              },
+              {
+                "value": 2,
+                "astId": "curve:bad>b"
+              }
+            ],
+            "astId": "curve:bad"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "RADAR_UNKNOWN_AXIS",
+            "message": "`missing` in curve `bad` names no axis: the value is ignored. Declare the axis with `axis`, or use the name of one.",
+            "range": {
+              "start": 40,
+              "end": 47
+            },
+            "related": [
+              {
+                "message": "The curve `bad`.",
+                "range": {
+                  "start": 28,
+                  "end": 50
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicateKey",
+      "source": "radar-beta\naxis a,b,c\ncurve bad{a:1,a:2,c:3}",
+      "error": true,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "a",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "b",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "c",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "bad",
+            "label": "bad",
+            "entries": [
+              {
+                "value": 1,
+                "astId": "curve:bad>a"
+              },
+              {
+                "value": 3,
+                "astId": "curve:bad>c"
+              }
+            ],
+            "astId": "curve:bad"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "radar-beta\naccTitle: Access\naccDescr: Description\ntitle Product\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"]\ncurve x[\"Current\"]{3,4,5}\ncurve y[\"Target\"]{5,5,4}",
+      "error": false,
+      "model": {
+        "axes": [
+          {
+            "name": "a",
+            "label": "Speed",
+            "astId": "axis:a"
+          },
+          {
+            "name": "b",
+            "label": "Quality",
+            "astId": "axis:b"
+          },
+          {
+            "name": "c",
+            "label": "Cost",
+            "astId": "axis:c"
+          }
+        ],
+        "curves": [
+          {
+            "name": "x",
+            "label": "Current",
+            "entries": [
+              {
+                "value": 3,
+                "astId": "curve:x#0"
+              },
+              {
+                "value": 4,
+                "astId": "curve:x#1"
+              },
+              {
+                "value": 5,
+                "astId": "curve:x#2"
+              }
+            ],
+            "astId": "curve:x"
+          },
+          {
+            "name": "y",
+            "label": "Target",
+            "entries": [
+              {
+                "value": 5,
+                "astId": "curve:y#0"
+              },
+              {
+                "value": 5,
+                "astId": "curve:y#1"
+              },
+              {
+                "value": 4,
+                "astId": "curve:y#2"
+              }
+            ],
+            "astId": "curve:y"
+          }
+        ],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "title": "Product",
+        "titleAstId": "title",
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "radar-beta",
+      "error": false,
+      "model": {
+        "axes": [],
+        "curves": [],
+        "options": {
+          "showLegend": true,
+          "ticks": 5,
+          "max": null,
+          "min": 0,
+          "graticule": "circle"
+        },
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

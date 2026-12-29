@@ -1,0 +1,264 @@
+# Config keys Mermaid 13 allows from diagram text that Diagramma did not read (config-keys lane), triaged by the
+# config-gaps lane (2026-12-22): 174 inert, 57 read (54 implemented, 3 open), 4 irrelevant, 10 done elsewhere (config-3, 2026-12-23).
+#
+# Method (`node config-key-triage.mjs` re-runs the first half). Each key was rendered by Mermaid 13.0.0 (tools/mermaid-comparison/node_modules/mermaid13, in Node) on a diagram
+# of its type with and without the key, at the value shown (booleans both ways), and the SVGs compared byte for byte
+# (render-diff SAME/DIFF). Every key was also searched for in its package's sources outside generated/, specs and
+# v12-specs; a SAME key with a read was re-probed on a diagram that reaches the read (titles, sections, fan-outs).
+#   inert       no code reads it, and the render is the same: nothing to do.
+#   read        Mermaid's renderer reads it and the output changes; "implemented" has a test, "OPEN" says why not yet.
+#   irrelevant  read only for browser or JS concerns that have no counterpart here.
+#   done        handled by another lane.
+#
+# key                                      class              evidence
+ascii.padding                              read, OPEN         core/src/ascii/options.ts:39 (compact|roomy): not a shared-layer key: selects the cell layout profile (core layout/units.ts CELL_ROOMY) and is read by about ten per-type text layouts (c4, architecture, treeview, mindmap, packet, railroad, eventmodeling, block, flowchart family); belongs to the cell lowerings
+ascii.maxWidth                             read, OPEN         core/src/ascii/options.ts:40: handed to every type's text layout as its width budget (about thirty diagram-*/src/ascii.ts), then mermaid-base ascii.ts:135 warns when the drawing is still wider; the host width (CellsTooWide) is the nearest thing today; belongs to the cell lowerings
+(top).darkMode                             inert              render-diff SAME (true false); only themeVariables.darkMode is read (core/src/theme/theme.ts:808)
+(top).altFontFamily                        irrelevant         mermaid-base/src/web-fonts.ts:139: only adds a family to the web fonts the browser loads
+(top).logLevel                             irrelevant         console logging only
+(top).arrowMarkerAbsolute                  inert              render-diff SAME (true false); no read in core, mermaid-base outside generated/, specs and v12-specs
+(top).legacyMathML                         inert              render-diff SAME (true false); no read in core, mermaid-base outside generated/, specs and v12-specs
+(top).forceLegacyMathML                    inert              render-diff SAME (true false); no read in core, mermaid-base outside generated/, specs and v12-specs
+(top).deterministicIds                     irrelevant         mermaid-base/src/dom.ts:280: seeds the browser id counter; Diagramma ids are already deterministic
+(top).deterministicIDSeed                  irrelevant         mermaid-base/src/dom.ts:280: as deterministicIds
+(top).markdownAutoWrap                     read, implemented  diagram-flowchart render/prepare.ts:237: false breaks a markdown label only where its source does; probe 370x121 -> 665x105; ConfigGapKeyTests.MarkdownAutoWrap_OffBreaksAFlowchartsMarkdownLabelOnlyWhereItsSourceDoes
+flowchart.useWidth                         inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-flowchart outside generated/, specs and v12-specs
+flowchart.layout                           done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+flowchart.arrowMarkerAbsolute              inert              render-diff SAME (true false); no read in diagram-flowchart outside generated/, specs and v12-specs
+flowchart.stepDuration                     inert              still render: diagram-flowchart render/step.ts:83 stepTiming multiplies only the dur of <animate>/<animateMotion> (probe 5: dur="2" -> dur="10", nothing else differs); Diagramma draws no animation; ConfigGapKeyTests.StepDuration_ChangesNothingInAStillDrawing
+swimlane.useWidth                          inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in core/src/layout/swimlane outside generated/, specs and v12-specs
+swimlane.layout                            done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+swimlane.ignoreCrossLaneEdges              read, implemented  LaneRanks.Gravity (phase2.gravity.ts); SwimlaneSyntaxRowTests#EngineKeys_PlaceNodesAndLanesAsMermaid13
+swimlane.optimizeRanksByCrossings          inert              pipeline.ts:55 reads it, but phase2.crossOptimization.ts only lifts a node off its lowest rank and longest-path ranks are the lowest; SAME on 7 graphs with ignoreCrossLaneEdges: false
+swimlane.automaticLaneOrdering             read, implemented  LaneOrdering (laneOrdering.ts); SwimlaneSyntaxRowTests#EngineKeys_PlaceNodesAndLanesAsMermaid13
+agentflow.useWidth                         inert              render-diff SAME (57); no read in diagram-agentflow outside generated/, specs and v12-specs
+agentflow.layout                           done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+agentflow.curve                            read, implemented  diagram-agentflow layout/prepare.ts:184-186 (linkStyle default, agentflow.curve, curve; never flowchart.curve); probe TD fan-out: step keeps the route and squares its corners; ConfigGapKeyTests.AgentflowCurve_IsLinkStyleThenItsOwnKeyThenTheTopLevelOneAndNeverFlowcharts
+sequence.useWidth                          inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-sequence outside generated/, specs and v12-specs
+sequence.layout                            inert              render-diff SAME ("elk"); non-graph type: no engine choice
+sequence.arrowMarkerAbsolute               inert              render-diff SAME (true false); no read in diagram-sequence outside generated/, specs and v12-specs
+sequence.messageMargin                     inert              render-diff SAME (57); no read in diagram-sequence outside generated/, specs and v12-specs
+sequence.forceMenus                        inert              render-diff SAME (true false); no read in diagram-sequence outside generated/, specs and v12-specs
+sequence.messageFont                       inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-sequence outside generated/, specs and v12-specs
+sequence.noteFont                          inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-sequence outside generated/, specs and v12-specs
+sequence.actorFont                         inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-sequence outside generated/, specs and v12-specs
+gantt.theme                                read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+gantt.layout                               inert              render-diff SAME ("elk"); non-graph type: no engine choice
+journey.useWidth                           inert              render-diff SAME (57); no read in diagram-journey outside generated/, specs and v12-specs
+journey.theme                              read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+journey.layout                             inert              render-diff SAME ("elk"); non-graph type: no engine choice
+journey.boxMargin                          inert              render-diff SAME (57); no read in diagram-journey outside generated/, specs and v12-specs
+journey.noteMargin                         inert              render-diff SAME (57); no read in diagram-journey outside generated/, specs and v12-specs
+journey.messageMargin                      inert              render-diff SAME (57); no read in diagram-journey outside generated/, specs and v12-specs
+journey.messageAlign                       inert              render-diff SAME ("left"); no read in diagram-journey outside generated/, specs and v12-specs
+journey.bottomMarginAdj                    inert              render-diff SAME (57); no read in diagram-journey outside generated/, specs and v12-specs
+journey.rightAngles                        inert              render-diff SAME (true false); no read in diagram-journey outside generated/, specs and v12-specs
+journey.activationWidth                    inert              render-diff SAME (57); no read in diagram-journey outside generated/, specs and v12-specs
+journey.textPlacement                      inert              render-diff SAME ("tspan"); no read in diagram-journey outside generated/, specs and v12-specs
+timeline.useWidth                          inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.theme                             read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+timeline.layout                            inert              render-diff SAME ("elk"); non-graph type: no engine choice
+timeline.diagramMarginX                    inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.diagramMarginY                    inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.leftMargin                        read, implemented  ConfigGapKeyTests.TimelineLeftMarginAndPadding_*: 810 wide at 60, as Mermaid (990)
+timeline.width                             inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.height                            inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.padding                           read, implemented  ConfigGapKeyTests.TimelineLeftMarginAndPadding_*: the room around the drawing (finish.ts); 910 x 385 at 10, as Mermaid
+timeline.boxMargin                         inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.boxTextMargin                     inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.noteMargin                        inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.messageMargin                     inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.messageAlign                      inert              render-diff SAME ("left"); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.bottomMarginAdj                   inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.rightAngles                       inert              render-diff SAME (true false); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.taskFontSize                      inert              render-diff SAME (30); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.taskFontFamily                    inert              render-diff SAME ("Courier New"); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.taskMargin                        inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.activationWidth                   inert              render-diff SAME (57); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.textPlacement                     inert              render-diff SAME ("tspan"); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.actorColours                      inert              render-diff SAME (["#ff0000","#00ff00","#0000ff"]); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.sectionColours                    inert              render-diff SAME (["#ff0000","#00ff00","#0000ff"]); no read in diagram-timeline outside generated/, specs and v12-specs
+timeline.disableMulticolor                 read, implemented  ConfigGapKeyTests.TimelineDisableMulticolor_*: periods of a timeline without sections take slot 0 (env.ts slotOf); sectioned timelines keep their colours, as in Mermaid
+class.useWidth                             inert              render-diff SAME (57); no read in diagram-class outside generated/, specs and v12-specs
+class.layout                               done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+class.titleTopMargin                       read, implemented  ConfigGapKeyTests.TitleTopMargin_*: title 35 px higher at 60, as Mermaid (139 -> 174)
+class.arrowMarkerAbsolute                  inert              render-diff SAME (true false); no read in diagram-class outside generated/, specs and v12-specs
+class.dividerMargin                        inert              render-diff SAME (57); no read in diagram-class outside generated/, specs and v12-specs
+class.textHeight                           inert              render-diff SAME (57); no read in diagram-class outside generated/, specs and v12-specs
+class.nodeSpacing                          read, implemented  ConfigGapKeyTests.ClassSpacing_*: +70 wide at 120, as Mermaid (135 -> 205)
+class.rankSpacing                          read, implemented  ConfigGapKeyTests.ClassSpacing_*: +40 high at 90, as Mermaid (219 -> 259)
+state.useWidth                             inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.layout                               done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+state.titleTopMargin                       read, implemented  ConfigGapKeyTests.TitleTopMargin_*: as Mermaid (99 -> 134)
+state.arrowMarkerAbsolute                  inert              render-diff SAME (true false); no read in diagram-state outside generated/, specs and v12-specs
+state.dividerMargin                        inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.sizeUnit                             inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.padding                              inert              render-diff SAME (40); no read in diagram-state outside generated/, specs and v12-specs
+state.textHeight                           inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.titleShift                           inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.noteMargin                           inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.forkWidth                            inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.forkHeight                           inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.miniPadding                          inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.fontSizeFactor                       inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.fontSize                             inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.labelHeight                          inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.edgeLengthFactor                     inert              render-diff SAME ("50"); no read in diagram-state outside generated/, specs and v12-specs
+state.compositTitleSize                    inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+state.radius                               inert              render-diff SAME (57); no read in diagram-state outside generated/, specs and v12-specs
+er.useWidth                                inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-er outside generated/, specs and v12-specs
+er.layout                                  done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+er.titleTopMargin                          read, implemented  ConfigGapKeyTests.TitleTopMargin_*: as Mermaid (133 -> 168)
+er.layoutDirection                         inert              render-diff SAME ("LR"); no read in diagram-er outside generated/, specs and v12-specs
+er.minEntityHeight                         inert              render-diff SAME (57); no read in diagram-er outside generated/, specs and v12-specs
+er.wrappingWidth                           read, implemented  ConfigGapKeyTests.EntityWrappingWidth_*: 143 x 183 at 60, as Mermaid; unset, the name still stays on one line (Mermaid wraps at 120)
+er.stroke                                  inert              render-diff SAME ("#ff0000"); ER paints from theme variables only
+er.fill                                    inert              render-diff SAME ("#ff0000"); ER paints from theme variables only
+er.fontSize                                inert              render-diff SAME (57); no read in diagram-er outside generated/, specs and v12-specs
+pie.useWidth                               inert              render-diff SAME (57); no read in diagram-pie outside generated/, specs and v12-specs
+pie.theme                                  read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+pie.layout                                 inert              render-diff SAME ("elk"); non-graph type: no engine choice
+quadrantChart.useWidth                     inert              render-diff SAME (57); no read in diagram-quadrant outside generated/, specs and v12-specs
+quadrantChart.theme                        read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+quadrantChart.layout                       inert              render-diff SAME ("elk"); non-graph type: no engine choice
+xyChart.useWidth                           inert              render-diff SAME (57); no read in diagram-xychart outside generated/, specs and v12-specs
+xyChart.layout                             inert              render-diff SAME ("elk"); non-graph type: no engine choice
+requirement.useWidth                       inert              render-diff SAME (57); no read in diagram-requirement outside generated/, specs and v12-specs
+requirement.layout                         done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+requirement.rect_fill                      inert              render-diff SAME ("#ff0000"); no read in diagram-requirement outside generated/, specs and v12-specs
+requirement.text_color                     inert              render-diff SAME ("#ff0000"); no read in diagram-requirement outside generated/, specs and v12-specs
+requirement.rect_border_size               inert              render-diff SAME ("7px"); no read in diagram-requirement outside generated/, specs and v12-specs
+requirement.rect_border_color              inert              render-diff SAME ("#ff0000"); no read in diagram-requirement outside generated/, specs and v12-specs
+requirement.rect_min_width                 inert              render-diff SAME (57); no read in diagram-requirement outside generated/, specs and v12-specs
+requirement.rect_min_height                inert              render-diff SAME (57); no read in diagram-requirement outside generated/, specs and v12-specs
+requirement.fontSize                       inert              render-diff SAME (57); no read in diagram-requirement outside generated/, specs and v12-specs
+requirement.rect_padding                   inert              render-diff SAME (57); no read in diagram-requirement outside generated/, specs and v12-specs
+requirement.line_height                    inert              render-diff SAME (57); no read in diagram-requirement outside generated/, specs and v12-specs
+architecture.useWidth                      inert              render-diff SAME (57); diagram-architecture layout/prepare.ts:130 IGNORED_KEYS: read only to warn ARCHITECTURE_SETTINGS_IGNORED (warning not ported; open below)
+architecture.theme                         read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+architecture.layout                        done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+architecture.fontSize                      inert              render-diff SAME (57); diagram-architecture layout/prepare.ts:130 IGNORED_KEYS: read only to warn ARCHITECTURE_SETTINGS_IGNORED (warning not ported; open below)
+architecture.randomize                     inert              render-diff SAME (true false); diagram-architecture layout/prepare.ts:130 IGNORED_KEYS: read only to warn ARCHITECTURE_SETTINGS_IGNORED (warning not ported; open below)
+architecture.nodeSeparation                inert              render-diff SAME (57); diagram-architecture layout/prepare.ts:130 IGNORED_KEYS: read only to warn ARCHITECTURE_SETTINGS_IGNORED (warning not ported; open below)
+architecture.idealEdgeLengthMultiplier     inert              render-diff SAME (57); diagram-architecture layout/prepare.ts:130 IGNORED_KEYS: read only to warn ARCHITECTURE_SETTINGS_IGNORED (warning not ported; open below)
+architecture.edgeElasticity                inert              render-diff SAME (57); diagram-architecture layout/prepare.ts:130 IGNORED_KEYS: read only to warn ARCHITECTURE_SETTINGS_IGNORED (warning not ported; open below)
+architecture.numIter                       inert              render-diff SAME (57); diagram-architecture layout/prepare.ts:130 IGNORED_KEYS: read only to warn ARCHITECTURE_SETTINGS_IGNORED (warning not ported; open below)
+architecture.seed                          inert              render-diff SAME (57); diagram-architecture layout/prepare.ts:130 IGNORED_KEYS: read only to warn ARCHITECTURE_SETTINGS_IGNORED (warning not ported; open below)
+mindmap.useWidth                           inert              render-diff SAME (57); no read in diagram-mindmap outside generated/, specs and v12-specs
+mindmap.theme                              read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+mindmap.layout                             done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+mindmap.layoutAlgorithm                    inert              render-diff SAME ("tidy-tree"); no read in diagram-mindmap outside generated/, specs and v12-specs
+ishikawa.useWidth                          inert              render-diff SAME (57); no read in diagram-ishikawa outside generated/, specs and v12-specs
+ishikawa.theme                             read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+ishikawa.layout                            inert              render-diff SAME ("elk"); non-graph type: no engine choice
+treemap.useWidth                           inert              render-diff SAME (57); no read in diagram-treemap outside generated/, specs and v12-specs
+treemap.theme                              read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+treemap.layout                             inert              render-diff SAME ("elk"); non-graph type: no engine choice
+treemap.borderWidth                        inert              render-diff SAME (57); no read in diagram-treemap outside generated/, specs and v12-specs
+treemap.valueFontSize                      inert              render-diff SAME (57); no read in diagram-treemap outside generated/, specs and v12-specs
+treemap.labelFontSize                      inert              render-diff SAME (57); no read in diagram-treemap outside generated/, specs and v12-specs
+kanban.useWidth                            inert              render-diff SAME (57); no read in diagram-kanban outside generated/, specs and v12-specs
+kanban.theme                               read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+kanban.layout                              inert              render-diff SAME ("elk"); non-graph type: no engine choice
+gitGraph.useWidth                          inert              render-diff SAME (57); no read in diagram-gitgraph outside generated/, specs and v12-specs
+gitGraph.theme                             read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+gitGraph.layout                            inert              render-diff SAME ("elk"); non-graph type: no engine choice
+gitGraph.titleTopMargin                    read, implemented  ConfigGapKeyTests.TitleTopMargin_*: as Mermaid (123 -> 158)
+gitGraph.diagramPadding                    read, implemented  ConfigGapKeyTests.GitDiagramPadding_*: +64 each way at 40, as Mermaid (203 x 91 -> 267 x 155)
+gitGraph.nodeLabel.width                   inert              render-diff SAME (57); no read in diagram-gitgraph outside generated/, specs and v12-specs
+gitGraph.nodeLabel.height                  inert              render-diff SAME (57); no read in diagram-gitgraph outside generated/, specs and v12-specs
+gitGraph.nodeLabel.x                       inert              render-diff SAME (57); no read in diagram-gitgraph outside generated/, specs and v12-specs
+gitGraph.nodeLabel.y                       inert              render-diff SAME (57); no read in diagram-gitgraph outside generated/, specs and v12-specs
+gitGraph.arrowMarkerAbsolute               inert              render-diff SAME (true false); no read in diagram-gitgraph outside generated/, specs and v12-specs
+c4.useWidth                                inert              render-diff SAME (57); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.theme                                   read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+c4.layout                                  inert              render-diff SAME ("elk"); non-graph type: no engine choice
+c4.height                                  inert              render-diff SAME (57); diagram-c4 config.ts:9 says height, boxMargin and wrapPadding are not read
+c4.boxMargin                               inert              render-diff SAME (57); diagram-c4 config.ts:9
+c4.wrapPadding                             inert              render-diff SAME (57); diagram-c4 config.ts:9
+c4.personFont                              inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_personFont                     inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.systemFont                              inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_systemFont                     inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.system_dbFont                           inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_system_dbFont                  inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.system_queueFont                        inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_system_queueFont               inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.containerFont                           inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_containerFont                  inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.container_dbFont                        inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_container_dbFont               inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.container_queueFont                     inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_container_queueFont            inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.componentFont                           inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_componentFont                  inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.component_dbFont                        inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_component_dbFont               inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.component_queueFont                     inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.external_component_queueFont            inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.boundaryFont                            inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4.messageFont                             inert              render-diff SAME ({"fontSize":31,"fontFamily":"Courier New","fontWeight":"bold"}); no read in diagram-c4 outside generated/, specs and v12-specs
+c4beta.useWidth                            inert              render-diff SAME (57); no read in diagram-c4 outside generated/, specs and v12-specs
+c4beta.theme                               read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+c4beta.layout                              inert              render-diff SAME ("elk"); non-graph type: no engine choice
+sankey.useWidth                            inert              render-diff SAME (57); no read in diagram-sankey outside generated/, specs and v12-specs
+sankey.layout                              inert              render-diff SAME ("elk"); non-graph type: no engine choice
+packet.useWidth                            inert              render-diff SAME (57); no read in diagram-packet outside generated/, specs and v12-specs
+packet.theme                               read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+packet.layout                              inert              render-diff SAME ("elk"); non-graph type: no engine choice
+block.useWidth                             inert              render-diff SAME (57); no read in diagram-block outside generated/, specs and v12-specs
+block.theme                                read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+block.layout                               inert              render-diff SAME ("elk"); non-graph type: no engine choice
+eventmodeling.useWidth                     inert              render-diff SAME (57); no read in diagram-eventmodeling outside generated/, specs and v12-specs
+eventmodeling.theme                        read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+eventmodeling.layout                       inert              render-diff SAME ("elk"); non-graph type: no engine choice
+eventmodeling.curve                        read, implemented  diagram-eventmodeling render/curve.ts (eventmodeling.curve, then curve; shared routePath, head at the path's end); probe: paths equal for step, stepBefore, stepAfter, linear, rounded, basis; ConfigGapKeyTests.EventModelingCurve_DrawsEveryRelationWithTheSharedRoutePath
+eventmodeling.rowHeight                    inert              render-diff SAME (57); diagram-eventmodeling config.ts:6 says rowHeight is not read
+treeView.useWidth                          inert              render-diff SAME (57); no read in diagram-treeview outside generated/, specs and v12-specs
+treeView.layout                            inert              render-diff SAME ("elk"); non-graph type: no engine choice
+treeView.defaultIconPack                   read, implemented  diagram-treeview config.ts:99, icons.ts qualify: probe SVG SAME, ICON_NOT_RENDERED names "mdi:home" for "mermaid-treeview:home"; the host icon resolver is asked for pack:name; ConfigGapKeyTests (config-3)
+radar.useWidth                             inert              render-diff SAME (57); no read in diagram-radar outside generated/, specs and v12-specs
+radar.theme                                read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+radar.layout                               inert              render-diff SAME ("elk"); non-graph type: no engine choice
+usecase.useWidth                           inert              render-diff SAME (57); no read in diagram-usecase outside generated/, specs and v12-specs
+usecase.layout                             done               engine-gaps lane: LayoutEngines.Sections reads it (graph engine choice)
+usecase.wrappingWidth                      read, implemented  ConfigGapKeyTests.UsecaseWrappingWidth_*: actor and use case labels wrap at the value
+usecase.actorFontFamily                    read, implemented  ConfigGapKeyTests.UsecaseFontFamilies_*
+usecase.usecaseFontFamily                  read, implemented  ConfigGapKeyTests.UsecaseFontFamilies_*
+usecase.nodeSpacing                        read, implemented  ConfigGapKeyTests.UsecaseNodeSpacing_*: +100 at 150, as Mermaid (323 -> 423)
+venn.useWidth                              inert              render-diff SAME (57); no read in diagram-venn outside generated/, specs and v12-specs
+venn.layout                                inert              render-diff SAME ("elk"); non-graph type: no engine choice
+venn.useDebugLayout                        read, OPEN         diagram-venn layout/layout.ts:157 + render/render.ts:144: a purple dashed circle per text area (its inner circle) and a teal dashed rect per text node's grid cell; VennLowering stacks text nodes and has neither, so this needs Mermaid's text-area grid first
+wardley-beta.useWidth                      inert              render-diff SAME (57); no read in diagram-wardley outside generated/, specs and v12-specs
+wardley-beta.theme                         read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+wardley-beta.layout                        inert              render-diff SAME ("elk"); non-graph type: no engine choice
+cynefin.useWidth                           inert              render-diff SAME (57); no read in diagram-cynefin outside generated/, specs and v12-specs
+cynefin.theme                              read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+cynefin.layout                             inert              render-diff SAME ("elk"); non-graph type: no engine choice
+railroad.useWidth                          inert              render-diff SAME (57); no read in diagram-railroad outside generated/, specs and v12-specs
+railroad.theme                             read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
+railroad.layout                            inert              render-diff SAME ("elk"); non-graph type: no engine choice
+railroad.compactMode                       inert              render-diff SAME (true false); railroad lane, Edge render 341x252 both ways
+railroad.fontSize                          read, implemented  diagram-railroad config.ts:102 railroadFontOverride (number or parseFloat string); probe 24: 261.53x104.1 -> 309.05x115.6; ConfigGapKeyTests.RailroadFont_IsTheSectionsSizeAndFamilyOverTheThemes
+railroad.fontFamily                        read, implemented  diagram-railroad config.ts:102 railroadFontOverride; probe Courier New: 261.53 -> 295.8 wide; ConfigGapKeyTests.RailroadFont_IsTheSectionsSizeAndFamilyOverTheThemes
+railroad.terminalFill                      read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn paint; RailroadThemeTests (config-3)
+railroad.terminalStroke                    read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn paint; RailroadThemeTests (config-3)
+railroad.terminalTextColor                 read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn text; RailroadThemeTests (config-3)
+railroad.nonTerminalFill                   read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn paint; RailroadThemeTests (config-3)
+railroad.nonTerminalStroke                 read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn paint; RailroadThemeTests (config-3)
+railroad.nonTerminalTextColor              read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn text; RailroadThemeTests (config-3)
+railroad.lineColor                         read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn paint; RailroadThemeTests (config-3)
+railroad.markerFill                        read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn paint; RailroadThemeTests (config-3)
+railroad.commentFill                       inert              render-diff SAME ("#ff0000"); diagram-railroad theme/vocabulary.ts:14: styles .railroad-comment, which nothing draws
+railroad.commentStroke                     inert              render-diff SAME ("#ff0000"); as commentFill
+railroad.commentTextColor                  inert              render-diff SAME ("#ff0000"); as commentFill
+railroad.specialFill                       read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn paint; RailroadThemeTests (config-3)
+railroad.specialStroke                     read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn paint; RailroadThemeTests (config-3)
+railroad.ruleNameColor                     read, implemented  diagram-railroad theme table (config value over the theme variable); probe changes the drawn text; RailroadThemeTests (config-3)
+railroad.showMarkers                       inert              render-diff SAME (true false); railroad lane, Edge render 341x252 both ways
+#
+# Open beyond the keys:
+#   CONFIG_UNSAFE_VALUE and THEME_VARIABLE_DROPPED (core/src/config/resolve.ts), and key paths under list items
+#   (`xyChart.0.bad`), are not ported yet (DiagnosticCode 355-359 reserved for them).
+#   ARCHITECTURE_SETTINGS_IGNORED (diagram-architecture layout/prepare.ts:136): Mermaid warns once on the eight inert
+#   architecture keys above; Diagramma accepts them silently.

@@ -1,0 +1,959 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "access",
+      "source": "architecture-beta\naccTitle: Access\naccDescr: Description\nservice a(server)[API]",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "basic",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R --> L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": false,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "groups",
+      "source": "architecture-beta\ngroup outer(cloud)[Cloud]\ngroup inner(server)[Zone] in outer\nservice a(server)[API] in inner\nservice b(database)[Data] in outer\na:R --> L:b",
+      "error": false,
+      "model": {
+        "groups": [
+          {
+            "id": "outer",
+            "icon": "cloud",
+            "title": "Cloud",
+            "astId": "group:outer"
+          },
+          {
+            "id": "inner",
+            "icon": "server",
+            "title": "Zone",
+            "in": "outer",
+            "astId": "group:inner"
+          }
+        ],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "in": "inner",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "in": "outer",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": false,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "textIcon",
+      "source": "architecture-beta\nservice a(\"API\")[Service]\nservice recovered(cloud)[Recovered]",
+      "error": true,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "recovered",
+            "icon": "cloud",
+            "title": "Recovered",
+            "astId": "service:recovered"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "bareTextIcon",
+      "source": "architecture-beta\nservice a \"API\"[Service]",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "iconText": "API",
+            "title": "Service",
+            "astId": "service:a"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "junction",
+      "source": "architecture-beta\nservice a(server)[API]\njunction j\nservice b(database)[Data]\na:R -- L:j\nj:R --> L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [
+          {
+            "id": "j",
+            "astId": "junction:j"
+          }
+        ],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": false,
+            "lhsGroup": false,
+            "rhsId": "j",
+            "rhsDir": "L",
+            "rhsInto": false,
+            "rhsGroup": false,
+            "astId": "edge:a->j"
+          },
+          {
+            "lhsId": "j",
+            "lhsDir": "R",
+            "lhsInto": false,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:j->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "alignRow",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\nalign row a b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [
+          {
+            "direction": "row",
+            "members": [
+              "a",
+              "b"
+            ],
+            "astId": "align:1"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "alignColumn",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\nalign column a b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [
+          {
+            "direction": "column",
+            "members": [
+              "a",
+              "b"
+            ],
+            "astId": "align:1"
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "groupEdge",
+      "source": "architecture-beta\ngroup g(cloud)[Cloud]\nservice a(server)[API] in g\nservice b(database)[Data]\na{group}:R --> L:b",
+      "error": false,
+      "model": {
+        "groups": [
+          {
+            "id": "g",
+            "icon": "cloud",
+            "title": "Cloud",
+            "astId": "group:g"
+          }
+        ],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "in": "g",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": false,
+            "lhsGroup": true,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "titleEdge",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R -[queries]- L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": false,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": false,
+            "rhsGroup": false,
+            "title": "queries",
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "duplicate",
+      "source": "architecture-beta\nservice a(server)[First]\nservice a(database)[Second]\nservice recovered(cloud)[Recovered]",
+      "error": true,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "First",
+            "astId": "service:a"
+          },
+          {
+            "id": "recovered",
+            "icon": "cloud",
+            "title": "Recovered",
+            "astId": "service:recovered"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unknownParent",
+      "source": "architecture-beta\nservice a(server)[API] in absent\nservice recovered(cloud)[Recovered]",
+      "error": true,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "recovered",
+            "icon": "cloud",
+            "title": "Recovered",
+            "astId": "service:recovered"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "unknownEdge",
+      "source": "architecture-beta\nservice a(server)[API]\na:R --> L:missing\nservice recovered(cloud)[Recovered]",
+      "error": true,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "recovered",
+            "icon": "cloud",
+            "title": "Recovered",
+            "astId": "service:recovered"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badPort",
+      "source": "architecture-beta\nservice a(server)[API]\na:X -- L:a\nservice recovered(cloud)[Recovered]",
+      "error": true,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "recovered",
+            "icon": "cloud",
+            "title": "Recovered",
+            "astId": "service:recovered"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "badAlignment",
+      "source": "architecture-beta\nservice a(server)[API]\nalign row a a\nservice recovered(cloud)[Recovered]",
+      "error": true,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "recovered",
+            "icon": "cloud",
+            "title": "Recovered",
+            "astId": "service:recovered"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "forwardParent",
+      "source": "architecture-beta\nservice a(server)[API] in g\ngroup g(cloud)[Cloud]",
+      "error": false,
+      "model": {
+        "groups": [
+          {
+            "id": "g",
+            "icon": "cloud",
+            "title": "Cloud",
+            "astId": "group:g"
+          }
+        ],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "in": "g",
+            "astId": "service:a"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "sameGroupBoundary",
+      "source": "architecture-beta\ngroup g(cloud)[Cloud]\nservice a(server)[API] in g\nservice b(database)[Data] in g\na{group}:R -- L:b\nservice recovered(cloud)[Recovered]",
+      "error": true,
+      "model": {
+        "groups": [
+          {
+            "id": "g",
+            "icon": "cloud",
+            "title": "Cloud",
+            "astId": "group:g"
+          }
+        ],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "in": "g",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "in": "g",
+            "astId": "service:b"
+          },
+          {
+            "id": "recovered",
+            "icon": "cloud",
+            "title": "Recovered",
+            "astId": "service:recovered"
+          }
+        ],
+        "junctions": [],
+        "edges": [],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrowsnonenone",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R -- L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": false,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": false,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrowsnone<",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R --< L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": false,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrowsnone>",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R --> L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": false,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrows<none",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R <-- L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": true,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": false,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrows<<",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R <--< L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": true,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrows<>",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R <--> L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": true,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrows>none",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R >-- L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": true,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": false,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrows><",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R >--< L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": true,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "arrows>>",
+      "source": "architecture-beta\nservice a(server)[API]\nservice b(database)[Data]\na:R >--> L:b",
+      "error": false,
+      "model": {
+        "groups": [],
+        "services": [
+          {
+            "id": "a",
+            "icon": "server",
+            "title": "API",
+            "astId": "service:a"
+          },
+          {
+            "id": "b",
+            "icon": "database",
+            "title": "Data",
+            "astId": "service:b"
+          }
+        ],
+        "junctions": [],
+        "edges": [
+          {
+            "lhsId": "a",
+            "lhsDir": "R",
+            "lhsInto": true,
+            "lhsGroup": false,
+            "rhsId": "b",
+            "rhsDir": "L",
+            "rhsInto": true,
+            "rhsGroup": false,
+            "astId": "edge:a->b"
+          }
+        ],
+        "alignments": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

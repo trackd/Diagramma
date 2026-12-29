@@ -1,0 +1,1098 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "radar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": null,
+      "axes": [
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.00441080090815
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.00441080090803
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        700,
+        700
+      ]
+    },
+    {
+      "id": "square",
+      "source": "%%{init: {\"radar\":{\"width\":320,\"height\":320}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 320,
+        "height": 320,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            210,
+            210
+          ],
+          "length": 160
+        },
+        {
+          "center": [
+            210,
+            210
+          ],
+          "length": 160.00007031248458
+        },
+        {
+          "center": [
+            210,
+            210
+          ],
+          "length": 160.00036281208864
+        },
+        {
+          "center": [
+            210,
+            210
+          ],
+          "length": 160.00036281208864
+        },
+        {
+          "center": [
+            210,
+            210
+          ],
+          "length": 160.00007031248458
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        424,
+        420
+      ]
+    },
+    {
+      "id": "wide",
+      "source": "%%{init: {\"radar\":{\"width\":800,\"height\":240}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 800,
+        "height": 240,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            450,
+            170
+          ],
+          "length": 120
+        },
+        {
+          "center": [
+            450,
+            170
+          ],
+          "length": 120.00243039205498
+        },
+        {
+          "center": [
+            450,
+            170
+          ],
+          "length": 119.99586367871183
+        },
+        {
+          "center": [
+            450,
+            170
+          ],
+          "length": 119.99586367871183
+        },
+        {
+          "center": [
+            450,
+            170
+          ],
+          "length": 120.00243039205498
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        900,
+        340
+      ]
+    },
+    {
+      "id": "tall",
+      "source": "%%{init: {\"radar\":{\"width\":240,\"height\":800}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 240,
+        "height": 800,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            170,
+            450
+          ],
+          "length": 120
+        },
+        {
+          "center": [
+            170,
+            450
+          ],
+          "length": 120.00243039205498
+        },
+        {
+          "center": [
+            170,
+            450
+          ],
+          "length": 119.9958636787119
+        },
+        {
+          "center": [
+            170,
+            450
+          ],
+          "length": 119.9958636787119
+        },
+        {
+          "center": [
+            170,
+            450
+          ],
+          "length": 120.00243039205498
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        354,
+        900
+      ]
+    },
+    {
+      "id": "width-only",
+      "source": "%%{init: {\"radar\":{\"width\":400}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 400,
+        "height": 600,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            250,
+            350
+          ],
+          "length": 200
+        },
+        {
+          "center": [
+            250,
+            350
+          ],
+          "length": 199.99771023689246
+        },
+        {
+          "center": [
+            250,
+            350
+          ],
+          "length": 199.99898399741937
+        },
+        {
+          "center": [
+            250,
+            350
+          ],
+          "length": 199.99898399741937
+        },
+        {
+          "center": [
+            250,
+            350
+          ],
+          "length": 199.9977102368925
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        500,
+        700
+      ]
+    },
+    {
+      "id": "height-only",
+      "source": "%%{init: {\"radar\":{\"height\":280}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 600,
+        "height": 280,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            350,
+            190
+          ],
+          "length": 140
+        },
+        {
+          "center": [
+            350,
+            190
+          ],
+          "length": 140.00125035155932
+        },
+        {
+          "center": [
+            350,
+            190
+          ],
+          "length": 139.9981132015714
+        },
+        {
+          "center": [
+            350,
+            190
+          ],
+          "length": 139.9981132015714
+        },
+        {
+          "center": [
+            350,
+            190
+          ],
+          "length": 140.00125035155935
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        700,
+        380
+      ]
+    },
+    {
+      "id": "marginTop",
+      "source": "%%{init: {\"radar\":{\"marginTop\":120}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 600,
+        "height": 600,
+        "marginTop": 120,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            350,
+            420
+          ],
+          "length": 300
+        },
+        {
+          "center": [
+            350,
+            420
+          ],
+          "length": 300.00441080090815
+        },
+        {
+          "center": [
+            350,
+            420
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            350,
+            420
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            350,
+            420
+          ],
+          "length": 300.00441080090803
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        700,
+        770
+      ]
+    },
+    {
+      "id": "marginRight",
+      "source": "%%{init: {\"radar\":{\"marginRight\":120}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 600,
+        "height": 600,
+        "marginTop": 50,
+        "marginRight": 120,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.00441080090815
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.00441080090803
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        770,
+        700
+      ]
+    },
+    {
+      "id": "marginBottom",
+      "source": "%%{init: {\"radar\":{\"marginBottom\":120}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 600,
+        "height": 600,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 120,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.00441080090815
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            350,
+            350
+          ],
+          "length": 300.00441080090803
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        700,
+        770
+      ]
+    },
+    {
+      "id": "marginLeft",
+      "source": "%%{init: {\"radar\":{\"marginLeft\":120}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 600,
+        "height": 600,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 120
+      },
+      "axes": [
+        {
+          "center": [
+            420,
+            350
+          ],
+          "length": 300
+        },
+        {
+          "center": [
+            420,
+            350
+          ],
+          "length": 300.00441080090815
+        },
+        {
+          "center": [
+            420,
+            350
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            420,
+            350
+          ],
+          "length": 300.0065660948107
+        },
+        {
+          "center": [
+            420,
+            350
+          ],
+          "length": 300.00441080090803
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        770,
+        700
+      ]
+    },
+    {
+      "id": "asymmetric",
+      "source": "%%{init: {\"radar\":{\"width\":360,\"height\":300,\"marginTop\":80,\"marginRight\":120,\"marginBottom\":70,\"marginLeft\":90}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 360,
+        "height": 300,
+        "marginTop": 80,
+        "marginRight": 120,
+        "marginBottom": 70,
+        "marginLeft": 90
+      },
+      "axes": [
+        {
+          "center": [
+            270,
+            230
+          ],
+          "length": 150
+        },
+        {
+          "center": [
+            270,
+            230
+          ],
+          "length": 150.00066033187989
+        },
+        {
+          "center": [
+            270,
+            230
+          ],
+          "length": 149.99923799806456
+        },
+        {
+          "center": [
+            270,
+            230
+          ],
+          "length": 149.99923799806453
+        },
+        {
+          "center": [
+            270,
+            230
+          ],
+          "length": 150.00066033187986
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        570,
+        450
+      ]
+    },
+    {
+      "id": "zero-margins",
+      "source": "%%{init: {\"radar\":{\"width\":320,\"height\":320,\"marginTop\":0,\"marginRight\":0,\"marginBottom\":0,\"marginLeft\":0}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 320,
+        "height": 320,
+        "marginTop": 0,
+        "marginRight": 0,
+        "marginBottom": 0,
+        "marginLeft": 0
+      },
+      "axes": [
+        {
+          "center": [
+            160,
+            160
+          ],
+          "length": 160
+        },
+        {
+          "center": [
+            160,
+            160
+          ],
+          "length": 160.00007031248458
+        },
+        {
+          "center": [
+            160,
+            160
+          ],
+          "length": 160.00036281208864
+        },
+        {
+          "center": [
+            160,
+            160
+          ],
+          "length": 160.00036281208864
+        },
+        {
+          "center": [
+            160,
+            160
+          ],
+          "length": 160.00007031248455
+        }
+      ],
+      "viewBox": [
+        -38.26,
+        -22.86,
+        400,
+        344
+      ]
+    },
+    {
+      "id": "tiny",
+      "source": "%%{init: {\"radar\":{\"width\":1,\"height\":1}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 1,
+        "height": 1,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            50.5,
+            50.5
+          ],
+          "length": 0.5
+        },
+        {
+          "center": [
+            50.5,
+            50.5
+          ],
+          "length": 0.5028916384272029
+        },
+        {
+          "center": [
+            50.5,
+            50.5
+          ],
+          "length": 0.4940647730814234
+        },
+        {
+          "center": [
+            50.5,
+            50.5
+          ],
+          "length": 0.4940647730814234
+        },
+        {
+          "center": [
+            50.5,
+            50.5
+          ],
+          "length": 0.5028916384272029
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        145,
+        101
+      ]
+    },
+    {
+      "id": "axes-only",
+      "source": "%%{init: {\"radar\":{\"width\":400,\"height\":200}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]",
+      "expected": {
+        "width": 400,
+        "height": 200,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            250,
+            150
+          ],
+          "length": 100
+        },
+        {
+          "center": [
+            250,
+            150
+          ],
+          "length": 100.00361043482383
+        },
+        {
+          "center": [
+            250,
+            150
+          ],
+          "length": 99.99949199870967
+        },
+        {
+          "center": [
+            250,
+            150
+          ],
+          "length": 99.99949199870969
+        },
+        {
+          "center": [
+            250,
+            150
+          ],
+          "length": 100.00361043482383
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        500,
+        300
+      ]
+    },
+    {
+      "id": "factors",
+      "source": "%%{init: {\"radar\":{\"width\":360,\"height\":300,\"axisScaleFactor\":1.8,\"axisLabelFactor\":1.4,\"curveTension\":0.7}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 360,
+        "height": 300,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 270
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 270.00309072305083
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 269.99510162223316
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 269.99510162223316
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 270.00309072305083
+        }
+      ],
+      "viewBox": [
+        -27.79,
+        -71,
+        516,
+        491
+      ]
+    },
+    {
+      "id": "strings",
+      "source": "%%{init: {\"radar\":{\"width\":\"0x200\",\"height\":\"2e2\",\"marginLeft\":\"32\"}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 512,
+        "height": 200,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 32
+      },
+      "axes": [
+        {
+          "center": [
+            288,
+            150
+          ],
+          "length": 100
+        },
+        {
+          "center": [
+            288,
+            150
+          ],
+          "length": 100.00361043482383
+        },
+        {
+          "center": [
+            288,
+            150
+          ],
+          "length": 99.99949199870967
+        },
+        {
+          "center": [
+            288,
+            150
+          ],
+          "length": 99.99949199870969
+        },
+        {
+          "center": [
+            288,
+            150
+          ],
+          "length": 100.00361043482383
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        594,
+        300
+      ]
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  radar:\n    width: 360\n    height: 300\n    marginLeft: 90\n---\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 360,
+        "height": 300,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 90
+      },
+      "axes": [
+        {
+          "center": [
+            270,
+            200
+          ],
+          "length": 150
+        },
+        {
+          "center": [
+            270,
+            200
+          ],
+          "length": 150.00066033187989
+        },
+        {
+          "center": [
+            270,
+            200
+          ],
+          "length": 149.99923799806456
+        },
+        {
+          "center": [
+            270,
+            200
+          ],
+          "length": 149.99923799806453
+        },
+        {
+          "center": [
+            270,
+            200
+          ],
+          "length": 150.00066033187986
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        500,
+        400
+      ]
+    },
+    {
+      "id": "null-omitted",
+      "source": "---\nconfig: {radar: {width: 360, height: 300}}\n---\n%%{init: {\"radar\":{\"width\":null,\"height\":null}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 360,
+        "height": 300,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 150
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 150.00066033187989
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 149.99923799806456
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 149.99923799806453
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 150.00066033187986
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        460,
+        400
+      ]
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig: {radar: {width: 360, height: 300}}\n---\n%%{init: {\"radar\":{\"width\":480}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 480,
+        "height": 300,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            290,
+            200
+          ],
+          "length": 150
+        },
+        {
+          "center": [
+            290,
+            200
+          ],
+          "length": 150.00066033187989
+        },
+        {
+          "center": [
+            290,
+            200
+          ],
+          "length": 149.99923799806456
+        },
+        {
+          "center": [
+            290,
+            200
+          ],
+          "length": 149.99923799806453
+        },
+        {
+          "center": [
+            290,
+            200
+          ],
+          "length": 150.00066033187986
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        580,
+        400
+      ]
+    },
+    {
+      "id": "title",
+      "source": "%%{init: {\"radar\":{\"width\":360,\"height\":300}}}%%\nradar-beta\ntitle Comparison of delivery capabilities\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]\ncurve x[\"Current\"]{4,10,2,8,6}\nmin 0, max 10, ticks 5",
+      "expected": {
+        "width": 360,
+        "height": 300,
+        "marginTop": 50,
+        "marginRight": 50,
+        "marginBottom": 50,
+        "marginLeft": 50
+      },
+      "axes": [
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 150
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 150.00066033187989
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 149.99923799806456
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 149.99923799806453
+        },
+        {
+          "center": [
+            230,
+            200
+          ],
+          "length": 150.00066033187986
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        460,
+        400
+      ]
+    }
+  ]
+}

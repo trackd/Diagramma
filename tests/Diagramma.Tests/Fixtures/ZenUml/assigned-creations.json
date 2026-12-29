@@ -1,0 +1,507 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "instances",
+      "source": "zenuml\na = new Api()\nb = new Api()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "a:Api",
+            "label": "a:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>a:Api"
+          },
+          {
+            "id": "b:Api",
+            "label": "b:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>b:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          },
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "b:Api",
+            "args": "",
+            "assignee": "b",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-prefix",
+      "source": "zenuml\na = new [rocket] Api()\nb = new [star] Api()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "a:Api",
+            "label": "a:Api",
+            "kind": "participant",
+            "emoji": "rocket",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>a:Api"
+          },
+          {
+            "id": "b:Api",
+            "label": "b:Api",
+            "kind": "participant",
+            "emoji": "star",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>b:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          },
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "b:Api",
+            "args": "",
+            "assignee": "b",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-calls",
+      "source": "zenuml\na = new Api()\nb = new Api()\n\"a:Api\".read()\n\"b:Api\".write()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "a:Api",
+            "label": "a:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>a:Api"
+          },
+          {
+            "id": "b:Api",
+            "label": "b:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>b:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          },
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "b:Api",
+            "args": "",
+            "assignee": "b",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "b:Api",
+            "args": "",
+            "method": "write",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-scope",
+      "source": "zenuml\na = new Api(){read()}\nb = new Api(){write()}",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "a:Api",
+            "label": "a:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>a:Api"
+          },
+          {
+            "id": "b:Api",
+            "label": "b:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>b:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "a:Api",
+                "to": "a:Api",
+                "args": "",
+                "method": "read",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "b:Api",
+            "args": "",
+            "assignee": "b",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "b:Api",
+                "to": "b:Api",
+                "args": "",
+                "method": "write",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-predeclared",
+      "source": "zenuml\n\"a:Api\" as \"First API\"\na = new Api()\nb = new Api()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "a:Api",
+            "label": "First API",
+            "kind": "participant",
+            "explicit": true,
+            "createdBy": "m:_STARTER_>a:Api"
+          },
+          {
+            "id": "b:Api",
+            "label": "b:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>b:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          },
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "b:Api",
+            "args": "",
+            "assignee": "b",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-reopen",
+      "source": "zenuml\na = new Api()\n\"a:Api\" as \"First API\"\n\"a:Api\".read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "a:Api",
+            "label": "First API",
+            "kind": "participant",
+            "explicit": true,
+            "createdBy": "m:_STARTER_>a:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-escaped",
+      "source": "zenuml\n\"fi\\rst\" = new \"A\\pi\"()\n\"first:Api\".read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "fi\rst:Api",
+            "label": "fi\rst:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>fi\rst:Api"
+          },
+          {
+            "id": "first:Api",
+            "label": "first:Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "fi\rst:Api",
+            "args": "",
+            "assignee": "fi\rst",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "first:Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-empty",
+      "source": "zenuml\n\"\" = new Api()\n\":Api\".read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": ":Api",
+            "label": ":Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": ":Api",
+            "args": "",
+            "assignee": "",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": ":Api",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-colon-collision",
+      "source": "zenuml\n\"a:b\" = new Api()\na = new \"b:Api\"()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "a:b:Api",
+            "label": "a:b:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>a:b:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:b:Api",
+            "args": "",
+            "assignee": "a:b",
+            "statements": []
+          },
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:b:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-type-distinct",
+      "source": "zenuml\na = new Api()\na = new Store()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "a:Api",
+            "label": "a:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>a:Api"
+          },
+          {
+            "id": "a:Store",
+            "label": "a:Store",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>a:Store"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          },
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Store",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "instances-repeat",
+      "source": "zenuml\na = new Api()\na = new Api()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "a:Api",
+            "label": "a:Api",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>a:Api"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          },
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "a:Api",
+            "args": "",
+            "assignee": "a",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    }
+  ]
+}

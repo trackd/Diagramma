@@ -1,0 +1,107 @@
+using System.Buffers;
+using System.Globalization;
+
+namespace Diagramma.Tests.Mermaid.Generation;
+
+/// <summary>The paths the documentation calls allocation-free: building again in a cleared builder, and writing to a buffer.</summary>
+[Collection(SerialAllocations.Name)]
+public sealed class GenerationAllocationTests {
+    private static readonly string[] s_names = [.. Enumerable.Range(0, 50).Select(index => "n" + index.ToString(CultureInfo.InvariantCulture))];
+    /// <summary>Not written in the call: in a Debug build, the caller allocates to pass constant numbers as a span.</summary>
+    private static readonly double[] s_values = [1, 2.5];
+
+    /// <summary>The overloads that take an array are for PowerShell: names written out in C# go to the one with a span, which needs no array.</summary>
+    [Fact]
+    public void NamesWrittenOut_NeedNoArray() {
+        FlowchartBuilder flow = MermaidDiagram.Flowchart();
+        Assert.Equal(0, Allocations.Measure(() => flow.Style(default, "a", "b")));
+        Assert.Equal(0, Allocations.Measure(() => flow.Nodes()));
+    }
+
+    [Fact]
+    public void AnArrayOfNames_IsAsTheNamesWrittenOut() {
+        string[] names = ["a", "b"];
+        Assert.Equal(MermaidDiagram.Flowchart().Nodes("a", "b").ToMermaid(), MermaidDiagram.Flowchart().Nodes(names).ToMermaid());
+        Assert.Throws<ArgumentNullException>(() => MermaidDiagram.Flowchart().Nodes((string[])null!));
+    }
+
+    [Fact]
+    public void TitleSettingsAndRaw_AreAlsoMethodsOfTheBuilder() {
+        var settings = new MermaidSettings { Theme = MermaidTheme.Forest };
+        PieChartBuilder pie = MermaidDiagram.PieChart(), chain = MermaidDiagram.PieChart().Title("Orders").Settings(settings).Slice("open", 1).Raw("%% done\n");
+        pie.SetTitle("Orders");
+        pie.SetSettings(settings);
+        pie.Slice("open", 1).AddRaw("%% done\n");
+        Assert.Equal(chain.ToMermaid(), pie.ToMermaid());
+        Assert.Throws<ArgumentNullException>(() => pie.AddRaw(null!));
+    }
+
+    [Fact]
+    public void AClearedFlowchart_IsBuiltAgainForNothing() {
+        var flow = MermaidDiagram.Flowchart();
+        Assert.Equal(0, Allocations.Measure(() => {
+            flow.Clear();
+            flow.Subgraph("group", static group => group.Nodes(s_names)).Node("api", "Order <API>", FlowchartNodeShape.Stadium);
+            foreach (string name in s_names)
+                flow.Edge(name, "group", "reads", FlowchartArrow.Dotted);
+            flow.Style(new MermaidStyle { Fill = 0xffe0e0 }, "n1", "n2");
+        }, warmup: 256));
+        GeneratedDiagram.Parse(flow);
+    }
+
+    [Fact]
+    public void AClearedSequence_IsBuiltAgainForNothing() {
+        var sequence = MermaidDiagram.Sequence();
+        Assert.Equal(0, Allocations.Measure(() => {
+            sequence.Clear();
+            sequence.Participants("a", "b").Box("box", static box => box.Actor("c", "A person"));
+            foreach (string name in s_names) {
+                sequence.Call("a", "b", name, static steps => steps
+                    .Alt("x", static found => found.Reply("b", "a", "order"))
+                    .Else("y", static missing => missing.NoteLeft("a", "n").Rect(default, static rect => rect.Send("a", "c", "z"))));
+                using (sequence.OpenBlock(SequenceBlockKind.Loop, name))
+                    sequence.NoteOver("a", "c", "n");
+            }
+        }, warmup: 256));
+        GeneratedDiagram.Parse(sequence);
+    }
+
+    [Fact]
+    public void TheOtherTypes_AreBuiltAgainForNothing() {
+        var classes = MermaidDiagram.ClassDiagram();
+        var states = MermaidDiagram.StateDiagram();
+        var plan = MermaidDiagram.Gantt();
+        var chart = MermaidDiagram.XyChart();
+        GanttStart start = GanttStart.After("n0");
+        Assert.Equal(0, Allocations.Measure(() => {
+            classes.Clear();
+            states.Clear();
+            states.Composite("group", static group => group.Start("n0").State("n0", "First").Region().State("inner"));
+            plan.Clear();
+            plan.Task("n0", new DateOnly(2026, 1, 5), TimeSpan.FromDays(1)).Exclude(weekends: true);
+            chart.Clear();
+            chart.XAxis("Month", "Jan", "Feb").YAxis("Orders", 0, 5).Bar("2026", s_values);
+            foreach (string name in s_names) {
+                classes.Class(name, static added => added.Attribute("x", "int").Method("F", "bool", "int y")).Inherits(name, "n0");
+                if (name == "n0")
+                    continue;
+                states.State(name).Transition("n0", name, "go");
+                plan.Task(name, start, TimeSpan.FromHours(5));
+            }
+        }, warmup: 256));
+        Assert.All<MermaidBuilder>([classes, states, plan, chart], builder => GeneratedDiagram.Parse(builder));
+    }
+
+    [Fact]
+    public void EveryBuilder_WritesToABufferForNothing() {
+        var buffer = new ArrayBufferWriter<char>(1 << 16);
+        using var output = new StreamWriter(Stream.Null);
+        Assert.All(LiteralTextTests.Places("Order <API> #1; \uFB02\u00B0 *x* direction LR"), place => {
+            Assert.Equal(0, Allocations.Measure(() => {
+                buffer.ResetWrittenCount();
+                place.Builder.WriteTo(buffer);
+            }, warmup: 64));
+            Assert.Equal(0, Allocations.Measure(() => place.Builder.WriteTo(output), warmup: 64));
+        });
+    }
+}

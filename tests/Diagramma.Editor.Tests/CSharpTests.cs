@@ -1,0 +1,247 @@
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Entity;
+using Diagramma.Mermaid.Syntax;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Xunit;
+
+namespace Diagramma.Editor.Tests;
+
+/// <summary>The C# the editor writes for each source is compiled and run, and its diagram has to mean the same.</summary>
+public sealed partial class CSharpTests {
+    private const string TrustedAssemblies = "TRUSTED_PLATFORM_ASSEMBLIES";
+    private static readonly string[] BuilderTypes = ["flowchart", "sequence", "class", "state", "er", "gantt", "pie", "xychart"];
+    private static readonly Lazy<Program[]> Programs = new(Compile);
+
+    /// <summary>What differs and why. Anything else is a fault, and one that no longer happens has to go.</summary>
+    private static readonly Dictionary<string, (string Difference, string Why)> Known = new(StringComparer.Ordinal) {
+        ["sequence Fixtures/sequence-wrap-config.mmd"] = ("missing: ; added: Request | validation", "The builder's title also names the drawing for screen readers; a `title` statement does not."),
+        ["state tricky 0"] = ("missing: A [A] state in  | B [B] state in  | A --> B:  | B --> [*]end: ; added: A_2 [A] state in  | B_2 [B] state in  | B_2 --> [*]end:  | A_2 --> B: ",
+            "Mermaid reads `A;` as a name of its own beside `A`. The builder gives them ids that this test cannot join."),
+        ["class features 1"] = ("missing: +Map~string, | List&lt;int~&gt;; added: +Map&lt;string, | List&lt;int&gt;&gt;", "Mermaid leaves the ~ of a generic type with a comma as it is; the program writes the type that is meant."),
+        ["xychart features 2"] = ("missing: one; added: ", "The builder has no labels for values. Raw has those of a later series; the first is needed as a call, and a comment says what it lost."),
+    };
+
+    private sealed record Program(string Name, string Type, string Source, string Code, string[] Notes) {
+        public Func<string>? Run { get; set; }
+    }
+
+    [Theory]
+    [InlineData("flowchart")]
+    [InlineData("sequence")]
+    [InlineData("class")]
+    [InlineData("state")]
+    [InlineData("er")]
+    [InlineData("gantt")]
+    [InlineData("pie")]
+    [InlineData("xychart")]
+    public void Program_BuildsTheSameDiagram(string type) {
+        var faults = new List<string>();
+        var known = new HashSet<string>(Known.Keys.Where(key => key.StartsWith(type + " ", StringComparison.Ordinal)), StringComparer.Ordinal);
+        int count = 0;
+        foreach (Program program in Programs.Value.Where(program => program.Type == type)) {
+            count++;
+            string key = $"{type} {program.Name}", built = "", difference;
+            try {
+                built = program.Run!();
+                difference = Corpus.Parse(built).HasErrors ? "It has errors." : Different(Model(program.Source), Model(built)) + Different(Drawing(type, program.Source), Drawing(type, built));
+            }
+            catch (InvalidOperationException exception) {
+                difference = exception.Message;
+            }
+            if (key.EndsWith(", CRLF", StringComparison.Ordinal) && Known.TryGetValue(key[..^6], out (string Difference, string) same) && same.Difference == difference)
+                continue;
+            if (Known.TryGetValue(key, out (string Difference, string Why) expected) && expected.Difference == difference)
+                known.Remove(key);
+            else if (difference.Length > 0)
+                faults.Add($"{key}\n{difference}\n{built}\n{program.Code}");
+        }
+        Assert.True(count > 0);
+        Assert.True(faults.Count == 0, $"{faults.Count} of {count}:\n{string.Join("\n----\n", faults)}");
+        Assert.True(known.Count == 0, "No longer different: " + string.Join(", ", known));
+    }
+
+    [Fact]
+    public void Program_OfATypeWithoutBuilder_HoldsTheSource() {
+        int count = 0;
+        foreach (Program program in Programs.Value.Where(program => !BuilderTypes.Contains(program.Type))) {
+            count++;
+            Assert.Equal(program.Source.TrimEnd('\n'), program.Run!());
+            Assert.Contains("no builder", Assert.Single(program.Notes), StringComparison.Ordinal);
+        }
+        Assert.True(count > 0);
+    }
+
+    [Fact]
+    public void Program_ReadsAsAPersonWritesIt() {
+        const string Source = """
+            ---
+            title: Orders
+            config:
+              theme: forest
+            ---
+            flowchart LR
+              web-1[Web shop] -->|order| api{{API}}
+              subgraph back [Back end]
+                api -.-> db[("SAY")]
+                q
+                r
+              end
+              classDef hot fill:#f00
+              class web-1 hot
+              style db fill:gold
+            """;
+        const string Expected = """"
+            using Diagramma.Mermaid;
+            using Diagramma.Mermaid.Diagrams.Flowchart;
+            using Diagramma.Mermaid.Syntax;
+
+            var diagram = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
+                .Settings(new MermaidSettings { Theme = MermaidTheme.Forest })
+                .Title("Orders")
+                .Node("web-1", "Web shop")
+                .Subgraph("back", "Back end", group => group
+                    .Node("api", "API", FlowchartNodeShape.Hexagon)
+                    .Database("db", """Say "hi" now""")
+                    .Nodes("q", "r"))
+                .Edge("web-1", "api", "order")
+                .Edge("api", "db", arrow: FlowchartArrow.Dotted)
+                .Style(new MermaidStyle { Fill = 0xffd700 }, "db")
+                .Raw("""
+                    classDef hot fill:#f00
+                    class web_1 hot
+                    """);
+
+            File.WriteAllText("diagram.svg", diagram.ToSvg());
+
+            """";
+        using var engine = new EditorEngine();
+        using var answer = JsonDocument.Parse(engine.CSharp(Source.Replace("SAY", "Say #quot;hi#quot; now", StringComparison.Ordinal)));
+        Assert.Equal(Expected, answer.RootElement.GetProperty("code").GetString());
+        Assert.Equal("The builders have no call for classDef and class: Raw has them.", Assert.Single(answer.RootElement.GetProperty("notes").EnumerateArray()).GetString());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("hello")]
+    [InlineData("flowchart TD\n  a[")]
+    public void Program_OfWhatMermaidCannotRead_IsNone(string source) {
+        using var engine = new EditorEngine();
+        using var answer = JsonDocument.Parse(engine.CSharp(source));
+        Assert.Equal("", answer.RootElement.GetProperty("code").GetString());
+        Assert.Single(answer.RootElement.GetProperty("notes").EnumerateArray());
+    }
+
+    /// <summary>Whatever the text in a diagram is, the program is C#. Whether it compiles is for the sources that make sense.</summary>
+    internal static void ReadsAsCSharp(string json) {
+        using var answer = JsonDocument.Parse(json);
+        string code = answer.RootElement.GetProperty("code").GetString()!;
+        Assert.DoesNotContain(answer.RootElement.GetProperty("notes").EnumerateArray(), note => note.GetString()!.Contains("could not be written", StringComparison.Ordinal));
+        Microsoft.CodeAnalysis.Diagnostic? fault = CSharpSyntaxTree.ParseText(code).GetDiagnostics().FirstOrDefault(fault => fault.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+        Assert.True(fault is null, $"{fault}\n{code}");
+    }
+
+    private static string Different(List<string> expected, List<string> actual) {
+        var rest = new List<string>(actual);
+        List<string> missing = expected.FindAll(line => !rest.Remove(line));
+        return missing.Count + rest.Count == 0 ? "" : $"missing: {string.Join(" | ", missing)}; added: {string.Join(" | ", rest)}";
+    }
+
+    /// <summary>What the designer sees, with the names as the builder makes ids of them.</summary>
+    private static List<string> Model(string source) {
+        var model = new DiagramModel(Corpus.Parse(source));
+        var lines = new List<string> { "direction " + model.Direction };
+        foreach (Element box in model.Elements.Concat(model.Groups))
+            // A builder says `Box<T>` with a label.
+            lines.Add($"{Name(box.Id)} [{(model.Type == "class" ? box.Label.Split('<')[0] : box.Label)}] {box.Kind} in {Name(box.Group ?? "")}");
+        foreach (Link link in model.Links)
+            lines.Add(Relation(link));
+        return lines;
+
+        // `a --* b` and `b *-- a` are one relation, and so are two spellings of one cardinality.
+        string Relation(Link link) {
+            string from = Name(link.From), to = Name(link.To), kind = link.Kind;
+            if (model.Type == "er") {
+                var relation = link.Node.As<EntityRelationship>();
+                kind = $"{relation.FromCardinality} {(relation.IsIdentifying ? "--" : "..")} {relation.ToCardinality}";
+            }
+            else if (model.Type == "class" && string.CompareOrdinal(from, to) > 0) {
+                char[] turned = [.. kind.Reverse().Select(c => c switch { '<' => '>', '>' => '<', _ => c })];
+                (from, kind, to) = (to, new string(turned), from);
+            }
+            return $"{from} {kind} {to}: {link.Label}";
+        }
+
+        string Name(string id) => id.StartsWith("box@", StringComparison.Ordinal) ? "box" + model.Groups.FindIndex(group => group.Id == id) : id.StartsWith("[*]", StringComparison.Ordinal) ? id : NoId().Replace(id, "_").Trim('_').Replace("namespace_", "", StringComparison.Ordinal);
+    }
+
+    /// <summary>The words and the colours of the drawing, which have what the model has not: members, notes, classes and styles.</summary>
+    private static List<string> Drawing(string type, string source) {
+        using var engine = new EditorEngine();
+        using var answer = JsonDocument.Parse(engine.Render(source, ""));
+        string svg = answer.RootElement.GetProperty("svg").GetString()!
+            .Replace("fill=\"#000000\" fill-opacity=\"0\"", "", StringComparison.Ordinal); // what nobody sees
+        var found = new List<string>();
+        foreach (Match text in Words().Matches(svg))
+            found.AddRange(text.Groups[1].Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        found.AddRange(Colors().Matches(svg).Select(color => color.Value).Distinct());
+        // A chart is its places too, and its text output has them.
+        if (type is "gantt" or "pie" or "xychart")
+            found.AddRange(EditorEngine.Text(source, 120, false).Split('\n'));
+        return found;
+    }
+
+    [GeneratedRegex("[^A-Za-z0-9_]+")]
+    private static partial Regex NoId();
+
+    [GeneratedRegex(">([^<>]+)</(?:text|tspan|title|desc)>")]
+    private static partial Regex Words();
+
+    [GeneratedRegex("#[0-9a-fA-F]{6}\\b")]
+    private static partial Regex Colors();
+
+    /// <summary>Writes all programs and compiles them together: one compilation takes little more time than one program.</summary>
+    private static Program[] Compile() {
+        using var engine = new EditorEngine();
+        var programs = new List<Program>();
+        var trees = new List<SyntaxTree>();
+        foreach ((string name, string type, string source) in (IEnumerable<(string, string, string)>)[.. Corpus.All, .. BuilderTypes.SelectMany(Own)]) {
+            if (Corpus.Parse(source).HasErrors)
+                continue;
+            using var answer = JsonDocument.Parse(engine.CSharp(source));
+            string code = answer.RootElement.GetProperty("code").GetString()!;
+            string[] notes = [.. answer.RootElement.GetProperty("notes").EnumerateArray().Select(note => note.GetString()!)];
+            trees.Add(CSharpSyntaxTree.ParseText(Method(code, programs.Count), new CSharpParseOptions(LanguageVersion.Latest), name));
+            programs.Add(new(name, type, source, code, notes));
+        }
+        MetadataReference[] references = [.. ((string)AppContext.GetData(TrustedAssemblies)!).Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path))];
+        var compilation = CSharpCompilation.Create("Programs", trees, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+        using var assembly = new MemoryStream();
+        Microsoft.CodeAnalysis.Emit.EmitResult result = compilation.Emit(assembly);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Where(fault => fault.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error).Take(20)
+            .Select(fault => $"{fault}\n{fault.Location.SourceTree?.GetText().Lines[fault.Location.GetLineSpan().StartLinePosition.Line]}")));
+        assembly.Position = 0;
+        Assembly loaded = AssemblyLoadContext.Default.LoadFromStream(assembly);
+        for (int i = 0; i < programs.Count; i++)
+            programs[i].Run = loaded.GetType($"P{i}.Program")!.GetMethod("Run")!.CreateDelegate<Func<string>>();
+        return [.. programs];
+    }
+
+    private static IEnumerable<(string, string, string)> Own(string type) => [
+        .. Features.Of(type).Select((source, i) => ($"features {i}, CRLF", type, source.ReplaceLineEndings("\r\n"))),
+        .. CorpusEditTests.Tricky(type).Select((source, i) => ($"tricky {i}", type, source)), .. Features.Of(type).Select((source, i) => ($"features {i}", type, source)),
+    ];
+
+    /// <summary>The program as a method that gives the diagram's source where the program writes its file.</summary>
+    private static string Method(string code, int number) {
+        int body = code.IndexOf("\n\n", StringComparison.Ordinal), end = code.LastIndexOf("File.WriteAllText", StringComparison.Ordinal);
+        var text = new StringBuilder("using System; using System.Collections.Generic; using System.IO;\nnamespace P").Append(number).Append(" {\n").Append(code, 0, body);
+        text.Append("\nstatic class Program { public static string Run() {\n").Append(code, body, end - body);
+        return text.Append("return ").Append(code.AsSpan(end).Contains("diagram.To", StringComparison.Ordinal) ? "diagram.ToMermaid()" : "source").Append("; } } }\n").ToString();
+    }
+}

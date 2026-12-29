@@ -1,0 +1,1462 @@
+{
+  "reference": "13.0.0",
+  "purpose": "Rendered text, data and topology contracts; parser agreement alone is insufficient.",
+  "cases": [
+    {
+      "id": "git-merge-lr",
+      "type": "gitgraph",
+      "source": "gitGraph LR:\ncommit id: \"root\" tag: \"v1\"\nbranch feature\ncommit id: \"change\" type: HIGHLIGHT\ncheckout main\ncommit id: \"main-work\" type: REVERSE\nmerge feature id: \"release\" tag: \"v2\"",
+      "expected": {
+        "visibleText": [
+          "change",
+          "feature",
+          "main",
+          "main-work",
+          "release",
+          "root",
+          "v1",
+          "v2"
+        ],
+        "branches": [
+          "feature",
+          "main"
+        ],
+        "commits": [
+          {
+            "id": "root",
+            "x": 10,
+            "y": 7
+          },
+          {
+            "id": "change",
+            "x": 60,
+            "y": 97
+          },
+          {
+            "id": "main-work",
+            "x": 110,
+            "y": 7
+          },
+          {
+            "id": "release",
+            "x": 160,
+            "y": 7
+          }
+        ],
+        "edges": [
+          {
+            "from": "root",
+            "to": "change"
+          },
+          {
+            "from": "root",
+            "to": "main-work"
+          },
+          {
+            "from": "main-work",
+            "to": "release"
+          },
+          {
+            "from": "change",
+            "to": "release"
+          }
+        ]
+      }
+    },
+    {
+      "id": "git-merge-tb",
+      "type": "gitgraph",
+      "source": "gitGraph TB:\ncommit id: \"root\" tag: \"v1\"\nbranch feature\ncommit id: \"change\" type: HIGHLIGHT\ncheckout main\ncommit id: \"main-work\" type: REVERSE\nmerge feature id: \"release\" tag: \"v2\"",
+      "expected": {
+        "visibleText": [
+          "change",
+          "feature",
+          "main",
+          "main-work",
+          "release",
+          "root",
+          "v1",
+          "v2"
+        ],
+        "branches": [
+          "feature",
+          "main"
+        ],
+        "commits": [
+          {
+            "id": "root",
+            "x": 0,
+            "y": 40
+          },
+          {
+            "id": "change",
+            "x": 106.34,
+            "y": 90
+          },
+          {
+            "id": "main-work",
+            "x": 0,
+            "y": 140
+          },
+          {
+            "id": "release",
+            "x": 0,
+            "y": 190
+          }
+        ],
+        "edges": [
+          {
+            "from": "root",
+            "to": "change"
+          },
+          {
+            "from": "root",
+            "to": "main-work"
+          },
+          {
+            "from": "main-work",
+            "to": "release"
+          },
+          {
+            "from": "change",
+            "to": "release"
+          }
+        ]
+      }
+    },
+    {
+      "id": "git-merge-bt",
+      "type": "gitgraph",
+      "source": "gitGraph BT:\ncommit id: \"root\" tag: \"v1\"\nbranch feature\ncommit id: \"change\" type: HIGHLIGHT\ncheckout main\ncommit id: \"main-work\" type: REVERSE\nmerge feature id: \"release\" tag: \"v2\"",
+      "expected": {
+        "visibleText": [
+          "change",
+          "feature",
+          "main",
+          "main-work",
+          "release",
+          "root",
+          "v1",
+          "v2"
+        ],
+        "branches": [
+          "feature",
+          "main"
+        ],
+        "commits": [
+          {
+            "id": "root",
+            "x": 0,
+            "y": 190
+          },
+          {
+            "id": "change",
+            "x": 106.34,
+            "y": 140
+          },
+          {
+            "id": "main-work",
+            "x": 0,
+            "y": 90
+          },
+          {
+            "id": "release",
+            "x": 0,
+            "y": 40
+          }
+        ],
+        "edges": [
+          {
+            "from": "root",
+            "to": "change"
+          },
+          {
+            "from": "root",
+            "to": "main-work"
+          },
+          {
+            "from": "main-work",
+            "to": "release"
+          },
+          {
+            "from": "change",
+            "to": "release"
+          }
+        ]
+      }
+    },
+    {
+      "id": "block-cycle",
+      "type": "block",
+      "source": "block-beta\ncolumns 3\nA-- \"Next\" -->B\nB -.-> C\nC ==> A",
+      "expected": {
+        "visibleText": [
+          "A",
+          "B",
+          "C",
+          "Next"
+        ],
+        "blocks": [
+          "A",
+          "B",
+          "C"
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "B",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "A"
+          }
+        ]
+      }
+    },
+    {
+      "id": "block-reverse",
+      "type": "block",
+      "source": "block-beta\ncolumns 3\nA B C\nC --> A",
+      "expected": {
+        "visibleText": [
+          "A",
+          "B",
+          "C"
+        ],
+        "blocks": [
+          "A",
+          "B",
+          "C"
+        ],
+        "edges": [
+          {
+            "from": "C",
+            "to": "A"
+          }
+        ]
+      }
+    },
+    {
+      "id": "block-horizontal",
+      "type": "block",
+      "source": "block-beta\ncolumns 2\nA-- \"Next\" -->B",
+      "expected": {
+        "visibleText": [
+          "A",
+          "B",
+          "Next"
+        ],
+        "blocks": [
+          "A",
+          "B"
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "block-vertical",
+      "type": "block",
+      "source": "block-beta\ncolumns 1\nA-- \"Next\" -->B",
+      "expected": {
+        "visibleText": [
+          "A",
+          "B",
+          "Next"
+        ],
+        "blocks": [
+          "A",
+          "B"
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "block-nested",
+      "type": "block",
+      "source": "block-beta\ncolumns 2\nblock:G\ncolumns 2\nA[\"First\"] B[\"Second\"]\nend\nC[\"Outside\"]\nA-- \"Next\" -->B",
+      "expected": {
+        "visibleText": [
+          "First",
+          "Next",
+          "Outside",
+          "Second"
+        ],
+        "blocks": [
+          "A",
+          "B",
+          "C",
+          "G"
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "block-span",
+      "type": "block",
+      "source": "block-beta\ncolumns 2\nH[\"Header\"]:2\nA-- \"Next\" -->B",
+      "expected": {
+        "visibleText": [
+          "A",
+          "B",
+          "Header",
+          "Next"
+        ],
+        "blocks": [
+          "A",
+          "B",
+          "H"
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "block-parallel",
+      "type": "block",
+      "source": "block-beta\ncolumns 2\nA-- \"Go\" -->B\nB-- \"Return\" -->A",
+      "expected": {
+        "visibleText": [
+          "A",
+          "B",
+          "Go",
+          "Return"
+        ],
+        "blocks": [
+          "A",
+          "B"
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "B",
+            "to": "A"
+          }
+        ]
+      }
+    },
+    {
+      "id": "block-self",
+      "type": "block",
+      "source": "block-beta\nA-- \"Next\" -->A",
+      "expected": {
+        "visibleText": [
+          "A",
+          "Next"
+        ],
+        "blocks": [
+          "A"
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "A"
+          }
+        ]
+      }
+    },
+    {
+      "id": "venn-two",
+      "type": "venn",
+      "source": "venn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nunion A,B: 3\ntext A,B \"AB\"",
+      "expected": {
+        "visibleText": [
+          "AB",
+          "Alpha",
+          "Beta"
+        ]
+      }
+    },
+    {
+      "id": "venn-three",
+      "type": "venn",
+      "source": "venn-beta\nset A[Alpha]: 10\nset B[Beta]: 8\nset C[Gamma]: 10\nunion A,B: 3\nunion A,C: 3\nunion B,C: 3\nunion A,B,C: 1\ntext A,B \"AB\"\ntext A,C \"AC\"\ntext B,C \"BC\"\ntext A,B,C \"ABC\"",
+      "expected": {
+        "visibleText": [
+          "AB",
+          "ABC",
+          "AC",
+          "Alpha",
+          "BC",
+          "Beta",
+          "Gamma"
+        ]
+      }
+    },
+    {
+      "id": "radar-axes",
+      "type": "radar",
+      "source": "radar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]",
+      "expected": {
+        "visibleText": [
+          "Cost",
+          "Quality",
+          "Reach",
+          "Safety",
+          "Speed"
+        ]
+      }
+    },
+    {
+      "id": "radar-configured-axes",
+      "type": "radar",
+      "source": "%%{init: {\"radar\":{\"width\":400,\"height\":200}}}%%\nradar-beta\naxis a[\"Speed\"], b[\"Quality\"], c[\"Cost\"], d[\"Safety\"], e[\"Reach\"]",
+      "expected": {
+        "visibleText": [
+          "Cost",
+          "Quality",
+          "Reach",
+          "Safety",
+          "Speed"
+        ]
+      }
+    },
+    {
+      "id": "cynefin-four",
+      "type": "cynefin",
+      "source": "cynefin-beta\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Item 1\" \"Item 2\" \"Item 3\" \"Item 4\"\ncomplex --> complicated: \"Learn\"",
+      "expected": {
+        "visibleText": [
+          "+1 more",
+          "Act",
+          "Act → Sense → Respond",
+          "Analyze",
+          "Best Practices",
+          "Chaotic",
+          "Clear",
+          "Complex",
+          "Complicated",
+          "Confusion",
+          "Disorder",
+          "Emergent Practices",
+          "Experiment",
+          "Good Practices",
+          "Item 1",
+          "Item 2",
+          "Item 3",
+          "Learn",
+          "Novel Practices",
+          "Probe → Sense → Respond",
+          "Routine",
+          "Sense → Analyse → Respond",
+          "Sense → Categorise → Respond"
+        ]
+      }
+    },
+    {
+      "id": "cynefin-eight-hidden-descriptions",
+      "type": "cynefin",
+      "source": "%%{init: {\"cynefin\":{\"showDomainDescriptions\":false}}}%%\ncynefin-beta\nclear \"Routine\"\ncomplicated \"Analyze\"\ncomplex \"Experiment\"\nchaotic \"Act\"\nconfusion \"Item 1\" \"Item 2\" \"Item 3\" \"Item 4\" \"Item 5\" \"Item 6\" \"Item 7\" \"Item 8\"\ncomplex --> complicated: \"Learn\"",
+      "expected": {
+        "visibleText": [
+          "+5 more",
+          "Act",
+          "Analyze",
+          "Chaotic",
+          "Clear",
+          "Complex",
+          "Complicated",
+          "Confusion",
+          "Experiment",
+          "Item 1",
+          "Item 2",
+          "Item 3",
+          "Learn",
+          "Routine"
+        ]
+      }
+    },
+    {
+      "id": "sequence-frames",
+      "type": "sequence",
+      "source": "sequenceDiagram\nparticipant C as Client\nparticipant S as Service\nC->>+S: Request\nloop Retry\nNote right of S: Waiting\nS->>S: Check\nalt Found\nS-->>C: Reply\nelse Missing\nS-->>C: Failure\nend\nend\ndeactivate S",
+      "expected": {
+        "visibleText": [
+          "Check",
+          "Client",
+          "Client",
+          "Failure",
+          "Reply",
+          "Request",
+          "Service",
+          "Service",
+          "Waiting",
+          "[Found]",
+          "[Missing]",
+          "[Retry]",
+          "alt",
+          "loop"
+        ],
+        "participants": [
+          "C",
+          "S"
+        ],
+        "messages": [
+          {
+            "from": "C",
+            "to": "S"
+          },
+          {
+            "from": "S",
+            "to": "S"
+          },
+          {
+            "from": "S",
+            "to": "C"
+          },
+          {
+            "from": "S",
+            "to": "C"
+          }
+        ],
+        "fragments": [
+          "alt",
+          "loop"
+        ]
+      }
+    },
+    {
+      "id": "packet-fields",
+      "type": "packet",
+      "source": "%%{init: {\"packet\":{\"bitsPerRow\":16,\"bitWidth\":24,\"rowHeight\":40,\"paddingX\":16,\"paddingY\":24}}}%%\npacket-beta\n0-3: \"Header\"\n4-7: \"Flags\"\n8-15: \"Length\"\n16-31: \"Payload\"",
+      "expected": {
+        "visibleText": [
+          "0",
+          "15",
+          "16",
+          "3",
+          "31",
+          "4",
+          "7",
+          "8",
+          "Flags",
+          "Header",
+          "Length",
+          "Payload"
+        ],
+        "fieldPieces": [
+          "0-3",
+          "4-7",
+          "8-15",
+          "16-31"
+        ]
+      }
+    },
+    {
+      "id": "packet-split-field",
+      "type": "packet",
+      "source": "%%{init: {\"packet\":{\"bitsPerRow\":16,\"bitWidth\":24,\"rowHeight\":40,\"paddingX\":16,\"paddingY\":24}}}%%\npacket-beta\n0-3: \"Header\"\n4-31: \"Payload\"",
+      "expected": {
+        "visibleText": [
+          "0",
+          "15",
+          "16",
+          "3",
+          "31",
+          "4",
+          "Header",
+          "Payload",
+          "Payload"
+        ],
+        "fieldPieces": [
+          "0-3",
+          "4-31",
+          "4-31"
+        ]
+      }
+    },
+    {
+      "id": "flowchart-branches",
+      "type": "flowchart",
+      "source": "flowchart LR\nsubgraph Processing\nA[Receive] --> B{Valid}\nB -->|Yes| C[Save]\nB -->|No| D[Reject]\nend\nC --> E[Done]\nD --> E",
+      "expected": {
+        "visibleText": [
+          "Done",
+          "No",
+          "Processing",
+          "Receive",
+          "Reject",
+          "Save",
+          "Valid",
+          "Yes"
+        ],
+        "nodes": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "B",
+            "to": "C"
+          },
+          {
+            "from": "B",
+            "to": "D"
+          },
+          {
+            "from": "C",
+            "to": "E"
+          },
+          {
+            "from": "D",
+            "to": "E"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flowchart-cycle",
+      "type": "flowchart",
+      "source": "flowchart TD\nA[Start] --> B{Ready}\nB -->|Yes| C[Done]\nB -->|No| A",
+      "expected": {
+        "visibleText": [
+          "Done",
+          "No",
+          "Ready",
+          "Start",
+          "Yes"
+        ],
+        "nodes": [
+          "A",
+          "B",
+          "C"
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "B",
+            "to": "C"
+          },
+          {
+            "from": "B",
+            "to": "A"
+          }
+        ]
+      }
+    },
+    {
+      "id": "state-transitions",
+      "type": "state",
+      "source": "stateDiagram-v2\nReady --> Working: Start\nWorking --> Finished: Complete\nWorking --> Ready: Retry",
+      "expected": {
+        "visibleText": [
+          "Complete",
+          "Finished",
+          "Ready",
+          "Retry",
+          "Start",
+          "Working"
+        ],
+        "nodes": [
+          "Finished",
+          "Ready",
+          "Working"
+        ],
+        "edges": [
+          {
+            "from": "Ready",
+            "to": "Working"
+          },
+          {
+            "from": "Working",
+            "to": "Finished"
+          },
+          {
+            "from": "Working",
+            "to": "Ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "class-markers",
+      "type": "class",
+      "source": "classDiagram\ndirection LR\nA <|-- B\nC *-- D\nE o-- F\nG --> H\nI ..> J\nK <|.. L",
+      "expected": {
+        "visibleText": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L"
+        ],
+        "nodes": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L"
+        ],
+        "edges": [
+          {
+            "from": "B",
+            "to": "A"
+          },
+          {
+            "from": "C",
+            "to": "D"
+          },
+          {
+            "from": "E",
+            "to": "F"
+          },
+          {
+            "from": "G",
+            "to": "H"
+          },
+          {
+            "from": "I",
+            "to": "J"
+          },
+          {
+            "from": "L",
+            "to": "K"
+          }
+        ],
+        "declaredEdges": [
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "C",
+            "to": "D"
+          },
+          {
+            "from": "E",
+            "to": "F"
+          },
+          {
+            "from": "G",
+            "to": "H"
+          },
+          {
+            "from": "I",
+            "to": "J"
+          },
+          {
+            "from": "K",
+            "to": "L"
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-cardinality",
+      "type": "er",
+      "source": "erDiagram\nCUSTOMER ||--o{ ORDER : places\nCUSTOMER {\nint id PK\nstring name\n}",
+      "expected": {
+        "visibleText": [
+          "CUSTOMER",
+          "ORDER",
+          "PK",
+          "id",
+          "int",
+          "name",
+          "places",
+          "string"
+        ],
+        "nodes": [
+          "CUSTOMER",
+          "ORDER"
+        ],
+        "edges": [
+          {
+            "from": "CUSTOMER",
+            "to": "ORDER"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kanban-columns",
+      "type": "kanban",
+      "source": "kanban\n  todo[Todo]\n    a[Design]\n    b[Build]\n  done[Done]\n    c[Ship]",
+      "expected": {
+        "visibleText": [
+          "Build",
+          "Design",
+          "Done",
+          "Ship",
+          "Todo"
+        ],
+        "columns": [
+          {
+            "id": "todo",
+            "cards": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "id": "done",
+            "cards": [
+              "c"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kanban-metadata",
+      "type": "kanban",
+      "source": "kanban\n  todo[Todo]\n    a[Design]@{assigned: 'Alice', ticket: DOC-42, priority: 'High'}\n  done[Done]\n    c[Ship]@{assigned: 'Bob', ticket: REL-3}",
+      "expected": {
+        "visibleText": [
+          "Alice",
+          "Bob",
+          "DOC-42",
+          "Design",
+          "Done",
+          "REL-3",
+          "Ship",
+          "Todo"
+        ],
+        "columns": [
+          {
+            "id": "todo",
+            "cards": [
+              "a"
+            ]
+          },
+          {
+            "id": "done",
+            "cards": [
+              "c"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ishikawa-causes",
+      "type": "ishikawa",
+      "source": "ishikawa-beta\nSlow build\n  Process\n    Reviews\n    Dependencies\n  Tools\n    Hardware",
+      "expected": {
+        "visibleText": [
+          "Dependencies",
+          "Hardware",
+          "Process",
+          "Reviews",
+          "Slow build",
+          "Tools"
+        ],
+        "causes": [
+          {
+            "text": "Slow build",
+            "parent": null
+          },
+          {
+            "text": "Process",
+            "parent": "Slow build"
+          },
+          {
+            "text": "Reviews",
+            "parent": "Process"
+          },
+          {
+            "text": "Dependencies",
+            "parent": "Process"
+          },
+          {
+            "text": "Tools",
+            "parent": "Slow build"
+          },
+          {
+            "text": "Hardware",
+            "parent": "Tools"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sankey-zero",
+      "type": "sankey",
+      "source": "sankey-beta\nA,B,0",
+      "expected": {
+        "visibleText": [
+          "A 0",
+          "B 0"
+        ]
+      }
+    },
+    {
+      "id": "sankey-zero-branches",
+      "type": "sankey",
+      "source": "sankey-beta\nA,B,0\nA,C,0\nB,D,0\nC,D,0",
+      "expected": {
+        "visibleText": [
+          "A 0",
+          "B 0",
+          "C 0",
+          "D 0"
+        ]
+      }
+    },
+    {
+      "id": "sankey-mixed-zero",
+      "type": "sankey",
+      "source": "sankey-beta\nA,B,4\nA,C,0\nB,D,4\nC,D,0",
+      "expected": {
+        "visibleText": [
+          "A 4",
+          "B 4",
+          "C 0",
+          "D 4"
+        ]
+      }
+    },
+    {
+      "id": "sankey-zero-formatted",
+      "type": "sankey",
+      "source": "%%{init: {\"sankey\":{\"width\":420,\"height\":240,\"prefix\":\"$\",\"suffix\":\" units\"}}}%%\nsankey-beta\nA,B,0",
+      "expected": {
+        "visibleText": [
+          "A $0 units",
+          "B $0 units"
+        ]
+      }
+    },
+    {
+      "id": "venn-zero-set",
+      "type": "venn",
+      "source": "venn-beta\nset A: 0\nset B: 10",
+      "expected": {
+        "visibleText": [
+          "B"
+        ]
+      }
+    },
+    {
+      "id": "venn-all-zero",
+      "type": "venn",
+      "source": "venn-beta\nset A: 0\nset B: 0",
+      "expected": {
+        "visibleText": []
+      }
+    },
+    {
+      "id": "venn-zero-intersection",
+      "type": "venn",
+      "source": "venn-beta\nset A[Alpha]: 10\nset B[Beta]: 10\nunion A,B: 0\ntext A,B \"Shared\"",
+      "expected": {
+        "visibleText": [
+          "Alpha",
+          "Beta"
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-nested",
+      "type": "c4",
+      "source": "C4Deployment\nDeployment_Node(cloud, \"Cloud\", \"Provider\") {\nDeployment_Node(host, \"Host\", \"Linux\") {\nContainer(app, \"Application\", \"C#\")\n}\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Cloud",
+          "Host",
+          "[Container: C#]",
+          "[Linux]",
+          "[Provider]"
+        ],
+        "members": [
+          {
+            "id": "cloud",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "host",
+            "group": true,
+            "parent": "cloud"
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-description",
+      "type": "c4",
+      "source": "C4Deployment\nDeployment_Node(host, \"Host\", \"Linux\", \"Region EU\") {\nContainer(app, \"Application\", \"C#\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Host",
+          "Region EU",
+          "[Container: C#]",
+          "[Linux]"
+        ],
+        "members": [
+          {
+            "id": "host",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-empty-type",
+      "type": "c4",
+      "source": "C4Deployment\nDeployment_Node(host, \"Host\", \"\", \"Region EU\") {\nContainer(app, \"Application\", \"C#\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Host",
+          "Region EU",
+          "[Container: C#]"
+        ],
+        "members": [
+          {
+            "id": "host",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-default-type",
+      "type": "c4",
+      "source": "C4Deployment\nDeployment_Node(host, \"Host\") {\nContainer(app, \"Application\", \"C#\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Host",
+          "[Container: C#]",
+          "[node]"
+        ],
+        "members": [
+          {
+            "id": "host",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-named",
+      "type": "c4",
+      "source": "C4Deployment\nDeployment_Node(host, \"Host\", $type=\"Linux\", $descr=\"Region EU\") {\nContainer(app, \"Application\", \"C#\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Host",
+          "Region EU",
+          "[Container: C#]",
+          "[Linux]"
+        ],
+        "members": [
+          {
+            "id": "host",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-named-description",
+      "type": "c4",
+      "source": "C4Deployment\nDeployment_Node(host, \"Host\", $descr=\"Region EU\") {\nContainer(app, \"Application\", \"C#\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Host",
+          "Region EU",
+          "[Container: C#]"
+        ],
+        "members": [
+          {
+            "id": "host",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-generic-boundary",
+      "type": "c4",
+      "source": "C4Context\nBoundary(g, \"Group\", \"Team\", \"tag\", \"https://example.test\", \"Region EU\") {\nSystem(app, \"Application\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Group",
+          "[Software System]",
+          "[Team]"
+        ],
+        "members": [
+          {
+            "id": "g",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-generic-named-description",
+      "type": "c4",
+      "source": "C4Context\nBoundary(g, \"Group\", $descr=\"Region EU\") {\nSystem(app, \"Application\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Group",
+          "Region EU",
+          "[Software System]"
+        ],
+        "members": [
+          {
+            "id": "g",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-system-boundary-tags",
+      "type": "c4",
+      "source": "C4Context\nSystem_Boundary(g, \"Group\", \"tag\") {\nSystem(app, \"Application\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Group",
+          "[SYSTEM]",
+          "[Software System]"
+        ],
+        "members": [
+          {
+            "id": "g",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-system-boundary-named",
+      "type": "c4",
+      "source": "C4Context\nSystem_Boundary(g, \"Group\", $descr=\"Region EU\") {\nSystem(app, \"Application\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Group",
+          "Region EU",
+          "[SYSTEM]",
+          "[Software System]"
+        ],
+        "members": [
+          {
+            "id": "g",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-system-boundary-description",
+      "type": "c4",
+      "source": "C4Context\nSystem_Boundary(g, \"Group\", \"tag\", \"https://example.test\", \"Region EU\") {\nSystem(app, \"Application\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Group",
+          "[SYSTEM]",
+          "[Software System]"
+        ],
+        "members": [
+          {
+            "id": "g",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-generic-default-type",
+      "type": "c4",
+      "source": "C4Context\nBoundary(g, \"Group\") {\nSystem(app, \"Application\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Group",
+          "[Software System]",
+          "[system]"
+        ],
+        "members": [
+          {
+            "id": "g",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-generic-empty-type",
+      "type": "c4",
+      "source": "C4Context\nBoundary(g, \"Group\", \"\", $descr=\"Region EU\") {\nSystem(app, \"Application\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Group",
+          "Region EU",
+          "[Software System]"
+        ],
+        "members": [
+          {
+            "id": "g",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-generic-named-type",
+      "type": "c4",
+      "source": "C4Context\nBoundary(g, \"Group\", $type=\"Team\", $descr=\"Region EU\") {\nSystem(app, \"Application\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Group",
+          "Region EU",
+          "[Software System]",
+          "[Team]"
+        ],
+        "members": [
+          {
+            "id": "g",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "g"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-sprite-tags",
+      "type": "c4",
+      "source": "C4Deployment\nDeployment_Node(host, \"Host\", \"Linux\", \"Region EU\", \"sprite\", \"tag\", \"https://example.test\") {\nContainer(app, \"Application\", \"C#\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Host",
+          "Region EU",
+          "[Container: C#]",
+          "[Linux]"
+        ],
+        "members": [
+          {
+            "id": "host",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-quoted-type",
+      "type": "c4",
+      "source": "C4Deployment\nDeployment_Node(host, \"Host\", \"$type=literal\") {\nContainer(app, \"Application\", \"C#\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Host",
+          "[$type=literal]",
+          "[Container: C#]"
+        ],
+        "members": [
+          {
+            "id": "host",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-duplicate-type",
+      "type": "c4",
+      "source": "C4Deployment\nDeployment_Node(host, \"Host\", $type=\"Linux\", $type=\"Windows\") {\nContainer(app, \"Application\", \"C#\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Host",
+          "[Container: C#]",
+          "[Windows]"
+        ],
+        "members": [
+          {
+            "id": "host",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c4-deployment-alias",
+      "type": "c4",
+      "source": "C4Deployment\nNode_L(host, \"Host\", \"Linux\", \"Region EU\") {\nContainer(app, \"Application\", \"C#\")\n}",
+      "expected": {
+        "visibleText": [
+          "Application",
+          "Host",
+          "Region EU",
+          "[Container: C#]",
+          "[Linux]"
+        ],
+        "members": [
+          {
+            "id": "host",
+            "group": true,
+            "parent": null
+          },
+          {
+            "id": "app",
+            "group": false,
+            "parent": "host"
+          }
+        ]
+      }
+    }
+  ]
+}

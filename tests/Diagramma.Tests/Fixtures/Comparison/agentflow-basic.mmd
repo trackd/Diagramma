@@ -1,0 +1,9 @@
+agentflow-beta LR
+accTitle: Order processing
+flow order[Order processing]
+  receive@{ shape: input, label: Receive order } --> validate{Valid?}
+  validate -->|Yes| reserve@{ shape: tool, label: Reserve stock }
+  validate --x|No| rejected[Reject order]
+  reserve --> ship@{ shape: action, label: Ship order }
+  reserve -.- policy[Shipping policy]
+end

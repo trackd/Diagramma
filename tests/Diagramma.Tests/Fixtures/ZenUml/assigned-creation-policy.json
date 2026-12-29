@@ -1,0 +1,323 @@
+{
+  "reference": "13.0.0",
+  "policy": "Current native direct assigned creations have instance:Type identity; arrow creations preserve their existing identity. Exact historical sources and original snapshots remain unchanged. Models are current native semantic projections, excluding AST keys and renderer-adapter coreRecovery metadata.",
+  "cases": [
+    {
+      "id": "intersection-typedCreation",
+      "source": "zenuml\nRecord value = new Entry(id)",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "value:Entry",
+            "label": "value:Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:_STARTER_>value:Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "create",
+            "from": "_STARTER_",
+            "to": "value:Entry",
+            "args": "id",
+            "assignee": "value",
+            "assigneeType": "Record",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ownership-firstCreation",
+      "source": "zenuml\nApi.read(){entry = new Entry(id)}\nStore.read(){new Entry(other)}",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "entry:Entry",
+            "label": "entry:Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Api>entry:Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Entry",
+            "label": "Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Store>Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "entry:Entry",
+                "args": "id",
+                "assignee": "entry",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Store",
+            "args": "",
+            "method": "read",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Store",
+                "to": "Entry",
+                "args": "other",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "creationOwners": [
+        {
+          "participant": "entry:Entry",
+          "from": "Api",
+          "to": "entry:Entry",
+          "start": 18,
+          "end": 39
+        },
+        {
+          "participant": "Entry",
+          "from": "Store",
+          "to": "Entry",
+          "start": 54,
+          "end": 70
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "source": "zenuml\nApi.run() {\nentry = new Entry(id)\nreturn entry\n}",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "entry:Entry",
+            "label": "entry:Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Api>entry:Entry"
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Api",
+                "to": "entry:Entry",
+                "args": "id",
+                "assignee": "entry",
+                "statements": []
+              },
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "_STARTER_",
+                "label": "entry"
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "assignment-1-3-4",
+      "source": "zenuml\nClient.run(){readonly/* comment */Type/* comment */value/* comment */=/* comment */new Entry() {Store.load()}\n}\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "value:Entry",
+            "label": "value:Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Client>value:Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Client",
+                "to": "value:Entry",
+                "args": "",
+                "assignee": "value",
+                "assigneeType": "Type",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "value:Entry",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "assignment-1-5-4",
+      "source": "zenuml\nClient.run(){Type/* comment */value/* comment */=/* comment */new Entry() {Store.load()}\n}\nEnd.read()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "value:Entry",
+            "label": "value:Entry",
+            "kind": "participant",
+            "explicit": false,
+            "createdBy": "m:Client>value:Entry"
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "create",
+                "from": "Client",
+                "to": "value:Entry",
+                "args": "",
+                "assignee": "value",
+                "assigneeType": "Type",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "value:Entry",
+                    "to": "Store",
+                    "args": "",
+                    "method": "load",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

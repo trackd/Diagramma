@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Not in the solution: publishing needs the C++ build tools. See Program.cs. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Diagramma\Diagramma.csproj" />
+    <!-- Analyze the whole library, not only what Program.cs reaches. -->
+    <TrimmerRootAssembly Include="Diagramma" />
+  </ItemGroup>
+</Project>

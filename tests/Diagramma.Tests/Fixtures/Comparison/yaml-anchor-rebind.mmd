@@ -1,0 +1,5 @@
+yaml
+first: &a {name: First}
+before: *a
+second: &a {name: Second, self: *a}
+after: *a

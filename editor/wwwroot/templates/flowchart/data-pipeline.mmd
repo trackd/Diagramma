@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph sources [Sources]
+    sales[(Sales)]
+    files[/CSV files/]
+    events>Click events]
+  end
+  sales --> load
+  files --> load
+  events --> stream[Stream reader]
+  load[Nightly load] --> raw[(Raw store)]
+  stream --> raw
+  raw --> clean[Clean and check]
+  clean -->|Bad rows| rejects[(Rejected)]
+  clean --> model[Daily tables]
+  model --> dash[Dashboards]
+  model --> forecast[Forecast]

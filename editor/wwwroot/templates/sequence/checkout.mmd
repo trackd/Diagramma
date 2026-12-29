@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor Customer
+  participant Shop
+  participant Pay as Payment
+  participant DB as Orders
+  participant Mail
+  Customer->>Shop: Place order
+  activate Shop
+  Shop->>DB: Save as pending
+  Shop->>Pay: Reserve amount
+  alt Card accepted
+    Pay-->>Shop: Reserved
+    Shop->>DB: Mark as paid
+    Shop-->>Customer: Thank you
+  else Card refused
+    Pay-->>Shop: Refused
+    Shop->>DB: Mark as failed
+    Shop-->>Customer: Choose another card
+  end
+  deactivate Shop
+  Shop-)Mail: Send receipt
+  Note over Mail: Tries again for one day

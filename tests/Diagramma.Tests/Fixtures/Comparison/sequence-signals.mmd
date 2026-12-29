@@ -1,0 +1,24 @@
+---
+config:
+  theme: dark
+  themeVariables:
+    signalColor: "#e16321"
+    signalTextColor: "#35c179"
+    sequenceNumberColor: "#1256ab"
+    actorLineColor: "#8a24db"
+    actorTextColor: "#9e23af"
+    labelBoxBorderColor: "#22bbcc"
+    labelBoxBkgColor: "#bbcc22"
+    labelTextColor: "#cc2255"
+    loopTextColor: "#5511bb"
+---
+sequenceDiagram
+  autonumber
+  actor A
+  participant B
+  alt success
+    A->>B: Hello
+  else retry
+    B-->>A: Reply
+  end
+  A->>A: Self

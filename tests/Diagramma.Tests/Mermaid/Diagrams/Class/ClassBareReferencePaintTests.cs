@@ -1,0 +1,35 @@
+using System.Security.Cryptography;
+using Diagramma.Imaging;
+
+namespace Diagramma.Tests.Mermaid.Diagrams.Class;
+
+[Collection(SerialImaging.Name)]
+public sealed class ClassBareReferencePaintTests {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IgnoredReferencesAndUnresolvedNote_MatchExplicitFloatingNoteSvgCpuAndSource(bool modern) {
+        const string prefix = "classDiagram\naccTitle: Reference example\n";
+        const string source = prefix + "Ignored~T~\ntitle Inline title\nnote for Ignored \"Note\"\nclass A";
+        const string equivalent = prefix + "note \"Note\"\nclass A";
+        var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
+        using var context = new MermaidParserContext();
+        var document = context.Parse(source);
+        var actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
+        var expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(equivalent, options));
+        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        var actualRaster = new RgbaRaster();
+        var expectedRaster = new RgbaRaster();
+        var rasterOptions = new RasterOptions { Labels = RasterLabels.Bake };
+        actual.Rasterize(actualRaster, rasterOptions);
+        expected.Rasterize(expectedRaster, rasterOptions);
+        Assert.Equal((expectedRaster.Width, expectedRaster.Height), (actualRaster.Width, actualRaster.Height));
+        Assert.Equal(SHA256.HashData(expectedRaster.Pixels.Span), SHA256.HashData(actualRaster.Pixels.Span));
+        var note = Assert.Single(actual.Parts, part => part.Kind == ScenePartKind.Note);
+        Assert.Equal(-1, note.From);
+        Assert.Equal("note for Ignored \"Note\"", document.Text(note.SourceSpan!.Value).ToString());
+        Assert.Equal("A", Assert.Single(actual.Parts, part => part.Kind == ScenePartKind.Node).Id);
+        Assert.Equal("Reference example", actual.AccessibleTitle);
+        Assert.Equal(DiagnosticCode.InvalidNote, Assert.Single(document.Diagnostics.ToArray()).Code);
+    }
+}

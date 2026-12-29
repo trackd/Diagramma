@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <Optimize>true</Optimize>
+    <!-- BenchmarkDotNet needs public, instance benchmark classes. -->
+    <NoWarn>$(NoWarn);CA1515;CA1822;CA1001;CA1812</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.2" />
+    <ProjectReference Include="../../src/Diagramma/Diagramma.csproj" />
+    <None Include="../../tests/Diagramma.Tests/Fixtures/mermaid.md" Link="Fixtures/mermaid.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

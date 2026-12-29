@@ -1,0 +1,956 @@
+{
+  "reference": "13.0.0-beta.6",
+  "cases": [
+    {
+      "id": "partial-name-eof",
+      "source": "zenuml\n\"\\p",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "\\p",
+            "label": "\\p",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-newline",
+      "source": "zenuml\n\"\\p\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "\\p",
+            "label": "\\p",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-cr",
+      "source": "zenuml\n\"\\p\rEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "\\p",
+            "label": "\\p",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-crlf",
+      "source": "zenuml\n\"\\p\r\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "\\p",
+            "label": "\\p",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-after-decoded",
+      "source": "zenuml\n\"\\p\"\n\"\\p",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "p",
+            "label": "p",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "\\p",
+            "label": "\\p",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 12,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-before-decoded",
+      "source": "zenuml\n\"\\p\n\"\\p\"",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "\\p",
+            "label": "\\p",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "p",
+            "label": "p",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-after-raw",
+      "source": "zenuml\n\"\\\\p\"\n\"\\p",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "\\p",
+            "label": "\\p",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 13,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-before-raw",
+      "source": "zenuml\n\"\\p\n\"\\\\p\"",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "\\p",
+            "label": "\\p",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-doubled",
+      "source": "zenuml\n\"A\"\"B",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A\"\"B",
+            "label": "A\"\"B",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-after-doubled",
+      "source": "zenuml\n\"A\"\"B\"\n\"A\"\"B",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A\"B",
+            "label": "A\"B",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "A\"\"B",
+            "label": "A\"\"B",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 14,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-after-escaped",
+      "source": "zenuml\n\"A\\\"B\"\n\"A\"\"B",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A\"B",
+            "label": "A\"B",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "A\"\"B",
+            "label": "A\"\"B",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 14,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-trailing-slash",
+      "source": "zenuml\n\"A\\",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A\\",
+            "label": "A\\",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-escaped-last-quote",
+      "source": "zenuml\n\"A\\\"",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "A\\\"",
+            "label": "A\\\"",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 11
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-name-whitespace",
+      "source": "zenuml\n\"  \\p  \nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "  \\p  ",
+            "label": "  \\p  ",
+            "kind": "participant",
+            "explicit": true
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 7,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-alias",
+      "source": "zenuml\nApi as \"\\Label\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "\\Label",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 14,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-method-eof",
+      "source": "zenuml\nApi.\"\\Read",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "method": "\\Read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 11,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-method-newline",
+      "source": "zenuml\nApi.\"\\Read\nEnd.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "method": "\\Read",
+            "statements": []
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 11,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-nested-method",
+      "source": "zenuml\nApi.x(){Store.\"\\Read\nEnd.x()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "x",
+            "statements": [
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "Store",
+                "method": "\\Read",
+                "statements": []
+              },
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "End",
+                "args": "",
+                "method": "x",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 21,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-reference",
+      "source": "zenuml\nApi\nref(Api) \"\\Read",
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Api"
+            ],
+            "label": "\\Read"
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 20,
+            "end": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-guard",
+      "source": "zenuml\nloop \"\\Retry\n{Api.x()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "fragment",
+            "fragment": "loop",
+            "label": "\\Retry",
+            "sections": [
+              {
+                "kind": "loop",
+                "label": "\\Retry",
+                "statements": [
+                  {
+                    "kind": "sync",
+                    "from": "_STARTER_",
+                    "to": "Api",
+                    "args": "",
+                    "method": "x",
+                    "statements": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 12,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-group",
+      "source": "zenuml\ngroup \"\\Group\n{Api}\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "\\Group",
+            "participants": [
+              "Api"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 13,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-compound-group",
+      "source": "zenuml\ngroup \"Closed\" \"\\Group\n{Api}\nApi.x()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "groupId": "g:1",
+            "explicit": true
+          }
+        ],
+        "groups": [
+          {
+            "id": "g:1",
+            "label": "Closed \\Group",
+            "participants": [
+              "Api"
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 22,
+            "end": 29
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-quoted-expression",
+      "source": "zenuml\nApi.x(){return \"\\Raw\nEnd.x()}",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Api",
+            "label": "Api",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Api",
+            "args": "",
+            "method": "x",
+            "statements": [
+              {
+                "kind": "return",
+                "from": "Api",
+                "to": "_STARTER_",
+                "label": "\"\\Raw"
+              },
+              {
+                "kind": "sync",
+                "from": "Api",
+                "to": "End",
+                "args": "",
+                "method": "x",
+                "statements": []
+              }
+            ]
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": [
+        {
+          "severity": "error",
+          "code": "ZENUML_PARSE",
+          "message": "Unclosed string literal; add a closing `\"` before the end of the line.",
+          "range": {
+            "start": 22,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed-normal-control",
+      "source": "zenuml\n\"\\p\" as \"\\Label\"\n\"\\p\".\"\\Read\"()",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "p",
+            "label": "Label",
+            "kind": "participant",
+            "explicit": true
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "p",
+            "args": "",
+            "method": "Read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      },
+      "diagnostics": []
+    }
+  ]
+}

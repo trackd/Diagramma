@@ -1,0 +1,9 @@
+%%{init: {"agentflow":{"wrappingWidth":180}}}%%
+agentflow-beta LR
+flow order["`**Order** processing`"]
+A@{label: "Receive **request** and *validate*"}
+B@{label: "Call `process_order` and **save**"}
+A -->|"`**Ready** for *processing*`"| B
+end
+connector service[External service]
+B --> service

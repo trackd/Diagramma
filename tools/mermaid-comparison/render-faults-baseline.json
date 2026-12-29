@@ -1,0 +1,3390 @@
+{
+ "reasons": {
+  "architecture over-line shared": "13.0.0 has the same fault",
+  "block contrast shared": "13.0.0 has the same fault",
+  "c4 contrast shared": "13.0.0 has the same fault",
+  "c4 over-line shared": "13.0.0 has the same fault",
+  "class contrast shared": "13.0.0 has the same fault",
+  "class faint shared": "13.0.0 has the same fault",
+  "class over-line shared": "13.0.0 has the same fault",
+  "cynefin contrast shared": "13.0.0 has the same fault",
+  "cynefin over-line shared": "13.0.0 has the same fault",
+  "er contrast shared": "13.0.0 has the same fault",
+  "er faint shared": "13.0.0 has the same fault",
+  "flowchart contrast shared": "13.0.0 has the same fault",
+  "gantt contrast shared": "13.0.0 has the same fault",
+  "gantt faint": "the author's colours, or 13.0.0's: a grid or a marker in nearly the colour of the days left out",
+  "gantt faint shared": "13.0.0 has the same fault",
+  "gantt over-line": "13.0.0's place without a width: a label beside its bar in the dark theme over a grid line, where 13.0.0's own is less readable, over a near-white band",
+  "gantt over-line shared": "13.0.0 has the same fault",
+  "gantt wide": "a label beside its bar stands over the stripe of a day left out, which is no box of its own",
+  "gitgraph contrast shared": "13.0.0 has the same fault",
+  "gitgraph faint shared": "13.0.0 has the same fault",
+  "gitgraph over-line shared": "13.0.0 has the same fault",
+  "ishikawa covered shared": "13.0.0 has the same fault",
+  "ishikawa over-line shared": "13.0.0 has the same fault",
+  "ishikawa over-text shared": "13.0.0 has the same fault",
+  "ishikawa wide shared": "13.0.0 has the same fault",
+  "json faint shared": "13.0.0 has the same fault",
+  "mindmap faint shared": "13.0.0 has the same fault",
+  "mindmap small shared": "13.0.0 has the same fault",
+  "packet over-line": "an emoji drawn by the reader's font wider than the field it is measured for; 13.0.0's crosses too at its own size",
+  "packet wide": "a line separator (U+2028) is measured as nothing, as in 13.0.0, and a browser draws it 1.5 px wide",
+  "quadrant contrast shared": "13.0.0 has the same fault",
+  "quadrant over-line shared": "13.0.0 has the same fault",
+  "quadrant over-text shared": "13.0.0 has the same fault",
+  "quadrant wide shared": "13.0.0 has the same fault",
+  "radar over-line shared": "13.0.0 has the same fault",
+  "railroad faint shared": "13.0.0 has the same fault",
+  "requirement contrast shared": "13.0.0 has the same fault",
+  "requirement faint shared": "13.0.0 has the same fault",
+  "sankey over-text": "at 300 px a crowded network has no free place for its labels near their bars, 13.0.0 the same at its own size",
+  "sankey over-text shared": "13.0.0 has the same fault",
+  "sequence contrast": "the author's colour of a box behind its title",
+  "sequence contrast shared": "13.0.0 has the same fault",
+  "sequence faint": "the author's colour of a box behind a lifeline",
+  "sequence faint shared": "13.0.0 has the same fault",
+  "sequence over-line shared": "13.0.0 has the same fault",
+  "state faint shared": "13.0.0 has the same fault",
+  "timeline contrast shared": "13.0.0 has the same fault",
+  "timeline over-line shared": "13.0.0 has the same fault",
+  "treemap contrast shared": "13.0.0 has the same fault",
+  "treemap wide": "an emoji and Chinese text drawn wider than measured, by 3 px",
+  "treeview faint shared": "13.0.0 has the same fault",
+  "treeview outside shared": "13.0.0 has the same fault",
+  "usecase contrast shared": "13.0.0 has the same fault",
+  "usecase faint shared": "13.0.0 has the same fault",
+  "usecase over-line": "at 300 and 600 px two links cross a boundary's title: a matter of the layout",
+  "venn contrast shared": "13.0.0 has the same fault",
+  "venn over-line shared": "13.0.0 has the same fault",
+  "wardley over-line": "a pipeline's child on its parent, whose two names 13.0.0 writes on each other, and a link's label as long as its link at 300 px",
+  "wardley over-line shared": "13.0.0 has the same fault",
+  "wardley over-text": "at 300 px a link's label as long as the link has no place free of the names at its ends",
+  "wardley over-text shared": "13.0.0 has the same fault",
+  "wardley wide shared": "13.0.0 has the same fault",
+  "zenuml over-line shared": "13.0.0 has the same fault"
+ },
+ "cases": {
+  "architecture-v12-specs/v12-docs/architecture.md#5": {
+   "reasons": [
+    "architecture over-line shared"
+   ],
+   "faults": {
+    "over-line: Gateway": "none"
+   }
+  },
+  "architecture-v12-specs/v12-specs/architecture.spec.ts#17": {
+   "reasons": [
+    "architecture over-line shared"
+   ],
+   "faults": {
+    "over-line: Web App": "none"
+   }
+  },
+  "architecture-v12-specs/v12-specs/architecture.spec.ts#7": {
+   "reasons": [
+    "architecture over-line shared"
+   ],
+   "faults": {
+    "over-line: Registry": "none",
+    "over-line: Storage": "none",
+    "over-line: Web App": "none"
+   }
+  },
+  "architecture-v12-specs/v12-specs/architecture.ts#4": {
+   "reasons": [
+    "architecture over-line shared"
+   ],
+   "faults": {
+    "over-line: App Server 1": "none"
+   }
+  },
+  "block-v12-specs/v12-docs/block.md#24": {
+   "reasons": [
+    "block contrast shared"
+   ],
+   "faults": {
+    "contrast: Stop": "none"
+   }
+  },
+  "block-v12-specs/v12-docs/block.md#25": {
+   "reasons": [
+    "block contrast shared"
+   ],
+   "faults": {
+    "contrast: B": "none"
+   }
+  },
+  "c4-cases/c4-cases/update-styles": {
+   "reasons": [
+    "c4 contrast shared"
+   ],
+   "faults": {
+    "contrast: A": "none",
+    "contrast: [Person]": "none",
+    "contrast: x": "none"
+   }
+  },
+  "c4-v12-specs/v12-docs/c4.md#1": {
+   "reasons": [
+    "c4 contrast shared"
+   ],
+   "faults": {
+    "contrast: A customer of the bank, with": "none",
+    "contrast: Banking Customer A": "none",
+    "contrast: Sends e-mails": "none",
+    "contrast: Uses": "none",
+    "contrast: [Person]": "none",
+    "contrast: [SMTP]": "none",
+    "contrast: personal bank accounts.": "none"
+   }
+  },
+  "c4-v12-specs/v12-docs/c4.md#2": {
+   "reasons": [
+    "c4 contrast shared"
+   ],
+   "faults": {
+    "contrast: A customer of the bank, with": "none",
+    "contrast: Banking Customer A": "none",
+    "contrast: Sends e-mails": "none",
+    "contrast: Uses": "none",
+    "contrast: [Person]": "none",
+    "contrast: [SMTP]": "none",
+    "contrast: personal bank accounts.": "none"
+   }
+  },
+  "c4-v12-specs/v12-docs/c4.md#3": {
+   "reasons": [
+    "c4 over-line shared"
+   ],
+   "faults": {
+    "over-line: Internet Banking": "none",
+    "over-line: [CONTAINER]": "none"
+   }
+  },
+  "class-v12-specs/v12-docs/classDiagram.md#12": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #a3e635 on #f7fee7": "none",
+    "faint: #facc15 on #fefce8": "none"
+   }
+  },
+  "class-v12-specs/v12-docs/classDiagram.md#13": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #a3e635 on #f7fee7": "none",
+    "faint: #facc15 on #fefce8": "none"
+   }
+  },
+  "class-v12-specs/v12-docs/classDiagram.md#22": {
+   "reasons": [
+    "class over-line shared"
+   ],
+   "faults": {
+    "over-line: Company.Engineering.Backend": "none",
+    "over-line: Company.Engineering.Frontend": "none"
+   }
+  },
+  "class-v12-specs/v12-docs/classDiagram.md#33": {
+   "reasons": [
+    "class contrast shared"
+   ],
+   "faults": {
+    "contrast: Mineral": "none"
+   }
+  },
+  "class-v12-specs/v12-docs/classDiagram.md#34": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #e879f9 on #ff9966": "none"
+   }
+  },
+  "class-v12-specs/v12-docs/classDiagram.md#35": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #e879f9 on #ff9966": "none"
+   }
+  },
+  "class-v12-specs/v12-docs/classDiagram.md#36": {
+   "reasons": [
+    "class contrast shared",
+    "class faint shared"
+   ],
+   "faults": {
+    "contrast: Animal": "none",
+    "contrast: Mineral": "none",
+    "faint: #2dd4bf on #ff9966": "none",
+    "faint: #e879f9 on #ff9966": "none"
+   }
+  },
+  "class-v12-specs/v12-specs/classDiagram-styles.spec.js#7": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #e879f9 on #ff99ff": "none"
+   }
+  },
+  "class-v12-specs/v12-specs/classDiagram-styles.spec.js#8": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #e879f9 on #ff99ff": "none"
+   }
+  },
+  "class-v12-specs/v12-specs/classDiagram.spec.ts#31": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #a3e635 on #f7fee7": "none",
+    "faint: #facc15 on #fefce8": "none"
+   }
+  },
+  "class-v12-specs/v12-specs/classDiagram.spec.ts#346": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #facc15 on #fefce8": "none"
+   }
+  },
+  "class-v12-specs/v12-specs/classDiagram.spec.ts#347": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #facc15 on #fefce8": "none"
+   }
+  },
+  "class-v12-specs/v12-specs/classDiagram.spec.ts#351": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #a3e635 on #f7fee7": "none",
+    "faint: #facc15 on #fefce8": "none"
+   }
+  },
+  "class-v12-specs/v12-specs/classDiagram.spec.ts#353": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #a3e635 on #f7fee7": "none",
+    "faint: #facc15 on #fefce8": "none"
+   }
+  },
+  "class-v12-specs/v12-specs/classDiagram.spec.ts#358": {
+   "reasons": [
+    "class faint shared"
+   ],
+   "faults": {
+    "faint: #a3e635 on #f7fee7": "none",
+    "faint: #facc15 on #fefce8": "none"
+   }
+  },
+  "cynefin-cases/cynefin-cases/docs-syntax-template": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: Known procedure": "none"
+   }
+  },
+  "cynefin-cases/cynefin-cases/indented": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: b": "none"
+   }
+  },
+  "cynefin-cases/cynefin-cases/items-on-header-line": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: b": "none"
+   }
+  },
+  "cynefin-cases/cynefin-cases/repeated-block": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: b": "none"
+   }
+  },
+  "cynefin-cases/cynefin-cases/transition-quotes": {
+   "reasons": [
+    "cynefin over-line shared"
+   ],
+   "faults": {
+    "over-line: Confusion": "none"
+   }
+  },
+  "cynefin-cases/cynefin-cases/transition-repeated": {
+   "reasons": [
+    "cynefin over-line shared"
+   ],
+   "faults": {
+    "over-line: Confusion": "none"
+   }
+  },
+  "cynefin-v12-specs/v12-docs/cynefin.md#1": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: Apply known fix": "none",
+    "contrast: Restart service": "none"
+   }
+  },
+  "cynefin-v12-specs/v12-docs/cynefin.md#2": {
+   "reasons": [
+    "cynefin contrast shared",
+    "cynefin over-line shared"
+   ],
+   "faults": {
+    "contrast: Standard pricing": "none",
+    "over-line: Best practice codified": "none"
+   }
+  },
+  "cynefin-v12-specs/v12-specs/cynefin.integration.spec.ts#1": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: Best practice": "none"
+   }
+  },
+  "cynefin-v12-specs/v12-specs/cynefin.integration.spec.ts#12": {
+   "reasons": [
+    "cynefin contrast shared",
+    "cynefin over-line shared"
+   ],
+   "faults": {
+    "contrast: Deployment": 300,
+    "contrast: Deployment checklist": "none",
+    "contrast: checklist": 300,
+    "over-line: Best practice found": "none",
+    "over-line: Crisis detected": "none"
+   }
+  },
+  "cynefin-v12-specs/v12-specs/cynefin.integration.spec.ts#2": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: C": "none"
+   }
+  },
+  "cynefin-v12-specs/v12-specs/cynefin.integration.spec.ts#8": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: C": "none"
+   }
+  },
+  "cynefin-v12-specs/v12-specs/cynefin.ts#1": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: Apply known fix": "none",
+    "contrast: Restart service": "none"
+   }
+  },
+  "cynefin-v12-specs/v12-specs/cynefin.ts#2": {
+   "reasons": [
+    "cynefin contrast shared",
+    "cynefin over-line shared"
+   ],
+   "faults": {
+    "contrast: Invoice processing": "none",
+    "contrast: Standard": 300,
+    "contrast: Standard onboarding": "none",
+    "contrast: onboarding": 300,
+    "over-line: Playbook written": "none"
+   }
+  },
+  "docs/community/architecture.md#2": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: ResolvedConfig, frozen": "none",
+    "over-line: drawDiagram(plugin, model, ctx)": "none"
+   }
+  },
+  "docs/community/plugin-makers-guide.md#1": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: afterMount(el, result, state, mount)": "none",
+    "over-line: outline.active(ctx)": "none",
+    "over-line: postLayout(laidOut, ctx)": "none",
+    "over-line: postParse(ast, ctx)": "none",
+    "over-line: postRender(tree, ctx)": "none",
+    "over-line: resources.load(resource)": "none",
+    "over-line: resources.missing(parse, request)": "none",
+    "over-line: resources.missing(parse, request) again": "none"
+   }
+  },
+  "docs/syntax/architecture.md#5": {
+   "reasons": [
+    "architecture over-line shared"
+   ],
+   "faults": {
+    "over-line: Gateway": "none"
+   }
+  },
+  "docs/syntax/cynefin.md#1": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: Apply known fix": "none",
+    "contrast: Restart service": "none"
+   }
+  },
+  "docs/syntax/cynefin.md#2": {
+   "reasons": [
+    "cynefin contrast shared",
+    "cynefin over-line shared"
+   ],
+   "faults": {
+    "contrast: Standard pricing": "none",
+    "over-line: Best practice codified": "none"
+   }
+  },
+  "docs/syntax/gantt.md#11": {
+   "reasons": [
+    "gantt contrast shared",
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "contrast: 36": "none",
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: 00": "none",
+    "over-line: 05": "none",
+    "over-line: 10": "none",
+    "over-line: 15": "none",
+    "over-line: 20": "none",
+    "over-line: 25": "none",
+    "over-line: 30": "none"
+   }
+  },
+  "docs/syntax/gantt.md#7": {
+   "reasons": [
+    "gantt faint",
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #d8d8d8 on #eeeeee": "none",
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "docs/syntax/gitgraph.md#28": {
+   "reasons": [
+    "gitgraph faint shared"
+   ],
+   "faults": {
+    "faint: #9dec00 on #ffffff": "none",
+    "faint: #dede00 on #ffffff": "none"
+   }
+  },
+  "docs/syntax/gitgraph.md#29": {
+   "reasons": [
+    "gitgraph faint shared",
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "faint: #00ff00 on #ffffff": "none",
+    "over-line: 6-538453d": "none"
+   }
+  },
+  "docs/syntax/gitgraph.md#30": {
+   "reasons": [
+    "gitgraph contrast shared"
+   ],
+   "faults": {
+    "contrast: branch1": "none",
+    "contrast: branch2": "none",
+    "contrast: branch4": "none",
+    "contrast: branch5": "none",
+    "contrast: branch9": "none"
+   }
+  },
+  "docs/syntax/gitgraph.md#31": {
+   "reasons": [
+    "gitgraph faint shared"
+   ],
+   "faults": {
+    "faint: #9dec00 on #ffffff": "none",
+    "faint: #dede00 on #ffffff": "none"
+   }
+  },
+  "docs/syntax/gitgraph.md#32": {
+   "reasons": [
+    "gitgraph faint shared"
+   ],
+   "faults": {
+    "faint: #9dec00 on #ffffff": "none",
+    "faint: #dede00 on #ffffff": "none"
+   }
+  },
+  "docs/syntax/gitgraph.md#33": {
+   "reasons": [
+    "gitgraph faint shared"
+   ],
+   "faults": {
+    "faint: #9dec00 on #ffffff": "none",
+    "faint: #dede00 on #ffffff": "none"
+   }
+  },
+  "docs/syntax/gitgraph.md#34": {
+   "reasons": [
+    "gitgraph contrast shared",
+    "gitgraph faint shared"
+   ],
+   "faults": {
+    "contrast: v1.0.0": "none",
+    "faint: #9dec00 on #ffffff": "none",
+    "faint: #dede00 on #ffffff": "none"
+   }
+  },
+  "docs/syntax/gitgraph.md#35": {
+   "reasons": [
+    "gitgraph faint shared"
+   ],
+   "faults": {
+    "faint: #9dec00 on #ffffff": "none",
+    "faint: #dede00 on #ffffff": "none"
+   }
+  },
+  "docs/syntax/json.md#1": {
+   "reasons": [
+    "json faint shared"
+   ],
+   "faults": {
+    "faint: #212339 on #13141f": "none",
+    "faint: #edeefb on #fef3c7": "none",
+    "faint: #edeefb on #ffffff": "none"
+   }
+  },
+  "docs/syntax/json.md#2": {
+   "reasons": [
+    "json faint shared"
+   ],
+   "faults": {
+    "faint: #212339 on #13141f": "none",
+    "faint: #edeefb on #ffffff": "none"
+   }
+  },
+  "docs/syntax/json.md#3": {
+   "reasons": [
+    "json faint shared"
+   ],
+   "faults": {
+    "faint: #212339 on #13141f": "none",
+    "faint: #edeefb on #ffffff": "none"
+   }
+  },
+  "docs/syntax/railroad.md#13": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "docs/syntax/sequenceDiagram.md#15": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Hello Bob, how is Charley?": "none"
+   }
+  },
+  "docs/syntax/timeline.md#9": {
+   "reasons": [
+    "timeline contrast shared"
+   ],
+   "faults": {
+    "contrast: 200": 300,
+    "contrast: 2006": "none",
+    "contrast: 6": 300,
+    "contrast: Twitt": 300,
+    "contrast: Twitter": "none",
+    "contrast: er": 300
+   }
+  },
+  "docs/syntax/treeView.md#13": {
+   "reasons": [
+    "treeview faint shared"
+   ],
+   "faults": {
+    "faint: #00ff00 on #ffffff": "none"
+   }
+  },
+  "docs/syntax/treemap.md#4": {
+   "reasons": [
+    "treemap contrast shared"
+   ],
+   "faults": {
+    "contrast: 25": "none",
+    "contrast: B": "none"
+   }
+  },
+  "docs/syntax/usecase.md#21": {
+   "reasons": [
+    "usecase over-line"
+   ],
+   "faults": {
+    "over-line: Ordering System": 600
+   }
+  },
+  "docs/syntax/venn.md#3": {
+   "reasons": [
+    "venn over-line shared"
+   ],
+   "faults": {
+    "over-line: Innovation": "none"
+   }
+  },
+  "docs/syntax/venn.md#6": {
+   "reasons": [
+    "venn contrast shared"
+   ],
+   "faults": {
+    "contrast: AB": "none"
+   }
+  },
+  "docs/syntax/wardley.md#1": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Standardising power allows Kettles to evolve faster": "none"
+   }
+  },
+  "docs/syntax/wardley.md#10": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Database": "none"
+   }
+  },
+  "docs/syntax/wardley.md#11": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Cloud DB": "none",
+    "over-line: File System": "none",
+    "over-line: NoSQL": "none",
+    "over-line: SQL DB": "none"
+   }
+  },
+  "docs/syntax/wardley.md#15": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Database": "none"
+   }
+  },
+  "docs/syntax/wardley.md#16": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Cache": "none",
+    "over-line: Database": "none"
+   }
+  },
+  "docs/syntax/wardley.md#17": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: AI Adoption": 300,
+    "over-line: Legacy Constraints": "none"
+   }
+  },
+  "docs/syntax/wardley.md#19": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: API Gateway": "none",
+    "over-line: Auth Service": "none",
+    "over-line: Build mobile-first experience": "none",
+    "over-line: Database": "none",
+    "over-line: Migrate to cloud-native database": "none",
+    "over-line: Mobile App": "none",
+    "over-line: Web App": "none"
+   }
+  },
+  "docs/syntax/wardley.md#5": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: real-time processing": "none"
+   }
+  },
+  "docs/syntax/wardley.md#6": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Business": "none",
+    "over-line: Service": "none"
+   }
+  },
+  "docs/syntax/wardley.md#9": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: API": "none",
+    "over-line: App": "none"
+   }
+  },
+  "docs/syntax/zenuml.md#1": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: Hello John, how are you?": "none",
+    "over-line: See you later!": "none",
+    "over-line: you?": 300
+   }
+  },
+  "docs/syntax/zenuml.md#10": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: message": 300,
+    "over-line: method()": "none",
+    "over-line: nested async message": "none",
+    "over-line: nested_sync_method()": "none"
+   }
+  },
+  "docs/syntax/zenuml.md#11": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: a comment on a message.": "none",
+    "over-line: getBook()": "none",
+    "over-line: is supported.": "none"
+   }
+  },
+  "docs/syntax/zenuml.md#12": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: Hello John, how are you?": "none",
+    "over-line: you?": 300
+   }
+  },
+  "docs/syntax/zenuml.md#13": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: Feeling fresh like a daisy": "none",
+    "over-line: Hello Bob, how are you?": "none",
+    "over-line: Not so good :(": "none",
+    "over-line: daisy": 300,
+    "over-line: you?": 300
+   }
+  },
+  "docs/syntax/zenuml.md#14": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: Hello Bob, how are you?": "none",
+    "over-line: Not so good :(": "none",
+    "over-line: Thanks for asking": "none",
+    "over-line: you?": 300
+   }
+  },
+  "docs/syntax/zenuml.md#15": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: Hello guys!": "none"
+   }
+  },
+  "docs/syntax/zenuml.md#16": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: Book something": "none",
+    "over-line: Start booking process": "none",
+    "over-line: process": 300,
+    "over-line: something": 300
+   }
+  },
+  "docs/syntax/zenuml.md#4": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: Hello John, how are you?": "none",
+    "over-line: you?": 300
+   }
+  },
+  "docs/syntax/zenuml.md#5": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: SyncMessage": "none",
+    "over-line: SyncMessage(with, parameters)": "none",
+    "over-line: nestedSyncMessage()": "none",
+    "over-line: parameters)": 300
+   }
+  },
+  "docs/syntax/zenuml.md#6": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: How are you?": "none"
+   }
+  },
+  "docs/syntax/zenuml.md#7": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: «with, parameters»": "none"
+   }
+  },
+  "docs/syntax/zenuml.md#8": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: 1. assign a variable from a sync message.": "none",
+    "over-line: 1.1. optionally give the variable a type": "none",
+    "over-line: 2. use return keyword": "none",
+    "over-line: 3. use @return or @reply annotator on an async message": "none",
+    "over-line: SyncMessage()": "none",
+    "over-line: a:SomeType": "none"
+   }
+  },
+  "docs/syntax/zenuml.md#9": {
+   "reasons": [
+    "zenuml over-line shared"
+   ],
+   "faults": {
+    "over-line: method()": "none"
+   }
+  },
+  "er-v12-specs/v12-docs/entityRelationshipDiagram.md#21": {
+   "reasons": [
+    "er contrast shared"
+   ],
+   "faults": {
+    "contrast: id2": "none"
+   }
+  },
+  "er-v12-specs/v12-docs/entityRelationshipDiagram.md#22": {
+   "reasons": [
+    "er faint shared"
+   ],
+   "faults": {
+    "faint: #2dd4bf on #ff9966": "none",
+    "faint: #e879f9 on #ff9966": "none"
+   }
+  },
+  "er-v12-specs/v12-docs/entityRelationshipDiagram.md#24": {
+   "reasons": [
+    "er faint shared"
+   ],
+   "faults": {
+    "faint: #e879f9 on #ff99ff": "none"
+   }
+  },
+  "er-v12-specs/v12-specs/parser/erDiagram.spec.js#609": {
+   "reasons": [
+    "er contrast shared"
+   ],
+   "faults": {
+    "contrast: CUSTOMER": "none"
+   }
+  },
+  "er-v12-specs/v12-specs/parser/erDiagram.spec.js#610": {
+   "reasons": [
+    "er contrast shared"
+   ],
+   "faults": {
+    "contrast: CUSTOMER": "none"
+   }
+  },
+  "flowchart-v12-specs/v12-docs/flowchart.md#110": {
+   "reasons": [
+    "flowchart contrast shared"
+   ],
+   "faults": {
+    "contrast: Stop": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/acc-empty-block": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/acc-one-line": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/auto-ids": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/click-across-lines": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/click-blanks": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/click-case": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/click-forms": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/click-then-task": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/click-unknown-ids": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/comments-and-directives": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/crlf": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/entities": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/excludes-merged": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #d8d8d8 on #eeeeee": "none",
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/front-matter-and-in-text-title": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/front-matter-display-mode": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/front-matter-title": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/header-case": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/last-setting-wins": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/last-title-wins": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/no-date-format": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/one-field-tasks": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/open-directive-after-line-break": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/repeated-ids": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/section-line-breaks": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/sections": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/setting-blanks": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/settings": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/settings-defaults": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/tag-after-a-field": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/tag-case-sensitive": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/tags": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: 2024-01-05": "none",
+    "over-line: b": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/tags-blanks-and-order": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/timestamps": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/title-and-accessibility": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/top-axis": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: 2024-01-01": "none",
+    "over-line: 2024-01-02": "none"
+   }
+  },
+  "gantt-cases/gantt-cases/trailing-blanks": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#1": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#10": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#11": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: 00": "none",
+    "over-line: 05": "none",
+    "over-line: 10": "none",
+    "over-line: 15": "none",
+    "over-line: 20": "none",
+    "over-line: 25": "none",
+    "over-line: 30": "none"
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#2": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #d8d8d8 on #eeeeee": "none",
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: Add another diagram to demo page": "none",
+    "over-line: Add gantt diagram to demo page": "none",
+    "over-line: Completed task in the critical line": "none",
+    "over-line: Create tests for renderer": "none",
+    "over-line: Functionality added": "none",
+    "over-line: Implement parser and jison": "none"
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#3": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#4": {
+   "reasons": [
+    "gantt faint",
+    "gantt faint shared",
+    "gantt wide"
+   ],
+   "faults": {
+    "faint: #d8d8d8 on #eeeeee": 300,
+    "faint: #dcdcdc on #ffffff": "none",
+    "wide: Another task": 300
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#5": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#6": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: 17:30": "none"
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#8": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-docs/gantt.md#9": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#13": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: Documentation": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#14": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: Documentation": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#15": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: Documentation": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#16": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: Documentation": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#17": {
+   "reasons": [
+    "gantt faint shared",
+    "gantt over-line shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none",
+    "over-line: Documentation": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#43": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#44": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#45": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#46": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#54": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gantt-v12-specs/v12-specs/parser/gantt.spec.js#55": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#1": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 1-3c6ef36": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#10": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: MERGE": "none",
+    "over-line: ZERO": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#11": {
+   "reasons": [
+    "gitgraph faint shared",
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "faint: #ffcb5d on #f4f4f4": "none",
+    "over-line: 0-9e3779b": "none",
+    "over-line: 1-3c6ef36": "none",
+    "over-line: 4-1715607": "none",
+    "over-line: 5-b54cda2": "none",
+    "over-line: ash": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#12": {
+   "reasons": [
+    "gitgraph faint shared",
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "faint: #ffcb5d on #f4f4f4": "none",
+    "over-line: 8-8ff3473": "none",
+    "over-line: ci: ...": "none",
+    "over-line: fix(client): .extra long label..": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#13": {
+   "reasons": [
+    "gitgraph faint shared",
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "faint: #ffcb5d on #f4f4f4": "none",
+    "over-line: 8-8ff3473": "none",
+    "over-line: ci: ...": "none",
+    "over-line: fix(client): .extra long label..": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#14": {
+   "reasons": [
+    "gitgraph faint shared"
+   ],
+   "faults": {
+    "faint: #ffcb5d on #f4f4f4": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#15": {
+   "reasons": [
+    "gitgraph faint shared",
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "faint: #ffcb5d on #f4f4f4": "none",
+    "faint: #fff4dd on #ffcb5d": "none",
+    "over-line: Dallas": "none",
+    "over-line: Houston": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#18": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 1-3c6ef36": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#21": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#22": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#23": {
+   "reasons": [
+    "gitgraph faint shared",
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "faint: #ffcb5d on #f4f4f4": "none",
+    "over-line: 0-9e3779b": "none",
+    "over-line: 1-3c6ef36": "none",
+    "over-line: 4-1715607": "none",
+    "over-line: 5-b54cda2": "none",
+    "over-line: ash": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#24": {
+   "reasons": [
+    "gitgraph faint shared",
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "faint: #7aff32 on #ffffff": "none",
+    "faint: #cde498 on #b1d55a": "none",
+    "over-line: 1-3c6ef36": "none",
+    "over-line: 5-b54cda2": "none",
+    "over-line: ash": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#25": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 1-3c6ef36": "none",
+    "over-line: 4-1715607": "none",
+    "over-line: 5-b54cda2": "none",
+    "over-line: ash": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#26": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 1-3c6ef36": "none",
+    "over-line: 4-1715607": "none",
+    "over-line: 5-b54cda2": "none",
+    "over-line: ash": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#27": {
+   "reasons": [
+    "gitgraph faint shared",
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "faint: #dddddd on #ffffff": "none",
+    "over-line: 0-9e3779b": "none",
+    "over-line: 1-3c6ef36": "none",
+    "over-line: 4-1715607": "none",
+    "over-line: 5-b54cda2": "none",
+    "over-line: ash": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#28": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 6-538453d": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#29": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 6-538453d": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#31": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 6-538453d": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#32": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 6-538453d": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#33": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 6-538453d": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#34": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 6-538453d": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#35": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 6-538453d": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#6": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 1-3c6ef36": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#7": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 1-3c6ef36": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#8": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 1-3c6ef36": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-docs/gitgraph.md#9": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 2": "none",
+    "over-line: 3": "none",
+    "over-line: customID": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#10": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#11": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#12": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#13": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#14": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#33": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#40": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#41": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#43": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#44": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#45": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#46": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: 0-9e3779b": "none",
+    "over-line: 2-222": "none",
+    "over-line: 4-444": "none",
+    "over-line: 6-666": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#47": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: ZERO": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#48": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: ZERO": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#49": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: ZERO": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#50": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: M": "none",
+    "over-line: ZERO": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#51": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: M": "none",
+    "over-line: ZERO": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#52": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: M": "none",
+    "over-line: ZERO": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#53": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: M": "none",
+    "over-line: ZERO": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#67": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: __proto__": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#68": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: constructor": "none"
+   }
+  },
+  "gitGraph-v12-specs/v12-specs/gitGraph.spec.ts#69": {
+   "reasons": [
+    "gitgraph over-line shared"
+   ],
+   "faults": {
+    "over-line: design freeze from here": "none",
+    "over-line: finishing MDR": "none",
+    "over-line: minor design changes for MDR": "none"
+   }
+  },
+  "grammar/c4/c4.agree.mmd": {
+   "reasons": [
+    "c4 contrast shared"
+   ],
+   "faults": {
+    "contrast: Uses": "none",
+    "contrast: [HTTPS]": "none"
+   }
+  },
+  "grammar/cynefin/cynefin.agree.mmd": {
+   "reasons": [
+    "cynefin contrast shared"
+   ],
+   "faults": {
+    "contrast: Categorise": "none"
+   }
+  },
+  "grammar/gantt/gantt.agree.mmd": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #d8d8d8 on #eeeeee": "none",
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "grammar/gantt/gantt.sample.mmd": {
+   "reasons": [
+    "gantt faint shared"
+   ],
+   "faults": {
+    "faint: #dcdcdc on #ffffff": "none"
+   }
+  },
+  "grammar/json/json.agree.mmd": {
+   "reasons": [
+    "json faint shared"
+   ],
+   "faults": {
+    "faint: #212339 on #13141f": "none",
+    "faint: #edeefb on #ffffff": "none"
+   }
+  },
+  "grammar/json/json.sample.mmd": {
+   "reasons": [
+    "json faint shared"
+   ],
+   "faults": {
+    "faint: #212339 on #13141f": "none",
+    "faint: #edeefb on #ffffff": "none"
+   }
+  },
+  "grammar/json/yaml.agree.mmd": {
+   "reasons": [
+    "json faint shared"
+   ],
+   "faults": {
+    "faint: #212339 on #13141f": "none",
+    "faint: #edeefb on #fff5ad": "none",
+    "faint: #edeefb on #ffffff": "none"
+   }
+  },
+  "grammar/json/yaml.sample.mmd": {
+   "reasons": [
+    "json faint shared"
+   ],
+   "faults": {
+    "faint: #212339 on #13141f": "none",
+    "faint: #edeefb on #ffffff": "none"
+   }
+  },
+  "grammar/railroad/railroad.agree.mmd": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "grammar/railroad/railroad.sample.mmd": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "grammar/requirement/requirement.agree.mmd": {
+   "reasons": [
+    "requirement faint shared"
+   ],
+   "faults": {
+    "faint: #e879f9 on #ff9966": "none"
+   }
+  },
+  "grammar/timeline/timeline.agree.mmd": {
+   "reasons": [
+    "timeline over-line shared"
+   ],
+   "faults": {
+    "over-line: History of Social Media": "none"
+   }
+  },
+  "grammar/treemap/treemap.agree.mmd": {
+   "reasons": [
+    "treemap contrast shared"
+   ],
+   "faults": {
+    "contrast: 700,000": "none",
+    "contrast: Salaries": "none"
+   }
+  },
+  "grammar/wardley/wardley.agree.mmd": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Electric": "none",
+    "over-line: Gas": "none",
+    "over-line: heat": "none"
+   }
+  },
+  "grammar/wardley/wardley.sample.mmd": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Customer": "none"
+   }
+  },
+  "ishikawa-cases/ishikawa-cases/baseline-clamp-unindented": {
+   "reasons": [
+    "ishikawa covered shared"
+   ],
+   "faults": {
+    "covered: A": "none"
+   }
+  },
+  "ishikawa-cases/ishikawa-cases/case-folding-ascii-only": {
+   "reasons": [
+    "ishikawa covered shared",
+    "ishikawa over-line shared",
+    "ishikawa over-text shared"
+   ],
+   "faults": {
+    "covered: iKshikawa": "none",
+    "over-line: iKshikawa": "none",
+    "over-text: iſhikawa | iKshikawa": "none"
+   }
+  },
+  "ishikawa-cases/ishikawa-cases/keyword-inside-text": {
+   "reasons": [
+    "ishikawa covered shared",
+    "ishikawa over-line shared",
+    "ishikawa over-text shared"
+   ],
+   "faults": {
+    "covered: The ishikawa way": "none",
+    "over-line: The ishikawa way": "none",
+    "over-text: The ishikawa way | ishikawa_x": "none"
+   }
+  },
+  "ishikawa-cases/ishikawa-cases/long-label": {
+   "reasons": [
+    "ishikawa over-line shared",
+    "ishikawa wide shared"
+   ],
+   "faults": {
+    "over-line: word word": "none",
+    "wide: word word": "none"
+   }
+  },
+  "ishikawa-cases/ishikawa-cases/title-and-acc-as-causes": {
+   "reasons": [
+    "ishikawa covered shared",
+    "ishikawa over-line shared",
+    "ishikawa over-text shared"
+   ],
+   "faults": {
+    "covered: accDescr: y": "none",
+    "covered: accTitle: x": "none",
+    "covered: title Foo": "none",
+    "over-line: accDescr: y": "none",
+    "over-line: accTitle: x": "none",
+    "over-line: title Foo": "none",
+    "over-text: accDescr { | accTitle: x": "none",
+    "over-text: accDescr: y | title Foo": "none"
+   }
+  },
+  "mindmap-v12-specs/v12-docs/mindmap.md#11": {
+   "reasons": [
+    "mindmap faint shared"
+   ],
+   "faults": {
+    "faint: #bbf7d0 on #f4f4f4": "none",
+    "faint: #fde68a on #f4f4f4": "none"
+   }
+  },
+  "mindmap-v12-specs/v12-docs/mindmap.md#12": {
+   "reasons": [
+    "mindmap small shared"
+   ],
+   "faults": {
+    "small: mdi mdi-skull-outline": "none"
+   }
+  },
+  "packet-cases/packet-cases/line-separator-string": {
+   "reasons": [
+    "packet wide"
+   ],
+   "faults": {
+    "wide: a b": 600
+   }
+  },
+  "packet-cases/packet-cases/string-emoji": {
+   "reasons": [
+    "packet over-line"
+   ],
+   "faults": {
+    "over-line: a😀b": "none",
+    "over-line: 😀": 600
+   }
+  },
+  "quadrant-cases/quadrant-cases/classes": {
+   "reasons": [
+    "quadrant over-line shared"
+   ],
+   "faults": {
+    "over-line: R": "none"
+   }
+  },
+  "quadrant-cases/quadrant-cases/coordinates": {
+   "reasons": [
+    "quadrant over-line shared",
+    "quadrant over-text shared"
+   ],
+   "faults": {
+    "over-line: A": "none",
+    "over-line: C": "none",
+    "over-text: A | C": "none"
+   }
+  },
+  "quadrant-cases/quadrant-cases/db styles 0 (point)": {
+   "reasons": [
+    "quadrant contrast shared",
+    "quadrant wide shared"
+   ],
+   "faults": {
+    "contrast: P": "none",
+    "wide: P": "none"
+   }
+  },
+  "quadrant-cases/quadrant-cases/lexer case 26": {
+   "reasons": [
+    "quadrant over-line shared"
+   ],
+   "faults": {
+    "over-line: Q": "none"
+   }
+  },
+  "quadrant-cases/quadrant-cases/lexer case 27": {
+   "reasons": [
+    "quadrant over-line shared",
+    "quadrant wide shared"
+   ],
+   "faults": {
+    "over-line: P": "none",
+    "wide: P": "none"
+   }
+  },
+  "quadrant-cases/quadrant-cases/markdown": {
+   "reasons": [
+    "quadrant over-line shared"
+   ],
+   "faults": {
+    "over-line: P": "none"
+   }
+  },
+  "quadrant-cases/quadrant-cases/point-names": {
+   "reasons": [
+    "quadrant over-line shared"
+   ],
+   "faults": {
+    "over-line: #1 & $2": "none",
+    "over-line: Name with spaces": "none"
+   }
+  },
+  "quadrant-cases/quadrant-cases/styles-all": {
+   "reasons": [
+    "quadrant contrast shared",
+    "quadrant wide shared"
+   ],
+   "faults": {
+    "contrast: P": "none",
+    "wide: P": "none"
+   }
+  },
+  "quadrant-cases/quadrant-cases/styles-loose": {
+   "reasons": [
+    "quadrant contrast shared",
+    "quadrant wide shared"
+   ],
+   "faults": {
+    "contrast: P": "none",
+    "wide: P": "none"
+   }
+  },
+  "quadrant-cases/quadrant-cases/unicode": {
+   "reasons": [
+    "quadrant over-line shared"
+   ],
+   "faults": {
+    "over-line: produkt-é": "none"
+   }
+  },
+  "quadrant-v12-specs/v12-docs/quadrantChart.md#1": {
+   "reasons": [
+    "quadrant over-line shared"
+   ],
+   "faults": {
+    "over-line: Campaign B": "none",
+    "over-line: Campaign C": "none"
+   }
+  },
+  "quadrant-v12-specs/v12-docs/quadrantChart.md#3": {
+   "reasons": [
+    "quadrant contrast shared",
+    "quadrant over-line shared",
+    "quadrant over-text shared",
+    "quadrant wide shared"
+   ],
+   "faults": {
+    "contrast: Campaign A": "none",
+    "contrast: Campaign C": "none",
+    "contrast: Campaign D": "none",
+    "contrast: Campaign E": "none",
+    "over-line: Campaign E": "none",
+    "over-text: Campaign A | High Reach": "none",
+    "over-text: Campaign F | Re-evaluate": "none",
+    "wide: Campaign A": "none",
+    "wide: Campaign C": "none",
+    "wide: Campaign D": "none"
+   }
+  },
+  "quadrant-v12-specs/v12-specs/parser/quadrant.jison.spec.ts#32": {
+   "reasons": [
+    "quadrant over-line shared"
+   ],
+   "faults": {
+    "over-line: IBM": "none",
+    "over-line: Salesforce": "none"
+   }
+  },
+  "quadrant-v12-specs/v12-specs/parser/quadrant.jison.spec.ts#33": {
+   "reasons": [
+    "quadrant contrast shared",
+    "quadrant over-line shared",
+    "quadrant wide shared"
+   ],
+   "faults": {
+    "contrast: Incorta": "none",
+    "contrast: Microsoft": "none",
+    "over-line: IBM": "none",
+    "over-line: Salesforce": "none",
+    "wide: IBM": "none",
+    "wide: Incorta": "none",
+    "wide: Microsoft": "none",
+    "wide: Salesforce": "none"
+   }
+  },
+  "quadrant-v12-specs/v12-specs/parser/quadrant.jison.spec.ts#34": {
+   "reasons": [
+    "quadrant contrast shared",
+    "quadrant over-line shared",
+    "quadrant wide shared"
+   ],
+   "faults": {
+    "contrast: IBM": "none",
+    "contrast: Microsoft": "none",
+    "over-line: IBM": "none",
+    "over-line: Salesforce": "none",
+    "wide: Microsoft": "none",
+    "wide: Salesforce": "none"
+   }
+  },
+  "radar-cases/radar-cases/parser-many-curves": {
+   "reasons": [
+    "radar over-line shared"
+   ],
+   "faults": {
+    "over-line: c10": "none",
+    "over-line: c8": "none",
+    "over-line: c9": "none"
+   }
+  },
+  "radar-cases/radar-cases/render-fourteen-curves": {
+   "reasons": [
+    "radar over-line shared"
+   ],
+   "faults": {
+    "over-line: c10": "none",
+    "over-line: c8": "none",
+    "over-line: c9": "none"
+   }
+  },
+  "railroad-cases/railroad-cases/ebnf-special-adjacent": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-cases/railroad-cases/ebnf-special-multiline": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-cases/railroad-cases/ebnf-special-question": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-cases/railroad-cases/ir-keyword-names-all": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-cases/railroad-cases/peg-group-any": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-cases/railroad-cases/peg-predicates": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-v12-specs/v12-docs/railroad.md#13": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-v12-specs/v12-specs/ebnfDiagram.spec.ts#11": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-v12-specs/v12-specs/pegDiagram.spec.ts#10": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-v12-specs/v12-specs/pegDiagram.spec.ts#8": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-v12-specs/v12-specs/pegDiagram.spec.ts#9": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-v12-specs/v12-specs/railroad-ebnf.ts#2": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-v12-specs/v12-specs/railroad-peg.ts#2": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-v12-specs/v12-specs/railroad.test.ts#5": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "railroad-v12-specs/v12-specs/railroadDiagram.spec.ts#10": {
+   "reasons": [
+    "railroad faint shared"
+   ],
+   "faults": {
+    "faint: #060606 on #13141f": "none",
+    "faint: #060606 on #201f1f": "none",
+    "faint: #d9d9d9 on #ffffff": "none"
+   }
+  },
+  "requirement-cases/requirement-cases/parser-class-multiplies": {
+   "reasons": [
+    "requirement contrast shared"
+   ],
+   "faults": {
+    "contrast: <<Requirement>>": "none",
+    "contrast: a": "none"
+   }
+  },
+  "requirement-v12-specs/v12-docs/requirementDiagram.md#5": {
+   "reasons": [
+    "requirement faint shared"
+   ],
+   "faults": {
+    "faint: #facc15 on #fefce8": "none"
+   }
+  },
+  "sankey-v12-specs/v12-docs/sankey.md#1": {
+   "reasons": [
+    "sankey over-text",
+    "sankey over-text shared"
+   ],
+   "faults": {
+    "over-text: Biomass imports | Coal": 300,
+    "over-text: Biomass imports | Gas": 300,
+    "over-text: Electricity grid | Geothermal": 300,
+    "over-text: Electricity grid | H2 conversion": 300,
+    "over-text: Gas reserves | Ngas": 300,
+    "over-text: H2 conversion | Lighting & appliances - homes": 300,
+    "over-text: Heating and cooling - commercial | Other waste": 300,
+    "over-text: Lighting & appliances - homes | Pumped heat": 300,
+    "over-text: Lighting & appliances - homes | Solar PV": 300,
+    "over-text: Over generation / exports | UK land based bioenergy": 300,
+    "over-text: Pumped heat | Solar PV": 300
+   }
+  },
+  "sankey-v12-specs/v12-specs/parser/sankey.spec.ts#1": {
+   "reasons": [
+    "sankey over-text",
+    "sankey over-text shared"
+   ],
+   "faults": {
+    "over-text: \"Wave\" 19.01 | Lighting & appliances - homes 93.49": 300,
+    "over-text: Coal 75.57 | Coal reserves 63.97": 300,
+    "over-text: Coal 75.57 | Over generation / exports 104.45": 300,
+    "over-text: Coal imports 11.61 | Gas 204.1": 300,
+    "over-text: Coal reserves 63.97 | Over generation / exports 104.45": 300,
+    "over-text: Electricity grid 918.61 | Heating and cooling - homes 326.02": 300,
+    "over-text: Electricity grid 918.61 | Solar 79.16": 300,
+    "over-text: Electricity grid 918.61 | Solar Thermal 19.26": 300,
+    "over-text: Gas reserves 82.23 | Ngas 122.95": 300,
+    "over-text: Geothermal 7.01 | H2 conversion 27.14": 300,
+    "over-text: Geothermal 7.01 | Lighting & appliances - commercial 90.01": 300,
+    "over-text: H2 conversion 27.14 | Lighting & appliances - commercial 90.01": 300,
+    "over-text: Heating and cooling - commercial 111.66 | Hydro 7": 300,
+    "over-text: Heating and cooling - homes 326.02 | Solar 79.16": 300,
+    "over-text: Heating and cooling - homes 326.02 | Solar Thermal 19.26": 300,
+    "over-text: Heating and cooling, homes 46.18 | Thermal generation 1391.99": 300,
+    "over-text: Heating and cooling, homes 46.18 | sankey 20": 300,
+    "over-text: International aviation 206.27 | Liquid 647.59": 300,
+    "over-text: International aviation 206.27 | Oil imports 504.29": 300,
+    "over-text: Liquid 647.59 | Oil imports 504.29": 300,
+    "over-text: National navigation 33.22 | Oil reserves 107.7": 300,
+    "over-text: Solar 79.16 | Solar Thermal 19.26": 300,
+    "over-text: Solid 447.48 | UK land based bioenergy 182.01": 300
+   }
+  },
+  "sankey-v12-specs/v12-specs/parser/sankey.spec.ts#2": {
+   "reasons": [
+    "sankey over-text",
+    "sankey over-text shared"
+   ],
+   "faults": {
+    "over-text: \"Wave\" 19.01 | Lighting & appliances - homes 93.49": 300,
+    "over-text: Coal 75.57 | Coal reserves 63.97": 300,
+    "over-text: Coal 75.57 | Over generation / exports 104.45": 300,
+    "over-text: Coal imports 11.61 | Gas 204.1": 300,
+    "over-text: Coal reserves 63.97 | Over generation / exports 104.45": 300,
+    "over-text: Electricity grid 918.61 | Heating and cooling - homes 326.02": 300,
+    "over-text: Electricity grid 918.61 | Solar 79.16": 300,
+    "over-text: Electricity grid 918.61 | Solar Thermal 19.26": 300,
+    "over-text: Gas reserves 82.23 | Ngas 122.95": 300,
+    "over-text: Geothermal 7.01 | H2 conversion 27.14": 300,
+    "over-text: Geothermal 7.01 | Lighting & appliances - commercial 90.01": 300,
+    "over-text: H2 conversion 27.14 | Lighting & appliances - commercial 90.01": 300,
+    "over-text: Heating and cooling - commercial 111.66 | Hydro 7": 300,
+    "over-text: Heating and cooling - homes 326.02 | Solar 79.16": 300,
+    "over-text: Heating and cooling - homes 326.02 | Solar Thermal 19.26": 300,
+    "over-text: Heating and cooling, homes 46.18 | Thermal generation 1391.99": 300,
+    "over-text: Heating and cooling, homes 46.18 | sankey 20": 300,
+    "over-text: International aviation 206.27 | Liquid 647.59": 300,
+    "over-text: International aviation 206.27 | Oil imports 504.29": 300,
+    "over-text: Liquid 647.59 | Oil imports 504.29": 300,
+    "over-text: National navigation 33.22 | Oil reserves 107.7": 300,
+    "over-text: Solar 79.16 | Solar Thermal 19.26": 300,
+    "over-text: Solid 447.48 | UK land based bioenergy 182.01": 300
+   }
+  },
+  "sequence-cases/sequence-cases/box-colours": {
+   "reasons": [
+    "sequence contrast",
+    "sequence faint"
+   ],
+   "faults": {
+    "contrast: H": "none",
+    "faint: #1f2240 on #000000": "none"
+   }
+  },
+  "sequence-cases/sequence-cases/create-after-note": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: y": "none"
+   }
+  },
+  "sequence-cases/sequence-cases/destroy-then-create": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: y": "none"
+   }
+  },
+  "sequence-cases/sequence-cases/edge case 26": {
+   "reasons": [
+    "sequence contrast shared"
+   ],
+   "faults": {
+    "contrast: G": "none"
+   }
+  },
+  "sequence-v12-specs/v12-docs/sequenceDiagram.md#13": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Authenticate": "none",
+    "over-line: Token": "none"
+   }
+  },
+  "sequence-v12-specs/v12-docs/sequenceDiagram.md#16": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Hi Carl!": "none",
+    "over-line: We are too many": "none"
+   }
+  },
+  "sequence-v12-specs/v12-docs/sequenceDiagram.md#17": {
+   "reasons": [
+    "sequence contrast shared",
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "contrast: Alice & John": "none",
+    "contrast: Great!": "none",
+    "contrast: Hello Bob, how is Charley?": "none",
+    "contrast: Hello John, how are you?": "none",
+    "over-line: Hello Bob, how is Charley?": "none"
+   }
+  },
+  "sequence-v12-specs/v12-docs/sequenceDiagram.md#28": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Hello guys!": "none",
+    "over-line: Hi Alice!": "none",
+    "over-line: [Alice to John]": "none"
+   }
+  },
+  "sequence-v12-specs/v12-docs/sequenceDiagram.md#29": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Can you help us today?": "none",
+    "over-line: I want this done today": "none",
+    "over-line: [Alice to John]": "none",
+    "over-line: [John to Diana]": "none"
+   }
+  },
+  "sequence-v12-specs/v12-docs/sequenceDiagram.md#30": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Log different error": "none",
+    "over-line: Log error": "none",
+    "over-line: [Credentials rejected]": "none"
+   }
+  },
+  "sequence-v12-specs/v12-docs/sequenceDiagram.md#32": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Start billing process": "none"
+   }
+  },
+  "sequence-v12-specs/v12-docs/sequenceDiagram.md#33": {
+   "reasons": [
+    "sequence contrast shared",
+    "sequence faint shared"
+   ],
+   "faults": {
+    "contrast: Hello John, how are you?": "none",
+    "contrast: Hi Alice, I can hear you!": "none",
+    "contrast: I feel great!": "none",
+    "contrast: John, can you hear me?": "none",
+    "faint: #ffffff on #bfdfff": "none"
+   }
+  },
+  "sequence-v12-specs/v12-docs/sequenceDiagram.md#36": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Fight against hypochondria": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#108": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: hello": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#113": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#114": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#115": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#116": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#117": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#118": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#119": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#12": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Message 3": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#120": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#122": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#128": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#131": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#132": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: test": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#29": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Hi John": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#48": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Fight against hypochondria": "none",
+    "over-line: Great!": "none",
+    "over-line: Hello John, how are you?": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#56": {
+   "reasons": [
+    "sequence contrast shared",
+    "sequence faint shared"
+   ],
+   "faults": {
+    "contrast: I am good thanks": "none",
+    "faint: #ffffff on #c8ffc8": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#57": {
+   "reasons": [
+    "sequence contrast shared",
+    "sequence faint shared"
+   ],
+   "faults": {
+    "contrast: I am good thanks": "none",
+    "faint: #ffffff on #c8ffc8": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#62": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Log different error": "none",
+    "over-line: Log error": "none",
+    "over-line: [Credentials rejected]": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#63": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: Start billing process": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#80": {
+   "reasons": [
+    "sequence faint shared"
+   ],
+   "faults": {
+    "faint: #ffffff on #00ffff": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#91": {
+   "reasons": [
+    "sequence contrast shared",
+    "sequence faint shared"
+   ],
+   "faults": {
+    "contrast: Group1": "none",
+    "contrast: Hello Bob, how are you?": "none",
+    "faint: #1f2240 on #223800": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#98": {
+   "reasons": [
+    "sequence contrast shared",
+    "sequence faint shared"
+   ],
+   "faults": {
+    "contrast: I feel surrounded by darkness": "none",
+    "faint: #1f2240 on #000000": "none"
+   }
+  },
+  "sequence-v12-specs/v12-specs/sequenceDiagram.spec.js#99": {
+   "reasons": [
+    "sequence over-line shared"
+   ],
+   "faults": {
+    "over-line: 10.01": "none",
+    "over-line: 10.02": "none",
+    "over-line: 10.03": "none"
+   }
+  },
+  "state-v12-specs/v12-specs/stateDiagram-colorIndex.spec.ts#6": {
+   "reasons": [
+    "state faint shared"
+   ],
+   "faults": {
+    "faint: #1f2240 on #111827": "none"
+   }
+  },
+  "state-v12-specs/v12-specs/stateDiagram-colorIndex.spec.ts#8": {
+   "reasons": [
+    "state faint shared"
+   ],
+   "faults": {
+    "faint: #1f2240 on #111827": "none"
+   }
+  },
+  "state-v12-specs/v12-specs/stateDiagram-colorIndex.spec.ts#9": {
+   "reasons": [
+    "state faint shared"
+   ],
+   "faults": {
+    "faint: #1f2240 on #111827": "none"
+   }
+  },
+  "timeline-v12-specs/v12-docs/timeline.md#14": {
+   "reasons": [
+    "timeline contrast shared"
+   ],
+   "faults": {
+    "contrast: 200": 300,
+    "contrast: 2007": "none",
+    "contrast: 7": 300
+   }
+  },
+  "treeView-cases/treeView-cases/box-tab-before-dashes": {
+   "reasons": [
+    "treeview outside shared"
+   ],
+   "faults": {
+    "outside: ── a": "none"
+   }
+  },
+  "treeView-v12-specs/v12-docs/treeView.md#13": {
+   "reasons": [
+    "treeview faint shared"
+   ],
+   "faults": {
+    "faint: #00ff00 on #ffffff": "none"
+   }
+  },
+  "treemap-cases/treemap-cases/render-hostile": {
+   "reasons": [
+    "treemap contrast shared"
+   ],
+   "faults": {
+    "contrast: 3": "none",
+    "contrast: <b> & ' x": "none"
+   }
+  },
+  "treemap-cases/treemap-cases/render-simple": {
+   "reasons": [
+    "treemap contrast shared"
+   ],
+   "faults": {
+    "contrast: 12": "none",
+    "contrast: Section 1.2": "none"
+   }
+  },
+  "treemap-cases/treemap-cases/string-unicode": {
+   "reasons": [
+    "treemap wide"
+   ],
+   "faults": {
+    "wide: Ünïcødé 🚀 中文": 300
+   }
+  },
+  "treemap-v12-specs/v12-docs/treemap.md#3": {
+   "reasons": [
+    "treemap contrast shared"
+   ],
+   "faults": {
+    "contrast: 12": "none",
+    "contrast: 20": "none",
+    "contrast: Leaf 2.1": "none",
+    "contrast: Section 1.2": "none"
+   }
+  },
+  "treemap-v12-specs/v12-docs/treemap.md#4": {
+   "reasons": [
+    "treemap contrast shared"
+   ],
+   "faults": {
+    "contrast: 25": "none",
+    "contrast: B": "none"
+   }
+  },
+  "treemap-v12-specs/v12-specs/treemap.ts#3": {
+   "reasons": [
+    "treemap contrast shared"
+   ],
+   "faults": {
+    "contrast: 225": "none",
+    "contrast: Media": "none"
+   }
+  },
+  "usecase-cases/usecase-cases/v12-unharvested/usecase.parser.spec.ts#L509": {
+   "reasons": [
+    "usecase contrast shared"
+   ],
+   "faults": {
+    "contrast: Sign": "none",
+    "contrast: in": "none",
+    "contrast: «Primary»": "none"
+   }
+  },
+  "usecase-v12-specs/v12-docs/usecase.md#23": {
+   "reasons": [
+    "usecase over-line"
+   ],
+   "faults": {
+    "over-line: Ordering System": 600
+   }
+  },
+  "usecase-v12-specs/v12-specs/usecase.spec.ts#24": {
+   "reasons": [
+    "usecase contrast shared"
+   ],
+   "faults": {
+    "contrast: Login": "none"
+   }
+  },
+  "usecase-v12-specs/v12-specs/usecase.spec.ts#33": {
+   "reasons": [
+    "usecase contrast shared"
+   ],
+   "faults": {
+    "contrast: 1": "none",
+    "contrast: 2": "none",
+    "contrast: A": "none",
+    "contrast: Green": "none",
+    "contrast: Payload": "none",
+    "contrast: Red": "none",
+    "contrast: colors": "none",
+    "contrast: duplicate": "none",
+    "contrast: empty": "none",
+    "contrast: first": "none",
+    "contrast: items[0].name": "none",
+    "contrast: items[1]": "none",
+    "contrast: new": "none",
+    "contrast: second": "none",
+    "contrast: {}": "none"
+   }
+  },
+  "usecase-v12-specs/v12-specs/usecase/usecase.parser.spec.ts#45": {
+   "reasons": [
+    "usecase contrast shared",
+    "usecase faint shared"
+   ],
+   "faults": {
+    "contrast: Payment clerk": "none",
+    "contrast: Payment service": "none",
+    "faint: #e8e9f7 on #f8f8ff": "none"
+   }
+  },
+  "usecase-v12-specs/v12-specs/usecase/usecase.parser.spec.ts#46": {
+   "reasons": [
+    "usecase contrast shared"
+   ],
+   "faults": {
+    "contrast: Payment service": "none"
+   }
+  },
+  "usecase-v12-specs/v12-specs/usecase/usecase.parser.spec.ts#52": {
+   "reasons": [
+    "usecase contrast shared"
+   ],
+   "faults": {
+    "contrast: Place order": "none"
+   }
+  },
+  "venn-cases/venn-cases/style-rgb": {
+   "reasons": [
+    "venn contrast shared"
+   ],
+   "faults": {
+    "contrast: A": "none"
+   }
+  },
+  "venn-cases/venn-cases/style-rgb-multi-line": {
+   "reasons": [
+    "venn contrast shared"
+   ],
+   "faults": {
+    "contrast: A": "none"
+   }
+  },
+  "venn-cases/venn-cases/style-rgb-upper-case": {
+   "reasons": [
+    "venn contrast shared"
+   ],
+   "faults": {
+    "contrast: A": "none"
+   }
+  },
+  "venn-v12-specs/v12-docs/venn.md#1": {
+   "reasons": [
+    "venn over-line shared"
+   ],
+   "faults": {
+    "over-line: Buildable": "none",
+    "over-line: Marketable": "none",
+    "over-line: Sustainable": "none"
+   }
+  },
+  "venn-v12-specs/v12-docs/venn.md#2": {
+   "reasons": [
+    "venn over-line shared"
+   ],
+   "faults": {
+    "over-line: Buildable": "none",
+    "over-line: Marketable": "none",
+    "over-line: Sustainable": "none"
+   }
+  },
+  "venn-v12-specs/v12-docs/venn.md#5": {
+   "reasons": [
+    "venn over-line shared"
+   ],
+   "faults": {
+    "over-line: Innovation": "none"
+   }
+  },
+  "venn-v12-specs/v12-docs/venn.md#8": {
+   "reasons": [
+    "venn contrast shared"
+   ],
+   "faults": {
+    "contrast: AB": "none"
+   }
+  },
+  "venn-v12-specs/v12-specs/parser/venn.spec.ts#11": {
+   "reasons": [
+    "venn contrast shared"
+   ],
+   "faults": {
+    "contrast: A": "none"
+   }
+  },
+  "venn-v12-specs/v12-specs/parser/venn.spec.ts#13": {
+   "reasons": [
+    "venn contrast shared"
+   ],
+   "faults": {
+    "contrast: Shared": "none"
+   }
+  },
+  "wardley-cases/wardley-cases/accelerators": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Slow": "none"
+   }
+  },
+  "wardley-cases/wardley-cases/comments": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: B": "none",
+    "over-line: label %% not a comment": "none"
+   }
+  },
+  "wardley-cases/wardley-cases/label-forms": {
+   "reasons": [
+    "wardley over-line shared",
+    "wardley wide shared"
+   ],
+   "faults": {
+    "over-line: A": "none",
+    "wide: C": "none"
+   }
+  },
+  "wardley-cases/wardley-cases/layout-link-coincident": {
+   "reasons": [
+    "wardley over-text shared"
+   ],
+   "faults": {
+    "over-text: A | B": "none"
+   }
+  },
+  "wardley-cases/wardley-cases/layout-pipeline-merged-child": {
+   "reasons": [
+    "wardley over-line",
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: x_y": "none",
+    "over-line: y": "none"
+   }
+  },
+  "wardley-cases/wardley-cases/names-spaces": {
+   "reasons": [
+    "wardley over-text shared"
+   ],
+   "faults": {
+    "over-text: A (b) | A B": "none"
+   }
+  },
+  "wardley-cases/wardley-cases/render-hostile-labels": {
+   "reasons": [
+    "wardley over-line",
+    "wardley over-line shared",
+    "wardley over-text"
+   ],
+   "faults": {
+    "over-line: \"><img src=x onerror=alert(1)>": "none",
+    "over-line: <style>*{}</style>": "none",
+    "over-line: javascript:alert(1)": 300,
+    "over-text: <style>*{}</style> | javascript:alert(1)": 300
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#1": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Standardising power allows Kettles to evolve faster": "none"
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#10": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Database": "none"
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#11": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Cloud DB": "none",
+    "over-line: File System": "none",
+    "over-line: NoSQL": "none",
+    "over-line: SQL DB": "none"
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#15": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Database": "none"
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#16": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Cache": "none",
+    "over-line: Database": "none"
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#17": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: AI Adoption": 300,
+    "over-line: Legacy Constraints": "none"
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#19": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: API Gateway": "none",
+    "over-line: Auth Service": "none",
+    "over-line: Build mobile-first experience": "none",
+    "over-line: Database": "none",
+    "over-line: Migrate to cloud-native database": "none",
+    "over-line: Mobile App": "none",
+    "over-line: Web App": "none"
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#5": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: real-time processing": "none"
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#6": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Business": "none",
+    "over-line: Service": "none"
+   }
+  },
+  "wardley-v12-specs/v12-docs/wardley.md#9": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: API": "none",
+    "over-line: App": "none"
+   }
+  },
+  "wardley-v12-specs/v12-specs/wardley.ts#1": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Hot water is obvious and well known": "none"
+   }
+  },
+  "wardley-v12-specs/v12-specs/wardley.ts#4": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Unicode Consortium": "none",
+    "over-line: Unicode License v3": "none",
+    "over-line: algo v1": "none",
+    "over-line: algo v2": "none",
+    "over-line: byte pair encoding (BPE)": "none",
+    "over-line: english text data": "none",
+    "over-line: methodology v1": "none",
+    "over-line: methodology v2": "none",
+    "over-line: security framework": "none",
+    "over-line: text merging rules": "none",
+    "over-line: tokeniser": "none",
+    "over-line: tokeniser training data": "none",
+    "over-line: tokeniser v1": "none",
+    "over-line: tokeniser v2": "none"
+   }
+  },
+  "wardley-v12-specs/v12-specs/wardleyParser.spec.ts#12": {
+   "reasons": [
+    "wardley over-line shared",
+    "wardley over-text shared"
+   ],
+   "faults": {
+    "over-line: Check dependencies": "none",
+    "over-line: Legacy Data": 300,
+    "over-line: Mobile App": "none",
+    "over-text: Check dependencies | Mobile App": "none",
+    "over-text: Check dependencies | constraint": "none",
+    "over-text: Mobile App | constraint": "none"
+   }
+  },
+  "wardley-v12-specs/v12-specs/wardleyParser.spec.ts#14": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: real-time processing": "none"
+   }
+  },
+  "wardley-v12-specs/v12-specs/wardleyParser.spec.ts#16": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: A": "none"
+   }
+  },
+  "wardley-v12-specs/v12-specs/wardleyParser.spec.ts#17": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: foo-bar": "none"
+   }
+  },
+  "wardley-v12-specs/v12-specs/wardleyParser.spec.ts#18": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: batch-loader": "none"
+   }
+  },
+  "wardley-v12-specs/v12-specs/wardleyParser.spec.ts#4": {
+   "reasons": [
+    "wardley over-line shared"
+   ],
+   "faults": {
+    "over-line: Electric Kettle": "none"
+   }
+  }
+ }
+}

@@ -1,0 +1,27 @@
+classDiagram
+  class Host {
+    +Load(string folder)
+    +Run(string command)
+  }
+  class IPlugin {
+    <<interface>>
+    +string Name
+    +Start(Context context)
+  }
+  class Context {
+    +ILog Log
+    +ISettings Settings
+  }
+  class ILog {
+    <<interface>>
+    +Write(string line)
+  }
+  class ISettings {
+    <<interface>>
+    +Read(string key) string
+  }
+  Host "1" o-- "*" IPlugin
+  Host --> Context : creates
+  IPlugin ..> Context
+  Context --> ILog
+  Context --> ISettings

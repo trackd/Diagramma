@@ -1,0 +1,25 @@
+requirementDiagram
+  requirement seen {
+    id: 1
+    text: Riders are seen at night
+    risk: high
+    verifymethod: demonstration
+  }
+  physicalRequirement weight {
+    id: 2
+    text: Weighs less than 80 g
+    risk: low
+    verifymethod: inspection
+  }
+  designConstraint battery {
+    id: 3
+    text: Runs 12 hours on one charge
+    risk: medium
+    verifymethod: test
+  }
+  element lamp {
+    type: hardware
+  }
+  lamp - satisfies -> seen
+  lamp - satisfies -> weight
+  battery - refines -> seen

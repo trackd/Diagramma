@@ -1,0 +1,479 @@
+{
+  "reference": "13.0.0",
+  "policy": "Current native title-first reference semantics at unchanged historical sources. Existing strict malformed anonymous-body errors remain errors even when native previews an empty section. Original snapshots remain unchanged.",
+  "cases": [
+    {
+      "id": "referenceNoLabel",
+      "source": "zenuml\nref(Api,Store)",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "ref-comment-after-close",
+      "source": "zenuml\nref(A) // comment\nEnd.x()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "A"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "comment": "comment",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-19",
+      "source": "zenuml\nref",
+      "hasErrors": true,
+      "model": {
+        "hasImplicitStarter": false,
+        "participants": [],
+        "groups": [],
+        "statements": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "reference-participants-20",
+      "source": "zenuml\nref(A)\nEnd.x()",
+      "hasErrors": false,
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [],
+            "label": "A"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "x",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-15",
+      "source": "zenuml\nref(Api,Store) 'Result; More'\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nref(Api,Store) \nEnd.read()",
+      "policy": "Structural expectation from a valid native control after removing the malformed tail payload. Local strict malformed-body/tail errors remain; actual parsed source is unchanged.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-20",
+      "source": "zenuml\nref(Api,Store) {ok: true}\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nref(Api,Store) {}\nEnd.read()",
+      "policy": "Structural expectation from a valid native control after removing the malformed tail payload. Local strict malformed-body/tail errors remain; actual parsed source is unchanged.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceTop-21",
+      "source": "zenuml\nref(Api,Store) {nested: {ok: true}}\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nref(Api,Store) {}\nEnd.read()",
+      "policy": "Structural expectation from a valid native control after removing the malformed tail payload. Local strict malformed-body/tail errors remain; actual parsed source is unchanged.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "ref",
+            "participants": [
+              "Store"
+            ],
+            "label": "Api"
+          },
+          {
+            "kind": "fragment",
+            "fragment": "section",
+            "sections": [
+              {
+                "kind": "section",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-15",
+      "source": "zenuml\nClient.run(){ref(Api,Store) 'Result; More'\nStore.load()}\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nClient.run(){ref(Api,Store) \nStore.load()}\nEnd.read()",
+      "policy": "Structural expectation from a valid native control after removing the malformed tail payload. Local strict malformed-body/tail errors remain; actual parsed source is unchanged.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-20",
+      "source": "zenuml\nClient.run(){ref(Api,Store) {ok: true}\nStore.load()}\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nClient.run(){ref(Api,Store) {}\nStore.load()}\nEnd.read()",
+      "policy": "Structural expectation from a valid native control after removing the malformed tail payload. Local strict malformed-body/tail errors remain; actual parsed source is unchanged.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "fragment",
+                "fragment": "section",
+                "sections": [
+                  {
+                    "kind": "section",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "tail-referenceNested-21",
+      "source": "zenuml\nClient.run(){ref(Api,Store) {nested: {ok: true}}\nStore.load()}\nEnd.read()",
+      "hasErrors": true,
+      "control": "zenuml\nClient.run(){ref(Api,Store) {}\nStore.load()}\nEnd.read()",
+      "policy": "Structural expectation from a valid native control after removing the malformed tail payload. Local strict malformed-body/tail errors remain; actual parsed source is unchanged.",
+      "model": {
+        "hasImplicitStarter": true,
+        "participants": [
+          {
+            "id": "Client",
+            "label": "Client",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "Store",
+            "label": "Store",
+            "kind": "participant",
+            "explicit": false
+          },
+          {
+            "id": "End",
+            "label": "End",
+            "kind": "participant",
+            "explicit": false
+          }
+        ],
+        "groups": [],
+        "statements": [
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "Client",
+            "args": "",
+            "method": "run",
+            "statements": [
+              {
+                "kind": "ref",
+                "participants": [
+                  "Store"
+                ],
+                "label": "Api"
+              },
+              {
+                "kind": "fragment",
+                "fragment": "section",
+                "sections": [
+                  {
+                    "kind": "section",
+                    "statements": []
+                  }
+                ]
+              },
+              {
+                "kind": "sync",
+                "from": "Client",
+                "to": "Store",
+                "args": "",
+                "method": "load",
+                "statements": []
+              }
+            ]
+          },
+          {
+            "kind": "sync",
+            "from": "_STARTER_",
+            "to": "End",
+            "args": "",
+            "method": "read",
+            "statements": []
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

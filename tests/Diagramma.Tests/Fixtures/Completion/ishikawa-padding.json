@@ -1,0 +1,159 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "ishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": null,
+      "viewBox": [
+        -152.5,
+        -38.81,
+        289,
+        580
+      ]
+    },
+    {
+      "id": "padding-0",
+      "source": "%%{init: {\"ishikawa\":{\"diagramPadding\":0}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 0,
+      "viewBox": [
+        -132.5,
+        -18.81,
+        249,
+        540
+      ]
+    },
+    {
+      "id": "padding-5",
+      "source": "%%{init: {\"ishikawa\":{\"diagramPadding\":5}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 5,
+      "viewBox": [
+        -137.5,
+        -23.81,
+        259,
+        550
+      ]
+    },
+    {
+      "id": "padding-20",
+      "source": "%%{init: {\"ishikawa\":{\"diagramPadding\":20}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 20,
+      "viewBox": [
+        -152.5,
+        -38.81,
+        289,
+        580
+      ]
+    },
+    {
+      "id": "padding-64",
+      "source": "%%{init: {\"ishikawa\":{\"diagramPadding\":64}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 64,
+      "viewBox": [
+        -196.5,
+        -82.81,
+        377,
+        668
+      ]
+    },
+    {
+      "id": "padding-12.5",
+      "source": "%%{init: {\"ishikawa\":{\"diagramPadding\":12.5}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 12.5,
+      "viewBox": [
+        -145,
+        -31.31,
+        274,
+        565
+      ]
+    },
+    {
+      "id": "numeric-string",
+      "source": "%%{init: {\"ishikawa\":{\"diagramPadding\":\"32\"}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 32,
+      "viewBox": [
+        -164.5,
+        -50.81,
+        313,
+        604
+      ]
+    },
+    {
+      "id": "exponent",
+      "source": "%%{init: {\"ishikawa\":{\"diagramPadding\":\"1e2\"}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 100,
+      "viewBox": [
+        -232.5,
+        -118.81,
+        449,
+        740
+      ]
+    },
+    {
+      "id": "hex",
+      "source": "%%{init: {\"ishikawa\":{\"diagramPadding\":\"0x20\"}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 32,
+      "viewBox": [
+        -164.5,
+        -50.81,
+        313,
+        604
+      ]
+    },
+    {
+      "id": "yaml",
+      "source": "---\nconfig:\n  ishikawa:\n    diagramPadding: 32\n---\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 32,
+      "viewBox": [
+        -164.5,
+        -50.81,
+        313,
+        604
+      ]
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig: {ishikawa: {diagramPadding: 64}}\n---\n%%{init: {\"ishikawa\":{\"diagramPadding\":8}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 8,
+      "viewBox": [
+        -140.5,
+        -26.81,
+        265,
+        556
+      ]
+    },
+    {
+      "id": "null-omitted",
+      "source": "---\nconfig: {ishikawa: {diagramPadding: 64}}\n---\n%%{init: {\"ishikawa\":{\"diagramPadding\":null}}}%%\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 64,
+      "viewBox": [
+        -196.5,
+        -82.81,
+        377,
+        668
+      ]
+    },
+    {
+      "id": "effect-only",
+      "source": "%%{init: {\"ishikawa\":{\"diagramPadding\":8}}}%%\nishikawa-beta\nSingle effect",
+      "expected": 8,
+      "viewBox": [
+        -9,
+        204.9,
+        126,
+        91
+      ]
+    },
+    {
+      "id": "caption",
+      "source": "---\ntitle: Delivery analysis\nconfig: {ishikawa: {diagramPadding: 32}}\n---\nishikawa-beta\nSlow delivery\n  People\n    Training\n    Capacity\n  Process\n    Review",
+      "expected": 32,
+      "viewBox": [
+        -164.5,
+        -50.81,
+        313,
+        604
+      ]
+    }
+  ]
+}

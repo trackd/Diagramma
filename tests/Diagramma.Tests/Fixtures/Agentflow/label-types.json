@@ -1,0 +1,776 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "after-text",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: text }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "before-text",
+      "source": "agentflow-beta\nA@{ labelType: text, label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "alone-text",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: text }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-string",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: string }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "string"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "before-string",
+      "source": "agentflow-beta\nA@{ labelType: string, label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "string"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "alone-string",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: string }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-markdown",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: markdown }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "before-markdown",
+      "source": "agentflow-beta\nA@{ labelType: markdown, label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "alone-markdown",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: markdown }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-html",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: html }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: '**Ready**', labelType: html }"
+        }
+      ]
+    },
+    {
+      "id": "before-html",
+      "source": "agentflow-beta\nA@{ labelType: html, label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ labelType: html, label: '**Ready**' }"
+        }
+      ]
+    },
+    {
+      "id": "alone-html",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: html }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-Markdown",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: Markdown }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: '**Ready**', labelType: Markdown }"
+        }
+      ]
+    },
+    {
+      "id": "before-Markdown",
+      "source": "agentflow-beta\nA@{ labelType: Markdown, label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ labelType: Markdown, label: '**Ready**' }"
+        }
+      ]
+    },
+    {
+      "id": "alone-Markdown",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: Markdown }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-null",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: null }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: '**Ready**', labelType: null }"
+        }
+      ]
+    },
+    {
+      "id": "before-null",
+      "source": "agentflow-beta\nA@{ labelType: null, label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ labelType: null, label: '**Ready**' }"
+        }
+      ]
+    },
+    {
+      "id": "alone-null",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: null }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-false",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: false }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: '**Ready**', labelType: false }"
+        }
+      ]
+    },
+    {
+      "id": "before-false",
+      "source": "agentflow-beta\nA@{ labelType: false, label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ labelType: false, label: '**Ready**' }"
+        }
+      ]
+    },
+    {
+      "id": "alone-false",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: false }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-0",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: 0 }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: '**Ready**', labelType: 0 }"
+        }
+      ]
+    },
+    {
+      "id": "before-0",
+      "source": "agentflow-beta\nA@{ labelType: 0, label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ labelType: 0, label: '**Ready**' }"
+        }
+      ]
+    },
+    {
+      "id": "alone-0",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: 0 }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-true",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: true }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: '**Ready**', labelType: true }"
+        }
+      ]
+    },
+    {
+      "id": "before-true",
+      "source": "agentflow-beta\nA@{ labelType: true, label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ labelType: true, label: '**Ready**' }"
+        }
+      ]
+    },
+    {
+      "id": "alone-true",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: true }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-[]",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: [] }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: '**Ready**', labelType: [] }"
+        }
+      ]
+    },
+    {
+      "id": "before-[]",
+      "source": "agentflow-beta\nA@{ labelType: [], label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ labelType: [], label: '**Ready**' }"
+        }
+      ]
+    },
+    {
+      "id": "alone-[]",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: [] }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "after-[text]",
+      "source": "agentflow-beta\nA@{ label: '**Ready**', labelType: [text] }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: '**Ready**', labelType: [text] }"
+        }
+      ]
+    },
+    {
+      "id": "before-[text]",
+      "source": "agentflow-beta\nA@{ labelType: [text], label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ labelType: [text], label: '**Ready**' }"
+        }
+      ]
+    },
+    {
+      "id": "alone-[text]",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ labelType: [text] }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "default",
+      "source": "agentflow-beta\nA@{ label: '**Ready**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "plain-bracket",
+      "source": "agentflow-beta\nA[**Ready**]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted-bracket",
+      "source": "agentflow-beta\nA[\"**Ready**\"]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "string"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "markdown-bracket",
+      "source": "agentflow-beta\nA[\"`**Ready**`\"]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "replacement",
+      "source": "agentflow-beta\nA@{ label: '**First**', labelType: text }\nA@{ label: '**Last**' }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Last**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "falsy-label",
+      "source": "agentflow-beta\nA[**Original**]\nA@{ label: false, labelType: html }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Original**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "converted",
+      "source": "agentflow-beta\nA@{ label: [one, two], labelType: text }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "one,two",
+          "type": "text"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: [one, two], labelType: text }"
+        }
+      ]
+    },
+    {
+      "id": "both-converted",
+      "source": "agentflow-beta\nA@{ label: [one, two], labelType: html }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "one,two",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: [one, two], labelType: html }"
+        },
+        {
+          "text": "@{ label: [one, two], labelType: html }"
+        }
+      ]
+    },
+    {
+      "id": "flow-anonymous",
+      "source": "agentflow-beta\nflow\nA\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "subGraph0",
+          "label": "",
+          "type": "markdown"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "flow-no-title",
+      "source": "agentflow-beta\nflow work\nA\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "work",
+          "label": "",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "flow-text",
+      "source": "agentflow-beta\nflow work[**Ready**]\nA\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "work",
+          "label": "**Ready**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "flow-string",
+      "source": "agentflow-beta\nflow work[\"**Ready**\"]\nA\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "work",
+          "label": "**Ready**",
+          "type": "string"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "flow-markdown",
+      "source": "agentflow-beta\nflow work[\"`**Ready**`\"]\nA\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A",
+          "type": "text"
+        },
+        {
+          "id": "work",
+          "label": "**Ready**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "converted-text",
+      "source": "agentflow-beta\nA@{ label: ['**Ready**', next], labelType: text }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**,next",
+          "type": "text"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: ['**Ready**', next], labelType: text }"
+        }
+      ]
+    },
+    {
+      "id": "converted-markdown",
+      "source": "agentflow-beta\nA@{ label: ['**Ready**', next], labelType: markdown }",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**Ready**,next",
+          "type": "markdown"
+        }
+      ],
+      "warnings": [
+        {
+          "text": "@{ label: ['**Ready**', next], labelType: markdown }"
+        }
+      ]
+    },
+    {
+      "id": "block-text",
+      "source": "agentflow-beta\nA@{\n label: |-\n    **First**\n    **Second**\n labelType: text\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**First**\n**Second**",
+          "type": "text"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-string",
+      "source": "agentflow-beta\nA@{\n label: |-\n    **First**\n    **Second**\n labelType: string\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**First**\n**Second**",
+          "type": "string"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "block-markdown",
+      "source": "agentflow-beta\nA@{\n label: |-\n    **First**\n    **Second**\n labelType: markdown\n}",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "**First**\n**Second**",
+          "type": "markdown"
+        }
+      ],
+      "warnings": []
+    }
+  ]
+}

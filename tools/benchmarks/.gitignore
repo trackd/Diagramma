@@ -1,0 +1,7 @@
+# Toolchains, downloads, browsers and raw results stay out of git.
+.cache/
+results/
+js/node_modules/
+**/bin/
+**/obj/
+BenchmarkDotNet.Artifacts/

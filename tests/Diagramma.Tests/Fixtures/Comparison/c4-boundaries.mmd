@@ -1,0 +1,18 @@
+C4Container
+Person(customer, "Customer")
+System_Ext(email, "Email")
+System_Boundary(bank, "Bank") {
+  Container(web, "Web", "Browser")
+  Container(api, "API", ".NET")
+  Container_Boundary(data, "Data") {
+    ContainerDb(db, "Database", "SQL")
+    ContainerQueue(queue, "Queue", "AMQP")
+  }
+}
+System_Boundary(other, "Partner") {
+  Container(service, "Service", "HTTP")
+}
+Rel(customer, web, "Uses")
+Rel(web, api, "Calls")
+Rel(api, db, "Reads")
+Rel(api, service, "Requests")

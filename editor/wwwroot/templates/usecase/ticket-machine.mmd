@@ -1,0 +1,14 @@
+usecase-beta
+  direction LR
+  actor Traveller
+  actor Staff
+  actor Bank
+  systemBoundary "Ticket machine"
+    Buy("Buy a ticket")
+    Pay("Pay by card")
+    Refill("Refill paper")
+  end
+  Traveller --> Buy
+  Buy --> Pay
+  Pay --> Bank
+  Staff --> Refill

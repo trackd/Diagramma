@@ -1,0 +1,14 @@
+agentflow-beta TB
+  flow review["Review agent"]
+    change["Read the change"]@{ shape: input }
+    tests["Run the tests"]@{ shape: tool }
+    think["Look for mistakes"]@{ shape: task }
+    clean["All good?"]@{ shape: decision }
+    change --> tests --> think --> clean
+  end
+  approve["Approve"]@{ shape: action }
+  comment["Write comments"]@{ shape: action }
+  rules["Team rules"]@{ shape: refdoc }
+  clean -->|Yes| approve
+  clean -->|No| comment
+  think -.- rules

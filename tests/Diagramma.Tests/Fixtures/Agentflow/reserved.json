@@ -1,0 +1,445 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "bare",
+      "source": "agentflow-beta\nconnectors\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "bracket",
+      "source": "agentflow-beta\nconnectors[Ignored]\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "label",
+      "source": "agentflow-beta\nconnectors@{label: 123}\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "shape",
+      "source": "agentflow-beta\nconnectors@{shape: banana}\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "source": "agentflow-beta\nconnectors@{view: collapsed}\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "collection",
+      "source": "agentflow-beta\nconnectors@{label: [one,two]}\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "label-type",
+      "source": "agentflow-beta\nconnectors@{label: 123, labelType: invalid}\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "multiple",
+      "source": "agentflow-beta\nconnectors[Ignored]\nconnectors@{label: 123}\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "incoming",
+      "source": "agentflow-beta\nA[Visible] --> connectors",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "outgoing",
+      "source": "agentflow-beta\nconnectors --> A[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "source": "agentflow-beta\nA[Visible] --> connectors --> B[Done]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        },
+        {
+          "id": "B",
+          "label": "Done",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "source": "agentflow-beta\nflow work[Work]\nconnectors@{shape: banana}\nA[Visible]\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        },
+        {
+          "id": "work",
+          "label": "Work",
+          "flow": true,
+          "connector": false
+        }
+      ],
+      "warnings": [
+        {
+          "code": "AGENTFLOW_RESERVED_ID",
+          "text": "connectors"
+        }
+      ]
+    },
+    {
+      "id": "promoted",
+      "source": "agentflow-beta\nconnectors@{label: 123}\nconnector connectors\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "connectors",
+          "label": "connectors",
+          "flow": false,
+          "connector": true
+        },
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "promoted-label",
+      "source": "agentflow-beta\nconnectors@{label: 123}\nconnector connectors[Service]\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "connectors",
+          "label": "Service",
+          "flow": false,
+          "connector": true
+        },
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "promoted-shape",
+      "source": "agentflow-beta\nconnectors@{shape: banana}\nconnector connectors[Service]\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "connectors",
+          "label": "Service",
+          "flow": false,
+          "connector": true
+        },
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "promoted-collection",
+      "source": "agentflow-beta\nconnectors@{label: [one,two]}\nconnector connectors\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "connectors",
+          "label": "connectors",
+          "flow": false,
+          "connector": true
+        },
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "connector-first",
+      "source": "agentflow-beta\nconnector connectors[Service]\nconnectors@{label: 123}\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "connectors",
+          "label": "Service",
+          "flow": false,
+          "connector": true
+        },
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "named-flow",
+      "source": "agentflow-beta\nflow connectors[Work]\nA[Visible]\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        },
+        {
+          "id": "connectors",
+          "label": "Work",
+          "flow": true,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "promoted-flow-metadata",
+      "source": "agentflow-beta\nconnectors@{shape: banana, label: 123}\nflow connectors\nA[Visible]\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        },
+        {
+          "id": "connectors",
+          "label": "",
+          "flow": true,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "flow-metadata",
+      "source": "agentflow-beta\nflow work@{shape: banana, label: 123}\nA[Visible]\nend",
+      "error": false,
+      "nodes": [
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        },
+        {
+          "id": "work",
+          "label": "",
+          "flow": true,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "connector-metadata",
+      "source": "agentflow-beta\nconnector service@{shape: banana,label: 123}\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "service",
+          "label": "service",
+          "flow": false,
+          "connector": true
+        },
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "connector-typed-label",
+      "source": "agentflow-beta\nconnector service[Service]@{label: 123,labelType: invalid}\nA[Visible]",
+      "error": false,
+      "nodes": [
+        {
+          "id": "service",
+          "label": "Service",
+          "flow": false,
+          "connector": true
+        },
+        {
+          "id": "A",
+          "label": "Visible",
+          "flow": false,
+          "connector": false
+        }
+      ],
+      "warnings": []
+    }
+  ]
+}

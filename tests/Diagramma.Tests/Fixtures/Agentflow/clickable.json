@@ -1,0 +1,678 @@
+{
+  "schemaVersion": 1,
+  "reference": "13.0.0",
+  "sourcesSha256": "17d71fd29a4d8c58c0db391feb696608a328a048f541022c8165d782ab42523f",
+  "cases": [
+    {
+      "id": "link",
+      "source": "agentflow-beta\nA\nclick A href \"/orders\"\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "callback",
+      "source": "agentflow-beta\nA\nclick A callback\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forward-link",
+      "source": "agentflow-beta\nclick A href \"/orders\"\nA\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forward-callback",
+      "source": "agentflow-beta\nclick A callback\nA\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-link",
+      "source": "agentflow-beta\nA\nclick missing href \"/orders\"\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "refused-link",
+      "source": "agentflow-beta\nA\nclick A href \"javascript:launch()\"\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "agentflow-beta\nA:::clickable\nclick A callback\nclick A other\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable",
+              "clickable",
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "inline-order",
+      "source": "agentflow-beta\nA:::before\nclick A callback\nA:::after\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "before",
+              "clickable",
+              "after"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#fedcba",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assignment-order",
+      "source": "agentflow-beta\nA\nclass A before\nclick A callback\nclass A after\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "before",
+              "clickable",
+              "after"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#fedcba",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "assignment-before-inline",
+      "source": "agentflow-beta\nA\nclass A after\nA:::before\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "after",
+              "before"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#abcdef",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forward-assignment",
+      "source": "agentflow-beta\nclass A after\nA\nclick A callback\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "direct-style",
+      "source": "agentflow-beta\nA\nclick A callback\nstyle A fill:#abcdef\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#abcdef",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-drops-clickable",
+      "source": "agentflow-beta\nA\nclick A callback\nconnector A[Service]\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#f5f3ff",
+            "stroke": "#a78bfa"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-keeps-later",
+      "source": "agentflow-beta\nA\nclick A callback\nconnector A[Service]\nclick A callback\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "connector-repeated",
+      "source": "agentflow-beta\nconnector A\nclick A callback\nconnector A[Service]\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "source": "agentflow-beta\nflow work[Work]\nA\nend\nclick work href \"/work\"\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          },
+          {
+            "id": "work",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "work",
+            "fill": "#123456",
+            "stroke": "#654321"
+          },
+          {
+            "id": "A",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow-retains-prior",
+      "source": "agentflow-beta\nwork:::before\nclick work callback\nflow work[Work]\nA\nend\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          },
+          {
+            "id": "work",
+            "names": [
+              "before",
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "work",
+            "fill": "#123456",
+            "stroke": "#654321"
+          },
+          {
+            "id": "A",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow-reopened",
+      "source": "agentflow-beta\nflow work[Work]\nA\nend\nclick work callback\nflow work[Again]\nB\nend\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          },
+          {
+            "id": "B",
+            "names": []
+          },
+          {
+            "id": "work",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "work",
+            "fill": "#123456",
+            "stroke": "#654321"
+          },
+          {
+            "id": "A",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          },
+          {
+            "id": "B",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "card",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\nA\nend\nclick work href \"/work\"\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          },
+          {
+            "id": "work",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "work",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hidden-member",
+      "source": "agentflow-beta\nflow work[Work]@{ view: collapsed }\nA\nend\nclick A href \"/member\"\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          },
+          {
+            "id": "work",
+            "names": []
+          }
+        ],
+        "colors": [
+          {
+            "id": "work",
+            "fill": "#fefce8",
+            "stroke": "#facc15"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anonymous-flow",
+      "source": "agentflow-beta\nflow\nA\nend\nclick subGraph0 href \"/work\"\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          },
+          {
+            "id": "subGraph0",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "subGraph0",
+            "fill": "#123456",
+            "stroke": "#654321"
+          },
+          {
+            "id": "A",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "multiple-classes",
+      "source": "agentflow-beta\nA\nclass A before,after\nclick A callback\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "before,after",
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "literal-class-name",
+      "source": "agentflow-beta\nA\nclass A before,after\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "before,after"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-link",
+      "source": "agentflow-beta\nA\nB\nclick A,B href \"/orders\"\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          },
+          {
+            "id": "B",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          },
+          {
+            "id": "B",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-callback",
+      "source": "agentflow-beta\nA\nB\nclick A,B callback\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          },
+          {
+            "id": "B",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          },
+          {
+            "id": "B",
+            "fill": "#123456",
+            "stroke": "#654321"
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-forward",
+      "source": "agentflow-beta\nA\nclick A,B href \"/orders\"\nB\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          },
+          {
+            "id": "B",
+            "names": []
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#654321"
+          },
+          {
+            "id": "B",
+            "fill": "#f0fdfa",
+            "stroke": "#2dd4bf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "default-unclassified",
+      "source": "agentflow-beta\nA\nclassDef default fill:#aabbcc,stroke:#ddeeff\nclassDef clickable fill:#123456,stroke:#654321,color:#ffffff\nclassDef before fill:#abcdef\nclassDef after fill:#fedcba",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": []
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#aabbcc",
+            "stroke": "#ddeeff"
+          }
+        ]
+      }
+    },
+    {
+      "id": "default-clickable",
+      "source": "agentflow-beta\nA\nclick A callback\nclassDef default fill:#aabbcc,stroke:#ddeeff\nclassDef clickable fill:#123456",
+      "expected": {
+        "classes": [
+          {
+            "id": "A",
+            "names": [
+              "clickable"
+            ]
+          }
+        ],
+        "colors": [
+          {
+            "id": "A",
+            "fill": "#123456",
+            "stroke": "#ddeeff"
+          }
+        ]
+      }
+    }
+  ]
+}

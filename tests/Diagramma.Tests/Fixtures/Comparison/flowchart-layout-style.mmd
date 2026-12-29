@@ -1,0 +1,17 @@
+%%{init: {"theme": "dark", "flowchart": {"curve": "basis"}}}%%
+flowchart RL
+  subgraph "Incoming records"
+    direction TB
+    Read@{ shape: doc, label: "Read a record from the external archive" }
+    Queue@{ shape: delay, label: "Wait for validation" }
+  end
+  Read -->|valid record| Queue
+  Queue -.-> Review{"Needs review?"}
+  Review -->|yes| Human["A reviewer checks the record and adds context"]
+  Review -->|no| Done((Stored))
+  Human --> Done
+  Human --> Human
+  classDef decision fill:#fff3b0,stroke:#8b5a00,stroke-width:2px,color:#241600;
+  class Review decision
+  style Done fill:#d8f3dc,stroke:#2d6a4f,stroke-dasharray:4 2
+  linkStyle 0 stroke:#3a86ff,stroke-width:2px

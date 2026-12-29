@@ -1,0 +1,212 @@
+{
+  "referenceVersions": {
+    "v12": "12.4.1",
+    "v13": "13.0.0-beta.5"
+  },
+  "cases": [
+    {
+      "id": "empty-inline",
+      "source": "classDiagram\nclass A {}",
+      "classes": [
+        {
+          "id": "A",
+          "text": "A"
+        }
+      ]
+    },
+    {
+      "id": "one-member-inline",
+      "source": "classDiagram\nclass A { +field }",
+      "classes": [
+        {
+          "id": "A",
+          "text": "A\n+field"
+        }
+      ]
+    },
+    {
+      "id": "method-inline",
+      "source": "classDiagram\nclass A { +run() Result$ }",
+      "classes": [
+        {
+          "id": "A",
+          "text": "A\n+run() : Result"
+        }
+      ]
+    },
+    {
+      "id": "two-member-semicolon",
+      "source": "classDiagram\nclass A { +field; +run() }",
+      "classes": [
+        {
+          "id": "A",
+          "text": "A\n+field; +run()"
+        }
+      ]
+    },
+    {
+      "id": "annotation-empty-inline",
+      "source": "classDiagram\nclass A <<interface>> {}",
+      "classes": [
+        {
+          "id": "A",
+          "text": "«interface»\nA"
+        }
+      ]
+    },
+    {
+      "id": "body-open-glued",
+      "source": "classDiagram\nclass A{\n+field\n}",
+      "classes": [
+        {
+          "id": "A",
+          "text": "A\n+field"
+        }
+      ]
+    },
+    {
+      "id": "namespace-inline",
+      "source": "classDiagram\nnamespace A { class B }",
+      "classes": [
+        {
+          "id": "B",
+          "text": "B"
+        }
+      ]
+    },
+    {
+      "id": "inline-annotation-body",
+      "source": "classDiagram\nclass A { <<interface>> }",
+      "classes": [
+        {
+          "id": "A",
+          "text": "«interface»\nA"
+        }
+      ]
+    },
+    {
+      "id": "member-semicolon",
+      "source": "classDiagram\nclass A {\n+field; +run()\n}",
+      "classes": [
+        {
+          "id": "A",
+          "text": "A\n+field; +run()"
+        }
+      ]
+    },
+    {
+      "id": "long-id",
+      "source": "classDiagram\nclass AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "classes": [
+        {
+          "id": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ]
+    },
+    {
+      "id": "long-namespace",
+      "source": "classDiagram\nnamespace AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA {\nclass X\n}",
+      "classes": [
+        {
+          "id": "X",
+          "text": "X"
+        }
+      ]
+    },
+    {
+      "id": "literal-comment",
+      "source": "classDiagram\nclass `A%%B`",
+      "classes": [
+        {
+          "id": "A%%B",
+          "text": "A%%B"
+        }
+      ]
+    },
+    {
+      "id": "quoted-endpoint",
+      "source": "classDiagram\n`A-->B` --> C",
+      "classes": [
+        {
+          "id": "A-->B",
+          "text": "A-->B"
+        },
+        {
+          "id": "C",
+          "text": "C"
+        }
+      ]
+    },
+    {
+      "id": "nested-inline",
+      "source": "classDiagram\nnamespace A { namespace B { class X { +field } } }",
+      "classes": [
+        {
+          "id": "X",
+          "text": "X\n+field"
+        }
+      ]
+    },
+    {
+      "id": "member-close-glued",
+      "source": "classDiagram\nclass A {\n+field }",
+      "classes": [
+        {
+          "id": "A",
+          "text": "A\n+field"
+        }
+      ]
+    },
+    {
+      "id": "nested-close-glued",
+      "source": "classDiagram\nnamespace A {\nnamespace B {\nclass X\n}}",
+      "classes": [
+        {
+          "id": "X",
+          "text": "X"
+        }
+      ]
+    },
+    {
+      "id": "class-ns-close",
+      "source": "classDiagram\nnamespace A {\nclass X {\n+field }}",
+      "classes": [
+        {
+          "id": "X",
+          "text": "X\n+field"
+        }
+      ]
+    },
+    {
+      "id": "label-braces",
+      "source": "classDiagram\nclass A[\"{ Label }\"] { +field }",
+      "classes": [
+        {
+          "id": "A",
+          "text": "{ Label }\n+field"
+        }
+      ]
+    },
+    {
+      "id": "name-braces",
+      "source": "classDiagram\nclass `A{B}` { +field }",
+      "classes": [
+        {
+          "id": "A{B}",
+          "text": "A{B}\n+field"
+        }
+      ]
+    },
+    {
+      "id": "namespace-name-braces",
+      "source": "classDiagram\nnamespace `A{B}` { class X }",
+      "classes": [
+        {
+          "id": "X",
+          "text": "X"
+        }
+      ]
+    }
+  ]
+}

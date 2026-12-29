@@ -1,0 +1,537 @@
+{
+  "references": {
+    "v12": "12.4.1",
+    "v13": "13.0.0-beta.6"
+  },
+  "cases": [
+    {
+      "id": "identifier-00",
+      "source": "sequenceDiagram\nparticipant node😀 as Label\nparticipant sink as Sink\nnode😀->>sink: Read",
+      "participants": [
+        {
+          "id": "node😀",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "node😀",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-01",
+      "source": "sequenceDiagram\nparticipant 😀 as Label\nparticipant sink as Sink\n😀->>sink: Read",
+      "participants": [
+        {
+          "id": "😀",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "😀",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-02",
+      "source": "sequenceDiagram\nparticipant 𝑨 as Label\nparticipant sink as Sink\n𝑨->>sink: Read",
+      "participants": [
+        {
+          "id": "𝑨",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "𝑨",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-03",
+      "source": "sequenceDiagram\nparticipant Á as Label\nparticipant sink as Sink\nÁ->>sink: Read",
+      "participants": [
+        {
+          "id": "Á",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "Á",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-04",
+      "source": "sequenceDiagram\nparticipant node© as Label\nparticipant sink as Sink\nnode©->>sink: Read",
+      "participants": [
+        {
+          "id": "node©",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "node©",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-05",
+      "source": "sequenceDiagram\nparticipant node→ as Label\nparticipant sink as Sink\nnode→->>sink: Read",
+      "participants": [
+        {
+          "id": "node→",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "node→",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-06",
+      "source": "sequenceDiagram\nparticipant node$ as Label\nparticipant sink as Sink\nnode$->>sink: Read",
+      "participants": [
+        {
+          "id": "node$",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "node$",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-07",
+      "source": "sequenceDiagram\nparticipant node% as Label\nparticipant sink as Sink\nnode%->>sink: Read",
+      "participants": [
+        {
+          "id": "node%",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "node%",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-08",
+      "source": "sequenceDiagram\nparticipant node! as Label\nparticipant sink as Sink\nnode!->>sink: Read",
+      "participants": [
+        {
+          "id": "node!",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "node!",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-09",
+      "source": "sequenceDiagram\nparticipant node? as Label\nparticipant sink as Sink\nnode?->>sink: Read",
+      "participants": [
+        {
+          "id": "node?",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "node?",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-10",
+      "source": "sequenceDiagram\nparticipant node# as Label\nparticipant sink as Sink\nnode#->>sink: Read",
+      "participants": [
+        {
+          "id": "node#",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "node#",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-11",
+      "source": "sequenceDiagram\nparticipant node\\x as Label\nparticipant sink as Sink\nnode\\x->>sink: Read",
+      "participants": [
+        {
+          "id": "node\\x",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "node\\x",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-12",
+      "source": "sequenceDiagram\nparticipant A\"B as Label\nparticipant sink as Sink\nA\"B->>sink: Read",
+      "participants": [
+        {
+          "id": "A\"B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A\"B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-13",
+      "source": "sequenceDiagram\nparticipant A*B as Label\nparticipant sink as Sink\nA*B->>sink: Read",
+      "participants": [
+        {
+          "id": "A*B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A*B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-14",
+      "source": "sequenceDiagram\nparticipant A=B as Label\nparticipant sink as Sink\nA=B->>sink: Read",
+      "participants": [
+        {
+          "id": "A=B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A=B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-15",
+      "source": "sequenceDiagram\nparticipant A[B as Label\nparticipant sink as Sink\nA[B->>sink: Read",
+      "participants": [
+        {
+          "id": "A[B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A[B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-16",
+      "source": "sequenceDiagram\nparticipant A]B as Label\nparticipant sink as Sink\nA]B->>sink: Read",
+      "participants": [
+        {
+          "id": "A]B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A]B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-17",
+      "source": "sequenceDiagram\nparticipant A^B as Label\nparticipant sink as Sink\nA^B->>sink: Read",
+      "participants": [
+        {
+          "id": "A^B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A^B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-18",
+      "source": "sequenceDiagram\nparticipant A`B as Label\nparticipant sink as Sink\nA`B->>sink: Read",
+      "participants": [
+        {
+          "id": "A`B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A`B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-19",
+      "source": "sequenceDiagram\nparticipant A{B as Label\nparticipant sink as Sink\nA{B->>sink: Read",
+      "participants": [
+        {
+          "id": "A{B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A{B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-20",
+      "source": "sequenceDiagram\nparticipant A|B as Label\nparticipant sink as Sink\nA|B->>sink: Read",
+      "participants": [
+        {
+          "id": "A|B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A|B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-21",
+      "source": "sequenceDiagram\nparticipant A}B as Label\nparticipant sink as Sink\nA}B->>sink: Read",
+      "participants": [
+        {
+          "id": "A}B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A}B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    },
+    {
+      "id": "identifier-22",
+      "source": "sequenceDiagram\nparticipant A~B as Label\nparticipant sink as Sink\nA~B->>sink: Read",
+      "participants": [
+        {
+          "id": "A~B",
+          "label": "Label",
+          "kind": "participant"
+        },
+        {
+          "id": "sink",
+          "label": "Sink",
+          "kind": "participant"
+        }
+      ],
+      "messages": [
+        {
+          "from": "A~B",
+          "to": "sink",
+          "text": "Read"
+        }
+      ]
+    }
+  ]
+}

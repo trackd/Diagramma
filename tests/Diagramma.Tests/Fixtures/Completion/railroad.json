@@ -1,0 +1,538 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "railroad-ebnf-beta\nexpr = term, { \"+\", term };\nterm = \"number\" | \"name\";",
+      "error": false,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [
+          {
+            "name": "expr",
+            "astId": "rule:expr",
+            "definition": {
+              "type": "sequence",
+              "astId": "rule:expr/0",
+              "elements": [
+                {
+                  "type": "nonterminal",
+                  "astId": "rule:expr/0/0",
+                  "name": "term"
+                },
+                {
+                  "type": "repetition",
+                  "astId": "rule:expr/0/1",
+                  "element": {
+                    "type": "sequence",
+                    "astId": "rule:expr/0/1/0",
+                    "elements": [
+                      {
+                        "type": "terminal",
+                        "astId": "rule:expr/0/1/0/0",
+                        "value": "+"
+                      },
+                      {
+                        "type": "nonterminal",
+                        "astId": "rule:expr/0/1/0/1",
+                        "name": "term"
+                      }
+                    ]
+                  },
+                  "min": 0,
+                  "max": null
+                }
+              ]
+            },
+            "range": {
+              "start": 19,
+              "end": 46
+            }
+          },
+          {
+            "name": "term",
+            "astId": "rule:term",
+            "definition": {
+              "type": "choice",
+              "astId": "rule:term/0",
+              "alternatives": [
+                {
+                  "type": "terminal",
+                  "astId": "rule:term/0/0",
+                  "value": "number"
+                },
+                {
+                  "type": "terminal",
+                  "astId": "rule:term/0/1",
+                  "value": "name"
+                }
+              ]
+            },
+            "range": {
+              "start": 47,
+              "end": 72
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "optional",
+      "source": "railroad-ebnf-beta\nrule = \"start\", [ \"optional\" ], \"end\";",
+      "error": false,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [
+          {
+            "name": "rule",
+            "astId": "rule:rule",
+            "definition": {
+              "type": "sequence",
+              "astId": "rule:rule/0",
+              "elements": [
+                {
+                  "type": "terminal",
+                  "astId": "rule:rule/0/0",
+                  "value": "start"
+                },
+                {
+                  "type": "optional",
+                  "astId": "rule:rule/0/1",
+                  "element": {
+                    "type": "terminal",
+                    "astId": "rule:rule/0/1/0",
+                    "value": "optional"
+                  }
+                },
+                {
+                  "type": "terminal",
+                  "astId": "rule:rule/0/2",
+                  "value": "end"
+                }
+              ]
+            },
+            "range": {
+              "start": 19,
+              "end": 57
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "groups",
+      "source": "railroad-ebnf-beta\nrule = ( \"a\" | \"b\" ), \"c\";",
+      "error": false,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [
+          {
+            "name": "rule",
+            "astId": "rule:rule",
+            "definition": {
+              "type": "sequence",
+              "astId": "rule:rule/0",
+              "elements": [
+                {
+                  "type": "choice",
+                  "astId": "rule:rule/0/0",
+                  "alternatives": [
+                    {
+                      "type": "terminal",
+                      "astId": "rule:rule/0/0/0",
+                      "value": "a"
+                    },
+                    {
+                      "type": "terminal",
+                      "astId": "rule:rule/0/0/1",
+                      "value": "b"
+                    }
+                  ]
+                },
+                {
+                  "type": "terminal",
+                  "astId": "rule:rule/0/1",
+                  "value": "c"
+                }
+              ]
+            },
+            "range": {
+              "start": 19,
+              "end": 45
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeat",
+      "source": "railroad-ebnf-beta\nrule = 3 * \"a\";",
+      "error": true,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "emptyAlternative",
+      "source": "railroad-ebnf-beta\nrule = \"a\" | ;",
+      "error": true,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "recursive",
+      "source": "railroad-ebnf-beta\nrule = \"a\", [ rule ];",
+      "error": false,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [
+          {
+            "name": "rule",
+            "astId": "rule:rule",
+            "definition": {
+              "type": "sequence",
+              "astId": "rule:rule/0",
+              "elements": [
+                {
+                  "type": "terminal",
+                  "astId": "rule:rule/0/0",
+                  "value": "a"
+                },
+                {
+                  "type": "optional",
+                  "astId": "rule:rule/0/1",
+                  "element": {
+                    "type": "nonterminal",
+                    "astId": "rule:rule/0/1/0",
+                    "name": "rule"
+                  }
+                }
+              ]
+            },
+            "range": {
+              "start": 19,
+              "end": 40
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "bnf",
+      "source": "railroad-bnf-beta\n<rule> ::= \"a\" | \"b\"",
+      "error": true,
+      "model": {
+        "notation": "railroad",
+        "rules": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "abnf",
+      "source": "railroad-abnf-beta\nrule = 1*3\"a\";",
+      "error": false,
+      "model": {
+        "notation": "railroadAbnf",
+        "rules": [
+          {
+            "name": "rule",
+            "astId": "rule:rule",
+            "definition": {
+              "type": "repetition",
+              "astId": "rule:rule/0",
+              "element": {
+                "type": "terminal",
+                "astId": "rule:rule/0/0",
+                "value": "a"
+              },
+              "min": 1,
+              "max": 3
+            },
+            "range": {
+              "start": 19,
+              "end": 33
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "peg",
+      "source": "railroad-peg-beta\nrule <- \"a\" / \"b\";",
+      "error": false,
+      "model": {
+        "notation": "railroadPeg",
+        "rules": [
+          {
+            "name": "rule",
+            "astId": "rule:rule",
+            "definition": {
+              "type": "choice",
+              "astId": "rule:rule/0",
+              "alternatives": [
+                {
+                  "type": "terminal",
+                  "astId": "rule:rule/0/0",
+                  "value": "a"
+                },
+                {
+                  "type": "terminal",
+                  "astId": "rule:rule/0/1",
+                  "value": "b"
+                }
+              ]
+            },
+            "range": {
+              "start": 18,
+              "end": 36
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "functions",
+      "source": "railroad-beta\nrule = sequence(terminal(\"a\"), optional(nonterminal(\"next\")));",
+      "error": false,
+      "model": {
+        "notation": "railroad",
+        "rules": [
+          {
+            "name": "rule",
+            "astId": "rule:rule",
+            "definition": {
+              "type": "sequence",
+              "astId": "rule:rule/0",
+              "elements": [
+                {
+                  "type": "terminal",
+                  "astId": "rule:rule/0/0",
+                  "value": "a"
+                },
+                {
+                  "type": "optional",
+                  "astId": "rule:rule/0/1",
+                  "element": {
+                    "type": "nonterminal",
+                    "astId": "rule:rule/0/1/0",
+                    "name": "next"
+                  }
+                }
+              ]
+            },
+            "range": {
+              "start": 14,
+              "end": 76
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "railroad-ebnf-beta\nrule = \"first\";\nrule = \"second\";",
+      "error": false,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [
+          {
+            "name": "rule",
+            "astId": "rule:rule",
+            "definition": {
+              "type": "terminal",
+              "astId": "rule:rule/0",
+              "value": "first"
+            },
+            "range": {
+              "start": 19,
+              "end": 34
+            }
+          },
+          {
+            "name": "rule",
+            "astId": "rule:rule@2",
+            "definition": {
+              "type": "terminal",
+              "astId": "rule:rule@2/0",
+              "value": "second"
+            },
+            "range": {
+              "start": 35,
+              "end": 51
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "RAILROAD_DUPLICATE_RULE",
+            "message": "The rule `rule` is already defined: both definitions are drawn.",
+            "range": {
+              "start": 35,
+              "end": 39
+            },
+            "related": [
+              {
+                "message": "First defined here.",
+                "range": {
+                  "start": 19,
+                  "end": 23
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "railroad-ebnf-beta\nwrong = [ \"a\";\nrecovered = \"b\";",
+      "error": true,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [
+          {
+            "name": "recovered",
+            "astId": "rule:recovered",
+            "definition": {
+              "type": "terminal",
+              "astId": "rule:recovered/0",
+              "value": "b"
+            },
+            "range": {
+              "start": 34,
+              "end": 50
+            }
+          }
+        ],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "railroad-ebnf-beta\naccTitle: Access\naccDescr: Description\nexpr = term, { \"+\", term };\nterm = \"number\" | \"name\";",
+      "error": false,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [
+          {
+            "name": "expr",
+            "astId": "rule:expr",
+            "definition": {
+              "type": "sequence",
+              "astId": "rule:expr/0",
+              "elements": [
+                {
+                  "type": "nonterminal",
+                  "astId": "rule:expr/0/0",
+                  "name": "term"
+                },
+                {
+                  "type": "repetition",
+                  "astId": "rule:expr/0/1",
+                  "element": {
+                    "type": "sequence",
+                    "astId": "rule:expr/0/1/0",
+                    "elements": [
+                      {
+                        "type": "terminal",
+                        "astId": "rule:expr/0/1/0/0",
+                        "value": "+"
+                      },
+                      {
+                        "type": "nonterminal",
+                        "astId": "rule:expr/0/1/0/1",
+                        "name": "term"
+                      }
+                    ]
+                  },
+                  "min": 0,
+                  "max": null
+                }
+              ]
+            },
+            "range": {
+              "start": 58,
+              "end": 85
+            }
+          },
+          {
+            "name": "term",
+            "astId": "rule:term",
+            "definition": {
+              "type": "choice",
+              "astId": "rule:term/0",
+              "alternatives": [
+                {
+                  "type": "terminal",
+                  "astId": "rule:term/0/0",
+                  "value": "number"
+                },
+                {
+                  "type": "terminal",
+                  "astId": "rule:term/0/1",
+                  "value": "name"
+                }
+              ]
+            },
+            "range": {
+              "start": 86,
+              "end": 111
+            }
+          }
+        ],
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "railroad-ebnf-beta",
+      "error": false,
+      "model": {
+        "notation": "railroadEbnf",
+        "rules": [],
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    }
+  ]
+}

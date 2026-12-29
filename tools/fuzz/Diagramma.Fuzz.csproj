@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SharpFuzz + libFuzzer entry point for out-of-process fuzzing: it survives stack overflow and fail-fast, which the
+       in-process harness (tests/Diagramma.Tests/Fuzz) cannot. See README.md. Not part of the solution or the package. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <Optimize>true</Optimize>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <CodeAnalysisTreatWarningsAsErrors>false</CodeAnalysisTreatWarningsAsErrors>
+    <AnalysisLevel>none</AnalysisLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SharpFuzz" Version="2.2.0" />
+    <ProjectReference Include="../../src/Diagramma/Diagramma.csproj" />
+  </ItemGroup>
+</Project>

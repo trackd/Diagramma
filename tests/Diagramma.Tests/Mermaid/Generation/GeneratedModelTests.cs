@@ -1,0 +1,293 @@
+using System.Text.Json;
+using Diagramma.Mermaid.Diagrams.Entity;
+using Diagramma.Mermaid.Diagrams.Flowchart;
+
+namespace Diagramma.Tests.Mermaid.Generation;
+
+/// <summary>
+/// Diagrams by chance from a fixed seed through every builder, with labels Mermaid could read as syntax: the source must parse without a
+/// word and the drawing must show each label as it was given. With DIAGRAMMA_BUILDER_SOURCES set to a file, the sources and their labels are
+/// written there, for tools/mermaid-comparison/builder-sources.mjs to check them with Mermaid 13.
+/// </summary>
+public class GeneratedModelTests {
+    private const int Count = 40;
+    private static readonly string[] s_labels = [
+        "Orders", "end", "graph", "subgraph", "class", "state", "title", "x", "say \"hi\"", "a 'b' `c`", "[x] {y} (z)", "a]", "two\nlines", "#35;", "# heading", "50%% off", "%% note",
+        @"C:\new\temp", @"\n", "宽字符", "שלום", "é ñ", "👩‍👩‍👧", "a: b", "a; b", "a, b", "a | b", "<b>tag</b>", "&amp; &lt;", "a --> b", "A->>B: c", "1. one", "- two", "**bold** _it_", "$x$", "@{ shape: x }",
+        ":::c", "~T~", "https://a.example/b?c=d&e=f", "note right of", "[*]", "---", "", " ", "accTitle: x", "click A", "default", "0", "o", "100%",
+    ];
+
+    private static readonly string[] s_types = ["flowchart", "sequence", "class", "state", "entity", "gantt", "pie", "xychart"];
+
+    public static TheoryData<string> Types() => [.. s_types];
+
+    [Theory]
+    [MemberData(nameof(Types))]
+    public void Model_KeepsItsLabelsThroughTheSource(string type) {
+        var broken = new List<string>();
+        for (int index = 0; index < Count; index++) {
+            (MermaidBuilder builder, List<string> labels) = Generate(type, index);
+            string source = builder.ToMermaid();
+            MermaidDocument document = SceneParser.Parse(source);
+            if (!document.Diagnostics.IsEmpty)
+                broken.Add($"{index}: {document.Diagnostics[0].Code}\n{source}");
+            else {
+                string drawn = GeneratedDiagram.DrawnText(builder);
+                foreach (string label in labels)
+                    if (!drawn.Contains(GeneratedDiagram.WithoutSpace(label), StringComparison.Ordinal)) {
+                        broken.Add($"{index}: lacks {label}\n{source}");
+                        break;
+                    }
+            }
+        }
+        Assert.True(broken.Count == 0, $"{broken.Count} of {Count}:\n{string.Join('\n', broken.Take(3))}");
+    }
+
+    /// <summary>
+    /// The model as it was built against the model the source parses to: groups, boxes, lines with their ends, click links with
+    /// their address and tooltip, and the colours of styles, boxes and grounds, by the parts of the drawing.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Types))]
+    public void Model_IsReadAsItWasBuilt(string type) {
+        var broken = new List<string>();
+        for (int index = 0; index < Count; index++) {
+            var random = new Random((type.Length * 7919) + (type[0] * 101) + index + 100_000);
+            (MermaidBuilder builder, List<string> expected) = GenerateParts(type, random);
+            string source = builder.ToMermaid();
+            MermaidDocument document = SceneParser.Parse(source);
+            if (MermaidDiagram.Arrange(document) is not { } scene || !document.Diagnostics.IsEmpty) {
+                broken.Add($"{index}: {(document.Diagnostics.IsEmpty ? "no scene" : document.Diagnostics[0].ToString())}\n{source}");
+                continue;
+            }
+            string[] found = [.. scene.Parts.SelectMany(part => Parts(scene, part))];
+            string svg = builder.ToSvg();
+            string[] lacking = [.. expected.Except(found).Where(part => part[0] != '#' || !svg.Contains(part, StringComparison.OrdinalIgnoreCase))];
+            if (lacking.Length > 0)
+                broken.Add($"{index}: lacks {string.Join(", ", lacking)} in {string.Join(", ", found)}\n{source}");
+        }
+        Assert.True(broken.Count == 0, $"{broken.Count} of {Count}:\n{string.Join('\n', broken.Take(3))}");
+
+        static IEnumerable<string> Parts(PixelScene scene, ScenePart part) {
+            if (part.From >= 0 && part.To >= 0)
+                yield return $"{scene.Parts[part.From].Id}>{scene.Parts[part.To].Id}";
+            else
+                yield return part.Id.Length > 0 ? part.Id : part.Text;
+            if (part.Link is { } link)
+                yield return $"{part.Id}@{link.Url}@{part.Tooltip}";
+        }
+    }
+
+    private static (MermaidBuilder, List<string>) GenerateParts(string type, Random random) {
+        var parts = new List<string>();
+        int nodes = random.Next(3, 7);
+        string Name(int at) {
+            string name = $"N{at}";
+            if (!parts.Contains(name))
+                parts.Add(name);
+            return name;
+        }
+        string Url(string name, string? tip) {
+            string url = $"https://a.example/{random.Next(99)}?b=c&d={random.Next(9)}#e";
+            parts.Add($"{name}@{url}@{tip}");
+            return url;
+        }
+        (string, string) Line(int from, int to) {
+            parts.Add($"N{from}>N{to}");
+            return (Name(from), Name(to));
+        }
+        string? Tip() => random.Next(2) == 0 ? null : "a tip";
+        int Ink() {
+            int ink = random.Next(0x1000000);
+            parts.Add($"#{ink:x6}"); // A colour the drawing must hold.
+            return ink;
+        }
+        MermaidStyle Look() => new() { Fill = Ink(), Stroke = Ink(), Text = random.Next(0x1000000), StrokeWidth = random.Next(1, 5), Dashed = random.Next(2) == 0, Bold = random.Next(2) == 0 };
+        switch (type) {
+            case "flowchart": {
+                FlowchartBuilder chart = MermaidDiagram.Flowchart();
+                FlowchartNodeShape[] shapes = Enum.GetValues<FlowchartNodeShape>();
+                _ = chart.Subgraph("Outer", "Outer group", outer => {
+                    _ = outer.Node(Name(0), "first", shapes[random.Next(shapes.Length)]);
+                    _ = outer.Subgraph("Inner", inner => _ = inner.Node(Name(1), "second", shapes[random.Next(shapes.Length)]), DiagramDirection.LeftToRight);
+                });
+                parts.AddRange(["Outer", "Inner"]);
+                for (int i = 2; i < nodes; i++)
+                    _ = chart.Node(Name(i));
+                for (int i = 1; i < nodes; i++) {
+                    (string from, string to) = Line(random.Next(i), i);
+                    _ = chart.Edge(from, to, random.Next(2) == 0 ? default : (MermaidLabel)$"edge {i}");
+                }
+                string? tip = Tip();
+                _ = chart.Style(Look(), Name(0), Name(nodes - 1)).Link("N1", Url("N1", tip), tip);
+                return (chart, parts);
+            }
+            case "class": {
+                ClassDiagramBuilder chart = MermaidDiagram.ClassDiagram().Namespace("Space", space => _ = space.Class(Name(0), members => _ = members.Attribute("id", "int").Method("run", "void", "int count")).Class(Name(1)));
+                parts.Add("Space");
+                for (int i = 2; i < nodes; i++)
+                    _ = chart.Class(Name(i));
+                ClassRelationKind[] kinds = Enum.GetValues<ClassRelationKind>();
+                for (int i = 1; i < nodes; i++) {
+                    (string from, string to) = Line(random.Next(i), i);
+                    _ = chart.Relation(from, to, $"line {i}", kinds[random.Next(kinds.Length)], "1", "*");
+                }
+                string? tip = Tip();
+                return (chart.Link("N0", Url("N0", tip), tip), parts);
+            }
+            case "state": {
+                StateDiagramBuilder chart = MermaidDiagram.StateDiagram().Composite("Whole", "The whole", whole => _ = whole.State(Name(0), "first").State(Name(1)).Transition("N0", "N1"));
+                parts.AddRange(["Whole", "N0>N1"]);
+                for (int i = 2; i < nodes; i++)
+                    _ = chart.State(Name(i));
+                for (int i = 3; i < nodes; i++) {
+                    (string from, string to) = Line(random.Next(2, i), i);
+                    _ = chart.Transition(from, to, random.Next(2) == 0 ? null : $"step {i}");
+                }
+                string? tip = Tip();
+                string url = $"https://a.example/{random.Next(99)}";
+                parts.Add($"N2@{url}@{tip ?? url}"); // Mermaid's grammar needs a tooltip here: the address when none is given.
+                _ = chart.Transition("Whole", "N2").Link("N2", url, tip);
+                parts.Add("Whole>N2");
+                return (chart, parts);
+            }
+            case "sequence": {
+                SequenceBuilder chart = MermaidDiagram.Sequence();
+                _ = chart.Box("Team", box => _ = box.Participant(Name(0), "first").Actor(Name(1), "second"), new RgbaColor(Ink()));
+                for (int i = 2; i < nodes; i++)
+                    _ = chart.Participant(Name(i));
+                void Say(SequenceBuilder body, string text) {
+                    (string from, string to) = Line(random.Next(nodes), random.Next(nodes));
+                    _ = body.Message(from, to, text);
+                }
+                for (int i = 0; i < 3; i++)
+                    _ = random.Next(7) switch {
+                        0 => chart.Loop("again", body => Say(body, "in a loop")),
+                        1 => chart.Opt("perhaps", body => Say(body, "in an option")),
+                        2 => chart.Alt("one", body => Say(body, "in the first")).Else("two", body => Say(body, "in the second")),
+                        3 => chart.Par("one", body => Say(body, "in the first")).And("two", body => Say(body, "in the second")),
+                        4 => chart.Critical("must", body => Say(body, "in a must")).Option("else", body => Say(body, "in an else")),
+                        5 => chart.Break("stop", body => Say(body, "in a break")),
+                        _ => chart.Rect(new RgbaColor(Ink()), body => Say(body, "in a ground")),
+                    };
+                Say(chart, "at the end");
+                return (chart, parts);
+            }
+            case "entity": {
+                EntityDiagramBuilder chart = MermaidDiagram.EntityDiagram();
+                EntityCardinality[] ends = [.. Enum.GetValues<EntityCardinality>().Where(end => end != EntityCardinality.Parent)];
+                for (int i = 0; i < nodes; i++)
+                    _ = chart.Entity(Name(i), fields => _ = fields.PrimaryKey("id", "int").ForeignKey("other", "int"));
+                for (int i = 1; i < nodes; i++) {
+                    (string from, string to) = Line(random.Next(i), i);
+                    _ = chart.Relationship(from, ends[random.Next(ends.Length)], to, ends[random.Next(ends.Length)], $"line {i}", random.Next(2) == 0);
+                }
+                return (chart, parts);
+            }
+            case "gantt": {
+                GanttBuilder chart = MermaidDiagram.Gantt();
+                for (int i = 0; i < nodes; i++) {
+                    if (i % 2 == 0)
+                        _ = chart.InSection($"part {i}");
+                    _ = chart.Task(Name(i), $"task {i}", i == 0 ? new DateTime(2024, 1, 1) : GanttStart.After($"N{i - 1}"), TimeSpan.FromDays(random.Next(1, 9)), i % 3 == 1 ? GanttTags.Critical : GanttTags.None);
+                }
+                return (chart.Link("N0", Url("N0", null)), parts);
+            }
+            case "pie": {
+                PieChartBuilder chart = MermaidDiagram.PieChart();
+                for (int i = 0; i < nodes; i++)
+                    _ = chart.Slice(Name(i), random.Next(1, 100));
+                return (chart, parts);
+            }
+            default: {
+                XyChartBuilder chart = MermaidDiagram.XyChart().XAxis("across", "a", "b", "c").YAxis("up", 0, 9);
+                return (chart.Bar("Bars", 1, 2, 3).Line("Lines", 3, 2, 1), parts);
+            }
+        }
+    }
+
+    [Fact]
+    public void Sources_AreWrittenForMermaid() {
+        if (Environment.GetEnvironmentVariable("DIAGRAMMA_BUILDER_SOURCES") is not { Length: > 0 } file)
+            return;
+        var rows = s_types.SelectMany(type => Enumerable.Range(0, Count).Select(index => {
+            (MermaidBuilder builder, List<string> labels) = Generate(type, index);
+            return new { type, source = builder.ToMermaid(), labels };
+        })).Concat(s_types.SelectMany(type => Enumerable.Range(0, Count).Select(index => {
+            (MermaidBuilder builder, _) = GenerateParts(type, new Random((type.Length * 7919) + (type[0] * 101) + index + 100_000));
+            return new { type, source = builder.ToMermaid(), labels = new List<string>() };
+        })));
+        File.WriteAllText(file, JsonSerializer.Serialize(rows));
+    }
+
+    private static (MermaidBuilder, List<string>) Generate(string type, int index) {
+        var random = new Random((type.Length * 7919) + (type[0] * 101) + index);
+        var labels = new List<string>();
+        string Label() {
+            string label = s_labels[random.Next(s_labels.Length)];
+            labels.Add(label);
+            return label;
+        }
+        int nodes = random.Next(2, 6);
+        string Name(int at) => $"N{at}";
+        string Any() => Name(random.Next(nodes));
+        switch (type) {
+            case "flowchart": {
+                FlowchartBuilder chart = MermaidDiagram.Flowchart();
+                for (int i = 0; i < nodes; i++)
+                    _ = chart.Node(Name(i), Label(), random.Next(3) switch { 0 => FlowchartNodeShape.Rectangle, 1 => FlowchartNodeShape.Rounded, _ => FlowchartNodeShape.Stadium });
+                for (int i = 1; i < nodes; i++)
+                    _ = chart.Edge(Name(i - 1), Name(i), Label());
+                return (chart, labels);
+            }
+            case "sequence": {
+                SequenceBuilder chart = MermaidDiagram.Sequence();
+                for (int i = 0; i < nodes; i++)
+                    _ = chart.Participant(Name(i), Label());
+                for (int i = 0; i < nodes; i++)
+                    _ = random.Next(3) switch { 0 => chart.NoteOver(Any(), Label()), 1 => chart.Loop(Label(), body => body.Send(Name(0), Name(1), Label())), _ => chart.Send(Any(), Any(), Label()) };
+                return (chart, labels);
+            }
+            case "class": {
+                ClassDiagramBuilder chart = MermaidDiagram.ClassDiagram();
+                for (int i = 0; i < nodes; i++)
+                    _ = chart.Class(Name(i), Label());
+                _ = chart.Relation(Name(0), Name(1), Label()).Note(Name(0), Label());
+                return (chart, labels);
+            }
+            case "state": {
+                StateDiagramBuilder chart = MermaidDiagram.StateDiagram();
+                for (int i = 0; i < nodes; i++)
+                    _ = chart.State(Name(i), Label());
+                _ = chart.Transition(Name(0), Name(1), Label()).NoteRight(Name(1), Label());
+                return (chart, labels);
+            }
+            case "entity": {
+                EntityDiagramBuilder chart = MermaidDiagram.EntityDiagram();
+                for (int i = 0; i < nodes; i++)
+                    _ = chart.Entity(Name(i), fields => fields.Field("id", "int", EntityKeys.Primary, Label()));
+                _ = chart.OneToMany(Name(0), Name(1), Label());
+                return (chart, labels);
+            }
+            case "gantt": {
+                GanttBuilder chart = MermaidDiagram.Gantt().InSection(Label());
+                for (int i = 0; i < nodes; i++)
+                    _ = chart.Task(Name(i), Label(), new DateTime(2024, 1, 1 + i), TimeSpan.FromDays(random.Next(1, 9)));
+                return (chart, labels);
+            }
+            case "pie": {
+                PieChartBuilder chart = MermaidDiagram.PieChart();
+                for (int i = 0; i < nodes; i++) {
+                    string label = $"{Label()} {i}";
+                    labels[^1] = label;
+                    _ = chart.Slice(label, random.Next(1, 100));
+                }
+                return (chart, labels);
+            }
+            default: {
+                XyChartBuilder chart = MermaidDiagram.XyChart().XAxis(Label(), "a", "b").YAxis(Label(), 0, 9);
+                return (chart.Bar("Bars", random.Next(1, 9), random.Next(1, 9)), labels);
+            }
+        }
+    }
+}

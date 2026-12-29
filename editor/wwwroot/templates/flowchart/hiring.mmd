@@ -1,0 +1,10 @@
+flowchart LR
+  apply([Application]) --> screen[Read CV]
+  screen -->|Fits| call[Short call]
+  screen -->|Does not fit| no[Kind reply]
+  call --> task[Work sample]
+  task --> panel[Meet the team]
+  panel --> vote{Everyone agrees?}
+  vote -->|Yes| offer[Offer]
+  vote -->|No| no
+  offer --> start([First day])

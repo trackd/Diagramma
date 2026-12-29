@@ -1,0 +1,14 @@
+gantt
+  title Database move, Saturday night
+  dateFormat YYYY-MM-DD HH:mm
+  axisFormat %H:%M
+  section Before
+    Take a backup      :done, backup, 2027-05-08 20:00, 90m
+    Freeze writes      :crit, freeze, after backup, 15m
+  section Move
+    Copy the last rows :crit, copy, after freeze, 75m
+    Check the counts   :check, after copy, 30m
+    Switch the address :milestone, switch, after check, 0m
+  section After
+    Watch the errors   :watch, after switch, 120m
+    Way back stays open :back, after switch, 180m

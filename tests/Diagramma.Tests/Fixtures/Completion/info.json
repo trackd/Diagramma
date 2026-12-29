@@ -1,0 +1,83 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "info\nshowInfo",
+      "error": false,
+      "model": {
+        "showInfo": true,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "inline",
+      "source": "info showInfo",
+      "error": false,
+      "model": {
+        "showInfo": true,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "title",
+      "source": "info\nshowInfo\ntitle Library",
+      "error": false,
+      "model": {
+        "showInfo": true,
+        "title": "Library",
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "info\nshowInfo\nshowInfo",
+      "error": true,
+      "model": {
+        "showInfo": true,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "info\nunknown",
+      "error": true,
+      "model": {
+        "showInfo": false,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "info",
+      "error": false,
+      "model": {
+        "showInfo": false,
+        "accTitle": "",
+        "accDescr": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "access",
+      "source": "info\nshowInfo\naccTitle: Access\naccDescr: Description",
+      "error": false,
+      "model": {
+        "showInfo": true,
+        "accTitle": "Access",
+        "accDescr": "Description",
+        "warnings": []
+      }
+    }
+  ]
+}

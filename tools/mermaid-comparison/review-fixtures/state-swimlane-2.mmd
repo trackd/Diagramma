@@ -1,0 +1,11 @@
+---
+config:
+  layout: swimlane
+---
+stateDiagram-v2
+  direction LR
+  [*] --> Draft
+  Draft --> Review : submit
+  Review --> Draft : reject
+  Review --> Published : approve
+  Published --> [*]

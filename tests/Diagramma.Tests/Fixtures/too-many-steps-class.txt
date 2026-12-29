@@ -1,0 +1,271 @@
+classDiagram
+direction RL
+class C0 {
++wwwwww_wwww_wwwwwwwww_wwwwww()
++w_wwwwwww_wwwww_www_wwwwwwww
++wwwwww_wwwwwwwwww_ww_wwwww_w()
+}
+class C1 {
++w_wwwwwww_wwwww_www_wwwwwwww()
++wwwwww_wwwwwwwwww_ww_wwwww_w
++w_ww_wwwwwwwwww_wwwwwww_wwww()
++wwwwwww_wwwwww_wwwwww_wwwwww
+}
+class C2 {
++wwwwww_wwwwwwwwww_ww_wwwww_w()
++w_ww_wwwwwwwwww_wwwwwww_wwww
++wwwwwww_wwwwww_wwwwww_wwwwww()
++ww_wwwwwwwww_www_w_wwwwwwww
++wwwwwww_w_wwwwwwwwwww_wwww_w()
+}
+class C3 {
+}
+class C4 {
++wwwwwww_wwwwww_wwwwww_wwwwww()
+}
+class C5 {
++ww_wwwwwwwww_www_w_wwwwwwww()
++wwwwwww_w_wwwwwwwwwww_wwww_w
+}
+class C6 {
++wwwwwww_w_wwwwwwwwwww_wwww_w()
++ww_wwww_wwwwwwww_wwwwww_wwww
++wwwwwwww_wwwwwwww_wwww_wwwww()
+}
+class C7 {
++ww_wwww_wwwwwwww_wwwwww_wwww()
++wwwwwwww_wwwwwwww_wwww_wwwww
++www_wwwwwwwwwww_w_wwwwwwwwww()
++wwwwwwww_www_wwwwwwwww_ww_ww
+}
+class C8 {
++wwwwwwww_wwwwwwww_wwww_wwwww()
++www_wwwwwwwwwww_w_wwwwwwwwww
++wwwwwwww_www_wwwwwwwww_ww_ww()
++www_wwwwww_wwwww_wwww_wwwww
++wwwwwwwww_wwwwwwwww_ww_wwwww()
+}
+class C9 {
+}
+class C10 {
++wwwwwwww_www_wwwwwwwww_ww_ww()
+}
+class C11 {
++www_wwwwww_wwwww_wwww_wwwww()
++wwwwwwwww_wwwwwwwww_ww_wwwww
+}
+class C12 {
++wwwwwwwww_wwwwwwwww_ww_wwwww()
++wwww_ww_wwwwwwwwww_wwwwwwwww
++wwwwwwwww_wwwww_wwwwww_wwwww()
+}
+class C13 {
++wwww_ww_wwwwwwwwww_wwwwwwwww()
++wwwwwwwww_wwwww_wwwwww_wwwww
++wwww_wwwwwwww_www_www_ww_www()
++wwwwwwwwww_wwwwwwwwwww_wwwww
+}
+class C14 {
++wwwwwwwww_wwwww_wwwwww_wwwww()
++wwww_wwwwwwww_www_www_ww_www
++wwwwwwwwww_wwwwwwwwwww_wwwww()
++wwwww_wwww_wwwwwww_wwwwwww_w
++wwwwwwwwww_wwwwwww_wwww_wwww()
+}
+class C15 {
+}
+class C16 {
++wwwwwwwwww_wwwwwwwwwww_wwwww()
+}
+class C17 {
++wwwww_wwww_wwwwwww_wwwwwww_w()
++wwwwwwwwww_wwwwwww_wwww_wwww
+}
+class C18 {
++wwwwwwwwww_wwwwwww_wwww_wwww()
++wwwww_wwwwwwwwww_w_w_wwwwwww
++wwwwwwwwwww_ww_wwwwwwwww_www()
+}
+class C19 {
++wwwww_wwwwwwwwww_w_w_wwwwwww()
++wwwwwwwwwww_ww_wwwwwwwww_www
++wwwwww_wwwww_wwwww_wwwwww_ww()
++wwwwwwwwwww_wwwwwwwww_ww_www
+}
+class C20 {
++wwwwwwwwwww_ww_wwwwwwwww_www()
++wwwwww_wwwww_wwwww_wwwwww_ww
++wwwwwwwwwww_wwwwwwwww_ww_www()
++wwwwww_w_wwwwwwwwww_wwwwwwww
++w_wwww_wwwwww_ww_www_wwwwww()
+}
+class C21 {
+}
+class C22 {
++wwwwwwwwwww_wwwwwwwww_ww_www()
+}
+class C23 {
++wwwwww_w_wwwwwwwwww_wwwwwwww()
++w_wwww_wwwwww_ww_www_wwwwww
+}
+C0 <|-- C1 : w
+C0 *-- C1 : w
+C0 ..> C1 : www
+C0 <|-- C1 : w ww
+C0 *-- C1 : wwwww
+C0 ..> C1 : ww www
+C0 <|-- C1 : wwwwwww
+C0 *-- C2 : ww wwww
+C0 ..> C2 : wwwwwwww
+C0 <|-- C2 : www wwwwww
+C0 *-- C2 : w
+C0 ..> C2 : ww
+C0 <|-- C2 : www
+C0 *-- C2 : wwww
+C0 ..> C3 : wwwww
+C0 <|-- C3 : wwww w
+C0 *-- C3 : wwwwwww
+C0 ..> C3 : wwwww ww
+C0 <|-- C3 : wwwwwwwww
+C0 *-- C3 : wwwww wwww
+C0 ..> C3 : w
+C0 <|-- C4 : ww
+C0 *-- C4 : www
+C0 ..> C4 : wwww
+C0 <|-- C4 : w www
+C0 *-- C4 : wwwwww
+C0 ..> C4 : w wwwww
+C0 <|-- C4 : wwwwwww
+C0 *-- C5 : ww wwwwww
+C0 ..> C5 : wwwwwwww w
+C0 <|-- C5 : w
+C0 *-- C5 : ww
+C0 ..> C5 : www
+C0 <|-- C5 : wwww
+C0 *-- C5 : www w
+C0 ..> C6 : wwwwww
+C0 <|-- C6 : wwww ww
+C0 *-- C6 : wwwwwwww
+C0 ..> C6 : wwww wwww
+C0 <|-- C6 : wwwwwwwwww
+C0 *-- C6 : w
+C0 ..> C6 : ww
+C0 <|-- C7 : www
+C0 *-- C7 : wwww
+C0 ..> C7 : wwwww
+C0 <|-- C7 : w wwww
+C0 *-- C7 : wwwwww
+C0 ..> C7 : w w wwww
+C0 <|-- C7 : wwwwwww w
+C0 *-- C8 : w wwwwwwww
+C0 ..> C8 : w
+C0 <|-- C8 : ww
+C0 *-- C8 : www
+C0 ..> C8 : ww w
+C0 <|-- C8 : wwwww
+C0 *-- C8 : www ww
+C0 ..> C9 : wwwwwww
+C0 <|-- C9 : www w ww
+C0 *-- C9 : wwwwwwwww
+C0 ..> C9 : wwww wwwww
+C0 <|-- C9 : w
+C0 *-- C9 : ww
+C0 ..> C9 : www
+C0 <|-- C10 : wwww
+C0 *-- C10 : wwwww
+C0 ..> C10 : wwwww
+C0 <|-- C10 : wwwwwww
+C0 *-- C10 : wwwwww w
+C0 ..> C10 : w www www
+C0 <|-- C10 : wwwwww www
+C0 *-- C11 : w
+C0 ..> C11 : ww
+C0 <|-- C11 : ww
+C0 *-- C11 : wwww
+C0 ..> C11 : ww w
+C0 <|-- C11 : wwwwww
+C0 *-- C11 : www www
+C0 ..> C12 : wwwwwwww
+C0 <|-- C12 : www ww ww
+C0 *-- C12 : wwwwwwwww
+C0 ..> C12 : w
+C0 <|-- C12 : ww
+C0 *-- C12 : www
+C0 ..> C12 : wwww
+C0 <|-- C13 : wwwww
+C0 *-- C13 : wwwwww
+C0 ..> C13 : wwwww w
+C0 <|-- C13 : wwwwwwww
+C0 *-- C13 : wwwwww ww
+C0 ..> C13 : wwwwwwwwww
+C0 <|-- C13 : w
+C0 *-- C14 : w
+C0 ..> C14 : www
+C0 <|-- C14 : w ww
+C0 *-- C14 : wwwww
+C0 ..> C14 : ww ww
+C0 <|-- C14 : wwwwwww
+C0 *-- C14 : ww wwwww
+C0 ..> C15 : wwwwwwww
+C0 <|-- C15 : www wwww w
+C0 *-- C15 : w
+C0 ..> C15 : ww
+C0 <|-- C15 : www
+C0 *-- C15 : wwww
+C0 ..> C15 : wwwww
+C0 <|-- C16 : wwww w
+C0 *-- C16 : wwwwwww
+C0 ..> C16 : wwwww ww
+C0 <|-- C16 : wwwwwwwww
+C0 *-- C16 : wwwww wwww
+C0 ..> C16 : w
+C0 <|-- C16 : ww
+C0 *-- C17 : w w
+C0 ..> C17 : wwww
+C0 <|-- C17 : w www
+C0 *-- C17 : wwwwww
+C0 ..> C17 : ww wwww
+C0 <|-- C17 : wwwwwww
+C0 *-- C17 : ww wwwwww
+C0 ..> C18 : wwwwwwww w
+C0 <|-- C18 : w
+C0 *-- C18 : ww
+C0 ..> C18 : www
+C0 <|-- C18 : wwww
+C0 *-- C18 : www w
+C0 ..> C18 : wwwwww
+C0 <|-- C19 : wwww ww
+C0 *-- C19 : wwwwwwww
+C0 ..> C19 : wwww wwww
+C0 <|-- C19 : wwwwwwwwww
+C0 *-- C19 : w
+C0 ..> C19 : ww
+C0 <|-- C19 : www
+C0 *-- C20 : wwww
+C0 ..> C20 : wwwww
+C0 <|-- C20 : w wwww
+C0 *-- C20 : wwwwww
+C0 ..> C20 : w wwwwww
+C0 <|-- C20 : wwwwwww w
+C0 *-- C20 : ww w wwwww
+C0 ..> C21 : w
+C0 <|-- C21 : ww
+C0 *-- C21 : www
+C0 ..> C21 : www
+C0 <|-- C21 : wwwww
+C0 *-- C21 : www ww
+C0 ..> C21 : wwwwwww
+C0 <|-- C22 : wwww www
+C0 *-- C22 : wwwwwwwww
+C0 ..> C22 : wwww w www
+C0 <|-- C22 : w
+C0 *-- C22 : ww
+C0 ..> C22 : www
+C0 <|-- C22 : wwww
+C0 *-- C23 : wwwww
+C0 ..> C23 : wwwwww
+C0 <|-- C23 : wwwwwww
+C0 *-- C23 : wwwwww w
+C0 ..> C23 : w wwwwwww
+C0 <|-- C23 : wwwwwww ww
+C0 *-- C23 : w

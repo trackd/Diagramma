@@ -1,0 +1,144 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "defaults",
+      "source": "sequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {}
+    },
+    {
+      "id": "dimensions",
+      "source": "%%{init: {\"sequence\":{\"width\":220,\"height\":85,\"actorMargin\":90,\"wrapPadding\":20}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "width": 220,
+        "height": 85,
+        "actorMargin": 90,
+        "wrapPadding": 20
+      }
+    },
+    {
+      "id": "presentation",
+      "source": "%%{init: {\"sequence\":{\"diagramMarginX\":35,\"diagramMarginY\":28,\"bottomMarginAdj\":17,\"useMaxWidth\":false}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "diagramMarginX": 35,
+        "diagramMarginY": 28,
+        "bottomMarginAdj": 17,
+        "useMaxWidth": false
+      }
+    },
+    {
+      "id": "yaml",
+      "source": "---\ntitle: Processing\nconfig:\n  sequence:\n    width: 220\n    height: 85\n    actorMargin: 90\n    wrapPadding: 20\n    diagramMarginX: 35\n    diagramMarginY: 28\n    bottomMarginAdj: 17\n    useMaxWidth: false\n    wrap: true\n    mirrorActors: false\n    showSequenceNumbers: true\n---\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "width": 220,
+        "height": 85,
+        "actorMargin": 90,
+        "wrapPadding": 20,
+        "diagramMarginX": 35,
+        "diagramMarginY": 28,
+        "bottomMarginAdj": 17,
+        "useMaxWidth": false,
+        "wrap": true,
+        "mirrorActors": false,
+        "showSequenceNumbers": true
+      }
+    },
+    {
+      "id": "precedence",
+      "source": "---\nconfig:\n  sequence: {width: 180, height: 85, actorMargin: 30, useMaxWidth: true}\n---\n%%{init: {\"sequence\":{\"width\":220,\"actorMargin\":90,\"useMaxWidth\":false}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "width": 220,
+        "height": 85,
+        "actorMargin": 90,
+        "useMaxWidth": false
+      }
+    },
+    {
+      "id": "nullOmitted",
+      "source": "---\nconfig:\n  sequence: {width: 220, mirrorActors: false, showSequenceNumbers: true, useMaxWidth: false}\n---\n%%{init: {\"sequence\":{\"width\":null,\"mirrorActors\":null,\"showSequenceNumbers\":null,\"useMaxWidth\":null}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "width": 220,
+        "mirrorActors": false,
+        "showSequenceNumbers": true,
+        "useMaxWidth": false
+      }
+    },
+    {
+      "id": "disabled",
+      "source": "%%{init: {\"sequence\":{\"wrap\":false,\"mirrorActors\":false,\"showSequenceNumbers\":false,\"useMaxWidth\":false}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "wrap": false,
+        "mirrorActors": false,
+        "showSequenceNumbers": false,
+        "useMaxWidth": false
+      }
+    },
+    {
+      "id": "enabled",
+      "source": "%%{init: {\"sequence\":{\"wrap\":true,\"mirrorActors\":true,\"showSequenceNumbers\":true,\"useMaxWidth\":true}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "wrap": true,
+        "mirrorActors": true,
+        "showSequenceNumbers": true,
+        "useMaxWidth": true
+      }
+    },
+    {
+      "id": "globalFalseScopedTrue",
+      "source": "%%{init: {\"wrap\":false,\"sequence\":{\"wrap\":true}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "wrap": true
+      },
+      "wrap": false
+    },
+    {
+      "id": "globalTrueScopedFalse",
+      "source": "%%{init: {\"wrap\":true,\"sequence\":{\"wrap\":false}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "wrap": false
+      },
+      "wrap": true
+    },
+    {
+      "id": "nullRootWrap",
+      "source": "---\nconfig: {wrap: true}\n---\n%%{init: {\"wrap\":null,\"sequence\":{\"wrap\":false}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "wrap": false
+      },
+      "wrap": true
+    },
+    {
+      "id": "scopedTheme",
+      "source": "%%{init: {\"theme\":\"forest\",\"sequence\":{\"theme\":\"dark\"}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "dark",
+      "sequence": {
+        "theme": "dark"
+      }
+    },
+    {
+      "id": "zero",
+      "source": "%%{init: {\"sequence\":{\"width\":0,\"height\":0,\"actorMargin\":0,\"wrapPadding\":0,\"diagramMarginX\":0,\"diagramMarginY\":0,\"bottomMarginAdj\":0}}}%%\nsequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage\nNote over A,B: Waiting for the response\nB-->>A: Return the requested record",
+      "theme": "default",
+      "sequence": {
+        "width": 0,
+        "height": 0,
+        "actorMargin": 0,
+        "wrapPadding": 0,
+        "diagramMarginX": 0,
+        "diagramMarginY": 0,
+        "bottomMarginAdj": 0
+      }
+    }
+  ]
+}

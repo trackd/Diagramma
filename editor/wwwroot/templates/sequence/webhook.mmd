@@ -1,0 +1,16 @@
+sequenceDiagram
+  box Sender
+    participant Q as Queue
+    participant W as Worker
+  end
+  box Receiver
+    participant H as Endpoint
+    participant J as Job
+  end
+  Q->>W: Event
+  W->>W: Sign the body
+  W->>+H: POST /hooks
+  H->>H: Check the signature
+  H-)J: Work on it later
+  H-->>-W: 202 Accepted
+  W->>Q: Remove event

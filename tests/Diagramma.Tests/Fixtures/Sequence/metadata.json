@@ -1,0 +1,955 @@
+{
+  "versions": {
+    "v12": "12.4.1",
+    "v13": "13.0.0-beta.6"
+  },
+  "policy": "Expected normalized participants follow native v13. Native v12 non-string raw aliases/types differ; both versions agree on ordinary string escapes. Complete native observations are retained in local evidence.",
+  "cases": [
+    {
+      "id": "quoted",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Read \\\"quoted\\\" value\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read \"quoted\" value",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "comma",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Read \\\"quoted, value\\\"\",\"type\":\"actor\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read \"quoted, value\"",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "newline",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Read\\nvalue\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read\nvalue",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "tab",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Read\\tvalue\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read\tvalue",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"C:\\\\logs\\\\file\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "C:\\logs\\file",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "unicodeEscape",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"\\u0041\\u030a\\ud83d\\ude00\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Å😀",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "singleQuoted",
+      "source": "sequenceDiagram\nparticipant target@{ alias: 'Read ''quoted'', value', type: 'actor' }\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read 'quoted', value",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "yamlHex",
+      "source": "sequenceDiagram\nparticipant target@{ alias: \"Read \\x41\", type: \"act\\u006fr\" }\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read A",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "yamlWide",
+      "source": "sequenceDiagram\nparticipant target@{ alias: \"Read \\U0001F600\" }\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read 😀",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "escapedKey",
+      "source": "sequenceDiagram\nparticipant target@{\"\\u0061lias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "numeric",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":12}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":0}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "truth",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":true}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "falsehood",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":false}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "nil",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":null}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "emptySingle",
+      "source": "sequenceDiagram\nparticipant target@{ alias: '' }\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "source": "sequenceDiagram\nparticipant target@{ alias: Visible }\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "noColonSpace",
+      "source": "sequenceDiagram\nparticipant target@{alias:Visible}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "duplicate",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"First\",\"alias\":\"Last\"}\nclient->>target: Read",
+      "error": true,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "ignoredArray",
+      "source": "sequenceDiagram\nparticipant target@{\"ignored\":[\"x\",\"alias\",\"a,b\"],\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "ignoredScalar",
+      "source": "sequenceDiagram\nparticipant target@{\"ignored\":\"a, \\\"b\\\", c\",\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "invalidEscape",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Read \\q value\"}\nclient->>target: Read",
+      "error": true,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "invalidUnicode",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Read \\u0Q00\"}\nclient->>target: Read",
+      "error": true,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "unknownKind",
+      "source": "sequenceDiagram\nparticipant target@{\"type\":\"spaceship\",\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 1,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "numericKind",
+      "source": "sequenceDiagram\nparticipant target@{\"type\":12,\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 1,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "nullKind",
+      "source": "sequenceDiagram\nparticipant target@{\"type\":null,\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "quotedKind",
+      "source": "sequenceDiagram\nparticipant target@{\"type\":\"actor\",\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "escapedKind",
+      "source": "sequenceDiagram\nparticipant target@{\"type\":\"act\\u006fr\",\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "singleKey",
+      "source": "sequenceDiagram\nparticipant target@{ 'alias': 'Visible', 'type': 'actor' }\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "nestedValue",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":[\"one\",\"two\"]}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "missingComma",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"First\" \"type\":\"actor\"}\nclient->>target: Read",
+      "error": true,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "target",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "escapedPercent",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Read \\\"quoted %% value\\\"\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read \"quoted %% value\"",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "singlePercent",
+      "source": "sequenceDiagram\nparticipant target@{ alias: 'Read ''quoted %% value''', type: 'actor' }\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read 'quoted %% value'",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "plainSinglePercent",
+      "source": "sequenceDiagram\nparticipant target@{ alias: 'Read %% value' }\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read %% value",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "semicolon",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Read \\\"quoted; value\\\"\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Read \"quoted; value\"",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "externalQuotes",
+      "source": "sequenceDiagram\nparticipant target as \"Visible\"\nclient->>target: \"Read\"",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "\"Visible\"",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "quotedIdentityAs",
+      "source": "sequenceDiagram\nparticipant \"foo as bar\"@{\"type\":\"actor\"}\n\"foo as bar\"->>sink: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "\"foo",
+          "label": "bar\"@{\"type\":\"actor\"}",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "\"foo as bar\"",
+          "label": "\"foo as bar\"",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "sink",
+          "label": "sink",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "quotedIdentity",
+      "source": "sequenceDiagram\nparticipant \"foo\"\n\"foo\"->>sink: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "\"foo\"",
+          "label": "\"foo\"",
+          "kind": "participant",
+          "hasAlias": false
+        },
+        {
+          "id": "sink",
+          "label": "sink",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "externalAfterMetadata",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Internal\",\"type\":\"actor\"} as \"External\"\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "\"External\"",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "actorUnknownKind",
+      "source": "sequenceDiagram\nactor target@{\"type\":\"unknown\",\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 1,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "actorNullKind",
+      "source": "sequenceDiagram\nactor target@{\"type\":null,\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "actorEmptyKind",
+      "source": "sequenceDiagram\nactor target@{\"type\":\"\",\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 1,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "externalEmpty",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"Internal\",\"type\":\"actor\"} as \nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "reopenedEmpty",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"First\\nline\"}\nparticipant target@{\"alias\":\"\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "First\nline",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "reopenedNull",
+      "source": "sequenceDiagram\nparticipant target@{\"alias\":\"First\\nline\"}\nparticipant target@{\"alias\":null}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "First\nline",
+          "kind": "participant",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    },
+    {
+      "id": "escapedTypeKey",
+      "source": "sequenceDiagram\nparticipant target@{\"\\u0074ype\":\"actor\",\"alias\":\"Visible\"}\nclient->>target: Read",
+      "error": false,
+      "warnings": 0,
+      "participants": [
+        {
+          "id": "target",
+          "label": "Visible",
+          "kind": "actor",
+          "hasAlias": true
+        },
+        {
+          "id": "client",
+          "label": "client",
+          "kind": "participant",
+          "hasAlias": false
+        }
+      ]
+    }
+  ]
+}

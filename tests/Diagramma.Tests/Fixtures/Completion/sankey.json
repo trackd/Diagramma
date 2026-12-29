@@ -1,0 +1,575 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "basic",
+      "source": "sankey-beta\nSource,Build,10\nBuild,Ship,7\nBuild,Waste,3",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "Source",
+            "ast": "node:Source",
+            "range": {
+              "start": 12,
+              "end": 18
+            }
+          },
+          {
+            "id": "Build",
+            "ast": "node:Build",
+            "range": {
+              "start": 19,
+              "end": 24
+            }
+          },
+          {
+            "id": "Ship",
+            "ast": "node:Ship",
+            "range": {
+              "start": 34,
+              "end": 38
+            }
+          },
+          {
+            "id": "Waste",
+            "ast": "node:Waste",
+            "range": {
+              "start": 47,
+              "end": 52
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "Source",
+            "target": "Build",
+            "value": 10,
+            "flow": 10,
+            "ast": "link:Source->Build",
+            "range": {
+              "start": 12,
+              "end": 27
+            }
+          },
+          {
+            "source": "Build",
+            "target": "Ship",
+            "value": 7,
+            "flow": 7,
+            "ast": "link:Build->Ship",
+            "range": {
+              "start": 28,
+              "end": 40
+            }
+          },
+          {
+            "source": "Build",
+            "target": "Waste",
+            "value": 3,
+            "flow": 3,
+            "ast": "link:Build->Waste",
+            "range": {
+              "start": 41,
+              "end": 54
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "quoted",
+      "source": "sankey-beta\n\"A, B\",\"Says \"\"hello\"\"\",2.5",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A, B",
+            "ast": "node:A, B",
+            "range": {
+              "start": 12,
+              "end": 18
+            }
+          },
+          {
+            "id": "Says \"hello\"",
+            "ast": "node:Says \"hello\"",
+            "range": {
+              "start": 19,
+              "end": 35
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "A, B",
+            "target": "Says \"hello\"",
+            "value": 2.5,
+            "flow": 2.5,
+            "ast": "link:A, B->Says \"hello\"",
+            "range": {
+              "start": 12,
+              "end": 39
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "multiline",
+      "source": "sankey-beta\n\"A\nB\",C,3",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A\nB",
+            "ast": "node:A\nB",
+            "range": {
+              "start": 12,
+              "end": 17
+            }
+          },
+          {
+            "id": "C",
+            "ast": "node:C",
+            "range": {
+              "start": 18,
+              "end": 19
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "A\nB",
+            "target": "C",
+            "value": 3,
+            "flow": 3,
+            "ast": "link:A\nB->C",
+            "range": {
+              "start": 12,
+              "end": 21
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "multilineStatements",
+      "source": "sankey-beta\n\"A\n\naccTitle: literal\",B,3",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A\naccTitle: literal",
+            "ast": "node:A\naccTitle: literal",
+            "range": {
+              "start": 12,
+              "end": 34
+            }
+          },
+          {
+            "id": "B",
+            "ast": "node:B",
+            "range": {
+              "start": 35,
+              "end": 36
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "A\naccTitle: literal",
+            "target": "B",
+            "value": 3,
+            "flow": 3,
+            "ast": "link:A\naccTitle: literal->B",
+            "range": {
+              "start": 12,
+              "end": 38
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeated",
+      "source": "sankey-beta\nA,B,2\nA,B,3",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "ast": "node:A",
+            "range": {
+              "start": 12,
+              "end": 13
+            }
+          },
+          {
+            "id": "B",
+            "ast": "node:B",
+            "range": {
+              "start": 14,
+              "end": 15
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "A",
+            "target": "B",
+            "value": 2,
+            "flow": 2,
+            "ast": "link:A->B",
+            "range": {
+              "start": 12,
+              "end": 17
+            }
+          },
+          {
+            "source": "A",
+            "target": "B",
+            "value": 3,
+            "flow": 3,
+            "ast": "link:A->B@2",
+            "range": {
+              "start": 18,
+              "end": 23
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "zero",
+      "source": "sankey-beta\nA,B,0",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "ast": "node:A",
+            "range": {
+              "start": 12,
+              "end": 13
+            }
+          },
+          {
+            "id": "B",
+            "ast": "node:B",
+            "range": {
+              "start": 14,
+              "end": 15
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "A",
+            "target": "B",
+            "value": 0,
+            "flow": 0,
+            "ast": "link:A->B",
+            "range": {
+              "start": 12,
+              "end": 17
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "negative",
+      "source": "sankey-beta\nA,B,-2",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "ast": "node:A",
+            "range": {
+              "start": 12,
+              "end": 13
+            }
+          },
+          {
+            "id": "B",
+            "ast": "node:B",
+            "range": {
+              "start": 14,
+              "end": 15
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "A",
+            "target": "B",
+            "value": -2,
+            "flow": 0,
+            "ast": "link:A->B",
+            "range": {
+              "start": 12,
+              "end": 18
+            }
+          }
+        ],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "SANKEY_INVALID_VALUE",
+            "message": "The value \"-2\" of the link from \"A\" to \"B\" is negative, so the link counts as 0.",
+            "range": {
+              "start": 16,
+              "end": 18
+            },
+            "related": [
+              {
+                "message": "The value \"-2\" of the link from \"A\" to \"B\" is negative: it counts as 0.",
+                "range": {
+                  "start": 16,
+                  "end": 18
+                }
+              }
+            ],
+            "astIds": [
+              "link:A->B"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cycle",
+      "source": "sankey-beta\nA,B,2\nB,A,1",
+      "error": true,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "ast": "node:A",
+            "range": {
+              "start": 12,
+              "end": 13
+            }
+          },
+          {
+            "id": "B",
+            "ast": "node:B",
+            "range": {
+              "start": 14,
+              "end": 15
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "A",
+            "target": "B",
+            "value": 2,
+            "flow": 2,
+            "ast": "link:A->B",
+            "range": {
+              "start": 12,
+              "end": 17
+            }
+          },
+          {
+            "source": "B",
+            "target": "A",
+            "value": 1,
+            "flow": 1,
+            "ast": "link:B->A",
+            "range": {
+              "start": 18,
+              "end": 23
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "exponent",
+      "source": "sankey-beta\nA,B,1e2",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "A",
+            "ast": "node:A",
+            "range": {
+              "start": 12,
+              "end": 13
+            }
+          },
+          {
+            "id": "B",
+            "ast": "node:B",
+            "range": {
+              "start": 14,
+              "end": 15
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "A",
+            "target": "B",
+            "value": 100,
+            "flow": 100,
+            "ast": "link:A->B",
+            "range": {
+              "start": 12,
+              "end": 19
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "malformed",
+      "source": "sankey-beta\nWrong,B,nope\nRecovered,C,3",
+      "error": false,
+      "model": {
+        "nodes": [
+          {
+            "id": "Wrong",
+            "ast": "node:Wrong",
+            "range": {
+              "start": 12,
+              "end": 17
+            }
+          },
+          {
+            "id": "B",
+            "ast": "node:B",
+            "range": {
+              "start": 18,
+              "end": 19
+            }
+          },
+          {
+            "id": "Recovered",
+            "ast": "node:Recovered",
+            "range": {
+              "start": 25,
+              "end": 34
+            }
+          },
+          {
+            "id": "C",
+            "ast": "node:C",
+            "range": {
+              "start": 35,
+              "end": 36
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "Wrong",
+            "target": "B",
+            "value": null,
+            "flow": 0,
+            "ast": "link:Wrong->B",
+            "range": {
+              "start": 12,
+              "end": 24
+            }
+          },
+          {
+            "source": "Recovered",
+            "target": "C",
+            "value": 3,
+            "flow": 3,
+            "ast": "link:Recovered->C",
+            "range": {
+              "start": 25,
+              "end": 38
+            }
+          }
+        ],
+        "warnings": [
+          {
+            "severity": "warning",
+            "code": "SANKEY_INVALID_VALUE",
+            "message": "The value \"nope\" of the link from \"Wrong\" to \"B\" is not a number, so the link counts as 0.",
+            "range": {
+              "start": 20,
+              "end": 24
+            },
+            "related": [
+              {
+                "message": "The value \"nope\" of the link from \"Wrong\" to \"B\" is not a number: it counts as 0.",
+                "range": {
+                  "start": 20,
+                  "end": 24
+                }
+              }
+            ],
+            "astIds": [
+              "link:Wrong->B"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing",
+      "source": "sankey-beta\nA,B\nRecovered,C,3",
+      "error": true,
+      "model": {
+        "nodes": [
+          {
+            "id": "Recovered",
+            "ast": "node:Recovered",
+            "range": {
+              "start": 16,
+              "end": 25
+            }
+          },
+          {
+            "id": "C",
+            "ast": "node:C",
+            "range": {
+              "start": 26,
+              "end": 27
+            }
+          }
+        ],
+        "links": [
+          {
+            "source": "Recovered",
+            "target": "C",
+            "value": 3,
+            "flow": 3,
+            "ast": "link:Recovered->C",
+            "range": {
+              "start": 16,
+              "end": 29
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "empty",
+      "source": "sankey-beta",
+      "error": true,
+      "model": {
+        "nodes": [],
+        "links": [],
+        "warnings": []
+      }
+    }
+  ]
+}

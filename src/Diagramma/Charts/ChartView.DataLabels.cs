@@ -1,0 +1,210 @@
+using System.Globalization;
+using System.Numerics;
+using Diagramma.Layout.Pixels;
+
+namespace Diagramma.Charts;
+
+internal sealed partial class ChartView {
+    private const float ValueLabelGap = 4;
+
+    private int BarValueLabels() {
+        if (!_model.CartesianSource || !_model.CartesianDataLabels)
+            return 0;
+        // Mermaid 13's sizing: each bar fits its own size (FittedValueSize); the labels share the smallest of them, leaving
+        // out the stubs (under 8 px on a bar thick enough for 8 px) unless every bar is one, capped at the value axis font.
+        // A bar whose own size is under the shared one puts its label outside.
+        float cap = MathF.Max(1, MathF.Floor(_model.Typography?.Y.LabelFontSize ?? (_chart.Font.Size * (14f / 16))));
+        float pooled = float.PositiveInfinity, stubs = float.PositiveInfinity;
+        Buffer32<char> bufferStorage = default;
+        Span<char> buffer = bufferStorage;
+        foreach (Plotted series in _series) {
+            if (!series.Shown || series.Kind != ChartKind.Bars)
+                continue;
+            for (int i = 0; i < series.Count; i++) {
+                if (!ValueText(series.Y[i], buffer, out int length))
+                    continue;
+                float fitted = FittedValueSize(Bar(series, i), length, out float cross);
+                if (fitted <= 0)
+                    continue;
+                if (fitted >= MinimumValueSize || cross < MinimumValueSize)
+                    pooled = MathF.Min(pooled, fitted);
+                else
+                    stubs = MathF.Min(stubs, fitted);
+            }
+        }
+        float size = MathF.Min(cap, float.IsFinite(pooled) ? pooled : stubs);
+        if (!float.IsFinite(size))
+            return 0;
+        LabelFont font = _chart.Font with { Size = size };
+        float height = font.LineHeight;
+        int first = _chart.Labels.Count, printed = 0;
+        for (int s = 0; s < _series.Length; s++) {
+            Plotted series = _series[s];
+            if (!series.Shown || series.Kind != ChartKind.Bars)
+                continue;
+            for (int i = 0; i < series.Count; i++) {
+                var bar = Bar(series, i);
+                if (!ValueText(series.Y[i], buffer, out int length))
+                    continue;
+                float fitted = FittedValueSize(bar, length, out _);
+                if (fitted <= 0)
+                    continue;
+                bool outside = _model.CartesianOutsideDataLabels || fitted < size;
+                ReadOnlySpan<char> text = buffer[..length];
+                float width = font.Measure(text);
+                Vector2 extent = new(width, height);
+                bool forward = _y.Fraction(series.Y[i]) >= Baseline;
+                for (int choice = 0; choice < 5; choice++) {
+                    ValuePlacement placement = choice switch {
+                        0 => outside ? ValuePlacement.OutsideTip : ValuePlacement.InsideTip,
+                        1 => outside ? ValuePlacement.InsideTip : ValuePlacement.OutsideTip,
+                        2 => ValuePlacement.Center,
+                        3 => ValuePlacement.AfterSide,
+                        _ => ValuePlacement.BeforeSide
+                    };
+                    bool inside = placement is ValuePlacement.InsideTip or ValuePlacement.Center;
+                    Vector2 center = ValuePosition(bar, extent, forward, placement);
+                    if (!ValueFits(center, extent, bar, inside, s, first))
+                        continue;
+                    DiagramTheme? theme = _chart.Options.Theme;
+                    int color = inside ? theme?.XyChartDataLabel ?? InkOn(series.Color, theme)
+                        : theme?.XyChartDataLabelOutside ?? theme?.XyChartDataLabel ?? theme?.Text ?? PixelScene.Foreground;
+                    // Measurement and rejected placements use the stack buffer. Only
+                    // a label retained in the scene needs an owned display string.
+                    _chart.Put(series.Y[i] == 0 ? "0" : text.ToString(), font, center.X, center.Y, width, color,
+                        anchor: GeometryAnchor.Middle, lineHeight: height);
+                    printed++;
+                    break;
+                }
+            }
+        }
+        return printed;
+    }
+
+    private enum ValuePlacement : byte { InsideTip, OutsideTip, Center, AfterSide, BeforeSide }
+
+    private bool ValueText(double value, Span<char> buffer, out int length) {
+        length = 0;
+        if (!double.IsFinite(value))
+            return false;
+        if (value == 0) {
+            buffer[0] = '0';
+            length = 1;
+            return true;
+        }
+        return value.TryFormat(buffer, out length, "G", DisplayCulture.OrInvariant(_chart.Options.Culture));
+    }
+
+    /// <summary>
+    /// Mermaid 13's <c>fittedLabels</c>: a horizontal bar starts at 0.7 of its thickness and a vertical one at the size whose
+    /// text (0.7 em a character) spans its width, then steps down a pixel at a time until the text clears the bar's length
+    /// by 10 px. <paramref name="cross"/> is the starting size; a result of 0 or less means the bar has no label.
+    /// </summary>
+    private float FittedValueSize((Vector2 Min, Vector2 Max) bar, int length, out float cross) {
+        float width = bar.Max.X - bar.Min.X, height = bar.Max.Y - bar.Min.Y;
+        cross = 0;
+        if (!(width > 0 && height > 0))
+            return 0;
+        float chars = Math.Max(1, length) * ValueCharWidth;
+        float start = _horizontal ? height * 0.7f : width / chars;
+        float bound = _horizontal ? (width - ValueMargin) / chars : height - ValueMargin;
+        cross = MathF.Floor(start);
+        return MathF.Floor(start <= bound ? start : start - MathF.Ceiling(start - bound));
+    }
+
+    private const float ValueCharWidth = 0.7f, ValueMargin = 10, MinimumValueSize = 8;
+
+    private Vector2 ValuePosition((Vector2 Min, Vector2 Max) bar, Vector2 size, bool forward, ValuePlacement placement) {
+        Vector2 center = (bar.Min + bar.Max) / 2;
+        if (placement == ValuePlacement.Center)
+            return center;
+        if (placement is ValuePlacement.AfterSide or ValuePlacement.BeforeSide) {
+            bool after = placement == ValuePlacement.AfterSide;
+            if (_horizontal) {
+                center.X = forward ? bar.Max.X : bar.Min.X;
+                center.Y = after ? bar.Max.Y + ValueLabelGap + size.Y / 2 : bar.Min.Y - ValueLabelGap - size.Y / 2;
+            }
+            else {
+                center.Y = forward ? bar.Min.Y : bar.Max.Y;
+                center.X = after ? bar.Max.X + ValueLabelGap + size.X / 2 : bar.Min.X - ValueLabelGap - size.X / 2;
+            }
+            return center;
+        }
+        bool outside = placement == ValuePlacement.OutsideTip;
+        float sign = forward ? 1 : -1;
+        if (_horizontal) {
+            float tip = forward ? bar.Max.X : bar.Min.X;
+            center.X = tip + (sign * (outside ? 1 : -1) * (ValueLabelGap + size.X / 2));
+        }
+        else {
+            float tip = forward ? bar.Min.Y : bar.Max.Y;
+            center.Y = tip - (sign * (outside ? 1 : -1) * (ValueLabelGap + size.Y / 2));
+        }
+        return center;
+    }
+
+    private bool ValueFits(Vector2 center, Vector2 size, (Vector2 Min, Vector2 Max) bar, bool inside, int series, int firstLabel) {
+        Vector2 min = center - size / 2, max = center + size / 2;
+        if (min.X < _left || min.Y < _top || max.X > _right || max.Y > _bottom)
+            return false;
+        if (inside && (min.X < bar.Min.X || min.Y < bar.Min.Y || max.X > bar.Max.X || max.Y > bar.Max.Y))
+            return false;
+        Vector2 gap = new(2);
+        for (int i = firstLabel; i < _chart.Labels.Count; i++) {
+            GeometryLabel label = _chart.Labels[i];
+            if (Overlaps(min - gap, max + gap, new(label.Left, label.Y - label.LineHeight / 2), new(label.Left + label.Width, label.Y + label.LineHeight / 2)))
+                return false;
+        }
+        for (int s = series + 1; s < _series.Length; s++) {
+            Plotted later = _series[s];
+            if (!later.Shown || later.Kind != ChartKind.Bars)
+                continue;
+            for (int i = 0; i < later.Count; i++) {
+                var other = Bar(later, i);
+                if (other.Max.X > other.Min.X && other.Max.Y > other.Min.Y && Overlaps(min, max, other.Min, other.Max))
+                    return false;
+            }
+        }
+        foreach (Plotted line in _series) {
+            if (!line.Shown || line.Kind != ChartKind.Line)
+                continue;
+            for (int i = 1; i < line.Count; i++)
+                if (LineTouchesValue(Point(line, i - 1), Point(line, i), min - gap, max + gap))
+                    return false;
+        }
+        return true;
+    }
+
+    private static bool Overlaps(Vector2 min, Vector2 max, Vector2 otherMin, Vector2 otherMax) =>
+        min.X < otherMax.X && otherMin.X < max.X && min.Y < otherMax.Y && otherMin.Y < max.Y;
+
+    private static bool LineTouchesValue(Vector2 a, Vector2 b, Vector2 min, Vector2 max) {
+        if (!float.IsFinite(a.X) || !float.IsFinite(a.Y) || !float.IsFinite(b.X) || !float.IsFinite(b.Y))
+            return false;
+        Vector2 delta = b - a;
+        float low = 0, high = 1;
+        return Edge(-delta.X, a.X - min.X) && Edge(delta.X, max.X - a.X)
+            && Edge(-delta.Y, a.Y - min.Y) && Edge(delta.Y, max.Y - a.Y);
+
+        bool Edge(float direction, float distance) {
+            if (direction == 0)
+                return distance >= 0;
+            float at = distance / direction;
+            if (direction < 0) {
+                if (at > high)
+                    return false;
+                low = MathF.Max(low, at);
+            }
+            else {
+                if (at < low)
+                    return false;
+                high = MathF.Min(high, at);
+            }
+            return true;
+        }
+    }
+
+    /// <summary>A value in its bar: Mermaid 13 writes it in the theme's text colour (diagram-xychart theme/table.ts), where that reads on the bar.</summary>
+    private int InkOn(int fill, DiagramTheme? theme) =>
+        _model.MermaidCartesian && theme is not null ? PixelChart.ReadableOn(theme.Text, fill) : PixelChart.ReadableContrast(fill);
+}

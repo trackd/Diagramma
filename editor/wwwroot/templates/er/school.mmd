@@ -1,0 +1,22 @@
+erDiagram
+  TEACHER ||--o{ COURSE : teaches
+  COURSE ||--|{ LESSON : "is held as"
+  ROOM ||--o{ LESSON : hosts
+  PUPIL ||--o{ ENROLMENT : has
+  COURSE ||--o{ ENROLMENT : has
+  COURSE {
+    int id PK
+    string title
+    int teacher_id FK
+  }
+  LESSON {
+    int id PK
+    int course_id FK
+    int room_id FK
+    datetime starts
+  }
+  ENROLMENT {
+    int pupil_id PK, FK
+    int course_id PK, FK
+    date since
+  }
