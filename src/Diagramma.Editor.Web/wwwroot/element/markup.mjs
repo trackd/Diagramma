@@ -4,6 +4,7 @@ export const markup = `
     <header class="bar">
       <slot name="start"></slot>
       <button id="templates" class="quiet" title="Templates"><svg data-icon="grid"></svg><span class="word">Templates</span></button>
+      <button id="open" class="quiet" title="Open a file (.mmd, .mermaid, .txt, .md), or drop it on the editor"><svg data-icon="folder"></svg><span class="word">Open</span></button>
       <span class="space"></span>
       <button id="style-open" class="quiet" aria-expanded="false" aria-controls="style" title="Theme, look, layout"><svg data-icon="palette"></svg><span class="word">Style</span></button>
       <div id="style" class="style" role="group" aria-label="Style of the diagram">
@@ -93,6 +94,7 @@ export const markup = `
         </div>
       </section>
     </div>
+    <div id="drop-here" class="drop-here" aria-hidden="true" hidden>Drop the file to open its diagram</div>
   </div>
   <div id="menu" class="menu" hidden></div>
   <div id="say" class="hidden-text" role="status"></div>

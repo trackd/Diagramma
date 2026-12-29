@@ -146,7 +146,7 @@ Each has a property too, named in brackets where the name differs.
 | `value` | The Mermaid text. |
 | `name` | The name for exported files. |
 | `theme` | `light` or `dark` for the editor itself. Without it, the editor follows the system. The diagram's theme is in its own text. |
-| `panels` | What to show beside the drawing: `code csharp designer templates export`. Without it, all five. |
+| `panels` | What to show beside the drawing: `code csharp designer templates open export`. Without it, all six. |
 | `readonly` (`readOnly`) | The diagram can be looked at and exported, not changed. |
 | `no-undo` (`noUndo`) | Turns the editor's own undo off, for a page that has its own. |
 | `code-width` (`codeWidth`) | The code's part of the width, in percent. |
@@ -169,6 +169,7 @@ Only as properties:
 | `diagnostics` | The text was read | `value`, and `diagnostics`: a list with `severity`, `code` (a name), `id` (its number, such as `MD102`), `message`, `start`, `length`, `line` and `column` |
 | `elementselect` | The reader selected something in the drawing | `kind` (`element`, `group` or `link`), `id`, `start` and `length` in the text; null when nothing is selected |
 | `template` | The reader picked a template | `title`, `type` and `value`. After `preventDefault()` the editor leaves its text as it is |
+| `open` | The reader opened a file | `name` and `value`. After `preventDefault()` the editor leaves its text as it is |
 | `save` | The reader saves an exported file | `name`, `type` and `data`. After `preventDefault()` there is no download |
 | `codewidth` | The reader moved the border between code and drawing | The width in percent |
 | `codeview` | The reader changed between Mermaid and C# | `mermaid`, `csharp` or `both` |
@@ -183,6 +184,7 @@ Only as properties:
 | `load(text)` | Opens another diagram, with a new undo list |
 | `undo()`, `redo()` | As the buttons |
 | `showPosition(start, length)` | Selects this place in the text, and what it draws, without taking the focus |
+| `open(file, …)` | Opens files as if the reader had chosen them; a promise that says whether a diagram was opened |
 | `show(panel)` | Goes to `code` or `drawing`, or opens `templates` or `export` |
 | `export(kind, options)` | Gives the diagram: `svg`, `text`, `terminal` or `mermaid` as a string, `png` as bytes, `csharp` as `code` and `notes` |
 | `settled()` | Waits until the drawing is of the text as it is now |

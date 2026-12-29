@@ -10,6 +10,7 @@ import { Gallery } from './gallery.mjs';
 import { configured } from './highlight.mjs';
 import { fillIcons } from './icons.mjs';
 import { markup } from './markup.mjs';
+import { Opener } from './open.mjs';
 import { DrawingView, readSvg } from './view.mjs';
 
 export { Engine };
@@ -19,7 +20,7 @@ const themes = [['', 'Default'], ['redux', 'Redux'], ['redux-dark', 'Redux dark'
 const looks = [['', 'Default'], ['classic', 'Classic'], ['neo', 'Neo']];
 const layouts = [['', 'Default'], ['dagre', 'Dagre'], ['elk', 'ELK'], ['tidy-tree', 'Tidy tree'], ['grid', 'Grid'], ['cose-bilkent', 'Cose']];
 const directions = [['TB', 'Down'], ['BT', 'Up'], ['LR', 'Right'], ['RL', 'Left']];
-const allPanels = ['code', 'csharp', 'designer', 'templates', 'export'];
+const allPanels = ['code', 'csharp', 'designer', 'templates', 'open', 'export'];
 const codeViews = ['mermaid', 'csharp', 'both'];
 const maxShownProblems = 100;
 const defaultCodeWidth = 38;
@@ -49,7 +50,7 @@ function placeOf(text, offset) {
 export class DiagrammaEditor extends HTMLElement {
     static observedAttributes = ['value', 'panels', 'readonly', 'no-undo', 'base', 'code-width', 'code-view'];
 
-    #shell; #$; #code; #view; #designer; #gallery; #exporting; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
+    #shell; #$; #code; #view; #designer; #gallery; #exporting; #opener; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
     // Of this editor alone: a page may share one engine between several.
     #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp') };
     #engine = null; #own = null; #link = null; #live = false; #globals = null;
@@ -69,6 +70,7 @@ export class DiagrammaEditor extends HTMLElement {
         this.#designer = new Designer(this.#shell, this.#view, (...change) => this.#applyEdit(...change), change => this.#attempt(change));
         const editor = this;
         this.#gallery = new Gallery(this.#shell, { get engine() { return editor.engine; }, address: path => this.#address(path) }, entry => this.#useTemplate(entry));
+        this.#opener = new Opener(this.#shell, found => this.#useOpened(found));
         this.#exporting = new ExportDialog(this.#shell, () => ({
             source: this.value, svg: this.#current ? this.#drawn.svg : '', name: this.name, broken: !this.#current, engine: this.engine, toLink: this.#link,
         }));
@@ -108,7 +110,7 @@ export class DiagrammaEditor extends HTMLElement {
     get theme() { return this.getAttribute('theme') ?? ''; }
     set theme(value) { if (value) this.setAttribute('theme', value); else this.removeAttribute('theme'); }
 
-    /** The panels to show: `code csharp designer templates export`, which is all of them, or fewer. The drawing is always there. */
+    /** The panels to show: `code csharp designer templates open export`, which is all of them, or fewer. The drawing is always there. */
     get panels() { return this.getAttribute('panels') ?? allPanels.join(' '); }
     set panels(value) { this.setAttribute('panels', Array.isArray(value) ? value.join(' ') : value); }
 
@@ -161,6 +163,9 @@ export class DiagrammaEditor extends HTMLElement {
 
     /** Puts the focus in the code, or on the drawing when the code is not shown. */
     focus() { if (this.codeView === 'csharp') { this.#showTab('csharp'); this.#csharp.focus(); } else if (this.#has('code')) { this.#showTab('code'); this.#code.focus(); } else this.#$('stage').focus({ preventScroll: true }); }
+
+    /** Opens files as if the reader had: one diagram goes into the editor, of several the reader picks. True when one was opened. */
+    open(...files) { return this.#opener.files(files); }
 
     /** Opens `templates` or `export`, or goes to `code`, `csharp` or `drawing`. */
     show(panel) {
@@ -296,6 +301,7 @@ export class DiagrammaEditor extends HTMLElement {
     #has(panel) { return this.panels.split(/[\s,]+/).includes(panel); }
     get #hasCode() { return this.#has('code') || this.#has('csharp'); }
     get #hasTemplates() { return this.#has('templates') && !this.readOnly; }
+    get #opens() { return this.#has('open') && !this.readOnly; }
     get #designs() { return this.#has('designer') && !this.readOnly; }
 
     #showPanels() {
@@ -303,11 +309,11 @@ export class DiagrammaEditor extends HTMLElement {
         this.#code.readOnly = this.readOnly;
         this.#code.ownUndo = !this.noUndo;
         this.#$('work').classList.toggle('no-code', !this.#hasCode);
-        for (const [id, shown] of [['tab-code', code], ['tab-csharp', this.#has('csharp')], ['find-open', code], ['code-views', code && this.#has('csharp')], ['templates', this.#hasTemplates], ['style-open', this.#designs], ['style', this.#designs], ['share', !!this.#link], ['export', exports], ['undo', own], ['redo', own]]) this.#$(id).hidden = !shown;
+        for (const [id, shown] of [['tab-code', code], ['tab-csharp', this.#has('csharp')], ['find-open', code], ['code-views', code && this.#has('csharp')], ['templates', this.#hasTemplates], ['open', this.#opens], ['style-open', this.#designs], ['style', this.#designs], ['share', !!this.#link], ['export', exports], ['undo', own], ['redo', own]]) this.#$(id).hidden = !shown;
         this.#$('tab-code').parentElement.hidden = !this.#hasCode;
         this.#showCodeView();
         const start = this.shadowRoot.querySelector('slot[name=start]');
-        this.shadowRoot.querySelector('.bar').hidden = !(this.#hasTemplates || this.#designs || this.#link || exports || start.assignedNodes().length);
+        this.shadowRoot.querySelector('.bar').hidden = !(this.#hasTemplates || this.#opens || this.#designs || this.#link || exports || start.assignedNodes().length);
         this.#$('undo').disabled = !this.canUndo;
         this.#$('redo').disabled = !this.canRedo;
         this.#showKeys();
@@ -524,17 +530,46 @@ export class DiagrammaEditor extends HTMLElement {
 
     async #useTemplate(entry) {
         try {
-            const source = await this.#gallery.template(entry.file);
-            if (this.dispatchEvent(new CustomEvent('template', { cancelable: true, detail: { title: entry.title, type: entry.type, value: source } }))) {
-                // One step to undo, and drawn from the start like any new diagram.
-                this.#view.clear();
-                this.#code.replace(lines(source), { start: 0, length: 0 });
-                this.#draw();
-            }
-            this.#$('stage').focus({ preventScroll: true });
+            this.#replaceAll('template', { title: entry.title, type: entry.type, value: await this.#gallery.template(entry.file) });
         } catch (error) {
             this.#shell.toast(error.message, true);
         }
+    }
+
+    #useOpened(found) {
+        this.#replaceAll('open', found);
+        this.#shell.say(`${found.name} is open.`);
+    }
+
+    // The page may take another diagram itself; else it takes the place of the one that is here.
+    #replaceAll(name, detail) {
+        if (this.dispatchEvent(new CustomEvent(name, { cancelable: true, detail }))) {
+            // One step to undo, and drawn from the start like any new diagram.
+            this.#view.clear();
+            this.#code.replace(lines(detail.value), { start: 0, length: 0 });
+            this.#draw();
+        }
+        this.#$('stage').focus({ preventScroll: true });
+    }
+
+    // Only files: a word that is dragged within the code goes where it went before.
+    #listenDrop(root) {
+        const cover = this.#$('drop-here'), carries = event => this.#opens && event.dataTransfer?.types.includes('Files') && !root.querySelector('dialog[open]');
+        const over = event => {
+            if (!carries(event)) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'copy';
+            cover.hidden = false;
+        };
+        this.addEventListener('dragenter', over);
+        this.addEventListener('dragover', over);
+        this.addEventListener('dragleave', event => { if (!event.relatedTarget || !this.contains(event.relatedTarget)) cover.hidden = true; });
+        this.addEventListener('drop', event => {
+            cover.hidden = true;
+            if (!carries(event)) return;
+            event.preventDefault();
+            void this.#opener.files(event.dataTransfer.files);
+        });
     }
 
     // ---- Theme, look, layout, direction ----
@@ -630,6 +665,8 @@ export class DiagrammaEditor extends HTMLElement {
         on('undo', 'click', () => this.undo());
         on('redo', 'click', () => this.redo());
         on('templates', 'click', () => this.#gallery.open());
+        on('open', 'click', () => this.#opener.ask());
+        this.#listenDrop(root);
         on('export', 'click', () => this.#openExport());
         on('share', 'click', () => this.#copyLink());
         on('help', 'click', () => $('keys').showModal());

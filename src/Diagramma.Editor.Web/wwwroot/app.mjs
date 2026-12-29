@@ -62,6 +62,18 @@ editor.addEventListener('template', event => {
     newDraft(event.detail.title, event.detail.value);
 });
 
+editor.addEventListener('open', event => {
+    event.preventDefault();
+    const { name, value } = event.detail;
+    openOrKeep(name, value);
+});
+
+// The same diagram again opens the draft it made before, if nobody changed it.
+function openOrKeep(name, text) {
+    const same = drafts.list().find(d => drafts.source(d.id) === text);
+    if (same) openDraft(same.id); else newDraft(name, text);
+}
+
 $('new').addEventListener('click', () => {
     newDraft('Untitled', empty);
     editor.showPosition(empty.length);
@@ -124,9 +136,7 @@ async function openLink() {
     try {
         const text = await fromHash(hash);
         if (text === null) return false;
-        // The same link again opens the draft it made before, if nobody changed it.
-        const same = drafts.list().find(d => drafts.source(d.id) === text);
-        if (same) openDraft(same.id); else newDraft('From a link', text);
+        openOrKeep('From a link', text);
         shell.say('The diagram from the link is open.');
         return true;
     } catch (error) {

@@ -141,6 +141,8 @@ if (isPreview) {
 } else {
     // The undo list is the document's.
     editor.noUndo = true;
+    // Files are opened by VS Code itself.
+    editor.panels = 'code csharp designer templates export';
     // Mermaid or C#, as this panel had it: VS Code makes the page anew when the panel comes back.
     editor.codeView = vscode.getState()?.codeView ?? 'mermaid';
     editor.addEventListener('codeview', ({ detail }) => vscode.setState({ ...vscode.getState(), codeView: detail }));

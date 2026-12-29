@@ -1,0 +1,123 @@
+// Opening what others made: files with diagrams.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { after, before, test } from 'node:test';
+import { start } from './page.mjs';
+
+let site;
+before(async () => { site = await start(); }, { timeout: 600_000 });
+after(() => site?.stop());
+const it = (name, work, options = {}) => test(name, { timeout: 25_000, ...options }, work);
+const flow = 'flowchart LR\n  a[Alpha] --> b[Beta]\n';
+const file = (name, text) => ({ name, mimeType: 'text/plain', buffer: Buffer.isBuffer(text) ? text : Buffer.from(text) });
+const notes = `# Plans\n\n## The way in\n\n\`\`\`mermaid\n${flow}\`\`\`\n\n\`\`\`js\n// \`\`\`mermaid\n\`\`\`\n\n## Shares ##\n> ~~~ mermaid\n> pie\n>   "Cats" : 3\n> ~~~\n\n- ::: mermaid\n  mindmap\n    Root\n  :::\n`;
+
+async function choose(page, ...files) {
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#open')]);
+    await chooser.setFiles(files);
+}
+/** Drops files on the editor, as the browser tells it. */
+const drop = (page, files) => page.evaluate(files => {
+    const data = new DataTransfer();
+    for (const { name, text } of files) data.items.add(new File([text], name));
+    const target = document.querySelector('diagramma-editor').shadowRoot.getElementById('source'), told = [];
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+        const event = new DragEvent(type, { bubbles: true, composed: true, cancelable: true, dataTransfer: data });
+        told.push(!target.dispatchEvent(event), !document.querySelector('diagramma-editor').shadowRoot.getElementById('drop-here').hidden);
+    }
+    return told;
+}, files);
+const toast = page => page.waitForFunction(() => { const node = inside.getElementById('toast'); return !node.hidden && node.textContent; }).then(handle => handle.jsonValue());
+const nameIs = (page, name) => page.waitForFunction(name => document.getElementById('draft-name').textContent === name, name);
+
+it('a file opens as a diagram of its own', async () => {
+    const at = await site.open({ source: 'pie\n  "Mine" : 1\n' }), { page } = at;
+    await choose(page, file('plan.mmd', flow.replaceAll('\n', '\r\n')));
+    await nameIs(page, 'plan');
+    await at.drawn();
+    assert.equal(await at.source(), flow);
+    await at.at('Beta');
+    // What was there is still among the drafts, and the same file again makes no second one.
+    await choose(page, file('plan.mmd', flow));
+    await at.drawn();
+    await page.click('#drafts');
+    assert.equal(await page.locator('.draft-row').count(), 2);
+    // Windows PowerShell writes UTF-16.
+    await page.keyboard.press('Escape');
+    await choose(page, file('wide.txt', Buffer.from('\uFEFFpie\n"Käse" : 2\n', 'utf16le')));
+    await nameIs(page, 'wide');
+    assert.equal(await at.source(), 'pie\n"Käse" : 2\n');
+    await at.close();
+});
+
+it('a Markdown file with several diagrams gives a list', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    await choose(page, file('notes.md', notes));
+    await page.waitForSelector('.open-list');
+    assert.deepEqual(await page.locator('.open-list .menu-item').allInnerTexts().then(all => all.map(text => text.replace(/\s+/g, ' '))),
+        ['The way in flowchart, line 5', 'Shares pie, line 15', 'Shares mindmap, line 20']);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await nameIs(page, 'Shares');
+    await at.drawn();
+    assert.equal(await at.source(), 'pie\n  "Cats" : 3');
+    // Escape leaves everything as it was.
+    await choose(page, file('notes.md', notes));
+    await page.waitForSelector('.open-list');
+    await page.keyboard.press('Escape');
+    assert.equal(await at.source(), 'pie\n  "Cats" : 3');
+    await at.close();
+});
+
+it('files are dropped on the editor', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    assert.deepEqual(await drop(page, [{ name: 'one.md', text: '```mermaid\npie\n"A" : 1\n```' }]), [true, true, true, true, true, false]);
+    await nameIs(page, 'one');
+    assert.equal(await at.source(), 'pie\n"A" : 1');
+    await drop(page, [{ name: 'a.mmd', text: 'pie\n"B" : 1' }, { name: 'b.mermaid', text: 'pie\n"C" : 1' }]);
+    assert.match(await page.locator('.open-list').innerText(), /2 diagrams[\s\S]*pie, a[\s\S]*pie, b/);
+    await at.close();
+});
+
+it('what cannot be opened is said, and changes nothing', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    for (const [wrong, says] of [
+        [file('picture.png', 'x'), /can’t be opened here: choose a \.mmd/],
+        [file('raw.txt', Buffer.from([0xC3, 0x28, 0, 1])), /can’t be read as text/],
+        [file('empty.mmd', ' \n'), /empty/],
+        [file('words.md', '# No diagram\n```js\n1\n```'), /has no Mermaid diagram/],
+        [file('long.mmd', `flowchart LR\n${'%% x\n'.repeat(12_000)}`), /has 60,013 characters. A diagram can have up to 50,000/],
+        [file('huge.md', Buffer.alloc(5_000_001, 32)), /too large: a file can have up to 5 MB/],
+    ]) {
+        await page.evaluate(() => { inside.getElementById('toast').hidden = true; });
+        await choose(page, wrong);
+        assert.match(await toast(page), says);
+        assert.equal(await at.source(), flow);
+    }
+    await at.close();
+});
+
+it('blocks are found as the extension for VS Code finds them', async () => {
+    const at = await site.open(), { markdownDiagrams } = createRequire(import.meta.url)('../../Diagramma.VSCode/diagrams.cjs');
+    const text = `${notes}\n1. ~~~~{.mermaid}\n   a\n   ~~~\n     b\n   ~~~~\n\n\`\`\`mermaid-js\nno\n\`\`\`\n::: note\n\`\`\`Mermaid title\nin a note\n\`\`\`\n:::\n> \`\`\`mermaid\n> open\nout\n\`\`\`mermaid\nto the end`;
+    const ours = await at.page.evaluate(async text => (await import('./element/open.mjs')).markdownDiagrams(text).map(d => d.value), text);
+    const theirs = markdownDiagrams(text);
+    assert.equal(ours.length, 7);
+    assert.deepEqual(ours, theirs.map(d => d.source));
+    await at.close();
+});
+
+it('on another page the element says what was opened, and otherwise opens it itself', async () => {
+    const at = await site.embed('<diagramma-editor id="one" value="pie&#10;&quot;A&quot; : 1"></diagramma-editor><diagramma-editor id="two" readonly></diagramma-editor><diagramma-editor id="three" panels="code designer"></diagramma-editor>'), { page } = at;
+    const seen = await page.evaluate(async () => {
+        const [one, two, three] = ['one', 'two', 'three'].map(id => document.getElementById(id)), told = [], file = new File(['pie\n"B" : 2'], 'b.mmd');
+        one.addEventListener('open', event => { told.push(event.detail); if (told.length === 2) event.preventDefault(); });
+        const opened = await one.open(file), now = one.value;
+        one.undo();
+        const undone = one.value;
+        await one.open(file);
+        return { opened, now, undone, kept: one.value, told, buttons: [one, two, three].map(editor => editor.shadowRoot.getElementById('open').hidden) };
+    });
+    assert.deepEqual(seen, { opened: true, now: 'pie\n"B" : 2', undone: 'pie\n"A" : 1', kept: 'pie\n"A" : 1', told: Array(2).fill({ name: 'b', value: 'pie\n"B" : 2' }), buttons: [false, true, true] });
+    await at.close();
+});

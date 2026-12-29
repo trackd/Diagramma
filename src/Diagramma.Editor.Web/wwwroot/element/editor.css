@@ -27,7 +27,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-.editor { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); height: 100%; overflow: hidden; }
+.editor { position: relative; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); height: 100%; overflow: hidden; }
 [popover] { inset: auto; margin: 0; border: 0; color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; }
@@ -246,6 +246,13 @@ select:disabled { color: var(--muted); }
 .swatch { width: 22px; height: 22px; border: 1px solid rgb(0 0 0 / .28); border-radius: 5px; }
 .swatch.none { background: linear-gradient(to top right, transparent 46%, var(--bad) 46% 54%, transparent 54%); border-color: var(--line); }
 .new-group { display: flex; gap: 4px; margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); }
+.open-list { width: min(380px, 90vw); }
+.open-list .menu-item { justify-content: space-between; }
+.open-list .menu-item span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.open-list .faint { flex: none; }
+/* Over the whole editor while a file is dragged across it; the pointer stays the editor's. */
+.drop-here { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; border: 2px dashed var(--accent); background: color-mix(in srgb, var(--panel) 82%, transparent); font-weight: 600; pointer-events: none; }
+.drop-here[hidden] { display: none; }
 .drafts-menu { width: min(320px, 90vw); }
 .drafts-menu .field { margin: 4px 6px 6px; }
 .draft-row { display: flex; }
