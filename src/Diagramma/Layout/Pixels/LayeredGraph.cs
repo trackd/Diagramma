@@ -469,7 +469,10 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
         _levels.Add(new Level { Cluster = -1, Direction = direction });
         _levelOf[-1] = 0;
         int count = _items.Count;
-        var depth = new int[count];
+        // One rented array for both: each item's place in Mermaid 13's `seq` order, then how many clusters it is in.
+        int[] seq = System.Buffers.ArrayPool<int>.Shared.Rent(checked(count * 2));
+        Span<int> depth = seq.AsSpan(count, count);
+        depth.Clear();
         int deepest = 0;
         for (int i = 0; i < count; i++) {
             for (int parent = _items[i].Parent; parent >= 0; parent = _items[parent].Parent)
@@ -484,11 +487,12 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
                 }
             }
         }
+        if (_levels.Count == 1)
+            _levels[0].Items.EnsureCapacity(count);
         for (int i = 0; i < count; i++)
             _levels[_levelOf[_items[i].Parent]].Items.Add(i);
         // A level's items in Mermaid 13's `seq` order (compound-levels.ts levelsOf): boxes in the order they were added,
         // then clusters, each cluster taking the least of its own items; cycle breaking and ranking start from that order.
-        int[] seq = System.Buffers.ArrayPool<int>.Shared.Rent(count);
         int nodes = 0;
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < count; i++) {
@@ -506,7 +510,6 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
         }
         foreach (Level level in _levels)
             CollectionsMarshal.AsSpan(level.Items).Sort(new BySeq(seq));
-        System.Buffers.ArrayPool<int>.Shared.Return(seq);
 
         FitPorts(depth);
         for (int e = 0; e < _edges.Count; e++) {
@@ -541,6 +544,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
             edge.Common = _items[from].Parent;
             _levels[_levelOf[edge.Common]].Segments.Add(new Segment { Edge = e, From = from, To = to, Common = true });
         }
+        System.Buffers.ArrayPool<int>.Shared.Return(seq);
         for (int level = 1; level < _levels.Count; level++) {
             Item cluster = _items[_levels[level].Cluster];
             FlowDirection inherited = _levels[_levelOf[cluster.Parent]].Direction;
