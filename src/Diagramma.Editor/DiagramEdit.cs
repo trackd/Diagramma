@@ -30,7 +30,10 @@ public sealed class DiagramEdit {
     public static DiagramEdit Connect(string from, string to, string? kind = null, string? label = null, int? after = null) =>
         new(new("connect") { From = from, To = to, Kind = kind, Label = label, After = after });
 
-    /// <summary>Changes the label of an element or a group; its id stays.</summary>
+    /// <summary>
+    /// Changes the label of an element or a group; its id stays. In a type without links (<see cref="DiagramModel.HasLinks"/>) a name that is
+    /// the text itself changes wherever it is used, and a place that takes only a name gets one: <c>_</c> for each space of a railroad rule.
+    /// </summary>
     /// <param name="id">The element or group.</param>
     /// <param name="label">The new text.</param>
     public static DiagramEdit Rename(string id, string label) => new(new("rename") { Id = id, Label = label });
@@ -55,9 +58,23 @@ public sealed class DiagramEdit {
     public static DiagramEdit SetColors(string id, string? fill = null, string? stroke = null, string? text = null) =>
         new(new("color") { Id = id, Fill = fill, Stroke = stroke, Color = text });
 
-    /// <summary>Deletes an element with its links, or a group. What is in a group stays, but the starts and ends of a state go with it.</summary>
+    /// <summary>Deletes an element with its links, or a group. What is in a group stays, but the starts and ends of a state go with it. In a type
+    /// without links (<see cref="DiagramModel.HasLinks"/>) what is in it goes too, as do the lines that name it.</summary>
     /// <param name="id">The element or group.</param>
     public static DiagramEdit Delete(string id) => new(new("delete") { Id = id });
+
+    /// <summary>Writes a new statement of the same kind behind an element, or in it when it is the root of a tree. For a type without links (<see cref="DiagramModel.HasLinks"/>).</summary>
+    /// <param name="id">The element, whose <see cref="DiagramElement.Actions"/> has <see cref="DiagramElementActions.AddAfter"/>.</param>
+    /// <param name="label">Its text. A value it needs is that of the element before it, or one in the middle.</param>
+    public static DiagramEdit AddAfter(string id, string label) => new(new("addAfter") { Id = id, Label = label });
+
+    /// <summary>Changes places with the one before it, with what is in it and the comments right above it. For a type without links.</summary>
+    /// <param name="id">The element, whose <see cref="DiagramElement.Actions"/> has <see cref="DiagramElementActions.MoveUp"/>.</param>
+    public static DiagramEdit MoveUp(string id) => new(new("moveUp") { Id = id });
+
+    /// <summary>Changes places with the one behind it, with what is in it and the comments right above it. For a type without links.</summary>
+    /// <param name="id">The element, whose <see cref="DiagramElement.Actions"/> has <see cref="DiagramElementActions.MoveDown"/>.</param>
+    public static DiagramEdit MoveDown(string id) => new(new("moveDown") { Id = id });
 
     /// <summary>Changes the text on a link.</summary>
     /// <param name="index">A <see cref="DiagramLink.Index"/>.</param>

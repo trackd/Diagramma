@@ -97,7 +97,9 @@ public sealed partial class EditorEngine : IDisposable {
         JsonOutput json = _json;
         json.Start();
         json.Text("type", Name(model.Type));
-        json.Boolean("editable", model.IsEditable);
+        json.Boolean("editable", model.HasLinks);
+        // Its elements are statements, each with the `actions` it takes.
+        json.Boolean("items", model.IsEditable && !model.HasLinks);
         json.Text("direction", model.Direction switch {
             DiagramDirection.TopToBottom => "TB",
             DiagramDirection.BottomToTop => "BT",
@@ -154,6 +156,8 @@ public sealed partial class EditorEngine : IDisposable {
                 json.Text("group", element.Group);
             json.Span("span", element.Span);
             json.Span("labelSpan", element.LabelSpan);
+            if (element.Actions != DiagramElementActions.None)
+                json.Number("actions", (int)element.Actions);
             json.EndObject();
         }
         json.EndArray();
@@ -219,6 +223,9 @@ public sealed partial class EditorEngine : IDisposable {
             "group" => DiagramEdit.MoveToGroup(id, Text("group"), Text("label")),
             "color" => DiagramEdit.SetColors(id, Text("fill"), Text("stroke"), Text("color")),
             "delete" => DiagramEdit.Delete(id),
+            "addAfter" => DiagramEdit.AddAfter(id, label),
+            "moveUp" => DiagramEdit.MoveUp(id),
+            "moveDown" => DiagramEdit.MoveDown(id),
             "deleteLink" => DiagramEdit.DeleteLink(index),
             "direction" => Direction(Text("direction")) is { } direction ? DiagramEdit.SetDirection(direction) : null,
             "config" => DiagramEdit.SetConfig(Text("key") ?? "", Scalar("value")),

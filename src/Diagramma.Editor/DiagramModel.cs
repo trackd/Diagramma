@@ -13,6 +13,7 @@ public sealed class DiagramModel {
     private DiagramModel(SourceModel source) {
         Type = source.Type.Length > 0 ? source.Document.Type : null;
         IsEditable = source.Editable;
+        HasLinks = source.HasLinks;
         Direction = source.Direction switch {
             "TB" => DiagramDirection.TopToBottom,
             "BT" => DiagramDirection.BottomToTop,
@@ -35,11 +36,15 @@ public sealed class DiagramModel {
     /// <summary>The type of the diagram, or null when the source has none.</summary>
     public DiagramType? Type { get; }
 
-    /// <summary>
-    /// Whether edits can change its elements and links: flowcharts, swimlanes, sequence, class, state and entity relationship diagrams.
-    /// For any other type the lists are empty, and <see cref="DiagramEdit.SetConfig"/> is the one edit there is.
-    /// </summary>
+    /// <summary>Whether edits can change its elements. If not, <see cref="DiagramEdit.SetConfig"/> is the one edit there is.</summary>
     public bool IsEditable { get; }
+
+    /// <summary>
+    /// Whether it has elements that can be linked, grouped and coloured: flowcharts, swimlanes, sequence, class, state and entity
+    /// relationship diagrams. In any other type the elements are the statements that show something, a slice, a task or a node of a
+    /// tree; <see cref="DiagramElement.Group"/> is the one it is in, and <see cref="DiagramElement.Actions"/> says what it takes.
+    /// </summary>
+    public bool HasLinks { get; }
 
     /// <summary>Where the diagram flows; null for a type without a direction and for one that is not editable.</summary>
     public DiagramDirection? Direction { get; }

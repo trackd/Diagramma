@@ -5,12 +5,19 @@ using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Mermaid.Diagrams.State;
+using Diagramma.Mermaid.Diagrams.Usecase;
+using Diagramma.Mermaid.Diagrams.Venn;
+using Diagramma.Mermaid.Diagrams.ZenUml;
 using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor;
 
 /// <summary>A box or a group. <see cref="LabelSpan"/> is empty when the id is what is shown.</summary>
-internal readonly record struct Element(string Id, string Label, string Kind, string? Group, SourceSpan Span, SourceSpan LabelSpan, SyntaxNode Node);
+internal readonly record struct Element(string Id, string Label, string Kind, string? Group, SourceSpan Span, SourceSpan LabelSpan, SyntaxNode Node) {
+    public DiagramElementActions Actions { get; init; }
+    /// <summary>What it is when the type has no elements and links of its own.</summary>
+    public Item Item { get; init; }
+}
 
 /// <summary>A link, message, relation or transition. Its index counts them in the order of the source.</summary>
 internal readonly record struct Link(int Index, string From, string To, string Label, string Kind, SourceSpan Span, SourceSpan OperatorSpan, SourceSpan LabelSpan, SyntaxNode Node);
@@ -20,7 +27,9 @@ internal sealed class SourceModel {
     public MermaidDocument Document { get; }
     public SyntaxNode Diagram { get; }
     public string Type { get; }
-    public bool Editable => Type is "flowchart" or "swimlane" or "sequence" or "class" or "state" or "er";
+    /// <summary>Whether it has elements, groups and links; the elements of any other type are its statements.</summary>
+    public bool HasLinks => Type is "flowchart" or "swimlane" or "sequence" or "class" or "state" or "er";
+    public bool Editable => HasLinks || Elements.Count > 0;
     public string Direction { get; private set; } = "";
     public List<Element> Groups { get; } = [];
     public List<Element> Elements { get; } = [];
@@ -32,15 +41,20 @@ internal sealed class SourceModel {
     private readonly Dictionary<string, int> _elementAt = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _groupAt = new(StringComparer.Ordinal);
 
-    public SourceModel(MermaidDocument document) {
+    /// <param name="document">What was read.</param>
+    /// <param name="forCode">Whether it is for the C# writer: no statements, and an agentflow as the graph its builder makes.</param>
+    public SourceModel(MermaidDocument document, bool forCode = false) {
         Document = document;
         Diagram = DiagramTypes.Diagram(document);
         Type = DiagramTypes.Name(Diagram);
         if (Diagram.IsDefault)
             return;
         Collect(Diagram);
-        if (!Editable && Type != "agentflow")
+        if (!HasLinks && !(forCode && Type == "agentflow")) {
+            if (!forCode)
+                ReadItems();
             return;
+        }
         foreach (SyntaxNode node in Nodes)
             Add(node);
         if (Type is "flowchart" or "swimlane")
@@ -71,6 +85,102 @@ internal sealed class SourceModel {
             Nodes.Add(node);
             Collect(node);
         }
+    }
+
+    private void ReadItems() {
+        Dictionary<string, SyntaxNode>? chosen = Type is "usecase" or "zenuml" ? new(StringComparer.Ordinal) : null;
+        var shared = new HashSet<int>();
+        if (chosen is not null)
+            Choose(chosen, shared);
+        foreach (SyntaxNode node in Nodes) {
+            if (node.Span.IsEmpty || !Items.TryRead(node, out Item item) || (chosen is not null && Identity(node) is { } same && chosen[same] != node))
+                continue;
+            SourceSpan text = Bare(Document.Source, item.Text);
+            string? parent = null;
+            for (SyntaxNode around = Items.Around(node); !item.IsImplied && !around.IsDefault && parent is null; around = around.Parent) {
+                if (Items.TryRead(around, out Item outer))
+                    parent = ItemId(outer.Kind, around);
+            }
+            string label = Items.Text(node) ?? Decode(text.IsEmpty ? item.Id.Of(Document.Source) : text.Of(Document.Source));
+            SourceSpan span = Items.Statement(Document.Source, node, !shared.Contains(node.Index));
+            AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions, Item = item });
+        }
+        if (Type is "treeview" or "ishikawa" or "venn") {
+            // Here a node ends with its line, and what is in it follows.
+            for (int i = Elements.Count - 1; i >= 0; i--) {
+                if (Elements[i].Group is { } inside && (Elements[i].Kind != "text" || IsBelow(Elements[i].Node)) && _elementAt.TryGetValue(inside, out int at) && Elements[at].Span.End < Elements[i].Span.End)
+                    Elements[at] = Elements[at] with { Span = SourceSpan.FromBounds(Elements[at].Span.Start, Elements[i].Span.End) };
+            }
+        }
+        // A move needs one to change places with.
+        var last = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < Elements.Count; i++) {
+            if (Elements[i].Item.IsImplied)
+                continue;
+            string parent = Elements[i].Group ?? "";
+            if (last.TryGetValue(parent, out int before)) {
+                if (!CanSwap(Elements[before], Elements[i]))
+                    (Elements[before], Elements[i]) = (Without(before, DiagramElementActions.MoveDown), Without(i, DiagramElementActions.MoveUp));
+            }
+            else
+                Elements[i] = Without(i, DiagramElementActions.MoveUp);
+            last[parent] = i;
+        }
+        foreach (int i in last.Values)
+            Elements[i] = Without(i, DiagramElementActions.MoveDown);
+    }
+
+    // A text that names its sets can stand anywhere.
+    private static bool IsBelow(SyntaxNode text) {
+        foreach (VennMember _ in text.As<VennText>().Members)
+            return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Every mention of a use case or a participant is a node: the one that declares it stands for it, else the first.
+    /// </summary>
+    private void Choose(Dictionary<string, SyntaxNode> chosen, HashSet<int> shared) {
+        SyntaxNode before = default;
+        foreach (SyntaxNode node in Nodes) {
+            if (Identity(node) is not { } id || node.Span.IsEmpty)
+                continue;
+            if (!chosen.TryGetValue(id, out SyntaxNode known) || (IsDeclared(node) && !IsDeclared(known)))
+                chosen[id] = node;
+            if (Type != "zenuml" || !IsDeclared(node))
+                continue;
+            if (!before.IsDefault && before.Span.Start <= node.Span.Start && !Document.Source.AsSpan(before.Span.Start, node.Span.Start - before.Span.Start).Contains('\n')) {
+                shared.Add(before.Index);
+                shared.Add(node.Index);
+            }
+            before = node;
+        }
+    }
+
+    private static bool IsDeclared(SyntaxNode node) =>
+        node.Kind == SyntaxKind.ZenUmlParticipant ? node.As<ZenUmlParticipant>().IsDeclaration : node.Parent.Kind != SyntaxKind.UsecaseRelation;
+
+    /// <summary>What a mention is of, for the types where a name alone makes an element.</summary>
+    public static string? Identity(SyntaxNode node) => node.Kind switch {
+        SyntaxKind.UsecaseElement => node.As<UsecaseElement>().Id.ToString(),
+        SyntaxKind.ZenUmlParticipant => node.As<ZenUmlParticipant>().GetNameText(),
+        _ => null,
+    };
+
+    private Element Without(int at, DiagramElementActions actions) => Elements[at] with { Actions = Elements[at].Actions & ~actions };
+
+    private bool CanSwap(Element first, Element second) =>
+        (first.Actions & DiagramElementActions.MoveDown) != 0 && (second.Actions & DiagramElementActions.MoveUp) != 0 && first.Span.End <= second.Span.Start
+        && (first.Kind == second.Kind || (Type is "architecture" or "block" or "c4" && first.Kind != "link" && second.Kind != "link"));
+
+    private static string ItemId(string kind, SyntaxNode node) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{kind}@{node.Span.Start}");
+
+    /// <summary>A text without the spaces and the quotes around it.</summary>
+    public static SourceSpan Bare(string source, SourceSpan span) {
+        ReadOnlySpan<char> text = span.Of(source);
+        int start = span.Start + text.Length - text.TrimStart().Length;
+        text = text.Trim();
+        return text.Length > 1 && text[0] is '"' or '\'' && text[^1] == text[0] ? new(start + 1, text.Length - 2) : new(start, text.Length);
     }
 
     private void Add(SyntaxNode node) {

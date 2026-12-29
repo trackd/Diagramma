@@ -67,7 +67,8 @@ public sealed class DrawingTests {
         JsonElement model = Page.Model(source);
         Assert.Equal(type, model.Text("type"));
         Assert.Equal(editable, model.GetProperty("editable").GetBoolean());
-        Assert.Equal(editable ? "A,B" : "", string.Join(',', model.GetProperty("elements").EnumerateArray().Select(element => element.Text("id"))));
+        Assert.Equal(editable ? "A,B" : type == "pie" ? "slice@4" : "", string.Join(',', model.GetProperty("elements").EnumerateArray().Select(element => element.Text("id"))));
+        Assert.Equal(type == "pie", model.GetProperty("items").GetBoolean());
         Assert.Equal(editable ? 1 : 0, model.GetProperty("links").GetArrayLength());
     }
 

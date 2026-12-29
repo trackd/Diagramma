@@ -40,7 +40,7 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
     protected virtual (string Before, string After) IdBetween => ("", "[\"");
 
     public static string Write(MermaidDocument document, CSharpCode code) {
-        var model = new SourceModel(document);
+        var model = new SourceModel(document, forCode: true);
         CSharpDiagram? diagram = model.Type switch {
             "flowchart" or "swimlane" => new CSharpFlowchart(model, code),
             "sequence" => new CSharpSequence(model, code),

@@ -84,6 +84,8 @@ public sealed class DiagramEditor : IDisposable {
             return config.Finish();
         }
         var model = new SourceModel(document);
+        if (!model.HasLinks && model.Editable)
+            return ItemEdit.Run(model, request, _reader.Parse, Errors);
         if (request is { Op: "group", Label: { } title } && (string.IsNullOrEmpty(request.Group) || !model.TryFindGroup(request.Group, out _))) {
             // A new group: it is made first, and found by its place.
             (string made, SourceSpan name) = Run(model, new("add") { Kind = "group", Label = title, Id = request.Group });
