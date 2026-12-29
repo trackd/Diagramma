@@ -24,8 +24,8 @@ public sealed class C4BetaMinimaTests {
         Assert.True(gap >= (spacing / 2f) - 0.1f, $"The gap is {gap}.");
         Assert.Equal(14, graph.Boxes[0].Text.Font.Size);
         Assert.Equal(14, graph.Boxes[1].Text.Font.Size);
-        Assert.Single(graph.Boxes[0].Text.Lines);
-        Assert.Single(graph.Boxes[1].Text.Lines);
+        Assert.Single(graph.Boxes[0].Text.Lines.ToArray());
+        Assert.Single(graph.Boxes[1].Text.Lines.ToArray());
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -108,7 +108,7 @@ public sealed class C4BetaMinimaTests {
             Assert.True(person.Width >= 99.36f, "The person head's diameter remains a geometric minimum.");
             Assert.True(direction == "BT" ? person.Center.Y > api.Y : person.Center.Y < api.Y);
             Assert.Equal(14, graph.Boxes[i].Text.Font.Size);
-            Assert.Single(graph.Boxes[i].Text.Lines);
+            Assert.Single(graph.Boxes[i].Text.Lines.ToArray());
             Assert.True(person.Width >= graph.Boxes[i].LabelSize.X + options.Padding * 4 - 0.1f);
         }
         Assert.Empty(document.Diagnostics.ToArray());

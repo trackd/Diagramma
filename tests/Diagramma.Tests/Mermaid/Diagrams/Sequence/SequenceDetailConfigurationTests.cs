@@ -229,7 +229,7 @@ public sealed class SequenceDetailConfigurationTests {
         // Mermaid 13 wraps a label between neighbouring columns at the span less wrapPadding each side (diagram-sequence
         // layout/geometry.ts messageWrap, #1239): 13.0.0 draws "Hello Bob, how are you" / "today?".
         var chart = Lower(Init("\"wrap\": true", "sequenceDiagram\nA->>B: Hello Bob, how are you today?"), DiagramTheme.Mermaid13, out _);
-        Assert.Equal(["Hello Bob, how are you", "today?"], chart.Items.Single().Text!.Lines.Select(line => line.Text));
+        Assert.Equal(["Hello Bob, how are you", "today?"], chart.Items.Single().Text!.Lines.ToArray().Select(line => line.Text));
     }
     [Fact]
     public void ZeroFrameMargins_KeepHeaderAndMessageRowsDistinct() {

@@ -997,7 +997,7 @@ public sealed class FlowchartPixelTests {
         const string source = "flowchart TD\nA[Read a record from the external archive]";
         FlowchartPixelLowering normal = Lower(source, out _, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic } });
         FlowchartPixelLowering narrow = Lower(source, out _, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, WrapWidth = 45 });
-        Assert.Equal(["Read a record", "from the", "external archive"], normal.Boxes[0].Text.Lines.Select(line => line.Text));
+        Assert.Equal(["Read a record", "from the", "external archive"], normal.Boxes[0].Text.Lines.ToArray().Select(line => line.Text));
         Assert.True(narrow.Boxes[0].Text.Lines.Count > normal.Boxes[0].Text.Lines.Count);
     }
 

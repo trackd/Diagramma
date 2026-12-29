@@ -1930,7 +1930,7 @@ public sealed class EventModelingTests {
         var face = new TestFont();
         var font = new LabelFont { Face = face, Size = 20 };
         var text = new PixelText("AVX".AsMemory(), font, 12, false, breakLongWords: true);
-        Assert.Equal(new[] { "AV", "X" }, text.Lines.Select(line => line.Text));
+        Assert.Equal(new[] { "AV", "X" }, text.Lines.ToArray().Select(line => line.Text));
         Assert.Equal(12, text.Lines[0].Width);
     }
 
@@ -1949,7 +1949,7 @@ public sealed class EventModelingTests {
     public void Data_WrapsAtMermaidBreakOpportunities(string value, int width, string[] expected) {
         var font = new LabelFont { Kind = LabelFontKind.Monospace, Face = new DataWrappingFont() };
         var text = new PixelText(value.AsMemory(), font, width, false, breakLongWords: true, javascriptWhitespace: true, mermaidData: true);
-        Assert.Equal(expected, text.Lines.Select(line => line.Text));
+        Assert.Equal(expected, text.Lines.ToArray().Select(line => line.Text));
     }
 
     [Fact]
@@ -1982,12 +1982,12 @@ public sealed class EventModelingTests {
         string source = new("ordinary text".ToCharArray());
         var font = new LabelFont();
         var whole = new PixelText(source.AsMemory(), font, float.PositiveInfinity, false);
-        Assert.Same(source, Assert.Single(whole.Lines).Text);
+        Assert.Same(source, Assert.Single(whole.Lines.ToArray()).Text);
 
         string withPadding = "prefix  first line\n second line  suffix";
         ReadOnlyMemory<char> slice = withPadding.AsMemory(6, withPadding.Length - 12);
         var sliced = new PixelText(slice, font, float.PositiveInfinity, false);
-        Assert.Equal(["first line", "second line"], sliced.Lines.Select(line => line.Text));
+        Assert.Equal(["first line", "second line"], sliced.Lines.ToArray().Select(line => line.Text));
     }
 
     [Fact]

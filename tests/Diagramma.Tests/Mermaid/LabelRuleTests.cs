@@ -233,10 +233,10 @@ public sealed partial class LabelRuleTests {
     [Fact]
     public void BreakHints_LeaveTheWordsOfAPart() {
         PixelText Wrapped(string text, bool literal = false) => new(text.AsMemory(), new LabelFont(), 40, false, literal: literal);
-        Assert.Equal(["co-", "operate"], Wrapped("co\u00adoperate").Lines.Select(static line => line.Text));
+        Assert.Equal(["co-", "operate"], Wrapped("co\u00adoperate").Lines.ToArray().Select(static line => line.Text));
         Assert.Equal("cooperate", Wrapped("co\u00adoperate").Whole);
-        Assert.Equal(["request\u200b", "handler"], Wrapped("request\u200bhandler").Lines.Select(static line => line.Text));
-        Assert.Equal("co\u00adoperate", Assert.Single(Wrapped("co\u00adoperate", literal: true).Lines).Text);
+        Assert.Equal(["request\u200b", "handler"], Wrapped("request\u200bhandler").Lines.ToArray().Select(static line => line.Text));
+        Assert.Equal("co\u00adoperate", Assert.Single(Wrapped("co\u00adoperate", literal: true).Lines.ToArray()).Text);
     }
 
     /// <summary>A long chain of soft hyphens is not gone through to its end for each of its lines.</summary>

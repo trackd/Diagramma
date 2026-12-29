@@ -72,7 +72,7 @@ public sealed class ClassNamespaceCompatibilityTests {
                 var box = graph.Boxes[index];
                 if (!box.IsCluster)
                     continue;
-                Assert.Equal(box.Label, Assert.Single(box.Text.Lines).Text);
+                Assert.Equal(box.Label, Assert.Single(box.Text.Lines.ToArray()).Text);
                 Assert.True(graph.Graph.Items[index].Width >= box.Text.Size.X, box.Label);
             }
         }

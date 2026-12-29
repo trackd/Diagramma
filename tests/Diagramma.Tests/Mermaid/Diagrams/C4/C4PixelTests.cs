@@ -597,7 +597,7 @@ public sealed class C4PixelTests {
             float t = side.LengthSquared() == 0 ? 0 : Math.Clamp(Vector2.Dot(start - previous, side) / side.LengthSquared(), 0, 1);
             return Vector2.Distance(start, previous + (side * t));
         }).Min() < 0.1f);
-        Assert.All(drawing.Labels.Where(label => person.Text.Lines.Any(line => line.Text == label.Value)),
+        Assert.All(drawing.Labels.Where(label => person.Text.Lines.ToArray().Any(line => line.Text == label.Value)),
             label => Assert.True(label.Y >= person.Outline.Min(point => point.Y) && label.Y <= person.Outline.Max(point => point.Y)));
     }
 

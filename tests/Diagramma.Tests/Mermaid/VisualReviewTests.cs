@@ -101,7 +101,7 @@ public sealed class VisualReviewTests {
         Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }, null, out _, out _, out var sequence));
         var frame = Assert.Single(sequence.Frames);
         // Mermaid 13 keeps it on one line: the A to C message gives the loop a 400 px reach (layout/rows.ts titleOf).
-        Assert.Single(frame.Label!.Lines);
+        Assert.Single(frame.Label!.Lines.ToArray());
         Assert.Equal(35, frame.TagHeight);
         var message = Assert.Single(sequence.Items, item => item.Kind == SequencePixelLowering.ItemKind.Message);
         Assert.True(message.Min.Y >= frame.Top + 5 + frame.Label.Size.Y + 5);

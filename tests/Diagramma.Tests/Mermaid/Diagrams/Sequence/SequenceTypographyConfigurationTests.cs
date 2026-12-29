@@ -110,7 +110,7 @@ public sealed class SequenceTypographyConfigurationTests {
         foreach (var theme in Themes) {
             var (chart, _, labels) = Lower(Init(settings, body), theme);
             Assert.True(chart.Columns[0].Text.Lines.Count > 1);
-            Assert.All(chart.Columns[0].Text.Lines, line => Assert.Equal(chart.Columns[0].Text.Font.Measure(line.Text, true), line.Width, 2));
+            Assert.All(chart.Columns[0].Text.Lines.ToArray(), line => Assert.Equal(chart.Columns[0].Text.Font.Measure(line.Text, true), line.Width, 2));
             var message = chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Message);
             var note = chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Note);
             Assert.True(message.Text!.Lines.Count > 1);
@@ -140,7 +140,7 @@ public sealed class SequenceTypographyConfigurationTests {
             var (chart, scene, labels) = Lower(Init("\"fontFamily\":\"Host Sequence Sans\",\"fontSize\":24"), theme, face);
             Assert.Equal([face.Family], face.Requests);
             Assert.All(labels, label => Assert.Same(face, label.FontFace));
-            Assert.All(chart.Columns[0].Text.Lines, line => Assert.Equal(face.Measure(line.Text, 24, LabelDecoration.None), line.Width, 2));
+            Assert.All(chart.Columns[0].Text.Lines.ToArray(), line => Assert.Equal(face.Measure(line.Text, 24, LabelDecoration.None), line.Width, 2));
             Assert.Contains(face.Family, FlatSvg.EncodeToString(scene, new RasterOptions()));
             scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
             Assert.True(face.RasterCalls >= labels.Length);
@@ -155,7 +155,7 @@ public sealed class SequenceTypographyConfigurationTests {
             var note = chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Note);
             Assert.Equal(LabelFontKind.Sans, message.Text!.Font.Kind);
             Assert.Equal(LabelFontKind.Monospace, note.Text!.Font.Kind);
-            foreach (var line in chart.Columns[0].Text.Lines.Concat(note.Text.Lines))
+            foreach (var line in chart.Columns[0].Text.Lines.ToArray().Concat(note.Text.Lines.ToArray()))
                 Assert.All(labels.Where(label => label.Value == line.Text), label => Assert.Contains("Liberation Mono", label.FontFamily));
             foreach (var line in message.Text.Lines)
                 Assert.Contains("Liberation Sans", Assert.Single(labels.Where(label => label.Value == line.Text)).FontFamily);

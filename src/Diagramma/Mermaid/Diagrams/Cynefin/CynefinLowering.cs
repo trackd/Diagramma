@@ -12,7 +12,7 @@ internal static class CynefinLowering {
 
     private readonly record struct Item(PixelText Text, SourceSpan Span, string Whole) {
         internal Vector2 Size => Text.Size;
-        internal List<(string Text, float Width)> Lines => Text.Lines;
+        internal TextLines Lines => Text.Lines;
     }
     private static readonly string[] s_names = ["Complex", "Complicated", "Clear", "Chaotic", "Confusion"];
     private static readonly string[] s_ids = ["complex", "complicated", "clear", "chaotic", "confusion"];

@@ -545,9 +545,9 @@ public sealed partial class PixelScene {
             _parts[i] = map(_parts[i]);
     }
 
-    /// <summary>Gives each label with a link the one <paramref name="map"/> keeps for it. The array may be another scene's too, so it is copied first.</summary>
+    /// <summary>Gives each label with a link the one <paramref name="map"/> keeps for it. The array may be another scene's too, so it is copied first, unless the pool lent it to this one.</summary>
     internal void MapLabelLinks<TState>(TState state, Func<PixelScene, TState, GeometryLabel, LabelLink?> map) {
-        bool copied = false;
+        bool copied = _pooledLabels;
         for (int i = 0; i < _labelCount; i++) {
             if (_labels[i].Link is not { } link || map(this, state, _labels[i]) is var kept && kept == link)
                 continue;

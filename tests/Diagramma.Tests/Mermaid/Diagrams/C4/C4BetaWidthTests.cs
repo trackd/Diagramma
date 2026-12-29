@@ -39,7 +39,7 @@ public sealed class C4BetaWidthTests {
         var text = Assert.Single(graph.Boxes).Text;
         Assert.Equal(font.Family, text.Font.Family);
         Assert.Equal(17.5f, text.Font.Size);
-        Assert.Equal(word, string.Concat(text.Lines.Select(line => line.Text)));
+        Assert.Equal(word, string.Concat(text.Lines.ToArray().Select(line => line.Text)));
         var boundaries = StringInfo.ParseCombiningCharacters(word).Append(word.Length).ToHashSet();
         int at = 0;
         foreach (var line in text.Lines) {

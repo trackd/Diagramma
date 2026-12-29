@@ -7,7 +7,7 @@ namespace Diagramma.Layout.Pixels;
 internal sealed partial class PixelText {
     private readonly LabelFont _font;
     private readonly float _lineHeight;
-    private readonly List<(string Text, float Width)> _lines;
+    private readonly TextLines _lines;
     // The lines, of the first 64, that a break inside a word parts from the line before: no blank stood between them.
     private readonly ulong _inWord;
 
@@ -19,7 +19,7 @@ internal sealed partial class PixelText {
     /// <summary>The measured block: the widest line by all lines.</summary>
     internal Vector2 Size { get; }
     internal LabelFont Font => _font;
-    internal List<(string Text, float Width)> Lines => _lines;
+    internal TextLines Lines => _lines;
 
     /// <param name="text">The text; <c>\n</c> breaks lines.</param>
     /// <param name="font">The font it is measured with.</param>
@@ -40,36 +40,39 @@ internal sealed partial class PixelText {
         // A label on one line that does not wrap, as most are, needs a list of one rather than four; one that breaks or wraps
         // grows as before.
         bool single = !text.Span.Contains('\n');
-        _lines = null!;
+        List<(string Text, float Width)>? lines = null;
         float widest = 0;
         // A soft hyphen or a zero-width space in a word is a place to break it, in every label.
         bool hints = !literal && text.Span.IndexOfAny('\u00ad', '\u200b') >= 0;
         if (hints)
-            _lines = new HintedLines(text.ToString().Replace("\u00ad", "", StringComparison.Ordinal).Replace('\n', ' ').Trim());
+            lines = new HintedLines(text.ToString().Replace("\u00ad", "", StringComparison.Ordinal).Replace('\n', ' ').Trim());
         foreach (Range range in text.Span.Split('\n')) {
             ReadOnlyMemory<char> rest = text[range];
             ReadOnlySpan<char> left = preserveWhitespace ? rest.Span : javascriptWhitespace ? JavaScriptWhitespace.TrimStart(rest.Span) : rest.Span.TrimStart();
             ReadOnlySpan<char> trimmed = preserveWhitespace ? left : javascriptWhitespace ? JavaScriptWhitespace.TrimEnd(left) : left.TrimEnd();
             rest = rest.Slice(rest.Length - left.Length, trimmed.Length);
             if (mermaidData || hints) {
-                _lines ??= [];
-                AppendMermaidData(rest, wrap, bold, splitWords: mermaidData || breakLongWords, ref widest);
+                AppendMermaidData(lines ??= [], rest, wrap, bold, splitWords: mermaidData || breakLongWords, ref widest);
                 continue;
             }
             do {
                 int length = Fit(rest.Span, wrap, bold, breakLongWords, javascriptWhitespace, breakAtCommas, breakInWords, out float width);
-                _lines ??= single && length == rest.Length ? new(1) : [];
-                _lines.Add((Line(rest[..length]), width));
                 widest = MathF.Max(widest, width);
+                if (single && lines is null && length == rest.Length) {
+                    _lines = new(Line(rest), width);
+                    break;
+                }
+                (lines ??= []).Add((Line(rest[..length]), width));
                 rest = rest[length..];
                 left = javascriptWhitespace ? JavaScriptWhitespace.TrimStart(rest.Span) : rest.Span.TrimStart();
-                if (left.Length == rest.Length && !rest.IsEmpty && _lines.Count < 64)
-                    _inWord |= 1UL << _lines.Count;
+                if (left.Length == rest.Length && !rest.IsEmpty && lines.Count < 64)
+                    _inWord |= 1UL << lines.Count;
                 rest = rest[(rest.Length - left.Length)..];
             }
             while (!rest.IsEmpty);
         }
-        _lines ??= [];
+        if (lines is not null)
+            _lines = new(lines);
         Size = new(widest, _lines.Count * _lineHeight);
     }
 
@@ -81,7 +84,7 @@ internal sealed partial class PixelText {
     /// <summary>All of it on one line.</summary>
     internal string Whole {
         get {
-            if (_lines is HintedLines hinted)
+            if (_lines.Several is HintedLines hinted)
                 return hinted.Whole;
             if (_lines.Count == 0)
                 return string.Empty;
@@ -91,7 +94,7 @@ internal sealed partial class PixelText {
             foreach (var line in _lines)
                 length = checked(length + line.Text.Length);
             return string.Create(length, (_lines, _inWord), static (destination, state) => {
-                (List<(string Text, float Width)> lines, ulong inWord) = state;
+                (TextLines lines, ulong inWord) = state;
                 int at = 0;
                 for (int i = 0; i < lines.Count; i++) {
                     if (i > 0 && (i >= 64 || (inWord >> i & 1) == 0))
@@ -104,7 +107,7 @@ internal sealed partial class PixelText {
         }
     }
 
-    private void AppendMermaidData(ReadOnlyMemory<char> text, float wrap, bool bold, bool splitWords, ref float widest) {
+    private void AppendMermaidData(List<(string Text, float Width)> lines, ReadOnlyMemory<char> text, float wrap, bool bold, bool splitWords, ref float widest) {
         ReadOnlySpan<char> line = text.Span;
         int at = 0, bodyStart = 0, bodyEnd = 0, prefixLength = 0;
         float width = 0;
@@ -135,7 +138,7 @@ internal sealed partial class PixelText {
                     }
                 }
                 if (!fits && width > 0) {
-                    EmitMermaidData(text[bodyStart..bodyEnd], prefix, prefixLength, true, bold, ref widest);
+                    EmitMermaidData(lines, text[bodyStart..bodyEnd], prefix, prefixLength, true, bold, ref widest);
                     prefixLength = 0;
                     at += leadLength;
                     bodyStart = bodyEnd = at;
@@ -154,7 +157,7 @@ internal sealed partial class PixelText {
                         ReadOnlySpan<char> cluster = line.Slice(cursor, length);
                         float advance = MeasureMermaidData(cluster, bold);
                         if (cursor > chunk && advance > 0 && !JavaScriptWhitespace.IsSpace(cluster[0]) && chunkWidth + advance > wrap) {
-                            EmitMermaidData(text[chunk..cursor], null, 0, true, bold, ref widest);
+                            EmitMermaidData(lines, text[chunk..cursor], null, 0, true, bold, ref widest);
                             chunk = cursor;
                             chunkWidth = 0;
                         }
@@ -171,7 +174,7 @@ internal sealed partial class PixelText {
                 }
                 at = end;
             }
-            EmitMermaidData(text[bodyStart..bodyEnd], prefix, prefixLength, false, bold, ref widest);
+            EmitMermaidData(lines, text[bodyStart..bodyEnd], prefix, prefixLength, false, bold, ref widest);
         }
         finally {
             if (prefix is not null)
@@ -179,7 +182,7 @@ internal sealed partial class PixelText {
         }
     }
 
-    private void EmitMermaidData(ReadOnlyMemory<char> text, char[]? prefix, int prefixLength, bool broken, bool bold, ref float widest) {
+    private void EmitMermaidData(List<(string Text, float Width)> lines, ReadOnlyMemory<char> text, char[]? prefix, int prefixLength, bool broken, bool bold, ref float widest) {
         if (prefixLength > 0) {
             ReadOnlySpan<char> prefixText = JavaScriptWhitespace.TrimStart(prefix.AsSpan(0, prefixLength));
             if (text.IsEmpty)
@@ -195,7 +198,7 @@ internal sealed partial class PixelText {
             prefixLength = JavaScriptWhitespace.TrimEnd(prefix.AsSpan(0, prefixLength)).Length;
         string line = FinishMermaidData(text, prefix, prefixLength, broken);
         float width = _font.Measure(line.AsSpan(), bold);
-        _lines.Add((line, width));
+        lines.Add((line, width));
         widest = MathF.Max(widest, width);
     }
 

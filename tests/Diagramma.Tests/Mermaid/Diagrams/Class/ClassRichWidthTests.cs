@@ -65,7 +65,7 @@ public sealed class ClassRichWidthTests {
         var font = new PixelLayoutOptions().Font;
         var text = new PixelText(runs, font, 90, false, breakLongWords: true);
         Assert.True(text.Lines.Count > 2);
-        Assert.Equal(original, string.Concat(text.Lines.Select(line => line.Text)));
+        Assert.Equal(original, string.Concat(text.Lines.ToArray().Select(line => line.Text)));
         var boundaries = StringInfo.ParseCombiningCharacters(original).Append(original.Length).ToHashSet();
         int offset = 0;
         foreach (var line in text.Lines) {
@@ -112,7 +112,7 @@ public sealed class ClassRichWidthTests {
         string value = new('W', 10);
         List<PixelTextLine> runs = [new([new(value, LabelDecoration.Italic)])];
         var text = new PixelText(runs, new PixelLayoutOptions().Font, 300, false, breakLongWords: true);
-        Assert.Same(value, Assert.Single(text.Lines).Text);
+        Assert.Same(value, Assert.Single(text.Lines.ToArray()).Text);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class ClassRichWidthTests {
         string value = new('W', 100);
         List<PixelTextLine> runs = [new([new(value, LabelDecoration.Italic)])];
         var text = new PixelText(runs, new PixelLayoutOptions().Font, 100, false);
-        Assert.Equal(value, Assert.Single(text.Lines).Text);
+        Assert.Equal(value, Assert.Single(text.Lines.ToArray()).Text);
         Assert.True(text.Size.X > 100);
     }
 
@@ -130,8 +130,8 @@ public sealed class ClassRichWidthTests {
         List<PixelTextLine> runs = [new([new(value, LabelDecoration.Italic)], 0)];
         var text = new PixelText(runs, new PixelLayoutOptions().Font, 100, false, breakLongWords: true);
         Assert.StartsWith("• ", text.Lines[0].Text);
-        Assert.Equal(value, string.Concat(text.Lines.Select(line => line.Text)).Replace("• ", "", StringComparison.Ordinal));
-        Assert.Single(text.Lines, line => line.Text.Contains('•'));
+        Assert.Equal(value, string.Concat(text.Lines.ToArray().Select(line => line.Text)).Replace("• ", "", StringComparison.Ordinal));
+        Assert.Single(text.Lines.ToArray(), line => line.Text.Contains('•'));
         Assert.InRange(text.Size.X, 0, 100.1f);
     }
 
@@ -141,7 +141,7 @@ public sealed class ClassRichWidthTests {
     public void AClusterWiderThanTheLimit_RemainsWholeAndMakesProgress(string value) {
         List<PixelTextLine> runs = [new([new(value, LabelDecoration.Italic)])];
         var text = new PixelText(runs, new PixelLayoutOptions().Font, 1, false, breakLongWords: true);
-        Assert.Equal(value, Assert.Single(text.Lines).Text);
+        Assert.Equal(value, Assert.Single(text.Lines.ToArray()).Text);
         Assert.True(text.Size.X > 1);
     }
 

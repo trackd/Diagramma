@@ -127,7 +127,7 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
     }
 
     // A pooled graph gives them back when it is disposed: a large one has megabytes of them, for the length of one drawing.
-    private readonly RecordBuffer<Item> _items = new(once: pooled);
+    private readonly RecordBuffer<Item> _items = new(once: pooled, rents: pooled);
     private readonly List<Edge> _edges = [];
     private readonly List<Vector2> _routes = [];
     private readonly List<Vector2> _local = [];

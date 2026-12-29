@@ -88,7 +88,7 @@ public sealed class SequenceConfigurationTests {
             Assert.Equal(310, chart.Columns[1].X - chart.Columns[0].X, 2);
             var wrapped = Lower(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true", "sequenceDiagram\nparticipant A as one two three four five\nA->>A: hi"), theme, out _);
             Assert.True(wrapped.Columns[0].Text.Lines.Count > 1);
-            Assert.All(wrapped.Columns[0].Text.Lines, line => Assert.InRange(line.Width, 0, 60));
+            Assert.All(wrapped.Columns[0].Text.Lines.ToArray(), line => Assert.InRange(line.Width, 0, 60));
         }
     }
     [Fact]
@@ -108,7 +108,7 @@ public sealed class SequenceConfigurationTests {
         foreach (var theme in Themes) {
             var disabled = Lower(Init("\"wrap\": false, \"mirrorActors\": false, \"showSequenceNumbers\": false", body), theme, out var one);
             var enabled = Lower(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true, \"mirrorActors\": true, \"showSequenceNumbers\": true", body), theme, out var two);
-            Assert.Single(disabled.Columns[0].Text.Lines);
+            Assert.Single(disabled.Columns[0].Text.Lines.ToArray());
             Assert.True(enabled.Columns[0].Text.Lines.Count > 1);
             Assert.All(disabled.Items, item => Assert.Null(item.Number));
             // Mermaid 13 draws a number in its own badge in every theme (diagram-sequence render/arrows.ts `sequenceNumber`).
@@ -219,7 +219,7 @@ public sealed class SequenceConfigurationTests {
         const string body = "sequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage";
         foreach (var theme in Themes) {
             var chart = Lower(Init("\"width\": 0, \"wrapPadding\": 0, \"actorMargin\": 0", body), theme, out _);
-            Assert.All(chart.Columns, column => Assert.Single(column.Text.Lines));
+            Assert.All(chart.Columns, column => Assert.Single(column.Text.Lines.ToArray()));
             Assert.InRange(chart.Items[0].Text!.Lines.Count, 1, 2);
         }
     }

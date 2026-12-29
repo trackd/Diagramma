@@ -57,7 +57,7 @@ public sealed class MindmapNarrowLayoutTests {
         Assert.True(actual.Size.X > 100);
         var node = Assert.Single(actual.Graph.Boxes, box => box.Id == "a");
         Assert.Equal(token, node.Label);
-        Assert.Equal(token, Assert.Single(node.Text.Lines).Text);
+        Assert.Equal(token, Assert.Single(node.Text.Lines.ToArray()).Text);
         Assert.Equal(modern ? 14 : 16, node.Text.Font.Size);
     }
 
@@ -68,7 +68,7 @@ public sealed class MindmapNarrowLayoutTests {
         var node = Assert.Single(Render("mindmap\nroot[Root]\n  a[" + token + "]\n  b[Other content]", true, 100).Graph.Boxes, box => box.Id == "a");
         Assert.Equal(token, node.Label);
         Assert.True(node.Text.Lines.Count > 1);
-        Assert.Equal(token, string.Concat(node.Text.Lines.Select(static line => line.Text)));
+        Assert.Equal(token, string.Concat(node.Text.Lines.ToArray().Select(static line => line.Text)));
     }
 
     [Theory]
@@ -93,7 +93,7 @@ public sealed class MindmapNarrowLayoutTests {
         var actual = Render(source, modern, 300);
         Assert.All(actual.Graph.Boxes, box => {
             // A word wider than the cap is retained, as in ordinary text wrapping.
-            Assert.All(box.Text.Lines, line => Assert.True(line.Width <= 120 || !line.Text.Contains(' ', StringComparison.Ordinal)));
+            Assert.All(box.Text.Lines.ToArray(), line => Assert.True(line.Width <= 120 || !line.Text.Contains(' ', StringComparison.Ordinal)));
             Assert.Contains(box.Id + "[", box.SourceSpan!.Value.Of(source).ToString(), StringComparison.Ordinal);
         });
         AssertNoNodeOverlap(actual.Scene);
@@ -112,7 +112,7 @@ public sealed class MindmapNarrowLayoutTests {
         Assert.Same(host.Face, plan.IconFace);
         Assert.Equal(LabelDecoration.Bold, plan.Style.Decoration);
         Assert.Equal(modern ? 14 : 16, plan.Text.Font.Size);
-        Assert.All(plan.Text.Lines, line => Assert.Equal(plan.Text.Font.Measure(line.Text, true), line.Width));
+        Assert.All(plan.Text.Lines.ToArray(), line => Assert.Equal(plan.Text.Font.Measure(line.Text, true), line.Width));
         AssertNoNodeOverlap(actual.Scene);
     }
 

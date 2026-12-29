@@ -52,7 +52,7 @@ public sealed class C4WrappingTests {
         var actual = Draw(context, Init("\"wrap\":" + scoped.ToString().ToLowerInvariant()), modern);
         Assert.Equal(scoped, actual.Graph.Boxes[1].LabelSize.Y > baseline.Graph.Boxes[1].LabelSize.Y);
         Assert.Equal(baseline.Graph.Boxes[0].LabelSize, actual.Graph.Boxes[0].LabelSize);
-        Assert.Single(actual.Graph.Lines[0].Text!.Lines);
+        Assert.Single(actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray());
         Assert.Empty(actual.Document.Diagnostics.ToArray());
     }
 
@@ -66,7 +66,7 @@ public sealed class C4WrappingTests {
         var baseline = Draw(context, Init("\"wrap\":true"), true);
         var actual = Draw(context, Init("\"wrap\":true", value), true);
         Assert.Equal(baseline.Graph.Boxes[1].LabelSize, actual.Graph.Boxes[1].LabelSize);
-        Assert.Single(actual.Graph.Lines[0].Text!.Lines);
+        Assert.Single(actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray());
         var warning = Assert.Single(actual.Document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(value, actual.Document.Text(warning.Span).ToString());
@@ -93,7 +93,7 @@ public sealed class C4WrappingTests {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  wrap: false\n  c4:\n    wrap: true\n---\n" + Init("\"wrap\":true", "null")).Replace("\n", newline, StringComparison.Ordinal);
         var actual = Draw(context, source, true);
-        Assert.Single(actual.Graph.Lines[0].Text!.Lines);
+        Assert.Single(actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray());
         Assert.Contains(actual.Builder.Labels, label => label.Value == Long);
         Assert.Equal(source, actual.Document.SourceText);
         Assert.Empty(actual.Document.Diagnostics.ToArray());
@@ -119,7 +119,7 @@ public sealed class C4WrappingTests {
         using var context = new MermaidParserContext();
         string source = ("---\nconfig:\n  c4:\n    wrap: false\n---\n" + Init("\"wrap\":null")).Replace("\n", newline, StringComparison.Ordinal);
         var actual = Draw(context, source, true);
-        Assert.Single(actual.Graph.Lines[0].Text!.Lines);
+        Assert.Single(actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray());
         var metrics = C4Configuration.C4Geometry(actual.Document);
         Assert.False(metrics.WrapElements);
         Assert.False(metrics.WrapOthers);
@@ -167,7 +167,7 @@ public sealed class C4WrappingTests {
             Assert.True(item.Left >= items[item.Parent].Left && item.Right <= items[item.Parent].Right);
             Assert.True(item.Top >= items[item.Parent].Top && item.Bottom <= items[item.Parent].Bottom);
         }
-        Assert.Equal(Long, string.Join(' ', actual.Graph.Lines[0].Text!.Lines.Select(line => line.Text)));
+        Assert.Equal(Long, string.Join(' ', actual.Graph.Lines.ToArray()[0].Text!.Lines.ToArray().Select(line => line.Text)));
         var scene = MermaidDiagram.Arrange(actual.Document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, WrapWidth = 100 });
         Assert.NotNull(scene);
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));

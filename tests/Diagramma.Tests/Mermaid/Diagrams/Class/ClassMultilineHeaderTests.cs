@@ -22,7 +22,7 @@ public sealed class ClassMultilineHeaderTests {
         var document = context.Parse(source);
         var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(modern)));
         var box = Assert.Single(graph.Boxes);
-        Assert.Equal(new[] { "First", "Second" }, box.Text.Lines.Select(line => line.Text));
+        Assert.Equal(new[] { "First", "Second" }, box.Text.Lines.ToArray().Select(line => line.Text));
         if (members) {
             Assert.Equal(2, box.Sections.Count);
             Assert.Equal("field", Assert.Single(Assert.Single(box.Sections[0])));
@@ -58,7 +58,7 @@ public sealed class ClassMultilineHeaderTests {
         foreach (bool modern in new[] { false, true }) {
             var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(modern)));
             var box = Assert.Single(graph.Boxes);
-            Assert.Equal(expected, string.Join('\n', box.Text.Lines.Select(line => line.Text)));
+            Assert.Equal(expected, string.Join('\n', box.Text.Lines.ToArray().Select(line => line.Text)));
             Assert.Equal("field", Assert.Single(Assert.Single(box.Sections[0])));
             Assert.Equal("+run()", Assert.Single(Assert.Single(box.Sections[1])));
         }
@@ -74,7 +74,7 @@ public sealed class ClassMultilineHeaderTests {
         var document = context.Parse("classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n}\n" + statement);
         var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(true)));
         var box = Assert.Single(graph.Boxes, item => item.Id == "A");
-        Assert.Equal(expected, string.Join('\n', box.Text.Lines.Select(line => line.Text)));
+        Assert.Equal(expected, string.Join('\n', box.Text.Lines.ToArray().Select(line => line.Text)));
         Assert.Equal("field", Assert.Single(Assert.Single(box.Sections[0])));
         Assert.DoesNotContain(box.Sections.SelectMany(section => section).SelectMany(row => row), text => text is "First" or "Second");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -88,7 +88,7 @@ public sealed class ClassMultilineHeaderTests {
         var document = context.Parse("classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n+run()\n}\n<<service>> A");
         var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(modern)));
         var box = Assert.Single(graph.Boxes);
-        Assert.Equal(new[] { "«service»", "First", "Second" }, box.Text.Lines.Select(line => line.Text));
+        Assert.Equal(new[] { "«service»", "First", "Second" }, box.Text.Lines.ToArray().Select(line => line.Text));
         Assert.Equal("field", Assert.Single(Assert.Single(box.Sections[0])));
         Assert.Equal("+run()", Assert.Single(Assert.Single(box.Sections[1])));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -140,7 +140,7 @@ public sealed class ClassMultilineHeaderTests {
         foreach (bool modern in new[] { false, true }) {
             var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(modern)));
             var box = Assert.Single(graph.Boxes, box => !box.IsCluster && box.Text.Lines.Count > 1);
-            Assert.Equal(title, string.Join('\n', box.Text.Lines.Select(line => line.Text)));
+            Assert.Equal(title, string.Join('\n', box.Text.Lines.ToArray().Select(line => line.Text)));
             Assert.Equal(members, box.Sections.Sum(section => section.Count));
         }
     }
@@ -152,7 +152,7 @@ public sealed class ClassMultilineHeaderTests {
         var document = context.Parse(source);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(false)));
-        Assert.Contains(graph.Boxes, box => string.Join('\n', box.Text.Lines.Select(line => line.Text)) == "This has\na newline!");
+        Assert.Contains(graph.Boxes, box => string.Join('\n', box.Text.Lines.ToArray().Select(line => line.Text)) == "This has\na newline!");
     }
 
     private static PixelLayoutOptions Options(bool modern) => new() { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };

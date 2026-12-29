@@ -219,8 +219,8 @@ public sealed class ClassDecorationResetTests {
         var font = new PixelLayoutOptions().Font with { Face = face };
         string value = new('W', length);
         var text = new PixelText(value.AsMemory(), font, 16, false, breakLongWords: true);
-        Assert.Equal(value, string.Concat(text.Lines.Select(line => line.Text)));
-        Assert.All(text.Lines, line => Assert.InRange(line.Width, 0, 16));
+        Assert.Equal(value, string.Concat(text.Lines.ToArray().Select(line => line.Text)));
+        Assert.All(text.Lines.ToArray(), line => Assert.InRange(line.Width, 0, 16));
         Assert.InRange(face.Characters, length, length * 20L);
     }
 

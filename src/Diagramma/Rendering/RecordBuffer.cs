@@ -9,9 +9,10 @@ namespace Diagramma.Rendering;
 /// (<see cref="Lend()"/>) instead of copying it. After a loan the array is the scene's: the next write starts a new one, and
 /// clearing lets go of it without wiping it. A large one grows in arrays of the shared pool, so that a crowded drawing does not
 /// leave every size it outgrew behind; what is lent then is a copy of the right size where it has much room left. For a scene that is
-/// <paramref name="once"/> drawn and then given up, smaller arrays come from the pool too, and the scene gives them back.
+/// <paramref name="once"/> drawn and then given up, smaller arrays come from the pool too, and the scene gives them back. One whose owner
+/// gives nothing back never <paramref name="rents"/>.
 /// </summary>
-internal sealed class RecordBuffer<T>(bool once = false) : IReadOnlyList<T> {
+internal sealed class RecordBuffer<T>(bool once = false, bool rents = true) : IReadOnlyList<T> {
     private T[] _items = [];
     private int _count;
     private bool _lent, _pooled;
@@ -22,7 +23,16 @@ internal sealed class RecordBuffer<T>(bool once = false) : IReadOnlyList<T> {
     public int Count => _count;
     internal int Capacity => _items.Length;
     internal ReadOnlySpan<T> Span => new(_items, 0, _count);
-    public T this[int index] => Span[index];
+    /// <summary>What was recorded at <paramref name="index"/>, where it is: reading one member copies no more than that.</summary>
+    internal ref readonly T this[int index] {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get {
+            if ((uint)index >= (uint)_count)
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)index, (uint)_count, nameof(index));
+            return ref _items[index];
+        }
+    }
+    T IReadOnlyList<T>.this[int index] => this[index];
 
     public ReadOnlySpan<T>.Enumerator GetEnumerator() => Span.GetEnumerator();
 
@@ -99,10 +109,10 @@ internal sealed class RecordBuffer<T>(bool once = false) : IReadOnlyList<T> {
     }
 
     /// <summary>Returns an array that was lent with <c>pooled</c>.</summary>
-    internal static void GiveBack(ref T[] items) {
+    internal static void GiveBack(ref T[] items, int count) {
         T[] old = items;
         items = [];
-        Return(old);
+        Return(old, count);
     }
 
     /// <summary><see cref="Lend(out bool)"/>, but a copy of just its size when the array is not <paramref name="pooled"/>.</summary>
@@ -114,7 +124,7 @@ internal sealed class RecordBuffer<T>(bool once = false) : IReadOnlyList<T> {
     /// <summary>Forgets what was recorded, once nothing will read it: the pool gets its array back.</summary>
     internal void Release() {
         if (_pooled)
-            Return(_items);
+            Return(_items, _count);
         (_items, _count, _lent, _pooled) = ([], 0, false, false);
     }
 
@@ -122,7 +132,7 @@ internal sealed class RecordBuffer<T>(bool once = false) : IReadOnlyList<T> {
     internal T[] Exact() {
         T[] exact = Span.ToArray();
         if (_pooled) {
-            Return(_items);
+            Return(_items, _count);
             (_items, _lent, _pooled) = (exact, true, false);
         }
         return exact;
@@ -132,6 +142,7 @@ internal sealed class RecordBuffer<T>(bool once = false) : IReadOnlyList<T> {
     internal ReadOnlySpan<T> Settle() => _pooled ? Exact() : Span;
 
     /// <summary>All that was recorded, to be changed in place; never an array that was lent.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal Span<T> Change() {
         if (_lent)
             Grow(_count, exact: true);
@@ -143,15 +154,20 @@ internal sealed class RecordBuffer<T>(bool once = false) : IReadOnlyList<T> {
         int capacity = exact ? needed : Math.Max(needed, _items.Length == 0 ? 4 : (int)Math.Min(Array.MaxLength, 2L * _items.Length));
         if (_lent)
             capacity = Math.Max(capacity, _items.Length);
-        bool pooled = (long)capacity * Unsafe.SizeOf<T>() >= (once ? LargeOnce : Large);
+        bool pooled = rents && (long)capacity * Unsafe.SizeOf<T>() >= (once ? LargeOnce : Large);
         T[] old = _items, grown = pooled ? ArrayPool<T>.Shared.Rent(capacity) : new T[capacity];
         Array.Copy(old, grown, _count);
         added.CopyTo(grown.AsSpan(_count));
         bool back = _pooled;
         (_items, _lent, _pooled) = (grown, false, pooled);
         if (back)
-            Return(old);
+            Return(old, _count);
     }
 
-    private static void Return(T[] items) => ArrayPool<T>.Shared.Return(items, RuntimeHelpers.IsReferenceOrContainsReferences<T>());
+    /// <summary>Returns an array without the references in it; what was never written needs no wiping, and may be most of it.</summary>
+    private static void Return(T[] items, int count) {
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+            Array.Clear(items, 0, count);
+        ArrayPool<T>.Shared.Return(items);
+    }
 }

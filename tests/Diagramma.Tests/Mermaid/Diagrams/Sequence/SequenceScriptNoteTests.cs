@@ -98,9 +98,9 @@ public sealed class SequenceScriptNoteTests {
         Assert.Equal(expected.Measure("ABCD", bold), PixelText.MeasureFragment(run, run.Text, font, bold), 4);
         List<PixelTextLine> lines = [new([run])];
         var text = new PixelText(lines, font, 60, bold, breakLongWords: true);
-        Assert.Equal(monospace ? "ABCD" : "AB-CD", string.Concat(text.Lines.Select(line => line.Text)));
+        Assert.Equal(monospace ? "ABCD" : "AB-CD", string.Concat(text.Lines.ToArray().Select(line => line.Text)));
         Assert.Equal(monospace ? 1 : 2, text.Lines.Count);
-        Assert.All(text.Lines, line => Assert.InRange(line.Width, 0, 60.01f));
+        Assert.All(text.Lines.ToArray(), line => Assert.InRange(line.Width, 0, 60.01f));
         var drawing = new PixelSceneBuilder();
         text.Draw(drawing, text.Size / 2, 0, bold ? LabelDecoration.Bold : LabelDecoration.None);
         Assert.All(drawing.Labels, label => {

@@ -7,7 +7,7 @@ using static Diagramma.Layout.GraphLayout;
 namespace Diagramma.Mermaid.Diagrams.Json;
 
 /// <summary>Ordered data tables with connections originating at the row that owns each child.</summary>
-internal sealed partial class JsonLowering {
+internal sealed partial class JsonLowering : IDisposable {
     private sealed class Row(JsonDatum value, string key, string display, PixelText keyText, PixelText text) {
         internal readonly JsonDatum Value = value;
         internal readonly string Key = key;
@@ -41,7 +41,10 @@ internal sealed partial class JsonLowering {
     private readonly PixelChart _chart;
     private readonly List<Box> _boxes = [];
     private readonly List<(int From, int Row, int To)> _edges = [];
-    private LayeredGraph _graph = new();
+    private LayeredGraph _graph = new(pooled: true);
+
+    public void Dispose() => _graph.Dispose();
+
     private HashSet<int>? _folded;
     private HashSet<int>? _expanded;
     private JsonStyles? _styles;
@@ -83,7 +86,7 @@ internal sealed partial class JsonLowering {
     }
 
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
-        var renderer = new JsonLowering(document, options, caption);
+        using var renderer = new JsonLowering(document, options, caption);
         scene = renderer._chart.Scene;
         size = default;
         if (!renderer.Boxes(out DiagramDirection direction) || !renderer.Draw(direction))
@@ -100,7 +103,7 @@ internal sealed partial class JsonLowering {
         scene = null;
         if (document.HasErrors)
             return false;
-        var renderer = new JsonLowering(document, new LayoutSettings(), null);
+        using var renderer = new JsonLowering(document, new LayoutSettings(), null);
         if (!renderer.Boxes(out DiagramDirection direction))
             return false;
         var nodes = new List<Node>(renderer._boxes.Count);

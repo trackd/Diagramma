@@ -148,7 +148,8 @@ internal sealed partial class PixelText {
         _font = font;
         _baseBold = bold;
         _lineHeight = lineHeight ?? font.LineHeight;
-        _lines = [];
+        List<(string Text, float Width)> flat = [];
+        _lines = new(flat);
         _styledLines = [];
         _styledOffsets = [];
         _leftAligned = false;
@@ -351,7 +352,7 @@ internal sealed partial class PixelText {
                 _styledLines.Add(current);
                 _styledOffsets.Add(offset);
                 string text = PixelTextLine.Concat(current);
-                _lines.Add((text, width));
+                flat.Add((text, width));
                 widest = MathF.Max(widest, offset + width);
                 current = [];
                 rough = 0;

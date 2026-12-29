@@ -39,8 +39,8 @@ public sealed class ClassFontContextTests {
         List<PixelTextLine> runs = [new([new(authored, LabelDecoration.Italic)])];
         var text = new PixelText(runs, font, 80, bold, breakLongWords: true);
         Assert.True(text.Lines.Count > 2);
-        Assert.Equal(value, string.Concat(text.Lines.Select(line => line.Text)).Replace("-", "", StringComparison.Ordinal));
-        Assert.All(text.Lines, line => {
+        Assert.Equal(value, string.Concat(text.Lines.ToArray().Select(line => line.Text)).Replace("-", "", StringComparison.Ordinal));
+        Assert.All(text.Lines.ToArray(), line => {
             Assert.Equal(face.Measure(line.Text, 16, bold ? LabelDecoration.Bold : LabelDecoration.None), line.Width, 2);
             Assert.InRange(line.Width, 0, 80.1f);
         });

@@ -28,7 +28,7 @@ public sealed class SequenceCaptionWrappingTests {
         // clear of each side (diagram-sequence layout/geometry.ts, layout/rows.ts titleOf).
         Assert.InRange(branch.Text.Size.X, 1, 150);
         Assert.True(branch.Text.Lines.Count > 1);
-        Assert.Equal(Prose, string.Join(' ', branch.Text.Lines.Select(line => line.Text)));
+        Assert.Equal(Prose, string.Join(' ', branch.Text.Lines.ToArray().Select(line => line.Text)));
         var reply = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Message && item.Text?.Whole == "Result");
         Assert.True(reply.Min.Y >= branch.Y + branch.Text.Size.Y);
         Assert.True(300 * 14 / size.X >= 8);
@@ -80,7 +80,7 @@ public sealed class SequenceCaptionWrappingTests {
             Assert.NotNull(caption);
             Assert.InRange(caption.Size.X, 1, 150);
             Assert.True(caption.Lines.Count > 1);
-            Assert.Equal(word, string.Concat(caption.Lines.Select(line => line.Text)));
+            Assert.Equal(word, string.Concat(caption.Lines.ToArray().Select(line => line.Text)));
             int offset = 0;
             foreach (var line in caption.Lines) {
                 Assert.Contains(offset, boundaries);

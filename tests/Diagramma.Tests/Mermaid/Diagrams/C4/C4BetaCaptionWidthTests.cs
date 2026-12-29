@@ -26,7 +26,7 @@ public sealed class C4BetaCaptionWidthTests {
         var header = graph.Boxes[0];
         var child = graph.Boxes[1];
         Assert.True(header.C4Text!.Name.Lines.Count > 1);
-        Assert.Equal(word, string.Concat(header.C4Text.Name.Lines.Select(line => line.Text)));
+        Assert.Equal(word, string.Concat(header.C4Text.Name.Lines.ToArray().Select(line => line.Text)));
         Assert.True(header.LabelCenter.Y + header.LabelSize.Y / 2 < child.LabelCenter.Y - child.LabelSize.Y / 2);
         if (direction == "TB")
             Assert.True(MathF.Abs(header.LabelCenter.X - child.LabelCenter.X) > header.LabelSize.X / 2 + 1);

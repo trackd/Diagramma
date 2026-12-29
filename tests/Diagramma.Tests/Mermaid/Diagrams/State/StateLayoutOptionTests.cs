@@ -112,7 +112,7 @@ public sealed class StateLayoutOptionTests {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         var graph = StateLowering.Arrange(document, options);
         Assert.NotNull(graph);
-        Assert.Single(Assert.Single(graph.Boxes, box => box.Id == "Active").Text.Lines);
+        Assert.Single(Assert.Single(graph.Boxes, box => box.Id == "Active").Text.Lines.ToArray());
         Assert.True(Assert.Single(graph.Boxes, box => box.IsNote).Text.Lines.Count > 1);
         Assert.Equal(336, graph.Graph.Items[0].Width, 3);
         var bounds = scene.PartBounds(scene.Parts.ToList().FindIndex(part => part.Id == "Active"));
@@ -139,7 +139,7 @@ public sealed class StateLayoutOptionTests {
         Assert.True(plain.Graph.Items[0].Width < 336);
         Assert.True(configured.Boxes[0].Text.Lines.Count > plain.Boxes[0].Text.Lines.Count);
         var wide = Graph(context, Init("'wrappingWidth':600,'minNodeWidth':24"), true);
-        Assert.Single(wide.Boxes[0].Text.Lines);
+        Assert.Single(wide.Boxes[0].Text.Lines.ToArray());
     }
 
     private const string Label = "Handling a request with several detailed steps";
@@ -169,8 +169,8 @@ public sealed class StateLayoutOptionTests {
         var small = Assert.Single(narrow.Boxes, box => box.Id == "Active");
         var large = Assert.Single(wide.Boxes, box => box.Id == "Active");
         Assert.True(small.Text.Lines.Count > large.Text.Lines.Count);
-        Assert.Single(large.Text.Lines);
-        Assert.Equal(Label, string.Join(' ', small.Text.Lines.Select(line => line.Text)));
+        Assert.Single(large.Text.Lines.ToArray());
+        Assert.Equal(Label, string.Join(' ', small.Text.Lines.ToArray().Select(line => line.Text)));
         Assert.Equal(Label, large.Text.Lines[0].Text);
         Assert.Equal(Assert.Single(narrow.Boxes, box => box.IsNote).Text.Lines, Assert.Single(wide.Boxes, box => box.IsNote).Text.Lines);
         Assert.Equal(Assert.Single(narrow.Lines, line => line.Label.Length > 0).Text!.Lines, Assert.Single(wide.Lines, line => line.Label.Length > 0).Text!.Lines);
@@ -258,7 +258,7 @@ public sealed class StateLayoutOptionTests {
         using var context = new MermaidParserContext();
         var graph = Graph(context, Init("'wrappingWidth':0,'minNodeWidth':0"), modern);
         var state = Assert.Single(graph.Boxes, box => box.Id == "Active");
-        Assert.Equal(Label.Split(' '), state.Text.Lines.Select(line => line.Text));
+        Assert.Equal(Label.Split(' '), state.Text.Lines.ToArray().Select(line => line.Text));
         int index = graph.Boxes.ToList().IndexOf(state);
         Assert.True(graph.Graph.Items[index].Width < 136);
     }
@@ -314,6 +314,6 @@ public sealed class StateLayoutOptionTests {
         Assert.Equal(modern ? 3 : 4, text.Lines.Count);
         Assert.InRange(text.Size.X, 1, 120);
         PixelGraph host = Assert.IsType<PixelGraph>(StateLowering.Arrange(context.Parse(source), Options(modern) with { WrapWidth = 400 }));
-        Assert.Single(Assert.Single(host.Boxes, static box => box.Id == "C").Text.Lines);
+        Assert.Single(Assert.Single(host.Boxes, static box => box.Id == "C").Text.Lines.ToArray());
     }
 }

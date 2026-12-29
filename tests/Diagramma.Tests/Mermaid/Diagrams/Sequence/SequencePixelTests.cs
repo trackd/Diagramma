@@ -118,7 +118,7 @@ public sealed class SequencePixelTests {
         Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 },
             null, out _, out _, out SequencePixelLowering chart));
         Assert.True(chart.Columns[0].Text.Lines.Count > 1);
-        Assert.All(chart.Columns[0].Text.Lines, line => Assert.True(line.Width <= 60));
+        Assert.All(chart.Columns[0].Text.Lines.ToArray(), line => Assert.True(line.Width <= 60));
     }
 
     [Fact]
@@ -130,9 +130,9 @@ public sealed class SequencePixelTests {
         LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Mermaid13 });
         Assert.True(SequencePixelLowering.Lower(document, options,
             null, out PixelSceneBuilder scene, out _, out SequencePixelLowering chart));
-        Assert.Equal(["External client", "application"], chart.Columns[0].Text.Lines.Select(line => line.Text));
-        Assert.Equal(["Background", "worker"], chart.Columns[1].Text.Lines.Select(line => line.Text));
-        Assert.Equal("Public API gateway", Assert.Single(chart.Columns[2].Text.Lines).Text);
+        Assert.Equal(["External client", "application"], chart.Columns[0].Text.Lines.ToArray().Select(line => line.Text));
+        Assert.Equal(["Background", "worker"], chart.Columns[1].Text.Lines.ToArray().Select(line => line.Text));
+        Assert.Equal("Public API gateway", Assert.Single(chart.Columns[2].Text.Lines.ToArray()).Text);
         GeometryLabel first = Assert.Single(scene.Labels, label => label.Value == "Background");
         GeometryLabel second = Assert.Single(scene.Labels, label => label.Value == "worker");
         // Compact: the wrapped lines sit closer than 1.2 em apart, and do not overlap.
@@ -142,7 +142,7 @@ public sealed class SequencePixelTests {
         MermaidDocument classic = context.Parse(source);
         Assert.True(SequencePixelLowering.Lower(classic, new PixelLayoutOptions { Theme = DiagramTheme.Classic },
             null, out _, out _, out SequencePixelLowering classicChart));
-        Assert.Equal(["Background", "worker"], classicChart.Columns[1].Text.Lines.Select(line => line.Text));
+        Assert.Equal(["Background", "worker"], classicChart.Columns[1].Text.Lines.ToArray().Select(line => line.Text));
     }
 
     [Fact]
@@ -220,7 +220,7 @@ public sealed class SequencePixelTests {
         Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, WrapWidth = 80 },
             null, out _, out _, out SequencePixelLowering chart));
         SequencePixelLowering.Item note = Assert.Single(chart.Items);
-        Assert.Equal(["The response includes the record status and the next action", "Second line"], note.Text!.Lines.Select(line => line.Text));
+        Assert.Equal(["The response includes the record status and the next action", "Second line"], note.Text!.Lines.ToArray().Select(line => line.Text));
         Assert.Equal(chart.Columns[2].X - chart.Columns[0].X + 50, note.Max.X - note.Min.X, 2);
     }
 
@@ -234,7 +234,7 @@ public sealed class SequencePixelTests {
             null, out _, out _, out SequencePixelLowering chart));
         SequencePixelLowering.Item note = Assert.Single(chart.Items);
         Assert.Equal(["One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen", "Second line"],
-            note.Text!.Lines.Select(line => line.Text));
+            note.Text!.Lines.ToArray().Select(line => line.Text));
         Assert.Equal(chart.Columns[1].X - chart.Columns[0].X + 50, note.Max.X - note.Min.X, 2);
         Assert.True(note.Text.Size.X > note.Max.X - note.Min.X);
         // The unwrapped first line pushes A and B further apart than the default actor `width` plus `actorMargin` (150 + 50).
@@ -277,7 +277,7 @@ public sealed class SequencePixelTests {
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = fontSize }, Padding = fontSize * 0.625f };
         Assert.True(SequencePixelLowering.Lower(document, options, null, out PixelSceneBuilder scene, out _, out SequencePixelLowering chart));
         SequencePixelLowering.Item note = Assert.Single(chart.Items);
-        Assert.Equal(["A note to the right of", "a participant with", "several words"], note.Text!.Lines.Select(line => line.Text));
+        Assert.Equal(["A note to the right of", "a participant with", "several words"], note.Text!.Lines.ToArray().Select(line => line.Text));
         float lineHeight = fontSize * 0.875f * 1.15f;
         Assert.Equal((lineHeight * 3) + (options.Padding * 2), note.Max.Y - note.Min.Y, 2);
         GeometryLabel[] lines = [.. scene.Labels.Where(label => label.Value is "A note to the right of" or "a participant with" or "several words")];
@@ -396,9 +396,9 @@ public sealed class SequencePixelTests {
         Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, WrapWidth = 500 },
             null, out _, out _, out SequencePixelLowering chart));
         Assert.True(chart.Items[0].Text!.Lines.Count > 1);
-        Assert.Single(chart.Items[1].Text!.Lines);
+        Assert.Single(chart.Items[1].Text!.Lines.ToArray());
         Assert.True(chart.Items[2].Text!.Lines.Count > 1);
-        Assert.Contains(chart.Items[2].Text!.Lines, line => line.Text.Contains("several", StringComparison.Ordinal));
+        Assert.Contains(chart.Items[2].Text!.Lines.ToArray(), line => line.Text.Contains("several", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -409,7 +409,7 @@ public sealed class SequencePixelTests {
         MermaidDocument document = context.Parse(source);
         Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, WrapWidth = 500 },
             null, out _, out _, out SequencePixelLowering chart));
-        Assert.Single(Assert.Single(chart.Items).Text!.Lines);
+        Assert.Single(Assert.Single(chart.Items).Text!.Lines.ToArray());
         Assert.Equal(chart.Items[0].Text!.Size.X + 70, chart.Columns[1].X - chart.Columns[0].X, 2);
     }
 
@@ -732,10 +732,10 @@ public sealed class SequencePixelTests {
         SequencePixelLowering nowrap = Lower($"sequenceDiagram\n{statement} nowrap: {text}", out PixelSceneBuilder scene, out Vector2 size);
         // Without `wrap` set, Mermaid 13 leaves a label on one line (diagram-sequence layout/env.ts autoWrapOf); `wrap:` wraps
         // it at Mermaid 13's width (layout/geometry.ts).
-        Assert.Equal(text, Assert.Single(normal.Items.Single().Text!.Lines).Text);
+        Assert.Equal(text, Assert.Single(normal.Items.Single().Text!.Lines.ToArray()).Text);
         Assert.True(wrap.Items.Single().Text!.Lines.Count > 1);
-        Assert.Equal(text, string.Join(' ', wrap.Items.Single().Text!.Lines.Select(line => line.Text)));
-        Assert.Equal(text, Assert.Single(nowrap.Items.Single().Text!.Lines).Text);
+        Assert.Equal(text, string.Join(' ', wrap.Items.Single().Text!.Lines.ToArray().Select(line => line.Text)));
+        Assert.Equal(text, Assert.Single(nowrap.Items.Single().Text!.Lines.ToArray()).Text);
         GeometryLabel label = Assert.Single(scene.Labels.Where(label => label.Value == text));
         Assert.True(label.Left >= 0 && label.Left + label.Width <= size.X);
     }
@@ -745,7 +745,7 @@ public sealed class SequencePixelTests {
     [InlineData("Note over A:")]
     public void NoWrap_PreservesExplicitLineBreaks(string statement) {
         SequencePixelLowering chart = Lower($"sequenceDiagram\n{statement} nowrap: first line<br/>second line", out _, out _);
-        Assert.Equal(["first line", "second line"], chart.Items.Single().Text!.Lines.Select(line => line.Text));
+        Assert.Equal(["first line", "second line"], chart.Items.Single().Text!.Lines.ToArray().Select(line => line.Text));
     }
 
     [Fact]
@@ -755,7 +755,7 @@ public sealed class SequencePixelTests {
         MermaidDocument document = context.Parse($"sequenceDiagram\nA->>B: wrap: {text}\nB->>A: nowrap: {text}");
         Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { WrapWidth = 30 }, null, out _, out _, out SequencePixelLowering chart));
         Assert.True(chart.Items[0].Text!.Lines.Count > 1);
-        Assert.Equal(text, Assert.Single(chart.Items[1].Text!.Lines).Text);
+        Assert.Equal(text, Assert.Single(chart.Items[1].Text!.Lines.ToArray()).Text);
     }
 
     [Theory]
@@ -901,7 +901,7 @@ public sealed class SequencePixelTests {
         MermaidDocument document = context.Parse($"%%{{init: {{'sequence': {{'wrap': {value}}}}}}}%%\nsequenceDiagram\nA->>B: one two three four");
         Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { WrapWidth = 30 }, null, out _, out _, out SequencePixelLowering chart));
         // The default: one line, as Mermaid 13 draws a label while `wrap` is unset.
-        Assert.Single(chart.Items[0].Text!.Lines);
+        Assert.Single(chart.Items[0].Text!.Lines.ToArray());
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal((DiagnosticCode.NotRendered, DiagnosticSeverity.Warning), (diagnostic.Code, diagnostic.Severity));
     }

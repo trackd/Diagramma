@@ -48,7 +48,7 @@ public sealed class StateMarkdownTests {
         var larger = Render(document, options with { Font = new LabelFont { Size = 24 }, WrapWidth = 180 });
         Assert.True(larger.Graph.Boxes[0].Text.Lines.Count > bold.Graph.Boxes[0].Text.Lines.Count);
         Assert.True(larger.Graph.Boxes[0].Text.Size.Y > bold.Graph.Boxes[0].Text.Size.Y);
-        Assert.Equal(words, string.Join(' ', larger.Graph.Boxes[0].Text.Lines.Select(line => line.Text)));
+        Assert.Equal(words, string.Join(' ', larger.Graph.Boxes[0].Text.Lines.ToArray().Select(line => line.Text)));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -63,7 +63,7 @@ public sealed class StateMarkdownTests {
         var node = Assert.Single(actual.Graph.Boxes, box => box.Id == "A");
         Assert.Equal("Header", node.Text.Whole);
         Assert.NotNull(node.Description);
-        Assert.Equal(new[] { "First body", "Second body" }, node.Description.Lines.Select(line => line.Text));
+        Assert.Equal(new[] { "First body", "Second body" }, node.Description.Lines.ToArray().Select(line => line.Text));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "Header" && label.Decoration.HasFlag(LabelDecoration.Bold));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "First body" && label.Decoration.HasFlag(LabelDecoration.Italic));
         Assert.Contains(actual.Builder.Labels, label => label.Value == "Second body" && label.Decoration.HasFlag(LabelDecoration.Bold));

@@ -134,13 +134,13 @@ public sealed partial class PixelScene {
 
     private void GiveBack() {
         if (_pooledCommands)
-            RecordBuffer<PixelCommand>.GiveBack(ref _commands);
+            RecordBuffer<PixelCommand>.GiveBack(ref _commands, _count);
         if (_pooledPoints)
-            RecordBuffer<Vector2>.GiveBack(ref _points);
+            RecordBuffer<Vector2>.GiveBack(ref _points, 0);
         if (_pooledLabels)
-            RecordBuffer<GeometryLabel>.GiveBack(ref _labels);
+            RecordBuffer<GeometryLabel>.GiveBack(ref _labels, _labelCount);
         if (_pooledAreas)
-            RecordBuffer<SceneArea>.GiveBack(ref _areas);
+            RecordBuffer<SceneArea>.GiveBack(ref _areas, _areaCount);
         _pooledCommands = _pooledPoints = _pooledLabels = _pooledAreas = false;
         (_count, _labelCount, _areaCount) = (0, 0, 0);
     }

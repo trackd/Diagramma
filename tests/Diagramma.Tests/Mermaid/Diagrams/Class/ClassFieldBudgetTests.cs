@@ -263,9 +263,9 @@ public sealed class ClassFieldBudgetTests {
         var font = new PixelLayoutOptions().Font;
         float width = font.Measure("A\U0001F600,B", false) + 0.1f;
         var wrapped = new Diagramma.Layout.Pixels.PixelText(text.AsMemory(), font, width, false, breakLongWords: true, breakAtCommas: true);
-        Assert.Equal(new[] { "A\U0001F600,", "B\U0001F600,", "C\U0001F600" }, wrapped.Lines.Select(line => line.Text));
-        Assert.Equal(text, string.Concat(wrapped.Lines.Select(line => line.Text)));
-        Assert.All(wrapped.Lines, line => Assert.InRange(line.Width, 0, width));
+        Assert.Equal(new[] { "A\U0001F600,", "B\U0001F600,", "C\U0001F600" }, wrapped.Lines.ToArray().Select(line => line.Text));
+        Assert.Equal(text, string.Concat(wrapped.Lines.ToArray().Select(line => line.Text)));
+        Assert.All(wrapped.Lines.ToArray(), line => Assert.InRange(line.Width, 0, width));
         var ordinary = new Diagramma.Layout.Pixels.PixelText(text.AsMemory(), font, width, false, breakLongWords: true);
         Assert.NotEqual(wrapped.Lines[0].Text, ordinary.Lines[0].Text);
     }

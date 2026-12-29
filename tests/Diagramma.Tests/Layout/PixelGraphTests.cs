@@ -729,7 +729,7 @@ public sealed class PixelGraphTests {
         PixelGraph graph = Arrange("classDiagram\n" + relation);
         PixelGraph.Line line = Assert.Single(graph.Lines);
         Assert.Equal(("1", "*"), (line.StartText, line.EndText));
-        Assert.Equal("has", Assert.Single(line.Text!.Lines).Text);
+        Assert.Equal("has", Assert.Single(line.Text!.Lines.ToArray()).Text);
         graph.Draw(new PixelSceneBuilder(), null, keep: true);
         Assert.True(graph.EndLabels[0].Center.Y < graph.EndLabels[1].Center.Y);
     }
@@ -860,7 +860,7 @@ public sealed class PixelGraphTests {
     [Fact]
     public void Requirement_IsOneCompartmentUnderKindAndName() {
         PixelGraph graph = Arrange(s_samples["requirement"]);
-        Assert.Equal(["<<Requirement>>", "login"], graph.Boxes[0].Text.Lines.Select(static line => line.Text));
+        Assert.Equal(["<<Requirement>>", "login"], graph.Boxes[0].Text.Lines.ToArray().Select(static line => line.Text));
         Assert.Equal(4, Assert.Single(graph.Boxes[0].Sections).Count);
         Assert.Equal(["ID: 1", "Text: Users sign in (always)", "Risk: High", "Verification: Test"],
             graph.Boxes[0].Sections[0].Select(static row => row[0]));

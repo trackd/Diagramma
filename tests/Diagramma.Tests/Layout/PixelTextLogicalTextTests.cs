@@ -74,6 +74,6 @@ public sealed class PixelTextLogicalTextTests {
     [InlineData("averylongwordwithoutabreak", "averylongwordwithoutabreak")]
     public void Wrap_BreaksInsideWordsAsMermaid13(string text, string lines) {
         var block = new PixelText(text.AsMemory(), new LabelFont { Size = 16 }, 150, false);
-        Assert.Equal(lines, string.Join('|', block.Lines.Select(static line => line.Text)));
+        Assert.Equal(lines, string.Join('|', block.Lines.ToArray().Select(static line => line.Text)));
     }
 }
