@@ -4,6 +4,7 @@ using Xunit;
 namespace Diagramma.Editor.Tests;
 
 /// <summary>The types whose elements are their statements: every edit that each says it takes, over every element of the corpus.</summary>
+[Collection(TimedTests.Name)]
 public sealed class ItemEditTests {
     private static readonly string[] Labels = ["New name", "a \"b\" (c) [d]", "x: y; #1 & <i>", "50% {of} |it|", "end"];
 

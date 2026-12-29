@@ -6,6 +6,7 @@ using Xunit;
 namespace Diagramma.Editor.Tests;
 
 /// <summary>Whatever a shared link or a page out of step sends: no call throws, each answers in its form, and none takes long.</summary>
+[Collection(TimedTests.Name)]
 public sealed class HostileInputTests {
     private const int Megabyte = 1 << 20;
 
