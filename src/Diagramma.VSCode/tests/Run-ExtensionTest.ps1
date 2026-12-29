@@ -3,7 +3,7 @@
 Tests the packed extension in a real VS Code, with a profile, an extension folder and a workspace of its own.
 .DESCRIPTION
 Your own VS Code and its settings stay as they are. Needs Node.js and Playwright (npm install -g playwright; no browser of its own).
-The folder artifacts/vscode-tests/<id> keeps the logs, and a picture when a test fails.
+The folder artifacts/vscode-tests/<id> keeps the logs and a picture of how each test ended.
 .PARAMETER VsixPath
 The package; the newest one in artifacts/vscode when it is left out.
 .PARAMETER CodePath
@@ -115,7 +115,7 @@ try {
 
     node --test --test-force-exit --test-timeout=120000 (Join-Path $PSScriptRoot 'desktop.mjs')
     if ($LASTEXITCODE -ne 0) {
-        throw "The test in VS Code failed. Logs and picture: $($testRoot.FullName)"
+        throw "The test in VS Code failed. Logs and pictures: $($testRoot.FullName)"
     }
 }
 finally {

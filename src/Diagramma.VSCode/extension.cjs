@@ -84,7 +84,7 @@ class Problems {
 // ---- The page in a panel ----
 
 /** Puts the editor's page in a webview and answers its calls to C#; what else it says goes to `heard`. */
-function openPage(webview, assets, engine, heard) {
+function openPage(webview, assets, engine, view, heard) {
     webview.options = { enableScripts: true, localResourceRoots: [assets] };
     const messages = webview.onDidReceiveMessage(told(async message => {
         if (message.kind !== 'call') return heard(message);
@@ -104,7 +104,7 @@ function openPage(webview, assets, engine, heard) {
 <title>Diagramma</title>
 <link rel="stylesheet" href="${uri('webview.css')}">
 </head>
-<body>
+<body data-view="${view}">
 <script type="module" nonce="${nonce}" src="${uri('webview.mjs')}"></script>
 </body>
 </html>`;
@@ -127,7 +127,7 @@ class Preview {
         }
         const panel = this.#panel = vscode.window.createWebviewPanel('diagramma.preview', 'Diagram', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, { retainContextWhenHidden: true });
         panel.iconPath = vscode.Uri.joinPath(this.#assets, 'icon.png');
-        const messages = openPage(panel.webview, this.#assets, this.#engine, message => {
+        const messages = openPage(panel.webview, this.#assets, this.#engine, 'preview', message => {
             if (message.kind === 'ready') this.#send();
             else if (message.kind === 'select') return this.#reveal(message);
         });
@@ -187,6 +187,66 @@ class Preview {
     dispose() { this.#panel?.dispose(); }
 }
 
+/** Asks where a picture or a text made from the document goes, and writes it; `data` is a string or bytes. True when it was written. */
+async function saveFile(document, name, data) {
+    const folder = document.uri.scheme === 'untitled' ? vscode.workspace.workspaceFolders?.[0]?.uri : vscode.Uri.joinPath(document.uri, '..');
+    const file = posix.basename(name), ending = posix.extname(file).slice(1);
+    const target = await vscode.window.showSaveDialog({ defaultUri: folder && vscode.Uri.joinPath(folder, file), filters: { [ending.toUpperCase()]: [ending] } });
+    if (!target) return false;
+    await vscode.workspace.fs.writeFile(target, typeof data === 'string' ? Buffer.from(data, 'utf8') : data);
+    return true;
+}
+
+// ---- The designer ----
+
+/** The whole editor for a .mmd file. The document is VS Code's: undo, saving and what is not saved yet are as in the text editor. */
+class Designer {
+    #assets; #engine;
+
+    constructor(assets, engine) { this.#assets = assets; this.#engine = engine; }
+
+    resolveCustomTextEditor(document, panel) {
+        const { webview } = panel;
+        let timer = 0, expected = null;
+        const send = (kind = 'document', reason = undefined) => {
+            clearTimeout(timer);
+            return webview.postMessage({
+                kind, reason, text: fileDiagram(document.getText()).source, version: document.version, key: document.uri.toString(),
+                name: posix.basename(document.uri.path).replace(/\.(?:mmd|mermaid)$/i, ''), readOnly: vscode.workspace.fs.isWritableFileSystem(document.uri.scheme) === false,
+            });
+        };
+
+        // One small change of the text, made only in the very text that the page had.
+        const edit = async ({ version, from, to, text }) => {
+            if (version !== document.version || expected !== null) return send('rejected', 'The file changed elsewhere at the same moment. Here is the new text; make your last change again.');
+            const range = new vscode.Range(from.line, from.character, to.line, to.character);
+            const written = text.replace(/\n/g, document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n'), old = document.getText();
+            const change = new vscode.WorkspaceEdit();
+            change.replace(document.uri, range, written);
+            expected = old.slice(0, document.offsetAt(range.start)) + written + old.slice(document.offsetAt(range.end));
+            let done = false;
+            try { done = await vscode.workspace.applyEdit(change) && document.getText() === expected; } catch { /* It is told below. */ } finally { expected = null; }
+            return done ? webview.postMessage({ kind: 'accepted', version: document.version }) : send('rejected', 'VS Code could not change the file.');
+        };
+
+        const messages = openPage(webview, this.#assets, this.#engine, 'designer', message => {
+            if (message.kind === 'ready') return send();
+            if (message.kind === 'edit') return edit(message);
+            if (message.kind === 'save') return saveFile(document, message.name, message.data);
+        });
+        const changes = vscode.workspace.onDidChangeTextDocument(event => {
+            if (event.document !== document || !event.contentChanges.length || document.getText() === expected) return;
+            clearTimeout(timer);
+            timer = setTimeout(() => { void send(); }, drawDelay);
+        });
+        panel.onDidDispose(() => {
+            clearTimeout(timer);
+            messages.dispose();
+            changes.dispose();
+        });
+    }
+}
+
 // ---- Commands ----
 
 /** The diagram a command is for: at `line` of the document `uri`, or where the cursor is. */
@@ -220,6 +280,12 @@ function activate(context) {
         command('preview', async (uri, line) => {
             const { document, index } = await findDiagram(uri instanceof vscode.Uri ? uri : undefined, typeof line === 'number' ? line : undefined);
             preview.show(document, index);
+        }),
+        vscode.window.registerCustomEditorProvider('diagramma.designer', new Designer(assets, engine), { webviewOptions: { retainContextWhenHidden: true } }),
+        command('openDesigner', async uri => {
+            const { document } = await findDiagram(uri instanceof vscode.Uri ? uri : undefined);
+            if (!isMermaid(document)) throw new Error('The designer opens .mmd and .mermaid files.');
+            await vscode.commands.executeCommand('vscode.openWith', document.uri, 'diagramma.designer');
         })
     );
     for (const document of vscode.workspace.textDocuments) problems.check(document);

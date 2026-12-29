@@ -3,14 +3,14 @@ import { Engine } from './element/diagramma-editor.mjs';
 
 const vscode = acquireVsCodeApi(), { body } = document;
 const editor = document.createElement('diagramma-editor');
-const calls = new Map();
+const isPreview = body.dataset.view === 'preview', calls = new Map();
 let lastCall = 0, shown = '';
 
 const isDark = () => body.classList.contains('vscode-dark') || body.classList.contains('vscode-high-contrast') && !body.classList.contains('vscode-high-contrast-light');
 
 function call(name, args) {
-    // A diagram that names no theme is light or dark as VS Code is.
-    if (name === 'render' && isDark()) args = [args[0], JSON.stringify({ theme: 'mermaid13-dark' })];
+    // In the preview a diagram that names no theme is light or dark as VS Code is. The designer shows it as it will be exported.
+    if (isPreview && name === 'render' && isDark()) args = [args[0], JSON.stringify({ theme: 'mermaid13-dark' })];
     return new Promise((resolve, reject) => {
         calls.set(++lastCall, { resolve, reject });
         vscode.postMessage({ kind: 'call', id: lastCall, name, args });
@@ -25,13 +25,44 @@ function followTheme() {
     editor.engine = new Engine({ call });
 }
 
+// ---- The designer's changes ----
+
+// Each change was made in the text that the one before left, so they go one by one, and each says which version of the document it is for.
+let version = 0, isWaiting = false;
+const changes = [];
+
+function sendNext() {
+    if (isWaiting || !changes.length) return;
+    isWaiting = true;
+    vscode.postMessage({ kind: 'edit', version, ...changes.shift() });
+}
+
 const does = {
     answer({ id, value, error }) {
         const { resolve, reject } = calls.get(id);
         calls.delete(id);
         if (error === undefined) resolve(value); else reject(new Error(error));
     },
-    document({ text, key, position }) {
+    accepted(message) {
+        isWaiting = false;
+        version = message.version;
+        sendNext();
+    },
+    rejected({ reason, ...message }) {
+        // The document is right. What was changed here meanwhile stood on a text that is gone.
+        isWaiting = false;
+        changes.length = 0;
+        does.document(message);
+        editor.shell.toast(reason, true);
+    },
+    document({ text, key, position, name, readOnly, ...message }) {
+        // The answer to the change on its way comes after this, and brings the text again when the change could not be made.
+        if (isWaiting || changes.length) return;
+        version = message.version;
+        if (!isPreview) {
+            editor.name = name;
+            editor.readOnly = readOnly;
+        }
         // Another diagram starts anew; a change in this one keeps the place and the zoom.
         if (key === shown) editor.value = text; else editor.load(text);
         shown = key;
@@ -40,11 +71,26 @@ const does = {
     position({ position }) { editor.showPosition(position); },
 };
 
-editor.panels = '';
-editor.readOnly = true;
+if (isPreview) {
+    editor.panels = '';
+    editor.readOnly = true;
+    editor.addEventListener('elementselect', ({ detail }) => { if (detail?.length) vscode.postMessage({ kind: 'select', start: detail.start, length: detail.length }); });
+} else {
+    // The undo list is the document's.
+    editor.noUndo = true;
+    editor.addEventListener('change', ({ detail: { from, to, text } }) => {
+        changes.push({ from, to, text });
+        sendNext();
+    });
+    // A page in VS Code has no downloads.
+    editor.addEventListener('save', event => {
+        event.preventDefault();
+        const { name, data } = event.detail;
+        vscode.postMessage({ kind: 'save', name, data });
+    });
+}
 followTheme();
 new MutationObserver(followTheme).observe(body, { attributeFilter: ['class'] });
-editor.addEventListener('elementselect', ({ detail }) => { if (detail?.length) vscode.postMessage({ kind: 'select', start: detail.start, length: detail.length }); });
 addEventListener('message', ({ data }) => { if (Object.hasOwn(does, data?.kind)) does[data.kind](data); });
 body.append(editor);
 vscode.postMessage({ kind: 'ready' });

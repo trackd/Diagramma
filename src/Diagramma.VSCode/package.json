@@ -28,14 +28,23 @@
       "configuration": "./language-configuration.json"
     }],
     "commands": [
-      { "command": "diagramma.preview", "title": "Preview Diagram", "category": "Diagramma", "icon": "$(open-preview)" }
+      { "command": "diagramma.preview", "title": "Preview Diagram", "category": "Diagramma", "icon": "$(open-preview)" },
+      { "command": "diagramma.openDesigner", "title": "Open in the Designer", "category": "Diagramma", "icon": "$(edit)" }
     ],
+    "customEditors": [{
+      "viewType": "diagramma.designer",
+      "displayName": "Diagramma Designer",
+      "selector": [{ "filenamePattern": "*.mmd" }, { "filenamePattern": "*.mermaid" }],
+      "priority": "option"
+    }],
     "menus": {
       "editor/title": [
-        { "command": "diagramma.preview", "when": "editorLangId == mermaid || resourceExtname =~ /^\\.(mmd|mermaid)$/i", "group": "navigation" }
+        { "command": "diagramma.preview", "when": "editorLangId == mermaid || resourceExtname =~ /^\\.(mmd|mermaid)$/i", "group": "navigation" },
+        { "command": "diagramma.openDesigner", "when": "(editorLangId == mermaid || resourceExtname =~ /^\\.(mmd|mermaid)$/i) && activeCustomEditorId != diagramma.designer", "group": "navigation" }
       ],
       "explorer/context": [
-        { "command": "diagramma.preview", "when": "resourceExtname =~ /^\\.(mmd|mermaid)$/i", "group": "navigation" }
+        { "command": "diagramma.preview", "when": "resourceExtname =~ /^\\.(mmd|mermaid)$/i", "group": "navigation" },
+        { "command": "diagramma.openDesigner", "when": "resourceExtname =~ /^\\.(mmd|mermaid)$/i", "group": "navigation" }
       ]
     }
   }

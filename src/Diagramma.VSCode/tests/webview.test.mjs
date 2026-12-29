@@ -66,3 +66,77 @@ it('is light or dark as VS Code is, unless the diagram names a theme', async () 
     await settled(page);
     assert.equal(await fill(page), forest);
 });
+
+/** The designer of a document, as VS Code opens it. */
+async function design(document) {
+    const panel = at.panel('diagramma.designer', document.uri.path);
+    at.customEditors.get('diagramma.designer').resolveCustomTextEditor(document, panel);
+    return panel;
+}
+
+it('designs a file with small changes of its text, one by one', async () => {
+    at = await openExtension({ browser });
+    const document = at.open('plan.mmd', '%% Ours\r\nflowchart LR\r\n  a[Alpha] --> b[Beta]\r\n'), panel = await design(document), page = await panel.draw();
+    await shows(page, 'Alpha', 'Beta');
+    // By mouse: rename a box. The rest of the text and its line ends stay.
+    await click(page, 'Beta');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Control+a');
+    await page.keyboard.type('Gamma');
+    await page.keyboard.press('Enter');
+    await until(() => document.getText().includes('Gamma'), 'The new name in the document');
+    assert.match(document.getText(), /^%% Ours\r\nflowchart LR\r\n  a\[Alpha\] --> b\["?Gamma"?\]\r\n$/);
+    assert.equal(document.version, 2);
+    assert.equal(at.lastEdit.range.start.line, 2);
+    // Quick typing in the code: every key is its own change, in order.
+    await inside(page, "root.querySelector('#source').focus() ?? root.querySelector('#source').setSelectionRange(99, 99)");
+    await page.keyboard.type('  b --> c[Third one]\nc --> d', { delay: 0 });
+    await until(() => document.getText().endsWith('\r\n  b --> c[Third one]\r\n  c --> d'), 'The typed text');
+    assert.equal(await inside(page, 'editor.value'), document.getText().replaceAll('\r\n', '\n'));
+    // VS Code's undo: the document changes outside, and the page follows without a change of its own.
+    const { version } = document;
+    at.write(document, 'flowchart LR\r\n  a[Before]\r\n');
+    await shows(page, 'Before');
+    await new Promise(resolve => setTimeout(resolve, 200));
+    assert.equal(document.version, version + 1);
+    assert.deepEqual(at.errors, []);
+});
+
+it('gives way when the file changes at the same moment, or cannot be changed', async () => {
+    at = await openExtension({ browser });
+    const document = at.open('plan.mmd', 'flowchart LR\n  a[Alpha]\n'), panel = await design(document), page = await panel.draw();
+    await shows(page, 'Alpha');
+    // The page has not heard of this change yet when it makes its own.
+    at.write(document, 'flowchart LR\n  a[Outside]\n');
+    await inside(page, "root.querySelector('#source').focus() ?? root.querySelector('#source').setSelectionRange(99, 99)");
+    await page.keyboard.type('x');
+    await shows(page, 'Outside');
+    assert.equal(document.getText(), 'flowchart LR\n  a[Outside]\n');
+    assert.match(await inside(page, "root.querySelector('#toast').textContent"), /changed elsewhere/);
+    at.refuseEdits = true;
+    await page.keyboard.type('y');
+    await until(() => inside(page, "/could not change/.test(root.querySelector('#toast').textContent)"), 'The message');
+    assert.equal(await inside(page, 'editor.value'), document.getText());
+    // And the next one works.
+    at.refuseEdits = false;
+    await inside(page, "root.querySelector('#source').setSelectionRange(99, 99)");
+    await page.keyboard.type('%% z');
+    await until(() => document.getText().endsWith('%% z'), 'The next change');
+});
+
+it('saves what the designer exports through VS Code, and only reads a file that nobody can change', async () => {
+    at = await openExtension({ browser });
+    const document = at.open('plan.mmd', 'flowchart LR\n  a[Alpha]\n'), page = await (await design(document)).draw();
+    await shows(page, 'Alpha');
+    at.saveAs = at.vscode.Uri.joinPath(document.uri, '../out.png');
+    await inside(page, "root.querySelector('#export').click()");
+    await inside(page, "root.querySelector('#export-png').click()");
+    await page.locator('#export-panel button', { hasText: 'Save PNG' }).click();
+    const png = await until(() => at.written.get('file:///work/out.png'), 'The picture');
+    assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4E, 0x47]);
+    assert.equal(at.lastSave.defaultUri.path, '/work/plan.png');
+
+    const old = at.open('old.mmd', 'flowchart LR\n  a[Old]\n', { scheme: 'git' }), other = await (await design(old)).draw();
+    await shows(other, 'Old');
+    assert.equal(await inside(other, 'editor.readOnly'), true);
+});
