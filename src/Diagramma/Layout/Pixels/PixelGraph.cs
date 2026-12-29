@@ -210,7 +210,7 @@ internal sealed partial class PixelGraph {
         (_options, _clusterPadding, _mindmapEdges, _c4Grid, _class13, _classDiagram, _usecase13, _usecaseDiagram, _requirement13, _state13, _c4Spacing, _stateDiagram, _requirementDiagram) = (options, clusterPadding, mindmapEdges, c4Grid, classDiagram, classDiagram, usecaseDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateDiagram, requirementDiagram);
 
     // What tests check the drawing against.
-    internal LayeredGraph Graph { get; } = new();
+    internal LayeredGraph Graph { get; } = new(pooled: true);
     internal IReadOnlyList<Box> Boxes => _boxes;
     /// <summary>The flow the graph was laid out in, which a narrow width may have turned down.</summary>
     internal FlowDirection Direction => _direction;
@@ -324,8 +324,7 @@ internal sealed partial class PixelGraph {
             PixelGraph? down = Candidate(nodes, edges, notes, FlowDirection.Down, baseOptions, clusterPadding, mindmapEdges, c4Grid, c4ShapesPerRow, c4BoundariesPerRow, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateWrappingWidth, richLabels, noteParents, routing);
             if (down is not null) {
                 down = Tighten(down, FlowDirection.Down);
-                if (down.Graph.Width < graph.Graph.Width)
-                    graph = down;
+                graph = Narrower(down, graph);
             }
         }
         // A wide class diagram keeps its direction, as in Mermaid (dagre): turning it across would put parents beside
@@ -342,7 +341,15 @@ internal sealed partial class PixelGraph {
                 AvailableWidth = classDiagram ? baseOptions.AvailableWidth : null,
             };
             PixelGraph? tight = Candidate(nodes, edges, notes, direction, tightOptions, clusterPadding * TightPad, mindmapEdges, c4Grid, c4ShapesPerRow, c4BoundariesPerRow, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateWrappingWidth, richLabels, noteParents, routing);
-            return tight is not null && tight.Graph.Width < loose.Graph.Width ? tight : loose;
+            return tight is null ? loose : Narrower(tight, loose);
+        }
+
+        // The other one's storage is no longer needed.
+        static PixelGraph Narrower(PixelGraph graph, PixelGraph other) {
+            if (graph.Graph.Width >= other.Graph.Width)
+                (graph, other) = (other, graph);
+            other.Graph.Dispose();
+            return graph;
         }
 
         // Not static: it reads notePadding.

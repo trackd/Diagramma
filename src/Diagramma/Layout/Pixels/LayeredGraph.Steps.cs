@@ -435,7 +435,7 @@ internal sealed partial class LayeredGraph {
     /// cluster all but its padding (Mermaid 13's compound-layer.ts <c>layerNodes</c>).
     /// </summary>
     private float Span(int item, bool vertical) {
-        ref readonly Item box = ref CollectionsMarshal.AsSpan(_items)[item];
+        ref readonly Item box = ref _items.Change()[item];
         return MathF.Max(0, box.Spans is { } spans ? vertical ? spans.Down : spans.Across
             : (vertical ? box.Width : box.Height) - (2 * (box.Kind == ItemKind.Cluster ? box.Insets.Left : Corner)));
     }

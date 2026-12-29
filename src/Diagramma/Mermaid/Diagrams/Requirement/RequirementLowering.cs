@@ -177,6 +177,7 @@ internal static class RequirementLowering {
         size = default;
         if (Arrange(document, options, ref caption) is not { } graph)
             return false;
+        using LayeredGraph layout = graph.Graph;
         size = graph.Draw(scene, caption);
         return true;
     }

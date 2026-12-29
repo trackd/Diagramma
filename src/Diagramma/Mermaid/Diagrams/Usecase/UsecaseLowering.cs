@@ -44,6 +44,7 @@ internal sealed class UsecaseLowering {
         size = default;
         if (new UsecaseLowering(document).Arrange(options) is not { } graph)
             return false;
+        using LayeredGraph layout = graph.Graph;
         size = graph.Draw(scene, caption);
         return true;
     }

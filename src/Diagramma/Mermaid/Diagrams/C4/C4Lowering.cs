@@ -177,6 +177,7 @@ internal static class C4Lowering {
             return false;
         // The title takes c4TitleColor (render/paint.ts), the page's text unless a theme or the author sets it.
         TextColor titleInk = C4Configuration.C4BetaPaint(document, options)[C4BetaThemeColors.Role.Title];
+        using LayeredGraph layout = graph.Graph;
         size = graph.Draw(scene, caption, captionRuns: captionRuns, captionColor: titleInk.IsDefault ? null : titleInk.Rgb, useEdgeLabelFill: true, captionWrapWidth: C4Caption.WrapWidth(options, graph.C4Edge().X));
         return true;
     }

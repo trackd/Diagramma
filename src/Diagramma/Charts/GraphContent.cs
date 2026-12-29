@@ -159,7 +159,7 @@ internal sealed class GraphContent : ChartContent {
     }
 
     private void Layered(Placed placed, float em) {
-        var graph = new LayeredGraph();
+        using var graph = new LayeredGraph(pooled: true);
         foreach (Vector2 size in placed.Sizes)
             graph.AddNode(size.X, size.Y);
         for (int e = 0; e < Edges.Count; e++) {

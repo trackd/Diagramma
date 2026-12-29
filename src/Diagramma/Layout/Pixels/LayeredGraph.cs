@@ -18,7 +18,7 @@ internal readonly record struct LayeredSpacing(float Node, float Rank, float Edg
 /// centers, cluster sizes, edge routes and label centers. Every cluster is laid out as its own level, then placed in its
 /// parent as one box, so members cannot leave it; an edge that crosses a cluster's border passes through a port on it.
 /// </summary>
-internal sealed partial class LayeredGraph {
+internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
     internal const float AttachmentFraction = 0.65f;
     /// <summary>How far outside a box an edge starts bending, so lines and arrowheads meet borders squarely.</summary>
     private float Approach => MathF.Min(14, _spacing.Rank * 0.3f);
@@ -126,7 +126,8 @@ internal sealed partial class LayeredGraph {
         internal int Straight { get; set; }
     }
 
-    private readonly List<Item> _items = [];
+    // A pooled graph gives them back when it is disposed: a large one has megabytes of them, for the length of one drawing.
+    private readonly RecordBuffer<Item> _items = new(once: pooled);
     private readonly List<Edge> _edges = [];
     private readonly List<Vector2> _routes = [];
     private readonly List<Vector2> _local = [];
@@ -173,16 +174,19 @@ internal sealed partial class LayeredGraph {
     /// <summary>The edges the compass engine drew on a plain route, past the search steps of its render (<see cref="CompassWork"/>).</summary>
     internal int StraightRoutes { get; set; }
     /// <summary>Items in the order they were added; ports created by <see cref="Arrange"/> follow them.</summary>
-    internal ReadOnlySpan<Item> Items => CollectionsMarshal.AsSpan(_items);
+    internal ReadOnlySpan<Item> Items => _items.Span;
     internal ReadOnlySpan<Edge> Edges => CollectionsMarshal.AsSpan(_edges);
-    private ref Item At(int item) => ref CollectionsMarshal.AsSpan(_items)[item];
+    private ref Item At(int item) => ref _items.Change()[item];
     private ref Edge EdgeAt(int edge) => ref CollectionsMarshal.AsSpan(_edges)[edge];
 
     /// <summary>An edge's points, in its own direction. The first and last lie inside their boxes; the caller clips them to the outline.</summary>
     internal ReadOnlySpan<Vector2> Route(int edge) => CollectionsMarshal.AsSpan(_routes).Slice(_edges[edge].RouteStart, _edges[edge].RouteCount);
 
     /// <summary>Room for <paramref name="additional"/> more boxes without growing.</summary>
-    internal void ReserveNodes(int additional) => _items.EnsureCapacity(checked(_items.Count + additional));
+    internal void ReserveNodes(int additional) => _items.Reserve(additional);
+
+    /// <summary>Gives the storage back; the graph is empty then.</summary>
+    public void Dispose() => _items.Release();
 
     /// <summary>Room for <paramref name="additional"/> more edges without growing.</summary>
     internal void ReserveEdges(int additional) => _edges.EnsureCapacity(checked(_edges.Count + additional));
@@ -364,7 +368,7 @@ internal sealed partial class LayeredGraph {
     /// </summary>
     internal void FrameDrawn(float margin) {
         Vector2 low = new(float.PositiveInfinity), high = new(float.NegativeInfinity);
-        foreach (ref readonly Item item in CollectionsMarshal.AsSpan(_items))
+        foreach (ref readonly Item item in _items.Change())
             Take(item.Center, new Vector2(item.Width, item.Height) / 2);
         Span<Vector2> points = CollectionsMarshal.AsSpan(_routes);
         foreach (ref readonly Edge edge in CollectionsMarshal.AsSpan(_edges)) {
@@ -376,7 +380,7 @@ internal sealed partial class LayeredGraph {
         if (low.X > high.X)
             return;
         Vector2 shift = new Vector2(margin) - low;
-        foreach (ref Item item in CollectionsMarshal.AsSpan(_items))
+        foreach (ref Item item in _items.Change())
             (item.X, item.Y) = (item.X + shift.X, item.Y + shift.Y);
         foreach (ref Edge edge in CollectionsMarshal.AsSpan(_edges))
             edge.Label += shift;
@@ -1038,7 +1042,7 @@ internal sealed partial class LayeredGraph {
                 reachMin = Vector2.Min(reachMin, middle - labelHalf - Vector2.One);
                 reachMax = Vector2.Max(reachMax, middle + labelHalf + Vector2.One);
             }
-            ReadOnlySpan<Item> items = CollectionsMarshal.AsSpan(_items);
+            ReadOnlySpan<Item> items = _items.Change();
             for (int i = 0; i < items.Length; i++) {
                 ref readonly Item item = ref items[i];
                 if (item.Right < reachMin.X || item.Left > reachMax.X || item.Bottom < reachMin.Y || item.Top > reachMax.Y)

@@ -232,7 +232,7 @@ internal sealed partial class LayeredGraph {
     private Placed Keep(ref Placed? kept) {
         Placed placed = kept ??= new Placed();
         placed.Items = Fit(placed.Items, _items.Count);
-        CollectionsMarshal.AsSpan(_items).CopyTo(placed.Items);
+        _items.Change().CopyTo(placed.Items);
         placed.Edges = Fit(placed.Edges, _edges.Count);
         CollectionsMarshal.AsSpan(_edges).CopyTo(placed.Edges);
         placed.Routes.Clear();
@@ -253,7 +253,7 @@ internal sealed partial class LayeredGraph {
     }
 
     private void Restore(Placed placed) {
-        placed.Items.AsSpan(0, _items.Count).CopyTo(CollectionsMarshal.AsSpan(_items));
+        placed.Items.AsSpan(0, _items.Count).CopyTo(_items.Change());
         placed.Edges.AsSpan(0, _edges.Count).CopyTo(CollectionsMarshal.AsSpan(_edges));
         _routes.Clear();
         _routes.AddRange(CollectionsMarshal.AsSpan(placed.Routes));

@@ -196,7 +196,7 @@ internal sealed partial class LayeredGraph {
     /// </summary>
     private bool Fits(int e, bool vertical, float line, bool atHead, float low, float high, ReadOnlySpan<Vector2> then, bool whole = false) {
         ReadOnlySpan<Edge> edges = CollectionsMarshal.AsSpan(_edges);
-        ReadOnlySpan<Item> items = CollectionsMarshal.AsSpan(_items);
+        ReadOnlySpan<Item> items = _items.Change();
         ref readonly Edge edge = ref edges[e];
         ReadOnlySpan<Vector2> route = Route(e);
         if ((atHead ? edge.HeadAt : edge.TailAt) is not null)

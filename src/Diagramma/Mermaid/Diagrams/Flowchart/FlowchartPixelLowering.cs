@@ -123,7 +123,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     }
 
     // What tests check the drawing against.
-    internal LayeredGraph Graph { get; private set; } = new();
+    internal LayeredGraph Graph { get; private set; } = new(pooled: true);
 
     /// <summary>
     /// The least gap between ranks: an arrowhead's trim and its lead (Mermaid 13's D601, diagram-flowchart
@@ -146,6 +146,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         scene = new PixelSceneBuilder(options.DrawnOnce);
         scene.UseMaxWidth = lowering._agentflowSettings?.UseMaxWidth ?? lowering._useMaxWidth;
         size = default;
+        using LayeredGraph? graph = keep ? null : lowering.Graph;
         if (!lowering.Read())
             return false;
         if (lowering._swimlanes) {
@@ -161,6 +162,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         if (lowering._crossedTitles is { } crossed) {
             int reported = document.Diagnostics.Length;
             var low = new FlowchartPixelLowering(document, options) { _lowTitles = crossed };
+            using LayeredGraph lowGraph = low.Graph;
             if (low.Read() && low.Arrange()) {
                 var lowScene = new PixelSceneBuilder { UseMaxWidth = scene.UseMaxWidth };
                 Vector2 lowSize = low.Draw(lowScene, caption, keep);

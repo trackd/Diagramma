@@ -50,7 +50,7 @@ internal static partial class ArchitectureLowering {
                 leaves += kind < 2 ? 1 : 0;
             }
         }
-        var graph = new LayeredGraph { Stepped = true };
+        using var graph = new LayeredGraph(pooled: true) { Stepped = true };
         var ids = new ReadOnlyMemory<char>[count];
         var titles = new Vector2[count];
         LaneItem[] facts = options.Engine == GraphEngine.Swimlane ? new LaneItem[count] : [];

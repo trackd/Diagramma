@@ -333,6 +333,7 @@ internal static class MindmapLowering {
             (scene, size) = (chart.Scene, chart.Size);
             return true;
         }
+        using LayeredGraph layout = graph.Graph;
         size = graph.Draw(scene, caption);
         return true;
     }

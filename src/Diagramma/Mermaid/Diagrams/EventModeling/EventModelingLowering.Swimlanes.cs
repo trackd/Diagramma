@@ -17,7 +17,7 @@ internal static partial class EventModelingLowering {
         List<Lane> lanes = state.Lanes;
         List<Box> boxes = state.Boxes;
         int count = lanes.Count + boxes.Count;
-        var graph = new LayeredGraph { Stepped = true };
+        using var graph = new LayeredGraph(pooled: true) { Stepped = true };
         var facts = new LaneItem[count];
         var ids = new ReadOnlyMemory<char>[count];
         for (int i = 0; i < lanes.Count; i++) {

@@ -39,6 +39,7 @@ internal static class StateLowering {
         size = default;
         if (Arrange(document, options) is not { } graph)
             return false;
+        using LayeredGraph layout = graph.Graph;
         size = graph.Draw(scene, caption);
         StateInteractions.Attach(document, graph, scene);
         return true;

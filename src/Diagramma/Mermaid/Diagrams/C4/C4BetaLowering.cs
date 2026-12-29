@@ -219,6 +219,7 @@ internal static class C4BetaLowering {
         size = default;
         if (Arrange(document, options, ref caption, out LayoutSettings effective, out var titleRuns, out var colors) is not { } graph)
             return false;
+        using LayeredGraph layout = graph.Graph;
         size = graph.Draw(scene, caption, captionRuns: titleRuns, captionColor: colors[C4BetaThemeColors.Role.Title].IsDefault ? null : colors[C4BetaThemeColors.Role.Title].Rgb, useEdgeLabelFill: true, captionWrapWidth: C4Caption.WrapWidth(effective, effective.Margin));
         bool legend = true;
         foreach (var setting in document.Descendants<C4BetaLegend>())

@@ -51,6 +51,7 @@ internal static class EntityLowering {
         size = default;
         if (Arrange(document, options) is not { } graph)
             return false;
+        using LayeredGraph layout = graph.Graph;
         size = graph.Draw(scene, caption);
         return true;
     }

@@ -41,6 +41,7 @@ internal static class ClassLowering {
         size = default;
         if (Arrange(document, options) is not { } graph)
             return false;
+        using LayeredGraph layout = graph.Graph;
         size = graph.Draw(scene, caption);
         ClassInteractions.Attach(document, graph, scene);
         return true;
