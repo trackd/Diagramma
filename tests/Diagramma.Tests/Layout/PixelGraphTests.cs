@@ -550,7 +550,7 @@ public sealed class PixelGraphTests {
         // diagram-er theme/table.ts: the classic themes' rowBkg and rowAltBkg fill the attribute rows in turn; the redux
         // family's rows show the entity fill. An author's fill fills every row.
         const string body = "erDiagram\nA {\nint a\nint b\nint c\n}\nB {\nint d\n}\nA ||--|| B : r";
-        DiagramTheme theme = name == "mermaid13" ? DiagramTheme.Mermaid13 : DiagramTheme.FromMermaid(name)!;
+        DiagramTheme theme = name == "mermaid13" ? DiagramTheme.Mermaid13 : ThemeVariables.Calculate(name)!;
         string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(body, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         int Count(string fill) => svg.Split($"<rect ").Count(rect => rect.Contains($"fill=\"{fill}\"", StringComparison.Ordinal));
         if (odd is null) {

@@ -115,27 +115,30 @@ internal static class SourceSettings {
         output.Write("---\n");
     }
 
+    /// <summary>What Mermaid calls the theme.</summary>
+    internal static string NameOf(MermaidTheme theme) => theme switch {
+        MermaidTheme.Default => "default",
+        MermaidTheme.Neutral => "neutral",
+        MermaidTheme.Dark => "dark",
+        MermaidTheme.Forest => "forest",
+        MermaidTheme.Base => "base",
+        MermaidTheme.Classic => "classic",
+        MermaidTheme.ClassicDark => "classic-dark",
+        MermaidTheme.Auto => "auto",
+        MermaidTheme.Redux => "redux",
+        MermaidTheme.ReduxColor => "redux-color",
+        MermaidTheme.ReduxDark => "redux-dark",
+        MermaidTheme.ReduxDarkColor => "redux-dark-color",
+        MermaidTheme.Neo => "neo",
+        MermaidTheme.NeoDark => "neo-dark",
+        _ => throw new InvalidOperationException($"The theme {theme} is not one of Mermaid's."),
+    };
+
     private static void Config(TextBufferWriter output, MermaidSettings settings, string? section, bool curve, bool variables) {
         output.Write("config:\n");
         if (settings.Theme is { } theme) {
             output.Write("  theme: ");
-            output.Write(theme switch {
-                MermaidTheme.Default => "default",
-                MermaidTheme.Neutral => "neutral",
-                MermaidTheme.Dark => "dark",
-                MermaidTheme.Forest => "forest",
-                MermaidTheme.Base => "base",
-                MermaidTheme.Classic => "classic",
-                MermaidTheme.ClassicDark => "classic-dark",
-                MermaidTheme.Auto => "auto",
-                MermaidTheme.Redux => "redux",
-                MermaidTheme.ReduxColor => "redux-color",
-                MermaidTheme.ReduxDark => "redux-dark",
-                MermaidTheme.ReduxDarkColor => "redux-dark-color",
-                MermaidTheme.Neo => "neo",
-                MermaidTheme.NeoDark => "neo-dark",
-                _ => throw new InvalidOperationException($"The theme {theme} is not one of Mermaid's."),
-            });
+            output.Write(NameOf(theme));
             output.Write('\n');
         }
         if (settings.FontFamily is { } family) {

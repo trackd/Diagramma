@@ -10,8 +10,10 @@ namespace Diagramma.Mermaid.Diagrams.Flowchart;
 internal static class AgentflowConfiguration {
     internal static AgentflowSettings Agentflow(MermaidDocument document, in LayoutSettings options) {
         Found found = Read(document);
-        bool neo = options.UseSourceTheme && found.Theme is "neo" or "neo-dark";
-        (RgbaColor From, RgbaColor To)? gradient = null;
+        bool named = options.UseSourceTheme && found.Theme is "neo" or "neo-dark";
+        // A host's neo theme brings its gradient with it.
+        bool neo = named || options.Theme?.Tokens.Family == ThemeFamily.Neo;
+        (RgbaColor From, RgbaColor To)? gradient = !named && options.Theme?.Gradient is { } own ? (own.From, own.To) : null;
         var typography = AgentflowTypography.Resolve(document, options,
             options.ResolvedThemeVariables ?? found.Variables, found.VariableSpans,
             options.ThemeValueResolver is null ? found.FontFamily : options.ResolvedFontFamily, found.FontFamilySpan);
@@ -51,7 +53,7 @@ internal static class AgentflowConfiguration {
                 else if (!suppressShadow)
                     ShadowWarning(found.VariableSpans["dropShadow"]);
             }
-            if (neo && (!variables.TryGetValue("useGradient", out string? enabled) || enabled != "false")) {
+            if (named && (!variables.TryGetValue("useGradient", out string? enabled) || enabled != "false")) {
                 RgbaColor from = GradientColor("gradientStart", 0x0042eb);
                 RgbaColor to = GradientColor("gradientStop", 0xeb0042);
                 gradient = (from, to);

@@ -20,6 +20,6 @@ public sealed class ColdStartTests {
         Assert.Same(DiagramTheme.Base, DiagramTheme.Base);
         Assert.Same(DiagramTheme.Mermaid13Dark, DiagramTheme.Mermaid13Dark);
         Assert.True(DiagramTheme.Mermaid13Dark.IsDark == true);
-        Assert.Equal(DiagramTheme.ClassicDark.Background, DiagramTheme.FromMermaid("dark")!.Background);
+        Assert.Same(DiagramTheme.FromMermaid("neo"), DiagramTheme.FromMermaid("neo"));
     }
 }

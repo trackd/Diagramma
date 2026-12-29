@@ -113,7 +113,7 @@ internal static class TreeViewLowering {
             }
         }
         // Mermaid 13's one layout in every theme; without a theme, the default theme's colours.
-        DiagramTheme theme = options.Theme ?? DiagramTheme.Classic;
+        DiagramTheme theme = options.Theme ?? DiagramTheme.Mermaid12;
         // Mermaid 13 draws no tree view title (D484): it stays the scene's heading only.
         float top = chart.BeginUntitled(title, 0);
         // The rows start at the left edge of the connectors' stroke, half a line in (13.0.0 layout.ts boundsOf). A row is its

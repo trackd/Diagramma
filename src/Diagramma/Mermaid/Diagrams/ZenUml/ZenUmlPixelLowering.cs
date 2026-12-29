@@ -103,7 +103,7 @@ internal sealed partial class ZenUmlPixelLowering {
     private ZenUmlPixelLowering(MermaidDocument document, in LayoutSettings options, string? caption, int[] columnOf, float unit) {
         _document = document;
         // Without a theme, the default theme's colours.
-        _options = options.Theme is null ? options with { Theme = DiagramTheme.Classic } : options;
+        _options = options.Theme is null ? options with { Theme = DiagramTheme.Mermaid12 } : options;
         _chart = new(_options, caption);
         LabelFont font = _options.Font;
         _messageFont = font with { Size = font.Size + unit };
@@ -139,7 +139,7 @@ internal sealed partial class ZenUmlPixelLowering {
         try {
             columns.AsSpan(0, document.NodeCount).Fill(-1);
             // The theme's size for the host's font; a size that the document sets is its own.
-            var sized = options with { Font = (options.Theme ?? DiagramTheme.Classic).Tokens.Font(options.Font) };
+            var sized = options with { Font = (options.Theme ?? DiagramTheme.Mermaid12).Tokens.Font(options.Font) };
             var renderer = new ZenUmlPixelLowering(document, ThemeReader.DiagramTypography(document, sized), caption, columns, options.Font.Size / 16);
             bool result = renderer.Run();
             scene = renderer._chart.Scene;

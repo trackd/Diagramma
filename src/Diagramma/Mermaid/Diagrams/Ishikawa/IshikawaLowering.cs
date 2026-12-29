@@ -148,7 +148,7 @@ internal sealed class IshikawaLowering {
         float margin = _chart.Margin + (_sourcePadding ? 0 : 13);
         Vector2 shift = new Vector2(margin, top + margin - _chart.Margin) - low;
         // Mermaid 13's one layout in every theme; without a theme, the default theme's colours.
-        DiagramTheme theme = _chart.Options.Theme ?? DiagramTheme.Classic;
+        DiagramTheme theme = _chart.Options.Theme ?? DiagramTheme.Mermaid12;
         // The spine ends at the leftmost label, not at its box (layout.ts `spineX`).
         if (effect.Causes.Count > 0)
             scene.StrokeLine(new Vector2(MathF.Min(x, 0), 0) + shift, shift, PixelScene.Foreground, 2 * PixelScene.LinePixel);

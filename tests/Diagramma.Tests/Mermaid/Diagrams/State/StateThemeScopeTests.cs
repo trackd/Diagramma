@@ -77,7 +77,7 @@ public sealed class StateThemeScopeTests {
         var expected = (modern, name) switch {
             (true, "dark") => DiagramTheme.Mermaid13Dark,
             (true, "default") => DiagramTheme.Mermaid13,
-            _ => DiagramTheme.FromMermaid(name)!,
+            _ => ThemeVariables.Calculate(name)!,
         };
         Assert.NotNull(scene.Theme);
         Assert.Equal(expected.Background, scene.Theme.Background);

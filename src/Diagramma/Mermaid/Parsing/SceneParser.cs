@@ -493,7 +493,10 @@ internal static partial class SceneParser {
         int said = document.Diagnostics.Length;
         CellCanvas.Lease? open = CellCanvas.Begin();
         try {
-            return options.Security is { } security ? ArrangeSecured(document, options, security) : ArrangeOpen(document, options);
+            PixelScene? scene = options.Security is { } security ? ArrangeSecured(document, options, security) : ArrangeOpen(document, options);
+            if (options.Background is { } page && scene?.Look is { } look)
+                scene.Look = look with { Background = page };
+            return scene;
         }
         catch (OperationCanceledException) {
             document.RewindDiagnostics(said); // the next drawing of the document says them again

@@ -109,7 +109,7 @@ internal static class CynefinLowering {
             float halfHeight = canvas.HasValue ? MathF.Max(canvas.Value.Height / 2, 112 * s) : 300 * s;
             // Mermaid 13's fifteen cynefin variables (diagram-cynefin render/paint.ts); a host-built theme without them draws in
             // its own text and line colours, over the backgrounds of a light or dark page.
-            DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Classic;
+            DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
             int background = theme.Background;
             bool dark = (((background >> 16) & 255) * 299 + ((background >> 8) & 255) * 587 + (background & 255) * 114) < 128000;
             bool resolved = theme.Cynefin is { IsSet: true } set && set.Canvas == (theme.Background, theme.Line, theme.Text);

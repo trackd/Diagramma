@@ -17,6 +17,8 @@ Diagramma.Charts.ChartAxis.Unit.set -> void
 Diagramma.Charts.ChartHit
 Diagramma.Charts.ChartHit.ChartHit() -> void
 Diagramma.Charts.ChartHit.Equals(Diagramma.Charts.ChartHit other) -> bool
+Diagramma.Layout.PixelLayoutOptions.Background.get -> int?
+Diagramma.Layout.PixelLayoutOptions.Background.init -> void
 Diagramma.Mermaid.AgentflowBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
@@ -35,9 +37,9 @@ Diagramma.Imaging.ImageRenderer.WriteTerminal(Diagramma.Rendering.PixelScene! sc
 Diagramma.Imaging.ImageRenderer.WriteTerminal(Diagramma.Rendering.TextScene! scene, System.Buffers.IBufferWriter<char>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 Diagramma.Layout.PixelLayoutOptions.ForPicture.get -> bool
 Diagramma.Layout.PixelLayoutOptions.ForPicture.init -> void
-Diagramma.Mermaid.ClassDiagramBuilder.Type(System.Type! type) -> Diagramma.Mermaid.ClassDiagramBuilder!
-Diagramma.Mermaid.ClassDiagramBuilder.Type<T>() -> Diagramma.Mermaid.ClassDiagramBuilder!
-Diagramma.Mermaid.ClassDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Type(System.Type! type, System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Type<T>(System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types, System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Types(params System.ReadOnlySpan<System.Type!> types) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.CynefinBuilder
 Diagramma.Mermaid.CynefinBuilder.Items(Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind domain, params System.ReadOnlySpan<string!> items) -> Diagramma.Mermaid.CynefinBuilder!
@@ -589,6 +591,8 @@ static Diagramma.Charts.TimeSeries.ToSeconds(System.DateTimeOffset time) -> doub
 static Diagramma.Charts.TimeSeries.ToTime(double seconds) -> System.DateTimeOffset
 Diagramma.Charts.TimeSeries.Version.get -> long
 Diagramma.Charts.TimeSeries.Window.get -> System.TimeSpan?
+static Diagramma.Layout.DiagramTheme.FromMermaid(Diagramma.Mermaid.MermaidTheme theme, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? variables = null) -> Diagramma.Layout.DiagramTheme!
+static Diagramma.Layout.DiagramTheme.VariableNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Diagramma.Mermaid.MermaidDiagram.EntityDiagram(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.EntityDiagramBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Arrange(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene?
 static Diagramma.Mermaid.MermaidDiagram.Arrange(string! source, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene!

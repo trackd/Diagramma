@@ -147,7 +147,7 @@ internal sealed class SequencePixelLowering {
     private SequencePixelLowering(MermaidDocument document, in LayoutSettings options) {
         _document = document;
         // Mermaid 13's one layout in every theme; without a theme, the default theme's colours.
-        _options = options.Theme is null ? options with { Theme = DiagramTheme.Classic } : options;
+        _options = options.Theme is null ? options with { Theme = DiagramTheme.Mermaid12 } : options;
     }
 
     // What tests check the drawing against.

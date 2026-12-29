@@ -147,7 +147,7 @@ internal static partial class JourneyLowering {
         Dictionary<int, List<PixelTextLine>>? runs, Dictionary<string, List<PixelTextLine>>? actorRuns, Dictionary<string, string>? actorLabels,
         Span<float> widths, Span<float> positions) {
         // The theme gives only colours; without one the drawing takes the default theme's palette.
-        DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Classic;
+        DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
         LabelFont font = theme.Tokens.Font(chart.Font);
         LabelFont taskFont = (metrics.TaskFamily ?? font) with { Size = metrics.TaskFontSize ?? font.Size };
         LabelFont titleFont = (metrics.TitleFamily ?? font) with { Size = metrics.TitleFontSize ?? font.Size * 2 };

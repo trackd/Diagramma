@@ -146,7 +146,7 @@ public sealed class JourneyDerivedColorsTests {
     public void SourceAndHostClassicThemes_UseTheSameDefaultFills(string name) {
         using var context = new MermaidParserContext();
         var source = Render(context, Source(name, new()), false);
-        var host = MermaidDiagram.Arrange(Body, new PixelLayoutOptions { Theme = DiagramTheme.FromMermaid(name), UseSourceTheme = false });
+        var host = MermaidDiagram.Arrange(Body, new PixelLayoutOptions { Theme = ThemeVariables.Calculate(name), UseSourceTheme = false });
         Assert.NotNull(host);
         for (int slot = 0; slot < 8; slot++) {
             Assert.NotNull(host.Theme!.Journey.Fill(slot));

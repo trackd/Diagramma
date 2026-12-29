@@ -199,6 +199,11 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public bool UseSourceTheme { get; init; } = true;
     /// <summary>
+    /// The page's color as <c>0xRRGGBB</c>, in place of the theme's, also of a theme that the source names; the theme's when null. What is
+    /// drawn on the page keeps its colors. A drawing without a theme has no page: <see cref="RasterOptions.Background"/> gives it one.
+    /// </summary>
+    public int? Background { get; init; }
+    /// <summary>
     /// Optional host CSS context for source <c>themeVariables</c> and the top-level <c>fontFamily</c>.
     /// Called once per effective value on pixel layout when <see cref="UseSourceTheme"/> is true.
     /// Unresolved values retain the usual behavior and diagnostics; resolved values must be supported

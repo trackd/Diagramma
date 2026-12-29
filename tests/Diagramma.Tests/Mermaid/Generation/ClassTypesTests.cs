@@ -103,6 +103,35 @@ public sealed class ClassTypesTests {
     }
 
     [Fact]
+    public void Members_AreThoseThatWereChosen() {
+        // The line to Line goes with the properties that hold it.
+        Assert.Equal("""
+            classDiagram
+            direction TB
+            class Order {
+              +State : State
+              +Paid : DateTime?
+            }
+            class Line {
+              <<record>>
+              +Text : string
+              +Price : decimal
+            }
+
+            """, MermaidDiagram.ClassDiagram().Type<Order>(member => member.Name is "State" or "Paid").Type<Line>().ToMermaid(), ignoreLineEndingDifferences: true);
+        Assert.Equal(MermaidDiagram.ClassDiagram().Type<Order>(member => member.Name == "Paid").ToMermaid(), MermaidDiagram.ClassDiagram().Types([typeof(Order)], member => member.Name == "Paid").ToMermaid());
+    }
+
+    [Fact]
+    public void NonPublicMembers_HaveTheirMarks() {
+        string entity = MermaidDiagram.ClassDiagram().Type<Entity>(nonPublic: true).ToMermaid();
+        Assert.Contains("  #Secret : string", entity, StringComparison.Ordinal);
+        Assert.Contains("  +Id : int", entity, StringComparison.Ordinal);
+        Assert.DoesNotContain("BackingField", entity, StringComparison.Ordinal);
+        Assert.DoesNotContain("Secret", MermaidDiagram.ClassDiagram().Type<Entity>().ToMermaid(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Types_ReadTheSameInAnyOrderAndAfterClear() {
         var diagram = MermaidDiagram.ClassDiagram().Types(typeof(Line), typeof(Order));
         Assert.EndsWith("Order --> \"*\" Line\nOrder --> Order\n", Plain(diagram.ToMermaid()), StringComparison.Ordinal);

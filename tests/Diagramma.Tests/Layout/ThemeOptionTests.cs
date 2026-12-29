@@ -1,0 +1,69 @@
+using Diagramma.Imaging;
+
+namespace Diagramma.Tests.Layout;
+
+/// <summary>A theme draws the same whether a host's options have it or the diagram's own text names it.</summary>
+public sealed class ThemeOptionTests {
+    public static TheoryData<MermaidTheme> BuiltIn() => [.. Enum.GetValues<MermaidTheme>().Where(static theme => theme != MermaidTheme.Auto)];
+
+    [Theory]
+    [MemberData(nameof(BuiltIn))]
+    public void Option_DrawsAsTheNameInTheText(MermaidTheme name) {
+        DiagramTheme theme = DiagramTheme.FromMermaid(name);
+        Assert.Same(theme, DiagramTheme.FromMermaid(Written(name)));
+        foreach (string source in ThemeTests.OneOfEachType()) {
+            if (source.StartsWith("---", StringComparison.Ordinal))
+                continue;
+            string text = Svg($"---\nconfig:\n  theme: {Written(name)}\n---\n{source}", new());
+            Assert.Equal(text, Svg(source, new() { Theme = theme }));
+            Assert.Equal(text, Svg(source, new() { Theme = theme, UseSourceTheme = false }));
+        }
+    }
+
+    [Fact]
+    public void ReadyMadeThemes_AreThoseOfMermaid13() {
+        Assert.Same(DiagramTheme.Mermaid13, DiagramTheme.FromMermaid(MermaidTheme.Default));
+        Assert.Same(DiagramTheme.Mermaid13, DiagramTheme.FromMermaid(MermaidTheme.Auto));
+        Assert.Same(DiagramTheme.Mermaid13Dark, DiagramTheme.FromMermaid(MermaidTheme.Dark));
+        Assert.Same(DiagramTheme.Classic, DiagramTheme.FromMermaid(MermaidTheme.Classic));
+        Assert.Same(DiagramTheme.ClassicDark, DiagramTheme.FromMermaid(MermaidTheme.ClassicDark));
+        Assert.Same(DiagramTheme.Forest, DiagramTheme.FromMermaid(MermaidTheme.Forest));
+        Assert.Same(DiagramTheme.Neutral, DiagramTheme.FromMermaid(MermaidTheme.Neutral));
+        Assert.Same(DiagramTheme.Base, DiagramTheme.FromMermaid(MermaidTheme.Base));
+        Assert.Null(DiagramTheme.FromMermaid("neon"));
+    }
+
+    [Fact]
+    public void Gradient_IsAnOptionToo() {
+        const string Source = "flowchart LR\nA --> B";
+        Assert.DoesNotContain("linearGradient", Svg(Source, new() { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo, new Dictionary<string, string> { ["useGradient"] = "false" }) }), StringComparison.Ordinal);
+        Assert.Contains("#00ff00", Svg(Source, new() { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo, new Dictionary<string, string> { ["gradientStart"] = "#00ff00" }) }), StringComparison.Ordinal);
+        Assert.Contains("linearGradient", Svg(Source, new() { Theme = DiagramTheme.FromMermaid(MermaidTheme.Redux, new Dictionary<string, string> { ["useGradient"] = "true" }) }), StringComparison.Ordinal);
+        // The text's own word is the last one.
+        Assert.DoesNotContain("linearGradient", Svg("---\nconfig:\n  theme: redux\n---\n" + Source, new() { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo) }), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Background_IsThePageAlone() {
+        const string Source = "---\nconfig:\n  theme: forest\n---\nflowchart LR\nA --> B";
+        PixelScene plain = MermaidDiagram.Arrange(Source), scene = MermaidDiagram.Arrange(Source, new() { Background = 0x123456 });
+        Assert.Equal(plain.Theme! with { Background = 0x123456 }, scene.Theme);
+        Assert.Contains("#123456", new ImageRenderer().RenderSvg(scene), StringComparison.Ordinal);
+        Assert.Equal(DiagramTheme.Forest.Background, plain.Theme.Background);
+        Assert.Null(MermaidDiagram.Arrange("flowchart LR\nA --> B", new() { Theme = null, Background = 0x123456 }).Theme);
+        Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Arrange(Source, new() { Background = 0x1000000 }));
+    }
+
+    [Fact]
+    public void VariableNames_AreThoseThatChangeAThemeOrADrawing() {
+        IReadOnlyList<string> names = DiagramTheme.VariableNames;
+        Assert.Equal(names.Distinct().Order(StringComparer.Ordinal), names);
+        Assert.All(["primaryColor", "lineColor", "fontSize", "pie#", "git#", "useGradient", "actorBkg", "c4PersonBgColor"], name => Assert.Contains(name, names));
+        Assert.DoesNotContain("primarycolor", names);
+        Assert.All(names, static name => Assert.False(char.IsAsciiDigit(name[^1]) || name.Contains(' ')));
+    }
+
+    private static string Written(MermaidTheme name) => SourceSettings.NameOf(name);
+
+    private static string Svg(string source, PixelLayoutOptions options) => new ImageRenderer().RenderSvg(MermaidDiagram.Arrange(source, options));
+}

@@ -200,6 +200,11 @@ public sealed partial class GuideExamples : IDisposable {
 
     [Fact]
     public void KeepYourOwnTheme() {
+        // example: ThemeByName
+        var named = new PixelLayoutOptions { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo) };
+        // end
+        Assert.Contains("linearGradient", new ImageRenderer().RenderSvg(MermaidDiagram.Arrange("flowchart LR\nA --> B", named)), StringComparison.Ordinal);
+
         // example: KeepYourOwnTheme
         var layout = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false };
         // end
@@ -404,6 +409,16 @@ public sealed partial class GuideExamples : IDisposable {
     // The same as on the page.
     private sealed record Order(int Id, DateTime? Paid, List<OrderLine> Lines);
     private sealed record OrderLine(string Product, decimal Price);
+
+    [Fact]
+    public void ChooseMembers() {
+        // example: ChooseMembers
+        var chosen = MermaidDiagram.ClassDiagram()
+            .Type<Order>(member => member.Name != "Id")
+            .Type<OrderLine>(nonPublic: true);
+        // end
+        Assert.DoesNotContain("Id : int", chosen.ToMermaid(), StringComparison.Ordinal);
+    }
 
     [Fact]
     public void BuildFromTypes() {

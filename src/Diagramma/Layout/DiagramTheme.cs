@@ -428,20 +428,27 @@ public sealed record DiagramTheme {
             .Select(static index => ThemeVariables.Mix(ReduxNodeStyle(index).Stroke.Rgb, 0x13141f, 0.16)).ToArray());
     }
 
-    /// <summary>Mermaid's theme <c>default</c>, its look before version 13: light, lavender nodes. <see cref="Mermaid13"/> is what draws by default.</summary>
-    public static DiagramTheme Classic { get; } = ThemeTable.Default();
-    /// <summary>Mermaid's theme <c>dark</c>, its dark look before version 13.</summary>
+    /// <summary>The colors of Mermaid 12's <c>default</c>, as literal values: for what is drawn without a theme.</summary>
+    internal static DiagramTheme Mermaid12 { get; } = ThemeTable.Default();
+
+    /// <summary>Mermaid's <c>classic</c>, its look before version 13: light, lavender nodes. <see cref="Mermaid13"/> is what draws by default.</summary>
+    public static DiagramTheme Classic => ClassicTheme.Value;
+    private static class ClassicTheme { internal static readonly DiagramTheme Value = BuiltIn("classic")!; }
+    /// <summary>Mermaid's <c>classic-dark</c>, its dark look before version 13.</summary>
     public static DiagramTheme ClassicDark => DarkTheme.Value;
-    private static class DarkTheme { internal static readonly DiagramTheme Value = ThemeVariables.Calculate("dark")!; }
+    private static class DarkTheme { internal static readonly DiagramTheme Value = BuiltIn("classic-dark")!; }
     /// <summary>Mermaid's <c>forest</c>: light, green.</summary>
     public static DiagramTheme Forest => ForestTheme.Value;
-    private static class ForestTheme { internal static readonly DiagramTheme Value = ThemeVariables.Calculate("forest")!; }
+    private static class ForestTheme { internal static readonly DiagramTheme Value = BuiltIn("forest")!; }
     /// <summary>Mermaid's <c>neutral</c>: light, gray.</summary>
     public static DiagramTheme Neutral => NeutralTheme.Value;
-    private static class NeutralTheme { internal static readonly DiagramTheme Value = ThemeVariables.Calculate("neutral")!; }
+    private static class NeutralTheme { internal static readonly DiagramTheme Value = BuiltIn("neutral")!; }
     /// <summary>Mermaid's <c>base</c>: the one whose variables follow from <c>primaryColor</c>.</summary>
     public static DiagramTheme Base => BaseTheme.Value;
-    private static class BaseTheme { internal static readonly DiagramTheme Value = ThemeVariables.Calculate("base")!; }
+    private static class BaseTheme { internal static readonly DiagramTheme Value = BuiltIn("base")!; }
+
+    private static class NeoTheme { internal static readonly DiagramTheme Value = BuiltIn("neo")!; }
+    private static class NeoDarkTheme { internal static readonly DiagramTheme Value = BuiltIn("neo-dark")!; }
 
     /// <summary>Mermaid 13's own look, light: what draws where nothing else is asked for.</summary>
     public static DiagramTheme Mermaid13 { get; } = ThemeTable.Mermaid13();
@@ -451,13 +458,42 @@ public sealed record DiagramTheme {
     private static class Mermaid13DarkTheme { internal static readonly DiagramTheme Value = ThemeVariables.ModernDark(); }
 
     /// <summary>
-    /// A theme by Mermaid's name, with variables (<c>primaryColor</c>, <c>lineColor</c>, …) set as <c>themeVariables</c> sets
-    /// them. Null for a name this does not have. Variables that are not colors, or are not used, are ignored; <c>none</c> and
-    /// <c>transparent</c> give the color behind.
+    /// A theme by Mermaid 13's name (<c>default</c>, <c>dark</c>, <c>neo</c>, <c>redux-dark-color</c>, …), which draws as a diagram that names it, with variables
+    /// (<c>primaryColor</c>, <c>lineColor</c>, …) set as <c>themeVariables</c> sets them. Null for a name that Mermaid does not have. Variables that are not
+    /// colors, or are not used, are ignored; <c>none</c> and <c>transparent</c> give the color behind.
     /// </summary>
     public static DiagramTheme? FromMermaid(string name, IReadOnlyDictionary<string, string>? variables = null) {
         ArgumentNullException.ThrowIfNull(name);
-        return ThemeVariables.Calculate(name, variables) is { } theme ? variables is null ? theme : theme.Painted() : null;
+        if (variables is { Count: > 0 })
+            return BuiltIn(name, variables)?.Painted();
+        return name switch {
+            "default" => Mermaid13, "dark" => Mermaid13Dark, "classic" => Classic, "classic-dark" => ClassicDark, "forest" => Forest, "neutral" => Neutral, "base" => Base,
+            "neo" => NeoTheme.Value, "neo-dark" => NeoDarkTheme.Value, _ => BuiltIn(name),
+        };
+    }
+
+    /// <summary>
+    /// The names that Mermaid's <c>themeVariables</c> can have, of every type of diagram, in the order of their letters. A name with <c>#</c> at its end stands
+    /// for one with a number there, such as <c>pie1</c>. Those that are not colors (<c>fontSize</c>, …) work in a diagram's own text only. Names are
+    /// read with their case; a name that is not here changes nothing.
+    /// </summary>
+    public static IReadOnlyList<string> VariableNames => AllVariables.Names;
+    private static class AllVariables { internal static readonly IReadOnlyList<string> Names = Array.AsReadOnly(ThemeVariables.Names()); }
+
+    /// <summary>One of Mermaid 13's themes, which draws as a diagram that names it; <see cref="MermaidTheme.Auto"/> is the light default.</summary>
+    /// <param name="theme">The theme.</param>
+    /// <param name="variables">Colors to change in it, by Mermaid's names, as in <see cref="FromMermaid(string, IReadOnlyDictionary{string, string})"/>.</param>
+    public static DiagramTheme FromMermaid(MermaidTheme theme, IReadOnlyDictionary<string, string>? variables = null) =>
+        FromMermaid(theme == MermaidTheme.Auto ? "default" : SourceSettings.NameOf(theme), variables)!;
+
+    /// <summary>The one way to a theme's values, for a host's name and for a diagram's (<c>ThemeReader</c>).</summary>
+    private static DiagramTheme? BuiltIn(string name, IReadOnlyDictionary<string, string>? variables = null) {
+        DiagramTheme? theme = name switch {
+            "default" => ThemeVariables.ModernLight(variables),
+            "dark" => ThemeVariables.ModernDark(variables),
+            _ => ThemeVariables.Named(name, variables) ?? ThemeVariables.Calculate(name, variables, mermaid13: true),
+        };
+        return theme is null ? null : ThemeVariables.WithGradient(theme, variables, out _);
     }
 
     /// <summary>The theme as a host reads it: a color that paints nothing (<see cref="RgbaColor.Unpainted"/>) is the color behind it.</summary>
@@ -526,7 +562,7 @@ public sealed record DiagramTheme {
     internal void Validate() {
         // The two themes a render starts from are fixed and valid (ThemeTableTests checks them); reading every color of them would
         // cost a cold start the JIT of each accessor.
-        if (ReferenceEquals(this, Mermaid13) || ReferenceEquals(this, Classic))
+        if (ReferenceEquals(this, Mermaid13) || ReferenceEquals(this, Mermaid12))
             return;
         Check();
     }

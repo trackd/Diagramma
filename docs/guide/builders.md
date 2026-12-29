@@ -222,6 +222,16 @@ Order --> "#42;" OrderLine
 
 `Types(…)` takes a list, such as all types of a namespace. In a trimmed program use `Type<T>()`: trimming then keeps the members.
 
+Choose the members with a condition, and show those that are not public with `nonPublic`:
+
+```csharp
+using Diagramma.Mermaid;
+
+var chosen = MermaidDiagram.ClassDiagram()
+    .Type<Order>(member => member.Name != "Id")
+    .Type<OrderLine>(nonPublic: true);
+```
+
 ## Trees
 
 ```csharp

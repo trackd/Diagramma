@@ -62,7 +62,7 @@ internal static partial class GitLowering {
         }
         // Mermaid 13's one layout in every theme; the theme family picks only the paint and its git tokens (GitPaint).
         bool classic = paint.ClassicLook;
-        DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Classic;
+        DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
         // The theme's drop shadow (dropShadow): none in the classic family, or where the document sets none.
         bool shadow = theme.CastsShadow;
         // PixelScene applies the default 1.25 line width; compensate to preserve Mermaid's authored widths.

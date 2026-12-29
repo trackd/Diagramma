@@ -22,6 +22,17 @@ internal static class ThemeVariableKinds {
         + "p:hexagonPaddingX p:hexagonPaddingY p:leanPaddingX p:leanPaddingY p:nodePaddingX p:nodePaddingY p:oddPaddingX p:oddPaddingY p:stadiumPaddingX "
         + "p:stadiumPaddingY p:subroutinePaddingX p:subroutinePaddingY s:dropShadow b:useGradient ";
 
+    /// <summary>The names of every type, without their kinds and with '#' for a number at the end.</summary>
+    internal static HashSet<string> Names() {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string? section in (string?[])[null, "agentflow", "architecture", "block", "c4", "class", "cynefin", "er", "eventmodeling", "flowchart", "gantt", "gitGraph", "journey", "json",
+            "mindmap", "pie", "quadrantChart", "radar", "railroad", "requirement", "sequence", "state", "timeline", "treemap", "treeView", "usecase", "venn", "wardley-beta", "xyChart", "zenuml"]) {
+            foreach (string name in (section is null ? Shared : Own(section)).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                names.Add(name[(name.IndexOf(':') + 1)..]);
+        }
+        return names;
+    }
+
     private static string Own(string? section) => section switch {
         "agentflow" => " agentflowEdgeLabelBackground agentflowEdgeLabelColor flowContainerStroke ",
         "architecture" => " archEdgeArrowColor archEdgeColor archGroupBorderColor l:archEdgeWidth l:archGroupBorderWidth ",

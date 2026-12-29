@@ -29,7 +29,7 @@ internal static class TreemapConfiguration {
     /// value warns once and leaves its entry to the theme.
     /// </summary>
     internal static Charts.TreemapPaint TreemapPaint(MermaidDocument document, in LayoutSettings options) {
-        DiagramTheme theme = options.Theme ?? DiagramTheme.Classic;
+        DiagramTheme theme = options.Theme ?? DiagramTheme.Mermaid12;
         var authored = new Charts.TreemapAuthored();
         if (!options.UseSourceTheme || !HasConfiguration(document))
             return Charts.TreemapPaint.Resolve(theme, theme.Tokens.Family == ThemeFamily.Indigo, authored);

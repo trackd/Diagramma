@@ -68,7 +68,7 @@ internal static class C4Lowering {
         var metrics = C4Configuration.C4Geometry(document, fontSizes, fontFamilies, options, fontWeights, colors);
         // Mermaid 13 lays every C4 diagram out on its grid (diagram-c4 layout/grid.ts), whatever the theme.
         if (!Read(document, nodes, edges, true, out _, out var labelOffsets, out var scopedNodes, out var richLabels, out captionRuns, ref caption, out _, out SourceSpan keyword, true, fontSizes, fontFamilies, fontWeights,
-            Math.Min(options.MaxNodes, MaxElements), Math.Min(options.MaxEdges, MaxRelationships), options.MaxDepth, colors, Inks.Of(C4Configuration.C4BetaPaint(document, options), options.Theme ?? DiagramTheme.Classic), options.MaxStyleEntries))
+            Math.Min(options.MaxNodes, MaxElements), Math.Min(options.MaxEdges, MaxRelationships), options.MaxDepth, colors, Inks.Of(C4Configuration.C4BetaPaint(document, options), options.Theme ?? DiagramTheme.Mermaid12), options.MaxStyleEntries))
             return null;
         bool grid = nodes.Count > 0;
         string gridDirection = "TB";

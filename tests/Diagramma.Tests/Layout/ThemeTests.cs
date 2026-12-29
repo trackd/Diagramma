@@ -17,7 +17,8 @@ public sealed partial class ThemeTests {
 
     public static TheoryData<string> Names() => ["default", "dark", "forest", "neutral", "base"];
 
-    private static DiagramTheme Theme(string name) => DiagramTheme.FromMermaid(name)!;
+    // Mermaid 12's calculation, which draws where the host has a classic theme or none; ThemeOptionTests has those of Mermaid 13.
+    private static DiagramTheme Theme(string name) => ThemeVariables.Calculate(name)!;
 
     public static TheoryData<string> OneOfEachType() => [
         "flowchart LR\nA[One] -->|x| B{Two}", "sequenceDiagram\nAlice->>Bob: Hello\nloop x\nBob-->>Alice: Hi\nend", "classDiagram\nclass A{+int x}\nA <|-- B",
@@ -189,7 +190,7 @@ public sealed partial class ThemeTests {
         Assert.Equal(height, drawnHeight, 1f);
     }
 
-    // DiagramTheme.FromMermaid's "default" and "dark" are the classic ones.
+    // Theme's "default" and "dark" are the classic ones.
     private static DiagramTheme Named(string name) => name switch {
         "default" => DiagramTheme.Mermaid13,
         "dark" => DiagramTheme.Mermaid13Dark,
@@ -441,17 +442,17 @@ public sealed partial class ThemeTests {
             ["primaryColor"] = "#ff0000", ["secondaryColor"] = "#00ff00",
             ["cScale1"] = "#123456", ["venn3"] = "#abcdef"
         };
-        DiagramTheme standard = DiagramTheme.FromMermaid("default", overrides)!;
-        Assert.Equal(DiagramTheme.Classic.Venn![0], standard.Venn![0]);
-        Assert.Equal(DiagramTheme.Classic.Venn[1], standard.Venn[1]);
+        DiagramTheme standard = ThemeVariables.Calculate("default", overrides)!;
+        Assert.Equal(DiagramTheme.Mermaid12.Venn![0], standard.Venn![0]);
+        Assert.Equal(DiagramTheme.Mermaid12.Venn[1], standard.Venn[1]);
         Assert.Equal(0xabcdef, standard.Venn[2]);
-        DiagramTheme basis = DiagramTheme.FromMermaid("base", overrides)!;
+        DiagramTheme basis = ThemeVariables.Calculate("base", overrides)!;
         Assert.Equal(0x660000, basis.Venn![0]);
         Assert.Equal(0x006600, basis.Venn[1]);
         Assert.Equal(0xabcdef, basis.Venn[2]);
-        Assert.Equal(0x2e80d3, DiagramTheme.FromMermaid("dark", overrides)!.Venn![1]);
-        Assert.Equal(0x123456, DiagramTheme.FromMermaid("neutral", overrides)!.Venn![1]);
-        Assert.Equal(0xb3b3b3, DiagramTheme.FromMermaid("base", new Dictionary<string, string> { ["primaryColor"] = "#ffffff" })!.Venn![2]);
+        Assert.Equal(0x2e80d3, ThemeVariables.Calculate("dark", overrides)!.Venn![1]);
+        Assert.Equal(0x123456, ThemeVariables.Calculate("neutral", overrides)!.Venn![1]);
+        Assert.Equal(0xb3b3b3, ThemeVariables.Calculate("base", new Dictionary<string, string> { ["primaryColor"] = "#ffffff" })!.Venn![2]);
     }
 
     [Fact]
@@ -468,16 +469,16 @@ public sealed partial class ThemeTests {
 
     [Fact]
     public void DefaultPalettes_RespectExplicitOverridesButNotLatePrimaryChanges() {
-        DiagramTheme theme = DiagramTheme.FromMermaid("default", new Dictionary<string, string> {
+        DiagramTheme theme = ThemeVariables.Calculate("default", new Dictionary<string, string> {
             ["primaryColor"] = "#ff0000", ["secondaryColor"] = "#00ff00",
             ["cScale0"] = "#123456", ["git0"] = "#abcdef"
         })!;
         Assert.Equal(0x123456, theme.Scale[0]);
         Assert.Equal(0xabcdef, theme.Git[0]);
-        Assert.Equal(DiagramTheme.Classic.Scale[1], theme.Scale[1]);
-        Assert.Equal(DiagramTheme.Classic.Scale[3], theme.Scale[3]);
-        Assert.Equal(DiagramTheme.Classic.Git[1], theme.Git[1]);
-        Assert.Equal(DiagramTheme.Classic.Git[3], theme.Git[3]);
+        Assert.Equal(DiagramTheme.Mermaid12.Scale[1], theme.Scale[1]);
+        Assert.Equal(DiagramTheme.Mermaid12.Scale[3], theme.Scale[3]);
+        Assert.Equal(DiagramTheme.Mermaid12.Git[1], theme.Git[1]);
+        Assert.Equal(DiagramTheme.Mermaid12.Git[3], theme.Git[3]);
     }
 
     [Fact]
@@ -496,11 +497,11 @@ public sealed partial class ThemeTests {
 
     [Fact]
     public void BaseFollowsItsPrimaryColor() {
-        DiagramTheme theme = DiagramTheme.FromMermaid("base", new Dictionary<string, string> { ["primaryColor"] = "#ff0000", ["primaryTextColor"] = "#fff" })!;
+        DiagramTheme theme = ThemeVariables.Calculate("base", new Dictionary<string, string> { ["primaryColor"] = "#ff0000", ["primaryTextColor"] = "#fff" })!;
         Assert.Equal((0xff0000, 0xffffff, 0x0000ff), (theme.NodeFill, theme.NodeText, theme.Pie[1]));
         Assert.Equal(Hex(0x1affff), Hex(theme.ClusterFill));
-        Assert.Equal(0x123456, DiagramTheme.FromMermaid("base", new Dictionary<string, string> { ["primaryColor"] = "#ff0000", ["nodeBkg"] = "#123456" })!.NodeFill);
-        Assert.Equal(0xeeeeee, DiagramTheme.FromMermaid("base", new Dictionary<string, string> { ["darkMode"] = "true" })!.NodeText);
+        Assert.Equal(0x123456, ThemeVariables.Calculate("base", new Dictionary<string, string> { ["primaryColor"] = "#ff0000", ["nodeBkg"] = "#123456" })!.NodeFill);
+        Assert.Equal(0xeeeeee, ThemeVariables.Calculate("base", new Dictionary<string, string> { ["darkMode"] = "true" })!.NodeText);
     }
 
     /// <summary>The borders of <c>base</c> are mixed from their fills (core/src/theme/spec.ts), as 13.0.0 draws them in Chromium.</summary>

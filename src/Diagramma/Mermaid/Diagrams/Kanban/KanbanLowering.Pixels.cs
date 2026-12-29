@@ -37,7 +37,7 @@ internal static partial class KanbanLowering {
     private static bool Draw(MermaidDocument document, PixelChart chart, List<Column> columns, Dictionary<GraphLayout.Node, CardDetails> details, float? sectionWidth, string? ticketUrl) {
         // A refused address stays with the ticket as data, and is not drawn as a link.
         bool underlined = !string.IsNullOrEmpty(ticketUrl) && new SceneLink(ticketUrl).TryGetSafeUrl(relativeOnly: false, out _);
-        DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Classic;
+        DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
         Buffer16<int> tintBuffer = default, outlineBuffer = default;
         Span<int> tints = tintBuffer[..Charts.TreemapPaint.Slots], outlines = outlineBuffer[..Charts.TreemapPaint.Slots];
         bool tinted = KanbanConfiguration.KanbanTints(document, chart.Options, tints, outlines);

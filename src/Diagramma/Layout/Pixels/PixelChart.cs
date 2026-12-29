@@ -349,7 +349,7 @@ internal sealed partial class PixelChart {
     /// theme, the default theme's palette.
     /// </summary>
     internal int GitColor(int index, bool bordered) {
-        IReadOnlyList<int> colors = (Options.Theme ?? DiagramTheme.Classic).Git;
+        IReadOnlyList<int> colors = (Options.Theme ?? DiagramTheme.Mermaid12).Git;
         if (bordered && colors.Count > 1 && index > 0)
             return colors[1 + ((index - 1) % (colors.Count - 1))];
         return colors[index % colors.Count];

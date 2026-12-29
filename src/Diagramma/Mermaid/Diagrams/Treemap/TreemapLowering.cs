@@ -30,7 +30,7 @@ internal static partial class TreemapLowering {
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
         var geometry = TreemapConfiguration.TreemapGeometry(document);
         // Without a theme, the default theme's colours.
-        var chart = new PixelChart(options with { Margin = geometry.Margin ?? options.Margin, Theme = options.Theme ?? DiagramTheme.Classic }, caption);
+        var chart = new PixelChart(options with { Margin = geometry.Margin ?? options.Margin, Theme = options.Theme ?? DiagramTheme.Mermaid12 }, caption);
         bool drawn = Read(document, 80, options.Culture, chart, out _, geometry);
         (scene, size) = (chart.Scene, chart.Size);
         return drawn;

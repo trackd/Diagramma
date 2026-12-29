@@ -158,10 +158,10 @@ public sealed class ArchitectureTests {
     }
 
     [Theory]
-    [InlineData("default", "#c7c7f1")]
+    [InlineData("classic", "#c7c7f1")]
     [InlineData("forest", "#abb594")]
     [InlineData("neutral", "#d4d4d4")]
-    [InlineData("dark", "#cccccc")]
+    [InlineData("classic-dark", "#cccccc")]
     public void ClassicThemes_BorderGroupsInTheirCalloutBorder(string theme, string border) {
         // Mermaid 13: `inline(calloutBorder, primaryBorderColor)` (diagram-architecture theme/table.ts), the classic themes'
         // callout border (core/src/theme/specs classic.ts; scales.ts `gitLabelRules` in forest.ts, neutral.ts, classic-dark.ts).

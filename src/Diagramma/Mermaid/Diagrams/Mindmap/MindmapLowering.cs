@@ -127,7 +127,7 @@ internal static class MindmapLowering {
         var edges = new List<Edge>();
         // Mermaid 13's one layout in every theme; without a theme, the default theme's colours. The classic family keeps its
         // own shape padding (core/src/theme/specs/classic-geometry.ts), as Mermaid's theme input.
-        DiagramTheme theme = options.Theme ?? DiagramTheme.Classic;
+        DiagramTheme theme = options.Theme ?? DiagramTheme.Mermaid12;
         Buffer16<int> fillBuffer = default, borderBuffer = default;
         Span<int> fills = fillBuffer[..12], borders = borderBuffer[..12];
         MindmapConfiguration.MindmapLook look = MindmapConfiguration.MindmapTheme(document, options, theme, fills, borders);
@@ -490,7 +490,7 @@ internal static class MindmapLowering {
     private static void StyleNode(Node node, int fill) {
         int color = PixelChart.Contrast(fill);
         // Mermaid's default palette explicitly uses white for these two labels, irrespective of contrast.
-        if (fill == DiagramTheme.Classic.Scale[0] || fill == DiagramTheme.Classic.Scale[3])
+        if (fill == DiagramTheme.Mermaid12.Scale[0] || fill == DiagramTheme.Mermaid12.Scale[3])
             color = 0xffffff;
         node.Style = new SceneStyle(TextColor.Of(fill), TextColor.Of(fill), TextColor.Of(color));
     }

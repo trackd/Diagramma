@@ -375,8 +375,8 @@ public sealed class MindmapPixelTests {
     }
 
     [Theory]
-    [InlineData("default")]
-    [InlineData("dark")]
+    [InlineData("classic")]
+    [InlineData("classic-dark")]
     [InlineData("forest")]
     [InlineData("neutral")]
     [InlineData("base")]

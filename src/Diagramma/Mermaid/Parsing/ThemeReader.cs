@@ -306,32 +306,14 @@ internal static partial class ThemeReader {
         // Agentflow reads the gradient itself (AgentflowConfiguration).
         if (!mermaid13 || options.Theme is not { } theme || found.Profile.Family == DiagramFamily.Agentflow)
             return options;
-        var variables = options.ResolvedThemeVariables ?? found.Variables;
-        bool on = theme.Tokens.Family == ThemeFamily.Neo;
-        if (variables.TryGetValue("useGradient", out string? flag)) {
-            ReadOnlySpan<char> value = flag.AsSpan().Trim();
-            if (value.Equals("true", StringComparison.OrdinalIgnoreCase))
-                on = true;
-            else if (value.Equals("false", StringComparison.OrdinalIgnoreCase))
-                on = false;
-            else
-                VariableWarning(document, found, "useGradient");
-        }
-        if (!on)
-            return options;
-        bool classic = theme.Tokens.Family == ThemeFamily.Classic;
-        return options with { Theme = theme with { Gradient = new(
-            Stop("gradientStart", classic ? theme.PrimaryBorder ?? theme.NodeStroke : 0x0042eb),
-            Stop("gradientStop", classic ? theme.SecondaryBorder ?? theme.ClusterStroke : 0xeb0042), theme.NodeStroke) } };
-
-        RgbaColor Stop(string key, int own) {
-            if (!variables.TryGetValue(key, out string? value))
-                return new(own);
-            if (CssColor.TryRead(value, out RgbaColor ink))
-                return ink;
-            VariableWarning(document, found, key);
-            return new(own);
-        }
+        DiagramTheme outlined = ThemeVariables.WithGradient(theme, options.ResolvedThemeVariables ?? found.Variables, out var refused);
+        if (refused.Use)
+            VariableWarning(document, found, "useGradient");
+        if (refused.Start)
+            VariableWarning(document, found, "gradientStart");
+        if (refused.Stop)
+            VariableWarning(document, found, "gradientStop");
+        return ReferenceEquals(outlined, theme) ? options : options with { Theme = outlined };
     }
 
     /// <summary>

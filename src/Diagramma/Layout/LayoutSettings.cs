@@ -29,6 +29,7 @@ internal readonly record struct LayoutSettings {
         MaxVertices = options.MaxVertices;
         Theme = options.Theme;
         UseSourceTheme = options.UseSourceTheme;
+        Background = options.Background;
         ThemeValueResolver = options.ThemeValueResolver;
         CellColumns = options.CellColumns;
         Now = options.Now;
@@ -92,6 +93,7 @@ internal readonly record struct LayoutSettings {
     private readonly int? _maxDepth;
     public DiagramTheme? Theme { get; init; } = DiagramTheme.Mermaid13;
     public bool UseSourceTheme { get; init; } = true;
+    public int? Background { get; init; }
     public IThemeValueResolver? ThemeValueResolver { get; init; }
     internal IReadOnlyDictionary<string, string>? ResolvedThemeVariables { get; init; }
     internal string? ResolvedFontFamily { get; init; }
@@ -146,6 +148,8 @@ internal readonly record struct LayoutSettings {
         Range(WrapWidth, 1, 1_000_000, nameof(WrapWidth));
         if (AvailableWidth is float available && (!float.IsFinite(available) || available <= 0))
             throw new ArgumentOutOfRangeException(nameof(AvailableWidth));
+        if (Background is < 0 or > 0xffffff)
+            throw new ArgumentOutOfRangeException(nameof(Background));
         Security?.Validate();
         ArgumentOutOfRangeException.ThrowIfLessThan(MaxNodes, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(MaxEdges, 0);

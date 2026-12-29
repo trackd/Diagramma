@@ -173,7 +173,7 @@ internal static partial class TimelineLowering {
         float margin = chart.Options.HasMargin ? chart.Margin : padding;
         bool fitting = false;
         // The theme gives only colours; without one the drawing takes the default theme's palette.
-        DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Classic;
+        DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
         // The neo themes draw the classic family's geometry (diagram-timeline theme/table.ts).
         bool slots = theme.ReduxColorSlots || theme.Tokens.Family == ThemeFamily.Redux || theme.TimelineClassicLabels is null && theme.Tokens.Family != ThemeFamily.Neo;
         LabelFont font = theme.Tokens.Font(chart.Font);

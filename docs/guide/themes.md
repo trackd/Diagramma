@@ -27,6 +27,15 @@ File.WriteAllText("dark.svg", new ImageRenderer().RenderSvg(scene));
 
 `Mermaid13` is used when you don't say otherwise.
 
+These and all other themes of Mermaid 13 are there by name. The picture is the same as for a diagram that names the theme itself:
+
+```csharp
+using Diagramma.Layout;
+using Diagramma.Mermaid;
+
+var named = new PixelLayoutOptions { Theme = DiagramTheme.FromMermaid(MermaidTheme.Neo) };
+```
+
 For a picture in a dark terminal you can also set `Theme = null`. The drawing then has light grey lines and no background, so the
 terminal's own colour shows through. On a white page you can hardly see it.
 
@@ -101,6 +110,11 @@ config:
 flowchart TB
 Cart
 ```
+
+`DiagramTheme.FromMermaid` takes the same names for the colours of a theme. `DiagramTheme.VariableNames` lists them all. Names that are no
+colours, such as `fontSize`, work only in the diagram's text.
+
+To change the page alone, set `Background` in `PixelLayoutOptions`: `Background = 0xFFFFFF`. That also works when the diagram names a theme.
 
 ## Not supported yet
 

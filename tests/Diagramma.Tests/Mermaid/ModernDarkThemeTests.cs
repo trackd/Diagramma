@@ -86,7 +86,7 @@ public sealed class ModernDarkThemeTests {
         var host = DiagramTheme.Mermaid13Dark with { NodeFill = 0x112233, NodeText = 0xffffff };
         var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = host, UseSourceTheme = false })!;
         Assert.Same(host, scene.Theme);
-        Assert.Equal(DiagramTheme.ClassicDark.NodeFill, DiagramTheme.FromMermaid("dark")!.NodeFill);
+        Assert.Equal(DiagramTheme.ClassicDark.NodeFill, DiagramTheme.FromMermaid("classic-dark")!.NodeFill);
         Assert.False(DiagramTheme.ClassicDark.ReduxColorSlots);
     }
 

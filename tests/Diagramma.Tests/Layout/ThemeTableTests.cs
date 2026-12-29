@@ -8,7 +8,7 @@ public sealed class ThemeTableTests {
     [Fact]
     public void Default_EqualsTheDerivedDefault() {
         DiagramTheme derived = ThemeVariables.Derive("default", null, mermaid13: false, deriveJourney: true)!;
-        Assert.Empty(Differences(DiagramTheme.Classic, derived));
+        Assert.Empty(Differences(DiagramTheme.Mermaid12, derived));
     }
 
     [Fact]
@@ -19,15 +19,14 @@ public sealed class ThemeTableTests {
 
     [Fact]
     public void BuiltInThemes_PassValidation() {
-        DiagramTheme.Classic.Check();
+        DiagramTheme.Mermaid12.Check();
         DiagramTheme.Mermaid13.Check();
     }
 
     [Fact]
     public void Calculate_ReturnsThePrecomputedDefault() {
-        Assert.Same(DiagramTheme.Classic, ThemeVariables.Calculate("default"));
-        Assert.Same(DiagramTheme.Classic, DiagramTheme.FromMermaid("default"));
-        Assert.NotSame(DiagramTheme.Classic, ThemeVariables.Calculate("default", new Dictionary<string, string> { ["primaryColor"] = "#ff0000" }));
+        Assert.Same(DiagramTheme.Mermaid12, ThemeVariables.Calculate("default"));
+        Assert.NotSame(DiagramTheme.Mermaid12, ThemeVariables.Calculate("default", new Dictionary<string, string> { ["primaryColor"] = "#ff0000" }));
     }
 
     [Fact]

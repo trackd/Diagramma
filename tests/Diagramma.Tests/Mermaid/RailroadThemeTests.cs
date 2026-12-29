@@ -49,10 +49,10 @@ public sealed class RailroadThemeTests {
     /// #2f2f2f and #e0dfdf in classic-dark, and in base #f4ddff mixed 15% toward black (#cfbcd9) and #333333.
     /// </summary>
     [Theory]
-    [InlineData("default", 0xeeeebc, 0x000021, 0x131300)]
+    [InlineData("classic", 0xeeeebc, 0x000021, 0x131300)]
     [InlineData("forest", 0xb4e599, 0x32004d, 0x321b67)]
     [InlineData("neutral", 0xe3e3e3, 0x030303, 0x111111)]
-    [InlineData("dark", 0x2f2f2f, 0xe0dfdf, 0xe0dfdf)]
+    [InlineData("classic-dark", 0x2f2f2f, 0xe0dfdf, 0xe0dfdf)]
     [InlineData("base", 0xcfbcd9, 0x333333, 0x333333)]
     public void ClassicThemes_OutlineAndLabelATerminalInTheSecondaryColours(string name, int stroke, int terminalText, int nonterminalText) {
         DiagramTheme theme = DiagramTheme.FromMermaid(name)!;
@@ -66,7 +66,7 @@ public sealed class RailroadThemeTests {
 
     [Fact]
     public void SecondaryVariables_ReachATerminal() {
-        DiagramTheme theme = DiagramTheme.FromMermaid("default", new Dictionary<string, string> { ["secondaryBorderColor"] = "#123456", ["secondaryTextColor"] = "#654321" })!;
+        DiagramTheme theme = DiagramTheme.FromMermaid("classic", new Dictionary<string, string> { ["secondaryBorderColor"] = "#123456", ["secondaryTextColor"] = "#654321" })!;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Source);
         Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out PixelSceneBuilder scene, out _));

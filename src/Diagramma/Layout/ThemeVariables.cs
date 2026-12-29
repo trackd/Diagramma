@@ -1,5 +1,7 @@
-using System.Linq;
 using System.Buffers;
+using System.Collections;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using static Diagramma.Mermaid.Parsing.StyleDirectives;
 
 namespace Diagramma.Layout;
@@ -170,16 +172,77 @@ internal sealed partial class ThemeVariables {
         return HasColor(name) ? V(name, 0) : canvas;
     }
 
+    /// <summary>
+    /// The theme with the gradient that Mermaid 13 strokes outlines with: always in the neo themes, unless <c>useGradient</c> is false, and in any other
+    /// where it is true. <paramref name="refused"/> says which variables are not what they should be.
+    /// </summary>
+    internal static DiagramTheme WithGradient(DiagramTheme theme, IReadOnlyDictionary<string, string>? variables, out (bool Use, bool Start, bool Stop) refused) {
+        refused = default;
+        bool on = theme.Tokens.Family == ThemeFamily.Neo;
+        if (variables is not null && variables.TryGetValue("useGradient", out string? flag)) {
+            ReadOnlySpan<char> value = flag.AsSpan().Trim();
+            if (value.Equals("true", StringComparison.OrdinalIgnoreCase))
+                on = true;
+            else if (value.Equals("false", StringComparison.OrdinalIgnoreCase))
+                on = false;
+            else
+                refused.Use = true;
+        }
+        if (!on)
+            return theme.Gradient is null ? theme : theme with { Gradient = null };
+        bool classic = theme.Tokens.Family == ThemeFamily.Classic;
+        return theme with { Gradient = new(
+            Stop("gradientStart", classic ? theme.PrimaryBorder ?? theme.NodeStroke : 0x0042eb, out refused.Start),
+            Stop("gradientStop", classic ? theme.SecondaryBorder ?? theme.ClusterStroke : 0xeb0042, out refused.Stop), theme.NodeStroke) };
+
+        RgbaColor Stop(string key, int own, out bool isRefused) {
+            isRefused = false;
+            if (variables is null || !variables.TryGetValue(key, out string? value))
+                return new(own);
+            if (CssColor.TryRead(value, out RgbaColor ink))
+                return ink;
+            isRefused = true;
+            return new(own);
+        }
+    }
+
     internal static DiagramTheme? Calculate(string name, IReadOnlyDictionary<string, string>? set = null, bool mermaid13 = false, bool deriveJourney = true) {
         // Mermaid's default without variables is precomputed (ThemeTable), so a render does not derive it.
         if (set is null && !mermaid13 && deriveJourney && name == "default")
-            return DiagramTheme.Classic;
+            return DiagramTheme.Mermaid12;
         int kind = Derived.Calculated | (mermaid13 ? Derived.Mermaid13 : 0) | (deriveJourney ? Derived.Journey : 0);
         if (Derived.TryGet(kind, name, null, set, out DiagramTheme? known))
             return known;
         DiagramTheme? theme = Derive(name, set, mermaid13, deriveJourney);
         Derived.Add(kind, name, null, set, theme);
         return theme;
+    }
+
+    /// <summary>What <see cref="Derive"/> asks for with any theme, and the variables that are read elsewhere, sorted.</summary>
+    internal static string[] Names() {
+        var asked = new Asked();
+        foreach (string name in (ReadOnlySpan<string>)["default", "dark", "base", "forest", "neutral"])
+            _ = Derive(name, asked, mermaid13: true, deriveJourney: true);
+        asked.Names.UnionWith(ThemeVariableKinds.Names());
+        return [.. asked.Names.Select(name => char.IsAsciiDigit(name[^1]) ? name.TrimEnd([.. "0123456789"]) + "#" : name).Distinct().Order(StringComparer.Ordinal)];
+    }
+
+    /// <summary>Has nothing, and remembers what it was asked for.</summary>
+    private sealed class Asked : IReadOnlyDictionary<string, string> {
+        internal HashSet<string> Names { get; } = new(StringComparer.Ordinal);
+
+        public string this[string key] => throw new KeyNotFoundException();
+        public IEnumerable<string> Keys => [];
+        public IEnumerable<string> Values => [];
+        public int Count => 0;
+        public bool ContainsKey(string key) => !Names.Add(key) && false;
+        public bool TryGetValue(string key, [MaybeNullWhen(false)] out string value) {
+            Names.Add(key);
+            value = null;
+            return false;
+        }
+        public IEnumerator<KeyValuePair<string, string>> GetEnumerator() => Enumerable.Empty<KeyValuePair<string, string>>().GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     internal static DiagramTheme? Derive(string name, IReadOnlyDictionary<string, string>? set, bool mermaid13, bool deriveJourney) {

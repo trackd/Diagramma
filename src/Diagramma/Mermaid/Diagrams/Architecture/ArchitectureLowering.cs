@@ -28,7 +28,7 @@ internal static partial class ArchitectureLowering {
     /// <summary>Draws a parsed diagram in pixels, from the same rows and with the same limits.</summary>
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
         // Without a theme, the default theme's colours.
-        LayoutSettings layout = options.Theme is null ? options with { Theme = DiagramTheme.Classic } : options;
+        LayoutSettings layout = options.Theme is null ? options with { Theme = DiagramTheme.Mermaid12 } : options;
         layout = layout with { Font = layout.Theme!.Tokens.Font(options.Font) };
         var chart = new PixelChart(layout, caption);
         bool drawn = Read(document, 80, chart, out _);
