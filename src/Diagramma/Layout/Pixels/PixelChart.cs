@@ -401,7 +401,7 @@ internal sealed partial class PixelChart {
     }
 
     /// <summary>The format of numbers up to a size. Six digits would round a million and make it 1E+06; past 15 digits a double is not exact.</summary>
-    internal static string NumberFormat(double largest) => largest >= 1e15 ? "0.##############E+0" : largest >= 999_999.5 ? "#,0.######" : "G6";
+    internal static string NumberFormat(double largest) => largest >= 1e15 ? "0.##############E+0;;0" : largest >= 999_999.5 ? "#,0.######" : "G6";
 
     /// <summary>The value to write: a plain zero for one that would become "-0".</summary>
     internal static double Shown(double value, string format) => value == 0 || (Math.Abs(value) < 5e-7 && format[0] == '#') ? 0 : value;

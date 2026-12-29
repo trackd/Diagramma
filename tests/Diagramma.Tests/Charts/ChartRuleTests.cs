@@ -253,7 +253,7 @@ public sealed partial class ChartRuleTests {
     [InlineData(0, 900_000, "0 200,000 400,000 600,000 800,000 1,000,000")]
     [InlineData(0, 1_500_000, "0 500,000 1,000,000 1,500,000")]
     [InlineData(-3e9, 1e9, "-3,000,000,000 -2,000,000,000 -1,000,000,000 0 1,000,000,000")]
-    [InlineData(0, 8e15, "0E+0 2E+15 4E+15 6E+15 8E+15")]
+    [InlineData(0, 8e15, "0 2E+15 4E+15 6E+15 8E+15")]
     [InlineData(0, 4, "0 1 2 3 4")]
     [InlineData(0, 2, "0 0.5 1 1.5 2")]
     public void TheNumbersOfAnAxis_AreWrittenAlike(double low, double high, string expected) {
@@ -317,6 +317,21 @@ public sealed partial class ChartRuleTests {
         view.Scene.Draw(new RasterOptions(), ref drawn);
 
         Assert.Contains(drawn.Marks, static mark => mark.Rgb == 0x0000c0 && mark.Max.Y - mark.Min.Y > 40);
+    }
+
+    [Theory]
+    [InlineData("Layered")]
+    [InlineData("Network")]
+    public void TheGroundOfAnEdgesLabel_IsAsHighAsItsText(string style) {
+        DiagramTheme theme = Theme(false, false);
+        var graph = new GraphContent { Style = Enum.Parse<GraphStyle>(style), Nodes = { new GraphNode("One"), new GraphNode("Two") }, Edges = { new GraphEdge(0, 1, "glyph") } };
+        ChartView view = new ChartModel { Content = graph }.Arrange(new ChartSettings { Width = 480, Height = 400, Theme = theme });
+        var drawn = new Drawn(theme.Background, view.Texts.Size);
+        view.Scene.Draw(new RasterOptions(), ref drawn);
+
+        GeometryLabel label = Assert.Single(view.Texts.Labels.ToArray(), static label => label.Value == "glyph");
+        float half = label.FontSize * 0.55f;
+        Assert.Contains(drawn.Fills, fill => fill.Rgb == theme.Background && fill.Min.X <= label.Left && fill.Max.X >= label.Left + label.Width && fill.Min.Y <= label.Y - half && fill.Max.Y >= label.Y + half);
     }
 
     [Fact]

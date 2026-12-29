@@ -389,7 +389,7 @@ internal sealed class GraphContent : ChartContent {
         for (int e = 0; e < Edges.Count && written; e++) {
             if (placed.Labels[e] is not { } text || placed.Routes[e].Length < 2)
                 continue;
-            Vector2 center = At(placed.LabelCenters[e]), half = (text.Size / 2) + new Vector2(2, -2);
+            Vector2 center = At(placed.LabelCenters[e]), half = (text.Size / 2) + new Vector2(2, 0);
             chart.Scene.FillRectangle(center - half, center + half, 0, PixelScene.Backdrop);
             Write(chart, placed.Font, text, center, Edges[e].Color ?? theme?.Text ?? PixelScene.Foreground);
         }
