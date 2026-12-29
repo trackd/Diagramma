@@ -37,6 +37,7 @@ internal static partial class CartesianLowering {
         if (categorical)
             (model.XAxis.Scale, model.XAxis.Categories) = (ChartScale.Category, categories);
         else {
+            model.XAxis.Scale = ChartScale.Linear;
             positions = Positions(count, xMinimum, xMaximum);
             if (xMinimum == xMaximum) {
                 // A constant source domain maps every point to the center. Keep a
@@ -65,8 +66,8 @@ internal static partial class CartesianLowering {
             if (item.Kind == SeriesKind.Line && chart.Options.Theme is { } lineTheme && ReferenceEquals(lineTheme.Series, DiagramTheme.Mermaid13.Series))
                 color = MarkStyle.Visible(color, lineTheme.Background);
             var plot = new ChartSeries(categorical && !historic ? ChartData.From(item.Values) : ChartData.From(x, item.Values),
-                item.Kind == SeriesKind.Bar ? ChartKind.Bars : ChartKind.Line, item.Name) {
-                Color = color,
+                item.Kind == SeriesKind.Bar ? PlotKind.Bars : PlotKind.Line, item.Name) {
+                Ink = color,
                 // A singleton has no line segment, so retain one visible value mark.
                 Marker = (item.Kind != SeriesKind.Line || item.Values.Length != 1) ? ChartMarker.None : ChartMarker.Automatic,
             };
@@ -91,7 +92,7 @@ internal static partial class CartesianLowering {
             }
             // xyChartLineWidth is in pixels; a scene line unit is 1.25 of them. Mermaid 13's indigo family (default, dark) draws 2.5 px.
             plot.LineWidth = (chart.Options.Theme?.XyChartLineWidth ?? chart.Options.Theme?.Tokens.XyChartLineWidth ?? 2) * 0.8f;
-            model.Series.Add(plot);
+            model.Plots.Add(plot);
         }
         try {
             (int width, int height) = CartesianConfiguration.CartesianSize(document, out bool authoredWidth);
@@ -119,7 +120,7 @@ internal static partial class CartesianLowering {
             }
             return true;
         }
-        catch (ArgumentException) {
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException) {
             // An axis whose ends are the wrong way around or too close to tell apart.
             return false;
         }

@@ -173,8 +173,8 @@ public sealed class CartesianAxisSemanticsTests {
     [Fact]
     public void GenericChartSemanticsAndCellRestrictions_ArePreserved() {
         var model = new ChartModel { Horizontal = true };
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 10, 30 }, new double[] { 2, 8 }), ChartKind.Line));
-        var chart = model.Arrange(new ChartOptions { Width = 700, Height = 500 });
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 10, 30 }, new double[] { 2, 8 }), PlotKind.Line));
+        var chart = model.Arrange(new ChartSettings { Width = 700, Height = 500 });
         var lower = new ChartHit[1];
         var upper = new ChartHit[1];
         chart.NearestAt(10, lower);

@@ -302,16 +302,16 @@ public sealed class ScenePartTests {
         Assert.Equal(plain, Svg(pie));
 
         var model = new ChartModel();
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 4, 5 }), ChartKind.Bars, "load"));
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 4, 5 }), PlotKind.Bars, "load"));
         model.XAxis.Scale = ChartScale.Category;
         model.XAxis.Categories = ["Mon", "Tue"];
-        ChartView view = model.Arrange(new ChartOptions { Width = 300, Height = 200 });
+        ChartView view = model.Arrange(new ChartSettings { Width = 300, Height = 200 });
         view.Mark(1);
         Vector2 at = view.Plot.Max - new Vector2(60, 5);
         Assert.Equal("load, Tue: 5", view.Scene.DescribeAt(at));
         Assert.True(view.Scene.MarkAt(at));
         // The crosshair is the host's.
-        Assert.Equal(Svg(model.Arrange(new ChartOptions { Width = 300, Height = 200, Crosshair = 1, Highlight = (0, 1) }).Scene), Svg(view.Scene));
+        Assert.Equal(Svg(model.Arrange(new ChartSettings { Width = 300, Height = 200, Crosshair = 1, Highlight = (0, 1) }).Scene), Svg(view.Scene));
 
         PixelScene flow = Arrange("flowchart LR\nA[Start] --> B[End]");
         Vector2 middle = (flow.PartBounds(0).Min + flow.PartBounds(0).Max) / 2;

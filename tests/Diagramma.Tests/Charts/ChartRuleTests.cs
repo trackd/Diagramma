@@ -15,10 +15,10 @@ public sealed class ChartRuleTests {
 
     public static TheoryData<string, bool, bool> Charts() {
         var data = new TheoryData<string, bool, bool>();
-        foreach (ChartKind kind in Enum.GetValues<ChartKind>())
+        foreach (PlotKind kind in Enum.GetValues<PlotKind>())
             foreach (bool horizontal in new[] { false, true })
                 foreach (bool hard in new[] { false, true })
-                    if (!horizontal || kind is < ChartKind.Pie or ChartKind.Waterfall)
+                    if (!horizontal || kind is < PlotKind.Pie or PlotKind.Waterfall)
                         data.Add(kind.ToString(), horizontal, hard);
         foreach (string content in Contents)
             foreach (bool hard in new[] { false, true })
@@ -30,7 +30,7 @@ public sealed class ChartRuleTests {
     [MemberData(nameof(Charts))]
     public void Labels_ClearEachOtherAndStayOnTheCanvas(string kind, bool horizontal, bool hard) {
         foreach ((int width, int height) in new[] { (640, 400), (320, 240), (0, 0) })
-            AssertLabels(Model(kind, horizontal, hard).Arrange(new ChartOptions { Width = width, Height = height }), $"{width}x{height}");
+            AssertLabels(Model(kind, horizontal, hard).Arrange(new ChartSettings { Width = width, Height = height }), $"{width}x{height}");
     }
 
     [Theory]
@@ -39,7 +39,7 @@ public sealed class ChartRuleTests {
         ChartModel model = Model(kind, horizontal, hard);
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.ClassicDark, DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark })
             foreach ((int width, int height) in new[] { (640, 400), (0, 0) }) {
-                ChartView view = model.Arrange(new ChartOptions { Width = width, Height = height, Theme = theme });
+                ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height, Theme = theme });
                 var drawn = new Drawn(theme.Background, view.Texts.Size) {
                     // The cells of a map are as strong as their values, and the quarters are the ground of a quadrant.
                     Ground = kind is "Heatmap" or "Quadrant", Frame = kind == "Quadrant" ? theme.QuadrantInternalBorder ?? theme.PrimaryBorder ?? theme.NodeStroke : null,
@@ -50,16 +50,16 @@ public sealed class ChartRuleTests {
     }
 
     [Theory]
-    [InlineData(nameof(ChartKind.Scatter), 1.8f)]
-    [InlineData(nameof(ChartKind.Stem), 1.8f)]
-    [InlineData(nameof(ChartKind.ErrorBars), 1.8f)]
-    [InlineData(nameof(ChartKind.Bars), 1.8f)]
-    [InlineData(nameof(ChartKind.Line), 64f)]
+    [InlineData(nameof(PlotKind.Scatter), 1.8f)]
+    [InlineData(nameof(PlotKind.Stem), 1.8f)]
+    [InlineData(nameof(PlotKind.ErrorBars), 1.8f)]
+    [InlineData(nameof(PlotKind.Bars), 1.8f)]
+    [InlineData(nameof(PlotKind.Line), 64f)]
     public void MarksAtTheEnds_StayInThePlot(string kind, float width) {
         foreach (bool horizontal in new[] { false, true }) {
-            var series = new ChartSeries(ChartData.From(new double[] { 3, 8, 5, 9 }), Enum.Parse<ChartKind>(kind)) { Color = 0x0000c0, Lower = new double[] { 2, 7, 4, 8 }, Upper = new double[] { 4, 9, 6, 10 }, LineWidth = width };
-            var model = new ChartModel { Horizontal = horizontal, XAxis = { Minimum = 0, Maximum = 3 }, Series = { series } };
-            ChartView view = model.Arrange(new ChartOptions { Width = 480, Height = 300, Theme = DiagramTheme.Mermaid13 });
+            var series = new ChartSeries(ChartData.From(new double[] { 3, 8, 5, 9 }), Enum.Parse<PlotKind>(kind)) { Color = 0x0000c0, Lower = new double[] { 2, 7, 4, 8 }, Upper = new double[] { 4, 9, 6, 10 }, LineWidth = width };
+            var model = new ChartModel { Horizontal = horizontal, XAxis = { Minimum = 0, Maximum = 3 }, Plots = { series } };
+            ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = DiagramTheme.Mermaid13 });
             var drawn = new Drawn(DiagramTheme.Mermaid13.Background, view.Texts.Size);
             view.Scene.Draw(new RasterOptions(), ref drawn);
             Vector2 slack = new(5);
@@ -84,10 +84,10 @@ public sealed class ChartRuleTests {
             model = new ChartModel { Content = schedule };
         }
         else {
-            model = new ChartModel { ShowValues = true, XAxis = { Categories = names }, Series = { new ChartSeries(ChartData.From(Enumerable.Range(0, Count).Select(static i => 10.0 + i).ToArray()), Enum.Parse<ChartKind>(kind)) } };
+            model = new ChartModel { ShowValues = true, XAxis = { Categories = names }, Plots = { new ChartSeries(ChartData.From(Enumerable.Range(0, Count).Select(static i => 10.0 + i).ToArray()), Enum.Parse<PlotKind>(kind)) } };
         }
         foreach ((int width, int height) in new[] { (640, 400), (480, 320), (0, 0) }) {
-            ChartView view = model.Arrange(new ChartOptions { Width = width, Height = height });
+            ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height });
             AssertLabels(view, $"{width}x{height}");
             int counted = 0;
             foreach (GeometryLabel label in view.Texts.Labels) {
@@ -101,8 +101,8 @@ public sealed class ChartRuleTests {
 
     [Fact]
     public void ARadarOfTwoValues_DrawsALine() {
-        var model = new ChartModel { Series = { new ChartSeries(ChartData.From(new double[] { 4, 9 }), ChartKind.Radar) { Color = 0x0000c0 } } };
-        ChartView view = model.Arrange(new ChartOptions { Width = 320, Height = 240, Theme = DiagramTheme.Mermaid13 });
+        var model = new ChartModel { Plots = { new ChartSeries(ChartData.From(new double[] { 4, 9 }), PlotKind.Radar) { Color = 0x0000c0 } } };
+        ChartView view = model.Arrange(new ChartSettings { Width = 320, Height = 240, Theme = DiagramTheme.Mermaid13 });
         var drawn = new Drawn(DiagramTheme.Mermaid13.Background, view.Texts.Size);
         view.Scene.Draw(new RasterOptions(), ref drawn);
 
@@ -111,14 +111,14 @@ public sealed class ChartRuleTests {
 
     [Fact]
     public void AHeatmap_WritesNoNegativeZero() {
-        var model = new ChartModel { ShowValues = true, Series = { new ChartSeries(ChartData.From(new double[] { -0.0, 1 }), ChartKind.Heatmap) } };
+        var model = new ChartModel { ShowValues = true, Plots = { new ChartSeries(ChartData.From(new double[] { -0.0, 1 }), PlotKind.Heatmap) } };
 
-        Assert.DoesNotContain(model.Arrange(new ChartOptions { Width = 320, Height = 240 }).Texts.Labels, static label => label.Value == "-0");
+        Assert.DoesNotContain(model.Arrange(new ChartSettings { Width = 320, Height = 240 }).Texts.Labels, static label => label.Value == "-0");
     }
 
     [Fact]
     public void AnEmptySchedule_ShowsTheHostsDay() {
-        ChartView view = new ChartModel { Content = new ScheduleContent { DateFormat = "yyyy-MM-dd" } }.Arrange(new ChartOptions { Width = 400, Now = new DateTimeOffset(2031, 5, 6, 23, 0, 0, TimeSpan.FromHours(9)) });
+        ChartView view = new ChartModel { Content = new ScheduleContent { DateFormat = "yyyy-MM-dd" } }.Arrange(new ChartSettings { Width = 400, Now = new DateTimeOffset(2031, 5, 6, 23, 0, 0, TimeSpan.FromHours(9)) });
 
         AssertLabels(view, "empty");
         Assert.Contains(view.Texts.Labels, l => l.Value.Contains("2031-05-06", StringComparison.Ordinal));
@@ -126,9 +126,9 @@ public sealed class ChartRuleTests {
 
     [Fact]
     public void CloseTicksOfTheHost_KeepTheLabelsThatFit() {
-        var model = new ChartModel { Series = { new ChartSeries(ChartData.From(new double[] { 20, 80 })) } };
+        var model = new ChartModel { Plots = { new ChartSeries(ChartData.From(new double[] { 20, 80 })) } };
         model.YAxis.Ticks = [(20, "low"), (50, "middle"), (51, "nearly"), (80, "high")];
-        ChartView view = model.Arrange(new ChartOptions { Width = 480, Height = 300 });
+        ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 300 });
 
         AssertLabels(view, "ticks");
         Assert.Contains(view.Texts.Labels, l => l.Value == "middle");
@@ -137,29 +137,29 @@ public sealed class ChartRuleTests {
     }
 
     [Theory]
-    [InlineData(nameof(ChartKind.Bars))]
-    [InlineData(nameof(ChartKind.Line))]
-    [InlineData(nameof(ChartKind.Waterfall))]
+    [InlineData(nameof(PlotKind.Bars))]
+    [InlineData(nameof(PlotKind.Line))]
+    [InlineData(nameof(PlotKind.Waterfall))]
     public void ShowValues_WritesEachValueThatFits(string kind) {
-        var model = new ChartModel { ShowValues = true, YAxis = { Minimum = 0, Maximum = 120 }, Series = { new ChartSeries(ChartData.From(new double[] { 11, 32, 23, 47 }), Enum.Parse<ChartKind>(kind)) } };
-        ChartView view = model.Arrange(new ChartOptions { Width = 480, Height = 300 });
+        var model = new ChartModel { ShowValues = true, YAxis = { Minimum = 0, Maximum = 120 }, Plots = { new ChartSeries(ChartData.From(new double[] { 11, 32, 23, 47 }), Enum.Parse<PlotKind>(kind)) } };
+        ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 300 });
 
         AssertLabels(view, "values");
         foreach (string value in new[] { "11", "32", "23", "47" })
             Assert.Contains(view.Texts.Labels, l => l.Value == value);
         model.ShowValues = false;
-        Assert.DoesNotContain(model.Arrange(new ChartOptions { Width = 480, Height = 300 }).Texts.Labels, l => l.Value == "47");
+        Assert.DoesNotContain(model.Arrange(new ChartSettings { Width = 480, Height = 300 }).Texts.Labels, l => l.Value == "47");
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void NoTextStandsOnAThreshold(bool horizontal) {
-        var model = new ChartModel { ShowValues = true, Horizontal = horizontal, YAxis = { Minimum = 0, Maximum = 100 }, Series = { new ChartSeries(ChartData.From(new double[] { 60, 62, 30 }), ChartKind.Bars) } };
+        var model = new ChartModel { ShowValues = true, Horizontal = horizontal, YAxis = { Minimum = 0, Maximum = 100 }, Plots = { new ChartSeries(ChartData.From(new double[] { 60, 62, 30 }), PlotKind.Bars) } };
         model.Thresholds.Add(new ChartThreshold(64, "goal"));
         model.Thresholds.Add(new ChartThreshold(67, "limit"));
         model.Annotations.Add(new ChartAnnotation(1, 62, "note"));
-        ChartView view = model.Arrange(new ChartOptions { Width = 480, Height = 300 });
+        ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 300 });
 
         AssertLabels(view, "thresholds");
         foreach (string caption in new[] { "goal", "limit", "note" })
@@ -178,7 +178,7 @@ public sealed class ChartRuleTests {
     }
 
     private static ChartModel Model(string name, bool horizontal, bool hard) =>
-        Enum.TryParse(name, out ChartKind kind) ? Model(kind, horizontal, hard) : new ChartModel { Title = hard ? Long + " in a title that needs more than one line " + Long : "Title", Content = Content(name, hard) };
+        Enum.TryParse(name, out PlotKind kind) ? Model(kind, horizontal, hard) : new ChartModel { Title = hard ? Long + " in a title that needs more than one line " + Long : "Title", Content = Content(name, hard) };
 
     private static ChartContent Content(string name, bool hard) {
         int count = hard ? 40 : 6;
@@ -221,22 +221,22 @@ public sealed class ChartRuleTests {
         }
     }
 
-    private static ChartModel Model(ChartKind kind, bool horizontal, bool hard) {
+    private static ChartModel Model(PlotKind kind, bool horizontal, bool hard) {
         int count = hard ? 40 : 6;
         double[] values = [.. Enumerable.Range(0, count).Select(i => 40 + (30 * Math.Sin(i * 0.9)))];
         ChartSeries Series(string name, double add) {
             double[] at = [.. values.Select(v => v + add)];
             return new ChartSeries(ChartData.From(at), kind, name) { Lower = at.Select(v => v - 5).ToArray(), Upper = at.Select(v => v + 5).ToArray() };
         }
-        var model = new ChartModel { Title = "Title", Horizontal = horizontal, ShowValues = true, Series = { Series(hard ? Long : "one", 0) } };
-        if (kind is not (ChartKind.Histogram or ChartKind.Waterfall or ChartKind.Kagi or ChartKind.Pie or ChartKind.Gauge or ChartKind.RadialBars))
-            model.Series.Add(Series(hard ? Long + " again" : "two", 7));
-        if (kind is not (ChartKind.Histogram or ChartKind.BoxPlot or ChartKind.Scatter or ChartKind.ErrorBars)) {
+        var model = new ChartModel { Title = "Title", Horizontal = horizontal, ShowValues = true, Plots = { Series(hard ? Long : "one", 0) } };
+        if (kind is not (PlotKind.Histogram or PlotKind.Waterfall or PlotKind.Kagi or PlotKind.Pie or PlotKind.Gauge or PlotKind.RadialBars))
+            model.Plots.Add(Series(hard ? Long + " again" : "two", 7));
+        if (kind is not (PlotKind.Histogram or PlotKind.BoxPlot or PlotKind.Scatter or PlotKind.ErrorBars)) {
             model.XAxis.Categories = [.. Enumerable.Range(0, count).Select(i => (hard ? Long : "c") + i.ToString(CultureInfo.InvariantCulture))];
-            if (kind is < ChartKind.Pie or ChartKind.Waterfall)
+            if (kind is < PlotKind.Pie or PlotKind.Waterfall)
                 model.XAxis.Scale = ChartScale.Category;
         }
-        if (kind is < ChartKind.Pie or ChartKind.Waterfall) {
+        if (kind is < PlotKind.Pie or PlotKind.Waterfall) {
             foreach (double at in new[] { 40.0, 42, 60 })
                 model.Thresholds.Add(new ChartThreshold(at, "limit " + at));
             foreach (double at in new[] { 1.0, 1.1, 5 })

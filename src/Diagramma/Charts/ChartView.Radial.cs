@@ -7,7 +7,7 @@ using Diagramma.Layout.Pixels;
 namespace Diagramma.Charts;
 
 /// <summary>Pies, gauges, radial bars and radars: what is drawn around a center instead of along axes.</summary>
-internal sealed partial class ChartView {
+public sealed partial class ChartView {
     // Lanes of gauges and radial bars go from the edge inward, and leave a hole.
     private const double LaneSpan = 0.8, LaneFill = 0.8;
     private bool _radial;
@@ -30,9 +30,9 @@ internal sealed partial class ChartView {
     private ChartAxis? _spokeAxis;
     private AxisScale? _spokeScale;
 
-    private static bool IsRadial(ChartKind kind) => kind is >= ChartKind.Pie and <= ChartKind.Radar;
+    private static bool IsRadial(PlotKind kind) => kind is >= PlotKind.Pie and <= PlotKind.Radar;
 
-    private bool IsRadar => _series[First].Kind == ChartKind.Radar;
+    private bool IsRadar => _series[First].Kind == PlotKind.Radar;
 
     /// <summary>A plain radar needs a value, and draws two as a line; a Mermaid radar is drawn with any number of axes, as Mermaid draws it.</summary>
     private int MinSpokes => _model.Look is RadarLook ? 0 : 1;
@@ -91,16 +91,16 @@ internal sealed partial class ChartView {
         _radial = true;
         ReadOnlySpan<Plotted> shown = Shown();
         First = Array.IndexOf(_series, shown[0]);
-        ChartKind kind = shown[0].Kind;
+        PlotKind kind = shown[0].Kind;
         foreach (Plotted series in shown) {
             if (series.Kind != kind)
                 throw Wrong("A chart can have only one of pie, gauge, radial bars and radar.");
         }
-        if (kind != ChartKind.Radar && shown.Length > 1)
+        if (kind != PlotKind.Radar && shown.Length > 1)
             throw Wrong("A pie, a gauge and radial bars show one series, with a slice or a bar for each value.");
-        if (_model.YAxis.Scale != ChartScale.Linear)
+        if (_y.Scale != ChartScale.Linear)
             throw Wrong("A round chart needs a linear Y axis.");
-        if (_model.Annotations.Count > 0 || (_model.Thresholds.Count > 0 && (kind != ChartKind.Gauge || AnyThreshold(static threshold => threshold.OnX))))
+        if (_model.Annotations.Count > 0 || (_model.Thresholds.Count > 0 && (kind != PlotKind.Gauge || AnyThreshold(static threshold => threshold.OnX))))
             throw Wrong("Round charts have no annotations, and only a gauge has thresholds, on its values.");
         if (!(_model.InnerRadius is >= 0 and <= 0.95f))
             throw Wrong("A pie's hole can be from 0 to 0.95 of it.");
@@ -109,16 +109,16 @@ internal sealed partial class ChartView {
         int most = shown[0].Count;
         foreach (Plotted series in shown)
             most = Math.Max(most, series.Count);
-        _spokes = Math.Max(most, kind == ChartKind.Radar ? _model.XAxis.Categories?.Count ?? 0 : 0);
+        _spokes = Math.Max(most, kind == PlotKind.Radar ? _model.XAxis.Names?.Count ?? 0 : 0);
         if (_spokes > 10_000)
             throw Wrong("A round chart can show at most 10000 values.");
-        _x = Slots(ref _spokeAxis, ref _spokeScale, _model.XAxis.Categories, _spokes);
+        _x = Slots(ref _spokeAxis, ref _spokeScale, _model.XAxis.Names, _spokes);
         _x.Fit(0, 0, 0, 8);
-        if (kind == ChartKind.Pie) {
+        if (kind == PlotKind.Pie) {
             Slices(shown[0]);
             _y.Fit(0, 1, 0, 8);
         }
-        else if (kind == ChartKind.Radar) {
+        else if (kind == PlotKind.Radar) {
             double low = 0, high = double.NegativeInfinity;
             foreach (Plotted series in shown) {
                 for (int i = 0; i < series.Count; i++) {
@@ -188,9 +188,9 @@ internal sealed partial class ChartView {
             return colors[i];
         if (series.Source.Color is { } color)
             return color;
-        if (series.Kind == ChartKind.Pie)
+        if (series.Kind == PlotKind.Pie)
             return _chart.PieColor(i);
-        if (series.Kind != ChartKind.Gauge)
+        if (series.Kind != PlotKind.Gauge)
             return _chart.SeriesColor(i);
         // A gauge says how bad its load is: by the model's bands, else green, yellow and red.
         double value = series.Y[i];
@@ -205,7 +205,7 @@ internal sealed partial class ChartView {
     /// <summary>How a host's value is drawn: a color of the host's own is kept, one of the theme's stands out from what is behind it.</summary>
     private MarkStyle StyleOf(Plotted series, int i) {
         bool given = series.Source.Color.HasValue || (series.Source.Colors is { } colors && i < colors.Count);
-        int? track = series.Kind != ChartKind.Pie && _chart.Options.Theme is { } theme ? ThemeVariables.Mix(theme.Text, theme.Background, TrackAlpha / 255.0) : null;
+        int? track = series.Kind != PlotKind.Pie && _chart.Options.Theme is { } theme ? ThemeVariables.Mix(theme.Text, theme.Background, TrackAlpha / 255.0) : null;
         return _chart.Mark(ColorOf(series, i), given, track);
     }
 
@@ -215,7 +215,7 @@ internal sealed partial class ChartView {
     // ----- layout
 
     /// <summary>Places the circle, with the legend to its right. False when a given size leaves too little and there is something to give up.</summary>
-    private bool LayoutRadial(in ChartOptions options, bool axes, bool legend, bool title) {
+    private bool LayoutRadial(in ChartSettings options, bool axes, bool legend, bool title) {
         PixelChart chart = _chart;
         float margin = chart.Margin;
         // A Mermaid pie or radar has Mermaid 13's one layout whatever the theme; the theme gives only its colours.
@@ -308,7 +308,7 @@ internal sealed partial class ChartView {
         }
         _titleTop = chart.Begin(title ? _model.Title : null);
         Plotted first = _series[First];
-        bool half = first.Kind == ChartKind.Gauge;
+        bool half = first.Kind == PlotKind.Gauge;
         Entries(legend && (!IsRadar || LegendSays()));
         Vector2 legendSize = MeasureLegend(options, out bool legendFits);
         float legendWidth = legendSize.X, legendHeight = legendSize.Y;
@@ -358,7 +358,7 @@ internal sealed partial class ChartView {
         return true;
 
         // The circle's radius, by what there is less what does not grow with it.
-        float Room(in ChartOptions options, float r) {
+        float Room(in ChartSettings options, float r) {
             Vector2 around = high - low - (half ? new(r * 2, r) : new Vector2(r * 2));
             float wide = options.Width > 0 ? (options.Width - (margin * 2) - beside - around.X) / 2 : float.PositiveInfinity;
             float tall = options.Height > 0 ? (options.Height - _titleTop - margin - note - around.Y) / (half ? 1 : 2) : float.PositiveInfinity;
@@ -376,7 +376,7 @@ internal sealed partial class ChartView {
     }
 
     /// <summary>The legend's size: its entries wrapped, else on a line each, else as many as there is room for and the number of the others.</summary>
-    private Vector2 MeasureLegend(in ChartOptions options, out bool fits) {
+    private Vector2 MeasureLegend(in ChartSettings options, out bool fits) {
         fits = true;
         (_legendShown, _legendLines, _legendWrap) = (_entries.Count, 0, _chart.Em(IsRadar ? 14 : 16));
         if (_entries.Count == 0)
@@ -618,7 +618,7 @@ internal sealed partial class ChartView {
             }
             return;
         }
-        if (_model.Look is null && _model.XAxis is { Categories: null, Scale: ChartScale.Linear } && !(_model.ShowValues && first.Count > 1)) {
+        if (_model.Look is null && _model.XAxis.Names is null && _xScale == ChartScale.Linear && !(_model.ShowValues && first.Count > 1)) {
             // Values without names have no legend, but one alone can have its series' name.
             if (first is { Count: 1, Source.Name: { Length: > 0 } name } && string.IsNullOrEmpty(_model.Title))
                 Add(name, [], ColorOf(first, 0), StyleOf(first, 0));
@@ -665,7 +665,7 @@ internal sealed partial class ChartView {
         if (!_model.ShowValues || !double.IsFinite(series.Y[i]))
             return default;
         int length;
-        if (series.Kind != ChartKind.Pie) {
+        if (series.Kind != PlotKind.Pie) {
             string value = _y.Named(series.Y[i], _chart.Options.Culture);
             // A unit can be of any length.
             if (value.Length + 2 > buffer.Length)
@@ -705,9 +705,9 @@ internal sealed partial class ChartView {
 
     // ----- drawing
 
-    private void PaintRadial(in ChartOptions options) {
+    private void PaintRadial(in ChartSettings options) {
         PixelChart chart = _chart;
-        int sourceFirst = _series[First].Kind == ChartKind.Pie ? _series[First].FirstPart : -1;
+        int sourceFirst = _series[First].Kind == PlotKind.Pie ? _series[First].FirstPart : -1;
         if (sourceFirst >= 0) {
             int areas = _entries.Count;
             for (int i = 0; i < _series[First].Count; i++) {
@@ -718,10 +718,10 @@ internal sealed partial class ChartView {
             chart.Scene.ReserveAreas(areas);
         }
         switch (_series[First].Kind) {
-            case ChartKind.Pie:
+            case PlotKind.Pie:
                 Pie(_series[First]);
                 break;
-            case ChartKind.Radar:
+            case PlotKind.Radar:
                 Radar();
                 break;
             default:
@@ -1027,7 +1027,7 @@ internal sealed partial class ChartView {
     }
 
     /// <summary>The turn a gauge or a radial bar covers.</summary>
-    private (double Start, double Length) Scope => _series[First].Kind == ChartKind.Gauge ? (-0.25, 0.5) : (0, 1);
+    private (double Start, double Length) Scope => _series[First].Kind == PlotKind.Gauge ? (-0.25, 0.5) : (0, 1);
 
     private void Lanes(Plotted series) {
         (double from, double length) = Scope;
@@ -1059,7 +1059,7 @@ internal sealed partial class ChartView {
         // One value is written in the middle.
         if (series.Count == 1 && _model.ShowAxes && double.IsFinite(series.Y[0])) {
             string text = _y.Named(series.Y[0], _chart.Options.Culture);
-            bool half = series.Kind == ChartKind.Gauge;
+            bool half = series.Kind == PlotKind.Gauge;
             if (_chart.Width(text, true) < Lane(0).Inner * (half ? 1.6f : 1.7f) && _chart.Line < Lane(0).Inner)
                 _chart.Text(text, _center.X, _center.Y - (half ? _chart.Line * 0.6f : 0), GeometryAnchor.Middle, _chart.Options.Theme?.Text ?? PixelScene.Foreground, true);
         }
@@ -1204,7 +1204,7 @@ internal sealed partial class ChartView {
         }
         (double start, double length) = Scope;
         (float inner, float outer) = (_radius * _hole, _radius);
-        if (series.Kind == ChartKind.Pie) {
+        if (series.Kind == PlotKind.Pie) {
             (start, double end) = Slice(index);
             length = end - start;
         }
@@ -1242,7 +1242,7 @@ internal sealed partial class ChartView {
         turn -= Math.Floor(turn);
         if (distance > _radius)
             return null;
-        if (series.Kind == ChartKind.Pie) {
+        if (series.Kind == PlotKind.Pie) {
             if (distance < _radius * _hole)
                 return null;
             for (int i = 0; i < series.Count; i++) {
@@ -1252,7 +1252,7 @@ internal sealed partial class ChartView {
             }
             return null;
         }
-        if (series.Kind == ChartKind.Gauge && turn is > 0.25 and < 0.75)
+        if (series.Kind == PlotKind.Gauge && turn is > 0.25 and < 0.75)
             return null;
         for (int i = 0; i < series.Count; i++) {
             (float inner, float outer) = Lane(i);
@@ -1265,10 +1265,10 @@ internal sealed partial class ChartView {
     private ChartHit HitAt(int s, int i) {
         Plotted series = _series[s];
         Vector2 at;
-        if (series.Kind == ChartKind.Radar) {
+        if (series.Kind == PlotKind.Radar) {
             at = Vertex(series, i);
         }
-        else if (series.Kind == ChartKind.Pie) {
+        else if (series.Kind == PlotKind.Pie) {
             (double start, double end) = Slice(i);
             at = _center + (Turn((start + end) / 2) * _radius * ((_hole + 1) / 2));
         }

@@ -147,8 +147,8 @@ public sealed class PieLegendSourceTests {
     public void UnsourcedCharts_RetainTheirOwnHitTestingWithoutInventedSourceParts(bool modern) {
         var model = new ChartModel();
         model.XAxis.Categories = ["Alpha", "Beta"];
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 1, 1 }), ChartKind.Pie));
-        var view = model.Arrange(new ChartOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 1, 1 }), PlotKind.Pie));
+        var view = model.Arrange(new ChartSettings { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.Empty(view.Scene.Parts);
         var plot = view.Plot;
         Vector2 center = (plot.Min + plot.Max) / 2;

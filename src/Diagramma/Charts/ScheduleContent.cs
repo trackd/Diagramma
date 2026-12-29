@@ -161,12 +161,12 @@ internal sealed class ScheduleContent : ChartContent {
         for (int itemIndex = 0; itemIndex < Items.Count; itemIndex++) {
             ScheduleItem item = Items[itemIndex];
             if (item.End < item.Start)
-                throw new ArgumentException("A task cannot end before it starts.");
+                throw new InvalidOperationException("A task cannot end before it starts.");
             if (item.Progress is { } done && !(done is >= 0 and <= 1))
-                throw new ArgumentException("A task's progress is from 0 to 1.");
+                throw new InvalidOperationException("A task's progress is from 0 to 1.");
         }
         if (First < 0 || Every < 0 || Unit > ScheduleUnit.Month)
-            throw new ArgumentException("A schedule's first task and tick interval cannot be negative.");
+            throw new InvalidOperationException("A schedule's first task and tick interval cannot be negative.");
         canvas.Name = (_, i) => Items[i].Name;
         var tasks = new ScheduleItem[Math.Max(0, Items.Count - First)];
         for (int i = 0; i < tasks.Length; i++)
@@ -185,7 +185,7 @@ internal sealed class ScheduleContent : ChartContent {
         DateTime minimum = Minimum ?? earliest ?? today.Date;
         DateTime maximum = Maximum ?? latest ?? minimum.AddDays(1);
         if (minimum > maximum)
-            throw new ArgumentException("A schedule's minimum must be before its maximum.");
+            throw new InvalidOperationException("A schedule's minimum must be before its maximum.");
         double ticks = maximum == minimum ? TimeSpan.TicksPerSecond : (maximum - minimum).Ticks;
         LabelFont? titleFont = HasLook ? chart.Font with { Size = chart.Font.Size * (18f / 16) } : null;
         float gap = chart.Em(0.5f), margin = chart.Margin, row = HasLook ? Metrics.BarHeight + Metrics.BarGap : chart.Line + chart.Em(0.5f), top = canvas.Begin(chart.Line * 4, titleFont, !HasLook, color: chart.Options.Theme?.Title, wrapWidth: Narrow ? MathF.Max(1, canvas.Width - (margin * 2)) : float.PositiveInfinity);

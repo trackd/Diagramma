@@ -34,7 +34,7 @@ internal readonly record struct ChartShape(Vector2 Min, Vector2 Max, Vector2[]? 
 }
 
 /// <summary>What content draws on: the canvas, and the shapes hovering finds.</summary>
-internal sealed class ContentCanvas(PixelChart chart, ChartOptions options, string? title, List<ChartShape> shapes) {
+internal sealed class ContentCanvas(PixelChart chart, ChartSettings options, string? title, List<ChartShape> shapes) {
     internal PixelChart Chart { get; } = chart;
     /// <summary>The chart's own title, if any.</summary>
     internal string? Title => title;

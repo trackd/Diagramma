@@ -64,16 +64,16 @@ internal sealed class TreeContent : ChartContent {
         for (int i = 0; i < Items.Count; i++) {
             TreeItem item = Items[i];
             if (item is null || item.Parent < -1 || item.Parent >= i)
-                throw new ArgumentException("An item's parent must come before it.");
+                throw new InvalidOperationException("An item's parent must come before it.");
             if (!(item.Value >= 0) || double.IsInfinity(item.Value))
-                throw new ArgumentException("A part's size must be a number that is not negative.");
+                throw new InvalidOperationException("A part's size must be a number that is not negative.");
             totals[i] = item.Value;
         }
         for (int i = Items.Count - 1; i >= 0; i--) {
             if (Items[i].Parent >= 0)
                 totals[Items[i].Parent] += totals[i];
             if (double.IsInfinity(totals[i]))
-                throw new ArgumentException("A hierarchy's total is too large.");
+                throw new InvalidOperationException("A hierarchy's total is too large.");
         }
         return totals;
     }
@@ -82,13 +82,13 @@ internal sealed class TreeContent : ChartContent {
         double[] totals = Totals();
         canvas.Name = (_, i) => Items[i].Name;
         if (Focus is { } focus && (uint)focus >= (uint)Items.Count)
-            throw new ArgumentException("There is no such item to focus on.");
+            throw new InvalidOperationException("There is no such item to focus on.");
         if (Style == TreeStyle.Treemap) {
             try {
                 Treemap(canvas, totals);
             }
             catch (InsufficientExecutionStackException) when (!HasLook) {
-                throw new ArgumentException("A hierarchy nests too deeply to be drawn as a treemap.");
+                throw new InvalidOperationException("A hierarchy nests too deeply to be drawn as a treemap.");
             }
         }
         else

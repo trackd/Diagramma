@@ -4,11 +4,11 @@ using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Charts;
 
-internal sealed partial class ChartView {
+public sealed partial class ChartView {
     // Below this there is no room for a legend, then for a title, then for axes.
     private const float MinimumPlot = 24;
 
-    private int Draw(in ChartOptions options, float? availableWidth = null) {
+    private int Draw(in ChartSettings options, float? availableWidth = null) {
         bool axes = _model.ShowAxes, legend = _model.ShowLegend, title = _xyLook?.ShowTitle ?? true;
         while (!(_radial ? LayoutRadial(options, axes, legend, title) : Layout(options, axes, legend, title))) {
             if (legend)
@@ -24,7 +24,7 @@ internal sealed partial class ChartView {
             PaintRadial(options);
             return 0;
         }
-        ChartOptions effective = options;
+        ChartSettings effective = options;
         float naturalWidth = MathF.Max(options.Width > 0 ? options.Width : _right + _end + _chart.Margin, _chart.TitleWidth + 2 * _chart.Margin);
         if (_xyLook is not null && availableWidth is float available && naturalWidth > available
             && (_model.ValueLabels == ValueLabels.None || _barCount == 0)) {
@@ -80,7 +80,7 @@ internal sealed partial class ChartView {
     private bool _layoutLegend;
 
     /// <summary>Places the plot. False when a given size leaves it too little room and there is something to give up.</summary>
-    private bool Layout(in ChartOptions options, bool axes, bool legend, bool title) {
+    private bool Layout(in ChartSettings options, bool axes, bool legend, bool title) {
         _canvasWidth = options.Width;
         PixelChart chart = _chart;
         _x.SetOuterPadding(0);
@@ -327,13 +327,13 @@ internal sealed partial class ChartView {
             _barShare = _barHalf;
         float along = _horizontal ? _bottom - _top : _right - _left, up = _horizontal ? _right - _left : _bottom - _top, padX = 0, padY = 0;
         foreach (Plotted series in _series) {
-            if (!series.Shown || series.Kind is ChartKind.Histogram or ChartKind.BoxPlot)
+            if (!series.Shown || series.Kind is PlotKind.Histogram or PlotKind.BoxPlot)
                 continue;
-            float line = series.Kind is ChartKind.Line or ChartKind.Area or ChartKind.Step ? ThickReach(series) : 0;
+            float line = series.Kind is PlotKind.Line or PlotKind.Area or PlotKind.Step ? ThickReach(series) : 0;
             float reach = series.Kind switch {
-                ChartKind.Bars or ChartKind.Waterfall => _barShare * along,
-                ChartKind.Scatter or ChartKind.Stem => _chart.Em(0.22f) + 2,
-                ChartKind.ErrorBars => _chart.Em(0.35f) + 2,
+                PlotKind.Bars or PlotKind.Waterfall => _barShare * along,
+                PlotKind.Scatter or PlotKind.Stem => _chart.Em(0.22f) + 2,
+                PlotKind.ErrorBars => _chart.Em(0.35f) + 2,
                 _ => line,
             };
             if (reach == 0)
@@ -534,14 +534,14 @@ internal sealed partial class ChartView {
         float widest = 0, y = top + padding, extra = 0;
         int count = 0;
         foreach (Plotted series in _series) {
-            if (!series.Shown || string.IsNullOrEmpty(series.Source.Name) || series.Kind == ChartKind.BoxPlot)
+            if (!series.Shown || string.IsNullOrEmpty(series.Source.Name) || series.Kind == PlotKind.BoxPlot)
                 continue;
             PixelText name = _chart.Wrap(series.Source.Name, font, float.PositiveInfinity);
             float more = MathF.Max(0, name.Size.Y - font.LineHeight);
             widest = MathF.Max(widest, name.Size.X);
             if (draw) {
                 float x = left + padding, middle = y + (marker / 2);
-                if (series.Kind is ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall) {
+                if (series.Kind is PlotKind.Bars or PlotKind.Histogram or PlotKind.Waterfall) {
                     _chart.Scene.FillRectangle(new(x, y), new(x + marker, y + marker), 0, series.Style.Fill);
                     if (series.Style.Outline > 0)
                         _chart.Scene.StrokeRectangle(new(x, y), new(x + marker, y + marker), 0, series.Style.Ink, series.Style.Outline);
@@ -582,11 +582,11 @@ internal sealed partial class ChartView {
         bool any = false;
         foreach (Plotted series in _series) {
             // A dashed line needs room for its dashes.
-            if (_xyLook is null && series.Shown && series.Source.Dashed && series.Kind is ChartKind.Line or ChartKind.Step)
+            if (_xyLook is null && series.Shown && series.Source.Dashed && series.Kind is PlotKind.Line or PlotKind.Step)
                 key = font.Size * 1.6f;
         }
         foreach (Plotted series in _series) {
-            if (!series.Shown || string.IsNullOrEmpty(series.Source.Name) || series.Kind == ChartKind.BoxPlot)
+            if (!series.Shown || string.IsNullOrEmpty(series.Source.Name) || series.Kind == PlotKind.BoxPlot)
                 continue;
             float available = column ? width : MathF.Max(1, width - key - (font.Size * 1.2f));
             PixelText text = _xyLook is not null ? _chart.WrapBounded(series.Source.Name, font, available) : FitLabel(series.Source.Name, font, available, MostLines);
@@ -619,30 +619,30 @@ internal sealed partial class ChartView {
         float width = MathF.Min(series.Source.LineWidth, size.Y / 2), dot = _chart.Em(0.22f);
         bool diamond = series.Source.Marker == ChartMarker.Diamond;
         switch (series.Kind) {
-            case ChartKind.Line or ChartKind.Step:
+            case PlotKind.Line or PlotKind.Step:
                 Vector2 across = new(size.X / 2, 0);
                 _chart.Scene.StrokePolyline([middle - across, middle + across], series.Color, width, series.Source.Dashed);
                 break;
-            case ChartKind.Scatter:
+            case PlotKind.Scatter:
                 Dot(middle, dot * 1.2f, diamond, series.Color);
                 break;
-            case ChartKind.Stem:
+            case PlotKind.Stem:
                 _chart.Scene.StrokeLine(middle - up + new Vector2(0, dot), middle + up, series.Color, width * 0.7f);
                 Dot(middle - up + new Vector2(0, dot), dot, diamond, series.Color);
                 break;
-            case ChartKind.ErrorBars:
+            case PlotKind.ErrorBars:
                 _chart.Scene.StrokeLine(middle - up, middle + up, series.Color, width * 0.7f);
                 Dot(middle, dot, diamond, series.Color);
                 break;
-            case ChartKind.Kagi:
+            case PlotKind.Kagi:
                 _chart.Scene.StrokeLine(middle - quarter - up, middle - quarter + up, KagiInk(false), KagiWidth(false));
                 _chart.Scene.StrokeLine(middle + quarter - up, middle + quarter + up, KagiInk(true), KagiWidth(true));
                 break;
-            case ChartKind.Waterfall when FirstStep(series, rises: true) is >= 0 and var rise && FirstStep(series, rises: false) is >= 0 and var fall:
+            case PlotKind.Waterfall when FirstStep(series, rises: true) is >= 0 and var rise && FirstStep(series, rises: false) is >= 0 and var fall:
                 _chart.Mark(middle - half, middle + new Vector2(0, half.Y), WaterfallStyle(series, rise));
                 _chart.Mark(middle - new Vector2(0, half.Y), middle + half, WaterfallStyle(series, fall));
                 break;
-            case ChartKind.Waterfall:
+            case PlotKind.Waterfall:
                 _chart.Mark(middle - half, middle + half, series.Count > 0 ? WaterfallStyle(series, Math.Max(0, FirstStep(series, rises: series.Y[0] > 0))) : series.Style);
                 break;
             default:
@@ -666,7 +666,7 @@ internal sealed partial class ChartView {
             _chart.Scene.FillEllipse(at, new(radius), color);
     }
 
-    private int Paint(in ChartOptions options, bool axes, bool legend) {
+    private int Paint(in ChartSettings options, bool axes, bool legend) {
         legend = _layoutLegend;
         PixelChart chart = _chart;
         float margin = chart.Margin, gap = chart.Em(0.5f);
@@ -692,7 +692,7 @@ internal sealed partial class ChartView {
         float acrossLineSpace = AxisLineDepth(acrossType, acrossHidden);
         float acrossTickSpace = AxisTickDepth(acrossType, acrossHidden);
         // A host's grid is along the values only, and along both axes of a scatter plot.
-        bool grid = _xyLook is null && Rows == 0, bothWays = grid && Array.TrueForAll(_series, static series => !series.Shown || series.Kind == ChartKind.Scatter);
+        bool grid = _xyLook is null && Rows == 0, bothWays = grid && Array.TrueForAll(_series, static series => !series.Shown || series.Kind == PlotKind.Scatter);
         float upTickWidth = AxisStroke(upType.TickWidth, 1.6f);
         float acrossTickWidth = AxisStroke(acrossType.TickWidth, 1.6f);
         float upAxisWidth = AxisStroke(upType.AxisLineWidth, 1.6f);
@@ -853,24 +853,24 @@ internal sealed partial class ChartView {
             return;
         }
         foreach (Plotted series in _series) {
-            if (series.Shown && series.Kind == ChartKind.Area)
+            if (series.Shown && series.Kind == PlotKind.Area)
                 Area(series);
         }
         foreach (Plotted series in _series) {
-            if (!series.Shown || series.Kind is not (ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall))
+            if (!series.Shown || series.Kind is not (PlotKind.Bars or PlotKind.Histogram or PlotKind.Waterfall))
                 continue;
-            if (series.Kind == ChartKind.Waterfall)
+            if (series.Kind == PlotKind.Waterfall)
                 Connectors(series);
             for (int i = 0; i < series.Count; i++) {
                 (Vector2 min, Vector2 max) = Bar(series, i);
                 // No change is still a step.
-                if (series.Kind == ChartKind.Waterfall && double.IsFinite(series.Y[i]) && series.Y[i] == 0)
+                if (series.Kind == PlotKind.Waterfall && double.IsFinite(series.Y[i]) && series.Y[i] == 0)
                     Segment(PlaceAt(_x.Fraction(series.X[i]) - _barHalf, _y.Fraction(series.To![i])), PlaceAt(_x.Fraction(series.X[i]) + _barHalf, _y.Fraction(series.To[i])), WaterfallStyle(series, i).Ink, 1.5f, false);
                 if (max.X > min.X && max.Y > min.Y) {
-                    MarkStyle style = series.Kind == ChartKind.Waterfall ? WaterfallStyle(series, i) : series.Style;
+                    MarkStyle style = series.Kind == PlotKind.Waterfall ? WaterfallStyle(series, i) : series.Style;
                     if (_xyLook is null) {
                         // Neighboring ranges of a histogram share the outline between them.
-                        float shared = series.Kind == ChartKind.Histogram ? style.Outline * 0.625f : 0;
+                        float shared = series.Kind == PlotKind.Histogram ? style.Outline * 0.625f : 0;
                         Vector2 reach = _horizontal ? new(0, shared) : new(shared, 0);
                         _chart.Mark(min - reach, max + reach, style);
                     }
@@ -888,28 +888,28 @@ internal sealed partial class ChartView {
             if (!series.Shown)
                 continue;
             switch (series.Kind) {
-                case ChartKind.Line or ChartKind.Area or ChartKind.Step:
+                case PlotKind.Line or PlotKind.Area or PlotKind.Step:
                     Lines(series);
                     break;
-                case ChartKind.Stem:
+                case PlotKind.Stem:
                     for (int i = 0; i < series.Count; i++) {
                         Vector2 at = Point(series, i);
                         if (float.IsFinite(at.X))
                             Segment(PlaceAt(_x.Fraction(series.X[i]), Baseline), at, series.Color, series.Source.LineWidth * 0.7f, series.Source.Dashed);
                     }
                     break;
-                case ChartKind.ErrorBars:
+                case PlotKind.ErrorBars:
                     Brackets(series);
                     break;
             }
-            if (series.FirstPart >= 0 && series.Kind == ChartKind.Line) {
+            if (series.FirstPart >= 0 && series.Kind == PlotKind.Line) {
                 for (int i = 0; i < series.Count; i++) {
                     Vector2 at = Point(series, i);
                     if (float.IsFinite(at.X) && Inside(at))
                         _chart.Scene.Area(series.FirstPart + i, at - new Vector2(3), at + new Vector2(3));
                 }
             }
-            if (series.Kind is not (ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall))
+            if (series.Kind is not (PlotKind.Bars or PlotKind.Histogram or PlotKind.Waterfall))
                 Markers(series);
         }
     }
@@ -971,7 +971,7 @@ internal sealed partial class ChartView {
 
         void Add(int i) {
             Vector2 at = top || series.From is not null ? Place(series.X[i], Value(i)) : PlaceAt(_x.Fraction(series.X[i]), Baseline);
-            if (top && series.Kind == ChartKind.Step && _run.Count > 0)
+            if (top && series.Kind == PlotKind.Step && _run.Count > 0)
                 _run.Add(_horizontal ? new(_run[^1].X, at.Y) : new(at.X, _run[^1].Y));
             _run.Add(at);
         }
@@ -1073,11 +1073,11 @@ internal sealed partial class ChartView {
         ChartMarker marker = series.Source.Marker;
         if (marker == ChartMarker.None)
             return;
-        bool needed = series.Kind is ChartKind.Scatter or ChartKind.Stem or ChartKind.ErrorBars;
+        bool needed = series.Kind is PlotKind.Scatter or PlotKind.Stem or PlotKind.ErrorBars;
         float length = _horizontal ? _bottom - _top : _right - _left;
         // A lone point between gaps has no line to be seen by.
         bool crowded = marker == ChartMarker.Automatic && !needed && (series.Count > MostMarked || series.Count * _chart.Em(0.7f) > length);
-        if (series.Kind == ChartKind.Area && marker == ChartMarker.Automatic && _stacked)
+        if (series.Kind == PlotKind.Area && marker == ChartMarker.Automatic && _stacked)
             crowded = true;
         float radius = _chart.Em(series.Count > 1000 ? 0.12f : 0.22f);
         for (int i = 0; i < series.Count; i++) {
@@ -1286,7 +1286,7 @@ internal sealed partial class ChartView {
         (min, max) = (new(float.PositiveInfinity), new(float.NegativeInfinity));
         float along = _horizontal ? at.Y : at.X;
         foreach (Plotted series in _series) {
-            if (!series.Shown || series.Kind is not (ChartKind.Bars or ChartKind.Waterfall or ChartKind.Histogram))
+            if (!series.Shown || series.Kind is not (PlotKind.Bars or PlotKind.Waterfall or PlotKind.Histogram))
                 continue;
             for (int i = 0; i < series.Count; i++) {
                 var bar = Bar(series, i);
@@ -1303,14 +1303,14 @@ internal sealed partial class ChartView {
         whole = false;
         for (int s = _series.Length - 1; s >= 0; s--) {
             Plotted series = _series[s];
-            if (!series.Shown || series.Kind is not (ChartKind.Bars or ChartKind.Waterfall or ChartKind.Histogram))
+            if (!series.Shown || series.Kind is not (PlotKind.Bars or PlotKind.Waterfall or PlotKind.Histogram))
                 continue;
             for (int i = 0; i < series.Count; i++) {
                 var bar = Bar(series, i);
                 if (min.X >= bar.Max.X || max.X <= bar.Min.X || min.Y >= bar.Max.Y || max.Y <= bar.Min.Y)
                     continue;
                 whole = min.X >= bar.Min.X && max.X <= bar.Max.X && min.Y >= bar.Min.Y && max.Y <= bar.Max.Y;
-                MarkStyle style = series.Kind == ChartKind.Waterfall ? WaterfallStyle(series, i) : series.Style;
+                MarkStyle style = series.Kind == PlotKind.Waterfall ? WaterfallStyle(series, i) : series.Style;
                 return style.Fill.IsOpaque ? style.Fill.Rgb : style.Ink;
             }
         }
@@ -1341,25 +1341,25 @@ internal sealed partial class ChartView {
 
     /// <summary>Whether a series' line runs through a rectangle.</summary>
     private bool LineTouches(Plotted series, Vector2 min, Vector2 max) {
-        if (series.Kind is ChartKind.Scatter or ChartKind.Stem or ChartKind.ErrorBars) {
+        if (series.Kind is PlotKind.Scatter or PlotKind.Stem or PlotKind.ErrorBars) {
             // Its points, and the bracket or stem through each.
             ReadOnlySpan<double> lower = series.Source.Lower.Span, upper = series.Source.Upper.Span;
             for (int i = 0; i < series.Count; i++) {
                 Vector2 at = Point(series, i);
                 if (Vector2.Clamp(at, min, max) == at)
                     return true;
-                if (series.Kind == ChartKind.ErrorBars && LineTouchesValue(Place(series.X[i], lower[i]), Place(series.X[i], upper[i]), min, max))
+                if (series.Kind == PlotKind.ErrorBars && LineTouchesValue(Place(series.X[i], lower[i]), Place(series.X[i], upper[i]), min, max))
                     return true;
-                if (series.Kind == ChartKind.Stem && LineTouchesValue(PlaceAt(_x.Fraction(series.X[i]), Baseline), at, min, max))
+                if (series.Kind == PlotKind.Stem && LineTouchesValue(PlaceAt(_x.Fraction(series.X[i]), Baseline), at, min, max))
                     return true;
             }
             return false;
         }
-        if (series.Kind is not (ChartKind.Line or ChartKind.Area or ChartKind.Step))
+        if (series.Kind is not (PlotKind.Line or PlotKind.Area or PlotKind.Step))
             return false;
         for (int i = 1; i < series.Count; i++) {
             Vector2 a = Point(series, i - 1), b = Point(series, i);
-            if (series.Kind == ChartKind.Step) {
+            if (series.Kind == PlotKind.Step) {
                 Vector2 turn = _horizontal ? new(a.X, b.Y) : new(b.X, a.Y);
                 if (LineTouchesValue(a, turn, min, max))
                     return true;
@@ -1380,12 +1380,12 @@ internal sealed partial class ChartView {
             _marks.StrokeLine(PlaceAt(at, 0), PlaceAt(at, 1), new RgbaColor(PixelScene.Foreground, 150), 1);
         }
         if (_highlight is var (s, index) && (uint)s < (uint)_series.Length && _series[s] is { Shown: true } series && (uint)index < (uint)series.Count) {
-            if (series.Kind is ChartKind.Bars or ChartKind.Histogram or ChartKind.Waterfall) {
+            if (series.Kind is PlotKind.Bars or PlotKind.Histogram or PlotKind.Waterfall) {
                 (Vector2 min, Vector2 max) = Bar(series, index);
                 if (max.X > min.X && max.Y > min.Y)
                     _marks.StrokeRectangle(min, max, 0, PixelScene.Foreground, 1.6f);
             }
-            else if (series.Kind == ChartKind.BoxPlot) {
+            else if (series.Kind == PlotKind.BoxPlot) {
                 (Vector2 min, Vector2 max) = BoxCorners(series);
                 _marks.StrokeRectangle(min, max, 0, PixelScene.Foreground, 2);
             }

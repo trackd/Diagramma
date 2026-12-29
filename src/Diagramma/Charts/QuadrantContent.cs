@@ -36,11 +36,11 @@ internal sealed class QuadrantContent : ChartContent {
     internal override void Draw(ContentCanvas canvas) {
         PixelChart chart = canvas.Chart;
         if (Quarters.Count != 4)
-            throw new ArgumentException("A quadrant chart has four quarters.");
+            throw new InvalidOperationException("A quadrant chart has four quarters.");
         for (int itemIndex = 0; itemIndex < Items.Count; itemIndex++) {
             QuadrantItem item = Items[itemIndex];
             if (!(item.X is >= 0 and <= 1 && item.Y is >= 0 and <= 1))
-                throw new ArgumentException("A quadrant chart's points are from 0 to 1 both ways.");
+                throw new InvalidOperationException("A quadrant chart's points are from 0 to 1 both ways.");
         }
         canvas.Name = (_, i) => Items[i].Name;
         if (HasLook && !canvas.HasWidth && !canvas.HasHeight) {

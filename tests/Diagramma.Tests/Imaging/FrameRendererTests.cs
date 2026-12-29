@@ -174,11 +174,11 @@ public sealed class FrameRendererTests {
     public void UpdatesAndMarks_OfCharts(int? background) {
         var random = new Random(5);
         ImageOptions options = Options(background);
-        foreach (ChartKind kind in Enum.GetValues<ChartKind>()) {
+        foreach (PlotKind kind in Enum.GetValues<PlotKind>()) {
             double[] values = [.. Enumerable.Range(0, 12).Select(_ => (double)random.Next(1, 90))];
             var model = new ChartModel { Title = "load" };
-            model.Series.Add(new ChartSeries(ChartData.From(values), kind, "one") { Lower = new double[12], Upper = values });
-            ChartView view = model.Arrange(new ChartOptions { Width = 400, Height = 240 });
+            model.Plots.Add(new ChartSeries(ChartData.From(values), kind, "one") { Lower = new double[12], Upper = values });
+            ChartView view = model.Arrange(new ChartSettings { Width = 400, Height = 240 });
             var screen = new Screen(500, 300, 10, 20);
             var renderer = new FrameRenderer();
             for (int round = 0; round < 12; round++) {
@@ -400,8 +400,8 @@ public sealed class FrameRendererTests {
         double[] values = new double[60];
         var model = new ChartModel();
         model.YAxis.Maximum = 100;
-        model.Series.Add(new ChartSeries(ChartData.From(values), ChartKind.Area));
-        ChartView view = model.Arrange(new ChartOptions { Width = 300, Height = 200 });
+        model.Plots.Add(new ChartSeries(ChartData.From(values), PlotKind.Area));
+        ChartView view = model.Arrange(new ChartSettings { Width = 300, Height = 200 });
         FrameRenderer one = new(), two = new();
         var output = new ArrayBufferWriter<char>(1 << 20);
         ImageOptions options = Options();

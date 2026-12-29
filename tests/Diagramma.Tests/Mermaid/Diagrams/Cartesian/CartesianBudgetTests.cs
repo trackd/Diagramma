@@ -18,7 +18,7 @@ public sealed class CartesianBudgetTests {
         var scene = Arrange(document, modern);
         Assert.Equal(65, scene.Chart!.Model.Series[0].Data.Count);
         if (categories)
-            Assert.Equal(65, scene.Chart.Model.XAxis.Categories!.Count);
+            Assert.Equal(65, scene.Chart.Model.XAxis.Categories!.Length);
         else
             Assert.Equal((1d, 65d), scene.Chart.XRange);
         Assert.Equal(source, document.SourceText);

@@ -70,7 +70,7 @@ public sealed class ChartConfigurationTests {
             if (type == "xychart") {
                 Assert.Equal([20d, 60d, 80d], Values(model.Series[0].Data));
                 Assert.Equal([30d, 50d, 90d], Values(model.Series[1].Data));
-                Assert.Equal(["Jan", "Feb", "Mar"], model.XAxis.Categories);
+                Assert.Equal(["Jan", "Feb", "Mar"], model.XAxis.Categories!);
                 Assert.Equal(id == "horizontal", model.Horizontal);
             }
             else {

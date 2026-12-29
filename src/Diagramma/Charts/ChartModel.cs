@@ -1,7 +1,25 @@
+using Diagramma.Imaging;
+
 namespace Diagramma.Charts;
 
-/// <summary>How a series is drawn. The series of one chart can differ, except that histograms, box plots, waterfalls, heatmaps, Marimekko and Kagi charts and each of the round kinds are not mixed with the others.</summary>
-internal enum ChartKind : byte {
+/// <summary>How a series is drawn. The series of one chart can differ, except that a histogram shares a chart only with histograms.</summary>
+public enum ChartKind : byte {
+    /// <summary>Points joined by straight lines; a gap breaks them.</summary>
+    Line,
+    /// <summary>A line and the area between it and zero.</summary>
+    Area,
+    /// <summary>A bar from zero to each value.</summary>
+    Bars,
+    /// <summary>Points joined by level lines that jump at the next point.</summary>
+    Step,
+    /// <summary>Points alone.</summary>
+    Scatter,
+    /// <summary>How many values fall in each of a number of equal ranges.</summary>
+    Histogram,
+}
+
+/// <summary>How a series is drawn, for the engine: every kind there is. The series of one chart can differ, except that histograms, box plots, waterfalls, heatmaps, Marimekko and Kagi charts and each of the round kinds are not mixed with the others.</summary>
+internal enum PlotKind : byte {
     /// <summary>Points joined by straight lines; a gap breaks them.</summary>
     Line,
     /// <summary>A line and the area between it and zero.</summary>
@@ -51,7 +69,7 @@ internal enum ChartMarker : byte {
 }
 
 /// <summary>How an axis places values.</summary>
-internal enum ChartScale : byte {
+public enum ChartScale : byte {
     /// <summary>Evenly.</summary>
     Linear,
     /// <summary>By their base-10 logarithm. Values that are not positive are gaps.</summary>
@@ -63,7 +81,7 @@ internal enum ChartScale : byte {
 }
 
 /// <summary>Whether bars and areas of one chart stand on each other.</summary>
-internal enum ChartStacking : byte {
+public enum ChartStacking : byte {
     /// <summary>Bars stand side by side, and areas overlap.</summary>
     None,
     /// <summary>Each starts where the one before it ends. Negative bars stack downward; areas must not be negative.</summary>
@@ -72,63 +90,58 @@ internal enum ChartStacking : byte {
     Percent,
 }
 
-/// <summary>One series: values, and how they are drawn.</summary>
-internal sealed class ChartSeries {
-    /// <summary>Creates a series.</summary>
-    public ChartSeries(ChartData data, ChartKind kind = ChartKind.Line, string? name = null) {
-        ArgumentNullException.ThrowIfNull(data);
-        (Data, Kind, Name) = (data, kind, name);
-    }
-
-    /// <summary>The values.</summary>
-    public ChartData Data { get; }
-    /// <summary>How they are drawn.</summary>
-    public ChartKind Kind { get; set; }
-    /// <summary>The name in the legend; a series without one is not in it.</summary>
-    public string? Name { get; set; }
-    /// <summary>The color as 0xRRGGBB, or null for the next of the theme's or palette's.</summary>
-    public int? Color { get; set; }
-    /// <summary>A color for each value of a pie, gauge, radial bars or waterfall, as 0xRRGGBB. Values beyond its end have <see cref="Color"/>, or the palette's.</summary>
-    public IReadOnlyList<int>? Colors { get; set; }
-    /// <summary>False leaves the series out. Its palette color stays its own.</summary>
-    public bool Visible { get; set; } = true;
-    /// <summary>Draws the line dashed.</summary>
-    public bool Dashed { get; set; }
-    /// <summary>The line's width in pixels.</summary>
-    public float LineWidth { get; set; } = 1.8f;
-    /// <summary>What is at the points.</summary>
-    public ChartMarker Marker { get; set; }
-    /// <summary>The lower ends of error bars, one for each value.</summary>
-    public ReadOnlyMemory<double> Lower { get; set; }
-    /// <summary>The upper ends of error bars, one for each value.</summary>
-    public ReadOnlyMemory<double> Upper { get; set; }
-    /// <summary>Anything of the host's, for finding its own object from a <see cref="ChartHit"/>.</summary>
-    public object? Tag { get; set; }
-}
-
 /// <summary>One axis of a chart. The X axis runs along the points and the Y axis along the values, whichever is horizontal.</summary>
-internal sealed class ChartAxis {
+public sealed class ChartAxis {
+    private readonly bool _values;
+
+    internal ChartAxis(bool values = false) => _values = values;
+
     internal ChartAxisParts Hidden { get; set; }
-    /// <summary>The heading.</summary>
-    public string? Title { get; set; }
-    /// <summary>Appended to the labels after a space.</summary>
-    public string? Unit { get; set; }
+    /// <summary>The heading, or null for none.</summary>
+    public string? Title { get; set => field = ChartModel.Text(value); }
+    /// <summary>The unit, which follows each label after a space, or null for none.</summary>
+    public string? Unit { get; set => field = ChartModel.Text(value); }
     /// <summary>A .NET format for the labels, or null: six digits for numbers, and for times as much as tells the ticks apart.</summary>
-    public string? Format { get; set; }
-    /// <summary>How values are placed.</summary>
-    public ChartScale Scale { get; set; }
-    /// <summary>The first value shown, or null for the data's.</summary>
-    public double? Minimum { get; set; }
-    /// <summary>The last value shown, or null for the data's.</summary>
-    public double? Maximum { get; set; }
+    public string? Format { get; set => field = ChartModel.Text(value); }
+    /// <summary>How values are placed, or null for what the data needs: a category axis when there are <see cref="Categories"/>, a time axis when there are times, and else a linear one.</summary>
+    /// <exception cref="ArgumentException">The Y axis cannot have categories.</exception>
+    public ChartScale? Scale {
+        get;
+        set => field = value is > ChartScale.Category ? throw new ArgumentOutOfRangeException(nameof(value), value, "There is no such scale.")
+            : value == ChartScale.Category && _values ? throw NoNames(nameof(value)) : value;
+    }
+    /// <summary>The first value shown, or null for the data's. On a time axis it is <see cref="TimeSeries.ToSeconds"/> of a time.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is not a finite number.</exception>
+    public double? Minimum { get; set => field = Finite(value); }
+    /// <summary>The last value shown, or null for the data's. On a time axis it is <see cref="TimeSeries.ToSeconds"/> of a time.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is not a finite number.</exception>
+    public double? Maximum { get; set => field = Finite(value); }
     /// <summary>Extends an end that was not set to the next tick.</summary>
-    public bool Nice { get; set; } = true;
-    /// <summary>The names of a category axis.</summary>
-    public IReadOnlyList<string>? Categories { get; set; }
+    internal bool Nice { get; set; } = true;
+    /// <summary>The names of the values along the X axis, in order, or null for none. An empty array counts as none.</summary>
+    /// <remarks>The array is not copied, as the values of a series are not.</remarks>
+    /// <exception cref="ArgumentException">It is the Y axis, or a name is null.</exception>
+#pragma warning disable CA1819 // An array as Add takes; PowerShell makes one of any list, which it cannot for an interface.
+    public string[]? Categories {
+#pragma warning restore CA1819
+        get => Names as string[];
+        set {
+            if (value is not null && _values)
+                throw NoNames(nameof(value));
+            if (value is not null && Array.IndexOf(value, null!) is >= 0 and var missing)
+                throw new ArgumentException($"Name {missing} is null; an empty name is \"\".", nameof(value));
+            Names = value;
+        }
+    }
+    /// <summary><see cref="Categories"/>, or the engine's own list of names.</summary>
+    internal IReadOnlyList<string>? Names { get; set; }
     /// <summary>Ticks to show instead of round ones.</summary>
-    public IReadOnlyList<(double Value, string Label)>? Ticks { get; set; }
-    /// <summary>The zone times are shown in; UTC unless the host gives another, so a chart is the same on every machine.</summary>
-    public TimeZoneInfo TimeZone { get; set; } = TimeZoneInfo.Utc;
+    internal IReadOnlyList<(double Value, string Label)>? Ticks { get; set; }
+
+    private static double? Finite(double? value) => value is { } number && !double.IsFinite(number)
+        ? throw new ArgumentOutOfRangeException(nameof(value), value, "An end of an axis must be a finite number.") : value;
+
+    private static ArgumentException NoNames(string parameter) => new("The Y axis cannot have categories; set Horizontal to have them along the side.", parameter);
 }
 
 [Flags]
@@ -151,10 +164,32 @@ internal sealed record ChartBand(double From, double To, int Color);
 internal sealed record ChartAnnotation(double X, double Y, string Text, int? Color = null);
 
 /// <summary>
-/// A chart: series on two axes. Mermaid's xychart becomes one, and a host can build one from its own data.
-/// <see cref="Arrange(in ChartOptions)"/> makes the drawing; the model can then change and be arranged again.
+/// A chart of data: lines, areas, bars, steps, points and histograms on two axes, or a pie. Give it series with
+/// <see cref="Add(ChartKind, string?, double[])"/> and draw it with <see cref="ToSvg"/>, <see cref="ToPng"/> or <see cref="ToTerminal"/>, or
+/// <see cref="Arrange(ChartOptions?)"/> it to update it, point at it or draw it again.
 /// </summary>
-internal sealed class ChartModel {
+/// <remarks>One thread at a time may change or draw a chart. A <see cref="TimeSeries"/> in it can get samples from any thread.</remarks>
+public sealed class ChartModel {
+    /// <summary>Creates a chart without series.</summary>
+    public ChartModel() {
+    }
+
+    /// <summary>A pie: a slice for each value, as its part of their total.</summary>
+    /// <param name="labels">The names of the slices, in the legend.</param>
+    /// <param name="values">The values, as many as there are labels, from 0 up.</param>
+    /// <param name="title">The heading, or null for none.</param>
+    /// <exception cref="ArgumentException">There are not as many labels as values, or a value is negative or not a number.</exception>
+    public static ChartModel Pie(string[] labels, double[] values, string? title = null) {
+        ArgumentNullException.ThrowIfNull(labels);
+        ArgumentNullException.ThrowIfNull(values);
+        if (labels.Length != values.Length)
+            throw new ArgumentException($"There must be as many labels as values, not {labels.Length} for {values.Length}.", nameof(labels));
+        var model = new ChartModel { Title = title };
+        model.XAxis.Categories = labels;
+        model.Add(PlotKind.Pie, null, null, null, values);
+        return model;
+    }
+
     /// <summary>What a Mermaid diagram's configuration and theme say about it; null for a host's chart.</summary>
     internal ChartLook? Look { get; init; }
     /// <summary>The scene parts its areas are recorded for, when it is drawn from a source.</summary>
@@ -163,97 +198,189 @@ internal sealed class ChartModel {
     internal bool ReversibleAxes { get; init; }
     /// <summary>Where bars have their values.</summary>
     internal ValueLabels ValueLabels { get; init; }
-    /// <summary>The heading.</summary>
-    public string? Title { get; set; }
+    /// <summary>The heading, or null for none.</summary>
+    public string? Title { get; set => field = Text(value); }
     /// <summary>The heading's styled runs, when the source styles it.</summary>
     internal IReadOnlyList<Layout.Pixels.PixelTextLine>? TitleRuns { get; set; }
     /// <summary>What the chart shows instead of series: a hierarchy, flows, a schedule, a quadrant or a graph.</summary>
-    public ChartContent? Content { get; set; }
-    /// <summary>The series, in drawing order within their kind: areas, then bars, then the others.</summary>
-    public IList<ChartSeries> Series { get; } = [];
-    /// <summary>The axis along the points.</summary>
+    internal ChartContent? Content { get; set; }
+    /// <summary>The series, in the order they were added. Areas are drawn first, then bars, then the others.</summary>
+    public IReadOnlyList<ChartSeries> Series => field ??= Plots.AsReadOnly();
+    /// <summary>The series, for the engine.</summary>
+    internal List<ChartSeries> Plots { get; } = [];
+    /// <summary>The axis along the points: across, or down the side when <see cref="Horizontal"/> is set.</summary>
     public ChartAxis XAxis { get; } = new();
     /// <summary>The axis along the values.</summary>
-    public ChartAxis YAxis { get; } = new();
-    /// <summary>Turns the chart so values run to the right and points downward.</summary>
+    public ChartAxis YAxis { get; } = new(values: true);
+    /// <summary>Turns the chart, so values run to the right and points downward. A pie does not change.</summary>
     public bool Horizontal { get; set; }
     /// <summary>Whether bars and areas stand on each other.</summary>
-    public ChartStacking Stacking { get; set; }
+    /// <exception cref="ArgumentOutOfRangeException">There is no such stacking.</exception>
+    public ChartStacking Stacking {
+        get;
+        set => field = value > ChartStacking.Percent ? throw new ArgumentOutOfRangeException(nameof(value), value, "There is no such stacking.") : value;
+    }
     /// <summary>How many ranges a histogram has, 1–1000, or null for the square root of how many values there are.</summary>
-    public int? Bins { get; set; }
+    internal int? Bins { get; set; }
     /// <summary>How much a price has to turn for a Kagi chart to turn with it.</summary>
-    public double Reversal { get; set; } = 1;
+    internal double Reversal { get; set; } = 1;
     /// <summary>A heatmap's colors from lowest to highest, as 0xRRGGBB; the ones between are mixed. Null for dark violet to yellow.</summary>
-    public IReadOnlyList<int>? HeatColors { get; set; }
+    internal IReadOnlyList<int>? HeatColors { get; set; }
     /// <summary>How large a pie's hole is, as a part of its radius, from 0 to 0.95.</summary>
-    public float InnerRadius { get; set; }
+    internal float InnerRadius { get; set; }
     /// <summary>How many rings a radar has, 0–100; 5 unless set.</summary>
-    public int? Rings { get; set; }
+    internal int? Rings { get; set; }
     /// <summary>Draws a radar's rings from spoke to spoke instead of round.</summary>
-    public bool PolygonRings { get; set; }
+    internal bool PolygonRings { get; set; }
     /// <summary>Adds the values to the legend of a pie, gauge or radial bars, to the cells of a heatmap or Marimekko chart, and beside bars and points where they fit.</summary>
-    public bool ShowValues { get; set; }
+    internal bool ShowValues { get; set; }
     /// <summary>Lines across the plot.</summary>
-    public IList<ChartThreshold> Thresholds { get; } = [];
+    internal IList<ChartThreshold> Thresholds { get; } = [];
     /// <summary>Tinted ranges behind the plot.</summary>
-    public IList<ChartBand> Bands { get; } = [];
+    internal IList<ChartBand> Bands { get; } = [];
     /// <summary>Text on the plot.</summary>
-    public IList<ChartAnnotation> Annotations { get; } = [];
-    /// <summary>Draws axes, ticks and their labels; the spokes' names of a radar, and the value in the middle of a gauge. Without them the plot fills the image, as a sparkline does.</summary>
+    internal IList<ChartAnnotation> Annotations { get; } = [];
+    /// <summary>Draws the axes with their labels. Without them the plot fills the image, as a sparkline does. True unless set.</summary>
     public bool ShowAxes { get; set; } = true;
-    /// <summary>Draws the names of the series, or of the values of a pie, gauge or radial bars (<see cref="ChartAxis.Categories"/> of the X axis).</summary>
+    /// <summary>Draws the names of the series, or of a pie's slices. One series alone has no legend when the chart has a title. True unless set.</summary>
     public bool ShowLegend { get; set; } = true;
 
-    /// <summary>Lays the chart out.</summary>
-    /// <exception cref="ArgumentException">The series and axes do not fit each other; the message says how.</exception>
-    public ChartView Arrange(in ChartOptions options) {
-        options.Validate();
-        return ChartView.Create(this, options);
+    /// <summary>Adds a series with its values at 0, 1, 2, …, or in the order of <see cref="ChartAxis.Categories"/>.</summary>
+    /// <remarks>
+    /// The array is not copied: <see cref="Arrange(ChartOptions?)"/> and <see cref="ChartView.Update()"/> read it. A host can write new values into it and
+    /// update, which costs no memory, or give another with <see cref="ChartSeries.SetValues(double[])"/>.
+    /// </remarks>
+    /// <param name="kind">How the series is drawn.</param>
+    /// <param name="name">The name in the legend, or null for none.</param>
+    /// <param name="values">The values. <see cref="double.NaN"/> is a gap.</param>
+    /// <returns>The series, to change it.</returns>
+    /// <exception cref="ArgumentException">The series does not fit the chart; the message says how.</exception>
+    public ChartSeries Add(ChartKind kind, string? name, double[] values) => Add(Plot(kind), name, null, null, values);
+
+    /// <summary>Adds a series with each value at an X coordinate.</summary>
+    /// <param name="kind">How the series is drawn; not a histogram, whose values have no coordinates.</param>
+    /// <param name="name">The name in the legend, or null for none.</param>
+    /// <param name="x">The coordinates, as many as there are values.</param>
+    /// <param name="values">The values. <see cref="double.NaN"/> is a gap.</param>
+    /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/remarks"/>
+    /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/returns"/>
+    /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/exception"/>
+    public ChartSeries Add(ChartKind kind, string? name, double[] x, double[] values) {
+        ArgumentNullException.ThrowIfNull(x);
+        return Add(Plot(kind), name, x, null, values);
     }
 
-    /// <summary>Lays the chart out at its own size.</summary>
-    public ChartView Arrange() => Arrange(new ChartOptions());
+    /// <summary>Adds a series with each value at a time.</summary>
+    /// <param name="kind">How the series is drawn; not a histogram, whose values have no coordinates.</param>
+    /// <param name="name">The name in the legend, or null for none.</param>
+    /// <param name="times">The times, as many as there are values. Series with times and series without cannot share a chart.</param>
+    /// <param name="values">The values. <see cref="double.NaN"/> is a gap.</param>
+    /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/remarks"/>
+    /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/returns"/>
+    /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/exception"/>
+    public ChartSeries Add(ChartKind kind, string? name, DateTimeOffset[] times, double[] values) {
+        ArgumentNullException.ThrowIfNull(times);
+        return Add(Plot(kind), name, null, times, values);
+    }
+
+    /// <summary>Adds a series that shows a history: <see cref="ChartView.Update()"/> draws the samples it has by then.</summary>
+    /// <remarks>
+    /// Each history is read as a whole, but one after the other: a sample that arrives between two of them is in the second only until the next
+    /// update.
+    /// </remarks>
+    /// <param name="kind">How the series is drawn. A histogram counts the values and leaves out the times.</param>
+    /// <param name="name">The name in the legend, or null for none.</param>
+    /// <param name="history">The samples; other threads may add to it at any time.</param>
+    /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/returns"/>
+    /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/exception"/>
+    public ChartSeries Add(ChartKind kind, string? name, TimeSeries history) {
+        ArgumentNullException.ThrowIfNull(history);
+        PlotKind plot = Plot(kind);
+        CheckKind(plot);
+        var series = new ChartSeries(history, plot, Text(name), this);
+        CheckTimes(series, true, nameof(history));
+        Plots.Add(series);
+        return series;
+    }
+
+    private ChartSeries Add(PlotKind kind, string? name, double[]? x, DateTimeOffset[]? times, double[] values) {
+        CheckKind(kind);
+        var series = new ChartSeries(new HostData(), kind, Text(name), this);
+        series.Set(x, times, values);
+        Plots.Add(series);
+        return series;
+    }
+
+    // The engine's order is its own, so another public kind can be added at the end of the enum.
+    private static PlotKind Plot(ChartKind kind) => kind switch {
+        ChartKind.Line => PlotKind.Line,
+        ChartKind.Area => PlotKind.Area,
+        ChartKind.Bars => PlotKind.Bars,
+        ChartKind.Step => PlotKind.Step,
+        ChartKind.Scatter => PlotKind.Scatter,
+        ChartKind.Histogram => PlotKind.Histogram,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such chart kind."),
+    };
+
+    private void CheckKind(PlotKind kind) {
+        foreach (ChartSeries other in Plots) {
+            if (other.Kind == PlotKind.Pie)
+                throw new ArgumentException("A pie has one series; make another chart.", nameof(kind));
+            if (other.Kind == PlotKind.Histogram != (kind == PlotKind.Histogram))
+                throw new ArgumentException("A histogram shares a chart only with histograms.", nameof(kind));
+        }
+    }
+
+    /// <summary>One axis cannot show times and numbers. A histogram's shows neither.</summary>
+    internal void CheckTimes(ChartSeries series, bool times, string parameter) {
+        if (series.Kind == PlotKind.Histogram)
+            return;
+        foreach (ChartSeries other in Plots) {
+            if (other != series && other.Data.HasTimes != times)
+                throw new ArgumentException("Series with times and series without cannot share a chart.", parameter);
+        }
+    }
+
+    /// <summary>A host's text, where an empty one is none: PowerShell gives "" for $null.</summary>
+    internal static string? Text(string? value) => string.IsNullOrEmpty(value) ? null : value;
+
+    /// <summary>Lays the chart out once, for drawing it often, updating it and finding what is at a place.</summary>
+    /// <param name="options">The size, colours and font; the chart's own when null.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A size in the options is not from 1 to 16384.</exception>
+    /// <exception cref="InvalidOperationException">The settings of the chart do not fit each other or the data; the message says how.</exception>
+    public ChartView Arrange(ChartOptions? options = null) => Arrange(ChartSettings.From(options));
+
+    internal ChartView Arrange(in ChartSettings settings) {
+        settings.Validate();
+        return ChartView.Create(this, settings);
+    }
+
+    /// <summary>Draws the chart as an SVG image.</summary>
+    /// <param name="theme">The colours and fonts, such as <see cref="DiagramTheme.Mermaid13"/>; when null, those of <paramref name="options"/>.</param>
+    /// <param name="width">The width of the image in pixels; when null, that of <paramref name="options"/>, or else what the chart needs.</param>
+    /// <param name="height">The height of the image in pixels; when null, that of <paramref name="options"/>, or else what the chart needs.</param>
+    /// <param name="options">Everything else about the drawing; the defaults when null.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A size is not from 1 to 16384.</exception>
+    /// <exception cref="InvalidOperationException">The settings of the chart do not fit each other or the data; the message says how.</exception>
+    public string ToSvg(DiagramTheme? theme = null, int? width = null, int? height = null, ChartOptions? options = null) =>
+        new ImageRenderer().RenderSvg(Arrange(ChartSettings.From(options, theme, width, height)).Scene);
+
+    /// <summary>Draws the chart as a PNG image.</summary>
+    /// <inheritdoc cref="ToSvg" path="/param"/>
+    /// <inheritdoc cref="ToSvg" path="/exception"/>
+    public byte[] ToPng(DiagramTheme? theme = null, int? width = null, int? height = null, ChartOptions? options = null) =>
+        new ImageRenderer().RenderPng(Arrange(ChartSettings.From(options, theme, width, height)).Scene);
+
+    /// <summary>Draws the chart as text that a terminal shows as an image.</summary>
+    /// <param name="theme">The colours and fonts, as for <see cref="ToSvg"/>.</param>
+    /// <param name="width">The width of the image in pixels; when null, that of <paramref name="options"/>, or else what the chart needs.</param>
+    /// <param name="height">The height of the image in pixels; when null, that of <paramref name="options"/>, or else what the chart needs.</param>
+    /// <param name="protocol">What the terminal supports: sixel, kitty or iTerm2.</param>
+    /// <param name="options">Everything else about the drawing; the defaults when null.</param>
+    /// <inheritdoc cref="ToSvg" path="/exception"/>
+    public string ToTerminal(DiagramTheme? theme = null, int? width = null, int? height = null, ImageProtocol protocol = ImageProtocol.Sixel, ChartOptions? options = null) =>
+        new ImageRenderer().RenderToString(Arrange(ChartSettings.From(options, theme, width, height)).Scene, new ImageOptions { Protocol = protocol });
 }
 
 /// <summary>Where bars have their values.</summary>
 internal enum ValueLabels : byte { None, Inside, Outside }
-
-/// <summary>How a <see cref="ChartModel"/> is laid out. Distances are pixels before <see cref="RasterOptions.Scale"/>.</summary>
-internal readonly record struct ChartOptions {
-    /// <summary>Creates options for a chart of its own size.</summary>
-    public ChartOptions() {
-    }
-
-    /// <summary>The image's width, or 0 for what the chart needs. A chart that does not fit gives up its legend, then its title, then its axes.</summary>
-    public int Width { get; init; }
-    /// <summary>The image's height, or 0 for what the chart needs.</summary>
-    public int Height { get; init; }
-    /// <summary>The font of the labels.</summary>
-    public LabelFont Font { get; init; } = new() { Size = 14 };
-    /// <summary>Space around the drawing, 0–1000.</summary>
-    public float Margin { get; init; } = 8;
-    /// <summary>The colors, or null for the host's and a built-in palette.</summary>
-    public DiagramTheme? Theme { get; init; }
-    /// <summary>
-    /// The culture for the chart's tick labels, value labels and dates; null, the default, is the invariant one, so a chart is
-    /// the same on every machine.
-    /// </summary>
-    public CultureInfo? Culture { get; init; }
-    /// <summary>The time that is now for the host, whose date an empty schedule shows; null takes the clock's, in UTC.</summary>
-    internal DateTimeOffset? Now { get; init; }
-    /// <summary>An X coordinate to mark with a line across the plot, as where the pointer is.</summary>
-    public double? Crosshair { get; init; }
-    /// <summary>A point to mark, as what the pointer is on.</summary>
-    public (int Series, int Index)? Highlight { get; init; }
-
-    internal void Validate() {
-        Font.Validate();
-        Theme?.Validate();
-        if (Width is < 0 or > 16384)
-            throw new ArgumentOutOfRangeException(nameof(Width));
-        if (Height is < 0 or > 16384)
-            throw new ArgumentOutOfRangeException(nameof(Height));
-        if (!(Margin is >= 0 and <= 1000))
-            throw new ArgumentOutOfRangeException(nameof(Margin));
-    }
-}

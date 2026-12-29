@@ -7,7 +7,7 @@ namespace Diagramma.Charts;
 /// Charts whose parts are places of their own rather than points on axes: heatmaps, Marimekko and Kagi charts, and content.
 /// They are drawn together with the list of shapes that hovering looks through.
 /// </summary>
-internal sealed partial class ChartView {
+public sealed partial class ChartView {
     private const int Rise = 0x54a24b, Fall = 0xe45756;
     private readonly List<ChartShape> _shapes = [];
     /// <summary>The already-arranged hit geometry, for source-owning Mermaid lowerings.</summary>
@@ -22,7 +22,7 @@ internal sealed partial class ChartView {
     /// <summary>Viridis, from dark to light.</summary>
     private static ReadOnlySpan<int> Heat => [0x440154, 0x414487, 0x2a788e, 0x22a884, 0x7ad151, 0xfde725];
 
-    private static bool IsShaped(ChartKind kind) => kind is ChartKind.Heatmap or ChartKind.Marimekko or ChartKind.Kagi;
+    private static bool IsShaped(PlotKind kind) => kind is PlotKind.Heatmap or PlotKind.Marimekko or PlotKind.Kagi;
 
     /// <summary>The color of a part of a scale from 0 to 1.</summary>
     private int HeatColor(double part) {
@@ -51,7 +51,7 @@ internal sealed partial class ChartView {
     /// <summary>The scale of a chart's own axis of slots.</summary>
     private static AxisScale Slots(ref ChartAxis? axis, ref AxisScale? scale, IReadOnlyList<string>? names, int count) {
         axis ??= new ChartAxis { Scale = ChartScale.Category };
-        axis.Categories = names;
+        axis.Names = names;
         scale ??= new AxisScale(axis, count);
         scale.Reset(axis, count);
         return scale;
@@ -68,14 +68,15 @@ internal sealed partial class ChartView {
     private void Names(Plotted longest) {
         _names.Clear();
         AxisScale scale;
-        if (_model.XAxis.Scale == ChartScale.Category || _model.XAxis.Categories is not null) {
-            scale = Slots(ref _nameAxis, ref _nameScale, _model.XAxis.Categories, longest.Count);
+        if (_xScale == ChartScale.Category || _model.XAxis.Names is not null) {
+            scale = Slots(ref _nameAxis, ref _nameScale, _model.XAxis.Names, longest.Count);
             for (int i = 0; i < longest.Count; i++)
                 _names.Add(scale.Describe(i, _chart.Options.Culture));
             return;
         }
         scale = _nameScale ??= new AxisScale(_model.XAxis);
-        scale.Reset(_model.XAxis);
+        scale.Reset(_model.XAxis, 0, _xScale);
+        scale.Zone = _ownX.Zone;
         double low = double.PositiveInfinity, high = double.NegativeInfinity;
         for (int i = 0; i < longest.Count; i++)
             (low, high) = (Math.Min(low, longest.X[i]), Math.Max(high, longest.X[i]));
@@ -87,12 +88,12 @@ internal sealed partial class ChartView {
     private void Shaped() {
         _shaped = true;
         Plotted[] shown = Shown();
-        ChartKind kind = shown[0].Kind;
+        PlotKind kind = shown[0].Kind;
         foreach (Plotted series in shown) {
             if (series.Kind != kind)
                 throw Wrong("A chart can have only one of heatmap, Marimekko and Kagi.");
         }
-        if (_model.Annotations.Count > 0 || (_model.Thresholds.Count > 0 && (kind != ChartKind.Kagi || AnyThreshold(static threshold => threshold.OnX))))
+        if (_model.Annotations.Count > 0 || (_model.Thresholds.Count > 0 && (kind != PlotKind.Kagi || AnyThreshold(static threshold => threshold.OnX))))
             throw Wrong("Heatmaps, Marimekko and Kagi charts have no annotations, and only a Kagi chart has thresholds, on its values.");
         Plotted longest = shown[0];
         foreach (Plotted series in shown) {
@@ -109,7 +110,7 @@ internal sealed partial class ChartView {
         }
         Names(longest);
         switch (kind) {
-            case ChartKind.Heatmap: {
+            case PlotKind.Heatmap: {
                 (_coldest, _hottest) = (double.PositiveInfinity, double.NegativeInfinity);
                 foreach (Plotted series in shown) {
                     for (int i = 0; i < series.Count; i++) {
@@ -127,7 +128,7 @@ internal sealed partial class ChartView {
                 _y.Fit(0, 0, 0, 8);
                 break;
             }
-            case ChartKind.Marimekko:
+            case PlotKind.Marimekko:
                 Marimekko(shown, longest.Count);
                 break;
             default:
@@ -267,7 +268,7 @@ internal sealed partial class ChartView {
         _run.Clear();
         Plotted[] shown = Shown();
         switch (shown[0].Kind) {
-            case ChartKind.Heatmap:
+            case PlotKind.Heatmap:
                 for (int row = 0; row < shown.Length; row++) {
                     for (int i = 0; i < shown[row].Count; i++) {
                         double value = shown[row].Y[i];
@@ -279,7 +280,7 @@ internal sealed partial class ChartView {
                     }
                 }
                 break;
-            case ChartKind.Marimekko:
+            case PlotKind.Marimekko:
                 foreach (Plotted series in shown) {
                     for (int i = 0; i < series.Count; i++) {
                         if (series.To![i] > series.From![i])
@@ -371,14 +372,14 @@ internal sealed partial class ChartView {
         int shown = 0;
         foreach (Plotted each in _series) {
             shown += each.Shown ? 1 : 0;
-            if (each.Shown && each.Kind == ChartKind.Waterfall)
+            if (each.Shown && each.Kind == PlotKind.Waterfall)
                 series = each;
         }
         if (series is null)
             return;
         if (shown > 1)
             throw Wrong("A waterfall is one series, alone.");
-        if (_model.YAxis.Scale != ChartScale.Linear)
+        if (_y.Scale != ChartScale.Linear)
             throw Wrong("A waterfall needs a linear Y axis.");
         series.Stand();
         double total = 0;
@@ -416,9 +417,9 @@ internal sealed partial class ChartView {
 
     // ----- content
 
-    private void DrawContent(ChartContent content, in ChartOptions options) {
+    private void DrawContent(ChartContent content, in ChartSettings options) {
         _shaped = true;
-        if (_model.Series.Count > 0)
+        if (_model.Plots.Count > 0)
             throw Wrong("A chart shows series or content, not both.");
         var canvas = new ContentCanvas(_chart, options, _model.Title, _shapes) { TitleRuns = _model.TitleRuns };
         content.Draw(canvas);

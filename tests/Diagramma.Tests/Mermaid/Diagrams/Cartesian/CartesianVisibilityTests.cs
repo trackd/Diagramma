@@ -132,9 +132,9 @@ public sealed class CartesianVisibilityTests {
     [Fact]
     public void GenericChartDefaultsAndCellOutput_ArePreserved() {
         var model = new ChartModel { Title = "Generic title" };
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 1, 2 }), ChartKind.Line, "Generic series"));
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 2, 1 }), ChartKind.Line, "Another"));
-        var chart = model.Arrange(new ChartOptions { Width = 700, Height = 500 });
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 1, 2 }), PlotKind.Line, "Generic series"));
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 2, 1 }), PlotKind.Line, "Another"));
+        var chart = model.Arrange(new ChartSettings { Width = 700, Height = 500 });
         Assert.Contains("Generic title", Labels(chart.Scene));
         Assert.Contains("Generic series", Labels(chart.Scene));
         // The text drawing drops the title with showTitle, as Mermaid 13's does; its legend is the key to the marks and stays.

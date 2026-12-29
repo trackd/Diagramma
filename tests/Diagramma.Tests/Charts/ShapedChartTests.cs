@@ -9,10 +9,10 @@ namespace Diagramma.Tests.Charts;
 /// <summary>Heatmaps, waterfalls, Marimekko and Kagi charts, and content: hierarchies, flows, schedules and quadrants.</summary>
 [Collection(SerialImaging.Name)]
 public sealed class ShapedChartTests {
-    private static ChartModel Model(ChartKind kind, params double[][] series) {
+    private static ChartModel Model(PlotKind kind, params double[][] series) {
         var model = new ChartModel();
         for (int i = 0; i < series.Length; i++)
-            model.Series.Add(new ChartSeries(ChartData.From(series[i]), kind, "s" + i));
+            model.Plots.Add(new ChartSeries(ChartData.From(series[i]), kind, "s" + i));
         return model;
     }
 
@@ -33,13 +33,13 @@ public sealed class ShapedChartTests {
         return new(float.Lerp(min.X, max.X, (float)across), float.Lerp(min.Y, max.Y, (float)down));
     }
 
-    private static void Refused(ChartModel model) => Assert.NotEmpty(Assert.Throws<ArgumentException>(() => model.Arrange()).Message);
+    private static void Refused(ChartModel model) => Assert.NotEmpty(Assert.Throws<InvalidOperationException>(() => model.Arrange()).Message);
 
     // ----- waterfall
 
     [Fact]
     public void AWaterfall_StartsEachBarWhereTheLastEnded() {
-        ChartModel model = Model(ChartKind.Waterfall, [50, 30, -40, 0, -60, 10]);
+        ChartModel model = Model(PlotKind.Waterfall, [50, 30, -40, 0, -60, 10]);
         model.XAxis.Scale = ChartScale.Category;
         ChartView view = model.Arrange();
         Assert.Equal((-20, 80), view.YRange);
@@ -52,11 +52,11 @@ public sealed class ShapedChartTests {
 
     [Fact]
     public void AWaterfallsColors_SayWhichWay() {
-        string svg = Svg(Model(ChartKind.Waterfall, [5, -3]).Arrange());
+        string svg = Svg(Model(PlotKind.Waterfall, [5, -3]).Arrange());
         Assert.Contains("#54a24b", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#e45756", svg, StringComparison.OrdinalIgnoreCase);
-        ChartModel own = Model(ChartKind.Waterfall, [5, -3]);
-        own.Series[0].Colors = [0x123456];
+        ChartModel own = Model(PlotKind.Waterfall, [5, -3]);
+        own.Plots[0].Colors = [0x123456];
         svg = Svg(own.Arrange());
         Assert.Contains("#123456", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#e45756", svg, StringComparison.OrdinalIgnoreCase);
@@ -64,7 +64,7 @@ public sealed class ShapedChartTests {
 
     [Fact]
     public void AGapInAWaterfall_ChangesNothing() {
-        ChartModel model = Model(ChartKind.Waterfall, [10, double.NaN, 5]);
+        ChartModel model = Model(PlotKind.Waterfall, [10, double.NaN, 5]);
         model.XAxis.Scale = ChartScale.Category;
         ChartView view = model.Arrange();
         Assert.Null(view.HitTest(At(view, 0.5, 0.5)));
@@ -75,7 +75,7 @@ public sealed class ShapedChartTests {
 
     [Fact]
     public void Heatmap_RowsAreSeries_FromTheTop() {
-        ChartModel model = Model(ChartKind.Heatmap, [1, 2, 3], [4, double.NaN, 6]);
+        ChartModel model = Model(PlotKind.Heatmap, [1, 2, 3], [4, double.NaN, 6]);
         ChartView view = model.Arrange();
         foreach ((double x, double y, int series, int index, double value) in new[] { (0.1, 0.2, 0, 0, 1.0), (0.5, 0.2, 0, 1, 2), (0.9, 0.2, 0, 2, 3), (0.1, 0.8, 1, 0, 4), (0.9, 0.8, 1, 2, 6) }) {
             ChartHit hit = view.HitTest(At(view, x, y))!.Value;
@@ -91,7 +91,7 @@ public sealed class ShapedChartTests {
 
     [Fact]
     public void HeatmapColors_GoFromLowestToHighest() {
-        ChartModel model = Model(ChartKind.Heatmap, [0, 50, 100]);
+        ChartModel model = Model(PlotKind.Heatmap, [0, 50, 100]);
         (model.HeatColors, model.ShowLegend) = ([0x000000, 0x646464], false);
         string[] fills = [.. Elements(model.Arrange(), "rect").Select(static e => e.Attribute("fill")!.Value)];
         Assert.Equal(["#000000", "#323232", "#646464"], fills);
@@ -104,18 +104,18 @@ public sealed class ShapedChartTests {
 
     [Fact]
     public void HeatmapValues_AreWrittenWhereTheyFit() {
-        ChartModel model = Model(ChartKind.Heatmap, [11, 22]);
+        ChartModel model = Model(PlotKind.Heatmap, [11, 22]);
         (model.ShowValues, model.ShowLegend) = (true, false);
         Assert.Contains("22", Labels(model.Arrange()));
-        Assert.DoesNotContain("22", Labels(model.Arrange(new ChartOptions { Width = 40, Height = 40 })));
+        Assert.DoesNotContain("22", Labels(model.Arrange(new ChartSettings { Width = 40, Height = 40 })));
     }
 
     [Fact]
     public void Columns_AreNamedAsTheirAxisWould() {
         double start = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
         var model = new ChartModel();
-        (model.XAxis.Scale, model.XAxis.TimeZone) = (ChartScale.Time, TimeZoneInfo.Utc);
-        model.Series.Add(new ChartSeries(ChartData.From(new[] { start, start + 60 }, new double[] { 1, 2 }), ChartKind.Heatmap, "row"));
+        model.XAxis.Scale = ChartScale.Time;
+        model.Plots.Add(new ChartSeries(ChartData.From(new[] { start, start + 60 }, new double[] { 1, 2 }), PlotKind.Heatmap, "row"));
         Assert.Equal("12:01:00", model.Arrange().DescribeX(new ChartHit(0, 1, 1, 2, default)));
     }
 
@@ -123,7 +123,7 @@ public sealed class ShapedChartTests {
 
     [Fact]
     public void Marimekko_ColumnsAreAsWideAsTheirTotals() {
-        ChartModel model = Model(ChartKind.Marimekko, [30, 5], [30, 35]);
+        ChartModel model = Model(PlotKind.Marimekko, [30, 5], [30, 35]);
         model.XAxis.Categories = ["wide", "other"];
         ChartView view = model.Arrange();
         // 60 and 40 of 100 wide; 50% and 12.5% high.
@@ -139,7 +139,7 @@ public sealed class ShapedChartTests {
 
     [Fact]
     public void Kagi_TurnsWhenPricesTurnEnough() {
-        ChartModel model = Model(ChartKind.Kagi, [10, 12, 11.5, 14, 11, 9, 9.5, 15]);
+        ChartModel model = Model(PlotKind.Kagi, [10, 12, 11.5, 14, 11, 9, 9.5, 15]);
         (model.Reversal, model.ShowLegend) = (2, false);
         ChartView view = model.Arrange();
         // Up to 14, down to 9, up to 15: three columns, named after the points that start them.
@@ -158,17 +158,17 @@ public sealed class ShapedChartTests {
 
     // ----- what they share
 
-    public static TheoryData<string> Kinds() => [nameof(ChartKind.Waterfall), nameof(ChartKind.Heatmap), nameof(ChartKind.Marimekko), nameof(ChartKind.Kagi)];
+    public static TheoryData<string> Kinds() => [nameof(PlotKind.Waterfall), nameof(PlotKind.Heatmap), nameof(PlotKind.Marimekko), nameof(PlotKind.Kagi)];
 
     [Theory]
     [MemberData(nameof(Kinds))]
     public void EveryKind_OfAnything_AtEverySize(string kindCase) {
-        var kind = Enum.Parse<ChartKind>(kindCase);
+        var kind = Enum.Parse<PlotKind>(kindCase);
         foreach (double[] values in new double[][] { [], [double.NaN], [5], [0, 0], [1, 2, double.NaN, 4], [1e-300, 1e300], [double.MaxValue] }) {
             foreach ((int width, int height) in new[] { (0, 0), (400, 200), (60, 40), (1, 1) }) {
                 ChartModel model = Model(kind, values);
                 (model.Title, model.ShowValues) = ("Title", true);
-                ChartView view = model.Arrange(new ChartOptions { Width = width, Height = height, Highlight = (0, 0), Crosshair = 1 });
+                ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height, Highlight = (0, 0), Crosshair = 1 });
                 Svg(view);
                 (int w, int h) = view.Scene.GetSize();
                 Assert.True((width == 0 || w == width) && (height == 0 || h == height));
@@ -178,24 +178,24 @@ public sealed class ShapedChartTests {
 
     [Fact]
     public void WhatDoesNotFit_IsRefused() {
-        Refused(Model(ChartKind.Waterfall, [1], [2]));
-        Refused(Model(ChartKind.Waterfall, [double.MaxValue, double.MaxValue]));
-        Refused(Model(ChartKind.Kagi, [1], [2]));
-        Refused(Model(ChartKind.Marimekko, [-1]));
-        foreach (ChartKind kind in new[] { ChartKind.Heatmap, ChartKind.Marimekko, ChartKind.Kagi, ChartKind.Waterfall }) {
+        Refused(Model(PlotKind.Waterfall, [1], [2]));
+        Refused(Model(PlotKind.Waterfall, [double.MaxValue, double.MaxValue]));
+        Refused(Model(PlotKind.Kagi, [1], [2]));
+        Refused(Model(PlotKind.Marimekko, [-1]));
+        foreach (PlotKind kind in new[] { PlotKind.Heatmap, PlotKind.Marimekko, PlotKind.Kagi, PlotKind.Waterfall }) {
             ChartModel mixed = Model(kind, [1]);
-            mixed.Series.Add(new ChartSeries(ChartData.From(new double[1]), ChartKind.Line));
+            mixed.Plots.Add(new ChartSeries(ChartData.From(new double[1]), PlotKind.Line));
             Refused(mixed);
         }
-        ChartModel turned = Model(ChartKind.Heatmap, [1]);
+        ChartModel turned = Model(PlotKind.Heatmap, [1]);
         turned.Horizontal = true;
         Refused(turned);
-        ChartModel noted = Model(ChartKind.Heatmap, [1]);
+        ChartModel noted = Model(PlotKind.Heatmap, [1]);
         noted.Annotations.Add(new ChartAnnotation(0, 0, "x"));
         Refused(noted);
         var apart = new ChartModel();
-        apart.Series.Add(new ChartSeries(ChartData.From(new double[] { 0, 1 }, new double[2]), ChartKind.Heatmap));
-        apart.Series.Add(new ChartSeries(ChartData.From(new double[] { 0, 2 }, new double[2]), ChartKind.Heatmap));
+        apart.Plots.Add(new ChartSeries(ChartData.From(new double[] { 0, 1 }, new double[2]), PlotKind.Heatmap));
+        apart.Plots.Add(new ChartSeries(ChartData.From(new double[] { 0, 2 }, new double[2]), PlotKind.Heatmap));
         Refused(apart);
     }
 
@@ -227,7 +227,7 @@ public sealed class ShapedChartTests {
         Assert.Equal(["#ff0000", "#ff0000"], fills.Select(element => (string?)element.Attribute("fill")));
     }
 
-    private static ChartView Content(ChartContent content, int width = 0, int height = 0) => new ChartModel { Content = content }.Arrange(new ChartOptions { Width = width, Height = height });
+    private static ChartView Content(ChartContent content, int width = 0, int height = 0) => new ChartModel { Content = content }.Arrange(new ChartSettings { Width = width, Height = height });
 
     [Theory]
     [InlineData(TreeStyle.Flame)]
@@ -235,7 +235,7 @@ public sealed class ShapedChartTests {
     public void Frames_AreAsWideAsTheirTotals(object styleCase) {
         var style = (TreeStyle)styleCase;
         ChartView view = Content(Tree(style), 616, 100);
-        float row = new ChartOptions().Font.LineHeight;
+        float row = new ChartSettings().Font.LineHeight;
         // 120 in all: a is 60 and b, twice, 50; a1 is 40 and b1 15.
         foreach ((double x, int level, int? item, double total) in new (double, int, int?, double)[] { (60, 0, 0, 120), (110, 0, 0, 120), (30, 1, 1, 60), (80, 1, 2, 50), (115, 1, null, 0), (20, 2, 3, 40), (50, 2, null, 0), (70, 2, 5, 15), (90, 2, null, 0) }) {
             float y = style == TreeStyle.Icicle ? 8 + (row * (level + 0.5f)) : 92 - (row * (level + 0.5f));
@@ -423,7 +423,7 @@ public sealed class ShapedChartTests {
             ScheduleContent schedule = Schedule();
             schedule.DateFormat = null;
             Assert.Contains("11/09/2026", Labels(Content(schedule, 600, 160)));
-            var options = new ChartOptions { Width = 600, Height = 160, Culture = CultureInfo.GetCultureInfo("sv-SE") };
+            var options = new ChartSettings { Width = 600, Height = 160, Culture = CultureInfo.GetCultureInfo("sv-SE") };
             Assert.Contains("2026-11-09", Labels(new ChartModel { Content = schedule }.Arrange(options)));
         }
         finally {
@@ -480,7 +480,7 @@ public sealed class ShapedChartTests {
     [Fact]
     public void Content_AndSeries_AreNotMixed() {
         var model = new ChartModel { Content = Flows() };
-        model.Series.Add(new ChartSeries(ChartData.From(new double[1])));
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[1])));
         Refused(model);
     }
 
@@ -489,14 +489,14 @@ public sealed class ShapedChartTests {
         foreach (ChartContent content in new ChartContent[] { Tree(TreeStyle.Treemap), Tree(TreeStyle.Flame), Flows(), Schedule() }) {
             var model = new ChartModel { Content = content };
             string plain = Svg(model.Arrange());
-            Assert.NotEqual(plain, Svg(model.Arrange(new ChartOptions { Highlight = (0, 1) })));
-            Assert.Equal(plain, Svg(model.Arrange(new ChartOptions { Highlight = (7, 1) })));
+            Assert.NotEqual(plain, Svg(model.Arrange(new ChartSettings { Highlight = (0, 1) })));
+            Assert.Equal(plain, Svg(model.Arrange(new ChartSettings { Highlight = (7, 1) })));
         }
     }
 
     [Fact]
     public void Hovering_AllocatesNothing() {
-        ChartView[] views = [Content(Tree(TreeStyle.Treemap)), Content(Flows()), Content(Schedule()), Model(ChartKind.Heatmap, [1, 2], [3, 4]).Arrange(), Model(ChartKind.Kagi, [1, 5, 2]).Arrange()];
+        ChartView[] views = [Content(Tree(TreeStyle.Treemap)), Content(Flows()), Content(Schedule()), Model(PlotKind.Heatmap, [1, 2], [3, 4]).Arrange(), Model(PlotKind.Kagi, [1, 5, 2]).Arrange()];
         var hits = new ChartHit[2];
         Assert.Equal(0, Allocations.Measure(() => {
             foreach (ChartView view in views) {

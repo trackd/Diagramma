@@ -560,7 +560,7 @@ public sealed partial class PixelScene {
     /// changed, so a host can skip drawing. Must not run while another thread uses the scene.
     /// </summary>
     public bool MarkAt(Vector2? position) => Chart is { } chart
-        ? chart.MarkHit(position is { } at ? chart.HitTest(at) : null)
+        ? chart.Mark(position is { } at ? chart.HitTest(at) : null)
         : MarkPart(position is { } point ? HitTest(point) : -1);
 
     /// <summary>What a tooltip would say about a point, be it of a diagram or a chart; null when nothing is there.</summary>

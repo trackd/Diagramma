@@ -46,7 +46,7 @@ public sealed partial class SourceConventionTests {
             }
         }
         Assert.True(found.Count == 0,
-            "Text a reader sees takes the host's culture (PixelLayoutOptions.Culture, ChartOptions.Culture or a text call's culture) and " +
+            "Text a reader sees takes the host's culture (PixelLayoutOptions.Culture, ChartSettings.Culture or a text call's culture) and " +
             "is invariant otherwise; the machine's culture is never read.\n" + string.Join('\n', found));
     }
 

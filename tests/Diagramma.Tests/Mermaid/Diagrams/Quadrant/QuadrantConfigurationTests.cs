@@ -153,7 +153,7 @@ public sealed class QuadrantConfigurationTests {
         var content = new QuadrantContent { Look = new() { Metrics = new QuadrantMetrics { PointRadius = 0, PointFontSize = 0 } } };
         content.Items.Add(new QuadrantItem("A", 0.25, 0.75));
         content.Items.Add(new QuadrantItem("B", 0.75, 0.25));
-        var view = ChartView.Create(new ChartModel { Content = content }, new ChartOptions());
+        var view = ChartView.Create(new ChartModel { Content = content }, new ChartSettings());
         var seen = new SortedDictionary<int, string>();
         var (width, height) = view.Scene.GetSize();
         for (int y = 0; y < height; y += 4) {

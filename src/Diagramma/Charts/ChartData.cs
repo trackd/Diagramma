@@ -8,6 +8,9 @@ internal abstract class ChartData {
     /// <summary>How many points there are now.</summary>
     public abstract int Count { get; }
 
+    /// <summary>Whether its X coordinates are times.</summary>
+    internal virtual bool HasTimes => false;
+
     /// <summary>Copies the points into <paramref name="x"/> and <paramref name="y"/>, growing them when they are too short, and returns how many there are.</summary>
     /// <param name="x">X coordinates: positions, or seconds since year 1 UTC on a time axis.</param>
     /// <param name="y">Values; NaN is a gap.</param>
@@ -45,11 +48,43 @@ internal abstract class ChartData {
     }
 }
 
+/// <summary>A host's own arrays, read when the chart is arranged.</summary>
+internal sealed class HostData : ChartData {
+    private double[]? _x;
+    private DateTimeOffset[]? _times;
+    private double[] _values = [];
+
+    /// <summary>Other arrays, whose lengths were compared.</summary>
+    internal void Set(double[]? x, DateTimeOffset[]? times, double[] values) => (_x, _times, _values) = (x, times, values);
+
+    internal override bool HasTimes => _times is not null;
+
+    public override int Count => _values.Length;
+
+    public override int CopyTo(ref double[] x, ref double[] y) {
+        Grow(ref x, _values.Length);
+        Grow(ref y, _values.Length);
+        _values.CopyTo(y.AsSpan());
+        if (_x is not null) {
+            _x.CopyTo(x.AsSpan());
+        }
+        else if (_times is not null) {
+            for (int i = 0; i < _times.Length; i++)
+                x[i] = TimeSeries.ToSeconds(_times[i]);
+        }
+        else {
+            for (int i = 0; i < _values.Length; i++)
+                x[i] = i;
+        }
+        return _values.Length;
+    }
+}
+
 /// <summary>
 /// A bounded history of timestamped values, for monitoring: it keeps the newest <see cref="Capacity"/> samples, and only those
 /// within <see cref="Window"/> of the newest. Adding allocates nothing, and any thread may add while another draws.
 /// </summary>
-internal sealed class TimeSeries : ChartData {
+public sealed class TimeSeries {
     private readonly Lock _gate = new();
     private readonly double[] _seconds, _values;
     private int _first, _count;
@@ -64,6 +99,20 @@ internal sealed class TimeSeries : ChartData {
         Window = window;
         _seconds = new double[capacity];
         _values = new double[capacity];
+        Data = new Samples(this);
+    }
+
+    /// <summary>The samples, as a chart reads them.</summary>
+    internal ChartData Data { get; }
+
+    private sealed class Samples(TimeSeries history) : ChartData {
+        internal override bool HasTimes => true;
+
+        public override int Count => history.Count;
+
+        public override int CopyTo(ref double[] x, ref double[] y) => history.CopyTo(ref x, ref y);
+
+        internal static void Fit(ref double[] values, int count) => Grow(ref values, count);
     }
 
     /// <summary>The most samples kept.</summary>
@@ -80,8 +129,8 @@ internal sealed class TimeSeries : ChartData {
         private set;
     }
 
-    /// <inheritdoc/>
-    public override int Count {
+    /// <summary>How many samples there are now.</summary>
+    public int Count {
         get {
             lock (_gate)
                 return _count;
@@ -89,7 +138,7 @@ internal sealed class TimeSeries : ChartData {
     }
 
     /// <summary>When the newest sample was taken, or null when there is none.</summary>
-    public DateTimeOffset? Latest {
+    internal DateTimeOffset? Latest {
         get {
             lock (_gate)
                 return _count == 0 ? null : ToTime(_seconds[Slot(_count - 1)]);
@@ -128,7 +177,7 @@ internal sealed class TimeSeries : ChartData {
     }
 
     /// <summary>The sample at an index, 0 being the oldest. A gap is null.</summary>
-    public (DateTimeOffset Time, double? Value) this[int index] {
+    internal (DateTimeOffset Time, double? Value) this[int index] {
         get {
             lock (_gate) {
                 ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)index, (uint)_count, nameof(index));
@@ -139,7 +188,7 @@ internal sealed class TimeSeries : ChartData {
     }
 
     /// <summary>The index of the sample nearest a time, or -1 when there is none. The earlier of two equally near.</summary>
-    public int Nearest(DateTimeOffset time) {
+    internal int Nearest(DateTimeOffset time) {
         double seconds = ToSeconds(time);
         lock (_gate) {
             int low = 0, high = _count;
@@ -164,11 +213,11 @@ internal sealed class TimeSeries : ChartData {
         }
     }
 
-    /// <inheritdoc/>
-    public override int CopyTo(ref double[] x, ref double[] y) {
+    /// <summary>Copies the samples as one, so none is torn.</summary>
+    internal int CopyTo(ref double[] x, ref double[] y) {
         lock (_gate) {
-            Grow(ref x, _count);
-            Grow(ref y, _count);
+            Samples.Fit(ref x, _count);
+            Samples.Fit(ref y, _count);
             int head = Math.Min(_count, _values.Length - _first);
             _seconds.AsSpan(_first, head).CopyTo(x);
             _seconds.AsSpan(0, _count - head).CopyTo(x.AsSpan(head));

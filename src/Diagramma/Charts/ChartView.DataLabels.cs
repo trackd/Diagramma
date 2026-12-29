@@ -4,7 +4,7 @@ using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Charts;
 
-internal sealed partial class ChartView {
+public sealed partial class ChartView {
     private const float ValueLabelGap = 4;
 
     private int BarValueLabels() {
@@ -16,7 +16,7 @@ internal sealed partial class ChartView {
         Buffer32<char> bufferStorage = default;
         Span<char> buffer = bufferStorage;
         foreach (Plotted series in _series) {
-            if (!series.Shown || series.Kind != ChartKind.Bars)
+            if (!series.Shown || series.Kind != PlotKind.Bars)
                 continue;
             for (int i = 0; i < series.Count; i++) {
                 if (!ValueText(series.Y[i], buffer, out int length))
@@ -38,7 +38,7 @@ internal sealed partial class ChartView {
         int first = _chart.Labels.Count, printed = 0;
         for (int s = 0; s < _series.Length; s++) {
             Plotted series = _series[s];
-            if (!series.Shown || series.Kind != ChartKind.Bars)
+            if (!series.Shown || series.Kind != PlotKind.Bars)
                 continue;
             for (int i = 0; i < series.Count; i++) {
                 var bar = Bar(series, i);
@@ -88,7 +88,7 @@ internal sealed partial class ChartView {
         Span<char> buffer = bufferStorage;
         for (int s = 0; s < _series.Length; s++) {
             Plotted series = _series[s];
-            bool bars = series.Kind is ChartKind.Bars or ChartKind.Waterfall or ChartKind.Histogram;
+            bool bars = series.Kind is PlotKind.Bars or PlotKind.Waterfall or PlotKind.Histogram;
             // Values closer than half a letter would only be a few by chance.
             if (!series.Shown || IsBoxes || series.Count * font.Size * 0.5f > length)
                 continue;
@@ -101,8 +101,8 @@ internal sealed partial class ChartView {
                     continue;
                 (Vector2 Min, Vector2 Max) bar = bars ? Bar(series, i) : (at - new Vector2(away), at + new Vector2(away));
                 Vector2 extent = new(font.Measure(buffer[..written]), font.Size); // digits have nothing below their line
-                bool forward = series.Kind == ChartKind.Waterfall ? value >= 0 : _y.Fraction(value) >= Baseline;
-                RgbaColor fill = (series.Kind == ChartKind.Waterfall ? WaterfallStyle(series, i) : series.Style).Fill;
+                bool forward = series.Kind == PlotKind.Waterfall ? value >= 0 : _y.Fraction(value) >= Baseline;
+                RgbaColor fill = (series.Kind == PlotKind.Waterfall ? WaterfallStyle(series, i) : series.Style).Fill;
                 for (int choice = 0; choice < (bars ? 3 : 6); choice++) {
                     // Bars on each other have their values inside; a point has its value on either side, never on it.
                     bool inside = bars && (choice == 2 || (choice == 0) == _stacked);
@@ -207,7 +207,7 @@ internal sealed partial class ChartView {
         // Mermaid's bars of one place cover each other, the last on top; a host's (index >= 0) stand beside each other.
         for (int s = index >= 0 ? 0 : series + 1; s < _series.Length; s++) {
             Plotted later = _series[s];
-            if (!later.Shown || later.Kind is not (ChartKind.Bars or ChartKind.Waterfall or ChartKind.Histogram))
+            if (!later.Shown || later.Kind is not (PlotKind.Bars or PlotKind.Waterfall or PlotKind.Histogram))
                 continue;
             for (int i = 0; i < later.Count; i++) {
                 if (s == series && i == index)

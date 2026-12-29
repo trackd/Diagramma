@@ -9,7 +9,7 @@ src/Diagramma/
   Layout/               Diagramma.Layout              GraphLayout (layered and compound graphs), LayeredLayout, NoteLayout, LayoutMode, PixelLayoutOptions, TextLayoutOptions and LayoutSettings (the options inside the library)
     Pixels/             Diagramma.Layout.Pixels       pixel layout (internal): LayeredGraph (layered, compound, in pixels), PixelShapes, PixelEdges, PixelText
   Styling/              Diagramma.Styling             CssColor (the shared CSS Color 4 parser for themes, configuration and diagram styles)
-  Charts/               Diagramma.Charts              the chart engine, internal: ChartModel, ChartData, TimeSeries, ChartView (hit-testing); Mermaid's charts become ChartModels
+  Charts/               Diagramma.Charts              charts of data, public: ChartModel with its ChartSeries and ChartAxis, ChartOptions, ChartView (updates, hit-testing), TimeSeries; and the engine behind them, internal: PlotKind (every kind), ChartSettings, ChartData, ChartContent, the looks. Mermaid's charts become ChartModels
   Sixel/                Diagramma.Sixel               SixelEncoder (indexed rasters), SixelRenderer (Raster or quantized RgbaRaster to sixel); all internal
   Imaging/              Diagramma.Imaging             ImageRenderer (the one public way from a scene to an image), KittyEncoder (Place and Delete are public), FrameRenderer (only what changed), and internal PngEncoder, ITerm2Encoder, SvgEncoder (SvgWriter, a geometry sink), ColorQuantizer, ByteBuffer
   Mermaid/              Diagramma.Mermaid             entry points: MermaidDiagram, MermaidParserContext, MermaidText (label decoding)

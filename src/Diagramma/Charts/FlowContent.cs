@@ -120,19 +120,19 @@ internal sealed class FlowContent : ChartContent {
         for (int i = 0; i < Flows.Count; i++) {
             ChartFlow flow = Flows[i];
             if ((uint)flow.From >= (uint)count || (uint)flow.To >= (uint)count)
-                throw new ArgumentException("A flow is between places that are not there.");
+                throw new InvalidOperationException("A flow is between places that are not there.");
             if (!(flow.Value >= 0) || double.IsInfinity(flow.Value))
-                throw new ArgumentException("A flow must be a number that is not negative.");
+                throw new InvalidOperationException("A flow must be a number that is not negative.");
             outgoing[flow.From] += flow.Value;
             incoming[flow.To] += flow.Value;
             connections[i] = new(flow.From, flow.To);
         }
-        int[] ranks = Depths(count, connections) ?? throw new ArgumentException("Flows cannot go in circles.");
+        int[] ranks = Depths(count, connections) ?? throw new InvalidOperationException("Flows cannot go in circles.");
         int layers = 1;
         for (int flowIndex = 0; flowIndex < Flows.Count; flowIndex++) {
             ChartFlow flow = Flows[flowIndex];
             if (ranks[flow.From] >= ranks[flow.To])
-                throw new ArgumentException("Flows cannot go in circles.");
+                throw new InvalidOperationException("Flows cannot go in circles.");
             layers = Math.Max(layers, ranks[flow.To] + 1);
         }
         Align(ranks, layers, connections, Look?.Alignment ?? (HasLook ? "justify" : "left"));
@@ -141,7 +141,7 @@ internal sealed class FlowContent : ChartContent {
         for (int i = 0; i < count; i++)
             maximum = Math.Max(maximum, Total(i));
         if (double.IsInfinity(maximum))
-            throw new ArgumentException("A place's total is too large.");
+            throw new InvalidOperationException("A place's total is too large.");
         canvas.Name = (series, i) => series == 1 ? Places[i] : Places[Flows[i].From] + " → " + Places[Flows[i].To];
         float top = canvas.Begin(chart.Em(6)), bar = Look?.NodeWidth ?? (HasLook ? 10 : chart.Em(0.8f)), pad = chart.Em(1.7f), gap = HasLook ? 6 : chart.Em(0.4f), wrap = chart.Em(10), margin = chart.Margin;
         if (HasLook) {

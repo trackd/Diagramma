@@ -18,7 +18,7 @@ public sealed class GraphContentTests {
         return graph;
     }
 
-    private static ChartView Arrange(GraphContent graph, ChartOptions? options = null) => new ChartModel { Content = graph }.Arrange(options ?? new ChartOptions());
+    private static ChartView Arrange(GraphContent graph, ChartSettings? options = null) => new ChartModel { Content = graph }.Arrange(options ?? new ChartSettings());
 
     private static string Svg(ChartView view) {
         string svg = SvgEncoder.EncodeToString(view.Scene, new RasterOptions());
@@ -138,7 +138,7 @@ public sealed class GraphContentTests {
         var style = (GraphStyle)styleCase;
         GraphContent graph = Graph(style, 6, (0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (4, 5), (5, 0));
         foreach ((int width, int height, bool written) in new[] { (600, 600, true), (220, 330, true), (60, 40, false), (1, 1, false) }) {
-            ChartView view = Arrange(graph, new ChartOptions { Width = width, Height = height });
+            ChartView view = Arrange(graph, new ChartSettings { Width = width, Height = height });
             Assert.Equal((width, height), view.Scene.GetSize());
             Assert.Equal(written ? 6 : 0, Labels(view).Count);
             if (written)
@@ -153,11 +153,11 @@ public sealed class GraphContentTests {
         var style = (GraphStyle)styleCase;
         GraphContent graph = Graph(style, 3, (0, 1), (1, 2));
         string plain = Svg(Arrange(graph));
-        Assert.NotEqual(plain, Svg(Arrange(graph, new ChartOptions { Highlight = (0, 1) })));
-        Assert.NotEqual(plain, Svg(Arrange(graph, new ChartOptions { Highlight = (1, 1) })));
-        Assert.Equal(plain, Svg(Arrange(graph, new ChartOptions { Highlight = (1, 2) })));
-        Assert.Equal(plain, Svg(Arrange(graph, new ChartOptions { Highlight = (2, 0) })));
-        Assert.NotEqual(plain, Svg(Arrange(graph, new ChartOptions { Theme = DiagramTheme.ClassicDark })));
+        Assert.NotEqual(plain, Svg(Arrange(graph, new ChartSettings { Highlight = (0, 1) })));
+        Assert.NotEqual(plain, Svg(Arrange(graph, new ChartSettings { Highlight = (1, 1) })));
+        Assert.Equal(plain, Svg(Arrange(graph, new ChartSettings { Highlight = (1, 2) })));
+        Assert.Equal(plain, Svg(Arrange(graph, new ChartSettings { Highlight = (2, 0) })));
+        Assert.NotEqual(plain, Svg(Arrange(graph, new ChartSettings { Theme = DiagramTheme.ClassicDark })));
         graph.Edges[0] = graph.Edges[0] with { Dashed = true, Color = 0x123456 };
         Assert.Contains("#123456", Svg(Arrange(graph)), StringComparison.OrdinalIgnoreCase);
         graph.Nodes[0] = new GraphNode("node 0", GraphNodeShape.Decision, 0x654321);
@@ -170,7 +170,7 @@ public sealed class GraphContentTests {
     public void SmallAndUnjoinedGraphs_AreDrawn(object styleCase) {
         var style = (GraphStyle)styleCase;
         Svg(Arrange(Graph(style, 0)));
-        Svg(Arrange(Graph(style, 0), new ChartOptions { Width = 50, Height = 50 }));
+        Svg(Arrange(Graph(style, 0), new ChartSettings { Width = 50, Height = 50 }));
         Assert.Single(Sweep(Arrange(Graph(style, 1))));
         Assert.Equal(5, Sweep(Arrange(Graph(style, 5))).Count);
         GraphContent unnamed = Graph(style, 1);
@@ -189,7 +189,7 @@ public sealed class GraphContentTests {
             Graph(GraphStyle.Network, GraphContent.MaxNetworkNodes + 1), Graph(GraphStyle.Layered, 2001),
             Graph(GraphStyle.Layered, 1, new (int, int)[8001]), new GraphContent { Direction = (DiagramDirection)99 }, nameless, missing,
         })
-            Assert.Throws<ArgumentException>(() => Arrange(graph));
+            Assert.Throws<InvalidOperationException>(() => Arrange(graph));
     }
 
     /// <summary>However tangled.</summary>
@@ -200,7 +200,7 @@ public sealed class GraphContentTests {
             int nodes = random.Next(1, 25);
             GraphContent graph = Graph((GraphStyle)(round % 2), nodes, [.. Enumerable.Range(0, random.Next(0, 60)).Select(_ => (random.Next(nodes), random.Next(nodes)))]);
             graph.Direction = (DiagramDirection)random.Next(4);
-            Svg(Arrange(graph, round % 3 == 0 ? new ChartOptions { Width = random.Next(1, 500), Height = random.Next(1, 500) } : null));
+            Svg(Arrange(graph, round % 3 == 0 ? new ChartSettings { Width = random.Next(1, 500), Height = random.Next(1, 500) } : null));
         }
     }
 

@@ -91,7 +91,7 @@ internal static partial class SankeyLowering {
             }
             return true;
         }
-        catch (ArgumentException) {
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException) {
             // Flows in a circle.
             return false;
         }

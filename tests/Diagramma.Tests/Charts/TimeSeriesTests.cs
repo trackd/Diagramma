@@ -114,14 +114,14 @@ public sealed class TimeSeriesTests {
         var series = new TimeSeries(512);
         var model = new ChartModel();
         (model.XAxis.Scale, model.ShowLegend) = (ChartScale.Time, false);
-        model.Series.Add(new ChartSeries(series, ChartKind.Area));
+        model.Plots.Add(new ChartSeries(series, PlotKind.Area));
         using var stop = new CancellationTokenSource();
         Task[] writers = [.. Enumerable.Range(0, 3).Select(_ => Task.Run(() => {
             for (int i = 0; !stop.IsCancellationRequested; i++)
                 series.Add(DateTimeOffset.UtcNow, i % 100);
         }))];
         for (int i = 0; i < 100; i++)
-            model.Arrange(new ChartOptions { Width = 300, Height = 100 });
+            model.Arrange(new ChartSettings { Width = 300, Height = 100 });
         await stop.CancelAsync();
         await Task.WhenAll(writers);
         double[] x = [], y = [];

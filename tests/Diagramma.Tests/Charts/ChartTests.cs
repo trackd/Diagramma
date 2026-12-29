@@ -11,11 +11,11 @@ namespace Diagramma.Tests.Charts;
 public sealed class ChartTests {
     private static readonly RasterOptions s_raster = new();
 
-    private static ChartModel Model(ChartKind kind, params double[] values) {
+    private static ChartModel Model(PlotKind kind, params double[] values) {
         var model = new ChartModel();
-        model.Series.Add(new ChartSeries(ChartData.From(values), kind, "s") {
-            Lower = kind == ChartKind.ErrorBars ? values.Select(static v => v - 1).ToArray() : default,
-            Upper = kind == ChartKind.ErrorBars ? values.Select(static v => v + 1).ToArray() : default,
+        model.Plots.Add(new ChartSeries(ChartData.From(values), kind, "s") {
+            Lower = kind == PlotKind.ErrorBars ? values.Select(static v => v - 1).ToArray() : default,
+            Upper = kind == PlotKind.ErrorBars ? values.Select(static v => v + 1).ToArray() : default,
         });
         return model;
     }
@@ -24,7 +24,7 @@ public sealed class ChartTests {
         var model = new ChartModel { Stacking = stacking };
         model.XAxis.Scale = ChartScale.Category;
         foreach (double[] values in series)
-            model.Series.Add(new ChartSeries(ChartData.From(values), ChartKind.Bars));
+            model.Plots.Add(new ChartSeries(ChartData.From(values), PlotKind.Bars));
         return model;
     }
 
@@ -38,19 +38,19 @@ public sealed class ChartTests {
 
     private static List<string> Labels(ChartView view) => [.. XDocument.Parse(Svg(view)).Descendants().Where(static e => e.Name.LocalName == "text").Select(static e => e.Value)];
 
-    public static TheoryData<string> Kinds() => [.. Enum.GetValues<ChartKind>().Where(static kind => kind is not (ChartKind.Heatmap or ChartKind.Marimekko or ChartKind.Kagi)).Select(static kind => kind.ToString())];
+    public static TheoryData<string> Kinds() => [.. Enum.GetValues<PlotKind>().Where(static kind => kind is not (PlotKind.Heatmap or PlotKind.Marimekko or PlotKind.Kagi)).Select(static kind => kind.ToString())];
 
     // ----- drawing
 
     [Theory]
     [MemberData(nameof(Kinds))]
     public void EveryKind_IsDrawn_BothWays_AtEverySize(string kindCase) {
-        var kind = Enum.Parse<ChartKind>(kindCase);
+        var kind = Enum.Parse<PlotKind>(kindCase);
         foreach (bool horizontal in new[] { false, true }) {
             foreach ((int width, int height) in new[] { (0, 0), (600, 200), (120, 60), (40, 20), (8, 8), (1, 1), (600, 0), (0, 200) }) {
-                ChartModel model = Model(kind, 3, 1, double.NaN, 4, 1.5, kind == ChartKind.Pie ? 2 : -2, 6);
+                ChartModel model = Model(kind, 3, 1, double.NaN, 4, 1.5, kind == PlotKind.Pie ? 2 : -2, 6);
                 (model.Title, model.Horizontal, model.XAxis.Title, model.YAxis.Title) = ("Title", horizontal, "X", "Y");
-                ChartView view = model.Arrange(new ChartOptions { Width = width, Height = height });
+                ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height });
                 Svg(view);
                 (int w, int h) = view.Scene.GetSize(s_raster);
                 Assert.True((width == 0 || w == width) && (height == 0 || h == height), $"{w}x{h} instead of {width}x{height}");
@@ -63,18 +63,18 @@ public sealed class ChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void EveryKind_TakesNothing_AndOnlyGaps_AndExtremes(string kindCase) {
-        var kind = Enum.Parse<ChartKind>(kindCase);
+        var kind = Enum.Parse<PlotKind>(kindCase);
         foreach (double[] values in new double[][] { [], [double.NaN], [double.NaN, double.NaN], [5], [0], [double.PositiveInfinity, 1], [-1e300, 1e300], [double.MaxValue], [1e-300, 2e-300], [1e15, 1e15 + 1] })
-            Svg(Model(kind, kind == ChartKind.Pie ? [.. values.Select(Math.Abs)] : values).Arrange(new ChartOptions { Width = 300, Height = 200 }));
+            Svg(Model(kind, kind == PlotKind.Pie ? [.. values.Select(Math.Abs)] : values).Arrange(new ChartSettings { Width = 300, Height = 200 }));
     }
 
     [Theory]
     [MemberData(nameof(Kinds))]
     public void EveryKind_StaysInItsPlot(string kindCase) {
-        var kind = Enum.Parse<ChartKind>(kindCase);
-        ChartModel model = Model(kind, kind == ChartKind.Pie ? 50 : -50, 80, 20, 300, kind == ChartKind.Pie ? 90 : -90, 40, 1000);
+        var kind = Enum.Parse<PlotKind>(kindCase);
+        ChartModel model = Model(kind, kind == PlotKind.Pie ? 50 : -50, 80, 20, 300, kind == PlotKind.Pie ? 90 : -90, 40, 1000);
         (model.YAxis.Minimum, model.YAxis.Maximum, model.ShowAxes, model.ShowLegend) = (0, 100, false, false);
-        ChartView view = model.Arrange(new ChartOptions { Width = 200, Height = 120, Margin = 30 });
+        ChartView view = model.Arrange(new ChartSettings { Width = 200, Height = 120, Margin = 30 });
         var raster = new RgbaRaster();
         view.Scene.Rasterize(raster, new RasterOptions { Background = 0 });
         (Vector2 min, Vector2 max) = view.Plot;
@@ -91,9 +91,9 @@ public sealed class ChartTests {
     [Fact]
     public void Text_IsInsideTheImage() {
         foreach (int width in new[] { 80, 160, 300, 700 }) {
-            ChartModel model = Model(ChartKind.Line, 1, 2, 3);
+            ChartModel model = Model(PlotKind.Line, 1, 2, 3);
             (model.XAxis.Minimum, model.XAxis.Maximum) = (0, 123456);
-            ChartView view = model.Arrange(new ChartOptions { Width = width, Height = 200 });
+            ChartView view = model.Arrange(new ChartSettings { Width = width, Height = 200 });
             foreach (XElement text in XDocument.Parse(Svg(view)).Descendants().Where(static e => e.Name.LocalName == "text"))
                 Assert.InRange(double.Parse(text.Attribute("x")!.Value, CultureInfo.InvariantCulture), 0, width);
         }
@@ -101,11 +101,11 @@ public sealed class ChartTests {
 
     [Fact]
     public void SmallCharts_GiveUpTheLegend_ThenTheTitle_ThenTheAxes() {
-        ChartModel model = Model(ChartKind.Line, 1, 2, 3);
-        (model.Title, model.Series[0].Name) = ("Title", "Name");
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 2, 3, 1 }), ChartKind.Line, "Other"));
+        ChartModel model = Model(PlotKind.Line, 1, 2, 3);
+        (model.Title, model.Plots[0].Name) = ("Title", "Name");
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 2, 3, 1 }), PlotKind.Line, "Other"));
         string Shown(int height) {
-            List<string> labels = Labels(model.Arrange(new ChartOptions { Width = 300, Height = height }));
+            List<string> labels = Labels(model.Arrange(new ChartSettings { Width = 300, Height = height }));
             return (labels.Contains("Name") ? "L" : "") + (labels.Contains("Title") ? "T" : "") + (labels.Any(static label => char.IsDigit(label[0])) ? "A" : "");
         }
         Assert.Equal("LTA", Shown(200));
@@ -115,30 +115,30 @@ public sealed class ChartTests {
 
     [Fact]
     public void Legends_SayWhatTheTitleDoesNot() {
-        ChartModel model = Model(ChartKind.Line, 1, 2, 3);
-        model.Series[0].Name = "Name";
+        ChartModel model = Model(PlotKind.Line, 1, 2, 3);
+        model.Plots[0].Name = "Name";
         Assert.Contains("Name", Labels(model.Arrange()));
         model.Title = "Title";
         Assert.DoesNotContain("Name", Labels(model.Arrange()));
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 2, 3, 1 }), ChartKind.Line, "Other"));
-        ChartView wide = model.Arrange(new ChartOptions { Width = 640, Height = 400 }), narrow = model.Arrange(new ChartOptions { Width = 240, Height = 400 });
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 2, 3, 1 }), PlotKind.Line, "Other"));
+        ChartView wide = model.Arrange(new ChartSettings { Width = 640, Height = 400 }), narrow = model.Arrange(new ChartSettings { Width = 240, Height = 400 });
         Assert.All(wide.Texts.Labels.Where(static l => l.Value is "Name" or "Other"), l => Assert.True(l.Left > wide.Plot.Max.X));
         Assert.All(narrow.Texts.Labels.Where(static l => l.Value is "Name" or "Other"), l => Assert.True(l.Y > narrow.Plot.Max.Y));
-        Assert.Equal(["42"], Labels(new ChartModel { Series = { new ChartSeries(ChartData.From(new double[] { 42 }), ChartKind.Gauge) } }.Arrange()));
+        Assert.Equal(["42"], Labels(new ChartModel { Plots = { new ChartSeries(ChartData.From(new double[] { 42 }), PlotKind.Gauge) } }.Arrange()));
     }
 
     [Fact]
     public void Colors_AreTheSeriesOwn_ThenThePalettes() {
         ChartModel model = Categories(ChartStacking.None, [1], [2]);
-        model.Series[1].Color = 0x123456;
+        model.Plots[1].Color = 0x123456;
         Assert.Contains("#4c78a8", Svg(model.Arrange()), StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#123456", Svg(model.Arrange()), StringComparison.OrdinalIgnoreCase);
-        string themed = Svg(model.Arrange(new ChartOptions { Theme = DiagramTheme.ClassicDark }));
+        string themed = Svg(model.Arrange(new ChartSettings { Theme = DiagramTheme.ClassicDark }));
         Assert.Contains("#3498db", themed, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#333333", themed, StringComparison.OrdinalIgnoreCase);
         // Hiding a series does not recolor the others.
         ChartModel hidden = Categories(ChartStacking.None, [1], [2]);
-        hidden.Series[0].Visible = false;
+        hidden.Plots[0].Visible = false;
         Assert.Contains("#f58518", Svg(hidden.Arrange()), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("#4c78a8", Svg(hidden.Arrange()), StringComparison.OrdinalIgnoreCase);
     }
@@ -148,8 +148,8 @@ public sealed class ChartTests {
         double[] values = [.. Enumerable.Range(0, 100_000).Select(static i => Math.Sin(i / 50.0))];
         values[54_321] = 40;
         values[76_543] = -40;
-        ChartModel model = Model(ChartKind.Line, values);
-        ChartView view = model.Arrange(new ChartOptions { Width = 400, Height = 200 });
+        ChartModel model = Model(PlotKind.Line, values);
+        ChartView view = model.Arrange(new ChartSettings { Width = 400, Height = 200 });
         string svg = Svg(view);
         Assert.InRange(svg.Length, 1000, 60_000);
         // The lone extremes are still there.
@@ -170,34 +170,31 @@ public sealed class ChartTests {
     [Fact]
     public void WhatDoesNotFit_IsRefused() {
         Assert.Throws<ArgumentException>(() => ChartData.From(new double[2], new double[3]));
-        Refused(Model((ChartKind)99, 1));
-        ChartModel mixed = Model(ChartKind.Histogram, 1);
-        mixed.Series.Add(new ChartSeries(ChartData.From(new double[] { 1 })));
+        Refused(Model((PlotKind)99, 1));
+        ChartModel mixed = Model(PlotKind.Histogram, 1);
+        mixed.Plots.Add(new ChartSeries(ChartData.From(new double[] { 1 })));
         Refused(mixed);
-        ChartModel bounds = Model(ChartKind.Line, 1);
+        ChartModel bounds = Model(PlotKind.Line, 1);
         (bounds.YAxis.Minimum, bounds.YAxis.Maximum) = (5, 5);
         Refused(bounds);
         (bounds.YAxis.Minimum, bounds.YAxis.Maximum) = (6, 5);
         Refused(bounds);
-        ChartModel logarithm = Model(ChartKind.Line, 1);
+        ChartModel logarithm = Model(PlotKind.Line, 1);
         (logarithm.YAxis.Scale, logarithm.YAxis.Minimum) = (ChartScale.Logarithmic, 0);
         Refused(logarithm);
-        ChartModel category = Model(ChartKind.Line, 1);
-        category.YAxis.Scale = ChartScale.Category;
-        Refused(category);
         Refused(Categories(ChartStacking.Percent, [1], [-1]));
-        ChartModel areas = Model(ChartKind.Area, 1, -1);
+        ChartModel areas = Model(PlotKind.Area, 1, -1);
         areas.Stacking = ChartStacking.Stacked;
         Refused(areas);
-        ChartModel brackets = Model(ChartKind.ErrorBars, 1, 2);
-        brackets.Series[0].Lower = new double[1];
+        ChartModel brackets = Model(PlotKind.ErrorBars, 1, 2);
+        brackets.Plots[0].Lower = new double[1];
         Refused(brackets);
-        ChartModel bins = Model(ChartKind.Histogram, 1);
+        ChartModel bins = Model(PlotKind.Histogram, 1);
         bins.Bins = 0;
         Refused(bins);
-        Assert.Throws<ArgumentOutOfRangeException>(() => Model(ChartKind.Line, 1).Arrange(new ChartOptions { Width = -1 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Model(PlotKind.Line, 1).Arrange(new ChartSettings { Width = -1 }));
 
-        static void Refused(ChartModel model) => Assert.NotEmpty(Assert.Throws<ArgumentException>(() => model.Arrange()).Message);
+        static void Refused(ChartModel model) => Assert.NotEmpty(Assert.Throws<InvalidOperationException>(() => model.Arrange()).Message);
     }
 
     // ----- axes
@@ -208,7 +205,7 @@ public sealed class ChartTests {
     [InlineData(-3, 12, "-4", "12")]
     [InlineData(1000, 1100, "1000", "1100")]
     public void NiceEnds_AreTicks(double low, double high, string first, string last) {
-        ChartModel model = Model(ChartKind.Line, low, high);
+        ChartModel model = Model(PlotKind.Line, low, high);
         (model.ShowLegend, model.XAxis.Ticks) = (false, []);
         List<string> labels = Labels(model.Arrange());
         Assert.Contains(first, labels);
@@ -217,14 +214,14 @@ public sealed class ChartTests {
 
     [Fact]
     public void BarsStartAtZero_AndLinesNeedNot() {
-        Assert.Equal(0, Model(ChartKind.Bars, 50, 60).Arrange().YRange.Minimum);
-        Assert.Equal(0, Model(ChartKind.Area, 50, 60).Arrange().YRange.Minimum);
-        Assert.Equal(50, Model(ChartKind.Line, 50, 60).Arrange().YRange.Minimum);
+        Assert.Equal(0, Model(PlotKind.Bars, 50, 60).Arrange().YRange.Minimum);
+        Assert.Equal(0, Model(PlotKind.Area, 50, 60).Arrange().YRange.Minimum);
+        Assert.Equal(50, Model(PlotKind.Line, 50, 60).Arrange().YRange.Minimum);
     }
 
     [Fact]
     public void SetEnds_AreKept() {
-        ChartModel model = Model(ChartKind.Line, 3, 8);
+        ChartModel model = Model(PlotKind.Line, 3, 8);
         (model.YAxis.Minimum, model.YAxis.Maximum, model.XAxis.Minimum, model.XAxis.Maximum) = (-7, 33, -1, 4);
         Assert.Equal((-7, 33), model.Arrange().YRange);
         Assert.Equal((-1, 4), model.Arrange().XRange);
@@ -236,7 +233,7 @@ public sealed class ChartTests {
 
     [Fact]
     public void Logarithms() {
-        ChartModel model = Model(ChartKind.Line, 1, 10, 0, -5, 1000);
+        ChartModel model = Model(PlotKind.Line, 1, 10, 0, -5, 1000);
         (model.YAxis.Scale, model.ShowLegend, model.XAxis.Ticks) = (ChartScale.Logarithmic, false, []);
         ChartView view = model.Arrange();
         Assert.Equal((1, 1000), view.YRange);
@@ -249,7 +246,7 @@ public sealed class ChartTests {
 
     [Fact]
     public void Units_Formats_AndOwnTicks() {
-        ChartModel model = Model(ChartKind.Line, 0, 100);
+        ChartModel model = Model(PlotKind.Line, 0, 100);
         (model.YAxis.Unit, model.YAxis.Format, model.XAxis.Ticks, model.ShowLegend) = ("%", "F0", [(0, "start"), (1, "end"), (5, "outside")], false);
         List<string> labels = Labels(model.Arrange());
         Assert.Contains("100 %", labels);
@@ -266,12 +263,12 @@ public sealed class ChartTests {
             double start = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
             var model = new ChartModel { ShowLegend = false };
             (model.XAxis.Scale, model.YAxis.Format) = (ChartScale.Time, "0.0");
-            model.Series.Add(new ChartSeries(ChartData.From(new double[] { start, start + (86400 * 300) }, new double[] { 1, 2 })));
+            model.Plots.Add(new ChartSeries(ChartData.From(new double[] { start, start + (86400 * 300) }, new double[] { 1, 2 })));
             CultureInfo custom = Diagramma.Tests.Mermaid.DisplayCultureTests.Custom();
-            List<string> chosen = Labels(model.Arrange(new ChartOptions { Width = 700, Height = 200, Culture = custom }));
+            List<string> chosen = Labels(model.Arrange(new ChartSettings { Width = 700, Height = 200, Culture = custom }));
             Assert.Contains(chosen, label => label.Contains("Ja! 2027", StringComparison.Ordinal));
             Assert.Contains(chosen, label => label.Length == 3 && label[1] == '\u066B');
-            List<string> invariant = Labels(model.Arrange(new ChartOptions { Width = 700, Height = 200 }));
+            List<string> invariant = Labels(model.Arrange(new ChartSettings { Width = 700, Height = 200 }));
             Assert.Contains(invariant, label => label.Contains("Jan 2027", StringComparison.Ordinal));
             Assert.Contains(invariant, label => label.Length == 3 && label[1] == '.');
         }
@@ -291,20 +288,20 @@ public sealed class ChartTests {
         double start = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
         var model = new ChartModel { ShowLegend = false };
         (model.XAxis.Scale, model.YAxis.Ticks) = (ChartScale.Time, []);
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { start, start + seconds }, new double[] { 1, 2 })));
-        List<string> labels = Labels(model.Arrange(new ChartOptions { Width = 700, Height = 200, Culture = CultureInfo.GetCultureInfo(culture) }));
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { start, start + seconds }, new double[] { 1, 2 })));
+        List<string> labels = Labels(model.Arrange(new ChartSettings { Width = 700, Height = 200, Culture = CultureInfo.GetCultureInfo(culture) }));
         Assert.Contains(labels, label => label.Replace('\u202F', ' ').Contains(expected, StringComparison.Ordinal));
     }
 
     [Fact]
-    public void Times_AreInUtc_UnlessTheAxisHasAZone() {
+    public void Times_AreInUtc_UnlessTheHostGivesAZone() {
         double noon = TimeSeries.ToSeconds(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
         var model = new ChartModel();
         model.XAxis.Scale = ChartScale.Time;
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { noon, noon + 1200 }, new double[] { 1, 2 })));
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { noon, noon + 1200 }, new double[] { 1, 2 })));
         Assert.Equal("12:00:00", model.Arrange().DescribeX(new ChartHit(0, 0, noon, 1, default)));
-        model.XAxis.TimeZone = TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromHours(5), "test", "test");
-        Assert.Equal("17:00:00", model.Arrange().DescribeX(new ChartHit(0, 0, noon, 1, default)));
+        TimeZoneInfo zone = TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromHours(5), "test", "test");
+        Assert.Equal("17:00:00", model.Arrange(new ChartOptions { TimeZone = zone }).DescribeX(new ChartHit(0, 0, noon, 1, default)));
     }
 
     [Theory]
@@ -312,9 +309,9 @@ public sealed class ChartTests {
     [InlineData(true)]
     public void Bars_AreAtLeastAPixelWide(bool horizontal) {
         var model = new ChartModel { Horizontal = horizontal };
-        model.Series.Add(new ChartSeries(ChartData.From(new[] { 0, 0.000001, 100 }, new double[] { 3, 5, 4 }), ChartKind.Bars));
-        model.Series.Add(new ChartSeries(ChartData.From(new[] { 0, 0.000001, 100 }, new double[] { 2, 6, 1 }), ChartKind.Bars));
-        ChartView view = model.Arrange(new ChartOptions { Width = 480, Height = 320 });
+        model.Plots.Add(new ChartSeries(ChartData.From(new[] { 0, 0.000001, 100 }, new double[] { 3, 5, 4 }), PlotKind.Bars));
+        model.Plots.Add(new ChartSeries(ChartData.From(new[] { 0, 0.000001, 100 }, new double[] { 2, 6, 1 }), PlotKind.Bars));
+        ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 320 });
         (Vector2 min, Vector2 max) = view.Plot;
         for (int s = 0; s < 2; s++) {
             for (int i = 0; i < 3; i++) {
@@ -326,12 +323,29 @@ public sealed class ChartTests {
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHostsTicks_WidenTheAxisOfTheValues(bool horizontal) {
+        ChartModel model = Model(PlotKind.Line, 25, 50, 70);
+        model.Horizontal = horizontal;
+        model.YAxis.Ticks = [(20, "low"), (50, "middle"), (80, "high")];
+        model.XAxis.Ticks = [(0, "first"), (1, "at"), (2, "last")];
+        ChartView view = model.Arrange(new ChartSettings { Width = 500, Height = 300 });
+        Assert.Equal(((20, 80), (0, 2)), (view.YRange, view.XRange));
+        string svg = Svg(view);
+        Assert.All(["low", "middle", "high", "first", "at", "last"], label => Assert.Contains(">" + label + "<", svg, StringComparison.Ordinal));
+        // An end that is set stays.
+        model.YAxis.Maximum = 60;
+        Assert.Equal((20, 60), model.Arrange().YRange);
+    }
+
     [Fact]
     public void WeeklyTicks_AreMondays_InTheAxissZone() {
         var zone = TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromHours(5), "test", "test");
         double start = TimeSeries.ToSeconds(new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero));
-        var axis = new ChartAxis { Scale = ChartScale.Time, TimeZone = zone };
-        var scale = new AxisScale(axis);
+        var axis = new ChartAxis { Scale = ChartScale.Time };
+        var scale = new AxisScale(axis) { Zone = zone };
         scale.Fit(start, start + (86400 * 60), 0, 8);
         List<(double Value, string Label)> ticks = [];
         scale.Ticks(10, ticks, null);
@@ -346,7 +360,7 @@ public sealed class ChartTests {
     public void TimeTicks_SurviveEveryRange() {
         double start = TimeSeries.ToSeconds(new DateTimeOffset(2026, 3, 1, 5, 17, 3, TimeSpan.Zero));
         for (double range = 0.001; range < 86400.0 * 366 * 7000; range *= 1.7) {
-            var scale = new AxisScale(new ChartAxis { Scale = ChartScale.Time, TimeZone = TimeZoneInfo.Utc });
+            var scale = new AxisScale(new ChartAxis { Scale = ChartScale.Time });
             scale.Fit(start, start + range, 0, 8);
             List<(double Value, string Label)> ticks = [];
             scale.Ticks(8, ticks, null);
@@ -409,7 +423,7 @@ public sealed class ChartTests {
     public void Histograms_CountEveryValueOnce() {
         double[] values = [.. Enumerable.Range(0, 1000).Select(static i => (i * 37 % 1000) / 10.0)];
         foreach (int bins in new[] { 1, 7, 10, 100 }) {
-            ChartModel model = Model(ChartKind.Histogram, values);
+            ChartModel model = Model(PlotKind.Histogram, values);
             model.Bins = bins;
             ChartView view = model.Arrange();
             double total = 0;
@@ -429,7 +443,7 @@ public sealed class ChartTests {
         BoxSummary box = ChartStatistics.Summarize([1, 2, 3, 4, 5, 6, 7, 8, 100]);
         Assert.Equal((3, 5, 7, 1, 8), (box.FirstQuartile, box.Median, box.ThirdQuartile, box.LowerWhisker, box.UpperWhisker));
         Assert.Equal(new BoxSummary(4, 4, 4, 4, 4), ChartStatistics.Summarize([4]));
-        ChartModel model = Model(ChartKind.BoxPlot, 8, 1, 5, 2, 100, 3, 7, 4, 6);
+        ChartModel model = Model(PlotKind.BoxPlot, 8, 1, 5, 2, 100, 3, 7, 4, 6);
         ChartHit hit = model.Arrange().HitTest(Where(model.Arrange(), 0, 4))!.Value;
         Assert.Equal((0, 5), (hit.Series, hit.Y));
     }
@@ -437,14 +451,14 @@ public sealed class ChartTests {
     // ----- hovering
 
     [Theory]
-    [InlineData(ChartKind.Line)]
-    [InlineData(ChartKind.Area)]
-    [InlineData(ChartKind.Step)]
-    [InlineData(ChartKind.Scatter)]
-    [InlineData(ChartKind.Stem)]
-    [InlineData(ChartKind.ErrorBars)]
+    [InlineData(PlotKind.Line)]
+    [InlineData(PlotKind.Area)]
+    [InlineData(PlotKind.Step)]
+    [InlineData(PlotKind.Scatter)]
+    [InlineData(PlotKind.Stem)]
+    [InlineData(PlotKind.ErrorBars)]
     public void HitTest_FindsThePointUnderThePointer(object kindCase) {
-        var kind = (ChartKind)kindCase;
+        var kind = (PlotKind)kindCase;
         foreach (bool horizontal in new[] { false, true }) {
             ChartModel model = Model(kind, 3, 8, double.NaN, 5);
             model.Horizontal = horizontal;
@@ -463,7 +477,7 @@ public sealed class ChartTests {
 
     [Fact]
     public void Hits_AreFoundByTerminalCell() {
-        ChartView view = Model(ChartKind.Line, 3, 8, 5).Arrange(new ChartOptions { Width = 600, Height = 300 });
+        ChartView view = Model(PlotKind.Line, 3, 8, 5).Arrange(new ChartSettings { Width = 600, Height = 300 });
         var options = new RasterOptions { CellWidth = 10, CellHeight = 20, Scale = 2 };
         Vector2 at = Where(view, 1, 8);
         Assert.Equal(1, view.HitTestCell((int)(at.X / 10), (int)(at.Y / 20), options)!.Value.Index);
@@ -473,7 +487,7 @@ public sealed class ChartTests {
     [Fact]
     public void ToData_IsTheWayBack() {
         foreach (bool horizontal in new[] { false, true }) {
-            ChartModel model = Model(ChartKind.Line, 3, 8, 5);
+            ChartModel model = Model(PlotKind.Line, 3, 8, 5);
             model.Horizontal = horizontal;
             ChartView view = model.Arrange();
             (double x, double y) = view.ToData(Where(view, 1.25, 6.5))!.Value;
@@ -485,9 +499,9 @@ public sealed class ChartTests {
 
     [Fact]
     public void NearestAt_GivesEachVisibleSeries() {
-        ChartModel model = Model(ChartKind.Line, 1, 2, double.NaN, 4);
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 10, 20, 30, 40 })));
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 0, 0, 0, 0 })) { Visible = false });
+        ChartModel model = Model(PlotKind.Line, 1, 2, double.NaN, 4);
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 10, 20, 30, 40 })));
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 0, 0, 0, 0 })) { Visible = false });
         ChartView view = model.Arrange();
         var hits = new ChartHit[4];
         Assert.Equal(2, view.NearestAt(2.2, hits));
@@ -508,22 +522,22 @@ public sealed class ChartTests {
 
     [Fact]
     public void Highlights_AndCrosshairs_AreDrawn_AndBadOnesIgnored() {
-        foreach (ChartKind kind in Enum.GetValues<ChartKind>().Where(static kind => kind is not (ChartKind.Heatmap or ChartKind.Marimekko or ChartKind.Kagi))) {
+        foreach (PlotKind kind in Enum.GetValues<PlotKind>().Where(static kind => kind is not (PlotKind.Heatmap or PlotKind.Marimekko or PlotKind.Kagi))) {
             ChartModel model = Model(kind, 1, 2, 3);
             string plain = Svg(model.Arrange());
-            Assert.NotEqual(plain, Svg(model.Arrange(new ChartOptions { Highlight = (0, 0) })));
-            Assert.Equal(plain, Svg(model.Arrange(new ChartOptions { Highlight = (4, 0) })));
-            Assert.Equal(plain, Svg(model.Arrange(new ChartOptions { Highlight = (0, 999) })));
-            if (kind is < ChartKind.Pie or ChartKind.Waterfall)
-                Assert.NotEqual(plain, Svg(model.Arrange(new ChartOptions { Crosshair = kind == ChartKind.BoxPlot ? 0 : 1.5 })));
-            Assert.Equal(plain, Svg(model.Arrange(new ChartOptions { Crosshair = 1e9 })));
+            Assert.NotEqual(plain, Svg(model.Arrange(new ChartSettings { Highlight = (0, 0) })));
+            Assert.Equal(plain, Svg(model.Arrange(new ChartSettings { Highlight = (4, 0) })));
+            Assert.Equal(plain, Svg(model.Arrange(new ChartSettings { Highlight = (0, 999) })));
+            if (kind is < PlotKind.Pie or PlotKind.Waterfall)
+                Assert.NotEqual(plain, Svg(model.Arrange(new ChartSettings { Crosshair = kind == PlotKind.BoxPlot ? 0 : 1.5 })));
+            Assert.Equal(plain, Svg(model.Arrange(new ChartSettings { Crosshair = 1e9 })));
         }
     }
 
     [Fact]
     public void Hovering_AllocatesNothing() {
         ChartView view = Categories(ChartStacking.Stacked, [2, 1, 5], [3, 2, 1]).Arrange();
-        ChartView line = Model(ChartKind.Line, [.. Enumerable.Range(0, 500).Select(static i => (double)(i % 17))]).Arrange();
+        ChartView line = Model(PlotKind.Line, [.. Enumerable.Range(0, 500).Select(static i => (double)(i % 17))]).Arrange();
         var hits = new ChartHit[4];
         Assert.Equal(0, Allocations.Measure(() => {
             view.HitTest(new Vector2(100, 100));
@@ -544,7 +558,7 @@ public sealed class ChartTests {
         Assert.Equal((4d, 9d), view.YRange);
         ChartHit hit = view.HitTest(Where(view, 1, 6))!.Value;
         Assert.Equal((0, 1, 9.0, "feb"), (hit.Series, hit.Index, hit.Y, view.DescribeX(hit)));
-        Assert.Equal("Sales", view.Model.Series[hit.Series].Name);
+        Assert.Equal("Sales", view.Model.Plots[hit.Series].Name);
         Assert.Null(MermaidDiagram.Arrange("flowchart TD\nA --> B").Chart);
     }
 }

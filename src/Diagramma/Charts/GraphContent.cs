@@ -82,19 +82,19 @@ internal sealed class GraphContent : ChartContent {
     internal override void Draw(ContentCanvas canvas) {
         PixelChart chart = canvas.Chart;
         if (Nodes.Count > (Style == GraphStyle.Network ? MaxNetworkNodes : MaxNodes) || Edges.Count > MaxEdges)
-            throw new ArgumentException($"A graph can have at most {(Style == GraphStyle.Network ? MaxNetworkNodes : MaxNodes)} nodes and {MaxEdges} edges.");
+            throw new InvalidOperationException($"A graph can have at most {(Style == GraphStyle.Network ? MaxNetworkNodes : MaxNodes)} nodes and {MaxEdges} edges.");
         if (Style > GraphStyle.Network || Direction > DiagramDirection.RightToLeft)
-            throw new ArgumentException("There is no such graph style or direction.");
+            throw new InvalidOperationException("There is no such graph style or direction.");
         for (int nodeIndex = 0; nodeIndex < Nodes.Count; nodeIndex++) {
             GraphNode node = Nodes[nodeIndex];
             if (node?.Name is null || node.Shape > GraphNodeShape.Terminal)
-                throw new ArgumentException("A node needs a name and a shape there is.");
+                throw new InvalidOperationException("A node needs a name and a shape there is.");
         }
         var degrees = new int[Nodes.Count];
         for (int edgeIndex = 0; edgeIndex < Edges.Count; edgeIndex++) {
             GraphEdge edge = Edges[edgeIndex];
             if (edge is null || (uint)edge.From >= (uint)Nodes.Count || (uint)edge.To >= (uint)Nodes.Count)
-                throw new ArgumentException("An edge joins nodes that are not there.");
+                throw new InvalidOperationException("An edge joins nodes that are not there.");
             degrees[edge.From]++;
             degrees[edge.To]++;
         }
@@ -164,7 +164,7 @@ internal sealed class GraphContent : ChartContent {
         }
         FlowDirection direction = DiagramDirections.Flow(Direction);
         if (!graph.Arrange(direction, new LayeredSpacing(em * 3, MathF.Max(24, em * 3), MathF.Max(4, em * 0.7f), 1, 200_000)))
-            throw new ArgumentException("The graph is too large to lay out.");
+            throw new InvalidOperationException("The graph is too large to lay out.");
         for (int i = 0; i < placed.Centers.Length; i++)
             placed.Centers[i] = graph.Items[i].Center;
         for (int e = 0; e < Edges.Count; e++) {

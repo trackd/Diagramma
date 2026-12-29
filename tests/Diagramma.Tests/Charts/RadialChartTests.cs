@@ -8,10 +8,10 @@ namespace Diagramma.Tests.Charts;
 /// <summary>Pies, gauges, radial bars and radars.</summary>
 [Collection(SerialImaging.Name)]
 public sealed class RadialChartTests {
-    private static ChartModel Model(ChartKind kind, params double[] values) {
+    private static ChartModel Model(PlotKind kind, params double[] values) {
         var model = new ChartModel();
         model.XAxis.Categories = [.. values.Select(static (_, i) => "n" + i)];
-        model.Series.Add(new ChartSeries(ChartData.From(values), kind, "series"));
+        model.Plots.Add(new ChartSeries(ChartData.From(values), kind, "series"));
         return model;
     }
 
@@ -35,7 +35,7 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void Slices_AreFoundByWhereTheyAre() {
-        ChartView view = Model(ChartKind.Pie, 1, 2, 0, double.NaN, 5).Arrange();
+        ChartView view = Model(PlotKind.Pie, 1, 2, 0, double.NaN, 5).Arrange();
         foreach ((double turn, int slice) in new[] { (0.001, 0), (0.12, 0), (0.13, 1), (0.37, 1), (0.38, 4), (0.5, 4), (0.75, 4), (0.999, 4) }) {
             foreach (double reach in new[] { 0.05, 0.5, 0.98 }) {
                 ChartHit hit = view.HitTest(At(view, turn, reach))!.Value;
@@ -47,7 +47,7 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void AHole_HasNothingInIt() {
-        ChartModel model = Model(ChartKind.Pie, 1, 1);
+        ChartModel model = Model(PlotKind.Pie, 1, 1);
         model.InnerRadius = 0.5f;
         ChartView view = model.Arrange();
         Assert.Null(view.HitTest(At(view, 0.25, 0.45)));
@@ -67,7 +67,7 @@ public sealed class RadialChartTests {
     [InlineData(new[] { 1e-300, 1 }, 1)]
     public void Pies_OfAnything(double[] values, int slices) {
         foreach (float hole in new[] { 0, 0.4f }) {
-            ChartModel model = Model(ChartKind.Pie, values);
+            ChartModel model = Model(PlotKind.Pie, values);
             model.InnerRadius = hole;
             ChartView view = model.Arrange();
             Assert.DoesNotContain("NaN", Svg(view), StringComparison.Ordinal);
@@ -77,7 +77,7 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void Legends_NameTheValues() {
-        ChartModel model = Model(ChartKind.Pie, 60, 40);
+        ChartModel model = Model(PlotKind.Pie, 60, 40);
         Assert.Equal(["60%", "40%", "n0", "n1"], Labels(model.Arrange()));
         model.ShowValues = true;
         Assert.Contains("n0 [60]", Labels(model.Arrange()));
@@ -87,22 +87,22 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void Colors_AreEachValuesOwn_ThenTheSeries_ThenThePalettes() {
-        ChartModel model = Model(ChartKind.Pie, 1, 1);
+        ChartModel model = Model(PlotKind.Pie, 1, 1);
         Assert.Contains("#4c78a8", Svg(model.Arrange()), StringComparison.OrdinalIgnoreCase);
-        model.Series[0].Colors = [0x123456];
+        model.Plots[0].Colors = [0x123456];
         string svg = Svg(model.Arrange());
         Assert.Contains("#123456", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#f58518", svg, StringComparison.OrdinalIgnoreCase);
-        model.Series[0].Color = 0x654321;
+        model.Plots[0].Color = 0x654321;
         Assert.Contains("#654321", Svg(model.Arrange()), StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("#ececff", Svg(Model(ChartKind.Pie, 1, 1).Arrange(new ChartOptions { Theme = DiagramTheme.Classic })), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("#ececff", Svg(Model(PlotKind.Pie, 1, 1).Arrange(new ChartSettings { Theme = DiagramTheme.Classic })), StringComparison.OrdinalIgnoreCase);
     }
 
     // ----- gauges and radial bars
 
     [Fact]
     public void Gauges_AreHalfRings_FromTheLeft() {
-        ChartView view = Model(ChartKind.Gauge, 50).Arrange();
+        ChartView view = Model(PlotKind.Gauge, 50).Arrange();
         Assert.Equal((0, 100), view.YRange);
         Assert.Equal(0, view.HitTest(At(view, 0.9, 0.85, half: true))!.Value.Index);
         Assert.Equal(0, view.HitTest(At(view, 0.1, 0.85, half: true))!.Value.Index);
@@ -121,21 +121,21 @@ public sealed class RadialChartTests {
     }
 
     [Theory]
-    [InlineData(ChartKind.Gauge)]
-    [InlineData(ChartKind.RadialBars)]
+    [InlineData(PlotKind.Gauge)]
+    [InlineData(PlotKind.RadialBars)]
     public void Lanes_GoFromTheEdgeInward(object kindCase) {
-        var kind = (ChartKind)kindCase;
-        bool half = kind == ChartKind.Gauge;
+        var kind = (PlotKind)kindCase;
+        bool half = kind == PlotKind.Gauge;
         ChartView view = Model(kind, 10, double.NaN, 30, 40).Arrange();
         foreach ((double reach, int? lane) in new (double, int?)[] { (0.95, 0), (0.75, null), (0.55, 2), (0.35, 3), (0.1, null), (0.82, null) })
             Assert.Equal(lane, view.HitTest(At(view, 0.05, reach, half))?.Index);
     }
 
     [Theory]
-    [InlineData(ChartKind.Gauge)]
-    [InlineData(ChartKind.RadialBars)]
+    [InlineData(PlotKind.Gauge)]
+    [InlineData(PlotKind.RadialBars)]
     public void LoadsBeyondTheAxis_AreMarked(object kindCase) {
-        var kind = (ChartKind)kindCase;
+        var kind = (PlotKind)kindCase;
         string full = Svg(Model(kind, 100).Arrange());
         Assert.NotEqual(full, Svg(Model(kind, 101).Arrange()));
         Assert.NotEqual(Svg(Model(kind, 0).Arrange()), Svg(Model(kind, -1).Arrange()));
@@ -143,7 +143,7 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void Axes_SetTheRange() {
-        ChartModel model = Model(ChartKind.Gauge, 5);
+        ChartModel model = Model(PlotKind.Gauge, 5);
         model.YAxis.Maximum = 8;
         Assert.Equal((0, 8), model.Arrange().YRange);
         (model.YAxis.Minimum, model.YAxis.Maximum) = (-20, null);
@@ -153,7 +153,7 @@ public sealed class RadialChartTests {
         (model.YAxis.Minimum, model.YAxis.Maximum) = (null, -5);
         Assert.Equal((-105, -5), model.Arrange().YRange);
         (model.YAxis.Minimum, model.YAxis.Maximum) = (5, 5);
-        Assert.Throws<ArgumentException>(() => model.Arrange());
+        Assert.Throws<InvalidOperationException>(() => model.Arrange());
     }
 
     [Theory]
@@ -161,8 +161,8 @@ public sealed class RadialChartTests {
     [InlineData(70, "#eeca3b")]
     [InlineData(95, "#e45756")]
     public void AGaugesColor_SaysHowBadItIs(double load, string color) {
-        Assert.Contains(color, Svg(Model(ChartKind.Gauge, load).Arrange()), StringComparison.OrdinalIgnoreCase);
-        ChartModel model = Model(ChartKind.Gauge, load);
+        Assert.Contains(color, Svg(Model(PlotKind.Gauge, load).Arrange()), StringComparison.OrdinalIgnoreCase);
+        ChartModel model = Model(PlotKind.Gauge, load);
         model.Bands.Add(new ChartBand(0, 50, 0x111111));
         model.Bands.Add(new ChartBand(100, 50, 0x222222));
         Assert.Contains(load < 50 ? "#111111" : "#222222", Svg(model.Arrange()), StringComparison.OrdinalIgnoreCase);
@@ -170,12 +170,12 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void OneValue_IsWrittenInTheMiddle() {
-        ChartModel model = Model(ChartKind.Gauge, 42);
+        ChartModel model = Model(PlotKind.Gauge, 42);
         (model.YAxis.Unit, model.ShowLegend) = ("%", false);
         Assert.Equal(["42 %"], Labels(model.Arrange()));
         model.ShowAxes = false;
         Assert.Empty(Labels(model.Arrange()));
-        ChartModel two = Model(ChartKind.RadialBars, 42, 43);
+        ChartModel two = Model(PlotKind.RadialBars, 42, 43);
         Assert.Equal(["n0", "n1"], Labels(two.Arrange()));
         two.ShowValues = true;
         Assert.Equal(["n0: 42", "n1: 43"], Labels(two.Arrange()));
@@ -185,7 +185,7 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void RadarPoints_AreOnTheirSpokes() {
-        ChartModel model = Model(ChartKind.Radar, 2, 4, 1, 3);
+        ChartModel model = Model(PlotKind.Radar, 2, 4, 1, 3);
         model.YAxis.Maximum = 4;
         ChartView view = model.Arrange();
         for (int i = 0; i < 4; i++) {
@@ -202,7 +202,7 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void RadarValuesBeyondTheAxis_AreOnItsEnds() {
-        ChartModel model = Model(ChartKind.Radar, 200, -50, 50);
+        ChartModel model = Model(PlotKind.Radar, 200, -50, 50);
         (model.YAxis.Minimum, model.YAxis.Maximum) = (0, 100);
         ChartView view = model.Arrange();
         Assert.Equal(1, Vector2.Distance(view.HitTest(At(view, 0, 1))!.Value.Position, Circle(view).Center) / Circle(view).Radius, 0.01);
@@ -211,11 +211,11 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void AMissingRadarValue_LeavesTheOutlineOpen() {
-        Assert.Contains("fill-opacity", Svg(Model(ChartKind.Radar, 1, 2, 3, 4).Arrange()), StringComparison.Ordinal);
-        ChartModel model = Model(ChartKind.Radar, 1, double.NaN, 3, 4);
+        Assert.Contains("fill-opacity", Svg(Model(PlotKind.Radar, 1, 2, 3, 4).Arrange()), StringComparison.Ordinal);
+        ChartModel model = Model(PlotKind.Radar, 1, double.NaN, 3, 4);
         model.ShowLegend = false;
         Assert.DoesNotContain("fill-opacity", Svg(model.Arrange()), StringComparison.Ordinal);
-        model.Series.Add(new ChartSeries(ChartData.From(new double[] { 1, 2 }), ChartKind.Radar, "short"));
+        model.Plots.Add(new ChartSeries(ChartData.From(new double[] { 1, 2 }), PlotKind.Radar, "short"));
         ChartView view = model.Arrange();
         Assert.DoesNotContain("NaN", Svg(view), StringComparison.Ordinal);
         var hits = new ChartHit[4];
@@ -225,14 +225,14 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void TwoSpokes_CanBePointedAt() {
-        ChartView view = Model(ChartKind.Radar, 1, 2).Arrange();
+        ChartView view = Model(PlotKind.Radar, 1, 2).Arrange();
         Assert.NotNull(view.HitTest(Circle(view).Center, 1000));
         Assert.Equal(1, view.NearestAt(0, new ChartHit[1]));
     }
 
     [Fact]
     public void Rings_AreRoundOrPolygons() {
-        ChartModel model = Model(ChartKind.Radar, 1, 2, 3);
+        ChartModel model = Model(PlotKind.Radar, 1, 2, 3);
         (model.Rings, model.YAxis.Maximum) = (3, 3);
         int Ellipses() => XDocument.Parse(Svg(model.Arrange())).Descendants().Count(static e => e.Name.LocalName is "ellipse" or "circle");
         Assert.Equal(3, Ellipses());
@@ -242,16 +242,16 @@ public sealed class RadialChartTests {
 
     // ----- every round chart
 
-    public static TheoryData<string> Kinds() => [nameof(ChartKind.Pie), nameof(ChartKind.Gauge), nameof(ChartKind.RadialBars), nameof(ChartKind.Radar)];
+    public static TheoryData<string> Kinds() => [nameof(PlotKind.Pie), nameof(PlotKind.Gauge), nameof(PlotKind.RadialBars), nameof(PlotKind.Radar)];
 
     [Theory]
     [MemberData(nameof(Kinds))]
     public void TheCircleAndItsTexts_FitInTheImage(string kindCase) {
-        var kind = Enum.Parse<ChartKind>(kindCase);
+        var kind = Enum.Parse<PlotKind>(kindCase);
         foreach ((int width, int height) in new[] { (600, 400), (300, 300), (200, 80), (80, 200), (60, 60) }) {
             ChartModel model = Model(kind, 10, 20, 30, 40);
             (model.Title, model.ShowValues) = ("Title", true);
-            ChartView view = model.Arrange(new ChartOptions { Width = width, Height = height });
+            ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height });
             (Vector2 min, Vector2 max) = view.Plot;
             Assert.True(min.X >= -0.5f && min.Y >= -0.5f && max.X <= width + 0.5f && max.Y <= height + 0.5f, $"{min}..{max} in {width}x{height}");
             foreach (XElement text in XDocument.Parse(Svg(view)).Descendants().Where(static e => e.Name.LocalName == "text")) {
@@ -264,7 +264,7 @@ public sealed class RadialChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void AHitsPosition_IsOnWhatItHits(string kindCase) {
-        var kind = Enum.Parse<ChartKind>(kindCase);
+        var kind = Enum.Parse<PlotKind>(kindCase);
         ChartView view = Model(kind, 10, 20, 30, 40).Arrange();
         var hits = new ChartHit[1];
         for (int i = 0; i < 4; i++) {
@@ -277,7 +277,7 @@ public sealed class RadialChartTests {
     [Theory]
     [MemberData(nameof(Kinds))]
     public void Hovering_AllocatesNothing(string kindCase) {
-        var kind = Enum.Parse<ChartKind>(kindCase);
+        var kind = Enum.Parse<PlotKind>(kindCase);
         ChartView view = Model(kind, 10, 20, 30, 40).Arrange();
         var hits = new ChartHit[2];
         Assert.Equal(0, Allocations.Measure(() => {
@@ -288,25 +288,25 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void WhatDoesNotFit_IsRefused() {
-        Refused(static model => model.Series.Add(new ChartSeries(ChartData.From(new double[1]), ChartKind.Pie)));
-        Refused(static model => model.Series.Add(new ChartSeries(ChartData.From(new double[1]), ChartKind.Radar)));
-        Refused(static model => model.Series.Add(new ChartSeries(ChartData.From(new double[1]))));
+        Refused(static model => model.Plots.Add(new ChartSeries(ChartData.From(new double[1]), PlotKind.Pie)));
+        Refused(static model => model.Plots.Add(new ChartSeries(ChartData.From(new double[1]), PlotKind.Radar)));
+        Refused(static model => model.Plots.Add(new ChartSeries(ChartData.From(new double[1]))));
         Refused(static model => model.InnerRadius = 1);
         Refused(static model => model.Rings = -1);
         Refused(static model => model.Annotations.Add(new ChartAnnotation(0, 0, "x")));
         Refused(static model => model.Thresholds.Add(new ChartThreshold(1)));
         Refused(static model => model.YAxis.Scale = ChartScale.Logarithmic);
-        Assert.Throws<ArgumentException>(() => Model(ChartKind.Pie, 1, -1).Arrange());
-        ChartModel gauge = Model(ChartKind.Gauge, 1);
+        Assert.Throws<InvalidOperationException>(() => Model(PlotKind.Pie, 1, -1).Arrange());
+        ChartModel gauge = Model(PlotKind.Gauge, 1);
         gauge.Thresholds.Add(new ChartThreshold(80));
         gauge.Arrange();
         gauge.Thresholds.Add(new ChartThreshold(80, OnX: true));
-        Assert.Throws<ArgumentException>(() => gauge.Arrange());
+        Assert.Throws<InvalidOperationException>(() => gauge.Arrange());
 
         static void Refused(Action<ChartModel> change) {
-            ChartModel model = Model(ChartKind.Pie, 1, 2);
+            ChartModel model = Model(PlotKind.Pie, 1, 2);
             change(model);
-            Assert.NotEmpty(Assert.Throws<ArgumentException>(() => model.Arrange()).Message);
+            Assert.NotEmpty(Assert.Throws<InvalidOperationException>(() => model.Arrange()).Message);
         }
     }
 
@@ -319,12 +319,12 @@ public sealed class RadialChartTests {
         Assert.Equal(("Dogs", 75.0), (pie.DescribeX(hit), hit.Y));
         ChartView radar = MermaidDiagram.Arrange("radar-beta\naxis a[\"Speed\"], b, c\ncurve x[\"Car\"]{1, 2, 3}\nmax 4").Chart!;
         hit = radar.HitTest(At(radar, 0, 0.25))!.Value;
-        Assert.Equal(("Speed", 1.0, "Car"), (radar.DescribeX(hit), hit.Y, radar.Model.Series[hit.Series].Name));
+        Assert.Equal(("Speed", 1.0, "Car"), (radar.DescribeX(hit), hit.Y, radar.Model.Plots[hit.Series].Name));
     }
 
     [Fact]
     public void ARingsSlice_IsWrittenAsArcs() {
-        ChartModel model = Model(ChartKind.Pie, 3, 1);
+        ChartModel model = Model(PlotKind.Pie, 3, 1);
         model.InnerRadius = 0.5f;
         string[] slices = [.. XDocument.Parse(Svg(model.Arrange())).Descendants(XName.Get("path", "http://www.w3.org/2000/svg"))
             .Select(static path => path.Attribute("d")!.Value).Where(static d => d.EndsWith(" Z", StringComparison.Ordinal))];
@@ -337,7 +337,7 @@ public sealed class RadialChartTests {
 
     [Fact]
     public void AWholeRing_IsTwoCircles() {
-        ChartModel model = Model(ChartKind.Pie, 5);
+        ChartModel model = Model(PlotKind.Pie, 5);
         model.InnerRadius = 0.4f;
         string ring = Assert.Single(XDocument.Parse(Svg(model.Arrange())).Descendants(XName.Get("path", "http://www.w3.org/2000/svg"))
             .Select(static path => path.Attribute("d")!.Value), static d => d.EndsWith(" Z", StringComparison.Ordinal));

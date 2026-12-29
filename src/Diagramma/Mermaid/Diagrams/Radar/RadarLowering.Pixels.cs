@@ -19,7 +19,7 @@ internal static partial class RadarLowering {
         // A radar with no curves is drawn on the same layout: a nameless series with no values gives the chart its axes
         // and draws nothing.
         if (series.Length == 0) {
-            model.Series.Add(new ChartSeries(Nothing(), ChartKind.Radar, null));
+            model.Plots.Add(new ChartSeries(Nothing(), PlotKind.Radar, null));
             model.Parts.Series.Add((-1, -1));
         }
         Dictionary<string, int>? entries = null;
@@ -27,7 +27,7 @@ internal static partial class RadarLowering {
         foreach (Series curve in series) {
             if (curve.Values.IsEmpty) {
                 // A curve left out for its value count has a legend row and nothing else.
-                model.Series.Add(new ChartSeries(Nothing(), ChartKind.Radar, curve.Name) { Color = curve.Color.Rgb });
+                model.Plots.Add(new ChartSeries(Nothing(), PlotKind.Radar, curve.Name) { Ink = curve.Color.Rgb });
                 model.Parts.Series.Add((-1, -1));
                 continue;
             }
@@ -42,15 +42,15 @@ internal static partial class RadarLowering {
                     rows[axis] = entry;
             for (int axis = 0; axis < axes.Count; axis++)
                 chart.Scene.Part(ScenePartKind.Node, string.Empty, axes[axis].Label, from: group, sourceSpan: document.Row(rows[axis]).Span);
-            model.Series.Add(new ChartSeries(ChartData.From(curve.Values), ChartKind.Radar, curve.Name) { Color = curve.Color.Rgb, LineWidth = 2 });
+            model.Plots.Add(new ChartSeries(ChartData.From(curve.Values), PlotKind.Radar, curve.Name) { Ink = curve.Color.Rgb, LineWidth = 2 });
             model.Parts.Series.Add((group, first));
         }
         ChartView.Draw(model, chart);
         // The nameless series only lays the axes out, and a curve left out only has its legend row: the chart model a host reads
         // has the curves that are drawn.
-        for (int i = model.Series.Count - 1; i >= 0; i--)
+        for (int i = model.Plots.Count - 1; i >= 0; i--)
             if (series.Length == 0 || series[i].Values.IsEmpty)
-                model.Series.RemoveAt(i);
+                model.Plots.RemoveAt(i);
         return true;
 
         ChartData Nothing() {

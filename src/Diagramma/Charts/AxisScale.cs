@@ -22,11 +22,14 @@ internal sealed class AxisScale {
     // The culture of the labels being written: the host's, or null for the invariant one.
     private CultureInfo? _culture;
 
-    internal AxisScale(ChartAxis axis, int categories = 0) => (_axis, _categories, _scale) = (axis, categories, axis.Scale);
+    internal AxisScale(ChartAxis axis, int categories = 0) => (_axis, _categories, _scale) = (axis, categories, axis.Scale ?? ChartScale.Linear);
 
-    /// <summary>Becomes that of an axis as it is now.</summary>
-    internal void Reset(ChartAxis axis, int categories = 0) =>
-        (_axis, _categories, _scale, _low, _high, _outer, _pointCategories) = (axis, categories, axis.Scale, 0, 0, 0, false);
+    /// <summary>Becomes that of an axis as it is now, on <paramref name="scale"/> when the axis leaves that open.</summary>
+    internal void Reset(ChartAxis axis, int categories = 0, ChartScale scale = ChartScale.Linear) =>
+        (_axis, _categories, _scale, _low, _high, _outer, _pointCategories) = (axis, categories, axis.Scale ?? scale, 0, 0, 0, false);
+
+    /// <summary>The zone times are read in.</summary>
+    internal TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
 
     internal ChartScale Scale => _scale;
     internal bool IsCategory => _scale == ChartScale.Category;
@@ -57,6 +60,12 @@ internal sealed class AxisScale {
             _low = Finite(_low - pad, _low);
         if (_axis.Maximum is null)
             _high = Finite(_high + pad, _high);
+        // Where round ticks would widen an axis, a host's own do.
+        for (int i = 0; nice && i < _axis.Ticks?.Count; i++) {
+            double tick = Transform(_axis.Ticks[i].Value);
+            if (double.IsFinite(tick))
+                (_low, _high) = (Math.Min(_low, tick), Math.Max(_high, tick));
+        }
         (_low, _high) = (setLow ?? _low, setHigh ?? _high);
         if (_low == _high || (_low > _high && (setLow is null || setHigh is null))) {
             // One value, or a set end beyond the data.
@@ -68,7 +77,7 @@ internal sealed class AxisScale {
         }
         bool reversed = reversible && setLow is not null && setHigh is not null && _low > _high;
         if (!(_low < _high) && !reversed)
-            throw new ArgumentException($"An axis's minimum must be less than its maximum, not {Minimum:R} and {Maximum:R}.");
+            throw new InvalidOperationException($"An axis's minimum must be less than its maximum, not {Minimum:R} and {Maximum:R}.");
         if (nice && _axis.Nice && _axis.Ticks is null && _scale is ChartScale.Linear or ChartScale.Logarithmic) {
             double step = _scale == ChartScale.Logarithmic ? 1 : Step(_high - _low, ticks);
             if (step > 0 && double.IsFinite(step)) {
@@ -84,7 +93,7 @@ internal sealed class AxisScale {
         if (value is not { } number)
             return null;
         double transformed = Transform(number);
-        return double.IsFinite(transformed) ? transformed : throw new ArgumentException($"An axis's {name} cannot be {number:R} on this scale.");
+        return double.IsFinite(transformed) ? transformed : throw new InvalidOperationException($"An axis's {name} cannot be {number:R} on this scale.");
     }
 
     private static double Finite(double value, double otherwise) => double.IsFinite(value) ? value : otherwise;
@@ -130,12 +139,12 @@ internal sealed class AxisScale {
         }
         if (IsCategory) {
             for (int i = 0; i < _categories; i++)
-                ticks.Add((i, _axis.Categories is { } categories && i < categories.Count ? categories[i] : (i + 1).ToString(CultureInfo.InvariantCulture)));
+                ticks.Add((i, _axis.Names is { } categories && i < categories.Count ? categories[i] : (i + 1).ToString(CultureInfo.InvariantCulture)));
             return;
         }
         (_labels, _oldLabels) = (_oldLabels, _labels);
         _labels.Clear();
-        (string?, string?, TimeZoneInfo, CultureInfo, ChartScale) labeled = (_axis.Format, _axis.Unit, _axis.TimeZone, Culture, _scale);
+        (string?, string?, TimeZoneInfo, CultureInfo, ChartScale) labeled = (_axis.Format, _axis.Unit, Zone, Culture, _scale);
         if (_labeled != labeled)
             _oldLabels.Clear();
         _labeled = labeled;
@@ -222,15 +231,15 @@ internal sealed class AxisScale {
         }
     }
 
-    private DateTime Local(double seconds) => TimeZoneInfo.ConvertTime(TimeSeries.ToTime(seconds), _axis.TimeZone).DateTime;
+    private DateTime Local(double seconds) => TimeZoneInfo.ConvertTime(TimeSeries.ToTime(seconds), Zone).DateTime;
 
-    private double Seconds(DateTime local) => TimeSeries.ToSeconds(new DateTimeOffset(Math.Clamp(local.Ticks - _axis.TimeZone.GetUtcOffset(local).Ticks, 0, DateTime.MaxValue.Ticks), TimeSpan.Zero));
+    private double Seconds(DateTime local) => TimeSeries.ToSeconds(new DateTimeOffset(Math.Clamp(local.Ticks - Zone.GetUtcOffset(local).Ticks, 0, DateTime.MaxValue.Ticks), TimeSpan.Zero));
 
     /// <summary>A time with as much detail as steps of that many seconds need.</summary>
     private string Label(double seconds, double step) {
         DateTime local = Local(seconds);
         CultureInfo culture = Culture;
-        string text = local.ToString(_axis.Format ?? (step >= 86400 * 365 ? "yyyy" : step >= 86400 * 28 ? "MMM yyyy" : step >= 86400 ? DayAndMonth(culture) : step >= 60 ? "t" : "T"), culture);
+        string text = Formatted(local, _axis.Format ?? (step >= 86400 * 365 ? "yyyy" : step >= 86400 * 28 ? "MMM yyyy" : step >= 86400 ? DayAndMonth(culture) : step >= 60 ? "t" : "T"));
         if (_axis.Format is null && step < 1)
             text += local.ToString("." + (step >= 0.1 ? "f" : step >= 0.01 ? "ff" : "fff"), CultureInfo.InvariantCulture).Replace(".", culture.NumberFormat.NumberDecimalSeparator, StringComparison.Ordinal);
         return Suffixed(text);
@@ -247,7 +256,16 @@ internal sealed class AxisScale {
         return rest.Length > 1 ? rest : "m";
     }
 
-    private string Number(double value) => Suffixed(_axis.Format is null ? PixelChart.Number(value, _culture) : value.ToString(_axis.Format, Culture));
+    private string Number(double value) => Suffixed(_axis.Format is null ? PixelChart.Number(value, _culture) : Formatted(value, _axis.Format));
+
+    private string Formatted<T>(T value, string format) where T : IFormattable {
+        try {
+            return value.ToString(format, Culture);
+        }
+        catch (FormatException error) {
+            throw new InvalidOperationException($"\"{format}\" is not a format for an axis of {(_scale == ChartScale.Time ? "times" : "numbers")}.", error);
+        }
+    }
 
     private CultureInfo Culture => DisplayCulture.OrInvariant(_culture);
 
@@ -257,7 +275,7 @@ internal sealed class AxisScale {
     internal string Named(double value, CultureInfo? culture) {
         if (IsCategory || _axis.Ticks is not null)
             return Describe(value, culture);
-        (string?, string?, TimeZoneInfo, CultureInfo, ChartScale, bool) named = (_axis.Format, _axis.Unit, _axis.TimeZone, DisplayCulture.OrInvariant(culture), _scale, Span < 86400);
+        (string?, string?, TimeZoneInfo, CultureInfo, ChartScale, bool) named = (_axis.Format, _axis.Unit, Zone, DisplayCulture.OrInvariant(culture), _scale, Span < 86400);
         if (_named != named || _names.Count >= 4096)
             _names.Clear();
         _named = named;
@@ -271,7 +289,7 @@ internal sealed class AxisScale {
         _culture = culture;
         if (IsCategory) {
             int index = (int)Math.Round(value);
-            return _axis.Categories is { } categories && (uint)index < (uint)categories.Count ? categories[index] : (index + 1).ToString(CultureInfo.InvariantCulture);
+            return _axis.Names is { } categories && (uint)index < (uint)categories.Count ? categories[index] : (index + 1).ToString(CultureInfo.InvariantCulture);
         }
         if (_axis.Ticks is { } ticks) {
             for (int at = 0; at < ticks.Count; at++) {
@@ -280,6 +298,6 @@ internal sealed class AxisScale {
                     return label;
             }
         }
-        return _scale == ChartScale.Time ? Suffixed(Local(value).ToString(_axis.Format ?? (Span < 86400 ? "T" : "G"), Culture)) : Number(value);
+        return _scale == ChartScale.Time ? Suffixed(Formatted(Local(value), _axis.Format ?? (Span < 86400 ? "T" : "G"))) : Number(value);
     }
 }
