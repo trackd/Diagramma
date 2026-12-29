@@ -105,7 +105,7 @@ public sealed partial class ChartView {
         internal int GroupPart = -1, FirstPart = -1;
 
         internal void Reset(ChartSeries source, int color, in MarkStyle style) {
-            (Source, Color, Style, Kind, Shown) = (source, color, style, source.Kind, source.Visible);
+            (Source, Color, Style, Kind, Shown) = (source, color, style, source.Plot, source.Visible);
             (From, To, Count, Bar, Box) = (null, null, 0, -1, default);
         }
 
@@ -717,6 +717,44 @@ public sealed partial class ChartView {
         return found;
 
         static bool Within(Vector2 point, Vector2 min, Vector2 max) => Vector2.Clamp(point, min, max) == point;
+    }
+
+    /// <summary>
+    /// The value whose place along the X axis is nearest, wherever the pointer is above or below it: for a tooltip that is there all over the plot.
+    /// Of several series at that place, it is the one nearest to the pointer. On a bar it is that bar, and on a pie the slice. Null outside the plot
+    /// and when there is nothing to find. It allocates nothing.
+    /// </summary>
+    /// <param name="position">The place in pixels, from the top left corner of an image of scale 1.</param>
+    public ChartHit? NearestByX(Vector2 position) {
+        if (_shaped || _radial)
+            return HitTest(position);
+        if (!Inside(position))
+            return null;
+        // The bar it is on, if any.
+        ChartHit? found = HitTest(position, 0);
+        if (found is not null)
+            return found;
+        float nearest = float.PositiveInfinity, aside = float.PositiveInfinity;
+        for (int s = _series.Length - 1; s >= 0; s--) {
+            Plotted series = _series[s];
+            if (!series.Shown)
+                continue;
+            for (int i = 0; i < series.Count; i++) {
+                Vector2 at = series.Kind == PlotKind.BoxPlot ? BoxHit(s).Position : Point(series, i);
+                (float along, float across) = _horizontal ? (at.Y, at.X) : (at.X, at.Y);
+                // A value above or below the plot has a place along it; one before or after it has none.
+                if (!float.IsFinite(along + across) || along < (_horizontal ? _top : _left) - 0.01f || along > (_horizontal ? _bottom : _right) + 0.01f)
+                    continue;
+                float distance = MathF.Abs(along - (_horizontal ? position.Y : position.X)), beside = MathF.Abs(across - (_horizontal ? position.X : position.Y));
+                if (distance < nearest - 0.01f || (distance <= nearest + 0.01f && beside < aside)) {
+                    (nearest, aside) = (distance, beside);
+                    found = series.Kind == PlotKind.BoxPlot ? BoxHit(s) : Hit(s, i, at);
+                }
+                if (series.Kind == PlotKind.BoxPlot)
+                    break;
+            }
+        }
+        return found;
     }
 
     /// <summary>What is in a terminal cell of the drawing; see <see cref="HitTest"/>.</summary>

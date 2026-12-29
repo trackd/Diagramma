@@ -58,6 +58,8 @@ internal sealed class HostData : ChartData {
     internal void Set(double[]? x, DateTimeOffset[]? times, double[] values) => (_x, _times, _values) = (x, times, values);
 
     internal override bool HasTimes => _times is not null;
+    /// <summary>Whether the values are at coordinates of the host's.</summary>
+    internal bool HasPlaces => _x is not null || _times is not null;
 
     public override int Count => _values.Length;
 
@@ -138,7 +140,8 @@ public sealed class TimeSeries {
     }
 
     /// <summary>When the newest sample was taken, or null when there is none.</summary>
-    internal DateTimeOffset? Latest {
+    /// <remarks>To show the last ten minutes, set the X axis's <see cref="ChartAxis.Maximum"/> to <see cref="ToSeconds"/> of it and its minimum to 600 less.</remarks>
+    public DateTimeOffset? Latest {
         get {
             lock (_gate)
                 return _count == 0 ? null : ToTime(_seconds[Slot(_count - 1)]);

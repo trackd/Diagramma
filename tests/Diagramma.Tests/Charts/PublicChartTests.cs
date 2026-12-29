@@ -39,7 +39,86 @@ public class PublicChartTests {
         Assert.Equal((200, 100), chart.Arrange(options).Scene.GetSize());
     }
 
+    [Fact]
+    public void TheKindOfASeries_CanChange() {
+        var chart = new ChartModel();
+        ChartSeries series = chart.Add(ChartKind.Line, "web", [1, 3, 2, 5]);
+        ChartView view = chart.Arrange(s_sized);
+        foreach (ChartKind kind in (ChartKind[])[.. Enum.GetValues<ChartKind>(), ChartKind.Line]) {
+            series.Kind = kind;
+            Assert.Equal(kind, series.Kind);
+            view.Update();
+            var same = new ChartModel();
+            same.Add(kind, "web", [1, 3, 2, 5]);
+            Assert.Equal(Svg(same.Arrange(s_sized)), Svg(view));
+        }
+    }
+
+    [Fact]
+    public void AKindThatDoesNotFit_IsRefusedAndChangesNothing() {
+        ChartSeries slice = ChartModel.Pie(["a"], [1], null).Series[0];
+        Assert.Null(slice.Kind);
+        Assert.Throws<InvalidOperationException>(() => slice.Kind = ChartKind.Bars);
+        var chart = new ChartModel();
+        ChartSeries placed = chart.Add(ChartKind.Line, null, [1, 2], [3, 4]);
+        Assert.Throws<ArgumentException>(() => placed.Kind = ChartKind.Histogram);
+        Assert.Throws<ArgumentNullException>(() => placed.Kind = null);
+        Assert.Throws<ArgumentOutOfRangeException>(() => placed.Kind = (ChartKind)99);
+        Assert.Equal(ChartKind.Line, placed.Kind);
+        // Two histograms can be of times and of numbers, but one axis cannot show both.
+        var counts = new ChartModel();
+        ChartSeries numbers = counts.Add(ChartKind.Histogram, null, [1, 2, 2]), times = counts.Add(ChartKind.Histogram, null, new TimeSeries());
+        numbers.Kind = ChartKind.Line;
+        Assert.Throws<InvalidOperationException>(() => counts.Arrange());
+        Assert.Throws<ArgumentException>(() => times.Kind = ChartKind.Line);
+    }
+
+    [Fact]
+    public void TheLatestTime_IsThatOfTheNewestSample() {
+        var history = new TimeSeries();
+        Assert.Null(history.Latest);
+        history.Add(s_noon, 1);
+        history.Add(s_noon.AddMinutes(5), null);
+        history.Add(s_noon.AddMinutes(2), 1);
+        Assert.Equal(s_noon.AddMinutes(5), history.Latest);
+        history.Clear();
+        Assert.Null(history.Latest);
+    }
+
     // ----- hits
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void NearestByX_FindsAValueAllOverThePlot(ChartKind kind) {
+        foreach (bool horizontal in new[] { false, true }) {
+            var chart = new ChartModel { Horizontal = horizontal };
+            chart.Add(kind, "a", [1, 2, 3, 9]);
+            ChartView view = chart.Arrange(s_sized);
+            (Vector2 low, Vector2 high) = view.Plot;
+            foreach (float along in new[] { 0.02f, 0.3f, 0.6f, 0.98f }) {
+                Vector2 share = horizontal ? new(0.97f, along) : new(along, 0.03f);
+                Vector2 position = low + ((high - low) * share);
+                ChartHit hit = Assert.NotNull(view.NearestByX(position));
+                Assert.Equal(hit, Assert.NotNull(view.NearestByX(Vector2.Clamp(hit.Position + (horizontal ? new Vector2(-1, 0) : new Vector2(0, 1)), low, high))));
+                float away = horizontal ? MathF.Abs(hit.Position.Y - position.Y) : MathF.Abs(hit.Position.X - position.X);
+                Assert.InRange(away, 0, (horizontal ? high.Y - low.Y : high.X - low.X) / 4);
+            }
+            Assert.Null(view.NearestByX(new(-5, 100)));
+        }
+    }
+
+    [Fact]
+    public void NearestByX_TakesTheSeriesNearestToThePointer() {
+        var chart = new ChartModel();
+        chart.Add(ChartKind.Line, "low", [1, 1, 1]);
+        chart.Add(ChartKind.Line, "high", [9, 9, 9]);
+        chart.Add(ChartKind.Line, "none", []).Visible = false;
+        ChartView view = chart.Arrange(s_sized);
+        (Vector2 low, Vector2 high) = view.Plot;
+        Assert.Equal(0, view.NearestByX(new((low.X + high.X) / 2, high.Y - 2))!.Value.Series);
+        Assert.Equal(1, view.NearestByX(new((low.X + high.X) / 2, low.Y + 2))!.Value.Series);
+        Assert.Equal(0, ChartModel.Pie(["a", "b"], [1, 1], null).Arrange(s_sized) is var pie ? pie.NearestByX(((pie.Plot.Min + pie.Plot.Max) / 2) + new Vector2(20, 0))!.Value.Index : -1);
+    }
 
     [Theory]
     [InlineData(ChartKind.Line)]

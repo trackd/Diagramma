@@ -565,6 +565,39 @@ public sealed class GuideExamples : IDisposable {
     }
 
     [Fact]
+    public void ShowTheNewestOfAHistory() {
+        // example: ShowTheNewestOfAHistory
+        var load = new TimeSeries();
+        load.Add(new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero), 40);
+        load.Add(new DateTimeOffset(2026, 3, 1, 12, 20, 0, TimeSpan.Zero), 70);
+
+        var recent = new ChartModel();
+        ChartSeries series = recent.Add(ChartKind.Line, null, load);
+        if (load.Latest is { } newest) {
+            recent.XAxis.Maximum = TimeSeries.ToSeconds(newest);
+            recent.XAxis.Minimum = TimeSeries.ToSeconds(newest.AddMinutes(-10));
+        }
+        // end
+        OnPage("charts.md");
+        series.Kind = ChartKind.Bars;
+        Assert.Equal(new DateTimeOffset(2026, 3, 1, 12, 10, 0, TimeSpan.Zero), TimeSeries.ToTime(recent.XAxis.Minimum!.Value));
+        recent.Arrange();
+    }
+
+    [Fact]
+    public void FollowThePointer() {
+        // example: FollowThePointer
+        var chart = new ChartModel();
+        chart.Add(ChartKind.Line, "load", [3, 8, 5]);
+        ChartView view = chart.Arrange(new ChartOptions { Width = 400, Height = 300 });
+        if (view.NearestByX(new Vector2(200, 200)) is { } nearest)
+            Console.WriteLine(view.Describe(nearest));
+        // end
+        OnPage("charts.md");
+        Assert.Equal("load, 1: 8", view.Describe(view.NearestByX(new Vector2(200, 200))!.Value));
+    }
+
+    [Fact]
     public void PointAtAChart() {
         // example: PointAtAChart
         var chart = new ChartModel();

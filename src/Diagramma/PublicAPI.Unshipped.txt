@@ -85,6 +85,8 @@ Diagramma.Charts.ChartScale.Time = 2 -> Diagramma.Charts.ChartScale
 Diagramma.Charts.ChartSeries
 Diagramma.Charts.ChartSeries.Color.get -> int?
 Diagramma.Charts.ChartSeries.Color.set -> void
+Diagramma.Charts.ChartSeries.Kind.get -> Diagramma.Charts.ChartKind?
+Diagramma.Charts.ChartSeries.Kind.set -> void
 Diagramma.Charts.ChartSeries.Name.get -> string?
 Diagramma.Charts.ChartSeries.Name.set -> void
 Diagramma.Charts.ChartSeries.SetValues(System.DateTimeOffset[]! times, double[]! values) -> void
@@ -100,6 +102,7 @@ Diagramma.Charts.ChartView
 Diagramma.Charts.ChartView.Describe(Diagramma.Charts.ChartHit hit) -> string!
 Diagramma.Charts.ChartView.HitTest(System.Numerics.Vector2 position, float reach = 12) -> Diagramma.Charts.ChartHit?
 Diagramma.Charts.ChartView.Mark(Diagramma.Charts.ChartHit? hit) -> bool
+Diagramma.Charts.ChartView.NearestByX(System.Numerics.Vector2 position) -> Diagramma.Charts.ChartHit?
 Diagramma.Charts.ChartView.Scene.get -> Diagramma.Rendering.PixelScene!
 Diagramma.Charts.ChartView.Update() -> void
 Diagramma.Charts.ChartView.Update(Diagramma.Charts.ChartOptions? options) -> void
@@ -108,6 +111,7 @@ Diagramma.Charts.TimeSeries.Add(System.DateTimeOffset time, double? value) -> bo
 Diagramma.Charts.TimeSeries.Capacity.get -> int
 Diagramma.Charts.TimeSeries.Clear() -> void
 Diagramma.Charts.TimeSeries.Count.get -> int
+Diagramma.Charts.TimeSeries.Latest.get -> System.DateTimeOffset?
 Diagramma.Charts.TimeSeries.TimeSeries(int capacity = 2048, System.TimeSpan? window = null) -> void
 static Diagramma.Charts.TimeSeries.ToSeconds(System.DateTimeOffset time) -> double
 static Diagramma.Charts.TimeSeries.ToTime(double seconds) -> System.DateTimeOffset

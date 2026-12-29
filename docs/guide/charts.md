@@ -131,6 +131,23 @@ Tick(60);
 
 `TimeSeries.Version` changes with every sample, so you can skip the drawing when nothing is new.
 
+To show only the newest part of a history, move the ends of the X axis before you update. `Latest` is the time of the newest sample:
+
+```csharp
+var load = new TimeSeries();
+load.Add(new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero), 40);
+load.Add(new DateTimeOffset(2026, 3, 1, 12, 20, 0, TimeSpan.Zero), 70);
+
+var recent = new ChartModel();
+ChartSeries series = recent.Add(ChartKind.Line, null, load);
+if (load.Latest is { } newest) {
+    recent.XAxis.Maximum = TimeSeries.ToSeconds(newest);
+    recent.XAxis.Minimum = TimeSeries.ToSeconds(newest.AddMinutes(-10));
+}
+```
+
+A series can also change its `Kind`, such as `series.Kind = ChartKind.Bars`; the next update draws it so.
+
 The other series read your own arrays. Write new values into the array you gave, or give another with `SetValues`, and call `Update`.
 
 One thread at a time may change a chart, update its view and draw its scene.
@@ -158,6 +175,23 @@ It prints:
 ```text
 Series 0, value 1: 30
 orders, Tue: 30
+```
+
+`HitTest` needs the pointer to be near a point. For a tooltip that follows the pointer all over the plot, `NearestByX` finds the value nearest
+along the X axis, however far above or below it the pointer is:
+
+```csharp
+var chart = new ChartModel();
+chart.Add(ChartKind.Line, "load", [3, 8, 5]);
+ChartView view = chart.Arrange(new ChartOptions { Width = 400, Height = 300 });
+if (view.NearestByX(new Vector2(200, 200)) is { } nearest)
+    Console.WriteLine(view.Describe(nearest));
+```
+
+It prints:
+
+```text
+load, 1: 8
 ```
 
 What a hit says:

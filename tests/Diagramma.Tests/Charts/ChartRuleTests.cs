@@ -42,12 +42,83 @@ public sealed partial class ChartRuleTests {
             foreach ((int width, int height) in new[] { (640, 400), (0, 0) }) {
                 ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height, Theme = theme });
                 var drawn = new Drawn(theme.Background, view.Texts.Size) {
-                    // The cells of a map are as strong as their values, and the quarters are the ground of a quadrant.
-                    Ground = kind is "Heatmap" or "Quadrant", Frame = kind == "Quadrant" ? theme.QuadrantInternalBorder ?? theme.PrimaryBorder ?? theme.NodeStroke : null,
+                    // The cells of a map are as strong as their values, and the quarters are the ground of a quadrant; both have rules of their own.
+                    Ground = kind == "Heatmap" ? new Vector2(2) : kind == "Quadrant" ? new Vector2(16) : null,
                 };
                 view.Scene.Draw(new RasterOptions(), ref drawn);
                 Assert.True(drawn.Faults.Count == 0, $"{(theme.IsDark == true ? "dark" : "light")} {width}x{height}: {string.Join("; ", drawn.Faults.Distinct().Take(6))}");
             }
+    }
+
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(24f)]
+    [InlineData(64f)]
+    public void AThickLinesCorners_StayOnTheCanvas(float width) {
+        foreach (PlotKind kind in new[] { PlotKind.Line, PlotKind.Step, PlotKind.Area, PlotKind.Radar })
+            foreach (bool horizontal in new[] { false, true }) {
+                if (horizontal && kind == PlotKind.Radar)
+                    continue;
+                var series = new ChartSeries(ChartData.From(new double[] { 9, 1, 9, 0, 8, 1 }), kind) { Color = 0x0000c0, LineWidth = width };
+                ChartView view = new ChartModel { Horizontal = horizontal, Plots = { series } }.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = DiagramTheme.Mermaid13 });
+                var drawn = new Drawn(DiagramTheme.Mermaid13.Background, view.Texts.Size);
+                view.Scene.Draw(new RasterOptions(), ref drawn);
+                Assert.True(drawn.Faults.Count == 0, $"{kind} {horizontal}: {string.Join("; ", drawn.Faults.Take(4))}");
+            }
+    }
+
+    public static TheoryData<bool, bool> Themes() => new() { { false, false }, { false, true }, { true, false }, { true, true } };
+
+    private static DiagramTheme Theme(bool classic, bool dark) =>
+        classic ? dark ? DiagramTheme.ClassicDark : DiagramTheme.Classic : dark ? DiagramTheme.Mermaid13Dark : DiagramTheme.Mermaid13;
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public void AHeatmap_IsCoveredByCells_AsStrongAsTheirValues(bool classic, bool dark) {
+        DiagramTheme theme = Theme(classic, dark);
+        double[][] rows = [[0, 7, 3, 10], [5, 1, 9, 2], [4, 8, 6, 11]];
+        var model = new ChartModel();
+        foreach (double[] row in rows)
+            model.Plots.Add(new ChartSeries(ChartData.From(row), PlotKind.Heatmap, "r" + model.Plots.Count));
+        ChartView view = model.Arrange(new ChartSettings { Width = 480, Height = 300, Theme = theme });
+        var drawn = new Drawn(theme.Background, view.Texts.Size) { Ground = new(16) };
+        view.Scene.Draw(new RasterOptions(), ref drawn);
+
+        var cells = drawn.Fills.FindAll(fill => Vector2.Clamp(fill.Min, view.Plot.Min, view.Plot.Max) == fill.Min && Vector2.Clamp(fill.Max, view.Plot.Min, view.Plot.Max) == fill.Max);
+        Assert.Equal(12, cells.Count);
+        Vector2 plot = view.Plot.Max - view.Plot.Min;
+        Assert.InRange(cells.Sum(static cell => (cell.Max.X - cell.Min.X) * (cell.Max.Y - cell.Min.Y)), plot.X * plot.Y * 0.95f, plot.X * plot.Y * 1.001f);
+        // Lighter or darker all the way with the value, so it reads without its hues; the ends are far apart.
+        double[] light = [.. cells.OrderBy(cell => view.HitTest((cell.Min + cell.Max) / 2)!.Value.Y).Select(static cell => PixelChart.Luminance(cell.Rgb))];
+        Assert.True(light.SequenceEqual(light.Order()) || light.SequenceEqual(light.OrderDescending()), string.Join(" ", light));
+        Assert.True((Math.Max(light[0], light[^1]) + 0.05) / (Math.Min(light[0], light[^1]) + 0.05) >= 3, $"{light[0]} to {light[^1]}");
+    }
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public void AQuadrant_IsFourQuartersInAFrame_WithPointsThatAreSeenOnThem(bool classic, bool dark) {
+        DiagramTheme theme = Theme(classic, dark);
+        ChartView view = new ChartModel { Content = Content("Quadrant", false) }.Arrange(new ChartSettings { Width = 480, Height = 400, Theme = theme });
+        var drawn = new Drawn(theme.Background, view.Texts.Size) { Ground = new(16) };
+        view.Scene.Draw(new RasterOptions(), ref drawn);
+
+        var quarters = drawn.Fills.FindAll(static fill => fill.Max.X - fill.Min.X > 60 && fill.Max.Y - fill.Min.Y > 60);
+        Assert.Equal(4, quarters.Count);
+        Vector2 low = quarters.Aggregate(quarters[0].Min, static (at, fill) => Vector2.Min(at, fill.Min)), high = quarters.Aggregate(quarters[0].Max, static (at, fill) => Vector2.Max(at, fill.Max));
+        Assert.Equal((high.X - low.X) * (high.Y - low.Y), quarters.Sum(static fill => (fill.Max.X - fill.Min.X) * (fill.Max.Y - fill.Min.Y)), 1f);
+        // The frame goes round them, and both lines between them run from side to side.
+        Assert.Contains(drawn.Marks, mark => Near(mark.Min, low) && Near(mark.Max, high));
+        Vector2 middle = (low + high) / 2;
+        Assert.Contains(drawn.Marks, mark => Near(mark.Min, new(middle.X, low.Y)) && Near(mark.Max, new(middle.X, high.Y)));
+        Assert.Contains(drawn.Marks, mark => Near(mark.Min, new(low.X, middle.Y)) && Near(mark.Max, new(high.X, middle.Y)));
+        foreach ((Vector2 min, Vector2 max, int rgb) in drawn.Marks) {
+            foreach (var quarter in quarters) {
+                if (min.X < quarter.Max.X && max.X > quarter.Min.X && min.Y < quarter.Max.Y && max.Y > quarter.Min.Y)
+                    Assert.True(PixelChart.ContrastRatio(rgb, quarter.Rgb) >= 2.95, $"#{rgb:x6} on #{quarter.Rgb:x6}");
+            }
+        }
+
+        static bool Near(Vector2 a, Vector2 b) => Vector2.Distance(a, b) < 3;
     }
 
     [Theory]
@@ -412,8 +483,9 @@ public sealed partial class ChartRuleTests {
         internal List<string> Faults { get; } = [];
         /// <summary>The boxes of all strong lines, with their width, and of the round fills.</summary>
         internal List<(Vector2 Min, Vector2 Max, int Rgb)> Marks { get; } = [];
-        internal bool Ground { get; init; }
-        internal int? Frame { get; init; }
+        /// <summary>Fills this large and larger are what is drawn on, in maps and quadrants.</summary>
+        internal Vector2? Ground { get; init; }
+        internal List<(Vector2 Min, Vector2 Max, int Rgb)> Fills { get; } = [];
 
         public bool SupportsGradientFills => true;
 
@@ -424,13 +496,14 @@ public sealed partial class ChartRuleTests {
 
         private void Fill(Vector2 min, Vector2 max, Func<Vector2, bool> holds, RgbaColor from, RgbaColor to) {
             Inside(min, max, "a fill");
+            Fills.Add((min, max, from.Rgb));
             _fills.Add((min, max, holds, from, to));
         }
 
         private void Stroke(Vector2 min, Vector2 max, in GeometryStroke stroke) {
             Inside(min - new Vector2(stroke.Width / 2), max + new Vector2(stroke.Width / 2), "a line");
             // The grid and quiet rules are to be faint.
-            if (stroke.Ink.Alpha <= PixelChart.Quiet.Alpha || stroke.Ink.Rgb == Frame)
+            if (stroke.Ink.Alpha <= PixelChart.Quiet.Alpha)
                 return;
             _outlines.Add((min, max));
             Marks.Add((min - new Vector2(stroke.Width / 2), max + new Vector2(stroke.Width / 2), stroke.Ink.Rgb));
@@ -479,6 +552,23 @@ public sealed partial class ChartRuleTests {
         public void StrokePolyline(scoped ReadOnlySpan<Vector2> points, bool closed, in GeometryStroke stroke) {
             (Vector2 min, Vector2 max) = Bounds(points);
             Stroke(min, max, stroke);
+            if (stroke.Join == StrokeJoin.Miter && stroke.Ink.Alpha > PixelChart.Quiet.Alpha)
+                Miters(points, closed, stroke.Width);
+        }
+
+        // A sharp corner of a miter join reaches further than half the stroke: by as much over the sine of half its angle, up to four times.
+        private void Miters(scoped ReadOnlySpan<Vector2> points, bool closed, float width) {
+            for (int i = closed ? 0 : 1; i < points.Length - (closed ? 0 : 1); i++) {
+                Vector2 a = points[(i + points.Length - 1) % points.Length], at = points[i], b = points[(i + 1) % points.Length];
+                if (a == at || b == at)
+                    continue;
+                Vector2 bisector = Vector2.Normalize(at - a) + Vector2.Normalize(at - b);
+                float sine = MathF.Sqrt(MathF.Max(0, (1 - Vector2.Dot(Vector2.Normalize(a - at), Vector2.Normalize(b - at))) / 2));
+                if (bisector.Length() < 0.01f || sine < 0.25f)
+                    continue;
+                Vector2 tip = at + (Vector2.Normalize(bisector) * (width / 2 / sine));
+                Inside(tip, tip, "a corner");
+            }
         }
 
         // The curves drawn here bend within their ends' box, or their control points are on the canvas too.
@@ -525,7 +615,7 @@ public sealed partial class ChartRuleTests {
         public void EndFrame() {
             foreach ((Vector2 min, Vector2 max, _, RgbaColor from, RgbaColor to) in _fills) {
                 // Bands, tracks and backings are to be faint, and a cell of a map is as strong as its value.
-                if (Ground || !from.IsOpaque || !to.IsOpaque || from.Rgb == page)
+                if ((Ground is { } large && max.X - min.X >= large.X && max.Y - min.Y >= large.Y) || !from.IsOpaque || !to.IsOpaque || from.Rgb == page)
                     continue;
                 double contrast = Math.Min(PixelChart.ContrastRatio(from.Rgb, page), PixelChart.ContrastRatio(to.Rgb, page));
                 if (contrast < 2.95 && !Outlined(min, max))

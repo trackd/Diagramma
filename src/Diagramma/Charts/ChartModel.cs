@@ -255,7 +255,7 @@ public sealed class ChartModel {
     /// <param name="values">The values. <see cref="double.NaN"/> is a gap.</param>
     /// <returns>The series, to change it.</returns>
     /// <exception cref="ArgumentException">The series does not fit the chart; the message says how.</exception>
-    public ChartSeries Add(ChartKind kind, string? name, double[] values) => Add(Plot(kind), name, null, null, values);
+    public ChartSeries Add(ChartKind kind, string? name, double[] values) => Add(Engine(kind, nameof(kind)), name, null, null, values);
 
     /// <summary>Adds a series with each value at an X coordinate.</summary>
     /// <param name="kind">How the series is drawn; not a histogram, whose values have no coordinates.</param>
@@ -267,7 +267,7 @@ public sealed class ChartModel {
     /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/exception"/>
     public ChartSeries Add(ChartKind kind, string? name, double[] x, double[] values) {
         ArgumentNullException.ThrowIfNull(x);
-        return Add(Plot(kind), name, x, null, values);
+        return Add(Engine(kind, nameof(kind)), name, x, null, values);
     }
 
     /// <summary>Adds a series with each value at a time.</summary>
@@ -280,7 +280,7 @@ public sealed class ChartModel {
     /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/exception"/>
     public ChartSeries Add(ChartKind kind, string? name, DateTimeOffset[] times, double[] values) {
         ArgumentNullException.ThrowIfNull(times);
-        return Add(Plot(kind), name, null, times, values);
+        return Add(Engine(kind, nameof(kind)), name, null, times, values);
     }
 
     /// <summary>Adds a series that shows a history: <see cref="ChartView.Update()"/> draws the samples it has by then.</summary>
@@ -295,7 +295,7 @@ public sealed class ChartModel {
     /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/exception"/>
     public ChartSeries Add(ChartKind kind, string? name, TimeSeries history) {
         ArgumentNullException.ThrowIfNull(history);
-        PlotKind plot = Plot(kind);
+        PlotKind plot = Engine(kind, nameof(kind));
         CheckKind(plot);
         var series = new ChartSeries(history, plot, Text(name), this);
         CheckTimes(series, true, nameof(history));
@@ -312,31 +312,46 @@ public sealed class ChartModel {
     }
 
     // The engine's order is its own, so another public kind can be added at the end of the enum.
-    private static PlotKind Plot(ChartKind kind) => kind switch {
+    internal static PlotKind Engine(ChartKind kind, string parameter) => kind switch {
         ChartKind.Line => PlotKind.Line,
         ChartKind.Area => PlotKind.Area,
         ChartKind.Bars => PlotKind.Bars,
         ChartKind.Step => PlotKind.Step,
         ChartKind.Scatter => PlotKind.Scatter,
         ChartKind.Histogram => PlotKind.Histogram,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such chart kind."),
+        _ => throw new ArgumentOutOfRangeException(parameter, kind, "There is no such chart kind."),
+    };
+
+    /// <summary>The public kind of an engine's, or null where there is none.</summary>
+    internal static ChartKind? Public(PlotKind plot) => plot switch {
+        PlotKind.Line => ChartKind.Line,
+        PlotKind.Area => ChartKind.Area,
+        PlotKind.Bars => ChartKind.Bars,
+        PlotKind.Step => ChartKind.Step,
+        PlotKind.Scatter => ChartKind.Scatter,
+        PlotKind.Histogram => ChartKind.Histogram,
+        _ => null,
     };
 
     private void CheckKind(PlotKind kind) {
         foreach (ChartSeries other in Plots) {
-            if (other.Kind == PlotKind.Pie)
+            if (other.Plot == PlotKind.Pie)
                 throw new ArgumentException("A pie has one series; make another chart.", nameof(kind));
-            if (other.Kind == PlotKind.Histogram != (kind == PlotKind.Histogram))
+            if (other.Plot == PlotKind.Histogram != (kind == PlotKind.Histogram))
                 throw new ArgumentException("A histogram shares a chart only with histograms.", nameof(kind));
         }
     }
 
     /// <summary>One axis cannot show times and numbers. A histogram's shows neither.</summary>
     internal void CheckTimes(ChartSeries series, bool times, string parameter) {
-        if (series.Kind == PlotKind.Histogram)
-            return;
+        if (series.Plot != PlotKind.Histogram)
+            CheckAxis(series, times, parameter);
+    }
+
+    /// <summary><see cref="CheckTimes"/> for a series that is to be on the X axis, whatever it is now.</summary>
+    internal void CheckAxis(ChartSeries series, bool times, string parameter) {
         foreach (ChartSeries other in Plots) {
-            if (other != series && other.Data.HasTimes != times)
+            if (other != series && other.Plot != PlotKind.Histogram && other.Data.HasTimes != times)
                 throw new ArgumentException("Series with times and series without cannot share a chart.", parameter);
         }
     }

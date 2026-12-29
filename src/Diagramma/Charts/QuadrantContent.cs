@@ -166,9 +166,9 @@ internal sealed class QuadrantContent : ChartContent {
         }
         if (HasLook || chart.Options.Theme is not null) {
             DiagramTheme? theme = chart.Options.Theme;
-            chart.Outline(left, top, half * 2, halfHeight * 2, theme?.QuadrantExternalBorder ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground, metrics?.ExternalBorderWidth * 0.8f ?? 1.6f);
+            chart.Outline(left, top, half * 2, halfHeight * 2, Border(theme?.QuadrantExternalBorder), metrics?.ExternalBorderWidth * 0.8f ?? 1.6f);
             // Unset, both borders are primaryBorderColor (diagram-quadrant theme/table.ts): classic #c7c7f1, forest #abb594, neutral #d4d4d4.
-            int stroke = theme?.QuadrantInternalBorder ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground;
+            int stroke = Border(theme?.QuadrantInternalBorder);
             chart.Scene.StrokeLine(new(left + half, top), new(left + half, top + (halfHeight * 2)), stroke, metrics?.InternalBorderWidth * 0.8f ?? 0.8f);
             chart.Scene.StrokeLine(new(left, top + halfHeight), new(left + (half * 2), top + halfHeight), stroke, metrics?.InternalBorderWidth * 0.8f ?? 0.8f);
         }
@@ -303,6 +303,18 @@ internal sealed class QuadrantContent : ChartContent {
                     return false;
             }
             return true;
+        }
+
+        // A host's borders are seen on the page and on the quarters.
+        int Border(int? own) {
+            DiagramTheme? theme = chart.Options.Theme;
+            int color = own ?? theme?.PrimaryBorder ?? theme?.NodeStroke ?? PixelScene.Foreground;
+            if (HasLook || theme is null)
+                return color;
+            color = MarkStyle.Visible(color, theme.Background, keepHue: true);
+            for (int i = 0; i < 4 && theme.QuadrantFills is { } fills; i++)
+                color = MarkStyle.Visible(color, fills[i], keepHue: true);
+            return color;
         }
 
         bool Free(float x, float y, Vector2 size) {

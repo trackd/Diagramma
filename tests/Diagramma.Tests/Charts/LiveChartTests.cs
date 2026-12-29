@@ -220,7 +220,7 @@ public sealed class LiveChartTests {
             string marked = Svg(view);
             view.Mark();
             foreach (ChartSeries series in model.Plots)
-                (series.Kind, series.Visible) = (series.Kind == PlotKind.Pie ? PlotKind.Line : PlotKind.Pie, !series.Visible);
+                (series.Plot, series.Visible) = (series.Plot == PlotKind.Pie ? PlotKind.Line : PlotKind.Pie, !series.Visible);
             (model.Horizontal, model.InnerRadius, model.Content, model.Stacking, model.XAxis.Scale) = (!model.Horizontal, 0.9f, null, ChartStacking.Percent, ChartScale.Logarithmic);
             model.YAxis.Scale = model.YAxis.Scale == ChartScale.Linear ? ChartScale.Logarithmic : ChartScale.Linear;
             model.Plots.Clear();
