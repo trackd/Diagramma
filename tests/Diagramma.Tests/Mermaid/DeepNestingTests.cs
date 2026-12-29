@@ -236,7 +236,7 @@ public sealed class DeepNestingTests {
             else
                 view.Update();
         }
-        catch (ArgumentException) {
+        catch (InvalidOperationException) {
             refused++;
         }
         return new ImageRenderer().RenderSvg(Model(5).Arrange().Scene) == known ? null : "What follows is drawn otherwise.";

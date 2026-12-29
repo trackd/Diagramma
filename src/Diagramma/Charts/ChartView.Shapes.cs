@@ -20,17 +20,17 @@ public sealed partial class ChartView {
     private List<(int Column, double From, double To, int Point, bool Yang, bool Joint)> _kagi = [];
 
     /// <summary>Viridis, from dark to light.</summary>
-    private static ReadOnlySpan<int> Heat => [0x440154, 0x414487, 0x2a788e, 0x22a884, 0x7ad151, 0xfde725];
+    private static readonly int[] s_heat = [0x440154, 0x414487, 0x2a788e, 0x22a884, 0x7ad151, 0xfde725];
 
     private static bool IsShaped(PlotKind kind) => kind is PlotKind.Heatmap or PlotKind.Marimekko or PlotKind.Kagi;
 
     /// <summary>The color of a part of a scale from 0 to 1.</summary>
     private int HeatColor(double part) {
         IReadOnlyList<int>? own = _model.HeatColors is { Count: > 0 } set ? set : null;
-        int last = (own?.Count ?? Heat.Length) - 1;
+        int last = (own?.Count ?? s_heat.Length) - 1;
         double at = Math.Clamp(part, 0, 1) * last;
         int low = Math.Min((int)at, last), high = Math.Min(low + 1, last);
-        (low, high) = own is null ? (Heat[low], Heat[high]) : (own[low], own[high]);
+        (low, high) = own is null ? (s_heat[low], s_heat[high]) : (own[low], own[high]);
         double mix = at - Math.Min((int)at, last);
         int result = 0;
         for (int shift = 16; shift >= 0; shift -= 8)
