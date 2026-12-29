@@ -6,8 +6,9 @@ diagram: quotes, brackets and line breaks are drawn as they are.
 All builders start at `MermaidDiagram`: `Flowchart`, `Swimlane`, `Sequence`, `ClassDiagram`, `StateDiagram`, `EntityDiagram`,
 `Block`, `Architecture`, `Requirements`, `C4`, `UseCase`, `Agentflow`, `Gantt`, `Timeline`, `Journey`, `Kanban`, `GitGraph`,
 `EventModeling`, `ZenUml`, `Mindmap`, `TreeView`, `Treemap`, `Ishikawa`, `PieChart`, `XyChart`, `Quadrant`, `Radar`,
-`Sankey`, `Packet`, `Venn`, `Cynefin`, `Wardley`, `Railroad` and `Json`. The folder
-[samples/diagrams](https://github.com/trackd/diagramma/tree/main/samples/diagrams) has a small program for each type, which
+`Sankey`, `Packet`, `Venn`, `Cynefin`, `Wardley`, `Railroad` and `Json`. **[A short example of each type](builder-examples.md)** is the
+quickest way in: copy the one you need. The folder
+[samples/diagrams](https://github.com/trackd/diagramma/tree/main/samples/diagrams) has a larger program for each type, which
 `dotnet run` starts as it is. The [editor](editor.md) also turns Mermaid text into a C# program.
 
 To write a diagram that lives in a document, use a builder. To draw data, above all data that changes, use a
@@ -35,7 +36,7 @@ Pay --> Ship
 
 | I have | Use |
 |---|---|
-| steps in a row | `Path("Cart", "Pay", "Ship")` on a flowchart or a state diagram |
+| steps in a row | `Path("Cart", "Pay", "Ship")` on a flowchart, a state diagram or an agentflow |
 | a list of objects | the call in the plural: `Nodes(items, item => item.Name)`, `Edges(…)`, `Cards(…)`, `Slices(…)` |
 | a tree | `Topics(items, item => item.Name, item => item.Children)` on a mindmap; `Entries` and `Causes` do the same |
 | C# types | `ClassDiagram().Type<Order>()` |
@@ -76,8 +77,8 @@ Three rules hold for every type:
 - **Every call returns the builder you called.** So the next line can add anything.
 - **What stands inside something else goes into a lambda.**
 
-`Path` is the one call that adds names that are not there yet. With the others you can connect two things before you have added them. If a name is still missing when you write the diagram, you get an error
-that suggests the closest name.
+`Path` is the one call that adds names that are not there yet. With the others you can connect two things before you have added
+them. If a name is still missing when you write the diagram, you get an error that suggests the closest name.
 
 ## With `if` and loops
 

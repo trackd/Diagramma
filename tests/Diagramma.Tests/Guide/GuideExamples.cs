@@ -20,7 +20,7 @@ namespace Diagramma.Tests.Guide;
 /// The C# examples of the pages in docs/guide. Each stands between two marks, runs here, and is on its page word for word; what it
 /// writes is the output that the page shows (<see cref="GuidePageTests"/>). To change an example, change it here and on the page.
 /// </summary>
-public sealed class GuideExamples : IDisposable {
+public sealed partial class GuideExamples : IDisposable {
     // What the examples write to is this test's own, not the process's console or disk.
 #pragma warning disable IDE1006 // Named as what an example calls.
     private readonly StringWriter Console = new() { NewLine = "\n" };

@@ -77,12 +77,12 @@ the diagram's `ascii.charset` setting, or else Unicode. A drawing wider than
 
 ## Builders
 
-`MermaidDiagram.Flowchart`, `Sequence`, `ClassDiagram`, `StateDiagram`,
-`EntityDiagram`, `Gantt`, `PieChart` and `XyChart` build diagrams in code. They
+`MermaidDiagram` has a builder for every diagram type: `Flowchart`, `Sequence`, `ClassDiagram`, `C4`, `Gantt`, `Mindmap`, `Wardley` and the rest. They
 take your collections, work in one chain or with `if` and loops, and accept
 `MermaidSettings` (theme, theme variables, font, curve), which are written as
 front matter so mermaid.js shows the same look. See
-[Build diagrams in C#](https://github.com/trackd/diagramma/blob/main/docs/guide/builders.md) and `samples/GenerateMermaid.cs`.
+[Build diagrams in C#](https://github.com/trackd/diagramma/blob/main/docs/guide/builders.md),
+[a short example of each type](https://github.com/trackd/diagramma/blob/main/docs/guide/builder-examples.md) and the programs in `samples/diagrams`.
 
 `ChartModel` draws charts of your own data without Mermaid, also while the data changes. See
 [Charts from data](https://github.com/trackd/diagramma/blob/main/docs/guide/charts.md) and `samples/LiveChart.cs`.

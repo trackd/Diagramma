@@ -37,6 +37,7 @@ Not supported yet: math in labels, and the hand-drawn look.
 - [Getting started](getting-started.md): draw your first diagram and read its errors.
 - [The C# API](csharp-api.md): the calls, their settings, and messages.
 - [Build diagrams in C#](builders.md): make a diagram from your own code and data.
+- [A short example of each type](builder-examples.md): copy a few lines of C# and go on from there.
 - [Charts from data](charts.md): lines, bars, points, histograms and pies of your numbers, also live.
 - [Themes](themes.md): colours, dark pages, and your own look.
 - [Output formats](output-formats.md): SVG, PNG, pictures in a terminal, and text.

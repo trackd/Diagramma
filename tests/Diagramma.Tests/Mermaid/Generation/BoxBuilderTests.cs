@@ -456,6 +456,24 @@ public sealed class BoxBuilderTests {
     }
 
     [Fact]
+    public void Agentflows_ConnectAPathAndAddItsTasks() {
+        var diagram = MermaidDiagram.Agentflow().Input("Question");
+        diagram.InFlow("Agent").Tool("Search").Path("Question", "Search", "Think").Path("Think", "Search");
+        Assert.Equal("""
+            agentflow TB
+            Question@{ shape: input }
+            flow Agent["Agent"]
+              Search@{ shape: tool }
+              Think@{ shape: task }
+            end
+            Question --> Search
+            Search --> Think
+            Think --> Search
+
+            """, diagram.ToMermaid(), ignoreLineEndingDifferences: true);
+    }
+
+    [Fact]
     public void Agentflows_RefuseWhatMermaidCannotDraw() {
         var diagram = MermaidDiagram.Agentflow().Task("a").Flow("f", flow => flow.Task("b"));
         Assert.Throws<ArgumentException>(() => diagram.Tool("a"));

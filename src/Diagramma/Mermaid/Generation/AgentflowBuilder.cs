@@ -267,6 +267,23 @@ public sealed class AgentflowBuilder : MermaidBuilder {
     /// <param name="style">The colour and width of its line, and the colour of its text.</param>
     public AgentflowBuilder Consults(string from, string to, MermaidLabel label = default, int length = 1, MermaidStyle style = default) => Line(from, to, label, new() { Line = FlowchartEdgeStroke.Dotted, End = FlowchartArrowHead.None, Length = length, Style = style });
 
+    /// <summary>Connects steps one after the other: <c>Path("Read", "Think", "Answer")</c> is an edge from Read to Think and one from Think to Answer.</summary>
+    /// <param name="names">
+    /// The names of steps, connectors or flows. This is the one call that adds what is not there yet: such a name becomes a task here
+    /// that shows its name. What is there already stays as it is.
+    /// </param>
+    public AgentflowBuilder Path(params ReadOnlySpan<string> names) {
+        string? last = null;
+        foreach (string name in names) {
+            if ((Source.Names.Use(name).State & NameState.Declared) == 0)
+                Task(name);
+            if (last is not null)
+                Edge(last, name);
+            last = name;
+        }
+        return this;
+    }
+
     /// <summary>Adds an edge for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="from">The name of what an item's edge leaves.</param>

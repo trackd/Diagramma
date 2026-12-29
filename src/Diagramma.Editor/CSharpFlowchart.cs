@@ -63,10 +63,7 @@ internal class CSharpFlowchart(SourceModel model, CSharpCode code) : CSharpDiagr
 
     /// <summary>Whether the edge is an arrow without a text.</summary>
     private bool IsPlain(Link link, Dictionary<int, string> styles) =>
-        HasPath && _edges.ContainsKey(link.Node) && !styles.ContainsKey(link.Index) && link.Node.As<FlowchartEdge>() is var edge && (!edge.HasLabel || edge.Label.IsEmpty) && Look(edge) == default;
-
-    /// <summary>Whether the builder has a call for arrows in a row.</summary>
-    protected virtual bool HasPath => true;
+        _edges.ContainsKey(link.Node) && !styles.ContainsKey(link.Index) && link.Node.As<FlowchartEdge>() is var edge && (!edge.HasLabel || edge.Label.IsEmpty) && Look(edge) == default;
 
     protected virtual void Elements() => Elements(Model.Diagram);
 

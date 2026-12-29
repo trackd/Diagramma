@@ -12,8 +12,6 @@ internal sealed class CSharpAgentflow(SourceModel model, CSharpCode code) : CSha
 
     protected override string Factory => $"{CSharpNames.Agentflow}({Direction()})";
 
-    protected override bool HasPath => false;
-
     protected override string Declare(List<string> names, Func<int, string> label) {
         AgentflowBuilder builder = MermaidDiagram.Agentflow();
         for (int i = 0; i < names.Count; i++)

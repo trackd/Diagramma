@@ -17,6 +17,7 @@ Diagramma.Charts.ChartAxis.Unit.set -> void
 Diagramma.Charts.ChartHit
 Diagramma.Charts.ChartHit.ChartHit() -> void
 Diagramma.Charts.ChartHit.Equals(Diagramma.Charts.ChartHit other) -> bool
+Diagramma.Mermaid.AgentflowBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
 Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
 Diagramma.Imaging.ImageRenderer.RenderSvg(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
