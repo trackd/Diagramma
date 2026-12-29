@@ -169,6 +169,7 @@ if (isPreview) {
         await allSent();
         vscode.postMessage({ kind: isSave ? 'saveDocument' : key === 'y' || event.shiftKey ? 'redo' : 'undo' });
     }, { capture: true });
+    editor.openCSharp = text => vscode.postMessage({ kind: 'openCSharp', text });
     // A page in VS Code has no downloads.
     editor.addEventListener('save', event => {
         event.preventDefault();

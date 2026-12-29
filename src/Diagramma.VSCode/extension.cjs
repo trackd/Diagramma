@@ -236,6 +236,12 @@ class Place {
     after(text, source) { return diagramsOf({ languageId: this.#document.languageId, uri: this.#document.uri, getText: () => text })[this.index]?.source === source ? text : null; }
 }
 
+/** The program that builds a diagram, as a new C# file beside the drawing. */
+async function openCSharp(content) {
+    const document = await vscode.workspace.openTextDocument({ language: 'csharp', content });
+    await vscode.window.showTextDocument(document, { viewColumn: vscode.ViewColumn.Beside, preview: false });
+}
+
 /** The whole editor for a .mmd file or for one block of Markdown. The document is VS Code's: undo, saving and what is not saved yet are as in the text editor. */
 class Designer {
     #assets; #engine; #lines = new Map(); #places = new Map();
@@ -290,6 +296,7 @@ class Designer {
             if (message.kind === 'edit') return edit(message);
             if (message.kind === 'saveDocument') return document.save();
             if (message.kind === 'undo' || message.kind === 'redo') return vscode.commands.executeCommand(message.kind);
+            if (message.kind === 'openCSharp') return openCSharp(message.text);
             if (message.kind === 'save') return saveFile(document, message.name, message.data);
         });
         const changes = vscode.workspace.onDidChangeTextDocument(event => {
@@ -394,6 +401,14 @@ const exportsOf = engine => {
         return svg;
     };
     const save = async (document, name, data) => { if (await saveFile(document, name, data)) said(`${posix.extname(name).slice(1).toUpperCase()} saved`); };
+    // The C#, and what the builders have no call for.
+    const csharp = async (source, take, done) => {
+        await draw(source);
+        const { code, notes } = JSON.parse(await engine.call('csharp', [source]));
+        await take(code);
+        said(done);
+        if (notes.length) void vscode.window.showInformationMessage(`Diagramma: ${done}. ${notes.join(' ')}`);
+    };
     return {
         async exportSvg({ document, source, name }) { await save(document, `${name}.svg`, await draw(source)); },
         async exportPng({ document, source, name }) {
@@ -414,14 +429,8 @@ const exportsOf = engine => {
             await vscode.env.clipboard.writeText(await engine.call('text', [source, 100, false]));
             said('terminal text copied');
         },
-        async copyCSharp({ source }) {
-            await draw(source);
-            const { code, notes } = JSON.parse(await engine.call('csharp', [source]));
-            await vscode.env.clipboard.writeText(code);
-            said('C# copied');
-            // What the builders have no call for.
-            if (notes.length) void vscode.window.showInformationMessage(`Diagramma: C# copied. ${notes.join(' ')}`);
-        },
+        copyCSharp: ({ source }) => csharp(source, code => vscode.env.clipboard.writeText(code), 'C# copied'),
+        openCSharp: ({ source }) => csharp(source, openCSharp, 'C# opened'),
     };
 };
 

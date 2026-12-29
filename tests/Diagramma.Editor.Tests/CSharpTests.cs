@@ -30,6 +30,12 @@ public sealed partial class CSharpTests {
         ["venn features 0"] = ("missing: Region     A  Two words  C  Size             Text; added: Region     A  Two_words  C  Size             Text", "The text output names a set in the head of its table by its id, which has no blank in the program."),
     };
 
+    /// <summary>With these two lines <c>dotnet run</c> takes the file as it is. The version is the one of this build.</summary>
+    private static readonly string Head = $"#:property TargetFramework=net10.0\n#:package Diagramma@{typeof(DiagramEditor).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0]}\n\n";
+
+    /// <summary>As <c>dotnet run</c> reads a file.</summary>
+    private static readonly CSharpParseOptions AsFile = new CSharpParseOptions(LanguageVersion.Preview).WithFeatures([new("FileBasedProgram", "true")]);
+
     private sealed record Program(string Name, string Type, string Source, string Code, string[] Notes) {
         public Func<string>? Run { get; set; }
     }
@@ -125,11 +131,12 @@ public sealed partial class CSharpTests {
               class web-1 hot
               style db fill:gold
             """;
-        const string Expected = """"
+        string expected = Head + """"
             using Diagramma.Mermaid;
             using Diagramma.Mermaid.Diagrams.Flowchart;
             using Diagramma.Mermaid.Syntax;
 
+            // Save as a .cs file and run with dotnet run --file <file.cs>.
             var diagram = MermaidDiagram.Flowchart(DiagramDirection.LeftToRight)
                 .Settings(new MermaidSettings { Theme = MermaidTheme.Forest })
                 .Title("Orders")
@@ -151,7 +158,7 @@ public sealed partial class CSharpTests {
             """";
         using var engine = new EditorEngine();
         using var answer = JsonDocument.Parse(engine.CSharp(Source.Replace("SAY", "Say #quot;hi#quot; now", StringComparison.Ordinal)));
-        Assert.Equal(Expected, answer.RootElement.GetProperty("code").GetString());
+        Assert.Equal(expected, answer.RootElement.GetProperty("code").GetString());
         Assert.Equal("The builders have no call for classDef and class: Raw has them.", Assert.Single(answer.RootElement.GetProperty("notes").EnumerateArray()).GetString());
     }
 
@@ -160,9 +167,10 @@ public sealed partial class CSharpTests {
     public void Program_KeepsCommentsAndNamesLongParts() {
         string steps = string.Concat(Enumerable.Range(1, 13).Select(step => $"    s{step}[Step {step}]\n"));
         string source = $"flowchart TD\n  %% how it goes\n  Cart --> Pay --> Ship\n  subgraph Back office\n{steps}  end\n  %% the slow part\n  Pay -->|slip| s1\n  s1 --> s2\n";
-        string expected = $$"""
+        string expected = Head + $$"""
             using Diagramma.Mermaid;
 
+            // Save as a .cs file and run with dotnet run --file <file.cs>.
             var diagram = MermaidDiagram.Flowchart()
                 .Nodes("Cart", "Pay", "Ship");
 
@@ -222,8 +230,8 @@ public sealed partial class CSharpTests {
             foreach (IGrouping<string, string> note in type.SelectMany(program => program.Notes.Distinct()).GroupBy(note => note).OrderByDescending(note => note.Count()).ThenBy(note => note.Key, StringComparer.Ordinal))
                 _ = table.Append(System.Globalization.CultureInfo.InvariantCulture, $"| | {note.Count()} | {note.Key.Replace("|", "\\|", StringComparison.Ordinal)} |\n");
         }
-        const string Head = "|---|---|---|\n";
-        string expected = page[..(page.IndexOf(Head, StringComparison.Ordinal) + Head.Length)] + table;
+        const string Rule = "|---|---|---|\n";
+        string expected = page[..(page.IndexOf(Rule, StringComparison.Ordinal) + Rule.Length)] + table;
         if (Environment.GetEnvironmentVariable("DIAGRAMMA_WRITE_FALLBACKS") == "1")
             File.WriteAllText(path, expected);
         else
@@ -276,9 +284,12 @@ public sealed partial class CSharpTests {
         using var answer = JsonDocument.Parse(json);
         string code = answer.RootElement.GetProperty("code").GetString()!;
         Assert.DoesNotContain(answer.RootElement.GetProperty("notes").EnumerateArray(), note => note.GetString()!.Contains("could not be written", StringComparison.Ordinal));
-        SyntaxTree tree = CSharpSyntaxTree.ParseText(code);
+        if (code.Length > 0)
+            Assert.StartsWith(Head + "using ", code, StringComparison.Ordinal);
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(code, AsFile);
         Microsoft.CodeAnalysis.Diagnostic? fault = tree.GetDiagnostics().FirstOrDefault(fault => fault.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
         Assert.True(fault is null, $"{fault}\n{code}");
+        Assert.Equal(code.Length > 0 ? 2 : 0, tree.GetRoot().DescendantTrivia(descendIntoTrivia: true).Count(trivia => trivia.IsDirective));
         Assert.DoesNotContain(tree.GetRoot().DescendantTokens(), token => token.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.IdentifierToken) && token.ValueText == "Evil");
         return code;
     }
@@ -394,6 +405,8 @@ public sealed partial class CSharpTests {
 
     /// <summary>The program as a method that gives the diagram's source where the program writes its file.</summary>
     private static string Method(string code, int number) {
+        Assert.StartsWith(Head, code, StringComparison.Ordinal);
+        code = code[Head.Length..];
         int body = code.IndexOf("\n\n", StringComparison.Ordinal), end = code.LastIndexOf("File.WriteAllText", StringComparison.Ordinal);
         var text = new StringBuilder("using System; using System.Collections.Generic; using System.IO;\nnamespace P").Append(number).Append(" {\n").Append(code, 0, body);
         text.Append("\nstatic class Program { public static string Run() {\n").Append(code, body, end - body);

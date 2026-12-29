@@ -222,5 +222,8 @@ it('shows the C# of the diagram in the designer, and keeps that view', async () 
     at.write(document, document.getText().replace('Paid', 'Settled'));
     await until(async () => (await code()).includes('.Slice("Settled", 42)'), 'The C# of the new text');
     assert.deepEqual(await page.evaluate(() => window.kept), { codeView: 'csharp' });
+    await page.getByRole('button', { name: 'Open C# in editor' }).click();
+    const program = await until(() => at.documents.find(({ languageId }) => languageId === 'csharp'), 'The C# in an editor');
+    assert.equal(program.getText(), await code());
     assert.deepEqual(at.errors, []);
 });

@@ -73,7 +73,8 @@ export function tokens(line, state) {
     return found;
 }
 
-const sharp = /(\/\/.*)|(\$?@?"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*')|\b(using|var|new|public|static|void|class|return|string|int|true|false|null|await|namespace|with)\b|\b(\d[\w.]*)\b|\b([A-Z]\w*)\b/g;
+// `#:` is what `dotnet run` reads at the top of a file.
+const sharp = /(\/\/.*|^#:.*)|(\$?@?"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*')|\b(using|var|new|public|static|void|class|return|string|int|true|false|null|await|namespace|with)\b|\b(\d[\w.]*)\b|\b([A-Z]\w*)\b/gm;
 const sharpClasses = ['comment', 'string', 'word', 'number', 'type'];
 
 /** C# as DOM nodes. Raw strings (""" … """) keep one colour over their lines. */

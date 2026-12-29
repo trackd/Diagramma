@@ -11,6 +11,7 @@ const icons = {
     trash: 'M3 4.500h10M6 4.500V2.800h4v1.700M4.200 4.500l.6 8.700h6.400l.6-8.700M6.800 7v4M9.200 7v4', pen: 'M3 13l.6-2.800L10.800 3l2.200 2.200-7.200 7.200zM9.300 4.500l2.200 2.200',
     swap: 'M3 5.500h9.500M10 3l2.500 2.500L10 8M13 10.500H3.500M6 8l-2.500 2.500L6 13', group: 'M2.500 4V2.500H4M6.500 2.500h3M12 2.500h1.500V4M13.500 6.500v3M13.500 12v1.500H12M9.500 13.500h-3M4 13.500H2.500V12M2.500 9.500v-3M5.500 6h5v4h-5z',
     connect: 'M2 5.500h4.500v5H2zM6.500 8h5M9.500 5.500L12 8l-2.500 2.500M14 4v8', text: 'M3 4V3h10v1M8 3v10M6 13h4', more: 'M3.500 8h.01M8 8h.01M12.500 8h.01', copy: 'M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3', check: 'M3 8.500l3.300 3.300L13 4.800', code: 'M5.500 4L2 8l3.500 4M10.500 4L14 8l-3.500 4',
+    open: 'M7 3H3v10h10V9M9.500 2.500h4v4M13.500 2.500L7.500 8.500',
     expand: 'M9.500 2.500h4v4M13.500 2.500L9 7M6.500 13.500h-4v-4M2.500 13.500L7 9', actual: 'M3 5.500L5 4v8M11 5.500L13 4v8M8 6.500h.01M8 10h.01',
     drop: 'M8 2.200C10.500 5 12 7.200 12 9.300a4 4 0 0 1-8 0C4 7.200 5.500 5 8 2.200z',
 };
@@ -70,15 +71,42 @@ const other = {
     interface: 'class', enumeration: 'class', abstract: 'class', service: 'class', annotation: 'class', namespace: 'group', history: 'circle',
 };
 
-export function shapePicture(kind) {
-    const key = String(kind).toLowerCase(), node = svg(28, 18);
-    node.append(path(shapes[other[key]] ?? shapes[key] ?? shapes.rect, { 'stroke-width': 1.3, ...(key === 'start' || key === 'sm-circ' || key === 'fork' || key === 'join' ? { fill: 'currentColor' } : {}) }));
+// What the bar offers for the other types: the name of a shape above, or a picture of its own.
+const requirement = 'M4 2h20v14H4zM4 6h20M7 9.500h14M7 12.500h9', frame = 'M3 2h22v14H3zM3 6h22', branch = 'M3 13h22', domains = `${box}M14 3v12M3 9h22`, section = 'M3 3h22M3 7h12v3.500H3zM3 13h18';
+const things = {
+    architecture: { service: 'M6 2h16v14H6zM6 9h16M9 5.500h.01M9 12.500h.01M12 5.500h7M12 12.500h7', disk: 'M5 3h18v12H5zM14 5.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM14 9h.01', internet: 'M14 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM7 9h14M14 2c-4.500 4-4.500 10 0 14M14 2c4.500 4 4.500 10 0 14', junction: 'M4 9h20M14 3v12M14 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' },
+    block: { block: 'rect', space: 'M3 6V3h4M21 3h4v3M25 12v3h-4M7 15H3v-3' },
+    requirement: Object.fromEntries(['requirement', 'functionalRequirement', 'interfaceRequirement', 'performanceRequirement', 'physicalRequirement', 'designConstraint'].map(kind => [kind, requirement])),
+    c4: { System: 'rounded', System_Ext: 'rounded', SystemDb: 'cylinder', ContainerDb: 'cylinder', SystemQueue: 'queue', ContainerQueue: 'queue', Container: frame, Component: 'M7 3h18v12H7zM4 5.500h6V8H4zM4 10h6v2.500H4z', Person_Ext: 'person', Boundary: 'group', System_Boundary: 'group', Enterprise_Boundary: 'group' },
+    usecase: { usecase: 'ellipse', boundary: 'group' },
+    agentflow: { input: 'leanright', action: 'rect', tool: 'subroutine', decision: 'diamond', flow: 'group' },
+    eventmodeling: { ui: 'browser', cmd: 'rect', evt: 'rounded', rmo: 'document', pcr: 'hexagon' },
+    wardley: { component: 'M14 5.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z', anchor: 'text' },
+    sankey: { node: 'M3 2h4v14H3zM7 4c9 0 9 6 18 6M7 13c9 0 9 1.500 18 1.500' },
+    cynefin: { item: 'text', complex: domains, complicated: domains, clear: domains, chaotic: domains, confusion: domains },
+    git: { commit: 'M2 9h8M18 9h8M14 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', branch: `${branch}M7 13c5 0 4-8 9-8h9`, checkout: 'M4 9h18M17 4l5 5-5 5', merge: `${branch}M3 5h8c6 0 5 8 10 8` },
+    gantt: { task: 'M4 6h20v6H4z', milestone: 'choicesmall', section },
+    mindmap: { topic: 'rect', root: 'doublecircle' },
+    kanban: { card: 'rounded', column: 'M8 2h12v14H8zM10.500 5h7M10.500 8.500h7' },
+    timeline: { period: 'M3 12h22M14 12v3M9 3h10v6H9z', event: 'rounded', section }, journey: { task: 'rect', section },
+    ishikawa: { cause: 'M3 13h22M9 4l6 9', problem: 'M3 9h13M16 4h9v10h-9z' },
+    treeview: { entry: 'folder' }, treemap: { part: 'rect', section: `${frame}M14 6v10` },
+    pie: { slice: 'M14 9V2a7 7 0 1 0 7 7zM16.500 6.500V1.500a6 6 0 0 1 5 5z' }, quadrant: { point: 'M4 2v14h21M15 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' },
+    xychart: { bar: 'M4 2v14h21M8 16v-6h3v6M14 16V5h3v11M20 16V8h3v8', line: 'M4 2v14h21M7 12l5-5 4 3 7-6' }, radar: { curve: 'M14 2l9 6-3.500 8h-11L5 8z' },
+    packet: { field: 'M2 5h24v8H2zM8 5v8M20 5v8' }, venn: { set: 'circle', union: 'M10.500 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM17.500 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12z' },
+    railroad: { rule: 'M2 9h5M7 5h14v8H7zM21 9h5' }, json: { member: 'braces' },
+};
+
+export function shapePicture(kind, type = '') {
+    const key = String(kind).toLowerCase(), node = svg(28, 18), own = things[type]?.[kind];
+    node.append(path(shapes[own] ?? own ?? shapes[other[key]] ?? shapes[key] ?? shapes.rect, { 'stroke-width': 1.3, ...(key === 'start' || key === 'sm-circ' || key === 'fork' || key === 'join' ? { fill: 'currentColor' } : {}) }));
     return node;
 }
 
 /** A line as its Mermaid sign shows it: `-->`, `-.->`, `==>`, `--x`, `<|--`, `||--o{` and so on. */
 export function linePicture(sign, type = 'flowchart') {
-    const node = svg(44, 14), text = String(sign);
+    // A word, such as `satisfies` or `Rel`, is an arrow.
+    const word = /^[A-Za-z_]+$/.test(sign), node = svg(44, 14), text = !word ? String(sign) : sign === 'BiRel' ? '<-->' : sign === 'include' || sign === 'extend' ? '-.->' : '-->';
     const dotted = type === 'sequence' ? /--/.test(text) : /\./.test(text), thick = /==/.test(text), hidden = /~~~/.test(text);
     const dash = dotted ? '3 3' : hidden ? '1 4' : null;
     node.append(path('M8 7h28', { 'stroke-width': thick ? 2.600 : 1.400, ...(dash ? { 'stroke-dasharray': dash } : {}) }));

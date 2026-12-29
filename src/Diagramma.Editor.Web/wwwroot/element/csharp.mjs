@@ -7,7 +7,7 @@ const mostColoured = 200_000;
 const lineHeight = 20, headRoom = 10;
 
 export class CSharpPane {
-    #shell; #ask; #pane; #paper; #ink; #numbers; #marks; #notes; #message; #buttons; #source = null; #code = ''; #lines = []; #near = null; #told = 0;
+    #shell; #ask; #pane; #paper; #ink; #numbers; #marks; #notes; #message; #buttons; #source = null; #code = ''; #lines = []; #near = null; #told = 0; #open = null;
 
     /** `ask()` is called when the pane comes into view and has not the C# of the source as it is. */
     constructor(shell, ask, name) {
@@ -20,9 +20,10 @@ export class CSharpPane {
         this.#marks = this.#paper.querySelector('.csharp-marks');
         this.#notes = shell.$('csharp-notes');
         this.#message = shell.$('csharp-message');
-        this.#buttons = [shell.$('csharp-copy'), shell.$('csharp-save')];
+        this.#buttons = [shell.$('csharp-copy'), shell.$('csharp-save'), shell.$('csharp-open')];
         this.#buttons[0].addEventListener('click', () => shell.copy(this.#code, 'C# copied'));
         this.#buttons[1].addEventListener('click', () => shell.save(`${name()}.cs`, this.#code, 'text/plain'));
+        this.#buttons[2].addEventListener('click', () => this.#open?.(this.#code));
         new ResizeObserver(() => { if (this.isVisible) this.#ask(); }).observe(this.#pane);
     }
 
@@ -30,6 +31,9 @@ export class CSharpPane {
     /** The source that the shown C# is of. */
     get source() { return this.#source; }
     get code() { return this.#code; }
+    /** What opens the program in an editor of the page's own, or null. */
+    get open() { return this.#open; }
+    set open(value) { this.#open = value; this.#buttons[2].hidden = !value; }
     focus() { this.#paper.focus({ preventScroll: true }); }
 
     show(source, { code = '', notes = [] }) {
@@ -110,7 +114,7 @@ export class CSharpPane {
     #lineOf(names) {
         for (const name of names ?? []) {
             const text = name && `"${name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
-            const line = text ? this.#lines.findIndex(line => line.includes(text)) : -1;
+            const line = text ? this.#lines.findIndex(line => line.includes(text) && !line.trimStart().startsWith('//')) : -1;
             if (line >= 0) return line;
         }
         return -1;

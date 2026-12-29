@@ -163,7 +163,9 @@ export class ExportDialog {
     _csharp(panel, state, turn) {
         const preview = h('pre', { class: 'preview code-preview', tabindex: '0', 'aria-label': 'C# code' }), notes = h('div', {});
         let code = '';
-        panel.replaceChildren(preview, notes, this.#actions(this.#button('copy', 'Copy', () => code && this.#shell.copy(code, 'C# copied'), true), this.#button('download', 'Save as .cs', () => code && this.#shell.save(this.#file(state, 'cs'), code, 'text/plain'))));
+        const save = this.#button('download', 'Save as .cs', () => code && this.#shell.save(this.#file(state, 'cs'), code, 'text/plain'));
+        save.title = 'Save, then: dotnet run --file diagram.cs (.NET 10 SDK)';
+        panel.replaceChildren(preview, notes, this.#actions(this.#button('copy', 'Copy', () => code && this.#shell.copy(code, 'C# copied'), true), save));
         this.#fill(preview, turn, async () => {
             const answer = await state.engine.csharp(state.source);
             code = answer.code ?? '';

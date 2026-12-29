@@ -48,7 +48,8 @@
       { "command": "diagramma.exportPng", "title": "Export Diagram as PNG…", "category": "Diagramma" },
       { "command": "diagramma.copySvg", "title": "Copy Diagram as SVG", "category": "Diagramma" },
       { "command": "diagramma.copyText", "title": "Copy Diagram as Terminal Text", "category": "Diagramma" },
-      { "command": "diagramma.copyCSharp", "title": "Copy Diagram as C#", "category": "Diagramma" }
+      { "command": "diagramma.copyCSharp", "title": "Copy Diagram as C#", "category": "Diagramma" },
+      { "command": "diagramma.openCSharp", "title": "Open Diagram as C#", "category": "Diagramma" }
     ],
     "customEditors": [{
       "viewType": "diagramma.designer",
@@ -68,6 +69,7 @@
         { "command": "diagramma.copySvg", "when": "webviewSection == 'diagramma'", "group": "2_copy@1" },
         { "command": "diagramma.copyText", "when": "webviewSection == 'diagramma'", "group": "2_copy@2" },
         { "command": "diagramma.copyCSharp", "when": "webviewSection == 'diagramma'", "group": "2_copy@3" },
+        { "command": "diagramma.openCSharp", "when": "webviewSection == 'diagramma'", "group": "2_copy@4" },
         { "command": "diagramma.exportSvg", "when": "webviewSection == 'diagramma'", "group": "3_export@1" },
         { "command": "diagramma.exportPng", "when": "webviewSection == 'diagramma'", "group": "3_export@2" }
       ],

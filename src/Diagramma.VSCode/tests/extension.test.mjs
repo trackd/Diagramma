@@ -114,7 +114,10 @@ it('exports and copies the diagram at the cursor, in the designer, or in the pre
     await at.run('copyText');
     assert.match(at.clipboard, /│ A │─+▶│ B │/);
     await at.run('copyCSharp');
-    assert.match(at.clipboard, /MermaidDiagram\.Flowchart/);
+    assert.match(at.clipboard, /^#:property TargetFramework=net10\.0\n#:package Diagramma@\d[^\n]*\n\nusing [\s\S]*MermaidDiagram\.Flowchart/);
+    await at.run('openCSharp');
+    const program = at.documents.at(-1);
+    assert.deepEqual([program.languageId, program.uri.scheme, program.getText()], ['csharp', 'untitled', at.clipboard]);
 
     // The designer is in front: it is the file's, whatever text has the cursor.
     const plan = at.open('plan.mmd', 'pie\n"Plums" : 1\n');

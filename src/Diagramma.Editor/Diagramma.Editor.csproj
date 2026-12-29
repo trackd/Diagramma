@@ -21,4 +21,13 @@
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />
     <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
+  <!-- The C# it writes names the package of the same version, which stands in Directory.Build.props alone. -->
+  <Target Name="WritePackageVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup><PackageVersionFile>$(IntermediateOutputPath)DiagrammaPackage.g.cs</PackageVersionFile></PropertyGroup>
+    <WriteLinesToFile File="$(PackageVersionFile)" Lines="namespace Diagramma.Editor%3B;internal static class DiagrammaPackage { public const string Version = &quot;$(Version)&quot;%3B }" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(PackageVersionFile)" />
+      <FileWrites Include="$(PackageVersionFile)" />
+    </ItemGroup>
+  </Target>
 </Project>

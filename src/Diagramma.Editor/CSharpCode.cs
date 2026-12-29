@@ -213,11 +213,12 @@ internal sealed class CSharpCode {
         return program.Append(CultureInfo.InvariantCulture, $"File.WriteAllText(\"diagram.svg\", {CSharpNames.Mermaid}.{CSharpNames.ToSvg}(source));\n").ToString();
     }
 
+    /// <summary>What makes the program a file that <c>dotnet run</c> takes as it is: its framework and package, and how to run it.</summary>
     private StringBuilder Head() {
-        var program = new StringBuilder();
+        var program = new StringBuilder("#:property TargetFramework=net10.0\n#:package Diagramma@" + DiagrammaPackage.Version + "\n\n");
         foreach (string name in _usings)
             program.Append("using ").Append(name).Append(";\n");
-        program.Append('\n');
+        program.Append("\n// Save as a .cs file and run with dotnet run --file <file.cs>.\n");
         foreach (string comment in _comments)
             program.Append(comment).Append('\n');
         return program;

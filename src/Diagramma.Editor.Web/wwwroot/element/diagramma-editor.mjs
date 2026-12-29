@@ -147,6 +147,10 @@ export class DiagrammaEditor extends HTMLElement {
         this.#showPanels();
     }
 
+    /** `code => …`: with it the C# view has a button that opens the program in an editor of the page's own. */
+    get openCSharp() { return this.#csharp.open; }
+    set openCSharp(value) { this.#csharp.open = value ?? null; }
+
     /** The menu, the messages and the clipboard, for a page's own buttons in the editor's bar. Not a promise to others: it may change. */
     get shell() { return this.#shell; }
 
@@ -230,7 +234,7 @@ export class DiagrammaEditor extends HTMLElement {
         if (this.#live) return;
         this.#live = true;
         // What a page set before this module had been read.
-        for (const name of ['value', 'name', 'theme', 'panels', 'readOnly', 'noUndo', 'base', 'codeWidth', 'codeView', 'engine', 'toLink']) if (Object.hasOwn(this, name)) {
+        for (const name of ['value', 'name', 'theme', 'panels', 'readOnly', 'noUndo', 'base', 'codeWidth', 'codeView', 'engine', 'toLink', 'openCSharp']) if (Object.hasOwn(this, name)) {
             const value = this[name];
             delete this[name];
             this[name] = value;
@@ -358,11 +362,12 @@ export class DiagrammaEditor extends HTMLElement {
             return;
         }
         const { engine } = this;
-        let answer, model = null;
+        let answer, model = null, isEmpty = false;
         try {
             answer = await engine.render(source, {}, { urgency: Urgent, key: this.#keys.draw });
             if (mine !== this.#turn) return;
-            if (answer.svg) model = await engine.model(source, { urgency: Urgent, key: this.#keys.model });
+            isEmpty = !answer.svg && this.#designs && answer.diagnostics.filter(d => d.severity === 'error').every(d => d.code === 'EmptyDiagram');
+            if (answer.svg || isEmpty) model = await engine.model(source, { urgency: Urgent, key: this.#keys.model });
         } catch (error) {
             if (error instanceof StaleError || mine !== this.#turn) return;
             this.#showEmpty('The drawing part did not start. Reload the page to try again.');
@@ -380,8 +385,16 @@ export class DiagrammaEditor extends HTMLElement {
             this.#model = model;
             this.#view.show(svg, answer.width, answer.height, answer.parts);
             this.#designer.update(this.#designs ? model : { ...model, editable: false, items: false }, answer.parts, source);
+            this.#showFirst();
             this.#showStyle(model);
             this.#showWanted();
+        } else if (isEmpty) {
+            // Mermaid takes an empty class diagram for a mistake. Somebody who builds one with the mouse has to begin somewhere.
+            this.#view.clear();
+            this.#$('stage').classList.remove('is-stale');
+            this.#model = model;
+            this.#designer.update(model, [], source);
+            this.#showFirst();
         } else {
             this.#designer.pause();
             if (!this.#view.svg) this.#showEmpty(`The code has a mistake. ${this.#has('code') ? 'The list under the code shows where.' : answer.diagnostics.find(d => d.severity === 'error')?.message ?? ''}`);
@@ -436,6 +449,12 @@ export class DiagrammaEditor extends HTMLElement {
         this.#designer.selectQuietly(thing);
         this.#designer.reveal();
         this.#pointInCSharp();
+    }
+
+    // An empty drawing says how to add the first thing.
+    #showFirst() {
+        const { first } = this.#designer;
+        if (first) this.#showEmpty(`Nothing is here yet. Click ${first.name} in the bar, or drag it here.`);
     }
 
     #showEmpty(message) {
