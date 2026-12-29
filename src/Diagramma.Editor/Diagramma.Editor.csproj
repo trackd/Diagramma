@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The work behind the live editor, without anything of a browser: docs/internal/live-editor.md. -->
+  <PropertyGroup>
+    <RootNamespace>Diagramma.Editor</RootNamespace>
+    <PackageId>Diagramma.Editor</PackageId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Diagramma/Diagramma.csproj" />
+    <InternalsVisibleTo Include="Diagramma.Editor.Tests" />
+  </ItemGroup>
+</Project>

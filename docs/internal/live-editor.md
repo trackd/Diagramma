@@ -1,14 +1,14 @@
 # The live editor
 
 A page where people write a Mermaid diagram, see it at once, change it with the mouse, and take it away as a picture, text or C# code. It runs
-the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives in `editor/`, outside the solution, and is published on x64.se at
+the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives in `src/Diagramma.Editor.Web`, outside the solution, and is published on x64.se at
 `/diagramma/editor/`, the way the fullscreen Designer is at `/fullscreen/designer/`.
 
 ## Decisions
 
 - **The source text is the only state.** The designer never keeps a model of its own: each change by mouse is an edit of the text, and the
   drawing follows from the text. So undo, sharing and saving have one thing to handle, and an author's comments, order and spelling stay.
-- **C# decides, the page shows.** Reading the source, finding what was clicked, editing the text, and writing C# are plain C# in `editor/Core`, without
+- **C# decides, the page shows.** Reading the source, finding what was clicked, editing the text, and writing C# are plain C# in `src/Diagramma.Editor`, without
   anything of a browser, so that `tests/Diagramma.Editor.Tests` can run them on ordinary .NET. The page has the code pane, pointer, panels and files.
 - **NetWasm 0.17.1**, as the site's other app: about a tenth of the time per drawing of the interpreted `browser-wasm` build. It is a build tool; the
   library still has no dependency.
@@ -66,14 +66,14 @@ An edit is `{op, …}`, with these fields:
 
 `csharp` gives a whole program. A type without a builder gets one that draws the source. What a builder has no call for stands in `Raw` with the
 builder's ids; what `Raw` cannot hold either is a comment at the top. `code` is empty for a source with errors. All names of the library that the programs
-use are in `editor/Core/CSharpNames.cs`. `CSharpTests` compiles and runs the programs of the corpus; what differs is listed there with its reason.
+use are in `src/Diagramma.Editor/CSharpNames.cs`. `CSharpTests` compiles and runs the programs of the corpus; what differs is listed there with its reason.
 
 Labels in a model are as they are read, with line breaks for `<br>`; those in an edit are taken literally, and a line break becomes a `<br/>`.
 Mermaid writes every start and end of a state diagram as `[*]`; in `model`, in the parts of `render` and in edits each has its own id: `[*]start`
 and `[*]end` at the top, `[*]start@G` and `[*]end@G` in the state `G`, and `[*]start@G#2` in its second region (`#3` and so on). `connect` also takes
 one that is not there yet. `model` has `theme`, `look` and `layout` as well, empty when the source does not say. A sequence diagram's box has the id
 `box@` and its place in the source, so it is good for this source only. The types are `flowchart`, `swimlane`, `sequence`, `class`, `state`, `er`, `gantt`,
-`pie`, `xychart` and so on: `editor/Core/DiagramTypes.cs`. `render` takes `mermaid13`, `mermaid13-dark` and Mermaid's own names as its theme;
+`pie`, `xychart` and so on: `src/Diagramma.Editor/DiagramTypes.cs`. `render` takes `mermaid13`, `mermaid13-dark` and Mermaid's own names as its theme;
 `png` takes `#rrggbb`, `theme` or `transparent` as the background; `terminal` takes `sixel`, `kitty` or `iterm2`.
 
 Two rules hold for every edit, and tests run them over the whole corpus of examples: the text outside the edit stays as it was, and the
@@ -84,12 +84,12 @@ new source has no error that the old one had not.
 `x64-site.patch` beside this page is the change to trackd/web, not published there: the guide as pages under `/diagramma/`, the editor at
 `/diagramma/editor/`, a card on the home page, search and sitemap. It was made on 44528cb and tried with the whole site. To apply it in a checkout
 of trackd/web: `git apply x64-site.patch`, then `node tools/sync-diagramma.mjs <this checkout>`, which copies `docs/guide`. The site's workflow then needs
-a step that publishes `editor` and sets `DIAGRAMMA_EDITOR_DIST`, like the one for the fullscreen Designer; that can only be done once this
+a step that publishes `src/Diagramma.Editor.Web` and sets `DIAGRAMMA_EDITOR_DIST`, like the one for the fullscreen Designer; that can only be done once this
 repository is public. The patch goes away when it is applied.
 
 ## Tests
 
 - `dotnet test tests/Diagramma.Editor.Tests`: every call on ordinary .NET, over the whole corpus (about 35 s).
-- `node --test editor/tests/*.test.mjs`: the page in Chromium. It starts `editor/DevServer` itself.
+- `node --test src/Diagramma.Editor.Web/tests/*.test.mjs`: the page in Chromium. It starts `src/Diagramma.Editor.Web/DevServer` itself.
 - The same on WebAssembly: publish the editor, serve its `wwwroot` with any static server that knows `.wasm` and `.mjs`, and set
   `EDITOR_WASM=1` and `EDITOR_URL` to its address. On 2026-12-29 all 97 templates gave the same SVG, text, C# and model on both.

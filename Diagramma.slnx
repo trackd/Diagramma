@@ -4,6 +4,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Diagramma/Diagramma.csproj" />
+    <Project Path="src/Diagramma.Editor/Diagramma.Editor.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Diagramma.Editor.Tests/Diagramma.Editor.Tests.csproj" />

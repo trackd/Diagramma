@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <!-- The live editor without WebAssembly, for work on the page: serves ../wwwroot and answers the page's calls itself.
-         cd editor/DevServer; dotnet run [port]    http://127.0.0.1:5173/ -->
+         cd src/Diagramma.Editor.Web/DevServer; dotnet run [port]    http://127.0.0.1:5173/ -->
   <PropertyGroup>
     <AssemblyName>Diagramma.Editor.DevServer</AssemblyName>
     <RootNamespace>Diagramma.Editor.DevServer</RootNamespace>
@@ -9,7 +9,6 @@
     <IsTrimmable>false</IsTrimmable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Core/**/*.cs" LinkBase="Core" />
-    <ProjectReference Include="../../src/Diagramma/Diagramma.csproj" />
+    <ProjectReference Include="../../Diagramma.Editor/Diagramma.Editor.csproj" />
   </ItemGroup>
 </Project>

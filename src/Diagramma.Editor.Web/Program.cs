@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices.JavaScript;
 
-namespace Diagramma.Editor;
+namespace Diagramma.Editor.Web;
 
 // What the page calls; docs/internal/live-editor.md has the contract, EditorEngine the work.
 public static partial class Program {

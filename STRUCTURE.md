@@ -17,6 +17,9 @@ src/Diagramma/
     Syntax/             Diagramma.Mermaid.Syntax      MermaidDocument, SyntaxNode, SyntaxKind, SourceSpan, Diagnostic, pooled tables, TextForm, DiagramDirection, shared preamble handles (FrontMatter, Directive, AccessibleTitle/Description, Title) and style handles (ClassDef, ClassAssignment, StyleStatement, ClassRef, LinkStyle, Click)
     Parsing/            Diagramma.Mermaid.Parsing     shared parsing: Preamble (front matter, directives, accTitle/accDescr in place), StyleStatements (classDef, class, style, :::, linkStyle, click), SourceLines, SceneParser (internal: scene dispatch and scene limits), SyntaxReader, StyleDirectives
     Diagrams/<Type>/    Diagramma.Mermaid.Diagrams.<Type>   one folder per diagram type: handles, parser, lowering
+src/Diagramma.Editor/                         Diagramma.Editor: reads and changes a source for an editor, and writes the C# for it; no browser (docs/internal/live-editor.md)
+src/Diagramma.Editor.Web/                     the live editor: Diagramma.Editor on WebAssembly and its page (not in the solution)
+  DevServer/ tests/ wwwroot/                  the page's calls on ordinary .NET, the tests in Chromium, and the page itself
 src/Diagramma.Fonts.Windows/                  optional Windows Desktop system-font resolver (WPF; not Native AOT)
 ```
 
