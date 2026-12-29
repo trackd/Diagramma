@@ -176,8 +176,14 @@ internal static class MindmapLowering {
             MermaidLimits.FailLayout(document, keyword);
         return graph;
 
-        bool ApplyClasses(int node, SourceSpan list) =>
-            node < 0 || HostClassStyles.ApplyList(document, list, ref nodes[node].Style, resolver, ref classCount, maxStyles);
+        bool ApplyClasses(int node, SourceSpan list) {
+            if (node < 0)
+                return true;
+            SceneStyle style = nodes[node].Style;
+            bool applied = HostClassStyles.ApplyList(document, list, ref style, resolver, ref classCount, maxStyles);
+            nodes[node].Style = style;
+            return applied;
+        }
     }
 
     private static void BalanceBranches(List<Node> nodes, List<Edge> edges, List<PixelRichLabel> rich, ref LayoutSettings options, bool compactDefaultRanks) {

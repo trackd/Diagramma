@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Diagnostics;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using static Diagramma.Rendering.SceneComposer;
@@ -34,7 +35,17 @@ internal static partial class GraphLayout {
         internal ushort MethodSource, MethodLines;
         /// <summary>The cell width a label wraps at, as Mermaid 13's text output does; 0 for the layout's own.</summary>
         internal short WrapWidth;
-        internal SceneStyle Style;
+        // Null for the default one, which every node of a drawing without styles has.
+        private StrongBox<SceneStyle>? _style;
+        internal SceneStyle Style {
+            get => _style is { } own ? own.Value : default;
+            set {
+                if (_style is { } own)
+                    own.Value = value;
+                else if (value != default)
+                    _style = new(value);
+            }
+        }
         internal List<string>? Classes;
         private List<string>? _lines;
         /// <summary>Wrapped cell text; pixel layout does not need this storage.</summary>

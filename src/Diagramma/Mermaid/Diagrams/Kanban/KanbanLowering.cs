@@ -67,8 +67,10 @@ internal static partial class KanbanLowering {
                     keyword = document.Data<KanbanDiagramData>(row).Keyword;
                     break;
                 case SyntaxKind.StyleClassReference when chart is not null && item is not null:
-                    if (!HostClassStyles.Apply(document, current.Span, ref item.Style,
-                        chart.Options.ClassResolver, ref classCount, chart.Options.MaxStyleEntries))
+                    SceneStyle style = item.Style;
+                    bool applied = HostClassStyles.Apply(document, current.Span, ref style, chart.Options.ClassResolver, ref classCount, chart.Options.MaxStyleEntries);
+                    item.Style = style;
+                    if (!applied)
                         return false;
                     break;
                 case SyntaxKind.StyleClassReference:

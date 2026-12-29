@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 
@@ -80,7 +81,7 @@ internal sealed partial class PixelGraph {
             if (_stateDiagram && _options.Theme?.Gradient is not null)
                 noteStyle = noteStyle with { Stroke = TextColor.GradientOutline };
             noteStyle = noteStyle.Merge(note.Style);
-            AddBox(new Box { Id = string.Empty, Label = note.Text, Target = target, Shape = ShapeKind.Rectangle, Style = noteStyle, Text = text, IsNote = true, Parent = parent, SourceSpan = note.SourceSpan }, noteSize);
+            AddBox(new Box { Id = string.Empty, Label = note.Text, Target = target, Shape = ShapeKind.Rectangle, SharedStyle = Share(noteStyle), Text = text, IsNote = true, Parent = parent, SourceSpan = note.SourceSpan }, noteSize);
         }
         // A node can be adopted by a cluster declared after it, so parents come last.
         for (int i = 0; i < _boxes.Count; i++) {
@@ -303,6 +304,13 @@ internal sealed partial class PixelGraph {
 
     private static bool Directed(in GraphLayout.Edge edge) => edge.Relation != RelationKind.EntityRelationship && Markers(edge) is var (start, end) && start != end;
 
+    /// <summary>The style for a box, the last box's own where it is the same: a large drawing has thousands of boxes of one style.</summary>
+    private StrongBox<SceneStyle> Share(SceneStyle style) {
+        if (_boxStyle.Value != style)
+            _boxStyle = new(style);
+        return _boxStyle;
+    }
+
     private static SceneStyle WithFontWeight(SceneStyle style, PixelFontOverride? font) {
         if (font?.Bold is not bool bold)
             return style;
@@ -418,7 +426,7 @@ internal sealed partial class PixelGraph {
         // State, class, requirement and ER boxes and their groups are outlined in the theme's gradient; a palette slot is in the node's style.
         if (_options.Theme?.Gradient is not null && node.Style.Stroke.IsDefault && (_state13 || (!_options.Theme.ReduxColorSlots || node.Shape == ShapeKind.Cluster) && (_class13 || _requirement13 || _entityLines13)))
             style = style with { Stroke = TextColor.GradientOutline };
-        var box = new Box { Id = node.Id, Ast = node.Ast, GridKey = node.GridKey, Label = node.Label, Shape = node.Shape, Style = style, Text = text, Description = description, DescriptionGap = description is null ? 0 : StatePad(8), C4Text = c4Text, Parent = node.Parent, Slash = node.Slash, Tab = node.Tab, EntityGrid = node.EntityGrid, SourceSpan = node.SourceSpan,
+        var box = new Box { Id = node.Id, Ast = node.Ast, GridKey = node.GridKey, Label = node.Label, Shape = node.Shape, SharedStyle = Share(style), Text = text, Description = description, DescriptionGap = description is null ? 0 : StatePad(8), C4Text = c4Text, Parent = node.Parent, Slash = node.Slash, Tab = node.Tab, EntityGrid = node.EntityGrid, SourceSpan = node.SourceSpan,
             IconGlyph = node.IconGlyph, IconFace = node.IconFace, IconSize = PixelIcons.Size(node.IconGlyph, node.IconFace, font), IconText = rich?.IconText is { IsEmpty: false } reference ? PixelIcons.Text(reference, _options.Font) : null, FillsFrame = node.Embedded?.FillsFrame == true && node.Style.Fill.IsDefault, OwnFill = OwnFill(node.Style.Fill), OwnColor = !node.Style.Color.IsDefault };
         if (node.Embedded is { } embedded && Mermaid.Parsing.EmbeddedPicture.TryCreate(embedded.Host, embedded.Block, _options, node.Label.Length > 0 ? text : null, out var picture)) {
             box.Picture = picture;

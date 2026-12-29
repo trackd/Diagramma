@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 
@@ -41,6 +42,7 @@ internal sealed partial class PixelGraph {
     private bool _entityLines13;
     private readonly List<Box> _boxes = [];
     private readonly List<Line> _lines = [];
+    private StrongBox<SceneStyle> _boxStyle = new();
     private bool _authoredLabelOffsets;
     private FlowDirection _direction;
     /// <summary>The room around a note's text, where the type sets it (class: <c>class.padding</c>, else 6); null for the options' padding and a fold.</summary>
@@ -64,7 +66,9 @@ internal sealed partial class PixelGraph {
         /// <summary>For a note, the box it is on, or -1.</summary>
         internal int Target { get; init; } = -1;
         internal required ShapeKind Shape { get; init; }
-        internal required SceneStyle Style { get; init; }
+        /// <summary>What <see cref="Style"/> reads: boxes of one style share it.</summary>
+        internal required StrongBox<SceneStyle> SharedStyle { private get; init; }
+        internal ref readonly SceneStyle Style => ref SharedStyle.Value;
         /// <summary>The label, or the header of a class or entity.</summary>
         internal required PixelText Text { get; init; }
         internal PixelText? Description { get; init; }
