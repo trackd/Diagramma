@@ -122,9 +122,11 @@ public abstract class MermaidBuilder {
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">Raw source is invalid, or the diagram exceeds a layout limit. The message quotes the line of the written source.</exception>
-    public PixelScene Arrange(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+    public PixelScene Arrange(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) =>
+        ArrangeWith(Options(theme, width, layout), cancellationToken);
+
+    private PixelScene ArrangeWith(in LayoutSettings options, CancellationToken cancellationToken) {
         using Layout.WorkWatch.Scope watch = Layout.WorkWatch.Begin(cancellationToken);
-        LayoutSettings options = Options(theme, width, layout);
         TextBufferWriter output = Write();
         try {
             if (SceneParser.RefusedForPixels(output.WrittenSpan.Length, options.Security))
@@ -149,7 +151,7 @@ public abstract class MermaidBuilder {
     /// <inheritdoc cref="Arrange" path="/param"/>
     /// <inheritdoc cref="Arrange" path="/exception"/>
     public byte[] ToPng(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
-        return new ImageRenderer().RenderPng(Arrange(theme, width, layout, cancellationToken), new ImageOptions { Security = layout?.Security }, cancellationToken);
+        return new ImageRenderer().RenderPng(ArrangeWith(Options(theme, width, layout) with { ForPicture = true }, cancellationToken), new ImageOptions { Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws the diagram as text that a terminal shows as an image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
@@ -163,7 +165,7 @@ public abstract class MermaidBuilder {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="Arrange" path="/exception"/>
     public string ToTerminal(DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
-        return new ImageRenderer().RenderToString(Arrange(theme, width, layout, cancellationToken), new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
+        return new ImageRenderer().RenderToString(ArrangeWith(Options(theme, width, layout) with { ForPicture = true }, cancellationToken), new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws the diagram as terminal text: box drawing in cells, as Mermaid 13's text output.</summary>

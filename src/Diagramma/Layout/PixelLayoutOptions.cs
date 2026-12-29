@@ -53,6 +53,12 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public bool ImageLabels { get; init; }
     /// <summary>
+    /// Says that the scene becomes a PNG or a terminal image, not an SVG: a ZenUML shortcode such as <c>[rocket]</c> then stays a word
+    /// where the font has no such emoji (<see cref="ILabelFontFace.HasGlyph"/>; the built-in font has none) and would draw an empty box.
+    /// <c>ToPng</c> and <c>ToTerminal</c> do so themselves.
+    /// </summary>
+    public bool ForPicture { get; init; }
+    /// <summary>
     /// Gives the parts of the drawing Mermaid 13's <c>data-ast</c> ids, which an SVG of it then writes on a transparent region per
     /// part, mapping what is drawn to the source, as Mermaid's <c>output.dataAst</c> does. Each diagram type has its own: a
     /// flowchart's node <c>A</c> is <c>n:A</c>, its group <c>one</c> <c>s:one</c> and its edges <c>e:A&gt;B</c> and

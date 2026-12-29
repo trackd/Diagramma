@@ -17,6 +17,13 @@ public interface ILabelFontFace {
     /// <returns>A finite nonnegative advance in pixels.</returns>
     float Measure(ReadOnlySpan<char> text, float size, LabelDecoration decoration);
 
+    /// <summary>
+    /// Whether the face draws <paramref name="text"/>, one character as a reader sees it, rather than an empty box. Asked about an emoji
+    /// that a diagram names in words: false keeps the words in a picture. True unless the face says otherwise.
+    /// </summary>
+    /// <param name="text">The character, of one or more code points.</param>
+    bool HasGlyph(ReadOnlySpan<char> text) => true;
+
     /// <summary>Returns bounds enclosing all raster ink, including decoration and rotation, in scene coordinates.</summary>
     /// <param name="label">The scaled label to be rasterized.</param>
     /// <returns>Finite minimum and maximum corners.</returns>

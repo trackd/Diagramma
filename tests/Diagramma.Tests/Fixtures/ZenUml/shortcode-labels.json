@@ -1,0 +1,180 @@
+{
+  "reference": "13.0.0",
+  "cases": [
+    {
+      "id": "every-label",
+      "source": "zenuml\ntitle T [rocket] x\n[star] Api\ngroup Public [rocket] Backend {Db}\n// note [rocket] here\nApi.[fire]call([bug] x)\nApi->Db: e[x] y [nope] [red] [x, nope] [:custom:]\nr = Db.[check]read()\nOrder o = Db.load(\"[check]\")\n== part [rocket] ==\nif([zap] ok) {\n  return [check] done\n} else if(b) {\n  Db.x() { return \"[x] bad\" }\n}",
+      "labels": [
+        "T 🚀 x",
+        "Public 🚀 Backend",
+        "⭐",
+        "Api",
+        "Db",
+        "🔥call(🐛 x)",
+        "1",
+        "e❌ y [nope] [red] ❌ custom",
+        "2",
+        "✅read()",
+        "3",
+        "load(\"✅\")",
+        "4",
+        "x()",
+        "6.2",
+        "r",
+        "3.1",
+        "o:Order",
+        "4.1",
+        "✅ done",
+        "❌ bad",
+        "6.2.1",
+        "6",
+        "ALT",
+        "IF",
+        "⚡ ok",
+        "ELSE IF",
+        "b",
+        "part 🚀",
+        "note [rocket] here"
+      ]
+    },
+    {
+      "id": "participants",
+      "source": "zenuml\n[unknown] A\n[red] B\n[check, x] C\n[:star:] D\nA->B: x",
+      "labels": [
+        "unknown",
+        "A",
+        "🔴",
+        "B",
+        "check, x",
+        "C",
+        ":star:",
+        "D",
+        "x",
+        "1"
+      ]
+    },
+    {
+      "id": "returns",
+      "source": "zenuml\nA.x() {\n return [check]done\n}\nA->B: go\nB.y() { return [check]  many  words }",
+      "labels": [
+        "A",
+        "B",
+        "x()",
+        "1",
+        "go",
+        "2",
+        "y()",
+        "3",
+        "✅ done",
+        "1.1",
+        "✅ many words",
+        "3.1"
+      ]
+    },
+    {
+      "id": "return-annotations",
+      "source": "zenuml\n@return A->B: [check] ok\n@Return\nB->A: [x] no",
+      "labels": [
+        "A",
+        "B",
+        "✅ ok",
+        "1",
+        "❌ no",
+        "2"
+      ]
+    },
+    {
+      "id": "fragments",
+      "source": "zenuml\nif([check] a && b) { A.x() } else if ([nope] c) { A.y() } else { A.z() }\nwhile([clock] t) { A.x() }\ntry { A.x() } catch([bug] e) { A.y() } finally { A.z() }\nopt { A.x() }\nsection([rocket] go) { A.x() }\nsection \"[rocket] go\" { A.x() }\ncritical(\"[lock] go\") { A.x() }",
+      "labels": [
+        "A",
+        "x()",
+        "1.1",
+        "y()",
+        "1.2",
+        "z()",
+        "1.3",
+        "x()",
+        "2.1",
+        "x()",
+        "3.1",
+        "y()",
+        "3.2",
+        "z()",
+        "3.3",
+        "x()",
+        "4.1",
+        "x()",
+        "5.1",
+        "x()",
+        "6.1",
+        "x()",
+        "7.1",
+        "1",
+        "ALT",
+        "IF",
+        "✅ a && b",
+        "ELSE IF",
+        "[nope] c",
+        "ELSE",
+        "2",
+        "LOOP",
+        "WHILE",
+        "🕐 t",
+        "3",
+        "TRY",
+        "CATCH",
+        "🐛 e",
+        "FINALLY",
+        "4",
+        "OPT",
+        "5",
+        "🚀 go",
+        "6",
+        "🚀 go",
+        "7",
+        "CRITICAL",
+        "\"🔒 go\""
+      ]
+    },
+    {
+      "id": "reference-and-divider",
+      "source": "zenuml\nA->B: x\nref(\"[rocket] R\", A, B)\n==[rocket]==",
+      "labels": [
+        "A",
+        "B",
+        "x",
+        "1",
+        "2",
+        "REF",
+        "[rocket] R",
+        "🚀"
+      ]
+    },
+    {
+      "id": "formatting",
+      "source": "zenuml\n<<[rocket]>> A\nA->B: `[rocket]` **[star]** <b>[fire]</b>\nA->B: new [check]",
+      "labels": [
+        "«🚀»",
+        "A",
+        "B",
+        "`🚀` **⭐** 🔥",
+        "1",
+        "new ✅",
+        "2"
+      ]
+    },
+    {
+      "id": "call-and-unclosed",
+      "source": "zenuml\nA.b().[check]c()\nA->B: [a,",
+      "labels": [
+        "A",
+        "B",
+        "b().✅c()",
+        "1",
+        "[a,",
+        "2"
+      ]
+    }
+  ]
+}

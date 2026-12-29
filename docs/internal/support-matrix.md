@@ -416,6 +416,8 @@ ZenUML:
 
 | Output | Ruling | Mermaid 13 |
 |---|---|---|
+| ZenUML creation with a shortcode (`a = new [check] A()`), and a participant named after the first message (`"Long name" as y`) | The creation is one, with its result, and the later line names its participant, as in Mermaid 13's own model and text. | imitates two slips of ZenUML Core in SVG: it writes the creation, and each word of the late line, as messages of their own |
+| a ZenUML shortcode such as `[rocket]` in PNG and terminal images | Where the font has no such emoji, as the built-in one, the word stays as written, for an empty box would lose its meaning. A host's font that has it draws the emoji, as SVG and text do. An emoji the author typed is drawn as in any diagram. | always replaces the shortcode with the emoji, which the browser's fonts have |
 | ZenUML diagram without a title | The participants start at the drawing's margin; the title tab and the room below it are there only when there is a title. | keeps the tab's 34 px and 28 px more above the participants when there is no title, an empty strip |
 | ZenUML message texts, comments and conditions over a lifeline | A lifeline, occurrence or frame line that passes behind a message's text, a comment or a fragment's condition stops short of it, and a frame's side behind a message's number, so the text can be read: the text stands on a rectangle of `zenumlFrameBkg`, the white fill the colour comparison lists for 8 of the 16 documentation examples. | draws the text over the line |
 | ZenUML comment longer than the fragment it stands in | The fragment's frame grows to hold it. | lets the comment run out through the frame's right side |

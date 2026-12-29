@@ -367,7 +367,7 @@ test('a ZenUML assigned call returns `name:Type`, a self call shows its assignme
   const call = (from, to, rest = {}) => ({ kind: 'sync', from, to, method: 'read', args: '', statements: [], ...rest });
   const model = { participants: [{ id: 'A', label: 'A', emoji: 'rocket' }], statements: [call('_STARTER_', 'A', { assignee: 'v', assigneeType: 'T', comment: '**Note**' }),
     call('A', 'A', { assignee: 'w' }), call('_STARTER_', 'A', { assignee: '' })] };
-  assert.deepEqual(adapters.zenuml.mermaid(model), { participants: ['A=[rocket] A'],
+  assert.deepEqual(adapters.zenuml.mermaid(model), { participants: ['A=🚀 A'],
     messages: ['_STARTER_->A:read()', 'A->_STARTER_:v:T', 'A->A:w = read()', '_STARTER_->A:read()'], notes: ['Note'] });
 });
 

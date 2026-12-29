@@ -97,17 +97,17 @@ internal static class ZenUmlLowering {
             if (_participants.Count == SequenceLowering.MaxParticipants)
                 return Fail(participant.NameSpan, DiagnosticCode.TooManyNodes, Cap.Nodes(SequenceLowering.MaxParticipants, "participants", host: false));
             string id = participant.GetNameText();
-            string label = !participant.ShortcodeSpan.IsEmpty
-                ? ZenUmlText.Identity(document, participant.LabelSpan, participant.LabelInstanceSpan, participant.ShortcodeSpan)
-                : participant.Label.SequenceEqual(participant.Name)
+            string label = participant.Label.SequenceEqual(participant.Name)
                 && participant.LabelInstanceSpan == participant.InstanceSpan
                 && ZenUmlText.ShouldDecodeValue(document, participant.LabelSpan) == ZenUmlText.ShouldDecodeValue(document, participant.NameSpan)
                 ? id : participant.GetLabelText();
             var node = new Node(id);
             if (!participant.AnnotatorSpan.IsEmpty && !Line(node, string.Concat("@", document.Text(participant.AnnotatorSpan)), participant.AnnotatorSpan))
                 return false;
-            if (!participant.StereotypeSpan.IsEmpty && !Line(node, string.Concat("<<", document.Text(participant.StereotypeSpan), ">>"), participant.StereotypeSpan))
+            if (!participant.StereotypeSpan.IsEmpty && !Line(node, string.Concat("<<", ZenUmlShortcodes.Resolve(document.Text(participant.StereotypeSpan).ToString()), ">>"), participant.StereotypeSpan))
                 return false;
+            if (!participant.ShortcodeSpan.IsEmpty)
+                label = ZenUmlShortcodes.Head(document.Text(participant.ShortcodeSpan), label);
             label = PlainText(label, participant.Node.Span);
             if (!ValidDiagramLabel(label))
                 return Fail(participant.LabelSpan, DiagnosticCode.InvalidLabelText);
@@ -158,15 +158,16 @@ internal static class ZenUmlLowering {
 
         /// <summary>
         /// Text output draws no markup: tags go, a written break breaks the line, a character reference is its character, and an emoji shortcode (<c>[rocket]</c>) is its
-        /// glyph, as Mermaid 13 draws every ZenUML label.
+        /// glyph, as Mermaid 13 draws every ZenUML label but a reference's title.
         /// </summary>
-        private string PlainText(string text, SourceSpan span = default) {
+        private string PlainText(string text, SourceSpan span = default, bool shortcodes = true) {
             if (!span.IsEmpty) {
                 ReadOnlySpan<char> inner = text;
                 bool markdown = MermaidLabelText.TakeMarkdownString(ref inner, unquote: false) || _markdown;
                 LabelWarnings.Check(document, span, inner, markdown);
             }
-            return ZenUmlShortcodes.Resolve(Unmarked(text));
+            text = Unmarked(text);
+            return shortcodes ? ZenUmlShortcodes.Resolve(text) : text;
         }
 
         private string Unmarked(string text, bool expression = false) {
@@ -218,7 +219,7 @@ internal static class ZenUmlLowering {
         }
 
         private bool Note(int row, int first, int second, string text, SourceSpan span, int side = 1) {
-            text = PlainText(text, span);
+            text = PlainText(text, span, shortcodes: side == 3);
             if (!ValidDiagramLabel(text))
                 return Fail(span, DiagnosticCode.InvalidLabelText);
             if (++_notes > SequenceLowering.MaxNotes)
@@ -356,7 +357,7 @@ internal static class ZenUmlLowering {
                     : ZenUmlText.Invocation(document, statement.Method, statement.Arguments, creation: false, (int)length);
             }
             else
-                label = kind == ZenUmlStatementKind.Return ? ZenUmlText.Label(document, statement.Label) : document.Text(statement.Label).ToString();
+                label = kind == ZenUmlStatementKind.Return ? ZenUmlText.DecoratedLabel(document, statement.Label) : document.Text(statement.Label).ToString();
             // A call to the same participant has no return to show its result, so it reads `a = read()`.
             bool assigned = !statement.Assignee.IsEmpty;
             if (assigned && from == to) {

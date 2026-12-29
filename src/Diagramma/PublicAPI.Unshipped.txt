@@ -33,6 +33,8 @@ Diagramma.Imaging.ImageRenderer.WriteSvg(Diagramma.Rendering.PixelScene! scene, 
 Diagramma.Imaging.ImageRenderer.WriteSvg(Diagramma.Rendering.TextScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 Diagramma.Imaging.ImageRenderer.WriteTerminal(Diagramma.Rendering.PixelScene! scene, System.Buffers.IBufferWriter<char>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 Diagramma.Imaging.ImageRenderer.WriteTerminal(Diagramma.Rendering.TextScene! scene, System.Buffers.IBufferWriter<char>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Diagramma.Layout.PixelLayoutOptions.ForPicture.get -> bool
+Diagramma.Layout.PixelLayoutOptions.ForPicture.init -> void
 Diagramma.Mermaid.ClassDiagramBuilder.Type(System.Type! type) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Type<T>() -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types) -> Diagramma.Mermaid.ClassDiagramBuilder!
@@ -486,6 +488,7 @@ Diagramma.Mermaid.UseCaseFigure
 Diagramma.Mermaid.UseCaseFigure.Filled = 2 -> Diagramma.Mermaid.UseCaseFigure
 Diagramma.Mermaid.UseCaseFigure.Hollow = 1 -> Diagramma.Mermaid.UseCaseFigure
 Diagramma.Mermaid.UseCaseFigure.Stick = 0 -> Diagramma.Mermaid.UseCaseFigure
+Diagramma.Text.ILabelFontFace.HasGlyph(System.ReadOnlySpan<char> text) -> bool
 override Diagramma.Charts.ChartHit.GetHashCode() -> int
 Diagramma.Charts.ChartHit.Index.get -> int
 Diagramma.Charts.ChartHit.Position.get -> System.Numerics.Vector2

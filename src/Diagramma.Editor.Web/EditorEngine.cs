@@ -312,7 +312,7 @@ public sealed partial class EditorEngine : IDisposable {
     }
 
     private static PixelScene? Arrange(string source) =>
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Security = SecurityProfile.Strict });
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Security = SecurityProfile.Strict, ForPicture = true });
 
     private static int? Background(PixelScene scene, string name) => name switch {
         "theme" => scene.Theme?.Background ?? 0xffffff,

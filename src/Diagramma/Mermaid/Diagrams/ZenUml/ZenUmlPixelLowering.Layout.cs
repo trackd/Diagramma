@@ -332,6 +332,7 @@ internal sealed partial class ZenUmlPixelLowering {
     }
 
     private void DividerRow(Item item, ref Rows rows) {
+        item.Label = Emoji(item.Label);
         var runs = ReadMarkup(ref item.Label, _document.Row(item.Row).Span);
         item.Text = Wrapped(item.Label, runs, _options.Font, _narrow ? MathF.Max(HeaderWidth, _rightEdge - 40) : _wrapCap);
         float more = Overflow(item.Text);
@@ -449,13 +450,15 @@ internal sealed partial class ZenUmlPixelLowering {
             item.Heading = _chart.Wrap(word, _tabFont, float.PositiveInfinity);
         if (guard.Length > 0)
             item.Guard = _chart.Wrap(guard, item.Section ? _tabFont : _guardFont, float.PositiveInfinity);
+        // The label reads `alt [if ready]`; only the condition has shortcodes, not its brackets.
+        int start = keyword.Length + 2 + (written.Length > 0 ? written.Length + 1 : 0);
+        if (condition && item.Label[start..^1] is var inner && Emoji(inner) is var drawn && !ReferenceEquals(inner, drawn))
+            item.Label = string.Concat(item.Label.AsSpan(0, start), drawn, "]");
         string whole = item.Label;
         // A condition is an expression, whose `*` and `_` are no marks (diagram-zenuml/src/layout/rows.ts).
         var runs = ReadMarkup(ref item.Label, span, plain: true);
         if (!condition)
             return;
-        // The label reads `alt [if ready]`.
-        int start = keyword.Length + 2 + (written.Length > 0 ? written.Length + 1 : 0);
         string plain = whole[start..^1];
         runs = ReadMarkup(ref plain, span, plain: true);
         float room = _wrapCap;

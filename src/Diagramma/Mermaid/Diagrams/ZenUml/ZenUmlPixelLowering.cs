@@ -281,8 +281,12 @@ internal sealed partial class ZenUmlPixelLowering {
             break;
         }
         state.Title = hasTitle && !hasBodyTitle ? _chart.Caption : null;
+        if (state.Title is { } caption && _options.CaptionRuns(caption) is null)
+            state.Title = Emoji(caption);
         if (hasBodyTitle) {
             ReadOnlySpan<char> raw = _document.Text(titleSpan);
+            if (raw.Contains('['))
+                raw = Emoji(raw.ToString());
             bool markdown = MermaidLabelText.TakeMarkdownString(ref raw, unquote: false) || _markdown;
             LabelWarnings.Check(_document, titleSpan, raw, markdown);
             if (markdown || raw.IndexOfAny('<', '\t') >= 0) { // reads written breaks itself
@@ -341,13 +345,13 @@ internal sealed partial class ZenUmlPixelLowering {
             && ZenUmlSyntaxParser.Kind(_document.Text(participant.AnnotatorSpan)) is var typed && HasIcon(typed))
             kind = typed;
         string id = participant.GetNameText();
-        string label = !participant.ShortcodeSpan.IsEmpty
-            ? ZenUmlText.Identity(_document, participant.LabelSpan, participant.LabelInstanceSpan, participant.ShortcodeSpan)
-            : participant.Label.SequenceEqual(participant.Name)
+        string label = participant.Label.SequenceEqual(participant.Name)
             && participant.LabelInstanceSpan == participant.InstanceSpan
             && ZenUmlText.ShouldDecodeValue(_document, participant.LabelSpan) == ZenUmlText.ShouldDecodeValue(_document, participant.NameSpan)
             ? id : participant.GetLabelText();
-        label = MermaidText.ReadBreaks(label);
+        label = Emoji(MermaidText.ReadBreaks(label));
+        if (!participant.ShortcodeSpan.IsEmpty)
+            label = ZenUmlShortcodes.Head(_document.Text(participant.ShortcodeSpan), label, _options.ForPicture ? _options.Font : null);
         float participantWrap = HeaderWrapWidth(label, _options.Font,
             state.CompactHeaders && !participant.Width.HasValue ? MathF.Max(20, _options.Font.Size * 2.5f) : state.Wrap);
         PixelText text = Text(ref label, participantWrap, span: participant.LabelSpan, keepWords: true);
@@ -358,7 +362,7 @@ internal sealed partial class ZenUmlPixelLowering {
                 : string.Create(CultureInfo.InvariantCulture, $"{caption}\n@{_document.Text(participant.AnnotatorSpan)}");
         if (caption.Length > _options.MaxLabelLength)
             return Fail(participant.Node.Span, DiagnosticCode.TextTooLong, Cap.Length(_options.MaxLabelLength, "A label", host: true, caption.Length));
-        caption = MermaidText.ReadBreaks(caption);
+        caption = Emoji(MermaidText.ReadBreaks(caption));
         var captionRuns = ReadMarkup(ref caption, participant.StereotypeSpan);
         LabelFont captionFont = _options.Font;
         float captionWrap = HeaderWrapWidth(caption, captionFont,
@@ -456,7 +460,7 @@ internal sealed partial class ZenUmlPixelLowering {
             }
             if (!float.IsFinite(left))
                 continue;
-            string label = group.GetLabelText();
+            string label = Emoji(group.GetLabelText());
             var runs = ReadMarkup(ref label, group.LabelSpan);
             PixelText text = Wrapped(label, runs, _groupFont, right - left - 16);
             float captionTop = 0;
@@ -623,6 +627,12 @@ internal sealed partial class ZenUmlPixelLowering {
                 }
             }
     }
+
+    /// <summary>
+    /// A label with its shortcodes as emoji, which every label but a comment and a reference's title has (Mermaid 13 draws those two
+    /// as written). It comes before the markup is read, as there.
+    /// </summary>
+    private string Emoji(string text) => ZenUmlShortcodes.Resolve(text, _options.ForPicture ? _options.Font : null);
 
     private PixelText Text(string text, float width) => Text(ref text, width);
     private PixelText Text(ref string text, float width, SourceSpan span = default, bool keepWords = false) {
@@ -820,7 +830,7 @@ internal sealed partial class ZenUmlPixelLowering {
                         : ZenUmlText.Invocation(_document, statement.Method, statement.Arguments, creation, (int)length);
                 }
                 else
-                    label = statement.Kind == ZenUmlStatementKind.Return ? ZenUmlText.Label(_document, statement.Label) : Source(statement.Label);
+                    label = statement.Kind == ZenUmlStatementKind.Return ? ZenUmlText.DecoratedLabel(_document, statement.Label) : Source(statement.Label);
                 if (label.Length > _options.MaxLabelLength)
                     return Fail(_document.Row(row).Span, DiagnosticCode.TextTooLong, Cap.Length(_options.MaxLabelLength, "A label", host: true, label.Length));
                 int from = ColumnOf(statement.From), to = ColumnOf(statement.To);
@@ -898,6 +908,7 @@ internal sealed partial class ZenUmlPixelLowering {
     }
 
     private void AddMessage(int row, int depth, int from, int to, string label, ZenUmlStatementKind kind, string? number) {
+        label = Emoji(label);
         var runs = ReadMarkup(ref label, _document.Row(row).Span);
         Item item = runs is null ? new Item(row, ItemKind.Message, depth) : new StyledMessage(row, depth, runs);
         item.From = from;

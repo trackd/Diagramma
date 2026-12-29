@@ -33,9 +33,9 @@ internal static class ZenUmlShortcodes {
     /// <summary>
     /// <paramref name="text"/> with each <c>[name]</c> or <c>[a, b]</c> whose names include a known shortcode (or a <c>:name:</c> one)
     /// replaced by the glyphs, as Mermaid 13's ZenUML draws them (diagram-zenuml's emoji.ts <c>resolveEmoji</c>); any other bracket
-    /// text stays as written.
+    /// text stays as written, and so does one with a glyph that <paramref name="picture"/>, the font of a picture, has not.
     /// </summary>
-    internal static string Resolve(string text) {
+    internal static string Resolve(string text, LabelFont? picture = null) {
         int open = text.IndexOf('[');
         if (open < 0)
             return text;
@@ -48,11 +48,12 @@ internal static class ZenUmlShortcodes {
             if (length > 0 && all[close] == ']') {
                 ReadOnlySpan<char> inner = all[(open + 1)..close];
                 bool any = false;
+                int before = built?.Length ?? 0;
                 foreach (Range part in inner.Split(',')) {
                     ReadOnlySpan<char> value = inner[part].Trim();
                     // :name: is any name, an unknown one written as itself; red is the only bare name that is a Core text style.
-                    string? glyph = value.Length > 2 && value[0] == ':' && value[^1] == ':' ? Glyph(value[1..^1]) ?? value[1..^1].ToString()
-                        : value is "red" ? null : Glyph(value);
+                    bool named = value.Length > 2 && value[0] == ':' && value[^1] == ':';
+                    string? emoji = named ? Glyph(value[1..^1]) : value is "red" ? null : Glyph(value), glyph = emoji ?? (named ? value[1..^1].ToString() : null);
                     if (glyph is null)
                         continue;
                     if (!any) {
@@ -60,6 +61,11 @@ internal static class ZenUmlShortcodes {
                         any = true;
                     }
                     built!.Append(glyph);
+                    if (emoji is not null && picture is { } font && !Draws(font, emoji)) {
+                        built.Length = before;
+                        any = false;
+                        break;
+                    }
                 }
                 if (any)
                     copied = close + 1;
@@ -71,6 +77,19 @@ internal static class ZenUmlShortcodes {
         }
         return built is null ? text : built.Append(all[copied..]).ToString();
     }
+
+    /// <summary>
+    /// A participant's name behind its shortcode's glyph, or behind the shortcode's word when no emoji has it (emoji.ts
+    /// <c>emojiGlyph</c>); in a picture whose font lacks the glyph, behind the shortcode as written.
+    /// </summary>
+    internal static string Head(ReadOnlySpan<char> shortcode, string name, LabelFont? picture = null) {
+        string? glyph = Glyph(shortcode[1..^1]);
+        return glyph is null ? string.Concat(shortcode[1..^1], " ", name)
+            : picture is { } font && !Draws(font, glyph) ? string.Concat(shortcode, " ", name) : string.Concat(glyph, " ", name);
+    }
+
+    private static bool Draws(in LabelFont font, string glyph) =>
+        font.Face is { } face ? face.HasGlyph(glyph) : Rendering.OutlineFont.Sans.FindCluster(glyph) >= 0;
 
     /// <summary>ZenUML's built-in shortcode table (<c>@zenuml/core</c> 4.17.0, as Mermaid 13 ships it in emoji.ts).</summary>
     private static string? Glyph(ReadOnlySpan<char> name) => name switch {

@@ -7,6 +7,8 @@
 // Not yet projected (no public Diagramma surface): arrow and line kinds, node shapes, authored styling and classes,
 // and diagram direction. Those need a projection over Diagramma's syntax tree.
 
+import { emojiGlyph, resolveEmoji } from './zenuml-emoji.mjs';
+
 export const ORDERED = new Set(['messages', 'tasks', 'periods', 'columns', 'fields', 'commits', 'rules', 'causes', 'rows']);
 
 // Mermaid 13's named references (core/text/entities.ts); others stay as written.
@@ -1266,7 +1268,7 @@ const eventmodeling = {
 // ZenUML: the participants with their labels, every message in order as drawn in pixels (diagram-zenuml
 // message-rows.ts): a call `method(args)`, a creation `«args»`, an assigned call's return labelled `name:Type`, and
 // a self call's assignment drawn before it (`name:Type = read()`) instead of a return; and the comments drawn above statements, as
-// markdown. A participant's emoji shortcode is drawn as a glyph before its label; Diagramma's part text keeps it as `[name]`.
+// markdown. Emoji shortcodes are drawn as glyphs, a participant's own before its label; a comment keeps them as written.
 const ZEN_STARTER = '_STARTER_';
 const zenuml = {
   mermaid(model, config) {
@@ -1279,19 +1281,19 @@ const zenuml = {
           case 'create': {
             const label = statement.kind === 'sync' ? statement.args === undefined ? statement.method : `${statement.method}(${statement.args})` : `«${statement.args || 'create'}»`;
             const assigned = [statement.assignee, statement.assigneeType].filter(Boolean).join(':'), self = statement.from === statement.to;
-            messages.push(`${statement.from}->${statement.to}:${text(statement.assignee && self ? `${assigned} = ${label}` : label)}`);
+            messages.push(`${statement.from}->${statement.to}:${text(resolveEmoji(statement.assignee && self ? `${assigned} = ${label}` : label))}`);
             walk(statement.statements);
             if (statement.assignee && !self) messages.push(`${statement.to}->${statement.from}:${text(assigned)}`);
             break;
           }
-          case 'async': case 'return': messages.push(`${statement.from}->${statement.to}:${read(statement.label)}`); break;
+          case 'async': case 'return': messages.push(`${statement.from}->${statement.to}:${read(resolveEmoji(statement.label))}`); break;
           case 'fragment': for (const section of statement.sections) walk(section.statements); break;
         }
       }
     };
     walk(model.statements);
     return {
-      participants: model.participants.map(participant => `${participant.id}=${text((participant.emoji === undefined ? '' : `[${participant.emoji}] `) + read(participant.label))}`),
+      participants: model.participants.map(participant => `${participant.id}=${text((participant.emoji === undefined ? '' : `${emojiGlyph(participant.emoji)} `) + read(resolveEmoji(participant.label)))}`),
       messages, notes,
     };
   },

@@ -88,6 +88,7 @@ projects' notices travel with the package in `LICENSE.ThirdParty.txt`, beside
 | `src/Diagramma/Layout/Pixels/TidyTree*.cs` | `layout-tidy-tree` | non-layered-tidy-tree-layout (MIT) |
 | `src/Diagramma/Rendering/CellSketch.cs`, `CellGlyphs.cs`, and `DrawCardinality` in `CellCanvas.cs` | `core/src/ascii/canvas.ts`, `glyphs.ts`, `draw.ts` | mermaid-ascii (MIT) |
 | `src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlPixelLowering*.cs`, `ZenUmlColumnSpacing.cs` | `diagram-zenuml/src/layout`, `src/render` and its fragment icons (`render/icons/fragment.ts`) | ZenUML Core (MIT) |
+| `src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlShortcodes.cs`, `tools/mermaid-comparison/zenuml-emoji.mjs` | `diagram-zenuml/src/emoji.ts` | ZenUML Core (MIT) |
 | `src/Diagramma/Mermaid/Diagrams/Venn/VennSolver.cs` | `diagram-venn/src/solver` | venn.js (MIT) and fmin (BSD 3-Clause) |
 
 `src/Diagramma/Text/LabelFontTables.Generated.cs` holds the Trebuchet MS,

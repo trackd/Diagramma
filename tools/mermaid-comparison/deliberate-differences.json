@@ -1195,6 +1195,16 @@
       "title": "ZenUML",
       "rows": [
         {
+          "output": "ZenUML creation with a shortcode (`a = new [check] A()`), and a participant named after the first message (`\"Long name\" as y`)",
+          "ruling": "The creation is one, with its result, and the later line names its participant, as in Mermaid 13's own model and text.",
+          "mermaid": "imitates two slips of ZenUML Core in SVG: it writes the creation, and each word of the late line, as messages of their own"
+        },
+        {
+          "output": "a ZenUML shortcode such as `[rocket]` in PNG and terminal images",
+          "ruling": "Where the font has no such emoji, as the built-in one, the word stays as written, for an empty box would lose its meaning. A host's font that has it draws the emoji, as SVG and text do. An emoji the author typed is drawn as in any diagram.",
+          "mermaid": "always replaces the shortcode with the emoji, which the browser's fonts have"
+        },
+        {
           "output": "ZenUML diagram without a title",
           "ruling": "The participants start at the drawing's margin; the title tab and the room below it are there only when there is a title.",
           "mermaid": "keeps the tab's 34 px and 28 px more above the participants when there is no title, an empty strip"

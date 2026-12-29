@@ -334,7 +334,7 @@ public sealed class TextLabelTests {
 
     [Theory]
     [InlineData("zenuml\n// Before\t \n// After\t\nApi.x()", "Before", "After")]
-    [InlineData("zenuml\n[not\tan\ticon] Api\nApi.read()", "[not an icon] Api", "read()")]
+    [InlineData("zenuml\n[not\tan\ticon] Api\nApi.read()", "not an icon Api", "read()")]
     [InlineData("zenuml\n\"Read\\tresult\" x = Api.read()", "Read result", "read()")]
     public void ZenUmlTabs_AreBlanks(string source, string first, string second) {
         string text = Draw(source).ToText(CellCharset.Unicode);

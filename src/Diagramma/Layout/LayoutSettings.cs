@@ -16,6 +16,7 @@ internal readonly record struct LayoutSettings {
         IconResolver = options.IconResolver;
         ImageResolver = options.ImageResolver;
         ImageLabels = options.ImageLabels;
+        ForPicture = options.ForPicture;
         DataAst = options.DataAst;
         Security = options.Security;
         NodeSpacing = options.NodeSpacing;
@@ -51,6 +52,7 @@ internal readonly record struct LayoutSettings {
     public IDiagramIconResolver? IconResolver { get; init; }
     public IDiagramImageResolver? ImageResolver { get; init; }
     public bool ImageLabels { get; init; }
+    public bool ForPicture { get; init; }
     public bool DataAst { get; init; }
     public SecurityProfile? Security { get; init; }
     public float NodeSpacing { get; init; } = 50;
