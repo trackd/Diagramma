@@ -162,7 +162,6 @@ export class Designer extends EventTarget {
         if (!thing) this.#details.classList.remove('is-open');
         this.#selected = thing;
         if (changed || !thing) this.#endRename(false);
-        if (changed && thing) this.#choosePanelSide(thing);
         this.#showDetails();
         this.#paint();
         this.#showTools();
@@ -358,7 +357,7 @@ export class Designer extends EventTarget {
             else used = false;
         } else if (event.key === 'Tab' && plainKey && !event.shiftKey && thing && this.editable && !this.#isLink(thing) && !this.#isGroup(thing)) this.addConnected(thing);
         else if (event.key.toLowerCase() === 'n' && plainKey && this.editable) this.add();
-        else if (event.key.toLowerCase() === 'c' && plainKey && this.editable && thing && !this.#isGroup(thing)) { this.#details.classList.add('is-open'); this.#details.querySelector('.connect-to')?.focus(); }
+        else if (event.key.toLowerCase() === 'c' && plainKey && this.editable && thing && !this.#isGroup(thing)) { this.#openPanel(true); this.#details.querySelector('.connect-to')?.focus(); }
         else if ((event.key === 'ContextMenu' || event.key === 'F10' && event.shiftKey) && thing) this.#tools.querySelector('button')?.focus();
         else if (event.key === '+' || event.key === '=') this.#view.zoomTo(this.#view.zoom * 1.25);
         else if (event.key === '-') this.#view.zoomTo(this.#view.zoom / 1.25);
@@ -627,7 +626,7 @@ export class Designer extends EventTarget {
             if (thing.kind !== 'end') nodes.push(button('connect', type === 'sequence' ? 'Send a message' : 'Add a connected element', () => this.addConnected(thing)));
             if (!['start', 'end'].includes(thing.kind)) nodes.push(button('pen', 'Rename', () => this.rename()));
         }
-        nodes.push(button('more', 'More', () => { this.#details.classList.toggle('is-open'); this.#paint(); }, { class: 'quiet only-icon narrow-only' }));
+        nodes.push(button('more', 'More', () => this.#openPanel(!this.#details.classList.contains('is-open')), { class: 'quiet only-icon narrow-only' }));
         nodes.push(button('trash', 'Delete', () => { this.remove(); this.#stage.focus({ preventScroll: true }); }, { class: 'quiet only-icon danger' }));
         this.#tools.replaceChildren(...nodes);
         this.#tools.hidden = false;
@@ -641,24 +640,8 @@ export class Designer extends EventTarget {
         this.#tools.style.visibility = '';
         const box = this.#view.boxOf(part), { offsetWidth, offsetHeight } = this.#tools, { clientWidth, clientHeight } = this.#stage;
         const above = box.y - offsetHeight - 26, y = above >= 6 ? above : box.y + box.h + 26;
-        const [from, to] = this.#free(clientWidth);
-        this.#tools.style.left = `${Math.max(from + 6, Math.min(box.x + box.w / 2 - offsetWidth / 2, to - offsetWidth - 6))}px`;
+        this.#tools.style.left = `${Math.max(6, Math.min(box.x + box.w / 2 - offsetWidth / 2, clientWidth - offsetWidth - 6))}px`;
         this.#tools.style.top = `${Math.max(6, Math.min(y, clientHeight - offsetHeight - 6))}px`;
-    }
-
-    // The part of the stage's width that the panel leaves free.
-    #free(width) {
-        if (this.#details.hidden || this.#shell.beside || getComputedStyle(this.#details).left === '0px') return [0, width];
-        const room = this.#details.offsetWidth + 10;
-        return this.#details.classList.contains('at-left') ? [room, width] : [0, width - room];
-    }
-
-    // The panel opens at the side where it does not cover what was clicked, or the second click of two would hit the panel.
-    #choosePanelSide(thing) {
-        const part = this.#partOf.get(thing);
-        if (!part) return;
-        const box = this.#view.boxOf(part), room = 270, width = this.#stage.clientWidth;
-        this.#details.classList.toggle('at-left', box.x + box.w > width - room && box.x > width - box.x - box.w);
     }
 
     #shapeMenu(anchor, current, choose) {
@@ -715,6 +698,14 @@ export class Designer extends EventTarget {
     }
 
     // ---- The panel ----
+
+    /** In an editor that is not wide the panel is a row under the drawing, so the drawing gets lower: what is selected stays in view. */
+    #openPanel(open) {
+        this.#details.classList.toggle('is-open', open);
+        const part = this.#partOf.get(this.#selected);
+        // When the stage has its new size and the drawing has its place in it.
+        if (part) requestAnimationFrame(() => requestAnimationFrame(() => { if (this.#partOf.get(this.#selected) === part) this.#view.reveal(part); }));
+    }
 
     #showDetails() {
         const thing = this.#selected, panel = this.#details;

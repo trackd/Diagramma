@@ -136,7 +136,7 @@ it('a source from outside keeps the selection and is no change; what the reader 
     const [change] = await events(page, 'change'), value = await page.evaluate(() => document.getElementById('one').value);
     assert.equal(change.value, value);
     const line = '  a[A] --> b[Beta]'.length;
-    assert.deepEqual({ ...change, value: '' }, { value: '', start: value.indexOf('!'), length: 0, text: '!', from: { line: 2, character: line }, to: { line: 2, character: line } });
+    assert.deepEqual({ ...change, value: '' }, { value: '', start: value.indexOf('!'), length: 0, text: '!', from: { line: 2, character: line }, to: { line: 2, character: line }, isTyped: true });
     // By mouse: a rename is a change of the label alone.
     await page.evaluate(async () => { events.length = 0; const editor = document.getElementById('one'); editor.value = 'flowchart LR\n  a[Alpha] --> b[Beta 😀]\n'; await editor.settled(); });
     await page.locator('#stage').focus();

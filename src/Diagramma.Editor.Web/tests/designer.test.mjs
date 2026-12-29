@@ -189,3 +189,30 @@ it('a type that is changed in its text says so, and a click finds the text', asy
     assert.match(await page.evaluate(() => { const s = inside.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), /Pears/);
     await at.close();
 });
+
+it('never has its panel over the drawing, at any width', async () => {
+    for (const width of [500, 786, 1000, 1400]) {
+        const at = await site.open({ viewport: { width, height: 760 } }), { page } = at;
+        if (width <= 760) await page.click('#tab-code');
+        await at.write('flowchart LR\n  a[First] --> b[Second]\n  b --> c[Third] --> d[Fourth]\n');
+        if (width <= 760) await page.click('#tab-drawing');
+        // A stage that is new or has another size fits the drawing in the next frame.
+        const placed = () => page.waitForFunction(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
+        await placed();
+        await at.click('Fourth');
+        if (width <= 1100) {
+            // The toolbar is enough at first.
+            assert.equal(await page.locator('#details').isVisible(), false);
+            await page.locator('#tools').getByRole('button', { name: 'More' }).click();
+        }
+        for (const name of ['Fourth', 'Third', 'Second', 'First']) {
+            await placed();
+            await at.click(name);
+            await page.waitForFunction(name => inside.querySelector('#details textarea')?.value === name, name);
+            const { panel, stage } = await page.evaluate(() => Object.fromEntries(['details', 'stage'].map(id => [id === 'details' ? 'panel' : id, inside.getElementById(id).getBoundingClientRect().toJSON()])));
+            assert.ok(panel.top >= stage.bottom - 1 || panel.left >= stage.right - 1, `${width} px, ${name}`);
+            assert.ok(stage.height > 150 && panel.height > 100, `${width} px: ${stage.height}, ${panel.height}`);
+        }
+        await at.close();
+    }
+});
