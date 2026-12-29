@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { it } from 'node:test';
 
-const { fileDiagram, markdownDiagrams } = createRequire(import.meta.url)('../diagrams.cjs');
+const { fileDiagram, markdownDiagrams, matchDiagrams } = createRequire(import.meta.url)('../diagrams.cjs');
 const sources = text => markdownDiagrams(text).map(diagram => diagram.source);
 
 it('finds the mermaid blocks of Markdown and no others', () => {
@@ -36,4 +36,20 @@ it('moves places between a diagram and its document, both ways', () => {
     const [block] = markdownDiagrams('a\n> ```mermaid\n> pie\n> ```\n');
     assert.deepEqual([0, 1, 2, 3, 4].map(line => block.holds(line)), [false, true, true, true, false]);
     assert.deepEqual([{ line: 1, character: 5 }, { line: 2, character: 0 }, { line: 2, character: 99 }, { line: 3, character: 2 }].map(place => block.offsetOf(place)), [0, 0, 3, 3]);
+});
+
+it('knows a ::: container, but not what is Markdown again in another one', () => {
+    assert.deepEqual(sources('::: mermaid\npie\n:::\n\n:::note\n```mermaid\ninfo\n```\n:::\n'), ['pie', 'info']);
+});
+
+it('knows which diagram is which after one place changed', () => {
+    for (const [old, now, wanted] of [
+        ['abc', 'abc', [0, 1, 2]], ['abc', 'axc', [0, 1, 2]], ['abc', 'xabc', [-1, 0, 1, 2]], ['abc', 'axxbc', [0, -1, -1, 1, 2]], ['abc', 'abcx', [0, 1, 2, -1]],
+        ['abc', 'bc', [1, 2]], ['abc', 'ac', [0, 2]], ['abc', '', []], ['', 'a', [-1]], ['aab', 'aaab', [0, 1, -1, 2]],
+    ]) assert.deepEqual(matchDiagrams([...old], [...now]), wanted, `${old} ${now}`);
+});
+
+it('gives new lines what the lines of a block start with', () => {
+    const [quoted, listed, empty] = markdownDiagrams('> ```mermaid\n> pie\n> ```\n\n1. - ```mermaid\n     pie\n     ```\n\n```mermaid\n```\n');
+    assert.deepEqual([quoted.write('a\nb'), listed.write('a\nb'), empty.write('a\nb')], ['a\n> b', 'a\n     b', 'a\nb\n']);
 });

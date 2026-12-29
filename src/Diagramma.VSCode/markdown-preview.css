@@ -1,0 +1,5 @@
+/* Until the script has dressed the drawings, and where scripts are off. */
+.diagramma-block { margin: 0 0 16px; }
+.diagramma-block > svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.diagramma-block[data-size="natural"] > svg { max-width: none; }
+.diagramma-mistake { margin: 6px 0 0; padding: 4px 8px; border-left: 3px solid var(--vscode-editorError-foreground, #c33); color: var(--vscode-editorError-foreground, #c33); }

@@ -42,10 +42,10 @@ try {
         Copy-Item -LiteralPath (Join-Path $EditorPath $file) -Destination $engine
     }
 
-    foreach ($file in 'webview.mjs', 'webview.css', 'engine-worker.mjs', $package.icon) {
+    foreach ($file in 'webview.mjs', 'webview.css', 'markdown-preview.js', 'markdown-preview.css', 'engine-worker.mjs', $package.icon) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $media
     }
-    foreach ($file in 'package.json', '.vscodeignore', 'extension.cjs', 'engine.cjs', 'diagrams.cjs', 'language-configuration.json', $package.icon) {
+    foreach ($file in 'package.json', '.vscodeignore', 'extension.cjs', 'engine.cjs', 'diagrams.cjs', 'markdown.cjs', 'language-configuration.json', $package.icon) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $staging
     }
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/guide/vscode.md') -Destination (Join-Path $staging 'README.md')

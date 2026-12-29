@@ -21,6 +21,19 @@
   "main": "./extension.cjs",
   "activationEvents": ["onLanguage:mermaid", "onLanguage:markdown"],
   "contributes": {
+    "markdown.markdownItPlugins": true,
+    "markdown.previewScripts": ["./media/markdown-preview.js"],
+    "markdown.previewStyles": ["./media/markdown-preview.css"],
+    "configuration": {
+      "title": "Diagramma",
+      "properties": {
+        "diagramma.markdown.enabled": { "type": "boolean", "default": true, "order": 0, "description": "Draw mermaid blocks in VS Code's Markdown preview with Diagramma. Off leaves them to VS Code." },
+        "diagramma.markdown.hover": { "type": "boolean", "default": true, "order": 1, "description": "Show the drawing when the mouse is over a mermaid block in a Markdown file." },
+        "diagramma.markdown.theme": { "type": "string", "enum": ["auto", "light", "dark"], "enumDescriptions": ["Light or dark, as VS Code is.", "Always light.", "Always dark."], "default": "auto", "order": 2, "description": "The colours of diagrams in the Markdown preview. A diagram that names a theme of its own keeps it." },
+        "diagramma.markdown.defaultSize": { "type": "string", "enum": ["fit", "natural"], "enumDescriptions": ["Never wider than the page.", "The diagram's own size, with a scroll bar when it is wider than the page."], "default": "fit", "order": 3, "description": "How large a diagram is in the Markdown preview at first." },
+        "diagramma.markdown.clickToOpen": { "type": "boolean", "default": true, "order": 4, "description": "Open a diagram large over the Markdown preview with a click on it." }
+      }
+    },
     "languages": [{
       "id": "mermaid",
       "aliases": ["Mermaid"],
@@ -33,6 +46,7 @@
       { "command": "diagramma.newDiagram", "title": "New Diagram from a Template…", "category": "Diagramma" },
       { "command": "diagramma.exportSvg", "title": "Export Diagram as SVG…", "category": "Diagramma" },
       { "command": "diagramma.exportPng", "title": "Export Diagram as PNG…", "category": "Diagramma" },
+      { "command": "diagramma.copySvg", "title": "Copy Diagram as SVG", "category": "Diagramma" },
       { "command": "diagramma.copyText", "title": "Copy Diagram as Terminal Text", "category": "Diagramma" },
       { "command": "diagramma.copyCSharp", "title": "Copy Diagram as C#", "category": "Diagramma" }
     ],
@@ -41,8 +55,22 @@
       "displayName": "Diagramma Designer",
       "selector": [{ "filenamePattern": "*.mmd" }, { "filenamePattern": "*.mermaid" }],
       "priority": "option"
+    }, {
+      "viewType": "diagramma.blockDesigner",
+      "displayName": "Diagramma Designer for a Mermaid Block",
+      "selector": [{ "filenamePattern": "*.md" }, { "filenamePattern": "*.markdown" }],
+      "priority": "option"
     }],
     "menus": {
+      "webview/context": [
+        { "command": "diagramma.openDesigner", "when": "webviewSection == 'diagramma'", "group": "1_open@1" },
+        { "command": "diagramma.preview", "when": "webviewSection == 'diagramma'", "group": "1_open@2" },
+        { "command": "diagramma.copySvg", "when": "webviewSection == 'diagramma'", "group": "2_copy@1" },
+        { "command": "diagramma.copyText", "when": "webviewSection == 'diagramma'", "group": "2_copy@2" },
+        { "command": "diagramma.copyCSharp", "when": "webviewSection == 'diagramma'", "group": "2_copy@3" },
+        { "command": "diagramma.exportSvg", "when": "webviewSection == 'diagramma'", "group": "3_export@1" },
+        { "command": "diagramma.exportPng", "when": "webviewSection == 'diagramma'", "group": "3_export@2" }
+      ],
       "editor/title": [
         { "command": "diagramma.preview", "when": "editorLangId == mermaid || resourceExtname =~ /^\\.(mmd|mermaid)$/i", "group": "navigation" },
         { "command": "diagramma.openDesigner", "when": "(editorLangId == mermaid || resourceExtname =~ /^\\.(mmd|mermaid)$/i) && activeCustomEditorId != diagramma.designer", "group": "navigation" }

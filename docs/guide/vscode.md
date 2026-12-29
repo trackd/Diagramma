@@ -1,7 +1,7 @@
 # Diagramma for Mermaid
 
 See your [Mermaid](https://mermaid.js.org/) diagrams in VS Code while you write them, in `.mmd` files and in Markdown. Change them by mouse if
-you like, and take them away as a picture, text or C#.
+you like, and take them away as a picture, text or C#. VS Code's own Markdown preview shows them too.
 
 ![A file with a flowchart, and its preview beside it](images/vscode.png)
 
@@ -21,6 +21,27 @@ selected. Use the mouse wheel or the buttons to zoom, and drag to move.
 
 The drawing is light or dark, as VS Code is. A diagram that names a [theme](themes.md) of its own keeps it.
 
+## In the Markdown preview
+
+Open VS Code's Markdown preview (`Ctrl+Shift+V`, or `Ctrl+K V` beside the text). Each `mermaid` block is drawn in its place, and drawn again as you
+type. While a block has a mistake, the last good drawing stays, with the mistake and its line below it.
+
+![A Markdown file, and its preview with the diagrams in place](images/vscode-markdown.png)
+
+- **Buttons** come up over a drawing: smaller, larger, fit to width, and open large. The last one has the designer, copy and export. A size that you
+  pick lasts until the preview is closed.
+- **Click a drawing** to see it large, over the preview. Turn the mouse wheel to zoom, drag to move, press ← and → for the other diagrams, and `Esc`
+  to go back. It fills the preview's own part of the window, not more: VS Code does not let a preview draw outside it.
+- **In the text**, hold the mouse over a block to see its drawing there.
+
+| Setting | What it does |
+|---|---|
+| `diagramma.markdown.enabled` | Turn it off to get VS Code's own drawings back |
+| `diagramma.markdown.hover` | The drawing over a block in the text |
+| `diagramma.markdown.theme` | `auto` is light or dark as VS Code is; or `light`, or `dark` |
+| `diagramma.markdown.defaultSize` | `fit` is never wider than the page; `natural` is the diagram's own size |
+| `diagramma.markdown.clickToOpen` | A click on a drawing shows it large |
+
 ## Mistakes
 
 Mistakes and warnings are underlined in the text and listed in the Problems panel, for Markdown blocks too. You don't need to open a preview for
@@ -37,7 +58,10 @@ Like the preview, it is light or dark as VS Code is. What you export from it is 
 It is the same file as in the text editor. Undo, save and source control work as you are used to. When you type in the designer's code, each
 letter is one step to undo; for longer texts the text editor is nicer. To go back, use **View: Reopen Editor With…**.
 
-The designer opens files, not Markdown blocks. If you want it to open every `.mmd` file, put this in your settings:
+For one block of a Markdown file, pick **Open in the Designer** from the buttons on its drawing, or run the command with the cursor in the block. The
+rest of the file stays as it is.
+
+If you want the designer to open every `.mmd` file, put this in your settings:
 
 ```json
 "workbench.editorAssociations": { "*.mmd": "diagramma.designer" }
@@ -51,6 +75,7 @@ These commands take the diagram at your cursor, or the one in the designer or th
 |---|---|
 | **Export Diagram as SVG…** | A picture that is sharp at every size |
 | **Export Diagram as PNG…** | A picture in one to four times its size |
+| **Copy Diagram as SVG** | The same picture, on the clipboard |
 | **Copy Diagram as Terminal Text** | Boxes and lines made of characters, for a terminal or a comment in code |
 | **Copy Diagram as C#** | A program that builds the same diagram with Diagramma's [builders](builders.md) |
 
@@ -59,8 +84,8 @@ These commands take the diagram at your cursor, or the one in the designer or th
 ## Good to know
 
 - All [diagram types](diagram-types.md) of Mermaid 13 are drawn. Math in labels and the hand-drawn look are not supported yet.
-- The drawing has Mermaid's meaning but is not the same to the pixel. VS Code's own Markdown preview, GitHub and others use other versions of
-  Mermaid, so a new type or setting may not work there.
+- The drawing has Mermaid's meaning but is not the same to the pixel. GitHub and others use other versions of Mermaid, so a new type or
+  setting may not work there.
 - Diagrams are drawn with [strict limits](limits-and-security.md), so files from strangers are safe to open, also in a folder that you don't trust.
 - `.mmd` files get simple colours. When another extension has colours for Mermaid, those are used.
 - It needs VS Code 1.104 or later on a computer. It does not run in VS Code for the Web.

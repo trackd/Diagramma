@@ -21,8 +21,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   that builds the same diagram. [The editor](docs/guide/editor.md)
 - `<diagramma-editor>`, the live editor as an element for any web page: code, drawing, changes by mouse, templates and export. It is a zip on the
   GitHub release. [The editor](docs/guide/editor.md)
-- An extension for VS Code, "Diagramma for Mermaid": a live preview for `.mmd` files and Markdown blocks, mistakes in the Problems panel, a designer
-  worked by mouse, templates and export. [VS Code](docs/guide/vscode.md)
+- An extension for VS Code, "Diagramma for Mermaid": a live preview for `.mmd` files and Markdown blocks, diagrams in place in VS Code's own
+  Markdown preview, mistakes in the Problems panel, a designer worked by mouse, templates and export. [VS Code](docs/guide/vscode.md)
 
 ### Not in this version
 

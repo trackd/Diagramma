@@ -13,10 +13,15 @@ let browser, page;
 const until = (test, what) => waitFor(() => test().catch(() => null), what, 25_000);
 
 async function run(command) {
-    await page.keyboard.press('F1');
-    await page.locator('.quick-input-widget input').waitFor();
-    await page.keyboard.insertText(command);
-    await page.locator('.quick-input-list .monaco-list-row', { hasText: command }).first().click();
+    const row = page.locator('.quick-input-list .monaco-list-row', { hasText: command }).first();
+    // A page that has just got another text may take the focus back from the list.
+    await until(async () => {
+        await page.keyboard.press('F1');
+        await page.locator('.quick-input-widget input').first().waitFor({ timeout: 2000 });
+        await page.keyboard.insertText(command);
+        await row.click({ timeout: 2000 });
+        return true;
+    }, command);
 }
 async function open(name) {
     await page.keyboard.press(`${control}+p`);
@@ -97,6 +102,43 @@ it('previews a block of Markdown by its lens', async () => {
     await open('notes.md');
     await page.locator('.codelens-decoration a', { hasText: 'Preview diagram' }).click();
     await panel('preview', 'First', 'Second');
+});
+
+it('draws the blocks of Markdown in VS Code\'s own preview', async () => {
+    await open('notes.md');
+    await run('Markdown: Open Preview to the Side');
+    const drawn = (test, what) => until(async () => {
+        for (const frame of page.frames()) if (await frame.evaluate(test).catch(() => false)) return frame;
+        return null;
+    }, what);
+    const frame = await drawn(() => /First[^]*Second/.test(document.querySelector('.diagramma-block > svg')?.textContent) && !!document.querySelector('.diagramma-block').shadowRoot, 'The drawing in the page');
+    assert.equal(await frame.evaluate(() => document.querySelectorAll('.mermaid').length), 0);
+    // While it is typed the page is not loaded anew, and there is a drawing in every frame.
+    await frame.evaluate(() => {
+        window.missing = 0;
+        const look = () => { if (!document.querySelector('.diagramma-block > svg')) window.missing++; requestAnimationFrame(look); };
+        look();
+    });
+    await page.locator('.editor-group-container .monaco-editor .view-line', { hasText: 'Second' }).first().click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('two --> three[Third]', { delay: 60 });
+    await drawn(() => /Third/.test(document.querySelector('.diagramma-block > svg')?.textContent) && window.missing === 0, 'The new drawing in the same page');
+    await frame.locator('.diagramma-block > svg').click();
+    const isLarge = () => frame.evaluate(() => [...document.body.children].some(element => element.shadowRoot?.querySelector('dialog')?.open));
+    await until(isLarge, 'The large view');
+    await page.keyboard.press('Escape');
+    await until(async () => !await isLarge(), 'The page again');
+    // The menu is VS Code's, and its commands know the diagram.
+    await frame.locator('.diagramma-block').hover();
+    await frame.locator('.diagramma-block .bar button').last().click();
+    const item = page.locator('.monaco-menu .action-label', { hasText: 'Open in the Designer' });
+    // A menu takes no click in its first moment.
+    await until(async () => { if (await item.count()) await item.click({ timeout: 1000 }); return !await item.count(); }, 'The menu\'s command');
+    await panel('designer', 'First', 'Third');
+    await run('File: Revert File');
+    await run('View: Close All Editors');
+    await open('notes.md');
 });
 
 it('exports with VS Code\'s own dialog, and starts from a template', async () => {

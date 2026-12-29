@@ -1,6 +1,6 @@
 // The calls to C#: Diagramma as WebAssembly, once for the whole extension, on a thread of its own so that no diagram holds VS Code up.
 // docs/internal/live-editor.md has the calls.
-const { Worker } = require('node:worker_threads');
+const { MessageChannel, receiveMessageOnPort, Worker } = require('node:worker_threads');
 
 const calls = new Set(['render', 'model', 'edit', 'text', 'terminal', 'png', 'csharp']);
 
@@ -18,6 +18,34 @@ class Engine {
             this.#open.set(id, { resolve, reject });
             (this.#worker ??= this.#start()).postMessage({ id, name, args });
         });
+    }
+
+    /**
+     * Draws for a caller that cannot wait for a promise, as the Markdown preview's renderer: the thread is held for `wait` ms at most. What render() gives,
+     * or null when that was not enough; `late` then gets it, or null, when it is there.
+     */
+    renderNow(source, settings, wait, late) {
+        const { port1, port2 } = new MessageChannel(), signal = new Int32Array(new SharedArrayBuffer(4));
+        const read = ({ value, error }) => error === undefined ? JSON.parse(value) : null;
+        const worker = this.#worker ??= this.#start();
+        worker.postMessage({ name: 'render', args: [source, JSON.stringify(settings)], port: port2, signal }, [port2]);
+        if (wait > 0) Atomics.wait(signal, 0, 0, wait);
+        const answer = receiveMessageOnPort(port1);
+        if (answer) {
+            port1.close();
+            return read(answer.message);
+        }
+        let isDone = false;
+        const done = value => {
+            if (isDone) return;
+            isDone = true;
+            port1.close();
+            late(value);
+        };
+        port1.on('message', message => done(read(message)));
+        // The port closes by itself when its thread is gone.
+        port1.on('close', () => done(null));
+        return null;
     }
 
     async render(source, settings = {}) { return JSON.parse(await this.call('render', [source, JSON.stringify(settings)])); }

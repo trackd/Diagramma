@@ -2,8 +2,9 @@ const vscode = require('vscode');
 const { randomBytes } = require('node:crypto');
 const { posix } = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { fileDiagram, markdownDiagrams } = require('./diagrams.cjs');
+const { fileDiagram, markdownDiagrams, matchDiagrams } = require('./diagrams.cjs');
 const { Engine } = require('./engine.cjs');
+const { MarkdownDrawings } = require('./markdown.cjs');
 
 // After a change of a document, until its mistakes are looked for and its preview is drawn.
 const checkDelay = 250;
@@ -204,34 +205,84 @@ async function saveFile(document, name, data) {
 
 // ---- The designer ----
 
-/** The whole editor for a .mmd file. The document is VS Code's: undo, saving and what is not saved yet are as in the text editor. */
+/** The diagram of a document that a designer has open: it stays the same one when the text around it changes. */
+class Place {
+    #document; #sources; #opened = 0;
+    /** `changed` runs when another diagram of the document is wanted. */
+    changed = () => { };
+
+    constructor(document, line) {
+        this.#document = document;
+        this.show(line);
+    }
+
+    show(line) {
+        const diagrams = diagramsOf(this.#document);
+        this.#sources = diagrams.map(({ source }) => source);
+        this.index = Math.max(0, indexAt(diagrams, line));
+        this.#opened++;
+        this.changed();
+    }
+
+    /** `{diagram, key, name}`; `diagram` is undefined while the text has it no more. */
+    now() {
+        const { path } = this.#document.uri, name = posix.parse(path).name, diagrams = diagramsOf(this.#document), sources = diagrams.map(({ source }) => source);
+        const index = matchDiagrams(this.#sources, sources).indexOf(this.index);
+        if (index >= 0) [this.index, this.#sources] = [index, sources];
+        return { diagram: diagrams[index], key: `${this.#opened} ${this.#document.uri}`, name: diagrams.length > 1 ? `${name}-${this.index + 1}` : name };
+    }
+
+    /** The document's text after a change of the diagram, or null when the diagram would then end somewhere else, as by a fence in it. */
+    after(text, source) { return diagramsOf({ languageId: this.#document.languageId, uri: this.#document.uri, getText: () => text })[this.index]?.source === source ? text : null; }
+}
+
+/** The whole editor for a .mmd file or for one block of Markdown. The document is VS Code's: undo, saving and what is not saved yet are as in the text editor. */
 class Designer {
-    #assets; #engine;
+    #assets; #engine; #lines = new Map(); #places = new Map();
 
     constructor(assets, engine) { this.#assets = assets; this.#engine = engine; }
 
+    /** Opens the designer, for a Markdown document with the diagram at the line. */
+    async open(document, line) {
+        const key = document.uri.toString();
+        this.#lines.set(key, line);
+        this.#places.get(key)?.show(line);
+        try { await vscode.commands.executeCommand('vscode.openWith', document.uri, isMarkdown(document) ? 'diagramma.blockDesigner' : 'diagramma.designer'); } finally { this.#lines.delete(key); }
+    }
+
+    /** The number of the diagram that is open in the document's designer. */
+    indexOf(document) { return this.#places.get(document.uri.toString())?.index ?? 0; }
+
     resolveCustomTextEditor(document, panel) {
-        const { webview } = panel;
+        const { webview } = panel, documentKey = document.uri.toString(), place = new Place(document, this.#lines.get(documentKey) ?? 0);
+        this.#places.set(documentKey, place);
         let timer = 0, expected = null;
         const send = (kind = 'document', reason = undefined) => {
             clearTimeout(timer);
+            const { diagram, key, name } = place.now();
             return webview.postMessage({
-                kind, reason, text: fileDiagram(document.getText()).source, version: document.version, key: document.uri.toString(),
-                name: posix.basename(document.uri.path).replace(/\.(?:mmd|mermaid)$/i, ''), readOnly: vscode.workspace.fs.isWritableFileSystem(document.uri.scheme) === false,
+                kind, reason, text: diagram?.source ?? '', version: document.version, key, name,
+                readOnly: !diagram || vscode.workspace.fs.isWritableFileSystem(document.uri.scheme) === false,
             });
         };
+        place.changed = send;
 
         // One small change of the text, made only in the very text that the page had.
         const edit = async ({ version, from, to, text }) => {
-            if (version !== document.version || expected !== null) return send('rejected', 'The file changed elsewhere at the same moment. Here is the new text; make your last change again.');
-            const range = new vscode.Range(from.line, from.character, to.line, to.character);
-            const written = text.replace(/\n/g, document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n'), old = document.getText();
+            const { diagram } = place.now();
+            if (version !== document.version || expected !== null || !diagram) return send('rejected', 'The file changed elsewhere at the same moment. Here is the new text; make your last change again.');
+            const start = diagram.offsetAt(from), end = diagram.offsetAt(to), range = rangeOf(diagram, start, end - start), old = document.getText();
+            const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n', written = diagram.write(text).replace(/\n/g, eol);
+            const wanted = place.after(old.slice(0, document.offsetAt(range.start)) + written + old.slice(document.offsetAt(range.end)), diagram.source.slice(0, start) + text + diagram.source.slice(end));
+            if (wanted === null) return send('rejected', 'With this text the mermaid block would end too early, or not at all.');
             const change = new vscode.WorkspaceEdit();
             change.replace(document.uri, range, written);
-            expected = old.slice(0, document.offsetAt(range.start)) + written + old.slice(document.offsetAt(range.end));
+            expected = wanted;
             let done = false;
             try { done = await vscode.workspace.applyEdit(change) && document.getText() === expected; } catch { /* It is told below. */ } finally { expected = null; }
-            return done ? webview.postMessage({ kind: 'accepted', version: document.version }) : send('rejected', 'VS Code could not change the file.');
+            if (!done) return send('rejected', 'VS Code could not change the file.');
+            place.now();
+            return webview.postMessage({ kind: 'accepted', version: document.version });
         };
 
         const messages = openPage(webview, this.#assets, this.#engine, 'designer', message => {
@@ -241,11 +292,14 @@ class Designer {
         });
         const changes = vscode.workspace.onDidChangeTextDocument(event => {
             if (event.document !== document || !event.contentChanges.length || document.getText() === expected) return;
+            // Which diagram it is, is seen from each change by itself.
+            place.now();
             clearTimeout(timer);
             timer = setTimeout(() => { void send(); }, drawDelay);
         });
         panel.onDidDispose(() => {
             clearTimeout(timer);
+            if (this.#places.get(documentKey) === place) this.#places.delete(documentKey);
             messages.dispose();
             changes.dispose();
         });
@@ -258,6 +312,28 @@ const previewLenses = {
     provideCodeLenses: document => markdownDiagrams(document.getText()).map(({ line }) =>
         new vscode.CodeLens(new vscode.Range(line, 0, line, 0), { title: '$(open-preview) Preview diagram', command: 'diagramma.preview', arguments: [document.uri, line] })),
 };
+
+// VS Code cuts a hover off at 100,000 characters.
+const longestHover = 90_000, hoverWidth = 480, hoverHeight = 320;
+
+/** The drawing over a mermaid block, small, with the ways to a larger one. */
+const drawingHover = engine => ({
+    async provideHover(document, { line }, token) {
+        const settings = markdownSettings();
+        if (!settings.hover) return null;
+        const diagram = markdownDiagrams(document.getText()).find(diagram => diagram.holds(line));
+        if (!diagram?.source.trim()) return null;
+        const { svg, width, height } = await engine.render(diagram.source, { theme: settings.theme });
+        // What is wrong stands in the hover of the mistake itself.
+        if (!svg || token.isCancellationRequested) return null;
+        const scale = Math.min(1, hoverWidth / width, hoverHeight / height), data = Buffer.from(svg).toString('base64');
+        const args = encodeURIComponent(JSON.stringify([document.uri.toString(), diagram.line])), content = new vscode.MarkdownString();
+        content.isTrusted = { enabledCommands: ['diagramma.preview', 'diagramma.openDesigner'] };
+        content.value = `${data.length > longestHover ? 'This diagram is too large to show here.' : `![Diagram](data:image/svg+xml;base64,${data}|width=${Math.round(width * scale)},height=${Math.round(height * scale)})`}\n\n`
+            + `[Preview](command:diagramma.preview?${args}) · [Designer](command:diagramma.openDesigner?${args})`;
+        return new vscode.Hover(content, new vscode.Range(diagram.line, 0, diagram.end, Number.MAX_SAFE_INTEGER));
+    },
+});
 
 /** The editor's own colours for a .mmd file, when no other extension has a grammar for the language. */
 async function addColours(context, assets) {
@@ -281,19 +357,27 @@ async function addColours(context, assets) {
 
 // ---- Commands ----
 
-/** The diagram a command is for: at `line` of the document `uri`; or else where the cursor is, in the designer, or in the preview, as one of them is in front. */
-async function findDiagram(preview, uri, line) {
+/** What a command was given: a file from a menu, a file and a line from a link, or a drawing in the Markdown preview. */
+function targetOf(what, line) {
+    if (what instanceof vscode.Uri) return { uri: what, line: typeof line === 'number' ? line : undefined };
+    if (typeof what === 'string') return { uri: vscode.Uri.parse(what), line };
+    return what?.diagrammaUri ? { uri: vscode.Uri.parse(what.diagrammaUri), line: what.diagrammaLine } : {};
+}
+
+/** The diagram a command is for: at `line` of the document `uri`; or else where the cursor is, in a designer, or in the preview, as one of them is in front. */
+async function findDiagram(preview, designer, { uri, line } = {}) {
     const editor = vscode.window.activeTextEditor, tab = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
-    if (!uri && tab instanceof vscode.TabInputCustom && tab.viewType === 'diagramma.designer') ({ uri } = tab);
+    const isDesigner = !uri && tab instanceof vscode.TabInputCustom && ['diagramma.designer', 'diagramma.blockDesigner'].includes(tab.viewType);
+    if (isDesigner) ({ uri } = tab);
     const document = uri ? await vscode.workspace.openTextDocument(uri) : editor?.document ?? preview.document;
     if (!document) throw new Error('Open a .mmd file or a Markdown file with a mermaid block first.');
     const diagrams = diagramsOf(document);
-    let index = !uri && !editor ? preview.index : -1;
+    let index = isDesigner ? designer.indexOf(document) : !uri && !editor ? preview.index : -1;
     if (index < 0) index = indexAt(diagrams, line ?? (document === editor?.document ? editor.selection.active.line : -1));
     if (index < 0 && diagrams.length === 1) index = 0;
     if (!diagrams[index]) throw new Error(diagrams.length ? 'Put the cursor in one of the mermaid blocks.' : 'There is no Mermaid diagram in this file.');
     const name = posix.parse(document.uri.path).name;
-    return { document, index, source: diagrams[index].source, name: diagrams.length > 1 ? `${name}-${index + 1}` : name };
+    return { document, index, line: diagrams[index].line, source: diagrams[index].source, name: diagrams.length > 1 ? `${name}-${index + 1}` : name };
 }
 
 const said = message => { vscode.window.setStatusBarMessage(`Diagramma: ${message}`, 4000); };
@@ -318,6 +402,10 @@ const exportsOf = engine => {
             const png = await engine.call('png', [source, picked.scale, 'theme']);
             if (!png.length) throw new Error('The picture would be too large. Pick a smaller scale.');
             await save(document, `${name}.png`, png);
+        },
+        async copySvg({ source }) {
+            await vscode.env.clipboard.writeText(await draw(source));
+            said('SVG copied');
         },
         async copyText({ source }) {
             await draw(source);
@@ -350,10 +438,34 @@ async function newDiagram(assets, preview) {
     preview.show(document, 0);
 }
 
+// ---- VS Code's own Markdown preview ----
+
+function markdownSettings() {
+    const settings = vscode.workspace.getConfiguration('diagramma.markdown'), theme = settings.get('theme', 'auto'), { Dark, HighContrast } = vscode.ColorThemeKind;
+    const isDark = theme === 'auto' ? [Dark, HighContrast].includes(vscode.window.activeColorTheme.kind) : theme === 'dark';
+    return { enabled: settings.get('enabled', true), hover: settings.get('hover', true), theme: isDark ? 'mermaid13-dark' : 'mermaid13', size: settings.get('defaultSize', 'fit'), click: settings.get('clickToOpen', true) };
+}
+
+/** What VS Code's Markdown preview asks of an extension that changes it: `{extendMarkdownIt}`, when the first drawing can be made at once. */
+async function markdownPlugin(context, engine) {
+    let settings = markdownSettings();
+    const refresh = () => vscode.commands.executeCommand('markdown.preview.refresh').then(undefined, () => { /* VS Code's Markdown extension is off. */ });
+    const changed = () => { settings = markdownSettings(); void refresh(); };
+    context.subscriptions.push(
+        vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration('diagramma.markdown')) changed(); }),
+        vscode.window.onDidChangeActiveColorTheme(changed)
+    );
+    const drawings = new MarkdownDrawings(engine, () => settings, refresh);
+    // The preview waits for this: its first page then has its drawings. Without an engine it says so in their place.
+    if (settings.enabled) await engine.render('').catch(error => console.error('Diagramma:', error));
+    return { extendMarkdownIt: markdown => drawings.extend(markdown) };
+}
+
 function activate(context) {
     const assets = vscode.Uri.joinPath(context.extensionUri, 'media');
     const engine = new Engine(vscode.Uri.joinPath(assets, 'engine-worker.mjs').fsPath);
-    const problems = new Problems(engine), preview = new Preview(assets, engine);
+    const problems = new Problems(engine), preview = new Preview(assets, engine), designer = new Designer(assets, engine);
+    const find = (...args) => findDiagram(preview, designer, targetOf(...args));
     const command = (name, does) => vscode.commands.registerCommand(`diagramma.${name}`, told(does));
     context.subscriptions.push(
         problems, preview, engine,
@@ -366,22 +478,23 @@ function activate(context) {
         }),
         vscode.window.onDidChangeTextEditorSelection(({ textEditor }) => preview.follow(textEditor)),
         vscode.window.onDidChangeActiveTextEditor(editor => preview.follow(editor)),
-        command('preview', async (uri, line) => {
-            const { document, index } = await findDiagram(preview, uri instanceof vscode.Uri ? uri : undefined, typeof line === 'number' ? line : undefined);
+        command('preview', async (...args) => {
+            const { document, index } = await find(...args);
             preview.show(document, index);
         }),
         vscode.languages.registerCodeLensProvider({ language: 'markdown' }, previewLenses),
-        vscode.window.registerCustomEditorProvider('diagramma.designer', new Designer(assets, engine), { webviewOptions: { retainContextWhenHidden: true } }),
-        command('openDesigner', async uri => {
-            const { document } = await findDiagram(preview, uri instanceof vscode.Uri ? uri : undefined);
-            if (!isMermaid(document)) throw new Error('The designer opens .mmd and .mermaid files.');
-            await vscode.commands.executeCommand('vscode.openWith', document.uri, 'diagramma.designer');
+        vscode.languages.registerHoverProvider({ language: 'markdown' }, drawingHover(engine)),
+        ...['designer', 'blockDesigner'].map(name => vscode.window.registerCustomEditorProvider(`diagramma.${name}`, designer, { webviewOptions: { retainContextWhenHidden: true } })),
+        command('openDesigner', async (...args) => {
+            const { document, line } = await find(...args);
+            await designer.open(document, line);
         }),
         command('newDiagram', () => newDiagram(assets, preview)),
-        ...Object.entries(exportsOf(engine)).map(([name, does]) => command(name, async () => does(await findDiagram(preview))))
+        ...Object.entries(exportsOf(engine)).map(([name, does]) => command(name, async (...args) => does(await find(...args))))
     );
     for (const document of vscode.workspace.textDocuments) problems.check(document);
     void told(addColours)(context, assets);
+    return markdownPlugin(context, engine);
 }
 
 module.exports = { activate };

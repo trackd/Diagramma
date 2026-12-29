@@ -44,6 +44,7 @@ class Uri {
     constructor(scheme, path) { this.scheme = scheme; this.path = path; }
     static file(name) { return new Uri('file', pathToFileURL(name).pathname); }
     static joinPath(uri, ...parts) { return new Uri(uri.scheme, path.posix.join(uri.path, ...parts)); }
+    static parse(text) { const { protocol, pathname } = new URL(text); return new Uri(protocol.slice(0, -1), pathname); }
     get fsPath() { return fileURLToPath(this.toString()); }
     with({ path }) { return new Uri(this.scheme, path); }
     toString() { return `${this.scheme}://${this.path}`; }
@@ -78,13 +79,14 @@ export async function openExtension({ browser = null, dark = false, extensions =
         await mkdir(path.dirname(path.join(folder, name)), { recursive: true });
         await writeFile(path.join(folder, name), data);
     }
-    const events = Object.fromEntries(['open', 'close', 'change', 'select', 'active', 'tabs'].map(name => [name, new Event()]));
+    const events = Object.fromEntries(['open', 'close', 'change', 'select', 'active', 'tabs', 'settings', 'theme'].map(name => [name, new Event()]));
     const it = {
-        folder: path.join(folder, 'extension'), documents: [], problems: new Map(), commands: new Map(), panels: [], errors: [], customEditors: new Map(), lenses: [], clipboard: '', messages: [], picks: [], saveAs: null, written: new Map(),
+        folder: path.join(folder, 'extension'), documents: [], problems: new Map(), commands: new Map(), panels: [], errors: [], customEditors: new Map(), lenses: [], hovers: [], settings: {}, clipboard: '', messages: [], picks: [], saveAs: null, written: new Map(),
         events, tokens: [], opened: [], refuseEdits: false, wrong: [],
     };
     const vscode = {
         Uri, Position, Range, Selection, Diagnostic, WorkspaceEdit,
+        MarkdownString: class { value = ''; }, Hover: class { constructor(contents, range) { Object.assign(this, { contents, range }); } }, ColorThemeKind: { Light: 1, Dark: 2, HighContrast: 3, HighContrastLight: 4 },
         CodeLens: class { constructor(range, command) { Object.assign(this, { range, command }); } },
         SemanticTokensLegend: class { constructor(types) { this.types = types; } },
         SemanticTokensBuilder: class { found = []; push(...token) { this.found.push(token); } build() { return this.found; } },
@@ -95,6 +97,7 @@ export async function openExtension({ browser = null, dark = false, extensions =
         commands: { registerCommand: (name, does) => { it.commands.set(name, does); return { dispose() { } }; }, executeCommand: async (...args) => { it.opened.push(args); } },
         languages: {
             createDiagnosticCollection: () => ({ set: (uri, list) => it.problems.set(uri.toString(), list), delete: uri => it.problems.delete(uri.toString()), dispose() { } }),
+            registerHoverProvider: (_, provider) => { it.hovers.push(provider); return { dispose() { } }; },
             registerCodeLensProvider: (_, provider) => { it.lenses.push(provider); return { dispose() { } }; },
             registerDocumentSemanticTokensProvider: (_, provider, legend) => { it.tokens.push({ provider, legend }); return { dispose() { } }; },
         },
@@ -104,6 +107,7 @@ export async function openExtension({ browser = null, dark = false, extensions =
                 isWritableFileSystem: scheme => ({ file: true, git: false })[scheme],
                 readFile: uri => readFile(uri.fsPath), writeFile: async (uri, data) => { it.written.set(uri.toString(), data); },
             },
+            getConfiguration: section => ({ get: (name, usual) => it.settings[`${section}.${name}`] ?? usual }), onDidChangeConfiguration: events.settings.on,
             onDidOpenTextDocument: events.open.on, onDidCloseTextDocument: events.close.on, onDidChangeTextDocument: events.change.on,
             async openTextDocument(what) {
                 if (what instanceof Uri) return it.documents.find(document => document.uri.toString() === what.toString());
@@ -120,6 +124,7 @@ export async function openExtension({ browser = null, dark = false, extensions =
         },
         window: {
             activeTextEditor: undefined, visibleTextEditors: [], tabGroups: { activeTabGroup: { activeTab: undefined } },
+            activeColorTheme: { kind: dark ? 2 : 1 }, onDidChangeActiveColorTheme: events.theme.on,
             onDidChangeTextEditorSelection: events.select.on, onDidChangeActiveTextEditor: events.active.on,
             createWebviewPanel: (viewType, title) => it.panel(viewType, title),
             registerCustomEditorProvider: (viewType, provider) => { it.customEditors.set(viewType, provider); return { dispose() { } }; },
@@ -189,6 +194,8 @@ export async function openExtension({ browser = null, dark = false, extensions =
             it.panels.push(panel);
             return panel;
         },
+        /** Another setting, as `diagramma.markdown.enabled`. */
+        set(name, value) { it.settings[name] = value; events.settings.fire({ affectsConfiguration: section => name.startsWith(section) }); },
         async close() {
             for (const { dispose } of context.subscriptions.map(s => ({ dispose: () => s.dispose() }))) dispose();
             for (const { page } of it.panels) await page?.context().close();
@@ -199,7 +206,8 @@ export async function openExtension({ browser = null, dark = false, extensions =
     const context = { extensionUri: Uri.file(it.folder), subscriptions: [] };
     const load = Module._load;
     Module._load = function (name, ...rest) { return name === 'vscode' ? vscode : load.call(this, name, ...rest); };
-    try { createRequire(import.meta.url)(path.join(it.folder, 'extension.cjs')).activate(context); } finally { Module._load = load; }
+    it.require = name => createRequire(import.meta.url)(path.join(it.folder, name));
+    try { it.exports = await createRequire(import.meta.url)(path.join(it.folder, 'extension.cjs')).activate(context); } finally { Module._load = load; }
     return it;
 }
 
