@@ -129,7 +129,12 @@ it('draws the blocks of Markdown in VS Code\'s own preview', async () => {
         const look = () => { if (!document.querySelector('.diagramma-block > svg')) window.missing++; requestAnimationFrame(look); };
         look();
     });
-    await page.locator('.editor-group-container .monaco-editor .view-line', { hasText: 'Second' }).first().click();
+    // VS Code gives a new preview the focus when its page is there, which can be just after a click in the text.
+    await until(async () => {
+        await page.locator('.editor-group-container .monaco-editor .view-line', { hasText: 'Second' }).first().click();
+        await new Promise(resolve => setTimeout(resolve, 200));
+        return page.evaluate(() => !!document.activeElement.closest('.monaco-editor'));
+    }, 'The cursor in the text');
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
     await page.keyboard.type('two --> three[Third]', { delay: 60 });

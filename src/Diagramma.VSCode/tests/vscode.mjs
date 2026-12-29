@@ -231,4 +231,5 @@ export function playwright() {
     throw new Error('Playwright is not installed: npm install -g playwright');
 }
 
-export const startBrowser = () => playwright().chromium.launch();
+/** Playwright's own browser, or the one of CHROME_PATH. */
+export const startBrowser = () => playwright().chromium.launch({ executablePath: process.env.CHROME_PATH });
