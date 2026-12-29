@@ -157,7 +157,7 @@ public sealed class GenerationAllocationTests {
             string last = "last";
             foreach (string name in s_names) {
                 quadrant.Point(name, 0.25, 0.75, 5, new() { Fill = 0xff0000, Stroke = 2, StrokeWidth = 1 });
-                radar.Axis(name).Curve(name, 1, 2.5);
+                radar.Axis(name).Curve(name, s_values); // an array: a list written here is one more array for each call in a Debug build
                 sankey.Flow(name, last, 2).Flow("first", name, 1);
                 packet.Field(name, 7);
                 venn.Set(name, size: 3, style: new() { Fill = 1 }).InSet(name).Texts("x", "y");

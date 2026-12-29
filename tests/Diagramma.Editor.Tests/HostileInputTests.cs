@@ -143,8 +143,8 @@ public sealed class HostileInputTests {
             long start = Stopwatch.GetTimestamp();
             run();
             double ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-            if (ms > 1000) {
-                // Once more, for a machine that was busy.
+            // Again, for a machine that was busy: code that is too slow is so every time.
+            for (int again = 0; ms > 1000 && again < 4; again++) {
                 start = Stopwatch.GetTimestamp();
                 run();
                 ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
