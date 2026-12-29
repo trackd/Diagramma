@@ -12,6 +12,7 @@ Diagramma.Editor.DiagramEditor.WriteCSharp(string! source) -> Diagramma.Editor.C
 Diagramma.Editor.DiagramElement
 Diagramma.Editor.DiagramElement.Actions.get -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElement.Group.get -> string?
+Diagramma.Editor.DiagramElement.Homes.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Diagramma.Editor.DiagramElement.Id.get -> string!
 Diagramma.Editor.DiagramElement.Kind.get -> string!
 Diagramma.Editor.DiagramElement.Label.get -> string!
@@ -19,6 +20,8 @@ Diagramma.Editor.DiagramElement.LabelSpan.get -> Diagramma.Mermaid.Syntax.Source
 Diagramma.Editor.DiagramElement.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
 Diagramma.Editor.DiagramElement.Values.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Editor.DiagramValue!>!
 Diagramma.Editor.DiagramElementActions
+Diagramma.Editor.DiagramElementActions.AddInside = 64 -> Diagramma.Editor.DiagramElementActions
+Diagramma.Editor.DiagramElementActions.MoveInto = 128 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.AddAfter = 4 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.Connect = 32 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.Delete = 2 -> Diagramma.Editor.DiagramElementActions
@@ -80,6 +83,7 @@ static Diagramma.Editor.DiagramEdit.Connect(string! from, string! to, string? ki
 static Diagramma.Editor.DiagramEdit.Delete(string! id) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.DeleteLink(int index) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.MoveDown(string! id) -> Diagramma.Editor.DiagramEdit!
+static Diagramma.Editor.DiagramEdit.MoveInto(string! id, string? parent, string? before = null) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.MoveToGroup(string! id, string? group, string? newGroupLabel = null) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.MoveUp(string! id) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.Rename(string! id, string! label) -> Diagramma.Editor.DiagramEdit!

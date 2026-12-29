@@ -196,6 +196,17 @@ const statements = {
     treemap: ['treemap-beta\n  %% kept\n  "Pears": 4\n  "Plums": 5\n', 'Pears', 'Plums'],
 };
 
+// One in it by Tab, one beside it by Enter, then to another place by the keys and by the panel.
+const grown = {
+    mindmap: ['mindmap\n  root((Middle))\n    Alpha\n    Beta\n', 'Alpha', /Alpha\n {6}\w+\[Leaf\]\n {4}Beta/, /Alpha\n {4}\w+\[Twig\]\n {4}Beta/],
+    treeview: ['treeView-beta\n  Alpha\n  Beta\n', 'Alpha', /Alpha\n {4}Leaf\n {2}Beta/, /Alpha\n {2}Twig\n {2}Beta/],
+    treemap: ['treemap-beta\n"Alpha"\n  "One": 5\n"Beta"\n  "Two": 5\n', 'Alpha', /"One": 5\n {2}"Leaf": 10\n"Beta"/, /"One": 5\n"Twig"[^]*"Beta"/],
+    ishikawa: ['ishikawa-beta\n  Problem\n    Alpha\n    Beta\n', 'Alpha', /Alpha\n {6}Leaf\n {4}Beta/, /Alpha\n {4}Twig\n {4}Beta/],
+    kanban: ['kanban\n  a[Alpha]\n  b[Beta]\n', 'Alpha', /\[Alpha\]\n {4}\w+\[Leaf\]\n {2}b/, /\[Alpha\]\n {2}\w+\[Twig\]\n {2}b/],
+    timeline: ['timeline\n  Alpha : x\n  Beta : y\n', 'Alpha', /Alpha : x\s+: Leaf\n {2}Beta/, /Alpha : x\n {2}Twig.*\n {2}Beta/],
+    journey: ['journey\n  section Alpha\n    One: 3: Me\n  section Beta\n    Two: 3: Me\n', 'Alpha', /One: 3: Me\n {4}Leaf: 3.*\n {2}section Beta/, /One: 3: Me\n {2}section Twig\n {2}section Beta/],
+};
+
 // The fourth is what a rename writes where the id stays.
 for (const [type, [source, a, b, renamed = 'Cherries']] of Object.entries(statements)) {
     if (only && !only.includes(type)) continue;
@@ -219,7 +230,7 @@ for (const [type, [source, a, b, renamed = 'Cherries']] of Object.entries(statem
         await page.keyboard.press('Enter');
         await now('Cherries');
         await field('Cherries');
-        await page.keyboard.press('Tab');
+        await page.keyboard.press(grown[type] ? 'Enter' : 'Tab');
         await page.locator('.rename').fill('Figs');
         await page.keyboard.press('Enter');
         await now(`Cherries[^]*Figs[^]*${b}`);
@@ -576,6 +587,91 @@ it('a slice of a pie is taken by its row and by itself, and has its own outline,
         await page.waitForFunction(name => inside.querySelector('[data-key=label]')?.value === name, name);
     }
     await at.close();
+});
+
+// Per type: what is dragged, what it is let go on and where in that (across, down, of its size), what the mark says, and the text after it.
+const moves = {
+    kanban: [
+        ['kanban\n  todo[Todo]\n    a[One]\n    b[Two]\n  done[Done]\n    c[Three]\n', 'One', 'Three', [0.5, 1], 'After Three', 'kanban\n  todo[Todo]\n    b[Two]\n  done[Done]\n    c[Three]\n    a[One]\n'],
+        ['kanban\n  todo[Todo]\n    a[One]\n    b[Two]\n  done[Done]\n', 'One', 'Done', [0.5, 0.5], 'Into Done', 'kanban\n  todo[Todo]\n    b[Two]\n  done[Done]\n    a[One]\n'],
+    ],
+    mindmap: [['mindmap\n  root((Middle))\n    Alpha\n      Deep\n    Beta\n', 'Deep', 'Beta', [0.5, 0.5], 'Into Beta', 'mindmap\n  root((Middle))\n    Alpha\n    Beta\n      Deep\n']],
+    treeview: [
+        ['treeView-beta\n  Alpha\n    Deep\n  Beta\n', 'Deep', 'Beta', [0.5, 0.5], 'Into Beta', 'treeView-beta\n  Alpha\n  Beta\n    Deep\n'],
+        ['treeView-beta\n  Alpha\n    Deep\n  Beta\n', 'Beta', 'Deep', [0.5, 0], 'Before Deep', 'treeView-beta\n  Alpha\n    Beta\n    Deep\n'],
+    ],
+    treemap: [['treemap-beta\n"Alpha"\n  "One": 6\n  "Two": 7\n"Beta"\n  "Three": 5\n', 'One', 'Three', [0.5, 0.5], 'Into Beta', 'treemap-beta\n"Alpha"\n  "Two": 7\n"Beta"\n  "Three": 5\n  "One": 6\n']],
+    ishikawa: [['ishikawa-beta\n  Problem\n    Alpha\n      Deep\n    Beta\n', 'Deep', 'Beta', [0.5, 0.5], 'Into Beta', 'ishikawa-beta\n  Problem\n    Alpha\n    Beta\n      Deep\n']],
+    timeline: [['timeline\n  2002 : Alpha : Beta\n  2003 : Gamma\n', 'Alpha', 'Gamma', [0.5, 1], 'After Gamma', 'timeline\n  2002 : Beta\n  2003 : Gamma : Alpha\n']],
+    journey: [['journey\n  section First\n    Alpha: 3: Me\n    Beta: 3: Me\n  section Second\n    Gamma: 3: Me\n', 'Alpha', 'Gamma', [1, 0.5], 'After Gamma', 'journey\n  section First\n    Beta: 3: Me\n  section Second\n    Gamma: 3: Me\n    Alpha: 3: Me\n']],
+};
+for (const [type, all] of Object.entries(moves)) for (const [source, one, other, [x, y], says, to] of all) {
+    if (only && !only.includes(type)) continue;
+
+    it(`${type}: ${one} is dragged ${says[0].toLowerCase()}${says.slice(1)}: a mark says where it lands, Escape drops it, one step to undo`, async () => {
+        const at = await site.open({ source }), { page } = at;
+        const from = await at.at(one), end = await page.evaluate(({ other, x, y }) => {
+            const node = [...inside.querySelector('.drawing-holder').shadowRoot.querySelectorAll('text')].find(t => t.textContent.trim() === other), box = node.getBoundingClientRect();
+            return { x: box.x + box.width * x, y: box.y + box.height * y };
+        }, { other, x, y });
+        const go = async () => { await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(from.x + 9, from.y + 3, { steps: 2 }); await page.mouse.move(end.x, end.y, { steps: 6 }); };
+        await go();
+        assert.equal(await page.locator('.value-tag').textContent(), says);
+        assert.equal(await page.locator('.marks .landing, .marks .target').count(), 1);
+        await page.keyboard.press('Escape');
+        await page.mouse.up();
+        assert.equal(await page.locator('.value-tag').count(), 0);
+        assert.equal(await at.source(), source);
+        await go();
+        await page.mouse.up();
+        await page.waitForFunction(old => inside.getElementById('source').value !== old, source);
+        await at.drawn();
+        assert.equal(await at.source(), to);
+        assert.equal(await page.locator('[data-key=label]').inputValue(), one);
+        await page.keyboard.press('Control+z');
+        await at.drawn();
+        assert.equal(await at.source(), source);
+        await at.close();
+    });
+}
+
+for (const [type, [source, name, leaf, twig]] of Object.entries(grown)) {
+    if (only && !only.includes(type)) continue;
+
+    it(`${type}: Tab adds one in the selection, Enter one beside it, and the buttons do the same`, async () => {
+        const at = await site.open({ source }), { page } = at;
+        const pick = async () => { await at.click(name); await page.waitForFunction(name => inside.querySelector('[data-key=label]')?.value === name, name); };
+        // What is not drawn while it is empty, as a section of a journey, gets its name in the panel.
+        const named = async (text, like) => { await page.waitForFunction(() => inside.activeElement?.matches('.rename, [data-key=label]') && /^New/.test(inside.activeElement.value)); await page.keyboard.press('Control+a'); await page.keyboard.type(text); await page.keyboard.press('Enter'); await page.waitForFunction(text => inside.getElementById('source').value.includes(text), text); await at.drawn(); assert.match(await at.source(), like); };
+        const back = async () => { await page.keyboard.press('Control+z'); await page.keyboard.press('Control+z'); await at.drawn(); assert.equal(await at.source(), source); };
+        await pick(); await page.keyboard.press('Tab'); await named('Leaf', leaf); await back();
+        await pick(); await page.keyboard.press('Enter'); await named('Twig', twig); await back();
+        await pick(); await page.locator('#tools [aria-label="Add in it"]').click(); await named('Leaf', leaf); await back();
+        await pick(); await page.locator('#details [data-key=add]').click(); await named('Twig', twig); await back();
+        await at.close();
+    });
+}
+
+it('a statement goes into another by the keys and by the panel', async () => {
+    const at = await site.open({ source: 'kanban\n  a[Alpha]\n    x[One]\n  b[Beta]\n' }), { page } = at, now = text => page.waitForFunction(text => inside.getElementById('source').value === text, text);
+    await at.click('One');
+    await page.waitForFunction(() => inside.querySelector('[data-key=home]'));
+    await page.keyboard.press('Alt+ArrowRight');
+    await now('kanban\n  a[Alpha]\n  b[Beta]\n    x[One]\n');
+    await at.drawn();
+    await page.locator('[data-key=home]').selectOption({ label: 'Alpha' });
+    await now('kanban\n  a[Alpha]\n    x[One]\n  b[Beta]\n');
+    await at.close();
+    const tree = await site.open({ source: 'treeView-beta\n  Alpha\n  Beta\n    Deep\n' });
+    const then = text => tree.page.waitForFunction(text => inside.getElementById('source').value === text, text);
+    await tree.click('Beta');
+    await tree.page.waitForFunction(() => inside.querySelector('[data-key=label]')?.value === 'Beta');
+    await tree.page.keyboard.press('Alt+ArrowRight');
+    await then('treeView-beta\n  Alpha\n    Beta\n      Deep\n');
+    await tree.drawn();
+    await tree.page.keyboard.press('Alt+ArrowLeft');
+    await then('treeView-beta\n  Alpha\n  Beta\n    Deep\n');
+    await tree.close();
 });
 
 it('a drag past where the edge can follow still changes the value', async () => {

@@ -17,4 +17,8 @@ public enum DiagramElementActions {
     MoveDown = 16,
     /// <summary><see cref="DiagramEdit.Connect"/>: a link can start and end at it.</summary>
     Connect = 32,
+    /// <summary><see cref="DiagramEdit.Add"/> with its id as the group: something can stand in it.</summary>
+    AddInside = 64,
+    /// <summary><see cref="DiagramEdit.MoveInto"/>: it can go to another place that is there, one of the <see cref="DiagramElement.Homes"/>.</summary>
+    MoveInto = 128,
 }

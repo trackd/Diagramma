@@ -63,6 +63,9 @@ internal abstract class TextChange {
     /// <summary>What the page selects after the edit: a later piece of the same edit does not take it over.</summary>
     protected (int Change, int Offset, int Length)? Selection { get => _select; set => _select = value; }
 
+    /// <summary>The text of the last change, without the space around it.</summary>
+    protected string Written() => _changes[^1].Text.Trim();
+
     /// <summary>Takes out a statement, and its line when nothing else is on it.</summary>
     protected void Remove(SourceSpan span) {
         (int start, int end) = (span.Start, span.End);

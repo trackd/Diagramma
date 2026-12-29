@@ -6,6 +6,7 @@ namespace Diagramma.Editor;
 public sealed class DiagramElement {
     internal DiagramElement(in Element element, string source) {
         (Id, Label, Kind, Group, Span, LabelSpan, Actions) = (element.Id, element.Label, element.Kind, element.Group, element.Span, element.LabelSpan, element.Actions);
+        Homes = element.Homes ?? [];
         if (element.Values is { } values)
             Values = values.ConvertAll(value => new DiagramValue(value, source));
     }
@@ -35,6 +36,9 @@ public sealed class DiagramElement {
 
     /// <summary>What edits it takes in a type without links (<see cref="DiagramModel.HasLinks"/>); none in the others, where the type says.</summary>
     public DiagramElementActions Actions { get; }
+
+    /// <summary>The kinds of element that <see cref="DiagramEdit.MoveInto"/> can put it in, those with <see cref="DiagramElementActions.AddInside"/>; an empty text is for the diagram itself.</summary>
+    public IReadOnlyList<string> Homes { get; }
 
     /// <summary>The numbers, dates and durations that its statement has, which <see cref="DiagramEdit.SetValues"/> changes.</summary>
     public IReadOnlyList<DiagramValue> Values { get; } = [];

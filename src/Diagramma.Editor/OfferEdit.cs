@@ -18,7 +18,8 @@ internal sealed partial class ItemEdit {
         List<Link> links = model.Links;
         Offers.Set offers = model.Offers;
         if (request.Op == "add") {
-            Offer? offer = Array.Find(offers.Elements, known => known.Id == request.Kind) ?? (string.IsNullOrEmpty(request.Kind) && offers.Elements.Length > 0 ? offers.Elements[0] : null);
+            Offer? offer = Array.Find(offers.Elements, known => known.Id == request.Kind) ?? (string.IsNullOrEmpty(request.Kind) && offers.Elements.Length > 0
+                ? before.FindIndex(element => element.Id == request.Group) is >= 0 and var inside && Editor.Offers.Fitting(offers, before[inside].Kind) is { } fitting ? fitting : offers.Elements[0] : null);
             if (offer is null)
                 throw new EditException("This type of diagram has no such element.");
             if (label.Length == 0)

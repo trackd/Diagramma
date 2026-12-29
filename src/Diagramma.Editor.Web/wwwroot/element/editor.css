@@ -161,6 +161,7 @@ select:disabled { color: var(--muted); }
 .marks .is-line { stroke-width: 6; stroke-opacity: .35; stroke-linecap: round; stroke-linejoin: round; }
 .marks .hover.is-line { stroke-opacity: .2; }
 .marks .target { stroke: #1c9b6c; stroke-width: 2.5; }
+.marks .landing { stroke: #1c9b6c; stroke-width: 5; stroke-linecap: round; }
 .marks .live { stroke: #1c9b6c; stroke-width: 2.2; stroke-dasharray: 6 4; }
 .marks .live.head { stroke-dasharray: none; }
 .handle { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; cursor: crosshair; touch-action: none; }
@@ -178,6 +179,7 @@ select:disabled { color: var(--muted); }
 .grip.is-body::before { display: none; }
 .grip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (pointer: coarse) { .grip { width: 34px; height: 34px; margin: -17px 0 0 -17px; } .grip::before { inset: 9px 13px; } .grip.is-top::before, .grip.is-bottom::before, .grip.is-band::before { inset: 13px 9px; } .grip.is-rim::before { inset: 10px; } }
+.value-tag.is-nowhere { opacity: .55; }
 .value-tag { position: absolute; z-index: 3; padding: 3px 8px; border-radius: 6px; background: #1f2937; color: #fff; font-size: 13px; white-space: pre; pointer-events: none; box-shadow: var(--shadow); }
 .tools { position: absolute; z-index: 2; display: flex; gap: 1px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: var(--shadow); cursor: default; }
 .narrow-only { display: none; }

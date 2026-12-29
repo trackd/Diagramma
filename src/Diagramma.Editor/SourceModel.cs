@@ -19,6 +19,8 @@ internal readonly record struct Element(string Id, string Label, string Kind, st
     public Item Item { get; init; }
     /// <summary>The numbers and dates that it has; null for none.</summary>
     public List<ItemValue>? Values { get; init; }
+    /// <summary>The kinds it can be moved into; null when no other is there.</summary>
+    public System.Collections.ObjectModel.ReadOnlyCollection<string>? Homes { get; init; }
 }
 
 /// <summary>A link, message, relation or transition. Its index counts them in the order of the source.</summary>
@@ -135,8 +137,44 @@ internal sealed class SourceModel {
         }
         foreach (int i in last.Values)
             Elements[i] = Without(i, DiagramElementActions.MoveDown);
+        FindHomes();
         if (Offers.Links.Length > 0)
             Editor.Offers.ReadLinks(this);
+    }
+
+    // What takes something inside it, and what has another place to go to than where it is, or than in itself.
+    private void FindHomes() {
+        // How many that hold each kind stand before each element.
+        Dictionary<string, int[]>? holders = null;
+        for (int i = 0; i < Elements.Count; i++) {
+            if (Editor.Offers.Holds(Offers, Elements[i]))
+                Elements[i] = Elements[i] with { Actions = Elements[i].Actions | DiagramElementActions.AddInside };
+        }
+        for (int i = 0; i < Elements.Count; i++) {
+            Element element = Elements[i];
+            System.Collections.ObjectModel.ReadOnlyCollection<string> homes = element.Item.IsImplied ? [] : Editor.Offers.Homes(Type, element.Kind);
+            // The middle of a tree is its first.
+            if (homes.Count == 0 || (element.Group is null && Type is "mindmap" or "ishikawa"))
+                continue;
+            holders ??= new(StringComparer.Ordinal);
+            if (!holders.TryGetValue(homes[0], out int[]? before)) {
+                before = new int[Elements.Count + 1];
+                for (int k = 0; k < Elements.Count; k++)
+                    before[k + 1] = before[k] + (Elements[k].Kind == homes[0] && (Elements[k].Actions & DiagramElementActions.AddInside) != 0 ? 1 : 0);
+                holders.Add(homes[0], before);
+            }
+            int low = i + 1, high = Elements.Count;
+            while (low < high) {
+                int middle = (low + high) >>> 1;
+                if (Elements[middle].Span.Start < element.Span.End)
+                    low = middle + 1;
+                else
+                    high = middle;
+            }
+            int others = before[^1] - (before[low] - before[i]) - (element.Group is null ? 0 : 1);
+            if (others > 0 || (element.Group is not null && homes.Count > 1))
+                Elements[i] = element with { Actions = element.Actions | DiagramElementActions.MoveInto, Homes = homes };
+        }
     }
 
     // A text that names its sets can stand anywhere.

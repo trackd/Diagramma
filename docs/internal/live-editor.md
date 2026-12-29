@@ -35,7 +35,7 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
 - **Drawing**: pan, zoom, fit; hover and click show what an element is and select its text in the code, and the other way round.
 - **Designer**, for flowchart, sequence, class, state and entity relationship: add an element, connect by dragging from one to another, rename
   by double click, change shape, line, arrowhead and colour, move into a group, delete. For every other type: add from the bar, rename, move, delete, and
-  where the type has links, connect them the same way. Values are dragged in the drawing, or changed in the panel's fields and its table.
+  where the type has links, connect them the same way. A statement is dragged into another one (`landing.mjs` finds the place, `PlaceEdit.cs` writes it). Values are dragged in the drawing, or changed in the panel's fields and its table.
 - **Templates**: several per type for all 34 types, with pictures, searchable, from a small start to a full example.
 - **Look**: theme, look, layout, direction. They are written into the source's own front matter, so that the diagram looks the same in Mermaid.
 - **Take away**: SVG, PNG (1x to 4x), terminal text (Unicode or ASCII, any width), sixel, kitty and iTerm2, the Mermaid source, C# that

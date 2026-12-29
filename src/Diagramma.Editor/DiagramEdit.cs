@@ -77,6 +77,12 @@ public sealed class DiagramEdit {
     /// <param name="id">The element, whose <see cref="DiagramElement.Actions"/> has <see cref="DiagramElementActions.MoveDown"/>.</param>
     public static DiagramEdit MoveDown(string id) => new(new("moveDown") { Id = id });
 
+    /// <summary>Puts it in another element, with what is in it and the comments right above it, or elsewhere in the one that it is in. For a type without links.</summary>
+    /// <param name="id">The element, whose <see cref="DiagramElement.Actions"/> has <see cref="DiagramElementActions.MoveInto"/>.</param>
+    /// <param name="parent">The element to put it in, whose kind is one of the <see cref="DiagramElement.Homes"/>; null for the diagram itself.</param>
+    /// <param name="before">The one in there that it goes before; null for the last place.</param>
+    public static DiagramEdit MoveInto(string id, string? parent, string? before = null) => new(new("moveInto") { Id = id, Group = parent, Before = before });
+
     /// <summary>Gives some of the values of an element, and leaves the others as they are written.</summary>
     /// <param name="id">The element.</param>
     /// <param name="values">

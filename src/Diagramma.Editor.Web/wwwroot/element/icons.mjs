@@ -1,7 +1,7 @@
 // The page's own icons, drawn on a 16 by 16 grid with one line width, and small pictures of shapes and lines.
 const ns = 'http://www.w3.org/2000/svg';
 const icons = {
-    plus: 'M8 3v10M3 8h10', minus: 'M3 8h10', down: 'M4 6l4 4 4-4', up: 'M4 10l4-4 4 4', left: 'M10 4L6 8l4 4', right: 'M6 4l4 4-4 4', close: 'M4 4l8 8M12 4l-8 8',
+    plus: 'M8 3v10M3 8h10', inside: 'M3 2.500v8h4M9 10.500h5M11.500 8v5', minus: 'M3 8h10', down: 'M4 6l4 4 4-4', up: 'M4 10l4-4 4 4', left: 'M10 4L6 8l4 4', right: 'M6 4l4 4-4 4', close: 'M4 4l8 8M12 4l-8 8',
     grid: 'M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z',
     palette: 'M8 2a6 6 0 1 0 0 12c1.4 0 1.6-1 1.1-1.8-.6-1 .1-2.2 1.3-2.2H12a2 2 0 0 0 2-2.200C13.700 4.500 11.200 2 8 2zM5 8h.01M6.500 5h.01M10 5h.01',
     link: 'M6.500 9.500l3-3M7 4.500l1.500-1.500a3 3 0 0 1 4.500 4.500L11.500 9M9 11.500L7.500 13A3 3 0 0 1 3 8.500L4.500 7',

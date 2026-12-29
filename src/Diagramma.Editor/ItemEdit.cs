@@ -34,6 +34,8 @@ internal sealed partial class ItemEdit : TextChange {
             return Offered(model, request, read, errors);
         if (request.Op == "values")
             return Valued(model, request, read, errors);
+        if (request.Op == "moveInto")
+            return Placed(model, request, read, errors);
         int at = model.Elements.FindIndex(element => element.Id == request.Id);
         if (request.Op is not ("rename" or "delete" or "addAfter" or "moveUp" or "moveDown"))
             throw new EditException("This type of diagram has no such edit.");

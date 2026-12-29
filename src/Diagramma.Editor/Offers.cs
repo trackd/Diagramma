@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.ZenUml;
@@ -40,6 +41,36 @@ internal static class Offers {
     }
 
     private static readonly Set None = new([], []);
+
+    /// <summary>The kinds that an element can be moved into: where it says the same thing there; an empty one is the diagram itself.</summary>
+    public static ReadOnlyCollection<string> Homes(string type, string kind) => (type, kind) switch {
+        ("mindmap", "topic") => s_topic,
+        ("ishikawa", "cause") => s_cause,
+        ("treeview", "entry") => s_entry,
+        ("treemap", "part") => s_part,
+        ("kanban", "card") => s_column,
+        ("timeline", "event") => s_period,
+        ("timeline", "period") or ("journey" or "gantt", "task") => s_section,
+        ("cynefin", "item") => s_domain,
+        ("c4", "element" or "boundary") or ("usecase", "element") => s_boundary,
+        ("architecture", "service" or "junction" or "group") or ("block", "block" or "group" or "space") => s_group,
+        _ => ReadOnlyCollection<string>.Empty,
+    };
+
+    private static readonly ReadOnlyCollection<string> s_topic = ["topic"], s_cause = ["cause"], s_entry = ["entry", ""], s_part = ["part", ""], s_column = ["column"], s_period = ["period"], s_section = ["section"],
+        s_domain = ["domain"], s_boundary = ["boundary", ""], s_group = ["group", ""];
+
+    /// <summary>Whether something can be added in an element: a part of a treemap has a value or parts.</summary>
+    public static bool Holds(Set offers, in Element element) => !(element.Kind == "part" && element.Values is not null) && Fitting(offers, element.Kind) is not null;
+
+    /// <summary>What is added in an element when nothing else is said.</summary>
+    public static Offer? Fitting(Set offers, string kind) {
+        foreach (Offer offer in offers.Elements) {
+            if (offer.FitsIn(kind))
+                return offer;
+        }
+        return null;
+    }
 
     public static Set Of(string type) => s_types.GetValueOrDefault(type, None);
 

@@ -14,6 +14,7 @@ internal sealed record EditRequest(string Op) {
     public string? Label { get; init; }
     public string? Kind { get; init; }
     public string? Group { get; init; }
+    public string? Before { get; init; }
     public string? Fill { get; init; }
     public string? Stroke { get; init; }
     public string? Color { get; init; }

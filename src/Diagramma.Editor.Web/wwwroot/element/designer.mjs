@@ -1,6 +1,7 @@
 // Changing the diagram with the mouse and the keyboard. Nothing here writes Mermaid: a change is a request to C#, whose answer is the new text.
 import { button, h } from './dom.mjs';
 import { icon, linePicture, shapePicture } from './icons.mjs';
+import { edgeOf, landing } from './landing.mjs';
 import { ValueDrag, gripPoint, nudged, shown, written } from './values.mjs';
 
 const ns = 'http://www.w3.org/2000/svg';
@@ -8,9 +9,11 @@ const colors = [['Red', '#ffd9d4'], ['Orange', '#ffe4c4'], ['Yellow', '#fff3bf']
 // What the palette shows before "More": the shapes people reach for most.
 const paletteSize = 8;
 // What a statement takes, as C# says it for the types whose elements are their statements.
-const can = { rename: 1, remove: 2, add: 4, up: 8, down: 16, connect: 32 };
+const can = { rename: 1, remove: 2, add: 4, up: 8, down: 16, connect: 32, inside: 64, into: 128 };
 // What a link that ends beside every element makes there, where that is not the first in the bar. A Cynefin domain is one of five.
 const nextKinds = { c4: 'System', usecase: 'usecase', agentflow: 'action', eventmodeling: 'cmd', cynefin: null };
+// Types whose elements stand in one another: Enter writes one beside the selection, Tab one in it.
+const nested = new Set(['mindmap', 'treeview', 'treemap', 'ishikawa', 'kanban', 'timeline', 'journey', 'gantt']);
 const messages = { sequence: 'Message', class: 'Relation', state: 'Transition', er: 'Relation' };
 
 // What an empty drawing begins with, where the first in the bar has to stand in something.
@@ -340,6 +343,7 @@ export class Designer extends EventTarget {
         if (this.#selected && this.#drag?.kind !== 'value') marks.push(...this.#outline(this.#selected, 'selected'));
         if (this.#drag?.kind === 'value' && this.#drag.moved) marks.push(...this.#outline(this.#drag.thing, 'selected'));
         if (this.#drag?.target) marks.push(...this.#outline(this.#drag.target, 'target'));
+        if (this.#drag?.landing) marks.push(...this.#landingMarks(this.#drag.landing));
         if (this.#drag?.line) {
             const { from, to } = this.#drag.line, node = document.createElementNS(ns, 'path');
             const a = this.#view.toPane(from.x, from.y), b = this.#view.toPane(to.x, to.y);
@@ -351,6 +355,24 @@ export class Designer extends EventTarget {
         this.#placeHandles();
         this.#placeTools();
         this.#placeRename();
+    }
+
+    // Where what is dragged goes: a line beside another, or a frame around what it goes into.
+    #landingMarks({ at, side }) {
+        if (!at || !side) {
+            if (at) return this.#outline(at, 'target');
+            const { x, y, w, h: height } = this.#view.bounds, node = document.createElementNS(ns, 'rect');
+            for (const [key, value] of Object.entries({ x, y, width: w, height, rx: 5, class: 'target' })) node.setAttribute(key, value);
+            return [node];
+        }
+        const [x1, y1, x2, y2] = edgeOf(this.#view.boxOf(this.#partOf.get(at)), side), node = document.createElementNS(ns, 'path');
+        node.setAttribute('d', `M${x1},${y1}L${x2},${y2}`);
+        node.setAttribute('class', 'landing');
+        return [node];
+    }
+    #landingWords({ parent, at, side }) {
+        const name = thing => { const text = plain(thing.label) || this.#kindName(thing.kind); return text.length > 40 ? `${text.slice(0, 39)}…` : text; };
+        return side ? `${side === 'top' || side === 'left' ? 'Before' : 'After'} ${name(at)}` : parent ? `Into ${name(parent)}` : 'To the top level';
     }
 
     #placeHandles() {
@@ -423,8 +445,9 @@ export class Designer extends EventTarget {
             const across = drag.grip.values.some(pull => Number(pull.x)), up = drag.grip.values.some(pull => Number(pull.y));
             if (drag.grip.edge === '' && drag.grip.form === 'line' && (Math.abs(x) > Math.abs(y) ? !across : !up)) {
                 this.#drag = null;
-                if (drag.thing !== this.#selected || !this.#can('up') && !this.#can('down')) { this.#view.startPan(event); return; }
-                this.#drag = { kind: 'move', id: event.pointerId, start: drag.from, target: null, moved: true };
+                if (!this.#isMovable(drag.thing)) { this.#view.startPan(event); return; }
+                if (drag.thing !== this.#selected) this.select(drag.thing);
+                this.#drag = { kind: 'move', id: event.pointerId, start: drag.from, thing: drag.thing, landing: null, moved: true };
                 this.#move(event);
                 return;
             }
@@ -593,8 +616,9 @@ export class Designer extends EventTarget {
         const under = event.button === 0 && this.items ? this.#thingAt(event) : null, body = this.#partOf.get(under)?.grips?.find(g => g.edge === '' && g.form === 'line');
         if (body && (under === this.#selected || event.pointerType === 'mouse')) { this.#startValue(event, under, body); return; }
         // What is selected can be dragged to the place of another beside it; anything else moves the drawing.
-        if (event.button === 0 && this.items && (this.#can('up') || this.#can('down')) && this.#thingAt(event) === this.#selected) {
-            this.#drag = { kind: 'move', id: event.pointerId, start: { x: event.clientX, y: event.clientY }, target: null, moved: false };
+        // With a mouse, what can stand in another goes with the pointer at once.
+        if (under && this.#isMovable(under) && (under === this.#selected || event.pointerType === 'mouse')) {
+            this.#drag = { kind: 'move', id: event.pointerId, start: { x: event.clientX, y: event.clientY }, thing: under, landing: null, moved: false };
             this.#stage.setPointerCapture(event.pointerId);
             return;
         }
@@ -622,6 +646,7 @@ export class Designer extends EventTarget {
             this.#dropped = drag.id;
         }
         this.#drag?.ghost?.remove();
+        this.#drag?.tag?.remove();
         this.#drag = null;
         this.#stage.classList.remove('is-linking', 'is-moving');
         this.#paint();
@@ -645,9 +670,8 @@ export class Designer extends EventTarget {
         if (this.#drag?.kind === 'move' && this.#drag.id === event.pointerId) {
             this.#drag.moved ||= Math.hypot(event.clientX - this.#drag.start.x, event.clientY - this.#drag.start.y) > 6;
             if (!this.#drag.moved) return;
-            this.#stage.classList.add('is-moving');
-            this.#drag.target = this.#besideAt(event);
-            this.#paint();
+            if (this.#drag.thing !== this.#selected) this.select(this.#drag.thing);
+            this.#showLanding(this.#drag, event);
             return;
         }
         if (event.pointerType === 'touch' || event.buttons || this.#isOwn(event.target)) return;
@@ -681,6 +705,67 @@ export class Designer extends EventTarget {
         const beside = this.#beside(), byId = new Map(this.#elements().map(e => [e.id, e]));
         for (let thing = this.#thingAt(event); thing; thing = byId.get(thing.group)) if (beside.includes(thing)) return thing === this.#selected ? null : thing;
         return null;
+    }
+
+    #isMovable(thing) { return this.#can('into', thing) || thing === this.#selected && (this.#can('up') || this.#can('down')); }
+
+    // What can only change places lands on the far side of the one that it passes.
+    #landingAt(event) {
+        const own = this.#selected;
+        if (this.#can('into')) return landing({ own, hit: this.#thingAt(event), point: this.#view.fromEvent(event), model: this.#model, partOf: this.#partOf, can: (what, thing) => this.#can(what, thing) });
+        const beside = this.#beside(), other = this.#besideAt(event);
+        if (!other) return null;
+        const a = centre(this.#partOf.get(own)), part = this.#partOf.get(other);
+        if (!part) return null;
+        const b = centre(part), isLater = beside.indexOf(other) > beside.indexOf(own), isLine = Math.abs(b.y - a.y) >= Math.abs(b.x - a.x);
+        return { swap: other, at: other, side: isLine ? isLater ? 'bottom' : 'top' : isLater ? 'right' : 'left' };
+    }
+
+    #showLanding(drag, event) {
+        if (!drag.tag) {
+            drag.tag = h('div', { class: 'value-tag', 'aria-hidden': 'true' });
+            this.#stage.append(drag.tag);
+            this.#stage.classList.add('is-moving');
+        }
+        const box = this.#stage.getBoundingClientRect();
+        drag.landing = this.#landingAt(event);
+        drag.tag.textContent = drag.landing ? this.#landingWords(drag.landing) : plain(drag.thing.label) || this.#kindName(drag.thing.kind);
+        drag.tag.classList.toggle('is-nowhere', !drag.landing);
+        drag.tag.style.left = `${Math.max(4, Math.min(event.clientX - box.left + 14, this.#stage.clientWidth - drag.tag.offsetWidth - 4))}px`;
+        drag.tag.style.top = `${Math.max(4, event.clientY - box.top - 34)}px`;
+        this.#paint();
+    }
+
+    /** The selection goes into another element, or null for the diagram itself: before one in there, or as the last. */
+    async moveInto(parent, before = null) {
+        const thing = this.#selected, words = parent ? `Moved into ${plain(parent.label) || this.#kindName(parent.kind)}` : 'Moved to the top level';
+        const done = await this.#change({ op: 'moveInto', id: thing.id, group: parent?.id ?? null, before: before?.id ?? null }, { item: thing });
+        if (done) this.#shell.say(before ? `${words}, before ${plain(before.label)}` : words);
+        return done;
+    }
+
+    // What the selection can go into, but for what it is in.
+    #newHomes(thing = this.#selected) {
+        const homes = this.#can('into', thing) ? this.#model.homes?.[thing.kind] ?? [] : [], byId = new Map(this.#elements().map(e => [e.id, e]));
+        if (!homes.length) return [];
+        const isIn = element => { for (let e = element; e; e = byId.get(e.group)) if (e === thing) return true; return false; };
+        return this.#elements().filter(e => e.id !== thing.group && homes.includes(e.kind) && this.#can('inside', e) && !isIn(e));
+    }
+
+    // Alt with an arrow to the side: out of what it is in and into the one before it, or from one column to the next.
+    #moveAside(step) {
+        const thing = this.#selected, all = this.#elements(), outer = all.find(e => e.id === thing.group), homes = this.#newHomes();
+        if (this.#can('into') && this.#model.homes[thing.kind].includes(thing.kind)) {
+            const beside = all.filter(e => e.group === thing.group), before = beside[beside.indexOf(thing) - 1];
+            if (step > 0 && homes.includes(before)) return this.moveInto(before);
+            const around = outer && all.find(e => e.id === outer.group), next = outer && all.filter(e => e.group === outer.group && e.kind !== 'link');
+            if (step < 0 && outer && (around ? homes.includes(around) : this.#model.homes[thing.kind].includes(''))) return this.moveInto(around ?? null, next[next.indexOf(outer) + 1] ?? null);
+        } else {
+            const at = all.indexOf(outer), to = step > 0 ? homes.find(e => all.indexOf(e) > at) : homes.findLast(e => all.indexOf(e) < at);
+            if (to) return this.moveInto(to);
+        }
+        this.#shell.say('There is no other place on that side');
+        return false;
     }
 
     async #moveTo(target) {
@@ -723,9 +808,11 @@ export class Designer extends EventTarget {
             return;
         }
         if (drag?.kind === 'move' && drag.id === event.pointerId) {
-            const target = drag.moved ? this.#besideAt(event) : null;
+            const place = drag.moved ? this.#landingAt(event) : null;
             this.#dropDrag();
-            if (target) await this.#moveTo(target);
+            if (place?.swap) await this.#moveTo(place.swap);
+            else if (place) await this.moveInto(place.parent, place.before);
+            else if (!drag.moved) this.select(drag.thing);
             return;
         }
         if (this.#view.panned || event.button !== 0 || this.#isOwn(event.target) || event.target.closest('.handle, .grip')) return;
@@ -744,6 +831,9 @@ export class Designer extends EventTarget {
         const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
         let used = true;
         if (this.items && event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) this.move(event.key === 'ArrowUp' ? -1 : 1);
+        else if (this.items && event.altKey && !event.ctrlKey && !event.metaKey && this.#can('into') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) this.#moveAside(event.key === 'ArrowLeft' ? -1 : 1);
+        else if (this.items && nested.has(this.#model.type) && plainKey && !event.shiftKey && event.key === 'Enter' && this.#can('add')) this.addAfter();
+        else if (this.items && nested.has(this.#model.type) && plainKey && !event.shiftKey && event.key === 'Tab' && this.#can('inside')) this.addInside();
         else if (arrows[event.key] && plainKey) {
             if (event.shiftKey) this.#view.pan(...arrows[event.key].map(v => -60 * v));
             else this.#go(...arrows[event.key]);
@@ -811,6 +901,9 @@ export class Designer extends EventTarget {
         if (!last) { this.#shell.toast('Nothing can be added here.', true); return false; }
         return this.#change({ op: 'addAfter', id: last.id, label: this.#freshLabel() }, { item: {}, rename: true });
     }
+
+    /** A new statement in the selection, of the kind that it takes. */
+    addInside() { return this.#can('inside') ? this.add(null, { group: this.#selected.id }) : false; }
 
     /** The selection changes places with the one before it (-1) or behind it (1). */
     async move(step, joined = false) {
@@ -1091,6 +1184,7 @@ export class Designer extends EventTarget {
             if (link && this.#model.linkKinds.length > 1) nodes.unshift(menuButton(linePicture(link.kind, type), 'Line', node => this.#lineMenu(node, link)));
             if (link && !oneWay.has(type)) nodes.push(button('swap', 'Turn around', () => this.#send({ op: 'reverse', index: link.index })));
             if (this.#can('connect') && nextKinds[type] !== null) nodes.push(button('connect', 'Add a connected element', () => this.addConnected(thing)));
+            if (nested.has(type) && this.#can('inside')) nodes.push(button('inside', 'Add in it', () => this.addInside()));
             if (this.#can('add')) nodes.push(button('plus', 'Add after', () => this.addAfter()));
             if (this.#can('up')) nodes.push(button('up', 'Move up', () => this.move(-1)));
             if (this.#can('down')) nodes.push(button('down', 'Move down', () => this.move(1)));
@@ -1311,6 +1405,12 @@ export class Designer extends EventTarget {
         if (link) nodes.push(...this.#linkRows(link));
         else if (this.#can('connect', thing)) nodes.push(...this.#connectRows(thing));
         const act = (key, picture, name, does) => row.push(h('button', { type: 'button', 'data-key': key, onclick: does }, icon(picture), name));
+        const homes = this.#newHomes(thing), isOut = !!thing.group && this.#can('into', thing) && this.#model.homes[thing.kind].includes('');
+        if (homes.length || isOut) {
+            const select = h('select', { 'data-key': 'home', onchange: () => { if (select.value) this.moveInto(homes.find(e => e.id === select.value) ?? null); } }, options([...isOut ? [['-', 'The top level']] : [], ...homes.slice(0, 500).map(e => [e.id, plain(e.label) || this.#kindName(e.kind)])], null, 'Choose'));
+            nodes.push(field('Move into', select));
+        }
+        if (nested.has(this.#model.type) && this.#can('inside', thing)) act('inside', 'inside', 'Add in it', () => this.addInside());
         if (this.#can('add', thing)) act('add', 'plus', 'Add after', () => this.addAfter());
         if (this.#can('up', thing)) act('up', 'up', 'Move up', () => this.move(-1));
         if (this.#can('down', thing)) act('down', 'down', 'Move down', () => this.move(1));

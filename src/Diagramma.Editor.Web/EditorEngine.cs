@@ -125,6 +125,18 @@ public sealed partial class EditorEngine : IDisposable {
             json.EndObject();
         }
         json.EndArray();
+        // Which kinds each kind can be moved into; an empty one is the diagram itself.
+        json.StartObject("homes");
+        var known = new HashSet<string>(StringComparer.Ordinal);
+        foreach (DiagramElement element in model.Elements) {
+            if (element.Homes.Count == 0 || !known.Add(element.Kind))
+                continue;
+            json.StartArray(element.Kind);
+            foreach (string home in element.Homes)
+                json.Text(home);
+            json.EndArray();
+        }
+        json.EndObject();
         Write(json, "kinds", model.ElementKinds);
         Write(json, "linkKinds", model.LinkKinds);
         return json.Finish();
@@ -242,6 +254,7 @@ public sealed partial class EditorEngine : IDisposable {
             "delete" => DiagramEdit.Delete(id),
             "addAfter" => DiagramEdit.AddAfter(id, label),
             "values" => DiagramEdit.SetValues(id, Texts("values")),
+            "moveInto" => DiagramEdit.MoveInto(id, Text("group"), Text("before")),
             "moveUp" => DiagramEdit.MoveUp(id),
             "moveDown" => DiagramEdit.MoveDown(id),
             "deleteLink" => DiagramEdit.DeleteLink(index),

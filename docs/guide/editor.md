@@ -12,11 +12,17 @@ Click a part to select it. Its text and what you can do with it are in the panel
 
 | | Mouse | Keyboard |
 |---|---|---|
-| Rename | Double-click | `F2` or `Enter` |
+| Rename | Double-click | `F2`, or `Enter` where it adds nothing |
 | Delete | The bin | `Delete` |
-| Add | The shapes on the left; in a chart, tree or plan the **+** adds one after the selection | `N`; `Tab` adds one that is connected, or after the selection |
+| Add | The shapes on the left; in a chart, tree or plan the **+** adds one after the selection | `N`; `Tab` adds one that is connected, or after the selection. In a tree, a board or a plan: `Tab` in the selection, `Enter` beside it |
 | Move, in a chart, tree or plan | Drag the selected part to another beside it, or use the arrows | `Alt` with the up or down arrow |
+| Put in another, in 13 types | Drag it there: a line or a frame shows where it lands. Or **Move into** in the panel | `Alt` with the left or right arrow |
 | Connect, in the types with boxes and links | Drag from the edge of a box | `C` |
+
+What goes into what: topics, entries, parts and causes into each other (mindmap, tree view, treemap, Ishikawa), cards into columns (Kanban), events into periods
+and periods into sections (timeline), tasks into sections (journey, Gantt), items into domains (Cynefin), and blocks, services, C4 elements and use cases into
+groups and boundaries. It takes along what is in it. A treemap orders its parts by size and an architecture by its links, so there only what a thing is in can
+be chosen. In C4 the last element of a boundary stays, as Mermaid reads no empty one.
 
 Each change is one step to undo. A change that Mermaid could not read is refused, with the reason.
 
