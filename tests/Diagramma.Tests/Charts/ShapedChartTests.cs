@@ -395,7 +395,7 @@ public sealed class ShapedChartTests {
         ChartView view = Content(schedule, 400, 200);
         Assert.DoesNotContain("Task 0", Labels(view));
         Assert.Contains("Task 20", Labels(view));
-        Assert.Equal(18, view.HitTest(new Vector2(200, 8 + 14))!.Value.Index);
+        Assert.Equal(18, view.HitTest(new Vector2(200, 8 + 8))!.Value.Index);
         schedule.First = 500;
         Svg(Content(schedule, 400, 200));
     }

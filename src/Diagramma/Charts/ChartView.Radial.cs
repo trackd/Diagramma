@@ -18,14 +18,24 @@ internal sealed partial class ChartView {
     private double[] _ends = [];
     private double[] _pieShares = [];
     private PixelText[] _spokeTexts = [];
-    private List<(string Text, int Color, MarkStyle Style)> _entries = [];
+    private readonly List<(string Text, int Color, MarkStyle Style)> _entries = [];
+    // The legend's texts of the last drawing, and how many characters each has after its name.
+    private (string Text, int Tail)[] _entryTexts = [];
+    // The legend's first entries there is room for, their width, and the lines each may have; 0 for as many as it needs.
+    private int _legendShown, _legendLines;
+    private float _legendWrap;
+    // The names of spokes a plain radar leaves out are counted below it, at this height.
+    private int _spokesOmitted;
+    private float _spokeNoteTop;
+    private ChartAxis? _spokeAxis;
+    private AxisScale? _spokeScale;
 
     private static bool IsRadial(ChartKind kind) => kind is >= ChartKind.Pie and <= ChartKind.Radar;
 
     private bool IsRadar => _series[First].Kind == ChartKind.Radar;
 
-    /// <summary>A plain radar needs a polygon; a Mermaid radar is drawn with any number of axes, as Mermaid draws it.</summary>
-    private int MinSpokes => _model.Look is RadarLook ? 0 : 3;
+    /// <summary>A plain radar needs a value, and draws two as a line; a Mermaid radar is drawn with any number of axes, as Mermaid draws it.</summary>
+    private int MinSpokes => _model.Look is RadarLook ? 0 : 1;
 
     /// <summary>
     /// Mermaid's <c>relativeRadius</c> as a part of the radius: the value clamped to [min, max] (to max when max is below min),
@@ -46,11 +56,27 @@ internal sealed partial class ChartView {
     /// <summary>The one series of a pie, gauge or radial bars, and the first of a radar.</summary>
     private int First { get; set; }
 
-    private PixelText[] SpokeTexts(Func<int, PixelText> text) {
-        var texts = new PixelText[_spokes];
-        for (int i = 0; i < texts.Length; i++)
-            texts[i] = text(i);
-        return texts;
+    /// <summary>The spokes' names in so wide a room, on one line each when <paramref name="lines"/> is 1.</summary>
+    private void SpokeTexts(bool any, in LabelFont font, float width, int lines = 0) {
+        int count = any ? _spokes : 0;
+        if (_spokeTexts.Length != count)
+            _spokeTexts = count == 0 ? [] : new PixelText[count];
+        for (int i = 0; i < count; i++)
+            _spokeTexts[i] = lines == 0 ? _chart.Wrap(NameOf(i), font, width) : _chart.Fit(NameOf(i), font, width, lines);
+    }
+
+    /// <summary>Whether a spoke's name would stand on the last one drawn, or on the first.</summary>
+    private bool SpokeNameHidden(int i, int named) => named >= 0 && (SpokeNamesMeet(i, named) || SpokeNamesMeet(i, 0));
+
+    private int OmittedSpokes() {
+        int omitted = 0, named = -1;
+        for (int i = 0; i < _spokeTexts.Length; i++) {
+            if (SpokeNameHidden(i, named))
+                omitted++;
+            else
+                named = i;
+        }
+        return omitted;
     }
 
     /// <summary>The widest legend entry; there is one at least.</summary>
@@ -63,11 +89,13 @@ internal sealed partial class ChartView {
 
     private void Radial() {
         _radial = true;
-        Plotted[] shown = Shown();
+        ReadOnlySpan<Plotted> shown = Shown();
         First = Array.IndexOf(_series, shown[0]);
         ChartKind kind = shown[0].Kind;
-        if (Array.Exists(shown, series => series.Kind != kind))
-            throw Wrong("A chart can have only one of pie, gauge, radial bars and radar.");
+        foreach (Plotted series in shown) {
+            if (series.Kind != kind)
+                throw Wrong("A chart can have only one of pie, gauge, radial bars and radar.");
+        }
         if (kind != ChartKind.Radar && shown.Length > 1)
             throw Wrong("A pie, a gauge and radial bars show one series, with a slice or a bar for each value.");
         if (_model.YAxis.Scale != ChartScale.Linear)
@@ -84,7 +112,7 @@ internal sealed partial class ChartView {
         _spokes = Math.Max(most, kind == ChartKind.Radar ? _model.XAxis.Categories?.Count ?? 0 : 0);
         if (_spokes > 10_000)
             throw Wrong("A round chart can show at most 10000 values.");
-        _x = new AxisScale(new ChartAxis { Scale = ChartScale.Category, Categories = _model.XAxis.Categories }, _spokes);
+        _x = Slots(ref _spokeAxis, ref _spokeScale, _model.XAxis.Categories, _spokes);
         _x.Fit(0, 0, 0, 8);
         if (kind == ChartKind.Pie) {
             Slices(shown[0]);
@@ -132,7 +160,8 @@ internal sealed partial class ChartView {
                     visible += _pieShares[i];
             }
         }
-        _ends = new double[series.Count];
+        if (_ends.Length != series.Count)
+            _ends = new double[series.Count];
         for (int i = 0; i < series.Count; i++) {
             if (modernPie && visible > 0 && PieShares.Drawn(_pieShares[i]))
                 sum += _pieShares[i] / visible;
@@ -151,7 +180,7 @@ internal sealed partial class ChartView {
 
     private (double Start, double End) Slice(int i) => (i == 0 ? 0 : _ends[i - 1], _ends[i]);
 
-    private string NameOf(int i) => _x.Describe(i, _chart.Options.Culture);
+    private string NameOf(int i) => _x.Named(i, _chart.Options.Culture);
 
     /// <summary>A value's color: its own, else its series', else the palette's.</summary>
     private int ColorOf(Plotted series, int i) {
@@ -197,7 +226,7 @@ internal sealed partial class ChartView {
         if (_modernPie) {
             LabelFont font = PieFont(_pieLook.Paint.LegendSize, 17);
             LabelFont titleFont = PieFont(_pieLook.Paint.TitleSize, 25);
-            _entries = legend ? Entries() : [];
+            Entries(legend);
             _pieLegendWidth = 0;
             _pieLegendRuns = legend ? StyledEntries(font) : null;
             for (int i = 0; i < _entries.Count; i++) {
@@ -280,43 +309,61 @@ internal sealed partial class ChartView {
         _titleTop = chart.Begin(title ? _model.Title : null);
         Plotted first = _series[First];
         bool half = first.Kind == ChartKind.Gauge;
-        _entries = legend && (!IsRadar || LegendSays()) ? Entries() : [];
-        float wrap = chart.Em(IsRadar ? 14 : 16), legendWidth = 0, legendHeight = 0;
-        foreach ((string text, _, _) in _entries) {
-            PixelText block = chart.Wrap(text, wrap);
-            (legendWidth, legendHeight) = (MathF.Max(legendWidth, block.Size.X + chart.Em(1.3f)), legendHeight + block.Size.Y);
-        }
+        Entries(legend && (!IsRadar || LegendSays()));
+        Vector2 legendSize = MeasureLegend(options, out bool legendFits);
+        float legendWidth = legendSize.X, legendHeight = legendSize.Y;
+        if (!legendFits)
+            return false;
         float beside = _entries.Count == 0 ? 0 : legendWidth + chart.Em(1.5f);
         // Room for a radar's labels on every side of its circle.
-        _spokeTexts = IsRadar && axes ? SpokeTexts(i => chart.Wrap(NameOf(i), chart.Em(9))) : [];
+        SpokeTexts(IsRadar && axes, chart.Font, chart.Em(9));
+        _spokesOmitted = 0;
+        float note = 0;
         float natural = chart.Em(IsRadar ? 12 : half ? 11 : 9.5f);
         (Vector2 low, Vector2 high) = Extent(natural);
         float radius = natural;
         if (options.Width > 0 || options.Height > 0) {
-            // What does not grow with the circle, taken from what there is.
-            Vector2 around = high - low - Circle(natural);
-            float wide = options.Width > 0 ? (options.Width - (margin * 2) - beside - around.X) / 2 : float.PositiveInfinity;
-            float tall = options.Height > 0 ? (options.Height - _titleTop - margin - around.Y) / (half ? 1 : 2) : float.PositiveInfinity;
-            radius = MathF.Min(MathF.Min(wide, tall), options.Width > 0 && options.Height > 0 ? float.PositiveInfinity : natural * 4);
-            if ((radius < MinimumPlot / 2 || (options.Height > 0 && legendHeight > options.Height - _titleTop - margin)) && (axes || legend || title))
+            radius = Room(options, natural);
+            if (radius < chart.Em(4) && _spokeTexts.Length > 0) {
+                SpokeTexts(true, chart.Font, chart.Em(5), 1);
+                (low, high) = Extent(natural);
+                radius = Room(options, natural);
+            }
+            if (radius < MinimumPlot / 2 && (axes || legend || title))
                 return false;
             radius = MathF.Max(radius, 1);
             (low, high) = Extent(radius);
         }
         _radius = radius;
-        float width = high.X - low.X, height = high.Y - low.Y;
+        if (OmittedSpokes() > 0) {
+            note = chart.Line;
+            if (options.Height > 0) {
+                radius = MathF.Max(1, MathF.Min(radius, Room(options, radius)));
+                (low, high) = Extent(radius);
+                _radius = radius;
+            }
+            _spokesOmitted = OmittedSpokes();
+        }
+        float width = high.X - low.X, height = high.Y - low.Y + note;
         float total = options.Height > 0 ? options.Height - margin - _titleTop : MathF.Max(height, legendHeight);
         float spare = options.Width > 0 ? MathF.Max(0, options.Width - (margin * 2) - width - beside) / 2 : 0;
         // A radar's legend starts at the top, and the others' are centered on their circle.
         float down = IsRadar && options.Height == 0 ? 0 : MathF.Max(0, (total - height) / 2);
         _center = new(margin + spare - low.X, _titleTop + down - low.Y);
         (_left, _top, _right, _bottom) = (_center.X - radius, _center.Y - radius, _center.X + radius, half ? _center.Y : _center.Y + radius);
+        _spokeNoteTop = _center.Y + high.Y;
         _legendAt = new(margin + spare + width + chart.Em(1.5f), IsRadar ? _titleTop : _titleTop + MathF.Max(0, (total - legendHeight) / 2));
         _radialSize = new(_legendAt.X - (_entries.Count == 0 ? chart.Em(1.5f) : 0) + (_entries.Count == 0 ? 0 : legendWidth) + margin,
             _titleTop + (IsRadar ? MathF.Max(height, legendHeight) : total) + margin);
         return true;
 
-        Vector2 Circle(float r) => new(r * 2, half ? r : r * 2);
+        // The circle's radius, by what there is less what does not grow with it.
+        float Room(in ChartOptions options, float r) {
+            Vector2 around = high - low - (half ? new(r * 2, r) : new Vector2(r * 2));
+            float wide = options.Width > 0 ? (options.Width - (margin * 2) - beside - around.X) / 2 : float.PositiveInfinity;
+            float tall = options.Height > 0 ? (options.Height - _titleTop - margin - note - around.Y) / (half ? 1 : 2) : float.PositiveInfinity;
+            return MathF.Min(MathF.Min(wide, tall), options.Width > 0 && options.Height > 0 ? float.PositiveInfinity : natural * 4);
+        }
 
         (Vector2, Vector2) Extent(float r) {
             Vector2 a = new(-r, -r), b = new(r, half ? 0 : r);
@@ -327,6 +374,45 @@ internal sealed partial class ChartView {
             return (a, b);
         }
     }
+
+    /// <summary>The legend's size: its entries wrapped, else on a line each, else as many as there is room for and the number of the others.</summary>
+    private Vector2 MeasureLegend(in ChartOptions options, out bool fits) {
+        fits = true;
+        (_legendShown, _legendLines, _legendWrap) = (_entries.Count, 0, _chart.Em(IsRadar ? 14 : 16));
+        if (_entries.Count == 0)
+            return default;
+        float key = _chart.Em(1.3f);
+        if (options.Width > 0)
+            _legendWrap = MathF.Min(_legendWrap, ((options.Width - (_chart.Margin * 2)) / 2) - key - _chart.Em(1.5f));
+        if (_legendWrap < _chart.Em(3)) {
+            fits = false;
+            return default;
+        }
+        float room = options.Height > 0 ? options.Height - _titleTop - _chart.Margin : float.PositiveInfinity;
+        Vector2 size = Measure();
+        if (size.Y > room) {
+            _legendLines = 1;
+            size = Measure();
+            if (size.Y > room) {
+                _legendShown = Math.Clamp((int)(room / _chart.Line) - 1, 0, _entries.Count);
+                fits = room >= _chart.Line;
+                size = Measure();
+                size = new(MathF.Max(size.X, key + _chart.Width(_chart.More(_entries.Count - _legendShown))), size.Y + _chart.Line);
+            }
+        }
+        return size;
+
+        Vector2 Measure() {
+            Vector2 all = default;
+            for (int i = 0; i < _legendShown; i++) {
+                Vector2 block = LegendBlock(i).Size;
+                all = new(MathF.Max(all.X, block.X + key), all.Y + block.Y);
+            }
+            return all;
+        }
+    }
+
+    private PixelText LegendBlock(int i) => _chart.Fit(_entries[i].Text, _chart.Font, _legendWrap, _legendLines == 0 ? int.MaxValue : _legendLines, tail: _entryTexts[i].Tail);
 
     /// <summary>
     /// Mermaid 13's radar layout (diagram-radar layout/layout.ts layoutRadar), on the authored canvas or its 600 px default:
@@ -341,8 +427,8 @@ internal sealed partial class ChartView {
         RadarPaint paint = _radarLook.Paint;
         LabelFont font = RadarAxisFont, legendFont = RadarLegendFont;
         LabelFont titleFont = chart.Options.Theme?.Tokens.Font(chart.Font) ?? chart.Font;
-        _entries = legend ? Entries() : [];
-        _spokeTexts = axes ? SpokeTexts(i => chart.Wrap(NameOf(i), font, float.PositiveInfinity)) : [];
+        Entries(legend);
+        SpokeTexts(axes, font, float.PositiveInfinity);
         _radius = MathF.Min(canvas.Width, canvas.Height) / 2;
         _center = new(canvas.Left + (canvas.Width / 2), canvas.Top + (canvas.Height / 2));
         Vector2 low = Vector2.Zero, high = new(canvas.Width + canvas.Left + canvas.Right, canvas.Height + canvas.Top + canvas.Bottom);
@@ -520,27 +606,40 @@ internal sealed partial class ChartView {
         return direction * (radius + _chart.Em(0.6f) + Vector2.Dot(Vector2.Abs(direction), _spokeTexts[spoke].Size / 2));
     }
 
-    private List<(string Text, int Color, MarkStyle Style)> Entries() {
-        var entries = new List<(string Text, int Color, MarkStyle Style)>();
+    private void Entries(bool any) {
+        _entries.Clear();
+        if (!any)
+            return;
         Plotted first = _series[First];
         if (IsRadar) {
             foreach (Plotted series in _series) {
                 if (series.Shown && (series.Source.Name is { Length: > 0 } || _model.Look is RadarLook && series.Source.Name is not null))
-                    entries.Add((series.Source.Name!, series.Color, series.Style));
+                    Add(series.Source.Name!, [], series.Color, series.Style);
             }
-            return entries;
+            return;
         }
         if (_model.Look is null && _model.XAxis is { Categories: null, Scale: ChartScale.Linear } && !(_model.ShowValues && first.Count > 1)) {
             // Values without names have no legend, but one alone can have its series' name.
             if (first is { Count: 1, Source.Name: { Length: > 0 } name } && string.IsNullOrEmpty(_model.Title))
-                entries.Add((name, ColorOf(first, 0), StyleOf(first, 0)));
-            return entries;
+                Add(name, [], ColorOf(first, 0), StyleOf(first, 0));
+            return;
         }
-        for (int i = 0; i < first.Count; i++) {
-            string entry = NameOf(i) + EntryValue(first, i);
-            entries.Add((_modernPie ? SingleSpaced(entry) : entry, ColorOf(first, i), _model.Look is null ? StyleOf(first, i) : default));
+        Buffer128<char> buffer = default;
+        for (int i = 0; i < first.Count; i++)
+            Add(NameOf(i), EntryValue(first, i, buffer), ColorOf(first, i), _model.Look is null ? StyleOf(first, i) : default);
+
+        // An entry that says what it said in the last drawing is the same string.
+        void Add(string name, scoped ReadOnlySpan<char> value, int color, MarkStyle style) {
+            int i = _entries.Count;
+            if (i >= _entryTexts.Length)
+                Array.Resize(ref _entryTexts, Math.Max(8, i * 2));
+            string? old = _entryTexts[i].Text;
+            string text = value.IsEmpty ? name
+                : old is not null && old.Length == name.Length + value.Length && old.StartsWith(name, StringComparison.Ordinal) && old.AsSpan(name.Length).SequenceEqual(value) ? old
+                : string.Concat(name, value);
+            _entryTexts[i] = (text, value.Length);
+            _entries.Add((_modernPie ? SingleSpaced(text) : text, color, style));
         }
-        return entries;
     }
 
     /// <summary>A label as Mermaid 13 lays its words out: a run of spaces is one, and none starts or ends a line.</summary>
@@ -562,14 +661,27 @@ internal sealed partial class ChartView {
     }
 
     /// <summary>What a legend entry says after its name with <see cref="ChartModel.ShowValues"/>.</summary>
-    private string EntryValue(Plotted series, int i) {
+    private ReadOnlySpan<char> EntryValue(Plotted series, int i, Span<char> buffer) {
         if (!_model.ShowValues || !double.IsFinite(series.Y[i]))
-            return string.Empty;
-        if (series.Kind != ChartKind.Pie)
-            return ": " + _y.Describe(series.Y[i], _chart.Options.Culture);
-        // Not interpolated: once the JIT has optimised it, an interpolated string can box the number for a while.
-        Span<char> buffer = stackalloc char[64];
-        return ValueText(series.Y[i], buffer, out int length) ? string.Concat(" [", buffer[..length], "]") : string.Empty;
+            return default;
+        int length;
+        if (series.Kind != ChartKind.Pie) {
+            string value = _y.Named(series.Y[i], _chart.Options.Culture);
+            // A unit can be of any length.
+            if (value.Length + 2 > buffer.Length)
+                return string.Concat(": ", value);
+            ": ".CopyTo(buffer);
+            value.CopyTo(buffer[2..]);
+            length = value.Length + 2;
+        }
+        else {
+            if (!ValueText(series.Y[i], buffer[2..^1], out length))
+                return default;
+            " [".CopyTo(buffer);
+            buffer[length + 2] = ']';
+            length += 3;
+        }
+        return buffer[..length];
     }
 
     /// <summary>The Mermaid pie's legend entries whose names draw styled runs, laid out with their values; null when none does.</summary>
@@ -578,12 +690,13 @@ internal sealed partial class ChartView {
             return null;
         var entries = new PixelText?[_entries.Count];
         Plotted first = _series[First];
+        Buffer128<char> buffer = default;
         for (int i = 0; i < entries.Length && i < labels.Count; i++) {
             if (labels[i] is not { Count: > 0 } lines)
                 continue;
-            if (EntryValue(first, i) is { Length: > 0 } value) {
+            if (EntryValue(first, i, buffer) is { Length: > 0 } value) {
                 lines = [.. lines];
-                lines[^1] = lines[^1] with { Runs = [.. lines[^1].Runs, new PixelTextRun(value)] };
+                lines[^1] = lines[^1] with { Runs = [.. lines[^1].Runs, new PixelTextRun(value.ToString())] };
             }
             entries[i] = new PixelText(lines, font, float.PositiveInfinity, false);
         }
@@ -678,10 +791,10 @@ internal sealed partial class ChartView {
             }
         }
         else {
-            for (int i = 0; i < _entries.Count; i++) {
-                (string text, _, MarkStyle style) = _entries[i];
-                y += chart.Legend(text, _legendAt.X, y, style, chart.Em(IsRadar ? 14 : 16), sourceFirst < 0 ? -1 : sourceFirst + i);
-            }
+            for (int i = 0; i < _legendShown; i++)
+                y += chart.LegendEntry(LegendBlock(i), _legendAt.X, y, _entries[i].Style, sourceFirst < 0 ? -1 : sourceFirst + i);
+            if (_legendShown < _entries.Count)
+                chart.Text(chart.More(_entries.Count - _legendShown), _legendAt.X + chart.Em(1.3f), y + (chart.Line / 2));
         }
         float? titleCenter = _modernPie ? _pieLegendColumn is [.., > 0] ? _center.X : PieMiddle + _pieTitleShift : null;
         chart.Finish(_radialSize.X, _radialSize.Y, titleCenter, _modernPie ? 0 : null);
@@ -756,7 +869,7 @@ internal sealed partial class ChartView {
             // The corner farthest from the centre stays in the circle.
             if (!_modernPie && (Vector2.Abs(middle - _center) + new Vector2(textWidth / 2, percentageFont.Size * 0.4f)).Length() > _radius - 1)
                 continue;
-            string percent = caption.ToString();
+            string percent = _modernPie ? caption.ToString() : _chart.Written(caption);
             if (_modernPie) {
                 _chart.Put(percent, percentageFont, middle.X - textWidth / 2, middle.Y - 5, textWidth, _chart.Options.Theme?.PieSectionText ?? _chart.Options.Theme?.Text ?? PixelScene.Foreground);
             }
@@ -945,7 +1058,7 @@ internal sealed partial class ChartView {
         }
         // One value is written in the middle.
         if (series.Count == 1 && _model.ShowAxes && double.IsFinite(series.Y[0])) {
-            string text = _y.Describe(series.Y[0], _chart.Options.Culture);
+            string text = _y.Named(series.Y[0], _chart.Options.Culture);
             bool half = series.Kind == ChartKind.Gauge;
             if (_chart.Width(text, true) < Lane(0).Inner * (half ? 1.6f : 1.7f) && _chart.Line < Lane(0).Inner)
                 _chart.Text(text, _center.X, _center.Y - (half ? _chart.Line * 0.6f : 0), GeometryAnchor.Middle, _chart.Options.Theme?.Text ?? PixelScene.Foreground, true);
@@ -962,7 +1075,8 @@ internal sealed partial class ChartView {
         RgbaColor ringFill = new(graticule, _modernRadar ? RadarPaint.Alpha(paint.GraticuleOpacity) : (byte)77);
         for (int ring = 1; ring <= rings; ring++) {
             float at = _radius * ring / rings;
-            if (!_model.PolygonRings) {
+            // Two corners are no ring.
+            if (!_model.PolygonRings || (_model.Look is null && _spokes < 3)) {
                 if (_model.Look is RadarLook)
                     _chart.Scene.FillEllipse(_center, new(at), ringFill);
                 _chart.Scene.StrokeEllipse(_center, new(at), _model.Look is RadarLook ? new RgbaColor(graticule) : PixelChart.Quiet, ringWidth);
@@ -1007,13 +1121,14 @@ internal sealed partial class ChartView {
                 }
                 continue;
             }
-            // A name that would stand on the one before it, or on the first, is left out.
-            if (named >= 0 && (SpokeNamesMeet(i, named) || SpokeNamesMeet(i, 0)))
+            if (SpokeNameHidden(i, named))
                 continue;
             named = i;
             Vector2 text = _center + Label(i, _radius);
             _chart.Block(_spokeTexts[i], text.X, text.Y - (_spokeTexts[i].Size.Y / 2), GeometryAnchor.Middle);
         }
+        if (_spokesOmitted > 0)
+            _chart.Text(_chart.More(_spokesOmitted), _center.X, _spokeNoteTop + (_chart.Line / 2), GeometryAnchor.Middle);
         foreach (Plotted series in _series) {
             if (!series.Shown)
                 continue;
@@ -1042,7 +1157,7 @@ internal sealed partial class ChartView {
             bool marked = series.Source.Marker is ChartMarker.Circle or ChartMarker.Diamond;
             for (int i = 0; i < _spokes; i++) {
                 Vector2 at = Vertex(series, i);
-                bool alone = !float.IsFinite(Vertex(series, (i + 1) % _spokes).X) && !float.IsFinite(Vertex(series, (i + _spokes - 1) % _spokes).X);
+                bool alone = (_model.Look is null && _spokes == 1) || !float.IsFinite(Vertex(series, (i + 1) % _spokes).X) && !float.IsFinite(Vertex(series, (i + _spokes - 1) % _spokes).X);
                 if (float.IsFinite(at.X) && series.FirstPart >= 0)
                     _chart.Scene.Area(series.FirstPart + i, at - new Vector2(3), at + new Vector2(3));
                 if (float.IsFinite(at.X) && (marked || alone))

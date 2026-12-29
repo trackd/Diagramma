@@ -26,53 +26,73 @@ internal sealed partial class ChartView {
 
     /// <summary>The color of a part of a scale from 0 to 1.</summary>
     private int HeatColor(double part) {
-        ReadOnlySpan<int> own = _model.HeatColors is { Count: > 0 } set ? [.. set] : Heat;
-        double at = Math.Clamp(part, 0, 1) * (own.Length - 1);
-        int low = Math.Min((int)at, own.Length - 1), high = Math.Min(low + 1, own.Length - 1);
-        double mix = at - low;
+        IReadOnlyList<int>? own = _model.HeatColors is { Count: > 0 } set ? set : null;
+        int last = (own?.Count ?? Heat.Length) - 1;
+        double at = Math.Clamp(part, 0, 1) * last;
+        int low = Math.Min((int)at, last), high = Math.Min(low + 1, last);
+        (low, high) = own is null ? (Heat[low], Heat[high]) : (own[low], own[high]);
+        double mix = at - Math.Min((int)at, last);
         int result = 0;
         for (int shift = 16; shift >= 0; shift -= 8)
-            result |= (int)Math.Round(Between.Lerp((own[low] >> shift) & 255, (own[high] >> shift) & 255, mix)) << shift;
+            result |= (int)Math.Round(Between.Lerp((low >> shift) & 255, (high >> shift) & 255, mix)) << shift;
         return result;
     }
 
     // ----- reading
 
+    // What the shapes are read into, kept from one drawing to the next: the points' names, the columns' and the rows'.
+    private readonly List<string> _names = [], _columnNames = [], _rowNames = [];
+    private readonly List<(double, string)> _columnTicks = [];
+    private double[] _columnSums = [];
+    private ChartAxis? _nameAxis, _columnAxis, _rowAxis, _shareAxis, _percentAxis;
+    private AxisScale? _nameScale, _columnScale, _rowScale, _shareScale, _percentScale;
+    private Func<int, int, string>? _pointName;
+
+    /// <summary>The scale of a chart's own axis of slots.</summary>
+    private static AxisScale Slots(ref ChartAxis? axis, ref AxisScale? scale, IReadOnlyList<string>? names, int count) {
+        axis ??= new ChartAxis { Scale = ChartScale.Category };
+        axis.Categories = names;
+        scale ??= new AxisScale(axis, count);
+        scale.Reset(axis, count);
+        return scale;
+    }
+
     /// <summary>The heatmap's row names, from the last series up: a series without a name is called by its number.</summary>
-    private static string[] RowNames(Plotted[] shown) {
-        var names = new string[shown.Length];
-        for (int i = 0; i < names.Length; i++)
-            names[i] = shown[shown.Length - 1 - i].Source.Name ?? (shown.Length - i).ToString(CultureInfo.InvariantCulture);
-        return names;
+    private void RowNames(Plotted[] shown) {
+        _rowNames.Clear();
+        for (int i = shown.Length; i > 0; i--)
+            _rowNames.Add(shown[i - 1].Source.Name ?? i.ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>What the points are called along X, whatever kind of axis that is.</summary>
-    private string[] Names(Plotted longest) {
+    private void Names(Plotted longest) {
+        _names.Clear();
+        AxisScale scale;
         if (_model.XAxis.Scale == ChartScale.Category || _model.XAxis.Categories is not null) {
-            var named = new AxisScale(new ChartAxis { Scale = ChartScale.Category, Categories = _model.XAxis.Categories }, longest.Count);
-            var described = new string[longest.Count];
-            for (int i = 0; i < described.Length; i++)
-                described[i] = named.Describe(i, _chart.Options.Culture);
-            return described;
+            scale = Slots(ref _nameAxis, ref _nameScale, _model.XAxis.Categories, longest.Count);
+            for (int i = 0; i < longest.Count; i++)
+                _names.Add(scale.Describe(i, _chart.Options.Culture));
+            return;
         }
-        var scale = new AxisScale(_model.XAxis);
+        scale = _nameScale ??= new AxisScale(_model.XAxis);
+        scale.Reset(_model.XAxis);
         double low = double.PositiveInfinity, high = double.NegativeInfinity;
         for (int i = 0; i < longest.Count; i++)
             (low, high) = (Math.Min(low, longest.X[i]), Math.Max(high, longest.X[i]));
         scale.Fit(low, high, 0, 8, nice: false);
-        var names = new string[longest.Count];
-        for (int i = 0; i < names.Length; i++)
-            names[i] = scale.Describe(longest.X[i], _chart.Options.Culture);
-        return names;
+        for (int i = 0; i < longest.Count; i++)
+            _names.Add(scale.Named(longest.X[i], _chart.Options.Culture));
     }
 
     private void Shaped() {
         _shaped = true;
         Plotted[] shown = Shown();
         ChartKind kind = shown[0].Kind;
-        if (Array.Exists(shown, series => series.Kind != kind))
-            throw Wrong("A chart can have only one of heatmap, Marimekko and Kagi.");
-        if (_model.Annotations.Count > 0 || AnyThreshold(threshold => kind != ChartKind.Kagi || threshold.OnX))
+        foreach (Plotted series in shown) {
+            if (series.Kind != kind)
+                throw Wrong("A chart can have only one of heatmap, Marimekko and Kagi.");
+        }
+        if (_model.Annotations.Count > 0 || (_model.Thresholds.Count > 0 && (kind != ChartKind.Kagi || AnyThreshold(static threshold => threshold.OnX))))
             throw Wrong("Heatmaps, Marimekko and Kagi charts have no annotations, and only a Kagi chart has thresholds, on its values.");
         Plotted longest = shown[0];
         foreach (Plotted series in shown) {
@@ -87,7 +107,7 @@ internal sealed partial class ChartView {
                     throw Wrong("The series must have the same X coordinates.");
             }
         }
-        string[] names = Names(longest);
+        Names(longest);
         switch (kind) {
             case ChartKind.Heatmap: {
                 (_coldest, _hottest) = (double.PositiveInfinity, double.NegativeInfinity);
@@ -101,30 +121,32 @@ internal sealed partial class ChartView {
                 if (_coldest > _hottest)
                     throw Wrong("A heatmap's minimum must not be more than its maximum.");
                 // Rows from the top down, as they are listed.
-                Columns(names);
-                _y = new AxisScale(new ChartAxis { Scale = ChartScale.Category, Categories = [.. RowNames(shown)] }, shown.Length);
+                Columns(_names);
+                RowNames(shown);
+                _y = Slots(ref _rowAxis, ref _rowScale, _rowNames, shown.Length);
                 _y.Fit(0, 0, 0, 8);
                 break;
             }
             case ChartKind.Marimekko:
-                Marimekko(shown, longest.Count, names);
+                Marimekko(shown, longest.Count);
                 break;
             default:
                 if (shown.Length > 1)
                     throw Wrong("A Kagi chart shows one series of prices.");
-                Kagi(shown[0], names);
+                Kagi(shown[0]);
                 break;
         }
 
         static double Finite(double value, double otherwise) => double.IsFinite(value) ? value : otherwise;
     }
 
-    private void Columns(string[] names) {
-        _x = new AxisScale(new ChartAxis { Title = _model.XAxis.Title, Scale = ChartScale.Category, Categories = names }, names.Length);
+    private void Columns(List<string> names) {
+        _x = Slots(ref _columnAxis, ref _columnScale, names, names.Count);
+        _columnAxis!.Title = _model.XAxis.Title;
         _x.Fit(0, 0, 0, 8);
     }
 
-    private void Marimekko(Plotted[] shown, int count, string[] names) {
+    private void Marimekko(Plotted[] shown, int count) {
         double largest = 0, total = 0;
         foreach (Plotted series in shown) {
             for (int i = 0; i < series.Count; i++) {
@@ -134,7 +156,8 @@ internal sealed partial class ChartView {
                     largest = Math.Max(largest, series.Y[i]);
             }
         }
-        var columns = new double[count];
+        Span<double> columns = Plotted.Sized(ref _columnSums, count).AsSpan(0, count);
+        columns.Clear();
         foreach (Plotted series in shown) {
             series.Stand();
             for (int i = 0; i < series.Count; i++) {
@@ -147,7 +170,8 @@ internal sealed partial class ChartView {
         }
         foreach (double column in columns)
             total += column;
-        _widths = new double[count];
+        if (_widths.Length != count)
+            _widths = new double[count];
         double sum = 0;
         for (int i = 0; i < count; i++) {
             sum += total > 0 ? columns[i] / total : 0;
@@ -157,20 +181,25 @@ internal sealed partial class ChartView {
             for (int i = 0; i < series.Count; i++)
                 (series.From![i], series.To![i]) = columns[i] > 0 ? (series.From[i] / columns[i], series.To[i] / columns[i]) : (double.NaN, double.NaN);
         }
-        var ticks = new List<(double, string)>();
+        _columnTicks.Clear();
         for (int i = 0; i < count; i++) {
             if (columns[i] > 0)
-                ticks.Add((((i == 0 ? 0 : _widths[i - 1]) + _widths[i]) / 2, names[i]));
+                _columnTicks.Add((((i == 0 ? 0 : _widths[i - 1]) + _widths[i]) / 2, _names[i]));
         }
-        _x = new AxisScale(new ChartAxis { Minimum = 0, Maximum = 1, Ticks = ticks });
+        _x = _shareScale ??= new AxisScale(_shareAxis ??= new ChartAxis { Minimum = 0, Maximum = 1, Ticks = _columnTicks });
+        _x.Reset(_shareAxis!);
         _x.Fit(0, 1, 0, 8, nice: false);
-        _y = new AxisScale(new ChartAxis { Minimum = 0, Maximum = 100, Unit = _model.YAxis.Unit ?? "%" });
+        _y = _percentScale ??= new AxisScale(_percentAxis ??= new ChartAxis { Minimum = 0, Maximum = 100 });
+        _percentAxis!.Unit = _model.YAxis.Unit ?? "%";
+        _y.Reset(_percentAxis);
         _y.Fit(0, 100, 0, 8);
-        _nameOf = (_, i) => names[i];
+        _nameOf = PointName;
     }
 
+    private Func<int, int, string> PointName => _pointName ??= (_, i) => _names[i];
+
     /// <summary>From fullscreen's <c>ChartMarket</c>: a new column when the price turns by the reversal, thick above the last shoulder and thin below the last waist.</summary>
-    private void Kagi(Plotted series, string[] names) {
+    private void Kagi(Plotted series) {
         if (!(_model.Reversal > 0) || double.IsInfinity(_model.Reversal))
             throw Wrong("A Kagi chart's reversal must be more than zero.");
         int column = 0, direction = 0;
@@ -218,12 +247,13 @@ internal sealed partial class ChartView {
             current = price;
         }
         // A column is named after the first point in it.
-        var columns = new string[_kagi.Count == 0 ? 0 : column + 1];
-        Array.Fill(columns, string.Empty);
+        _columnNames.Clear();
+        for (int i = 0; i <= column && _kagi.Count > 0; i++)
+            _columnNames.Add(string.Empty);
         for (int i = _kagi.Count - 1; i >= 0; i--)
-            columns[_kagi[i].Column] = names[_kagi[i].Point];
-        Columns(columns);
-        _nameOf = (_, i) => names[i];
+            _columnNames[_kagi[i].Column] = _names[_kagi[i].Point];
+        Columns(_columnNames);
+        _nameOf = PointName;
         _y.Fit(low, high, 0, 8);
     }
 
@@ -307,8 +337,10 @@ internal sealed partial class ChartView {
             float space = MathF.Min(size.X, size.Y) > 4 ? 0.5f : 0;
             _chart.Mark(min + new Vector2(space), max - new Vector2(space), style);
             _shapes.Add(new(min, max, null, Array.IndexOf(_series, series), index, value));
-            string text = PixelChart.Number(value, _chart.Options.Culture);
-            if (_model.ShowValues && _chart.Width(text) + 4 <= size.X && _chart.Line <= size.Y)
+            if (!_model.ShowValues)
+                return;
+            string text = _chart.NumberText(value);
+            if (_chart.Width(text) + 4 <= size.X && _chart.Line <= size.Y)
                 _chart.Text(text, (min.X + max.X) / 2, (min.Y + max.Y) / 2, GeometryAnchor.Middle, _chart.TextOn(style.Fill));
         }
     }
@@ -321,7 +353,7 @@ internal sealed partial class ChartView {
         float gap = _chart.Em(0.5f), bar = _chart.Em(0.8f);
         if (!draw)
             return gap + _chart.Line;
-        string low = PixelChart.Number(_coldest, _chart.Options.Culture), high = PixelChart.Number(_hottest, _chart.Options.Culture);
+        string low = _chart.NumberText(_coldest), high = _chart.NumberText(_hottest);
         float from = left + _chart.Width(low) + gap, length = MathF.Min(_chart.Em(12), width - _chart.Width(low) - _chart.Width(high) - (gap * 2)), y = top + gap + (_chart.Line / 2);
         if (length < 8)
             return gap + _chart.Line;

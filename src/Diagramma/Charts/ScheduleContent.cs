@@ -104,6 +104,21 @@ internal sealed class ScheduleContent : ChartContent {
         return looks;
     }
 
+    /// <summary>How many lines a section's tasks need when those that do not overlap share one.</summary>
+    private static int LanesOf(ReadOnlySpan<ScheduleItem> tasks) {
+        var free = new List<DateTime>();
+        foreach (ScheduleItem task in tasks) {
+            int lane = 0;
+            while (lane < free.Count && free[lane] > task.Start)
+                lane++;
+            if (lane == free.Count)
+                free.Add(task.End);
+            else
+                free[lane] = task.End;
+        }
+        return Math.Max(1, free.Count);
+    }
+
     private enum NameSide : byte { None, Inside, After, Before }
     /// <summary>Where a task's name stands by its bar, its letters' size, its width, and its lines unless it is one plain line.</summary>
     private readonly record struct NamePlace(NameSide Side, float Size, float Width, PixelText? Block) {
@@ -184,6 +199,7 @@ internal sealed class ScheduleContent : ChartContent {
             chart.LowerTitle(above);
             top = Metrics.TopPadding - GanttBandOffset + above;
         }
+        bool crowded = false;
         // In a narrow chart a section's name keeps to the column before the plot, in smaller letters when a word of one is wider.
         float sectionRoom = Narrow && Metrics.LeftPadding - GanttSectionX - GanttSectionGap is >= 30 and var column ? column : chart.Em(9), sections = 0;
         bool breakSections = false;
@@ -194,6 +210,25 @@ internal sealed class ScheduleContent : ChartContent {
             }
         }
         bool firstMilestone = false, lastMilestone = false;
+        // A crowded schedule has lower rows with smaller letters, before it leaves out tasks.
+        float scale = 1;
+        if (!HasLook && canvas.HasHeight) {
+            float needs = 0, has = canvas.Height - top - margin - chart.Line - (gap * 2) - (TopAxis ? chart.Line + gap : 0);
+            for (int i = 0; i < tasks.Length;) {
+                int next = SectionEnd(i);
+                needs += Compact ? LanesOf(tasks.AsSpan(i..next)) : next - i;
+                i = next;
+            }
+            float least = MathF.Min(1, MathF.Max(0.6f, SmallestName / chart.Font.Size));
+            scale = needs * row > has ? Math.Clamp(has / (needs * row), least, 1) : 1;
+            if (scale < 1) {
+                row *= scale;
+                taskFont = chart.Font with { Size = chart.Font.Size * scale };
+            }
+        }
+        crowded = scale < 1;
+        if (crowded && canvas.HasWidth)
+            sectionRoom = MathF.Min(sectionRoom, (canvas.Width - (margin * 2)) / 4);
         foreach (ScheduleItem task in tasks) {
             if (task.Section.Length > 0)
                 sections = MathF.Max(sections, SectionText(task.Section, task.SectionRuns).Size.X);
@@ -244,10 +279,20 @@ internal sealed class ScheduleContent : ChartContent {
         // Where the names stand in a narrow chart, and how high that makes each row.
         NamePlace[]? places = Narrow ? new NamePlace[tasks.Length] : null;
         float[]? rows = Narrow ? new float[tasks.Length] : null;
+        // The line that says how many tasks there is no room for.
+        float more = 0;
+        if (!HasLook && canvas.HasHeight) {
+            float all = 0;
+            for (int i = 0; i < tasks.Length;) {
+                int next = SectionEnd(i);
+                float height = Math.Max(1, Folds.Max(Lanes(i, next)) + 1) * row;
+                all += crowded || sections <= 0 ? height : MathF.Max(height, SectionText(tasks[i].Section, tasks[i].SectionRuns).Size.Y + gap);
+                i = next;
+            }
+            more = top + all > floor + 0.5f ? chart.Line : 0;
+        }
         for (int i = 0; i < tasks.Length;) {
-            int next = i + 1;
-            while (next < tasks.Length && tasks[next].Section == tasks[i].Section && tasks[next].SectionOrdinal == tasks[i].SectionOrdinal)
-                next++;
+            int next = SectionEnd(i);
             PixelText name = SectionText(tasks[i].Section, tasks[i].SectionRuns);
             if (places is not null)
                 for (int at = i; at < next; at++)
@@ -258,13 +303,17 @@ internal sealed class ScheduleContent : ChartContent {
             int[] lanes = Lanes(i, next);
             int laneCount = Math.Max(1, Folds.Max(lanes) + 1);
             float height = places is null ? laneCount * row : RowsOf(i, lanes, laneCount);
-            if (!HasLook)
+            if (crowded)
+                name = FitSection(tasks[i], height);
+            else if (!HasLook)
                 height = MathF.Max(height, sections > 0 || !canvas.HasWidth ? name.Size.Y + gap : 0);
             else if (tasks[i].Section.Length > 0) {
                 height = MathF.Max(height, name.Size.Y + (Narrow ? 0 : MathF.Max(-row, 2 * (nameEnd - bottom))));
                 nameEnd = bottom + ((height + name.Size.Y) / 2) + GanttBandOffset;
             }
-            float shown = MathF.Min(height, floor - bottom);
+            float shown = MathF.Min(height, floor - more - bottom);
+            if (crowded && shown < height && shown > 0)
+                name = FitSection(tasks[i], shown);
             if (HasLook && shown > 0)
                 bands!.Add((bottom, shown, ((band % Metrics.NumberSectionStyles) switch { 0 => chart.Options.Theme?.GanttSection, 2 => chart.Options.Theme?.GanttSection2, < GanttStyledSlots => chart.Options.Theme?.GanttAlternateSection, _ => chart.Options.Theme?.Text }) ?? chart.Color(band)));
             if (sections > 0 && shown > 0) {
@@ -374,14 +423,19 @@ internal sealed class ScheduleContent : ChartContent {
 
         Buffer32<Vector2> roundedBuffer = default;
         Span<Vector2> rounded = roundedBuffer[..MilestonePoints];
+        int omitted = 0;
         for (int i = 0; i < tasks.Length; i++) {
             ScheduleItem task = tasks[i];
             if (Vertical(task))
                 continue;
             // Mermaid 13's axis runs to the last end, so a task that ends before it starts may start past it: it stands on its edge.
-            if (tops[i] + RowOf(i) > floor + 0.5f || task.End < minimum || (task.Start > maximum && !HasLook))
+            if (task.End < minimum || (task.Start > maximum && !HasLook))
                 continue;
-            float a = At(task.Start > maximum ? maximum : task.Start), b = At(task.End > maximum && task.Start > maximum ? maximum : task.End), middle = tops[i] + (RowOf(i) / 2), half = HasLook ? Metrics.BarHeight / 2 : (chart.Line / 2) - 1;
+            if (tops[i] + RowOf(i) > floor - more + 0.5f) {
+                omitted++;
+                continue;
+            }
+            float a = At(task.Start > maximum ? maximum : task.Start), b = At(task.End > maximum && task.Start > maximum ? maximum : task.End), middle = tops[i] + (RowOf(i) / 2), half = HasLook ? Metrics.BarHeight / 2 : (chart.Line * scale / 2) - 1;
             bool milestone = Milestone(task);
             // Mermaid 13 styles slots 0 to 3; a bar in a higher slot takes the text color and no outline (render/paint.ts barColours).
             bool styled = !HasLook || slots[i] < GanttStyledSlots;
@@ -471,16 +525,21 @@ internal sealed class ScheduleContent : ChartContent {
                 TextAt(task.Name, taskFont, b + gap, middle, color: outsideColor, decoration: outsideDecoration);
                 end = MathF.Max(end, b + gap + text);
             }
-            else if (right - b > left - a + chart.Em(1) || b - a < chart.Em(3)) {
-                // As much as there is room for.
-                string part = canvas.Fit(task.Name, right + margin - b - gap);
-                if (part.Length > 0)
-                    TextAt(part, taskFont, b + gap, middle, color: outsideColor, decoration: outsideDecoration);
-            }
-            else if (canvas.Fit(task.Name, b - a - gap) is { Length: > 0 } part) {
-                TextAt(part, taskFont, a + (gap / 2), middle, color: insideColor, decoration: insideDecoration);
+            else {
+                // As much as there is room for, on the side that has the most.
+                float beyond = right + margin - b - gap, ahead = a - gap - left, inside = milestone ? 0 : b - a - gap;
+                PixelText part = chart.Fit(task.Name, taskFont, MathF.Max(1, MathF.Max(beyond, MathF.Max(ahead, inside))), 1);
+                string shown = part.Lines[0].Text;
+                if (inside >= beyond && inside >= ahead)
+                    TextAt(shown, taskFont, a + (gap / 2), middle, color: insideColor, decoration: insideDecoration);
+                else if (beyond >= ahead)
+                    TextAt(shown, taskFont, b + gap, middle, color: outsideColor, decoration: outsideDecoration);
+                else
+                    TextAt(shown, taskFont, a - gap, middle, GeometryAnchor.End, outsideColor, outsideDecoration);
             }
         }
+        if (!HasLook && omitted > 0)
+            chart.Text(chart.More(omitted), margin + gap, bottom - (chart.Line / 2));
         if (Look is { CurrentTime: { } now } look && now >= minimum && now <= maximum && bottom > top) {
             float x = At(now);
             if (HasLook)
@@ -673,12 +732,22 @@ internal sealed class ScheduleContent : ChartContent {
             }
         }
 
+        int SectionEnd(int from) {
+            int next = from + 1;
+            while (next < tasks.Length && tasks[next].Section == tasks[from].Section && tasks[next].SectionOrdinal == tasks[from].SectionOrdinal)
+                next++;
+            return next;
+        }
+
+        // A section's name in rows so high: on fewer lines, cut off.
+        PixelText FitSection(ScheduleItem task, float height) => chart.Fit(task.Section, chart.Font, sectionRoom, Math.Max(1, (int)(height / chart.Line)), true);
+
         PixelText SectionText(string section, IReadOnlyList<PixelTextLine>? runs) => runs is not null
             ? new PixelText(runs, sectionFont, sectionRoom, !HasLook, HasLook ? sectionFont.Size : null, breakSections)
-            : HasLook ? new PixelText(section.AsMemory(), sectionFont, sectionRoom, false, sectionFont.Size, breakSections) : chart.Wrap(section, chart.Em(9), true);
+            : HasLook ? new PixelText(section.AsMemory(), sectionFont, sectionRoom, false, sectionFont.Size, breakSections) : crowded ? chart.Fit(section, chart.Font, sectionRoom, int.MaxValue, true) : chart.Wrap(section, sectionRoom, true);
 
         void TextAt(string text, LabelFont font, float x, float y, GeometryAnchor anchor = GeometryAnchor.Start, int color = PixelScene.Foreground, LabelDecoration decoration = LabelDecoration.None, byte? alpha = null) {
-            if (!HasLook) {
+            if (!HasLook && font == chart.Font) {
                 chart.Text(text, x, y, anchor, color);
                 return;
             }

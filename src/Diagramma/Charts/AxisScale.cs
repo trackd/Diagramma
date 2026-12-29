@@ -15,6 +15,9 @@ internal sealed class AxisScale {
     // Labels of these ticks and of the ones before: an axis that is drawn again mostly has the same.
     private Dictionary<(double Value, double Step), string> _labels = [], _oldLabels = [];
     private (string? Format, string? Unit, TimeZoneInfo Zone, CultureInfo Culture, ChartScale Scale) _labeled;
+    // What values are called, for as long as the axis writes them the same way.
+    private readonly Dictionary<double, string> _names = [];
+    private (string? Format, string? Unit, TimeZoneInfo Zone, CultureInfo Culture, ChartScale Scale, bool Short) _named;
     private readonly List<double> _ticks = [];
     // The culture of the labels being written: the host's, or null for the invariant one.
     private CultureInfo? _culture;
@@ -249,6 +252,19 @@ internal sealed class AxisScale {
     private CultureInfo Culture => DisplayCulture.OrInvariant(_culture);
 
     private string Suffixed(string text) => string.IsNullOrEmpty(_axis.Unit) ? text : text + " " + _axis.Unit;
+
+    /// <summary><see cref="Describe"/>, with the text of the last drawing when it has the same.</summary>
+    internal string Named(double value, CultureInfo? culture) {
+        if (IsCategory || _axis.Ticks is not null)
+            return Describe(value, culture);
+        (string?, string?, TimeZoneInfo, CultureInfo, ChartScale, bool) named = (_axis.Format, _axis.Unit, _axis.TimeZone, DisplayCulture.OrInvariant(culture), _scale, Span < 86400);
+        if (_named != named || _names.Count >= 4096)
+            _names.Clear();
+        _named = named;
+        if (!_names.TryGetValue(value, out string? name))
+            _names.Add(value, name = Describe(value, culture));
+        return name;
+    }
 
     /// <summary>A value as the axis would label it, with all the detail a tooltip wants.</summary>
     internal string Describe(double value, CultureInfo? culture) {

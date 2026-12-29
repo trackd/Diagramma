@@ -74,6 +74,8 @@ internal sealed partial class PixelChart {
             _oldTexts.Clear();
         if (!ReferenceEquals(options.Theme, Options.Theme))
             _marks?.Clear();
+        if (!Equals(options.Culture, Options.Culture))
+            _numbers.Clear();
         Options = options;
     }
 
@@ -205,27 +207,28 @@ internal sealed partial class PixelChart {
             ? new(text.AsMemory(), font, width, bold, lineHeight, breakLongWords: true)
             : Wrap(text, font, width, bold, lineHeight);
 
-    private Dictionary<(string Text, float Width, int Lines, float Size, bool Bold), PixelText>? _shortened;
+    private Dictionary<(string Text, float Width, int Lines, float Size, bool Bold, int Tail), PixelText>? _shortened;
 
-    /// <summary>A text in a width and so many lines: wrapped, a long word broken, and what is over cut off with an ellipsis.</summary>
-    internal PixelText Fit(string label, LabelFont font, float width, int lines, bool bold = false) {
+    /// <summary>A text in a width and so many lines: wrapped, a long word broken, and what is over cut off with an ellipsis, but for the last <paramref name="tail"/> characters.</summary>
+    internal PixelText Fit(string label, LabelFont font, float width, int lines, bool bold = false, int tail = 0) {
         PixelText text = Wrap(label, font, width, bold, font.LineHeight);
         if (text.Size.X <= width && text.Lines.Count <= lines)
             return text;
-        var key = (label, width, lines, font.Size, bold);
+        var key = (label, width, lines, font.Size, bold, tail);
         _shortened ??= [];
         if (_shortened.TryGetValue(key, out PixelText? known))
             return known;
         if (_shortened.Count >= 1000)
             _shortened.Clear();
         text = WrapBounded(label, font, width, bold);
-        for (int low = 0, high = label.Length; text.Lines.Count > lines;) {
+        for (int low = 0, high = label.Length - tail; text.Lines.Count > lines;) {
             // The longest beginning that fits with its ellipsis.
             int middle = (low + high + 1) / 2;
             int end = middle > 0 && char.IsHighSurrogate(label[middle - 1]) ? middle - 1 : middle;
-            PixelText cut = WrapBounded(string.Concat(label.AsSpan(0, end).TrimEnd(), "\u2026"), font, width, bold);
+            PixelText cut = WrapBounded(string.Concat(label.AsSpan(0, end).TrimEnd(), "\u2026", label.AsSpan(label.Length - tail)), font, width, bold);
             if (low == high) {
-                text = cut;
+                // An ending that has no room itself is cut off like the rest.
+                text = tail > 0 && (cut.Lines.Count > lines || low == 0) ? Fit(label, font, width, lines, bold) : cut;
                 break;
             }
             if (cut.Lines.Count <= lines)
@@ -313,8 +316,10 @@ internal sealed partial class PixelChart {
     internal void Axis(float x1, float y1, float x2, float y2) => Scene.StrokeLine(new(x1, y1), new(x2, y2), PixelScene.Foreground, 1);
 
     /// <summary>A colored square and a label to its right; returns the height used.</summary>
-    internal float Legend(string text, float x, float top, in Charts.MarkStyle style, float wrap, int sourcePart = -1) {
-        PixelText block = Wrap(text, wrap);
+    internal float Legend(string text, float x, float top, in Charts.MarkStyle style, float wrap, int sourcePart = -1) => LegendEntry(Wrap(text, wrap), x, top, style, sourcePart);
+
+    /// <inheritdoc cref="Legend(string, float, float, in Charts.MarkStyle, float, int)"/>
+    internal float LegendEntry(PixelText block, float x, float top, in Charts.MarkStyle style, int sourcePart) {
         Legend(block, x, top, style);
         if (sourcePart >= 0)
             Scene.Area(sourcePart, new(x, top), new(x + block.Font.Size * 1.3f + block.Size.X, top + MathF.Max(block.Font.LineHeight, block.Size.Y)));
@@ -387,7 +392,41 @@ internal sealed partial class PixelChart {
     }
 
     /// <summary>A plain number as a chart labels it: six significant digits, in the host's culture or else invariant.</summary>
-    internal static string Number(double value, CultureInfo? culture) => value.ToString("G6", DisplayCulture.OrInvariant(culture));
+    internal static string Number(double value, CultureInfo? culture) => (value == 0 ? 0 : value).ToString("G6", DisplayCulture.OrInvariant(culture));
+
+    private readonly Dictionary<double, string> _numbers = [];
+
+    /// <summary><see cref="Number(double, CultureInfo?)"/> in the drawing's culture, kept for the next drawing.</summary>
+    internal string NumberText(double value) {
+        if (_numbers.TryGetValue(value, out string? text))
+            return text;
+        if (_numbers.Count >= 4096)
+            _numbers.Clear();
+        return _numbers[value] = Number(value, Options.Culture);
+    }
+
+    private HashSet<string>? _captions;
+
+    /// <summary>A short text as a string, the same one as before when a drawing wrote it already.</summary>
+    internal string Written(ReadOnlySpan<char> text) {
+        HashSet<string>.AlternateLookup<ReadOnlySpan<char>> known = (_captions ??= new(StringComparer.Ordinal)).GetAlternateLookup<ReadOnlySpan<char>>();
+        if (known.TryGetValue(text, out string? kept))
+            return kept;
+        if (_captions.Count >= 4096)
+            _captions.Clear();
+        kept = text.ToString();
+        _captions.Add(kept);
+        return kept;
+    }
+
+    private (int Count, string Text) _more = (-1, string.Empty);
+
+    /// <summary>What stands for the <paramref name="count"/> names or values there is no room for.</summary>
+    internal string More(int count) {
+        if (_more.Count != count)
+            _more = (count, string.Create(CultureInfo.InvariantCulture, $"{count} more"));
+        return _more.Text;
+    }
 
     /// <summary>Round steps (1, 2 or 5 times a power of ten) inside a range: at most about <paramref name="count"/> of them.</summary>
     internal static List<double> Ticks(double minimum, double maximum, int count) {

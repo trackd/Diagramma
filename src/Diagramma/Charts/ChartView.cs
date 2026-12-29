@@ -37,13 +37,21 @@ internal sealed partial class ChartView {
     private bool _stacked;
 
     /// <summary>The series shown, in order.</summary>
+    private Plotted[] _shown = [];
+
+    /// <summary>The series that are drawn, in an array of the chart's own.</summary>
     private Plotted[] Shown() {
-        var shown = new List<Plotted>(_series.Length);
+        int count = 0;
+        foreach (Plotted series in _series)
+            count += series.Shown ? 1 : 0;
+        if (_shown.Length != count)
+            _shown = new Plotted[count];
+        count = 0;
         foreach (Plotted series in _series) {
             if (series.Shown)
-                shown.Add(series);
+                _shown[count++] = series;
         }
-        return [.. shown];
+        return _shown;
     }
 
     private bool AnyThreshold(Func<ChartThreshold, bool> match) {
@@ -92,7 +100,7 @@ internal sealed partial class ChartView {
 
         internal void Swap() => (X, Y, _spareX, _spareY) = (_spareX, _spareY, X, Y);
 
-        private static double[] Sized(ref double[] values, int count) {
+        internal static double[] Sized(ref double[] values, int count) {
             if (values.Length < count)
                 values = new double[Math.Max(count, 16)];
             return values;

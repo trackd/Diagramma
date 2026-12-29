@@ -302,6 +302,32 @@ public sealed class LiveChartTests {
         Assert.Equal(Svg(model.Arrange(s_sized)), Svg(view));
     }
 
+    [Theory]
+    [InlineData(nameof(ChartKind.Pie))]
+    [InlineData(nameof(ChartKind.Gauge))]
+    [InlineData(nameof(ChartKind.RadialBars))]
+    [InlineData(nameof(ChartKind.Radar))]
+    [InlineData(nameof(ChartKind.Heatmap))]
+    [InlineData(nameof(ChartKind.Marimekko))]
+    [InlineData(nameof(ChartKind.Kagi))]
+    public void UpdatesOfRoundAndShapedCharts_AllocateNothing_WhenLabelsStay(string kindCase) {
+        ChartKind kind = Enum.Parse<ChartKind>(kindCase);
+        double[] one = new double[8], two = new double[8];
+        var model = new ChartModel { Title = "load", ShowValues = !(kind is >= ChartKind.Pie and <= ChartKind.Radar), YAxis = { Minimum = 0, Maximum = 100 }, XAxis = { Categories = ["a", "b", "c", "d", "e", "f", "g", "h"] } };
+        model.Series.Add(new ChartSeries(ChartData.From(one), kind, "one"));
+        if (kind is ChartKind.Radar or ChartKind.Heatmap or ChartKind.Marimekko)
+            model.Series.Add(new ChartSeries(ChartData.From(two), kind, "two"));
+        ChartView view = model.Arrange(s_sized);
+        int round = 0;
+        Assert.Equal(0, Allocations.Measure(() => {
+            // Few values, so that their labels come again, and the same turns.
+            for (int i = 0; i < one.Length; i++)
+                (one[i], two[i]) = (10 + (i % 2 * 40) + (round % 2), 60 - (round % 2));
+            round++;
+            view.Update();
+        }));
+    }
+
     [Fact]
     public void UpdatesOfATimeSeries_OnlyAllocateNewLabels() {
         var series = new TimeSeries(240);

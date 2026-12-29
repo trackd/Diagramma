@@ -67,6 +67,55 @@ public sealed class ChartRuleTests {
         }
     }
 
+    // The names along an axis are not here: an axis that names every other slot says which ones it leaves out.
+    [Theory]
+    [InlineData("Pie")]
+    [InlineData("RadialBars")]
+    [InlineData("Radar")]
+    [InlineData("Schedule")]
+    public void ANameThatIsNotDrawn_IsCounted(string kind) {
+        const int Count = 40;
+        string[] names = [.. Enumerable.Range(0, Count).Select(static i => string.Create(CultureInfo.InvariantCulture, $"n{i:00} {Long}"))];
+        ChartModel model;
+        if (kind == "Schedule") {
+            var schedule = new ScheduleContent();
+            for (int i = 0; i < Count; i++)
+                schedule.Items.Add(new ScheduleItem(names[i], new DateTime(2026, 1, 1).AddDays(i), new DateTime(2026, 1, 3).AddDays(i)));
+            model = new ChartModel { Content = schedule };
+        }
+        else {
+            model = new ChartModel { ShowValues = true, XAxis = { Categories = names }, Series = { new ChartSeries(ChartData.From(Enumerable.Range(0, Count).Select(static i => 10.0 + i).ToArray()), Enum.Parse<ChartKind>(kind)) } };
+        }
+        foreach ((int width, int height) in new[] { (640, 400), (480, 320), (0, 0) }) {
+            ChartView view = model.Arrange(new ChartOptions { Width = width, Height = height });
+            AssertLabels(view, $"{width}x{height}");
+            int counted = 0;
+            foreach (GeometryLabel label in view.Texts.Labels) {
+                if (label.Value.EndsWith(" more", StringComparison.Ordinal) && int.TryParse(label.Value.AsSpan(0, label.Value.IndexOf(' ', StringComparison.Ordinal)), NumberStyles.None, CultureInfo.InvariantCulture, out int more))
+                    counted += more;
+            }
+            string[] missing = [.. names.Where(name => !view.Texts.Labels.Any(label => label.Value.StartsWith(name[..3], StringComparison.Ordinal)))];
+            Assert.True(missing.Length == counted, $"{width}x{height}: {missing.Length} names are not drawn, {counted} are counted: {string.Join(", ", missing.Take(5))}");
+        }
+    }
+
+    [Fact]
+    public void ARadarOfTwoValues_DrawsALine() {
+        var model = new ChartModel { Series = { new ChartSeries(ChartData.From(new double[] { 4, 9 }), ChartKind.Radar) { Color = 0x0000c0 } } };
+        ChartView view = model.Arrange(new ChartOptions { Width = 320, Height = 240, Theme = DiagramTheme.Mermaid13 });
+        var drawn = new Drawn(DiagramTheme.Mermaid13.Background, view.Texts.Size);
+        view.Scene.Draw(new RasterOptions(), ref drawn);
+
+        Assert.Contains(drawn.Marks, static mark => mark.Rgb == 0x0000c0 && mark.Max.Y - mark.Min.Y > 40);
+    }
+
+    [Fact]
+    public void AHeatmap_WritesNoNegativeZero() {
+        var model = new ChartModel { ShowValues = true, Series = { new ChartSeries(ChartData.From(new double[] { -0.0, 1 }), ChartKind.Heatmap) } };
+
+        Assert.DoesNotContain(model.Arrange(new ChartOptions { Width = 320, Height = 240 }).Texts.Labels, static label => label.Value == "-0");
+    }
+
     [Fact]
     public void AnEmptySchedule_ShowsTheHostsDay() {
         ChartView view = new ChartModel { Content = new ScheduleContent { DateFormat = "yyyy-MM-dd" } }.Arrange(new ChartOptions { Width = 400, Now = new DateTimeOffset(2031, 5, 6, 23, 0, 0, TimeSpan.FromHours(9)) });

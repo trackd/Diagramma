@@ -224,10 +224,10 @@ public sealed class RadialChartTests {
     }
 
     [Fact]
-    public void FewerThanThreeSpokes_AreNothing() {
+    public void TwoSpokes_CanBePointedAt() {
         ChartView view = Model(ChartKind.Radar, 1, 2).Arrange();
-        Assert.Null(view.HitTest(Circle(view).Center, 1000));
-        Assert.Equal(0, view.NearestAt(0, new ChartHit[1]));
+        Assert.NotNull(view.HitTest(Circle(view).Center, 1000));
+        Assert.Equal(1, view.NearestAt(0, new ChartHit[1]));
     }
 
     [Fact]
