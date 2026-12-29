@@ -401,17 +401,17 @@ export class DiagrammaEditor extends HTMLElement {
         }
         this.#showStatus(answer);
         this.#tell('diagnostics', { value: source, diagnostics: answer.diagnostics });
-        void this.#writeCSharp();
+        void this.#writeCSharp(true);
     }
 
     // ---- C# ----
 
     // Only for somebody who sees it, and after the drawing: the pane asks again when it comes into view.
-    async #writeCSharp() {
+    async #writeCSharp(isDrawn = !this.#busy) {
         const source = this.value, pane = this.#csharp;
         if (!this.#live || !pane.isVisible || pane.source === source) return;
         if (!source.trim()) { pane.clear('An empty page has no C#.'); return; }
-        if (!this.#current) { if (!this.#busy) pane.pause('The C# comes when the code has no mistakes.'); return; }
+        if (!this.#current) { if (isDrawn) pane.pause('The C# comes when the code has no mistakes.'); return; }
         try {
             const answer = await this.engine.csharp(source, { key: this.#keys.csharp, urgency: Idle });
             if (this.value !== source) return;
