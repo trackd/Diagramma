@@ -26,6 +26,27 @@ export function nextState(state, line) {
     return 'body';
 }
 
+/** What `key` is under `config:` in the block at the top, as a plain word; '' when it is not there. The text may be anybody's: each line is read once. */
+export function configured(text, key) {
+    const wanted = new RegExp(`^[ \\t]+${key}:[ \\t]*["']?([\\w-]+)`);
+    let state = 'top', inside = false;
+    for (let at = 0; at < text.length;) {
+        let end = text.indexOf('\n', at);
+        if (end < 0) end = text.length;
+        const line = text.slice(at, end);
+        at = end + 1;
+        state = nextState(state, line);
+        if (state === 'body') return '';
+        if (state !== 'front' || line.trim() === '') continue;
+        if (!/^[ \t]/.test(line)) inside = /^config:\s*$/.test(line);
+        else if (inside) {
+            const found = wanted.exec(line);
+            if (found) return found[1];
+        }
+    }
+    return '';
+}
+
 export function tokens(line, state) {
     const found = [];
     if (state === 'front' || state === 'top' && line.trim() === '---') {

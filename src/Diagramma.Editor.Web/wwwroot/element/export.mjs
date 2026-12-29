@@ -8,6 +8,12 @@ const kinds = [['svg', 'SVG', 'Sharp at any size'], ['png', 'PNG', 'For document
     ['mermaid', 'Mermaid', 'The source'], ['csharp', 'C#', 'The same with the builders'], ['link', 'Link', 'Holds the whole diagram']];
 const protocols = [['sixel', 'Sixel', 'six'], ['kitty', 'Kitty', 'kitty'], ['iterm2', 'iTerm2', 'iterm2']];
 
+/** The source as a block of Markdown, in more backticks than it has in a row: nothing in it ends the block. */
+export function fenced(source) {
+    const longest = Math.max(2, ...(source.match(/`+/g) ?? []).map(run => run.length)), fence = '`'.repeat(longest + 1);
+    return `${fence}mermaid\n${source.trimEnd()}\n${fence}\n`;
+}
+
 export class ExportDialog {
     #shell; #$; #dialog; #kinds = kinds; #kind = 'svg'; #state; #turn = 0; #urls = [];
     #png = { scale: 2, background: 'theme' }; #text = { width: 100, ascii: false }; #protocol = 'sixel';
@@ -150,7 +156,7 @@ export class ExportDialog {
 
     _mermaid(panel, state) {
         panel.replaceChildren(h('pre', { class: 'preview code-preview', tabindex: '0', 'aria-label': 'Mermaid source' }, state.source),
-            this.#actions(this.#button('copy', 'Copy', () => this.#shell.copy(state.source, 'Mermaid copied'), true), this.#button('text', 'Copy for Markdown', () => this.#shell.copy(`\`\`\`mermaid\n${state.source.trimEnd()}\n\`\`\`\n`, 'Markdown copied')),
+            this.#actions(this.#button('copy', 'Copy', () => this.#shell.copy(state.source, 'Mermaid copied'), true), this.#button('text', 'Copy for Markdown', () => this.#shell.copy(fenced(state.source), 'Markdown copied')),
                 this.#button('download', 'Save as .mmd', () => this.#shell.save(this.#file(state, 'mmd'), state.source, 'text/plain'))));
     }
 

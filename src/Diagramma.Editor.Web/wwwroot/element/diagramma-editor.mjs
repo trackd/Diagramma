@@ -6,6 +6,7 @@ import { closeButtons, h, Shell } from './dom.mjs';
 import { Engine, StaleError, Urgent } from './engine.mjs';
 import { ExportDialog } from './export.mjs';
 import { Gallery } from './gallery.mjs';
+import { configured } from './highlight.mjs';
 import { fillIcons } from './icons.mjs';
 import { markup } from './markup.mjs';
 import { DrawingView, readSvg } from './view.mjs';
@@ -459,16 +460,10 @@ export class DiagrammaEditor extends HTMLElement {
 
     // ---- Theme, look, layout, direction ----
 
-    // What the block at the top says; the C# side writes it, reading one plain key is enough to show it.
-    #configured(key) {
-        const front = /^\s*---\r?\n([\s\S]*?)\r?\n---/.exec(this.value)?.[1] ?? '';
-        const line = new RegExp(`^config:\\s*\\r?\\n(?:[ \\t]+.*\\r?\\n?)*?[ \\t]+${key}:[ \\t]*["']?([\\w-]+)`, 'm').exec(front);
-        return line?.[1] ?? '';
-    }
-
+    // The C# side writes these; reading one plain key is enough to show it.
     #showStyle(model) {
         for (const select of this.shadowRoot.querySelectorAll('[data-config]')) {
-            const value = model?.[select.dataset.config] ?? this.#configured(select.dataset.config);
+            const value = model?.[select.dataset.config] ?? configured(this.value, select.dataset.config);
             select.querySelector('[data-own]')?.remove();
             if (![...select.options].some(option => option.value === value)) {
                 const option = new Option(value, value);
