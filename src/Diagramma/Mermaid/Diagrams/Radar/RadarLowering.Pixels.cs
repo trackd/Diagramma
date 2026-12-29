@@ -31,7 +31,8 @@ internal static partial class RadarLowering {
                 model.Parts.Series.Add((-1, -1));
                 continue;
             }
-            int group = chart.Scene.Part(ScenePartKind.Group, string.Empty, curve.Name ?? string.Empty, sourceSpan: document.Row(curve.SourceRow).Span);
+            int group = chart.Scene.Part(ScenePartKind.Group, string.Empty, curve.Name ?? string.Empty, sourceSpan: document.Row(curve.SourceRow).Span,
+                ast: AstNames.On ? new("curve:", document.Text(document.Data<RadarIdentityData>(curve.SourceRow).Id).ToString()) : null);
             int first = chart.Scene.PartCount;
             // A keyed curve can be written in any order: each axis takes the entry the value reader took for it.
             int entry = document.Row(curve.SourceRow).FirstChild;

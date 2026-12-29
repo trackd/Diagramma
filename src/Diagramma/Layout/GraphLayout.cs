@@ -47,6 +47,9 @@ internal static partial class GraphLayout {
         // with none of it.
         private NodeExtras? _extras;
         private NodeExtras Extras => _extras ??= new();
+        /// <summary>Its <c>data-ast</c> name, where its id does not say it.</summary>
+        internal AstName? Ast { get => AstNames.Of(_ast); set => _ast = AstNames.Keep(value); }
+        private int _ast;
         /// <summary>The id <c>grid.placements</c> names the node by, where it is not <see cref="Id"/> (a mindmap node written without one).</summary>
         internal string? GridKey { get => _extras?.GridKey; set { if (value is not null || _extras is not null) Extras.GridKey = value; } }
         /// <summary>The name style and class statements reach the node by, where another node has its <see cref="Id"/> (a requirement diagram's element).</summary>

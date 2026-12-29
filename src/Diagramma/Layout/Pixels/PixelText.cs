@@ -10,8 +10,11 @@ internal sealed partial class PixelText {
     private readonly List<(string Text, float Width)> _lines;
     // The lines, of the first 64, that a break inside a word parts from the line before: no blank stood between them.
     private readonly ulong _inWord;
-    // The text on one line, for one with break hints in it: its lines no longer say which hyphens were written.
-    private readonly string? _whole;
+
+    /// <summary>The lines of a text with break hints in it, with the text on one line: they no longer say which hyphens were written.</summary>
+    private sealed class HintedLines(string whole) : List<(string Text, float Width)> {
+        internal string Whole { get; } = whole;
+    }
 
     /// <summary>The measured block: the widest line by all lines.</summary>
     internal Vector2 Size { get; }
@@ -41,7 +44,7 @@ internal sealed partial class PixelText {
         // A soft hyphen or a zero-width space in a word is a place to break it, in every label.
         bool hints = !literal && text.Span.IndexOfAny('\u00ad', '\u200b') >= 0;
         if (hints)
-            _whole = text.ToString().Replace("\u00ad", "", StringComparison.Ordinal).Replace('\n', ' ').Trim();
+            _lines = new HintedLines(text.ToString().Replace("\u00ad", "", StringComparison.Ordinal).Replace('\n', ' ').Trim());
         foreach (Range range in text.Span.Split('\n')) {
             ReadOnlyMemory<char> rest = text[range];
             ReadOnlySpan<char> left = preserveWhitespace ? rest.Span : javascriptWhitespace ? JavaScriptWhitespace.TrimStart(rest.Span) : rest.Span.TrimStart();
@@ -77,8 +80,8 @@ internal sealed partial class PixelText {
     /// <summary>All of it on one line.</summary>
     internal string Whole {
         get {
-            if (_whole is not null)
-                return _whole;
+            if (_lines is HintedLines hinted)
+                return hinted.Whole;
             if (_lines.Count == 0)
                 return string.Empty;
             if (_lines.Count == 1)

@@ -493,7 +493,8 @@ internal static partial class EventModelingLowering {
             SourceSpan span = relation.Span;
             List<Vector2> route = routes[edge];
             RgbaColor color = palette.ColorInk("emRelationStroke", canvasLine);
-            int part = scene.Part(ScenePartKind.Edge, string.Empty, string.Empty, begin.Part, end.Part, true, span.IsEmpty ? null : span);
+            int part = scene.Part(ScenePartKind.Edge, string.Empty, string.Empty, begin.Part, end.Part, true, span.IsEmpty ? null : span,
+                ast: span.IsEmpty ? AstName.None : null);
             Vector2 tip = route[^1], delta = tip - route[^2];
             Vector2 along = delta == Vector2.Zero ? Vector2.UnitY : Vector2.Normalize(delta);
             // With a curve set every relation but a self relation is drawn by the shared route path, which stops at the

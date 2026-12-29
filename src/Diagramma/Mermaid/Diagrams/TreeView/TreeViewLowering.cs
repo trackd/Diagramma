@@ -169,7 +169,9 @@ internal static class TreeViewLowering {
         float canvasRight = right;
         // A node's part has its index.
         foreach ((int row, int parent, _, string name, string about, _, bool folder, _) in rows)
-            chart.Scene.Part(folder || new SyntaxNode(document, row).As<TreeViewNode>().Nodes.GetEnumerator().MoveNext() ? ScenePartKind.Group : ScenePartKind.Node, string.Empty, about.Length == 0 ? name : name + "\n" + about, parent, sourceSpan: row == 0 ? null : document.Row(row).Span);
+            chart.Scene.Part(folder || new SyntaxNode(document, row).As<TreeViewNode>().Nodes.GetEnumerator().MoveNext() ? ScenePartKind.Group : ScenePartKind.Node, string.Empty, about.Length == 0 ? name : name + "\n" + about, parent, sourceSpan: row == 0 ? null : document.Row(row).Span,
+                ast: !AstNames.On ? null : row == 0 ? AstName.None : about.Length == 0 && document.Text(document.Data<TreeViewNodeData>(row).Name).SequenceEqual(name) ? null
+                    : new("node:", document.Text(document.Data<TreeViewNodeData>(row).Name).ToString()));
         var last = new int[rows.Count];
         for (int i = 0; i < rows.Count; i++) {
             if (rows[i].Parent >= 0)

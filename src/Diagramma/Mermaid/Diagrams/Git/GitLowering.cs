@@ -34,6 +34,8 @@ internal static partial class GitLowering {
         return lanes;
     }
 
+    private static readonly AstName s_unnamed = new("c#", Number: AstName.Counted);
+
     private sealed class Commit(string id, int branch, string label, GitCommitType type, int first, int second, int cherry, bool explicitId, SourceSpan span) {
         internal readonly string Id = id;
         internal readonly int Branch = branch;
@@ -50,6 +52,9 @@ internal static partial class GitLowering {
         internal bool Typed;
         /// <summary>Whether <c>tag:</c> was written, empty or not: a cherry-pick then does not name its source.</summary>
         internal bool Tagged;
+        /// <summary>Its <c>data-ast</c> name (diagram-gitgraph parser/ast.ts).</summary>
+        internal AstName? Ast { get => AstNames.Of(_ast); init => _ast = AstNames.Keep(value); }
+        private readonly int _ast;
     }
 
     internal static bool Lower(MermaidDocument document, int width, out TextScene? scene) => Read(document, width, null, null, out scene);
@@ -156,13 +161,17 @@ internal static partial class GitLowering {
             int first = branches[current].Head;
             int second = -1;
             int cherry = -1;
+            AstName? ast = null;
             if (statement.Kind == SyntaxKind.GitMerge) {
                 if (!branchIds.TryGetValue(name!, out int other))
                     return document.FailOnce(data.Name, DiagnosticCode.InvalidIdentifier);
                 if (other == current || branches[other].Head < 0 || first < 0 || branches[other].Head == first)
                     return document.FailOnce(statement.Span, DiagnosticCode.InvalidOperation);
                 second = branches[other].Head;
+                ast = AstNames.On ? new("m:", name!, "#", AstName.Counted) : null;
             }
+            else if (id is null)
+                ast = s_unnamed;
 
             if (statement.Kind == SyntaxKind.GitCherryPick) {
                 if (!commitIds.TryGetValue(id!, out cherry))
@@ -184,6 +193,7 @@ internal static partial class GitLowering {
                 tags?.RemoveAll(static written => written.Length == 0);
                 if (chart is null && !tagged)
                     tags = [string.Concat("cherry-pick:", picks)];
+                ast = AstNames.On ? new("cp:", id!, "#", AstName.Counted) : null;
                 id = null;
             }
 
@@ -196,7 +206,7 @@ internal static partial class GitLowering {
             }
             // Mermaid 13 labels a commit by its id, never its message; an id-less commit by its derived id.
             string label = tag is null ? keyId : string.Concat(keyId, "\n", tag);
-            commits.Add(new(keyId, current, label, data.Type, first, second, cherry, id is not null, statement.Span) { Tags = tags, Typed = !data.TypeSpan.IsEmpty, Tagged = tagged });
+            commits.Add(new(keyId, current, label, data.Type, first, second, cherry, id is not null, statement.Span) { Tags = tags, Typed = !data.TypeSpan.IsEmpty, Tagged = tagged, Ast = ast });
             branches[current].Head = commits.Count - 1;
         }
 
@@ -270,7 +280,7 @@ internal static partial class GitLowering {
             if (ids[commit.Id] != i)
                 continue;
             survivors.Add(new(commit.Id, commit.Branch, commit.Label, commit.Type,
-                Parent(commit.First), Parent(commit.Second), Parent(commit.Cherry), commit.ExplicitId, commit.Span) { Tags = commit.Tags, Typed = commit.Typed, Tagged = commit.Tagged });
+                Parent(commit.First), Parent(commit.Second), Parent(commit.Cherry), commit.ExplicitId, commit.Span) { Tags = commit.Tags, Typed = commit.Typed, Tagged = commit.Tagged, Ast = commit.Ast });
         }
         commits.Clear();
         commits.AddRange(survivors);

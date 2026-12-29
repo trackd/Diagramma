@@ -72,6 +72,9 @@ internal sealed partial class PixelGraph {
         // with none of it.
         private BoxExtras? _extras;
         private BoxExtras Extras => _extras ??= new();
+        /// <summary>Its <c>data-ast</c> name, where its id does not say it.</summary>
+        internal AstName? Ast { get => AstNames.Of(_ast); init => _ast = AstNames.Keep(value); }
+        private readonly int _ast;
         /// <summary>The id <c>grid.placements</c> names it by, where it is not <see cref="Id"/>.</summary>
         internal string? GridKey { get => _extras?.GridKey; init { if (value is not null) Extras.GridKey = value; } }
         internal string? IconGlyph { get => _extras?.IconGlyph; init { if (value is not null) Extras.IconGlyph = value; } }

@@ -52,7 +52,7 @@ internal static partial class PacketLowering {
         for (int i = 0; i < fields.Count; i++) {
             (int start, int end, string label) = fields[i];
             bool referenced = false;
-            int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, BitRange(string.Empty, start, end, ": ", label), sourceSpan: spans[i]);
+            int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, BitRange(string.Empty, start, end, ": ", label), sourceSpan: spans[i], ast: AstNames.On ? new("field:", Number: start, Sub: end, Join: '-') : null);
             for (int row = start / bitsPerRow; row <= end / bitsPerRow; row++) {
                 int first = Math.Max(start, row * bitsPerRow), last = Math.Min(end, (row * bitsPerRow) + bitsPerRow - 1);
                 int column = descending ? bitsPerRow - first % bitsPerRow - (last - first + 1) : first % bitsPerRow;

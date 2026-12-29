@@ -115,7 +115,7 @@ internal static class C4BetaLowering {
                 labels.Add(new(nodes.Count, name.Runs, description.Runs) { WrapWidth = wrapWidth, C4Type = typeRuns });
             }
             nodes.Add(new Node(element.Id.ToString()) {
-                SourceSpan = element.Node.Span, Parent = parent, Label = label, C4Sections = [name.Text, type, description.Text],
+                SourceSpan = element.Node.Span, Ast = AstNames.On ? new("element:", element.Id.ToString()) : null, Parent = parent, Label = label, C4Sections = [name.Text, type, description.Text],
                 Shape = element.IsBoundary ? ShapeKind.Cluster : keys.Cylinder ? PixelShapes.Mermaid13Cylinder
                     : element.Kind == C4BetaElementKind.Person ? PixelShapes.C4Person : PixelShapes.C4Box,
                 Style = style, MinPixelWidth = element.IsBoundary ? 0 : 160,

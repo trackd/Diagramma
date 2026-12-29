@@ -31,7 +31,11 @@ internal sealed partial class ZenUmlPixelLowering {
     }
 
     private void Message(Item item) {
-        int part = _chart.Scene.Part(ScenePartKind.Edge, string.Empty, item.Label, _columns[item.From].Part, _columns[item.To].Part, true, _document.Row(item.Row).Span);
+        int part = _chart.Scene.Part(ScenePartKind.Edge, string.Empty, item.Label, _columns[item.From].Part, _columns[item.To].Part, true, _document.Row(item.Row).Span,
+            // An assigned call's result has the id of the call.
+            ast: item.Result && AstNames.Told((this, item.Row)) is int call ? AstName.SameAs(call) : null);
+        if (AstNames.On && !item.Result)
+            AstNames.Tell((this, item.Row), part);
         PixelText text = item.Text!;
         bool create = item.MessageKind == ZenUmlStatementKind.Create, dashed = create || item.MessageKind == ZenUmlStatementKind.Return;
         bool open = item.MessageKind != ZenUmlStatementKind.Sync;
@@ -139,6 +143,9 @@ internal sealed partial class ZenUmlPixelLowering {
         _chart.Scene.StrokePolyline(points[..3], line, PixelScene.LinePixel, false);
     }
 
+    /// <summary>A part named by its kind and its place among those of the kind.</summary>
+    private static AstName? Nth(string prefix, string kind = "", string suffix = "") => AstNames.On ? new(prefix, kind, suffix, AstName.Counted) : null;
+
     private void Frame(FrameItem item) {
         // Mermaid 13 leaves a fragment's body unfilled (render/render.ts fragment frame, fill none).
         _chart.Outline(item.Left + 0.5f, item.Y + 0.5f, item.Right - item.Left - 1, item.Bottom - item.Y - 1, FragmentBorder, PixelScene.LinePixel, 3.5f);
@@ -147,7 +154,7 @@ internal sealed partial class ZenUmlPixelLowering {
             foreach (float y in rules)
                 _chart.Scene.StrokeLine(new(left, y), new(item.Right - 0.5f, y), FragmentBorder, PixelScene.LinePixel);
         }
-        int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Label, sourceSpan: _document.Row(item.Row).Span);
+        int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Label, sourceSpan: _document.Row(item.Row).Span, ast: Nth("f:", AstNames.On ? item.Fragment.ToString().ToLowerInvariant() : string.Empty, "#"));
         _chart.Scene.Area(part, new(item.Left, item.Y), new(item.Right, item.Bottom));
     }
 
@@ -200,7 +207,7 @@ internal sealed partial class ZenUmlPixelLowering {
         _chart.Outline(left + 0.5f, item.Y + 0.5f, right - left - 1, item.Bottom - item.Y - 1, FragmentBorder, PixelScene.LinePixel, 3.5f);
         Tab(item, left + 1, item.Y + 1, TabWidth(item), FragmentTab, 0);
         Draw(text, (left + right) / 2, item.Y + 38.5f - text.Font.LineHeight / 2, FragmentText, GeometryAnchor.Middle);
-        int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Label, sourceSpan: _document.Row(item.Row).Span);
+        int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Label, sourceSpan: _document.Row(item.Row).Span, ast: Nth("ref:"));
         _chart.Scene.Area(part, new(left, item.Y), new(right, item.Bottom));
     }
 
@@ -216,7 +223,7 @@ internal sealed partial class ZenUmlPixelLowering {
         _chart.Fill(left + 0.5f, top + 0.5f, width - 1, item.Bottom - top - 1, Paint(PaintRole.DividerFill, _roles.DividerFill.GetValueOrDefault()), radius: 4);
         _chart.Outline(left + 0.5f, top + 0.5f, width - 1, item.Bottom - top - 1, border, PixelScene.LinePixel, 4);
         Draw(text, middle, item.Line - text.Size.Y / 2, Paint(PaintRole.DividerText, _roles.DividerText.GetValueOrDefault()), GeometryAnchor.Middle);
-        int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Label, sourceSpan: _document.Row(item.Row).Span);
+        int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Label, sourceSpan: _document.Row(item.Row).Span, ast: Nth("div:"));
         _chart.Scene.Area(part, new(left, top), new(left + width, item.Bottom));
     }
 

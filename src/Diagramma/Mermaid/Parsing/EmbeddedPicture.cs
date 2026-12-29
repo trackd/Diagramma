@@ -1,4 +1,5 @@
 using System.Numerics;
+using Diagramma.Imaging;
 using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Mermaid.Parsing;
@@ -153,8 +154,16 @@ internal sealed class EmbeddedPicture {
 
     /// <summary>The parts of the inner diagram, after the host's: they are hit before the frame they are in.</summary>
     internal void AddParts(PixelSceneBuilder scene, Vector2 center) {
-        if (_scene is not null && _document is { } inner)
+        if (_scene is not null && _document is { } inner) {
+            int first = scene.PartCount;
             scene.IncludeParts(_scene, Origin(center), inner.ToHostSpan);
+            if (!AstNames.On)
+                return;
+            // They keep the names of their own diagram type.
+            string?[] ids = SvgAstIds.Of(_scene.SceneParts, SvgClassNames.Of(inner.Parser)?.Ast);
+            for (int i = 0; i < ids.Length; i++)
+                scene.Name(first + i, ids[i] is { } id ? new(string.Empty, Suffix: id) : AstName.None);
+        }
     }
 
     /// <summary>A folded block: its border, the corner marks, the title, a rule, and an icon beside its type.</summary>

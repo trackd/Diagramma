@@ -41,8 +41,10 @@ internal static partial class GanttLowering {
             : chart.Options.AvailableWidth is float available ? (int)Math.Clamp(MathF.Ceiling(available), 1, 16384) : 1200;
         ChartView view = ChartView.Draw(new ChartModel { Title = title, TitleRuns = titleRuns, Content = content }, chart, width);
         int firstPart = -1;
+        int unnamed = 0;
         foreach (Task task in tasks) {
-            int part = chart.Scene.Part(ScenePartKind.Node, task.Id, task.Label, sourceSpan: document.Row(task.Row).Span);
+            int part = chart.Scene.Part(ScenePartKind.Node, task.Id, task.Label, sourceSpan: document.Row(task.Row).Span,
+                ast: AstNames.On && document.Data<GanttTaskData>(task.Row).Id.IsEmpty ? new("t:task", Number: ++unnamed) : null);
             if (firstPart < 0)
                 firstPart = part;
         }

@@ -62,12 +62,14 @@ internal static partial class SankeyLowering {
                         return document.Fail(current.Span, DiagnosticCode.TooManyNodes, Cap.Nodes(nodeBudget, "nodes", chart is not null));
                     ref SankeyNodeData data = ref document.Data<SankeyNodeData>(row);
                     LabelWarnings.CheckWritten(document, data.Name);
-                    string name = MermaidText.ReadBreaks(Flowchart.AgentflowLabelLines.WithoutBlankLines(NodeName(document, data.Name, data.Quoted)));
+                    string written = NodeName(document, data.Name, data.Quoted);
+                    string name = MermaidText.ReadBreaks(Flowchart.AgentflowLabelLines.WithoutBlankLines(written));
                     if (!ValidDiagramLabel(name, literal: true))
                         return document.Fail(data.Name, DiagnosticCode.InvalidLabelText);
                     // A quoted name in one pair of backticks is a markdown string (diagram-sankey parser.ts RE_IN_BACKTICKS); its id keeps them.
                     bool marked = data.Quoted && name is ['`', .. var inner, '`'] && !inner.Contains('`');
                     nodes.Add(new(name, data.Name, marked, marked || ThemeReader.MarkdownAlwaysOn(document) && !MermaidLabelText.IsUnderscoredName(name)));
+                    AstNames.Tell(nodes[^1], written);
                     break;
                 }
                 case SyntaxKind.SankeyLink: {

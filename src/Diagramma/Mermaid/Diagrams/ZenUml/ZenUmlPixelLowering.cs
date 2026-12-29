@@ -542,7 +542,7 @@ internal sealed partial class ZenUmlPixelLowering {
             if (fill >= 0)
                 _chart.Fill(left, groupTop, right - left, bottom - groupTop, fill);
             _chart.Outline(left, groupTop, right - left, bottom - groupTop, Paint(PaintRole.FrameBorder, _roles.FrameBorder.GetValueOrDefault()), PixelScene.LinePixel, pattern: s_group);
-            int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, label, sourceSpan: group.Node.Span);
+            int part = _chart.Scene.Part(ScenePartKind.Group, string.Empty, label, sourceSpan: group.Node.Span, ast: Nth("g:"));
             _chart.Scene.Area(part, new(left, groupTop), new(right, bottom));
         }
         // Later overlapping backgrounds must not paint over a caption or steal
@@ -567,7 +567,8 @@ internal sealed partial class ZenUmlPixelLowering {
                 ? ParticipantSource(column.Row)
                 : _document.Table<ZenUmlDiagramData>().Items[_document.Row(root).Payload].Keyword;
             column.Part = _chart.Scene.Part(column.Row < 0 ? ScenePartKind.Group : ScenePartKind.Node, column.Id,
-                column.Row < 0 ? "External caller" : column.Label, sourceSpan: span, authoredId: column.Row >= 0);
+                column.Row < 0 ? "External caller" : column.Label, sourceSpan: span, authoredId: column.Row >= 0,
+                ast: AstNames.On && column.Row < 0 ? new(null, "_STARTER_") : null);
             _chart.Scene.Area(column.Part, new(column.X - column.Width / 2, column.Top), new(column.X + column.Width / 2, column.Top + column.Height));
             float end = _settings.MirrorActors is true && column.Row >= 0 ? mirrorTop : lifelineBottom;
             _chart.Scene.StrokeLine(new(column.X + 0.5f, column.Top + column.Height + 5), new(column.X + 0.5f, end),

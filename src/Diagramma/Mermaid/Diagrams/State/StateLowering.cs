@@ -158,7 +158,7 @@ internal static class StateLowering {
             if (data.Kind is StateNodeKind.Initial or StateNodeKind.Final) {
                 int scope = data.Scope == _diagram ? -1 : graphIndex[data.Scope];
                 string id = (data.Kind == StateNodeKind.Initial ? "$start" : "$end") + scope.ToString(CultureInfo.InvariantCulture);
-                node = new Node(id) { Label = string.Empty, Shape = data.Kind == StateNodeKind.Initial ? ShapeKind.InitialState : ShapeKind.FinalState };
+                node = new Node(id) { Label = string.Empty, Shape = data.Kind == StateNodeKind.Initial ? ShapeKind.InitialState : ShapeKind.FinalState, Ast = Marker(data) };
             }
             else {
                 // Mermaid gives `[*]` a box or a bar when it has a description or a stereotype.
@@ -182,6 +182,7 @@ internal static class StateLowering {
                 if (named)
                     label = (data.Kind == StateNodeKind.Choice ? "choice " : data.Kind == StateNodeKind.Fork ? "fork " : "join ") + id;
                 node = new Node(id) {
+                    Ast = data.Id.IsEmpty ? Marker(data) : null,
                     Label = label,
                     HeaderLines = headerLines,
                     Shape = named ? ShapeKind.RoundedRectangle : !pixels && headerLines > 0 ? ShapeKind.Entity : data.Kind switch {
@@ -231,6 +232,11 @@ internal static class StateLowering {
             _nodes.Add(node);
             return true;
         }
+
+        /// <summary>A start or end's name: the state it is in, and which of the two it is (diagram-state parser/names.ts <c>keyOf</c>).</summary>
+        private AstName? Marker(in StateNodeData data) => !AstNames.On ? null
+            : data.Scope == _diagram || _nodes[graphIndex[data.Scope]] is not { } scope ? new("n:", data.Kind == StateNodeKind.Final ? "[*]end" : "[*]start")
+            : new("n:", scope.Ast?.Name ?? scope.Id, data.Kind == StateNodeKind.Final ? "/[*]end" : "/[*]start");
 
         private bool PixelLabel(in StateNodeData state, int maximum, out string label, out int headerLines, out PixelRichLabel? rich) {
             var labels = document.Table<StateLabelData>();
@@ -367,7 +373,7 @@ internal static class StateLowering {
                 return false;
             _regions++;
             graphIndex[row] = _nodes.Count;
-            _nodes.Add(new Node("$region" + _nodes.Count.ToString(CultureInfo.InvariantCulture)) { Shape = ShapeKind.Cluster, Label = string.Empty, Region = true });
+            _nodes.Add(new Node("$region" + _nodes.Count.ToString(CultureInfo.InvariantCulture)) { Shape = ShapeKind.Cluster, Label = string.Empty, Region = true, Ast = AstNames.On && _nodes[graphIndex[Row(row).Parent]] is var split ? new("r:", split.Ast?.Name ?? split.Id, "#", AstName.Counted) : null });
             _groups = true;
             return true;
         }

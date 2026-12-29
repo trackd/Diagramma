@@ -321,6 +321,8 @@ internal static class RequirementLowering {
                         : id.AsSpan().ContainsAny("#&\\<`") ? Parsing.MermaidLabelText.ReadText(document, data.Name, data.IsQuoted ? $"\"{id}\"" : id, markdown: false, unquote: true) : new(id, null);
                     string name = named.Text;
                     var node = new Node(id) { Label = stereotype + "\n" + name, Shape = ShapeKind.Class, HeaderLines = 2 + name.AsSpan().Count('\n'), SourceSpan = current.Span };
+                    if (AstNames.On && data.Kind == RequirementKind.Element)
+                        node.Ast = new("element:", id);
                     if (shared)
                         node.StyleKey = ElementKey(id);
                     if (!data.Class.IsEmpty) {

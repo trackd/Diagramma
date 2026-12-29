@@ -200,6 +200,7 @@ internal static class ClassLowering {
             _nodes.Add(new Node(InterfacePrefix + (_interfaces?.Count ?? 0).ToString(CultureInfo.InvariantCulture)) {
                 Shape = ShapeKind.Text,
                 Label = parsed.Text,
+                Ast = AstNames.On ? new("i:", ClassNames.Text(document, name.Id)) : null,
                 SourceSpan = name.Id,
             });
             (_interfaces ??= []).Add((index, owner));
@@ -215,6 +216,9 @@ internal static class ClassLowering {
                 return document.FailOnce(Data<ClassNamespaceData>(row).Name, DiagnosticCode.InvalidIdentifier);
             return Groups(row);
         }
+
+        /// <summary>The name of the namespace whose braces a namespace of row <paramref name="row"/> stands in, with a dot after it.</summary>
+        private string Outer(int row) => Row(Row(row).Parent) is { Kind: SyntaxKind.ClassNamespace } && _nodes[graphIndex[Row(row).Parent]].Ast is { Prefix: not null } outer ? outer.Name + "." : string.Empty;
 
         private bool Groups(int row) {
             if (_flatNamespaces)
@@ -246,6 +250,8 @@ internal static class ClassLowering {
                         Shape = ShapeKind.Cluster,
                         Label = label,
                         Parent = parent,
+                        // One that only stands in the name of another has no id, as Mermaid 13 has no statement for it.
+                        Ast = AstName.None,
                         SourceSpan = owner,
                     });
                     names.Add(key, entry);
@@ -262,6 +268,8 @@ internal static class ClassLowering {
                         else
                             _richLabels?.Remove(entry.Index);
                     }
+                    if (AstNames.On && !entry.Explicit)
+                        node.Ast = new("s:", string.Concat(Outer(row), Text(data.Name)));
                     if (!entry.Explicit || labeled)
                         node.SourceSpan = Row(row).Span;
                     names[key] = entry with { Explicit = true };

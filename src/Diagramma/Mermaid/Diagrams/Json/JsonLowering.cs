@@ -240,7 +240,7 @@ internal sealed partial class JsonLowering {
                         break;
                     }
                     string key = member.GetKeyText();
-                    AddRow(box, child, DisplayString(key));
+                    AddRow(box, child, DisplayString(key), key);
                     Child(index, box.Rows.Count - 1, child, path, key, depth + 1);
                 }
                 if (_failed)
@@ -251,7 +251,7 @@ internal sealed partial class JsonLowering {
             int item = 0;
             foreach (JsonDatum child in value.Items) {
                 string key = item.ToString(CultureInfo.InvariantCulture);
-                AddRow(box, child, key);
+                AddRow(box, child, key, key);
                 Child(index, box.Rows.Count - 1, child, path, key, depth + 1);
                 item++;
                 if (_failed)
@@ -280,7 +280,7 @@ internal sealed partial class JsonLowering {
 
     private float HeaderHeight(Box box) => box.Header is { } header ? header.Size.Y + (_headerPad * 2) : 0;
 
-    private void AddRow(Box box, JsonDatum value, string key) {
+    private void AddRow(Box box, JsonDatum value, string key, string? name = null) {
         if (_nodes++ >= _chart.Options.MaxNodes) {
             FailCap(value.Node.Span, DiagnosticCode.TooManyNodes);
             return;
@@ -313,6 +313,9 @@ internal sealed partial class JsonLowering {
                 swatch = aliasColor;
         }
         box.Rows.Add(new(value, key, text + (folded ? " …" : string.Empty), Text(key, value.Node.Span, bold, font: rowFont, lineHeight: lineHeight), Text(text, value.Node.Span, bold, value: true, block: displayed.IsLiteralBlock, font: rowFont, lineHeight: lineHeight)) { Folded = folded, Swatch = swatch });
+        // The key as it reads, before it is made visible. The one row of a value that has none has no name.
+        if (AstNames.On && name is not null)
+            AstNames.Tell(box.Rows[^1], name);
     }
 
     private SceneStyle RowStyle(Box box, JsonDatum value) {
@@ -340,7 +343,7 @@ internal sealed partial class JsonLowering {
         if (!Nonempty(value) || _failed || Folded(_boxes[parent], value))
             return;
         // Scalars and hidden collections need no displayed path strings.
-        string path = _boxes[parent].Value.Kind == JsonDatumKind.Array ? parentPath + "[" + key + "]" : Path(parentPath, key);
+        string path = Step(parentPath, key, _boxes[parent].Value.Kind == JsonDatumKind.Array);
         _boxes[parent].Rows[row].Lane = _boxes[parent].Ports++;
         _boxes[parent].LastLinked = row;
         // A collection-only array is represented by its parent's summary and individual item boxes.
@@ -452,6 +455,9 @@ internal sealed partial class JsonLowering {
             count++;
         return count == 0 ? "[ ]" : "[" + count.ToString(CultureInfo.InvariantCulture) + (count == 1 ? " item]" : " items]");
     }
+
+    /// <summary>The path of a value: its key or, in an array, its index after the path of what it is in.</summary>
+    internal static string Step(string parent, string key, bool item) => item ? parent + "[" + key + "]" : Path(parent, key);
 
     private static string Path(string parent, string key) {
         bool identifier = key.Length > 0 && (char.IsAsciiLetter(key[0]) || key[0] is '_' or '$');
@@ -843,9 +849,10 @@ internal sealed partial class JsonLowering {
         ThemeTokens tokens = options.Theme?.Tokens ?? ThemeTokens.Classic;
         float radius = _appearance?.Radius ?? tokens.Radius, strokeWidth = _appearance?.StrokeWidth ?? tokens.StrokeWidth;
         foreach (Box box in _boxes) {
-            box.Part = scene.Part(ScenePartKind.Node, string.Empty, box.Path, sourceSpan: box.Value.Node.Span);
+            box.Part = scene.Part(ScenePartKind.Node, string.Empty, box.Path, sourceSpan: box.Value.Node.Span, ast: AstNames.On ? new(string.Empty, box.Path) : null);
             foreach (Row row in box.Rows)
-                row.Part = scene.Part(ScenePartKind.Node, string.Empty, row.Key.Length == 0 ? row.Display : row.Key + ": " + row.Display, box.Part, sourceSpan: row.Value.Node.Span);
+                row.Part = scene.Part(ScenePartKind.Node, string.Empty, row.Key.Length == 0 ? row.Display : row.Key + ": " + row.Display, box.Part, sourceSpan: row.Value.Node.Span,
+                    ast: AstNames.Written(row) is { } name ? new(string.Empty, name, box.Value.Kind == JsonDatumKind.Array ? "[]" : string.Empty) : AstName.None);
         }
         Vector2 low = Vector2.Zero, high = new(_graph.Width, _graph.Height);
         // Literal wide outlines can exceed the layout margin. Keep their ink inside the published canvas.

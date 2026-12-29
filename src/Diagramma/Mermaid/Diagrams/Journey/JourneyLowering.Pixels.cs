@@ -20,7 +20,7 @@ internal static partial class JourneyLowering {
         bool markdown = ThemeReader.MarkdownAlwaysOn(document);
         string? currentSection = null;
         string? title = null;
-        SourceSpan sectionName = default, previousBandName = default, sectionSource = default;
+        SourceSpan sectionName = default, previousBandName = default, sectionSource = default, writtenSection = default;
         SourceSpan keyword = default;
         int layoutNodes = 0;
         for (int row = 1; row < document.NodeCount; row++) {
@@ -43,6 +43,7 @@ internal static partial class JourneyLowering {
                         return document.FailOnce(document.Row(row).Span, DiagnosticCode.TooManyNodes, Cap.Nodes(chart.Options.MaxNodes, "sections and tasks", host: true));
                     sectionName = document.Data<JourneyTextData>(row).Text;
                     sectionSource = document.Row(row).Span;
+                    writtenSection = SourceSpan.FromBounds(Math.Min(document.Data<JourneyTextData>(row).Keyword.End + 1, sectionName.End), sectionName.End);
                     var sectionText = MermaidLabelText.ReadWritten(document, sectionName, markdown);
                     currentSection = sectionText.Text;
                     currentSectionRuns = sectionText.Runs;
@@ -90,6 +91,8 @@ internal static partial class JourneyLowering {
                     if (currentSection is not null) {
                         if (sections.Count == 0 || !document.Text(previousBandName).SequenceEqual(document.Text(sectionName))) {
                             sections.Add((currentSection, tasks.Count, sectionSource));
+                            if (AstNames.On)
+                                AstNames.Tell(sectionSource, document.Text(writtenSection).ToString());
                             if (currentSectionRuns is { } styledSection)
                                 (runs ??= [])[~(sections.Count - 1)] = styledSection;
                             previousBandName = sectionName;
@@ -255,7 +258,7 @@ internal static partial class JourneyLowering {
             int first = sections[s].First, next = s + 1 < sections.Count ? sections[s + 1].First : tasks.Count;
             float x = positions[first], width = positions[next - 1] + widths[next - 1] - x;
             float height = MathF.Max(cardHeight, label.Size.Y);
-            int part = chart.Scene.Part(ScenePartKind.Group, string.Empty, sections[s].Text, sourceSpan: sections[s].Span);
+            int part = chart.Scene.Part(ScenePartKind.Group, string.Empty, sections[s].Text, sourceSpan: sections[s].Span, ast: AstNames.On ? new("s:", AstNames.Written(sections[s].Span)!) : null);
             chart.Scene.Area(part, new(X(x), Y(50)), new(X(x + width), Y(50 + height)));
             chart.Fill(X(x), Y(50), width, height, theme.Journey.Fill(s) ?? DiagramTheme.ReduxNodeStyle(s % 8).Fill.Rgb, radius: 3);
             chart.Outline(X(x), Y(50), width, height, 0x666666, PixelScene.LinePixel, 3);
@@ -268,7 +271,7 @@ internal static partial class JourneyLowering {
             float high = faceTop + (30 * (float)(5 - Drawn(task.Score)));
             chart.Scene.StrokeBezier([new(X(center), Y(taskY)), new(X(center), Y(Between.Lerp(taskY, lineEnd, 1 / 3f))), new(X(center), Y(Between.Lerp(taskY, lineEnd, 2 / 3f))), new(X(center), Y(lineEnd))], theme.Text, PixelScene.LinePixel, true, (4, 2));
             string info = task.Text + ": " + PixelChart.Number(task.Score, chart.Options.Culture) + (task.Actors.Count == 0 ? string.Empty : " (" + string.Join(", ", task.Actors.Select(actor => ActorLabel(actors[actor], actorLabels))) + ")");
-            int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, info, sourceSpan: task.Span);
+            int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, info, sourceSpan: task.Span, ast: AstNames.On ? new("t:", Number: i + 1) : null);
             chart.Scene.Area(part, new(X(x), Y(taskY)), new(X(x + widths[i]), Y(taskY + height)));
             chart.Scene.Area(part, new(X(center - 15), Y(high - 15)), new(X(center + 15), Y(high + 15)));
             chart.Fill(X(x), Y(taskY), widths[i], height, theme.Journey.Fill(Math.Max(0, task.Section)) ?? DiagramTheme.ReduxNodeStyle(Math.Max(0, task.Section) % 8).Fill.Rgb, radius: 3);

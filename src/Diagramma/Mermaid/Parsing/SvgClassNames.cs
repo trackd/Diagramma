@@ -1,3 +1,4 @@
+using Diagramma.Imaging;
 using D = Diagramma.Mermaid.Diagrams;
 
 namespace Diagramma.Mermaid.Parsing;
@@ -9,8 +10,8 @@ namespace Diagramma.Mermaid.Parsing;
 /// </summary>
 internal sealed class SvgClassNames {
     private SvgClassNames(string root, string? node = null, string? group = null, string? edge = null, string? note = null,
-        SvgPalettes palettes = SvgPalettes.None) =>
-        (Root, Node, Group, Edge, Note, Palettes) = (root, node, group, edge, note, palettes);
+        SvgPalettes palettes = SvgPalettes.None, SvgAstScheme? ast = null) =>
+        (Root, Node, Group, Edge, Note, Palettes, Ast) = (root, node, group, edge, note, palettes, ast ?? s_ast);
 
     /// <summary>The root <c>&lt;svg&gt;</c>'s classes.</summary>
     internal string Root { get; }
@@ -21,6 +22,15 @@ internal sealed class SvgClassNames {
 
     /// <summary>The theme's palettes the type draws with, whose colours are written as their variables.</summary>
     internal SvgPalettes Palettes { get; }
+
+    /// <summary>How the type names its parts in <c>data-ast</c>.</summary>
+    internal SvgAstScheme Ast { get; }
+
+    /// <summary>The <c>data-ast</c> ids of one drawing's parts, where its layout was asked for them (<see cref="Layout.PixelLayoutOptions.DataAst"/>).</summary>
+    internal string?[]? AstIds { get; private init; }
+
+    /// <summary>These, for the one drawing whose parts have <paramref name="ids"/>.</summary>
+    internal SvgClassNames With(string?[] ids) => new(Root, Node, Group, Edge, Note, Palettes, Ast) { AstIds = ids };
 
     /// <summary>Whether any part kind has a class, so the part regions are written to carry it.</summary>
     internal bool HasParts => Node is not null || Group is not null || Edge is not null || Note is not null;
@@ -33,6 +43,9 @@ internal sealed class SvgClassNames {
         _ => Note,
     };
 
+    // Mermaid's shared ids: `n:A`, `s:one`, `e:A>B`.
+    private static readonly SvgAstScheme s_ast = new();
+
     // Part classes: flowchart's `node`, `cluster`, `edge flowchart-link`; state's `statediagram-state`,
     // `statediagram-cluster`, `transition`, `statediagram-note`; class's `relation` edge; ER's `relationshipLine`; sequence's
     // `actor` and `note`; mindmap's `mindmap-node`.
@@ -40,36 +53,36 @@ internal sealed class SvgClassNames {
     private static readonly SvgClassNames s_state = new("mermaid mermaid-state statediagram", "node statediagram-state", "statediagram-cluster", "transition", "statediagram-note");
     private static readonly SvgClassNames s_class = new("mermaid mermaid-class", "node", "cluster", "edge relation");
     private static readonly SvgClassNames s_entity = new("mermaid mermaid-er erDiagram", "node", "cluster", "relationshipLine");
-    private static readonly SvgClassNames s_sequence = new("mermaid mermaid-sequence", "actor", note: "note");
-    private static readonly SvgClassNames s_mindmap = new("mermaid mermaid-mindmap", "mindmap-node", palettes: SvgPalettes.Scale);
+    private static readonly SvgClassNames s_sequence = new("mermaid mermaid-sequence", "actor", note: "note", ast: new(Node: "p:", Edge: "m:"));
+    private static readonly SvgClassNames s_mindmap = new("mermaid mermaid-mindmap", "mindmap-node", palettes: SvgPalettes.Scale, ast: new(Edge: null));
     private static readonly SvgClassNames s_agentflow = new("mermaid mermaid-agentflow");
-    private static readonly SvgClassNames s_architecture = new("mermaid mermaid-architecture");
-    private static readonly SvgClassNames s_block = new("mermaid mermaid-block");
-    private static readonly SvgClassNames s_c4 = new("mermaid mermaid-c4");
-    private static readonly SvgClassNames s_cynefin = new("mermaid mermaid-cynefin");
-    private static readonly SvgClassNames s_eventModeling = new("mermaid mermaid-eventmodeling");
-    private static readonly SvgClassNames s_gantt = new("mermaid mermaid-gantt");
-    private static readonly SvgClassNames s_git = new("mermaid mermaid-gitGraph", palettes: SvgPalettes.Git);
-    private static readonly SvgClassNames s_info = new("mermaid mermaid-info");
-    private static readonly SvgClassNames s_ishikawa = new("mermaid mermaid-ishikawa", palettes: SvgPalettes.Scale);
+    private static readonly SvgClassNames s_architecture = new("mermaid mermaid-architecture", ast: new(Node: "service:", Group: "group:", Edge: "edge:", Join: "->", AgainEdge: '@', Escaped: ""));
+    private static readonly SvgClassNames s_block = new("mermaid mermaid-block", ast: new(Node: "block:", Group: "block:", Edge: "edge:", Join: "->", AgainEdge: '@'));
+    private static readonly SvgClassNames s_c4 = new("mermaid mermaid-c4", ast: new(Node: "element:", Group: "boundary:", Edge: "rel:", Join: "->", AgainEdge: '@'));
+    private static readonly SvgClassNames s_cynefin = new("mermaid mermaid-cynefin", ast: new(Group: "d:", Edge: "t:"));
+    private static readonly SvgClassNames s_eventModeling = new("mermaid mermaid-eventmodeling", ast: new(Node: "frame:", Edge: "relation:", Join: "->", AgainEdge: '@', Escaped: ""));
+    private static readonly SvgClassNames s_gantt = new("mermaid mermaid-gantt", ast: new(Node: "t:"));
+    private static readonly SvgClassNames s_git = new("mermaid mermaid-gitGraph", palettes: SvgPalettes.Git, ast: new(Node: "c:", Group: "b:", Edge: null));
+    private static readonly SvgClassNames s_info = new("mermaid mermaid-info", ast: new(Node: ""));
+    private static readonly SvgClassNames s_ishikawa = new("mermaid mermaid-ishikawa", palettes: SvgPalettes.Scale, ast: new(Node: null));
     private static readonly SvgClassNames s_journey = new("mermaid mermaid-journey", palettes: SvgPalettes.Scale);
-    private static readonly SvgClassNames s_json = new("mermaid mermaid-json");
-    private static readonly SvgClassNames s_kanban = new("mermaid mermaid-kanban", palettes: SvgPalettes.Scale);
+    private static readonly SvgClassNames s_json = new("mermaid mermaid-json", ast: new(Path: '.'));
+    private static readonly SvgClassNames s_kanban = new("mermaid mermaid-kanban", palettes: SvgPalettes.Scale, ast: new(Group: "n:"));
     private static readonly SvgClassNames s_packet = new("mermaid mermaid-packet");
-    private static readonly SvgClassNames s_pie = new("mermaid mermaid-pie", palettes: SvgPalettes.Pie);
-    private static readonly SvgClassNames s_quadrant = new("mermaid mermaid-quadrant");
-    private static readonly SvgClassNames s_radar = new("mermaid mermaid-radar", palettes: SvgPalettes.Scale);
-    private static readonly SvgClassNames s_railroad = new("mermaid mermaid-railroad railroad-diagram");
-    private static readonly SvgClassNames s_requirement = new("mermaid mermaid-requirement requirementDiagram");
-    private static readonly SvgClassNames s_sankey = new("mermaid mermaid-sankey", palettes: SvgPalettes.Scale);
+    private static readonly SvgClassNames s_pie = new("mermaid mermaid-pie", palettes: SvgPalettes.Pie, ast: new(Node: "slice:"));
+    private static readonly SvgClassNames s_quadrant = new("mermaid mermaid-quadrant", ast: new(Node: "pt:"));
+    private static readonly SvgClassNames s_radar = new("mermaid mermaid-radar", palettes: SvgPalettes.Scale, ast: new(Node: null, Group: "axis:", Escaped: ""));
+    private static readonly SvgClassNames s_railroad = new("mermaid mermaid-railroad railroad-diagram", ast: new(Node: null, Group: "rule:", Escaped: ""));
+    private static readonly SvgClassNames s_requirement = new("mermaid mermaid-requirement requirementDiagram", ast: new(Node: "requirement:", Edge: "relation:", Join: "->", AgainEdge: '@'));
+    private static readonly SvgClassNames s_sankey = new("mermaid mermaid-sankey", palettes: SvgPalettes.Scale, ast: new(Node: "node:", Edge: "link:", Join: "->", AgainEdge: '@'));
     private static readonly SvgClassNames s_timeline = new("mermaid mermaid-timeline", palettes: SvgPalettes.Scale);
-    private static readonly SvgClassNames s_treeView = new("mermaid mermaid-treeView");
-    private static readonly SvgClassNames s_treemap = new("mermaid mermaid-treemap", palettes: SvgPalettes.Scale);
-    private static readonly SvgClassNames s_usecase = new("mermaid mermaid-usecase");
-    private static readonly SvgClassNames s_venn = new("mermaid mermaid-venn", palettes: SvgPalettes.Scale);
-    private static readonly SvgClassNames s_wardley = new("mermaid mermaid-wardley");
-    private static readonly SvgClassNames s_xychart = new("mermaid mermaid-xychart");
-    private static readonly SvgClassNames s_zenUml = new("mermaid mermaid-zenuml");
+    private static readonly SvgClassNames s_treeView = new("mermaid mermaid-treeView", ast: new(Node: "node:", Group: "node:", Escaped: "%/@", Path: '/'));
+    private static readonly SvgClassNames s_treemap = new("mermaid mermaid-treemap", palettes: SvgPalettes.Scale, ast: new(Node: "node:", Group: "node:", Escaped: "%/@", Path: '/'));
+    private static readonly SvgClassNames s_usecase = new("mermaid mermaid-usecase", ast: new(Node: "usecase:", Group: "boundary:", Edge: "rel:", Join: "->", AgainEdge: '@'));
+    private static readonly SvgClassNames s_venn = new("mermaid mermaid-venn", palettes: SvgPalettes.Scale, ast: new(Node: "text:", Group: "set:", Escaped: "%>@#+"));
+    private static readonly SvgClassNames s_wardley = new("mermaid mermaid-wardley", ast: new(Node: "node:", Group: "node:", Edge: "link:", Join: "->", AgainEdge: '@'));
+    private static readonly SvgClassNames s_xychart = new("mermaid mermaid-xychart", ast: new(Node: null));
+    private static readonly SvgClassNames s_zenUml = new("mermaid mermaid-zenuml", ast: new(Node: "p:", Edge: "m:", Note: null));
 
     /// <summary>The class names of the diagram type <paramref name="parser"/> reads, or null for one this table does not know.</summary>
     internal static SvgClassNames? Of(IDiagramParser? parser) => parser switch {

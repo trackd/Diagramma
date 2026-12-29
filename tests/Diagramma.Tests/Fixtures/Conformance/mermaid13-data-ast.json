@@ -1,0 +1,1229 @@
+{
+ "comment": "The data-ast ids Mermaid 13 writes for each fixture of Fixtures/Comparison, by tools/mermaid-comparison/data-ast-ids.mjs.",
+ "ids": {
+  "agentflow-anonymous": [
+   "e:input>prepare",
+   "e:subGraph0>publish",
+   "n:input",
+   "n:prepare",
+   "n:publish",
+   "s:subGraph0"
+  ],
+  "agentflow-basic": [
+   "e:receive>validate",
+   "e:reserve>policy",
+   "e:reserve>ship",
+   "e:validate>rejected",
+   "e:validate>reserve",
+   "n:policy",
+   "n:receive",
+   "n:rejected",
+   "n:reserve",
+   "n:ship",
+   "n:validate",
+   "s:order"
+  ],
+  "agentflow-block-labels": [
+   "e:Request>Review",
+   "e:Review>Complete",
+   "n:Complete",
+   "n:Request",
+   "n:Review"
+  ],
+  "agentflow-bullets": [
+   "e:A>B",
+   "n:A",
+   "n:B"
+  ],
+  "agentflow-clickable": [
+   "e:request>review",
+   "e:review>result",
+   "n:request",
+   "n:result",
+   "n:review"
+  ],
+  "agentflow-collections": [
+   "e:A>B",
+   "n:A",
+   "n:B"
+  ],
+  "agentflow-container-members": [
+   "e:Receive>Validate",
+   "e:Validate>Store",
+   "e:Validate>orders",
+   "e:orders>Receive",
+   "e:orders>storage",
+   "n:Receive",
+   "n:Store",
+   "n:Validate",
+   "s:orders",
+   "s:storage"
+  ],
+  "agentflow-edge-classes": [
+   "e:A>B",
+   "e:B>C",
+   "e:B>D",
+   "n:A",
+   "n:B",
+   "n:C",
+   "n:D"
+  ],
+  "agentflow-identity-merge": [
+   "e:Receive>Validate",
+   "e:Store>Complete",
+   "e:Validate>Store",
+   "n:Complete",
+   "n:Receive",
+   "n:Store",
+   "n:Validate",
+   "s:subGraph1"
+  ],
+  "agentflow-label-boundaries": [
+   "e:A>B",
+   "e:B>C",
+   "n:A",
+   "n:B",
+   "n:C"
+  ],
+  "agentflow-label-types": [
+   "e:A>B",
+   "e:B>C",
+   "e:C>D",
+   "n:A",
+   "n:B",
+   "n:C",
+   "n:D"
+  ],
+  "agentflow-label-values": [
+   "e:A>B",
+   "e:B>C",
+   "e:C>D",
+   "n:A",
+   "n:B",
+   "n:C",
+   "n:D"
+  ],
+  "agentflow-label-wraps": [
+   "e:A>B",
+   "e:B>C",
+   "n:A",
+   "n:B",
+   "n:C"
+  ],
+  "agentflow-links": [
+   "e:request>review",
+   "e:review>approved",
+   "n:approved",
+   "n:request",
+   "n:review",
+   "s:orders"
+  ],
+  "agentflow-quoted-labels": [
+   "e:Request>Review",
+   "e:Review>Complete",
+   "n:Complete",
+   "n:Request",
+   "n:Review"
+  ],
+  "agentflow-reserved": [
+   "e:A>B",
+   "e:B>service",
+   "n:A",
+   "n:B",
+   "n:service",
+   "s:work"
+  ],
+  "agentflow-rich-labels": [
+   "e:A>B",
+   "e:B>service",
+   "n:A",
+   "n:B",
+   "n:service",
+   "s:order"
+  ],
+  "agentflow-roles-dark": [
+   "e:action>policy",
+   "e:choice>action",
+   "e:lookup>choice",
+   "e:request>lookup",
+   "n:action",
+   "n:choice",
+   "n:lookup",
+   "n:policy",
+   "n:request",
+   "s:intake"
+  ],
+  "agentflow-scopes": [
+   "e:B>billing",
+   "e:B>rejected",
+   "e:receive>A",
+   "e:receive>policy",
+   "n:billing",
+   "n:policy",
+   "n:receive",
+   "n:rejected",
+   "s:order",
+   "s:validation"
+  ],
+  "agentflow-shape-fallbacks": [
+   "e:A>B",
+   "e:B>C",
+   "e:C>D",
+   "n:A",
+   "n:B",
+   "n:C",
+   "n:D"
+  ],
+  "architecture-junction": [
+   "edge:a->j",
+   "edge:j->b",
+   "junction:j",
+   "service:a",
+   "service:b"
+  ],
+  "architecture": [
+   "edge:web->db",
+   "group:api",
+   "service:db",
+   "service:web"
+  ],
+  "block-diagonal": [
+   "block:A",
+   "block:B",
+   "block:C",
+   "edge:A->C"
+  ],
+  "block": [
+   "block:A",
+   "block:B",
+   "edge:A->B"
+  ],
+  "c4-boundaries": [
+   "boundary:bank",
+   "boundary:data",
+   "boundary:other",
+   "element:api",
+   "element:customer",
+   "element:db",
+   "element:email",
+   "element:queue",
+   "element:service",
+   "element:web",
+   "rel:api->db",
+   "rel:api->service",
+   "rel:customer->web",
+   "rel:web->api"
+  ],
+  "c4-containers": [
+   "element:api",
+   "element:db",
+   "element:queue",
+   "element:user",
+   "rel:api->db",
+   "rel:api->queue",
+   "rel:user->api"
+  ],
+  "c4-grid-config": [
+   "boundary:g",
+   "element:a",
+   "element:api",
+   "element:b",
+   "element:c",
+   "element:db",
+   "element:web",
+   "rel:a->b",
+   "rel:web->api"
+  ],
+  "c4": [
+   "element:api",
+   "element:user",
+   "rel:user->api"
+  ],
+  "class-markers": [
+   "e:A>B",
+   "e:C>D",
+   "e:E>F",
+   "e:G>H",
+   "e:I>J",
+   "e:K>L",
+   "n:A",
+   "n:B",
+   "n:C",
+   "n:D",
+   "n:E",
+   "n:F",
+   "n:G",
+   "n:H",
+   "n:I",
+   "n:J",
+   "n:K",
+   "n:L"
+  ],
+  "class-multiplicity-bt": [
+   "e:Customer>Order",
+   "e:Order>Clock",
+   "e:Order>Coupon",
+   "e:Order>LineItem",
+   "n:Clock",
+   "n:Coupon",
+   "n:Customer",
+   "n:LineItem",
+   "n:Order",
+   "note:1"
+  ],
+  "class-relations-labels": [
+   "e:Repository>Result",
+   "e:Request>Repository",
+   "e:Request>Validator",
+   "e:Validator>Result",
+   "m:Repository#1",
+   "m:Request#1",
+   "m:Request#2",
+   "m:Request#3",
+   "m:Result#1",
+   "m:Result#2",
+   "m:Validator#1",
+   "n:Repository",
+   "n:Request",
+   "n:Result",
+   "n:Validator"
+  ],
+  "class": [
+   "e:Animal>Dog",
+   "m:Animal#1",
+   "m:Animal#2",
+   "n:Animal",
+   "n:Dog"
+  ],
+  "cynefin": [
+   "d:complex",
+   "d:complicated",
+   "i:complex/Discovery",
+   "i:complicated/Tuning",
+   "t:complex>complicated"
+  ],
+  "entity-cardinality": [
+   "e:A>B",
+   "e:A>C",
+   "e:A>D",
+   "n:A",
+   "n:B",
+   "n:C",
+   "n:D"
+  ],
+  "entity-fork": [
+   "e:A>B",
+   "e:A>C",
+   "e:A>D",
+   "n:A",
+   "n:B",
+   "n:C",
+   "n:D"
+  ],
+  "entity": [
+   "a:CUSTOMER.id",
+   "a:CUSTOMER.name",
+   "e:CUSTOMER>ORDER",
+   "n:CUSTOMER",
+   "n:ORDER"
+  ],
+  "eventmodeling-readable": [
+   "frame:1",
+   "frame:2",
+   "frame:3",
+   "relation:1->3"
+  ],
+  "eventmodeling-rich": [
+   "frame:01",
+   "frame:02",
+   "frame:03",
+   "frame:04",
+   "frame:05",
+   "relation:01->02",
+   "relation:02->03",
+   "relation:03->04",
+   "relation:03->05",
+   "relation:05->05"
+  ],
+  "eventmodeling": [
+   "frame:01",
+   "frame:02",
+   "frame:03",
+   "frame:04",
+   "relation:02->03"
+  ],
+  "flowchart-curve-step": [
+   "e:A>B",
+   "e:A>C",
+   "e:B>D",
+   "e:C>D",
+   "n:A",
+   "n:B",
+   "n:C",
+   "n:D"
+  ],
+  "flowchart-label-fork": [
+   "e:A>B",
+   "e:A>C",
+   "n:A",
+   "n:B",
+   "n:C"
+  ],
+  "flowchart-layout-style": [
+   "e:Human>Done",
+   "e:Human>Human",
+   "e:Queue>Review",
+   "e:Read>Queue",
+   "e:Review>Done",
+   "e:Review>Human",
+   "n:Done",
+   "n:Human",
+   "n:Queue",
+   "n:Read",
+   "n:Review",
+   "s:subGraph0"
+  ],
+  "flowchart-straight-fork": [
+   "e:A>B",
+   "e:A>C",
+   "n:A",
+   "n:B",
+   "n:C"
+  ],
+  "flowchart": [
+   "e:A>B",
+   "e:B>A",
+   "e:B>C",
+   "n:A",
+   "n:B",
+   "n:C"
+  ],
+  "gantt-schedule": [
+   "s:Delivery",
+   "s:Design",
+   "t:build",
+   "t:release",
+   "t:req",
+   "t:review",
+   "t:verify"
+  ],
+  "gantt-text-colors": [
+   "t:task1",
+   "t:task2",
+   "t:task3",
+   "t:task4",
+   "t:task5"
+  ],
+  "gantt": [
+   "s:Build",
+   "t:compile",
+   "t:test"
+  ],
+  "git-markers": [
+   "b:feature",
+   "c:root",
+   "c:undo",
+   "c:work",
+   "cp:work#1",
+   "m:feature#1"
+  ],
+  "git": [
+   "b:feature",
+   "c:change",
+   "c:start",
+   "m:feature#1"
+  ],
+  "info": [
+   "info"
+  ],
+  "ishikawa": [
+   "cause:1",
+   "cause:1.1",
+   "cause:1.2",
+   "cause:2",
+   "cause:2.1",
+   "effect"
+  ],
+  "journey-label-reading": [
+   "a:\"Me\"",
+   "a:Cat",
+   "a:Me",
+   "a:Me@2",
+   "a:Me@3",
+   "a:`Cat`",
+   "s:\"Morning\"",
+   "s:<span class='s'%3EEvening</span%3E",
+   "t:1",
+   "t:2",
+   "t:3",
+   "t:4"
+  ],
+  "journey": [
+   "a:User",
+   "a:User@2",
+   "s:Work",
+   "t:1",
+   "t:2"
+  ],
+  "json-chain-alignment": [
+   "$",
+   "after",
+   "before",
+   "child",
+   "child.after",
+   "child.before",
+   "child.nested",
+   "child.nested.leaf"
+  ],
+  "json-config-collapse-root": [
+   "$",
+   "a",
+   "scalar"
+  ],
+  "json-config-expanded-subtree": [
+   "$",
+   "a",
+   "a.b",
+   "a.visible",
+   "a.visible.d"
+  ],
+  "json-config-fan-depth": [
+   "$",
+   "items",
+   "items[0]",
+   "items[0].first",
+   "items[1]",
+   "items[1].second",
+   "other",
+   "other.nested"
+  ],
+  "json-config-selective-item": [
+   "$",
+   "items",
+   "items[0]",
+   "items[0].first",
+   "items[0].first.deep"
+  ],
+  "json-config-value-width": [
+   "$",
+   "LongTableHeader",
+   "LongTableHeader.KeyThatStaysWhole"
+  ],
+  "json-duplicates": [
+   "$",
+   "x",
+   "x@2",
+   "x@3",
+   "x@3.nested"
+  ],
+  "json-fanout": [
+   "$",
+   "empty",
+   "tasks",
+   "tasks[0]",
+   "tasks[0].name",
+   "tasks[0].status",
+   "tasks[1]",
+   "tasks[1].name",
+   "tasks[1].status"
+  ],
+  "json-flat": [
+   "$",
+   "active",
+   "name",
+   "note",
+   "version"
+  ],
+  "json-font-fallback": [
+   "$",
+   "child",
+   "child.first",
+   "child.second"
+  ],
+  "json-font-shorthand": [
+   "$",
+   "child",
+   "child.first",
+   "child.second"
+  ],
+  "json-line-height": [
+   "$",
+   "child",
+   "child.first",
+   "child.second"
+  ],
+  "json-nested-bt": [
+   "$",
+   "larger",
+   "larger.first",
+   "larger.second",
+   "larger.third",
+   "small",
+   "small.a"
+  ],
+  "json-nested-tb": [
+   "$",
+   "mixed",
+   "mixed[0]",
+   "mixed[1]",
+   "mixed[1].x",
+   "person",
+   "person.contact",
+   "person.contact.email",
+   "person.name",
+   "tasks",
+   "tasks[0]",
+   "tasks[0].name",
+   "tasks[1]",
+   "tasks[1].name"
+  ],
+  "json-presentation-fonts": [
+   "$",
+   "child",
+   "child.first",
+   "child.second"
+  ],
+  "json-presentation-shadow": [
+   "$",
+   "child",
+   "child.color",
+   "child.number"
+  ],
+  "json-scalar": [
+   "$"
+  ],
+  "json-stroke-opacity": [
+   "$",
+   "child",
+   "child.first",
+   "child.nested",
+   "child.nested.leaf"
+  ],
+  "json-style-collection": [
+   "$",
+   "child",
+   "child.next",
+   "child.next.end",
+   "child.value",
+   "status"
+  ],
+  "json-style-default": [
+   "$",
+   "a",
+   "a.n",
+   "b"
+  ],
+  "json-style-folded": [
+   "$",
+   "folded",
+   "items",
+   "items[0]",
+   "items[0].a"
+  ],
+  "json-style-precedence": [
+   "$",
+   "a",
+   "b"
+  ],
+  "json-style-quoted": [
+   "$",
+   "[\"a, b\"]",
+   "other"
+  ],
+  "json-theme-dark": [
+   "$",
+   "child",
+   "child.count",
+   "child.nested",
+   "color",
+   "copy"
+  ],
+  "json-theme-palettes": [
+   "$",
+   "a",
+   "a.b",
+   "a.b.c"
+  ],
+  "json-theme-roles": [
+   "$",
+   "child",
+   "child.color",
+   "child.flag",
+   "child.name",
+   "child.none",
+   "child.number",
+   "hidden",
+   "values",
+   "values[0]",
+   "values[1]"
+  ],
+  "json-typography-cascade": [
+   "$",
+   "child",
+   "child.first",
+   "child.none",
+   "child.second"
+  ],
+  "kanban-dark": [
+   "n:docs",
+   "n:done",
+   "n:tests",
+   "n:todo"
+  ],
+  "kanban-metadata": [
+   "n:docs",
+   "n:done",
+   "n:release",
+   "n:tests",
+   "n:todo"
+  ],
+  "kanban": [
+   "n:docs",
+   "n:done",
+   "n:tests",
+   "n:todo"
+  ],
+  "mindmap-branches": [
+   "n:Backend",
+   "n:Build",
+   "n:Data",
+   "n:Design",
+   "n:Integration",
+   "n:Interface",
+   "n:Release",
+   "n:Review",
+   "n:Test",
+   "n:Unit",
+   "n:root"
+  ],
+  "mindmap-themed": [
+   "n:Backend",
+   "n:Build",
+   "n:Data",
+   "n:Design",
+   "n:Interface",
+   "n:Review",
+   "n:root"
+  ],
+  "mindmap": [
+   "n:Build",
+   "n:Design",
+   "n:Layout",
+   "n:Model",
+   "n:Tests",
+   "n:root"
+  ],
+  "packet-dark": [
+   "field:0-7",
+   "field:16-31",
+   "field:8-15"
+  ],
+  "packet": [
+   "field:0-7",
+   "field:16-31",
+   "field:8-15"
+  ],
+  "pie-donut": [
+   "slice:Done",
+   "slice:Remaining"
+  ],
+  "pie-legend-top": [
+   "slice:Done",
+   "slice:Remaining"
+  ],
+  "pie-theme-dark": [
+   "slice:Accepted requests",
+   "slice:Needs review",
+   "slice:Rejected requests"
+  ],
+  "pie": [
+   "slice:Build",
+   "slice:Docs",
+   "slice:Test"
+  ],
+  "quadrant-themed": [
+   "ax:x",
+   "ax:x/end",
+   "ax:y",
+   "ax:y/end",
+   "pt:Item",
+   "q:1",
+   "q:2",
+   "q:3",
+   "q:4",
+   "st:2"
+  ],
+  "quadrant": [
+   "ax:x",
+   "ax:x/end",
+   "ax:y",
+   "ax:y/end",
+   "pt:Layout",
+   "pt:Parser",
+   "q:1",
+   "q:2",
+   "q:3",
+   "q:4",
+   "st:2"
+  ],
+  "radar": [
+   "axis:memory",
+   "axis:speed",
+   "axis:usability",
+   "curve:a",
+   "curve:b",
+   "title"
+  ],
+  "railroad": [
+   "rule:expr",
+   "rule:expr/0",
+   "rule:expr/0/0",
+   "rule:expr/0/1",
+   "rule:expr/0/1/0",
+   "rule:expr/0/1/0/0",
+   "rule:expr/0/1/0/1"
+  ],
+  "requirement": [
+   "element:renderer",
+   "relation:renderer->reliable",
+   "requirement:reliable"
+  ],
+  "sankey-colored": [
+   "link:Build->Release",
+   "link:Source->Build",
+   "link:Source->Test",
+   "link:Test->Release",
+   "node:Build",
+   "node:Release",
+   "node:Source",
+   "node:Test"
+  ],
+  "sankey": [
+   "link:Build->Release",
+   "link:Source->Build",
+   "link:Source->Test",
+   "link:Test->Release",
+   "node:Build",
+   "node:Release",
+   "node:Source",
+   "node:Test"
+  ],
+  "sequence-geometry-config": [
+   "m:A>B",
+   "note:1",
+   "p:A",
+   "p:B"
+  ],
+  "sequence-notes": [
+   "note:1",
+   "note:2",
+   "note:3",
+   "note:4",
+   "note:5",
+   "note:6",
+   "p:A",
+   "p:B",
+   "p:C"
+  ],
+  "sequence-signals": [
+   "f:alt#1",
+   "m:A>A",
+   "m:A>B",
+   "m:B>A",
+   "p:A",
+   "p:B",
+   "st:2"
+  ],
+  "sequence-spacing": [
+   "m:A>B",
+   "p:A",
+   "p:B"
+  ],
+  "sequence-wrap-config": [
+   "box:1",
+   "f:alt#1",
+   "m:API>Client",
+   "m:API>Worker",
+   "m:Client>API",
+   "m:DB>Worker",
+   "m:Worker>API",
+   "m:Worker>DB",
+   "note:1",
+   "p:API",
+   "p:Client",
+   "p:DB",
+   "p:Worker",
+   "st:3"
+  ],
+  "sequence": [
+   "m:API>User",
+   "m:User>API",
+   "note:1",
+   "p:API",
+   "p:User"
+  ],
+  "state": [
+   "e:Idle>Running",
+   "e:Running>[*]end",
+   "e:[*]start>Idle",
+   "n:Idle",
+   "n:Running",
+   "n:[*]end",
+   "n:[*]start"
+  ],
+  "swimlane-expanded": [
+   "e:A>B",
+   "e:B>C",
+   "e:C>D",
+   "e:D>E",
+   "e:D>F",
+   "e:E>G",
+   "e:G>H",
+   "n:A",
+   "n:B",
+   "n:C",
+   "n:D",
+   "n:E",
+   "n:F",
+   "n:G",
+   "n:H",
+   "s:Customer",
+   "s:Delivery",
+   "s:Fulfillment"
+  ],
+  "swimlane": [
+   "e:A>B",
+   "n:A",
+   "n:B",
+   "s:Client",
+   "s:Server"
+  ],
+  "timeline-classic": [
+   "ev:1.1",
+   "ev:2.1",
+   "per:1",
+   "per:2"
+  ],
+  "timeline-dark": [
+   "ev:1.1",
+   "ev:2.1",
+   "per:1",
+   "per:2"
+  ],
+  "timeline-label-reading": [
+   "ev:1.1",
+   "ev:1.2",
+   "ev:2.1",
+   "per:1",
+   "per:2",
+   "sec:1",
+   "sec:2"
+  ],
+  "timeline": [
+   "ev:1.1",
+   "ev:2.1",
+   "ev:2.2",
+   "per:1",
+   "per:2"
+  ],
+  "treemap-styled": [
+   "node:Budget",
+   "node:Budget/Build",
+   "node:Budget/Docs",
+   "node:Budget/Test"
+  ],
+  "treemap": [
+   "node:Budget",
+   "node:Budget/Build",
+   "node:Budget/Docs",
+   "node:Budget/Test"
+  ],
+  "treeview": [
+   "node:docs",
+   "node:src",
+   "node:src/index.js",
+   "node:src/layout.js"
+  ],
+  "usecase": [
+   "actor:Customer",
+   "boundary:Shop",
+   "rel:Customer->Browse",
+   "usecase:Browse"
+  ],
+  "venn-styled": [
+   "set:A",
+   "set:B",
+   "text:note",
+   "union:A+B"
+  ],
+  "venn": [
+   "set:A",
+   "set:B",
+   "union:A+B"
+  ],
+  "wardley": [
+   "link:Tea->Kettle",
+   "link:User->Tea",
+   "node:Kettle",
+   "node:Tea",
+   "node:User",
+   "title"
+  ],
+  "xychart-dark": [
+   "plot:1",
+   "title",
+   "x-axis",
+   "y-axis"
+  ],
+  "xychart-dimensions": [
+   "plot:1",
+   "plot:2",
+   "title",
+   "x-axis",
+   "y-axis"
+  ],
+  "xychart-horizontal": [
+   "plot:1",
+   "plot:2",
+   "title",
+   "x-axis",
+   "y-axis"
+  ],
+  "xychart-numeric": [
+   "plot:1",
+   "title",
+   "x-axis",
+   "y-axis"
+  ],
+  "xychart-palette": [
+   "plot:1",
+   "plot:2",
+   "plot:3",
+   "x-axis",
+   "y-axis"
+  ],
+  "xychart-themed": [
+   "plot:1",
+   "title",
+   "x-axis",
+   "y-axis"
+  ],
+  "xychart": [
+   "plot:1",
+   "plot:2",
+   "title",
+   "x-axis",
+   "y-axis"
+  ],
+  "yaml-alias-fan": [
+   "$",
+   "copy",
+   "items",
+   "items[0]",
+   "items[0].name",
+   "items[1]",
+   "items[1].name"
+  ],
+  "yaml-alias-hidden": [
+   "$",
+   "copy",
+   "items"
+  ],
+  "yaml-alias-scalars": [
+   "$",
+   "copy",
+   "empty",
+   "emptyCopy",
+   "first",
+   "text",
+   "textCopy"
+  ],
+  "yaml-anchor-rebind": [
+   "$",
+   "after",
+   "before",
+   "first",
+   "first.name",
+   "second",
+   "second.name",
+   "second.self"
+  ],
+  "yaml-block-strings": [
+   "$",
+   "folded",
+   "literal"
+  ],
+  "yaml-chain-alignment-rl": [
+   "$",
+   "after",
+   "before",
+   "child",
+   "child.after",
+   "child.before",
+   "child.nested",
+   "child.nested.leaf"
+  ],
+  "yaml-core-block": [
+   "$",
+   "empty",
+   "name",
+   "tasks",
+   "tasks[0]",
+   "tasks[0].name",
+   "tasks[0].ready",
+   "tasks[1]",
+   "tasks[1].name"
+  ],
+  "yaml-core-flow": [
+   "$",
+   "empty",
+   "items",
+   "items[0]",
+   "items[1]",
+   "items[1].ready",
+   "items[2]",
+   "name"
+  ],
+  "yaml-core-scalars": [
+   "$",
+   "binary",
+   "fraction",
+   "hex",
+   "infinite",
+   "integer",
+   "literal",
+   "nan",
+   "octal"
+  ],
+  "yaml-core-strings": [
+   "$",
+   "contraction",
+   "punctuation",
+   "quoted",
+   "text",
+   "url"
+  ],
+  "yaml-core-styles": [
+   "$",
+   "[\"first name\"]",
+   "[\"first name\"].nested",
+   "[\"first name\"].nested.value",
+   "other"
+  ],
+  "yaml-cycles-bt": [
+   "$",
+   "copy",
+   "root",
+   "root.child",
+   "root.child.parent",
+   "root.name",
+   "root.self"
+  ],
+  "yaml-cycles-tb": [
+   "$",
+   "copy",
+   "root",
+   "root.child",
+   "root.child.parent",
+   "root.name",
+   "root.self"
+  ],
+  "yaml-cycles": [
+   "$",
+   "copy",
+   "root",
+   "root.child",
+   "root.child.parent",
+   "root.name",
+   "root.self"
+  ],
+  "yaml-grammar-compact": [
+   "$",
+   "$[0]",
+   "$[0][0]",
+   "$[0][1]",
+   "$[1]",
+   "$[1][0]"
+  ],
+  "yaml-grammar-flow": [
+   "$",
+   "items",
+   "items[0]",
+   "items[0].name",
+   "items[0].text",
+   "items[1]",
+   "next"
+  ],
+  "yaml-grammar-indentless": [
+   "$",
+   "list",
+   "list[0]",
+   "list[0].name",
+   "list[1]",
+   "list[1].name",
+   "next"
+  ],
+  "yaml-grammar-key-aliases": [
+   "$",
+   "[\"x,y\"]",
+   "[\"x,y\"]@2",
+   "[\"x,y,\"]"
+  ],
+  "yaml-grammar-keys": [
+   "$",
+   "[\"0.000001\"]",
+   "[\"16\"]",
+   "flow",
+   "flow[\"[object Object]\"]",
+   "flow[\"alpha,beta\"]",
+   "null",
+   "true"
+  ],
+  "yaml-grammar-pairs": [
+   "$",
+   "$[0]",
+   "$[1]",
+   "$[2]",
+   "$[2][\"x,y\"]"
+  ],
+  "yaml-grammar-plain": [
+   "$",
+   "next",
+   "text"
+  ],
+  "yaml-grammar-quoted": [
+   "$",
+   "emoji",
+   "paragraph",
+   "text"
+  ],
+  "yaml-line-height": [
+   "$",
+   "child",
+   "child.other",
+   "child.text"
+  ],
+  "yaml-stroke-width": [
+   "$",
+   "child",
+   "child.first",
+   "child.nested",
+   "child.nested.leaf"
+  ],
+  "yaml-typography-cascade": [
+   "$",
+   "child",
+   "child.first",
+   "child.none",
+   "child.second"
+  ],
+  "zenuml": [
+   "m:Api>Client",
+   "m:Api>Store",
+   "m:Client>Api",
+   "p:Api",
+   "p:Client",
+   "p:Store"
+  ]
+ }
+}

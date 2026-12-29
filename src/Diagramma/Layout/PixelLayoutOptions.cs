@@ -53,6 +53,16 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public bool ImageLabels { get; init; }
     /// <summary>
+    /// Gives the parts of the drawing Mermaid 13's <c>data-ast</c> ids, which an SVG of it then writes on a transparent region per
+    /// part, mapping what is drawn to the source, as Mermaid's <c>output.dataAst</c> does. Each diagram type has its own: a
+    /// flowchart's node <c>A</c> is <c>n:A</c>, its group <c>one</c> <c>s:one</c> and its edges <c>e:A&gt;B</c> and
+    /// <c>e:A&gt;B#2</c>; a sequence diagram's participant is <c>p:A</c> and its message <c>m:A&gt;B</c>; a pie's slice is
+    /// <c>slice:Dogs</c>. What is no part of its own (<see cref="Rendering.PixelScene.Parts"/>), such as a title, an axis or a
+    /// class's member, has none. Off by default, when the drawing costs nothing for them. Mermaid writes them by default and calls
+    /// them experimental.
+    /// </summary>
+    public bool DataAst { get; init; }
+    /// <summary>
     /// What arrange trusts of the source: links and callbacks kept on parts, BiDi controls in labels, source length, references
     /// passed to the resolvers, the source's configuration and a deadline. Null is <see cref="SecurityProfile.Standard"/>.
     /// </summary>

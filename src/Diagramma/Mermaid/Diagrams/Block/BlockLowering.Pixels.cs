@@ -1077,7 +1077,7 @@ internal static partial class BlockLowering {
             }
         }
         else {
-            cell.Part = chart.Scene.Part(cell.Children.Count > 0 ? ScenePartKind.Group : ScenePartKind.Node, node.Id, node.Label, sourceSpan: node.SourceSpan);
+            cell.Part = chart.Scene.Part(cell.Children.Count > 0 ? ScenePartKind.Group : ScenePartKind.Node, node.Id, node.Label, sourceSpan: node.SourceSpan, ast: node.Ast);
             if (cell.Children.Count > 0) {
                 chart.Scene.Area(cell.Part, cell.Min, cell.Max);
             }

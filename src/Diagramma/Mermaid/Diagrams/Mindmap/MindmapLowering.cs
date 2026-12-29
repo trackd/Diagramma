@@ -542,6 +542,8 @@ internal static class MindmapLowering {
                     lists?.Add(runs?.Exists(static line => line.Bullet >= 0) == true ? runs : null);
                     // Mermaid's id of a node written without one is its text (model.ts MindmapNode.id), which grid.placements names.
                     nodes.Add(new(id) { Label = label, Shape = shape, SourceSpan = current.Span, GridKey = data.Id.IsEmpty ? document.Text(data.Label).Trim().ToString() : null });
+                    if (AstNames.On && data.Id.IsEmpty)
+                        nodes[^1].Ast = new("n:", nodes[^1].GridKey!);
                     break;
                 }
                 case SyntaxKind.MindmapIcon: {

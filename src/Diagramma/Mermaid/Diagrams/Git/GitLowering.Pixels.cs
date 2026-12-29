@@ -315,11 +315,11 @@ internal static partial class GitLowering {
             chart.SetTitleBottom(origin.Y + titleMiddle);
         // A commit's part has its index; a derived id is drawn but, like Mermaid's generated ids, is not the part's id.
         foreach (Commit commit in commits)
-            chart.Scene.Part(ScenePartKind.Node, commit.ExplicitId ? commit.Id : string.Empty, commit.Label, sourceSpan: commit.Span);
+            chart.Scene.Part(ScenePartKind.Node, commit.ExplicitId ? commit.Id : string.Empty, commit.Label, sourceSpan: commit.Span, ast: commit.Ast);
         for (int b = 0; b < branches.Count; b++) {
             if (!settings.ShowBranches) {
                 // Mermaid 13 draws neither the lane's line nor its label; the branch is still part of the graph.
-                chart.Scene.Part(ScenePartKind.Group, branches[b].Name, branches[b].Name, sourceSpan: branches[b].Span);
+                chart.Scene.Part(ScenePartKind.Group, branches[b].Name, branches[b].Name, sourceSpan: branches[b].Span, ast: branches[b].Span is null ? AstName.None : null);
                 continue;
             }
             int lane = branches[b].Lane, color = BranchColor(lane);
@@ -339,7 +339,7 @@ internal static partial class GitLowering {
             // `gitBranchLabelOffsetY` above 0 (TB) or below maxPos (BT) (layout/labels.ts labelSpan, lanesOf).
             float x = vertical ? origin.X + lanePos[branches[b].Lane] + SideBoxLeft(BranchTextWidth(branches[b].Name)) : origin.X + labelRight - width;
             float y = vertical ? origin.Y + SideBoxTop(height) : start.Y - (height / 2);
-            int part = chart.Scene.Part(ScenePartKind.Group, branches[b].Name, branches[b].Name, sourceSpan: branches[b].Span);
+            int part = chart.Scene.Part(ScenePartKind.Group, branches[b].Name, branches[b].Name, sourceSpan: branches[b].Span, ast: branches[b].Span is null ? AstName.None : null);
             chart.Scene.Line(part, a, z);
             chart.Scene.Area(part, new(x, y), new(x + width, y + height));
             // The theme's drop shadow behind every branch label box, none in the classic family (render/paint.ts boxFilter).

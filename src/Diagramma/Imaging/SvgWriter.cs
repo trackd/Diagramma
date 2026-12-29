@@ -72,7 +72,7 @@ internal ref struct SvgWriter : IGeometrySink {
         _span = default;
         _interactions = !options.DisableInteractions;
         _bidi = options.Bidi;
-        _dataAst = options.DataAst;
+        _dataAst = interactionScene?.ClassNames?.AstIds is not null;
         if (cssScene is not null) {
             _classes = cssScene.ClassNames;
             _variables = SvgThemeVariables.Of(cssScene.Look, _classes?.Palettes ?? Mermaid.Parsing.SvgPalettes.None);
@@ -812,6 +812,7 @@ internal ref struct SvgWriter : IGeometrySink {
         Write("<g data-interactions=\"true\" transform=\"scale("u8);
         Write(_interactionScale);
         Write(")\">\n"u8);
+        string?[]? ids = scene.ClassNames?.AstIds;
         foreach (ref readonly SceneArea area in scene.PartAreas) {
             ScenePart part = scene.Parts[area.Part];
             string? href = links?[area.Part];
@@ -822,8 +823,19 @@ internal ref struct SvgWriter : IGeometrySink {
             Write("\" data-part=\""u8);
             Write(area.Part);
             Write('"');
-            if (_dataAst)
-                AstId(scene, area.Part);
+            if (ids?[area.Part] is { } ast) {
+                Write(" data-ast=\""u8);
+                // A line break or tab would be read back as a blank.
+                for (ReadOnlySpan<char> rest = ast; !rest.IsEmpty;) {
+                    int at = rest.IndexOfAny('\n', '\r', '\t');
+                    WriteEscaped(at < 0 ? rest : rest[..at]);
+                    if (at < 0)
+                        break;
+                    Write(rest[at] switch { '\n' => "&#10;"u8, '\r' => "&#13;"u8, _ => "&#9;"u8 });
+                    rest = rest[(at + 1)..];
+                }
+                Write('"');
+            }
             if (classes && _classes!.Of(part.Kind) is { } className) {
                 Write(" class=\""u8);
                 WriteEscaped(className);
@@ -872,58 +884,6 @@ internal ref struct SvgWriter : IGeometrySink {
             OpenLink(href, link);
             Rectangle(min.X, min.Y, max.X, max.Y, 0);
             Write(" fill=\"transparent\" stroke=\"none\" pointer-events=\"all\"/></a>\n"u8);
-        }
-    }
-
-    /// <summary>
-    /// Writes Mermaid 13's AST id of a part as <c>data-ast</c> (core/src/parser-kit/ast.ts): <c>n:</c> and a node's name,
-    /// <c>s:</c> and a group's, <c>e:</c>, the ends' names joined by <c>&gt;</c> and <c>#2</c>, <c>#3</c>, … for parallel edges.
-    /// <c>%</c>, <c>&gt;</c>, <c>@</c> and <c>#</c> in names are percent-encoded. A part without a name, or a note, has none.
-    /// </summary>
-    private void AstId(PixelScene scene, int index) {
-        ScenePart part = scene.Parts[index];
-        switch (part.Kind) {
-            case ScenePartKind.Node or ScenePartKind.Group when part.Id.Length > 0:
-                Write(part.Kind == ScenePartKind.Node ? " data-ast=\"n:"u8 : " data-ast=\"s:"u8);
-                WriteAstName(part.Id);
-                break;
-            case ScenePartKind.Edge when part.From >= 0 && part.To >= 0 && scene.Parts[part.From].Id.Length > 0 && scene.Parts[part.To].Id.Length > 0:
-                Write(" data-ast=\"e:"u8);
-                WriteAstName(scene.Parts[part.From].Id);
-                Write("&gt;"u8);
-                WriteAstName(scene.Parts[part.To].Id);
-                int parallel = 1;
-                for (int earlier = 0; earlier < index; earlier++) {
-                    ScenePart other = scene.Parts[earlier];
-                    if (other.Kind == ScenePartKind.Edge && other.From == part.From && other.To == part.To)
-                        parallel++;
-                }
-                if (parallel > 1) {
-                    Write('#');
-                    Write(parallel);
-                }
-                break;
-            default:
-                return;
-        }
-        Write('"');
-    }
-
-    private void WriteAstName(ReadOnlySpan<char> name) {
-        while (true) {
-            int at = name.IndexOfAny("%>@#");
-            if (at < 0) {
-                WriteEscaped(name);
-                return;
-            }
-            WriteEscaped(name[..at]);
-            Write(name[at] switch {
-                '%' => "%25"u8,
-                '>' => "%3E"u8,
-                '@' => "%40"u8,
-                _ => "%23"u8,
-            });
-            name = name[(at + 1)..];
         }
     }
 

@@ -457,6 +457,7 @@ internal static partial class SceneParser {
         LabelWarnings.t_imageLabels = options.ImageLabels;
         LabelImages.t_cells = options.Mode == LayoutMode.Cells;
         LabelImages.t_resolver = options.ImageLabels ? options.ImageResolver : null;
+        AstNames? names = AstNames.Begin(options.DataAst);
         try {
             return ArrangeWithOptions(document, options);
         }
@@ -468,6 +469,7 @@ internal static partial class SceneParser {
             LabelWarnings.t_imageLabels = images;
             LabelImages.t_cells = cells;
             LabelImages.t_resolver = resolver;
+            AstNames.End(names);
         }
     }
 
@@ -544,6 +546,8 @@ internal static partial class SceneParser {
         if (!scene.CanRasterize(new RasterSettings(), out _, out _))
             document.WarnOnce(default, DiagnosticCode.RasterTooLarge);
         scene.ClassNames = SvgClassNames.Of(document.Parser);
+        if (AstNames.On && scene.ClassNames is { } classes)
+            scene.ClassNames = classes.With(Imaging.SvgAstIds.Of(scene.Parts, classes.Ast));
         scene.FlattenNestedLinks(document);
         scene.Chart?.Attach(scene);
         return scene;

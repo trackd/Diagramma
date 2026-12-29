@@ -267,7 +267,7 @@ internal static class WardleyLowering {
             for (int i = 1; i < children.Count; i++)
                 on.StrokePolyline([children[i - 1].At, children[i].At], new RgbaColor(linkInk), thin, true, (4f, 4f));
             chart.Outline(low.X, low.Y, high.X - low.X, high.Y - low.Y, axisInk, 1.5f * thin, 4);
-            on.Area(on.Part(ScenePartKind.Group, string.Empty, parent.Label, sourceSpan: span), low, high);
+            on.Area(on.Part(ScenePartKind.Group, string.Empty, parent.Label, sourceSpan: span, ast: AstNames.On ? new("pipeline:", parent.Id) : null), low, high);
             // Two thirds of the parent are outside, over the middle.
             parent.At = new((low.X + high.X) / 2, low.Y - (square / 6));
         }
@@ -300,7 +300,7 @@ internal static class WardleyLowering {
                 Head(start, -way, LinkHead, linkInk);
             string label = link.HasLabel ? LabelMarkup.Decode(document, chart, link.Label) : string.Empty;
             int part = link.Flow == WardleyFlow.Backward
-                ? on.Part(ScenePartKind.Edge, string.Empty, label, b.Part, a.Part, true, sourceSpan: link.Node.Span)
+                ? on.Part(ScenePartKind.Edge, string.Empty, label, b.Part, a.Part, true, sourceSpan: link.Node.Span, astReversed: true)
                 : on.Part(ScenePartKind.Edge, string.Empty, label, a.Part, b.Part, link.Flow != WardleyFlow.Both, sourceSpan: link.Node.Span);
             on.Line(part, start, finish);
             if (label.Length > 0)
@@ -368,7 +368,7 @@ internal static class WardleyLowering {
             on.FillPolygon(points, paint is not null ? new RgbaColor(0xffffff) : new RgbaColor(theme?.NoteFill ?? chart.Color(0), theme is null ? (byte)70 : (byte)255));
             on.StrokePolygon(points, ink, thin);
             string text = Shown(document, chart, mark.Text, mark.TextForm);
-            on.Area(on.Part(ScenePartKind.Note, string.Empty, text, sourceSpan: mark.Node.Span), at - new Vector2(0, 23), at + new Vector2(60, 23));
+            on.Area(on.Part(ScenePartKind.Note, string.Empty, text, sourceSpan: mark.Node.Span, ast: AstNames.On ? new(speeds ? "accelerator:" : "deaccelerator:", mark.Text.ToString()) : null), at - new Vector2(0, 23), at + new Vector2(60, 23));
             float wide = chart.Width(text, markFont, true), baseline = at.Y + 30 - (markFont.Size * 0.35f);
             if (!grows && wide > width - 4) {
                 // A caption wider than the map breaks, and loses no letter.
@@ -931,7 +931,7 @@ internal static class WardleyLowering {
                 var reach = new Vector2(MathF.Max(10, (small.Measure(number) / 2) + 3));
                 on.FillEllipse(at, reach, paint?.AnnotationFill ?? theme?.NoteFill ?? PixelScene.Backdrop);
                 on.StrokeEllipse(at, reach, paint?.AnnotationStroke ?? theme?.NoteStroke ?? PixelScene.Foreground, 1.5f * thin);
-                on.Area(on.Part(ScenePartKind.Note, string.Empty, number + ". " + Shown(document, chart, mark.Text, mark.TextForm), sourceSpan: mark.Node.Span), at - reach, at + reach);
+                on.Area(on.Part(ScenePartKind.Note, string.Empty, number + ". " + Shown(document, chart, mark.Text, mark.TextForm), sourceSpan: mark.Node.Span, ast: AstNames.On ? new("annotation:", number) : null), at - reach, at + reach);
                 Put(number, at, numberFont, GeometryAnchor.Middle, paint?.AnnotationText ?? theme?.NoteText, LabelDecoration.Bold);
             }
             if (listTexts is null)

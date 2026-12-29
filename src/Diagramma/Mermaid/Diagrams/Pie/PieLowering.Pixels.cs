@@ -26,7 +26,7 @@ internal static partial class PieLowering {
         (model.XAxis.Scale, model.XAxis.Categories) = (ChartScale.Category, names);
         int first = chart.Scene.PartCount;
         foreach (var slice in slices)
-            chart.Scene.Part(ScenePartKind.Node, string.Empty, slice.Label, sourceSpan: slice.Span);
+            chart.Scene.Part(ScenePartKind.Node, string.Empty, slice.Label, sourceSpan: slice.Span, ast: AstNames.On ? new("slice:", AstNames.Written(slice.Span)!) : null);
         model.Plots.Add(new ChartSeries(ChartData.From(values), PlotKind.Pie));
         model.Parts.Series.Add((-1, first));
         ChartView.Draw(model, chart);

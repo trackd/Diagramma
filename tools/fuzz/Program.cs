@@ -16,18 +16,19 @@ using SharpFuzz;
 // earlier throws NullReferenceException. The renderer and the options are made on the first input.
 ImageRenderer? renderer = null;
 ImageOptions? options = null;
-PixelLayoutOptions? imageOptions = null;
+PixelLayoutOptions? layout = null, imageOptions = null;
 Fuzzer.LibFuzzer.Run(bytes => {
     renderer ??= new ImageRenderer();
     if (imageOptions is null) {
-        options = new ImageOptions { Svg = new SvgOptions { DataAst = true, CssVariables = true } };
-        imageOptions = new PixelLayoutOptions { ImageLabels = true, ImageResolver = new CheckingResolver() };
+        options = new ImageOptions { Svg = new SvgOptions { CssVariables = true } };
+        layout = new PixelLayoutOptions { DataAst = true };
+        imageOptions = layout with { ImageLabels = true, ImageResolver = new CheckingResolver() };
     }
     string source = Encoding.UTF8.GetString(bytes);
     using var context = new MermaidParserContext();
     var document = context.Parse(source);
     _ = MermaidDiagram.ArrangeText(document)?.ToText();
-    Draw(MermaidDiagram.Arrange(document));
+    Draw(MermaidDiagram.Arrange(document, layout));
     if (source.Contains("<img", StringComparison.OrdinalIgnoreCase) || source.Contains("![", StringComparison.Ordinal))
         Draw(MermaidDiagram.Arrange(document, imageOptions));
 });

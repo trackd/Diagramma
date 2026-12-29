@@ -124,7 +124,7 @@ internal static partial class KanbanLowering {
             bottom = MathF.Max(bottom, columnBottom);
             int index = (i + 2) % 12;
             int color = tints[index];
-            chart.Scene.Area(chart.Scene.Part(ScenePartKind.Group, columns[i].Header.Id, columns[i].Header.Label, sourceSpan: columns[i].Header.SourceSpan), new(x, top), new(x + width, columnBottom));
+            chart.Scene.Area(chart.Scene.Part(ScenePartKind.Group, columns[i].Header.Id, columns[i].Header.Label, sourceSpan: columns[i].Header.SourceSpan, ast: AstOf(columns[i].Header)), new(x, top), new(x + width, columnBottom));
             SceneStyle columnStyle = columns[i].Header.Style;
             chart.Fill(x, top, width, columnBottom - top, columnStyle.Fill.IsDefault ? color : columnStyle.Fill.Paint, radius: 5);
             if (!columnStyle.Stroke.IsDefault || columnStyle.StrokeWidth.HasValue || columnStyle.StrokeDash.HasValue)
@@ -156,7 +156,7 @@ internal static partial class KanbanLowering {
                 CardDetails info = details[card];
                 CardRow laid = Row(card);
                 float available = width - (inset * 2) - (textPad * 2), height = laid.Height, left = x + inset, inner = width - (inset * 2);
-                int part = chart.Scene.Part(ScenePartKind.Node, card.Id, card.Label, sourceSpan: card.SourceSpan);
+                int part = chart.Scene.Part(ScenePartKind.Node, card.Id, card.Label, sourceSpan: card.SourceSpan, ast: AstOf(card));
                 chart.Scene.Area(part, new(left, y), new(left + inner, y + height));
                 chart.Fill(left, y, inner, height, card.Style.Fill.IsDefault ? theme.Background : card.Style.Fill.Paint, radius: 5);
                 // Mermaid 13 outlines a card 1 px wide (diagram-kanban layout/metrics.ts:94); scene widths are drawn a quarter wider.
@@ -194,11 +194,14 @@ internal static partial class KanbanLowering {
     /// <summary>A card's labels at its width, the height of its icon and title, and how far its ticket and person move and grow it.</summary>
     private readonly record struct CardRow(PixelText Title, PixelText? Ticket, PixelText? Person, float Header, float Lift, float PersonTop, float Height);
 
+    /// <summary>One without an id is named by its text, as in Mermaid 13.</summary>
+    private static AstName? AstOf(GraphLayout.Node node) => AstNames.On && node.Id.StartsWith('$') ? new("n:", node.Label) : null;
+
     private static void TicketLink(PixelChart chart, int card, CardDetails info, string template, System.Numerics.Vector2 min, System.Numerics.Vector2 size) {
         const string placeholder = "#TICKET#";
         int at = template.IndexOf(placeholder, StringComparison.Ordinal);
         string url = at < 0 ? template : string.Concat(template.AsSpan(0, at), info.TicketId, template.AsSpan(at + placeholder.Length));
-        int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, info.Ticket!, from: card, sourceSpan: info.TicketSpan);
+        int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, info.Ticket!, from: card, sourceSpan: info.TicketSpan, ast: AstName.None);
         chart.Scene.Area(part, min, min + size);
         chart.Scene.Interactions(part, new SceneLink(url, "_blank") { SourceSpan = info.TicketSpan }, Array.Empty<SceneCallback>(), null, null);
     }

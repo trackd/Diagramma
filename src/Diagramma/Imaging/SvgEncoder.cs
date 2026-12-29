@@ -26,13 +26,6 @@ public readonly record struct SvgOptions {
     /// </summary>
     public string? IdPrefix { get; init; }
     /// <summary>
-    /// Writes Mermaid 13's <c>data-ast</c> ids on a transparent region per part of a pixel scene, mapping what is drawn to
-    /// the source: <c>n:A</c> for node <c>A</c>, <c>s:one</c> for group <c>one</c>, <c>e:A&gt;B</c> and <c>e:A&gt;B#2</c> for
-    /// edges, as Mermaid's <c>output.dataAst</c> does. Mermaid writes them by default and calls them experimental; Diagramma
-    /// draws no element per part, so they are opt-in here and the default output has no region it does not need.
-    /// </summary>
-    public bool DataAst { get; init; }
-    /// <summary>
     /// Writes a pixel scene the way Mermaid 13's default <c>output.cssVariables</c> does, for a host page to re-theme it: a
     /// colour that is one of the scene's <see cref="PixelScene.Theme"/> variables is written <c>var(--mermaid-&lt;name&gt;,#rrggbb)</c> (<c>mainBkg</c>,
     /// <c>nodeBorder</c>, <c>nodeTextColor</c>, <c>lineColor</c>, <c>pie1</c>, <c>cScale0</c>, …), the root has Mermaid's
@@ -80,7 +73,7 @@ internal static class SvgEncoder {
         SvgOptions options = scene.Security?.Apply(svg) ?? svg;
         var writer = new SvgWriter(output, string.IsNullOrEmpty(svg.FontFamily) ? SvgOptions.DefaultFontFamily : svg.FontFamily,
             scene.UseMaxWidth == true, scene.AuthoredTitle, scene.AuthoredDescription,
-            options.DisableInteractions && !options.DataAst && !options.CssVariables || scene.Cells is not null ? null : scene, options.RelativeLinksOnly, raster.Scale,
+            options.DisableInteractions && scene.ClassNames?.AstIds is null && !options.CssVariables || scene.Cells is not null ? null : scene, options.RelativeLinksOnly, raster.Scale,
             options,
             options.CssVariables && scene.Cells is null ? scene : null);
         try {

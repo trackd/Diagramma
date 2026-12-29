@@ -52,10 +52,10 @@ static class WidthCases {
                 try {
                     MermaidDocument document = context.Parse(source);
                     PixelScene? scene = document.HasErrors ? null : MermaidDiagram.Arrange(document,
-                        new PixelLayoutOptions { Theme = theme, Now = Clock.Now, AvailableWidth = width > 0 ? width : null });
+                        new PixelLayoutOptions { Theme = theme, Now = Clock.Now, AvailableWidth = width > 0 ? width : null, DataAst = places });
                     if (scene is null || scene.Cells is not null)
                         continue;
-                    string svg = renderer.RenderSvg(scene, new ImageOptions { Svg = new() { DataAst = places } });
+                    string svg = renderer.RenderSvg(scene);
                     if (drawn.Find(entry => entry.Svg == svg).Widths is { } same)
                         same.Add(width);
                     else

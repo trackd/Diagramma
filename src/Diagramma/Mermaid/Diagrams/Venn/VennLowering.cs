@@ -1,3 +1,4 @@
+using Diagramma.Imaging;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -19,6 +20,8 @@ internal static class VennLowering {
         internal string Label = string.Empty;
         internal string Id = string.Empty;
         internal SourceSpan Span;
+        internal AstName? Ast { get => AstNames.Of(_ast); set => _ast = AstNames.Keep(value); }
+        private int _ast;
         internal double Size;
         internal readonly List<Text> Texts = [];
         internal RgbaColor? Fill, Stroke, Color;
@@ -137,11 +140,19 @@ internal static class VennLowering {
                     foreach (VennMember member in written.Members)
                         id += (id.Length > 0 ? "," : string.Empty) + member.Name.ToString();
                     area.Id = id;
+                    if (AstNames.On && written.IsUnion) {
+                        var names = new List<string>();
+                        foreach (VennMember member in written.Members)
+                            names.Add(member.Name.ToString());
+                        // Mermaid 13 names a union by its sets in the order of their names (diagram-venn parser/ast.ts).
+                        names.Sort(StringComparer.Ordinal);
+                        area.Ast = new("union:", Suffix: string.Join('+', names.ConvertAll(static name => SvgAstIds.Escape(name, "%>@#+"))));
+                    }
                     area.Span = span;
                     LabelWarnings.CheckWritten(document, span, written.Label, written.LabelForm == TextForm.Quoted);
                     area.Label = LabelMarkup.Decode(document, chart, MermaidText.WithoutComments(written.Label), quoted: written.LabelForm == TextForm.Quoted);
                     if (!written.HasLabel && !written.IsUnion)
-                        area.Label = LabelMarkup.Decode(document, chart, id, quoted: VennTable.HasQuotedName(written));
+                        area.Label = LabelMarkup.Decode(document, chart, area.Id, quoted: VennTable.HasQuotedName(written));
                     // As venn.js has it: ten for a set, and less for where more of them meet.
                     area.Size = invalidSize ? 0 : writtenSize ?? (10.0 / (of.Length * of.Length));
                     if (!ValidDiagramLabel(area.Label, literal: true))
@@ -269,7 +280,7 @@ internal static class VennLowering {
 
         // A set's part has its index; unions are over them.
         foreach (Area circle in circles)
-            chart.Scene.Part(ScenePartKind.Group, circle.Id, Told(circle), sourceSpan: circle.Span);
+            chart.Scene.Part(ScenePartKind.Group, circle.Id, Told(circle), sourceSpan: circle.Span, ast: circle.Ast);
         for (int i = 0; i < circles.Length; i++) {
             Vector2[] outline = Circle(at[i], radii[i]);
             Area set = circles[i];
@@ -282,7 +293,7 @@ internal static class VennLowering {
             chart.Scene.Area(i, outline);
         }
         foreach (Area area in areas.Where(static area => !area.IsSet && !area.Implied && area.Size > 0).OrderBy(static area => area.Sets.Length)) {
-            int part = chart.Scene.Part(ScenePartKind.Group, area.Id, Told(area), sourceSpan: area.Span);
+            int part = chart.Scene.Part(ScenePartKind.Group, area.Id, Told(area), sourceSpan: area.Span, ast: area.Ast);
             List<Vector2> overlap = [.. Circle(at[area.Sets[0]], radii[area.Sets[0]])];
             foreach (int other in area.Sets.AsSpan(1))
                 overlap = Clip(overlap, at[other], radii[other]);

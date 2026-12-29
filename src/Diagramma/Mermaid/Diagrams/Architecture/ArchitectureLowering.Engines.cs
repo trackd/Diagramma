@@ -231,7 +231,8 @@ internal static partial class ArchitectureLowering {
         Move(root, shift);
         // A node's part has its index.
         foreach (Node node in nodes)
-            chart.Scene.Part(node.Shape == ShapeKind.Cluster ? ScenePartKind.Group : ScenePartKind.Node, node.Id, node.Label, sourceSpan: node.SourceSpan);
+            chart.Scene.Part(node.Shape == ShapeKind.Cluster ? ScenePartKind.Group : ScenePartKind.Node, node.Id, node.Label, sourceSpan: node.SourceSpan,
+                ast: AstNames.On && node.Shape == ShapeKind.InitialState ? new("junction:", node.Id) : null);
         Paint(chart, root, nodes, true);
         for (int i = 0; i < edges.Count; i++) {
             List<Vector2> route = routes[i].Points!;
@@ -240,7 +241,7 @@ internal static partial class ArchitectureLowering {
             bool reverse = edges[i].FromArrow && !edges[i].Arrow;
             chart.Scene.Line(chart.Scene.Part(ScenePartKind.Edge, string.Empty, edges[i].Label,
                 reverse ? edges[i].To : edges[i].From, reverse ? edges[i].From : edges[i].To,
-                edges[i].FromArrow != edges[i].Arrow, edges[i].SourceSpan), [.. route]);
+                edges[i].FromArrow != edges[i].Arrow, edges[i].SourceSpan, astReversed: reverse), [.. route]);
             // Square corners, whatever the layout (render/edges.ts). archEdgeWidth, 3 unset, in every family (diagram-architecture theme/table.ts).
             int line = chart.Options.Theme?.ArchitectureEdge ?? PixelScene.Foreground;
             int arrow = chart.Options.Theme?.ArchitectureArrow ?? chart.Options.Theme?.ArchitectureEdge ?? PixelScene.Foreground;

@@ -120,6 +120,9 @@ internal sealed partial class PixelGraph {
             PixelText? toText = TerminalText(edge.ToMultiplicity, rich?.ToMultiplicity);
             if (fromText is not null || toText is not null)
                 (_terminalText ??= []).Add(_lines.Count, edge.ReverseRanking ? (toText, fromText) : (fromText, toText));
+            // An edge with an id of its own is named by that, not by its ends.
+            if (AstNames.Told((edges, edgeIndex - 1)) is { } name)
+                AstNames.Tell((this, _lines.Count), name);
             // A relationship keeps the room of both ends, a cardinality or not (diagram-er layout/prepare.ts).
             if (edge.ReverseRanking) {
                 Graph.AddEdge(edge.To, edge.From, size.X, size.Y, edge.Length, orthogonalEnds, _entityLines13 ? (byte)3 : Heads(end, start));
@@ -128,7 +131,8 @@ internal sealed partial class PixelGraph {
             }
             else {
                 Graph.AddEdge(edge.From, edge.To, size.X, size.Y, edge.Length, orthogonalEnds, _entityLines13 ? (byte)3 : Heads(start, end));
-                _lines.Add(new(text, start, end, edge.Dotted, edge.FromMultiplicity, edge.ToMultiplicity) { Style = edgeStyle, HeadColor = edge.HeadColor, EndColor = edge.EndColor, Reversed = edge.FromMarker is not (null or EdgeMarker.None) && end == EdgeMarker.None, Directed = Directed(edge), Label = edge.Label, SourceSpan = edge.SourceSpan });
+                bool backward = edge.FromMarker is not (null or EdgeMarker.None) && end == EdgeMarker.None;
+                _lines.Add(new(text, start, end, edge.Dotted, edge.FromMultiplicity, edge.ToMultiplicity) { Style = edgeStyle, HeadColor = edge.HeadColor, EndColor = edge.EndColor, Reversed = backward, Directed = Directed(edge), Label = edge.Label, SourceSpan = edge.SourceSpan });
                 Graph.SetMarks(_lines.Count - 1, Reach(start), Reach(end));
             }
         }
@@ -414,7 +418,7 @@ internal sealed partial class PixelGraph {
         // State, class, requirement and ER boxes and their groups are outlined in the theme's gradient; a palette slot is in the node's style.
         if (_options.Theme?.Gradient is not null && node.Style.Stroke.IsDefault && (_state13 || (!_options.Theme.ReduxColorSlots || node.Shape == ShapeKind.Cluster) && (_class13 || _requirement13 || _entityLines13)))
             style = style with { Stroke = TextColor.GradientOutline };
-        var box = new Box { Id = node.Id, GridKey = node.GridKey, Label = node.Label, Shape = node.Shape, Style = style, Text = text, Description = description, DescriptionGap = description is null ? 0 : StatePad(8), C4Text = c4Text, Parent = node.Parent, Slash = node.Slash, Tab = node.Tab, EntityGrid = node.EntityGrid, SourceSpan = node.SourceSpan,
+        var box = new Box { Id = node.Id, Ast = node.Ast, GridKey = node.GridKey, Label = node.Label, Shape = node.Shape, Style = style, Text = text, Description = description, DescriptionGap = description is null ? 0 : StatePad(8), C4Text = c4Text, Parent = node.Parent, Slash = node.Slash, Tab = node.Tab, EntityGrid = node.EntityGrid, SourceSpan = node.SourceSpan,
             IconGlyph = node.IconGlyph, IconFace = node.IconFace, IconSize = PixelIcons.Size(node.IconGlyph, node.IconFace, font), IconText = rich?.IconText is { IsEmpty: false } reference ? PixelIcons.Text(reference, _options.Font) : null, FillsFrame = node.Embedded?.FillsFrame == true && node.Style.Fill.IsDefault, OwnFill = OwnFill(node.Style.Fill), OwnColor = !node.Style.Color.IsDefault };
         if (node.Embedded is { } embedded && Mermaid.Parsing.EmbeddedPicture.TryCreate(embedded.Host, embedded.Block, _options, node.Label.Length > 0 ? text : null, out var picture)) {
             box.Picture = picture;

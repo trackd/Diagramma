@@ -76,7 +76,7 @@ internal static partial class SankeyLowering {
                 width = Math.Min(width, (int)Math.Clamp(MathF.Ceiling(available), 1, 16384)); // A wider page leaves the drawing its own width, as in 13.0.0.
             int first = chart.Scene.PartCount;
             foreach (Node node in nodes)
-                chart.Scene.Part(ScenePartKind.Node, string.Empty, Shown(node), sourceSpan: node.Span);
+                chart.Scene.Part(ScenePartKind.Node, string.Empty, Shown(node), sourceSpan: node.Span, ast: AstNames.On ? new("node:", AstNames.Written(node) ?? node.Name) : null);
             foreach (Flow flow in flows)
                 chart.Scene.Part(ScenePartKind.Edge, string.Empty, string.Empty, first + flow.From, first + flow.To, true, sourceSpan: flow.Span);
             ChartView view = ChartView.Draw(new ChartModel { Content = content }, chart, width, height);

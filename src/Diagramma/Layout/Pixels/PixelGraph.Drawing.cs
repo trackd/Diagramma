@@ -58,7 +58,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         // A box's part has its index.
         foreach (Box box in _boxes) {
             string label = box.Label.Length > 0 ? box.Label : box.Shape switch { ShapeKind.InitialState => "start", ShapeKind.FinalState => "end", _ => string.Empty };
-            scene.Part(box.IsNote ? ScenePartKind.Note : box.IsCluster ? ScenePartKind.Group : ScenePartKind.Node, box.Id, label, box.Target, sourceSpan: box.SourceSpan);
+            scene.Part(box.IsNote ? ScenePartKind.Note : box.IsCluster ? ScenePartKind.Group : ScenePartKind.Node, box.Id, label, box.Target, sourceSpan: box.SourceSpan, ast: box.Ast);
         }
         GraphDrawing.Clusters(scene, _boxes, state.Deepest, state.Shift, this);
         if (_usecaseDiagram || AvoidHeaderEdges)
@@ -399,7 +399,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
             if (route.Count == 1)
                 route.Add(route[0]);
             int edgePart = line.OfNote ? -1 : scene.Part(ScenePartKind.Edge, string.Empty, line.Label,
-                line.Reversed ? edge.To : edge.From, line.Reversed ? edge.From : edge.To, line.Directed, line.SourceSpan);
+                line.Reversed ? edge.To : edge.From, line.Reversed ? edge.From : edge.To, line.Directed, line.SourceSpan, ast: AstNames.Told((this, e)) as AstName, astReversed: line.Reversed);
             painter.Hops = hops?[e];
             painter.HiddenByLabels = _hiddenByLabels;
             painter.Weight = line.Style.Width ?? (_requirement13 || _entityLines13 || _class13 || _state13 || _c4Style13 ? null : EdgeWidth);
@@ -462,7 +462,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
         float middle = (start.X + end.X) / 2;
         ReadOnlySpan<Vector2> curve = [start, new(middle, start.Y), new(middle, end.Y), end];
         scene.StrokeBezier(curve, line.Stroke, line.Style.LineWidth(LinePixels), false);
-        int part = scene.Part(ScenePartKind.Edge, string.Empty, line.Label, line.Reversed ? edge.To : edge.From, line.Reversed ? edge.From : edge.To, line.Directed, line.SourceSpan);
+        int part = scene.Part(ScenePartKind.Edge, string.Empty, line.Label, line.Reversed ? edge.To : edge.From, line.Reversed ? edge.From : edge.To, line.Directed, line.SourceSpan, astReversed: line.Reversed);
         scene.Curve(part, curve);
         if (keep)
             Drawn.Add(([start, end], curve.ToArray()));

@@ -225,8 +225,6 @@ Diagramma.Imaging.PngFilter.Unfiltered = 1 -> Diagramma.Imaging.PngFilter
 Diagramma.Imaging.SvgOptions
 Diagramma.Imaging.SvgOptions.CssVariables.get -> bool
 Diagramma.Imaging.SvgOptions.CssVariables.init -> void
-Diagramma.Imaging.SvgOptions.DataAst.get -> bool
-Diagramma.Imaging.SvgOptions.DataAst.init -> void
 Diagramma.Imaging.SvgOptions.DisableInteractions.get -> bool
 Diagramma.Imaging.SvgOptions.DisableInteractions.init -> void
 Diagramma.Imaging.SvgOptions.Equals(Diagramma.Imaging.SvgOptions other) -> bool
@@ -386,6 +384,8 @@ Diagramma.Layout.PixelLayoutOptions.Culture.get -> System.Globalization.CultureI
 Diagramma.Layout.PixelLayoutOptions.Culture.init -> void
 Diagramma.Layout.PixelLayoutOptions.IconResolver.get -> Diagramma.Layout.IDiagramIconResolver?
 Diagramma.Layout.PixelLayoutOptions.IconResolver.init -> void
+Diagramma.Layout.PixelLayoutOptions.DataAst.get -> bool
+Diagramma.Layout.PixelLayoutOptions.DataAst.init -> void
 Diagramma.Layout.PixelLayoutOptions.ImageResolver.get -> Diagramma.Layout.IDiagramImageResolver?
 Diagramma.Layout.PixelLayoutOptions.ImageResolver.init -> void
 Diagramma.Layout.PixelLayoutOptions.ImageLabels.get -> bool

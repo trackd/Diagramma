@@ -90,6 +90,8 @@ internal static partial class TimelineLowering {
                         return document.FailOnce(current.Span, DiagnosticCode.TooManyNodes, Cap.Nodes(chart.Options.MaxNodes, "sections, periods and events", host: true));
                     MermaidLabelText label = MermaidLabelText.ReadDrawn(document, span, markdown, text);
                     periods.Add(new(label.Text, sections.Count - 1, [], current.Span) { Runs = label.Runs });
+                    if (AstNames.On)
+                        AstNames.Tell(current.Span, periods.Count);
                     break;
                 }
                 case SyntaxKind.TimelineEvent: {
@@ -158,8 +160,11 @@ internal static partial class TimelineLowering {
         return widened;
     }
 
-    private static void Put(PixelChart chart, ScenePartKind kind, string text, float x, float top, float width, float height, SourceSpan sourceSpan) =>
-        chart.Scene.Area(chart.Scene.Part(kind, string.Empty, text, sourceSpan: sourceSpan), new(x, top), new(x + width, top + height));
+    /// <summary>A period's place among those written, from 1, for its <c>data-ast</c> name.</summary>
+    private static int Number(in Period period) => AstNames.Told(period.Span) as int? ?? 0;
+
+    private static void Put(PixelChart chart, ScenePartKind kind, string text, float x, float top, float width, float height, SourceSpan sourceSpan, AstName? ast) =>
+        chart.Scene.Area(chart.Scene.Part(kind, string.Empty, text, sourceSpan: sourceSpan, ast: ast), new(x, top), new(x + width, top + height));
 
     private static bool DrawModern(PixelChart chart, string? title, List<PixelTextLine>? titleRuns, List<Section> sections, List<Period> periods,
         bool multicolor, bool down, float leftMargin, float padding) {
@@ -291,7 +296,7 @@ internal static partial class TimelineLowering {
                 continue;
             float span = left[next - 1] + widths[next - 1] - left[first];
             PixelText text = Wrap(sections[s].Text, sections[s].Runs, span - (pad * 2));
-            Put(chart, ScenePartKind.Group, sections[s].Text, left[first], top, span, sectionHeight, sections[s].Span);
+            Put(chart, ScenePartKind.Group, sections[s].Text, left[first], top, span, sectionHeight, sections[s].Span, AstNames.On ? new("sec:", Number: s + 1) : null);
             Box(left[first], top, span, sectionHeight, s, false);
             Text(text, left[first] + (span / 2), LabelTop(top, sectionHeight, text, labelOffset), TextColor(s, false));
         }
@@ -309,13 +314,14 @@ internal static partial class TimelineLowering {
             chart.Scene.FillPolygon([new(center, arrowBottom + connectorWidth), new(center - (2 * connectorWidth), arrowBottom - (5 * connectorWidth)),
                 new(center + (2 * connectorWidth), arrowBottom - (5 * connectorWidth))], ink);
             PixelText text = periods[i].Wrapped!;
-            Put(chart, ScenePartKind.Node, periods[i].Text, left[i], periodTop, widths[i], periodHeight, periods[i].Span);
+            Put(chart, ScenePartKind.Node, periods[i].Text, left[i], periodTop, widths[i], periodHeight, periods[i].Span, AstNames.On ? new("per:", Number: Number(periods[i])) : null);
             Box(left[i], periodTop, widths[i], periodHeight, index, false);
             Text(text, center, LabelTop(periodTop, periodHeight, text, labelOffset), TextColor(index, false));
+            int shown = 0;
             foreach (var item in periods[i].Events) {
                 PixelText block = item.Wrapped!;
                 float height = MathF.Max(50, VirtualHeight(block));
-                Put(chart, ScenePartKind.Node, item.Text, left[i], at, widths[i], height, item.Span);
+                Put(chart, ScenePartKind.Node, item.Text, left[i], at, widths[i], height, item.Span, AstNames.On ? new("ev:", Number: Number(periods[i]), Sub: ++shown) : null);
                 Box(left[i], at, widths[i], height, index, true);
                 Text(block, center, LabelTop(at, height, block, eventOffset), TextColor(index, true));
                 at += height + gap;
@@ -395,7 +401,7 @@ internal static partial class TimelineLowering {
                     (float from, float to, float below) = Group(first, next, owner, at, draw: false);
                     if (draw) {
                         if (owner >= 0 && owner < sections.Count) {
-                            Put(chart, ScenePartKind.Group, sections[owner].Text, from, at, to - from, sectionHeight, sections[owner].Span);
+                            Put(chart, ScenePartKind.Group, sections[owner].Text, from, at, to - from, sectionHeight, sections[owner].Span, AstNames.On ? new("sec:", Number: owner + 1) : null);
                             Box(from, at, to - from, sectionHeight, owner, false);
                             Text(headings[owner], (from + to) / 2, LabelTop(at, sectionHeight, headings[owner], labelOffset), TextColor(owner, false));
                         }
@@ -419,16 +425,17 @@ internal static partial class TimelineLowering {
                     float stack = top;
                     int slot = sections.Count == 0 ? multicolor ? i : 0 : Math.Max(0, owner);
                     if (draw) {
-                        Put(chart, ScenePartKind.Node, periods[i].Text, x, top, wide, periodHeight, periods[i].Span);
+                        Put(chart, ScenePartKind.Node, periods[i].Text, x, top, wide, periodHeight, periods[i].Span, AstNames.On ? new("per:", Number: Number(periods[i])) : null);
                         Box(x, top, wide, periodHeight, slot, false);
                         Text(periods[i].Wrapped!, x + (wide / 2), LabelTop(top, periodHeight, periods[i].Wrapped!, labelOffset), TextColor(slot, false));
                     }
+                    int shown = 0;
                     foreach (Event item in periods[i].Events) {
                         float height = VirtualHeight(item.Wrapped!), width = MathF.Max(eventWidth, item.Wrapped!.Size.X + (2 * pad));
                         float middle = stack + (height / 2), side = axisX + eventGap;
                         (to, held) = (MathF.Max(to, side + width), MathF.Max(held, stack + height));
                         if (draw) {
-                            Put(chart, ScenePartKind.Node, item.Text, side, stack, width, height, item.Span);
+                            Put(chart, ScenePartKind.Node, item.Text, side, stack, width, height, item.Span, AstNames.On ? new("ev:", Number: Number(periods[i]), Sub: ++shown) : null);
                             Box(side, stack, width, height, slot, true);
                             Text(item.Wrapped!, side + (width / 2), LabelTop(stack, height, item.Wrapped!, eventOffset), TextColor(slot, true));
                             chart.Scene.StrokePolyline([new(axisX, middle), new(side, middle)], new RgbaColor(ink), connectorWidth * PixelScene.LinePixel, true, (5, 5));
@@ -558,7 +565,7 @@ internal static partial class TimelineLowering {
                 section = owner;
                 int bar = chart.Color(section);
                 PixelText heading = Label(sections[section].Text, sections[section].Runs, right - margin - (pad * 2), true);
-                Put(chart, ScenePartKind.Group, sections[section].Text, margin, y, right - margin, heading.Size.Y + pad, sections[section].Span);
+                Put(chart, ScenePartKind.Group, sections[section].Text, margin, y, right - margin, heading.Size.Y + pad, sections[section].Span, AstNames.On ? new("sec:", Number: section + 1) : null);
                 chart.Fill(margin, y, right - margin, heading.Size.Y + pad, bar, radius: 4);
                 chart.Block(heading, (margin + right) / 2, y + (pad / 2), GeometryAnchor.Middle, PixelChart.Contrast(bar), LabelDecoration.Bold);
                 y += heading.Size.Y + pad + gap;
@@ -569,15 +576,16 @@ internal static partial class TimelineLowering {
             int color = chart.Color(sections.Count > 0 ? Math.Max(0, owner) : multicolor ? i : 0);
             PixelText text = Label(name, periods[i].Runs, wrap, true);
             float height = text.Size.Y + (pad * 2), stack = y;
-            Put(chart, ScenePartKind.Node, name, margin, y, boxes, height, periodSpan);
+            Put(chart, ScenePartKind.Node, name, margin, y, boxes, height, periodSpan, AstNames.On ? new("per:", Number: Number(periods[i])) : null);
             chart.Fill(margin, y, boxes, height, color, radius: 4);
             chart.Block(text, margin + (boxes / 2), y + pad, GeometryAnchor.Middle, PixelChart.Contrast(color), LabelDecoration.Bold);
             chart.Scene.FillEllipse(new(line, y + (height / 2)), new(chart.Em(0.25f)), PixelScene.Foreground);
+            int shown = 0;
             foreach (var item in items) {
                 PixelText block = Label(item.Text, item.Runs, wrap * 1.6f);
                 float tall = MathF.Max(height, block.Size.Y + (pad * 2));
                 chart.Rule(line, stack + (height / 2), at, stack + (height / 2));
-                Put(chart, ScenePartKind.Node, item.Text, at, stack, events, tall, item.Span);
+                Put(chart, ScenePartKind.Node, item.Text, at, stack, events, tall, item.Span, AstNames.On ? new("ev:", Number: Number(periods[i]), Sub: ++shown) : null);
                 chart.Fill(at, stack, events, tall, color, 60, 4);
                 chart.Block(block, at + pad, stack + ((tall - block.Size.Y) / 2));
                 stack += tall + (gap / 2);

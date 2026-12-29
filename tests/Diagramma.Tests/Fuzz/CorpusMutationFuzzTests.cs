@@ -237,13 +237,13 @@ public sealed class CorpusMutationFuzzTests {
         MermaidDocument document = context.Parse(source);
         if (MermaidDiagram.ArrangeText(document) is { } cells && cells.ToText().AsSpan().IndexOfAny(TerminalControls) is var c0 and >= 0)
             return $"cell control U+{(int)cells.ToText()[c0]:X4}";
-        if (MermaidDiagram.Arrange(document) is { } scene && Draw(scene) is { } problem)
+        if (MermaidDiagram.Arrange(document, new PixelLayoutOptions { DataAst = true }) is { } scene && Draw(scene) is { } problem)
             return problem;
         if (!HasImage(source))
             return null;
         // Image labels on: the resolver sees each label image's URL, which must be one the image check keeps.
         var resolver = new CheckingResolver();
-        if (MermaidDiagram.Arrange(document, new PixelLayoutOptions { ImageLabels = true, ImageResolver = resolver }) is { } images
+        if (MermaidDiagram.Arrange(document, new PixelLayoutOptions { DataAst = true, ImageLabels = true, ImageResolver = resolver }) is { } images
             && Draw(images) is { } imageProblem)
             return imageProblem;
         return resolver.Refused is { } refused ? $"refused image URL reached the resolver: {refused}" : null;
@@ -281,7 +281,7 @@ public sealed class CorpusMutationFuzzTests {
 
     private static string? Draw(PixelScene scene) {
         var renderer = new ImageRenderer();
-        var options = new ImageOptions { Svg = new SvgOptions { DataAst = true, CssVariables = true, IdPrefix = "x\"><script>" } };
+        var options = new ImageOptions { Svg = new SvgOptions { CssVariables = true, IdPrefix = "x\"><script>" } };
         string svg = renderer.RenderSvg(scene, options);
         // Well-formed, and no element or attribute a browser runs: the names are read as XML, so escaped text cannot match.
         using (var reader = XmlReader.Create(new StringReader(svg), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit })) {

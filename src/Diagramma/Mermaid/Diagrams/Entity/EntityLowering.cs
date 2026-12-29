@@ -117,6 +117,13 @@ internal static class EntityLowering {
             return true;
         }
 
+        /// <summary>The name <c>data-ast</c> has where the entity's own is not what is written, as with a style in it.</summary>
+        private static AstName? Written(ReadOnlySpan<char> text, string name) {
+            if (text is ['"', .. var quoted, '"'])
+                text = quoted;
+            return text.SequenceEqual(name) ? null : new("n:", text.ToString());
+        }
+
         internal bool Entity(int row) {
             SourceSpan span = Data<EntityNodeData>(row).Name;
             // Mermaid 13 counts the entities alone (diagram-er parser/model.ts); the subgraphs have as much room again.
@@ -140,7 +147,7 @@ internal static class EntityLowering {
             }
             graphIndex[row] = _nodes.Count;
             int parent = Row(row).Parent;
-            _nodes.Add(new Node(name) { Label = label, Shape = ShapeKind.Entity, SourceSpan = Row(row).Span,
+            _nodes.Add(new Node(name) { Label = label, Shape = ShapeKind.Entity, SourceSpan = Row(row).Span, Ast = AstNames.On ? Written(document.Text(span), name) : null,
                 Parent = Row(parent).Kind == SyntaxKind.EntitySubgraph ? graphIndex[parent] : -1 });
             if (parsed.Runs is { } runs)
                 (_richLabels ??= [])[graphIndex[row]] = runs;

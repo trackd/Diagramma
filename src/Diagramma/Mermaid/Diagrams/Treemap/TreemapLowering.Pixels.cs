@@ -23,7 +23,7 @@ internal static partial class TreemapLowering {
             Node node = nodes[i];
             // An item written without a value is a section, even with nothing in it.
             int part = chart.Scene.Part(entries[i].First >= 0 || entries[i].Value is null ? ScenePartKind.Group : ScenePartKind.Node, node.Id, node.Label,
-                from: node.Parent < 0 ? -1 : firstPart + node.Parent, sourceSpan: node.SourceSpan);
+                from: node.Parent < 0 ? -1 : firstPart + node.Parent, sourceSpan: node.SourceSpan, ast: node.Ast);
             if (firstPart < 0)
                 firstPart = part;
         }

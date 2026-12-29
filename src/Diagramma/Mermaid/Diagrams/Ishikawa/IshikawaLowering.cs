@@ -66,7 +66,11 @@ internal sealed class IshikawaLowering {
             var font = depth == 0 ? chart.Font with { Size = 14 } : chart.Font;
             float wrap = depth == 0 ? 110f * font.Size / 16 : depth == 1 ? float.PositiveInfinity : 144f * font.Size / 16;
             var label = chart.Wrap(text, font, wrap, depth == 0);
-            var cause = new Cause(chart.Scene.Part(ScenePartKind.Node, string.Empty, text, owner?.Part ?? -1, sourceSpan: document.Row(row).Span), label);
+            // Mermaid 13 names a cause by its place among its siblings and theirs (diagram-ishikawa parser/ast.ts).
+            AstName? place = !AstNames.On ? null : owner is null ? new("effect")
+                : chart.Scene.SceneParts[owner.Part].Ast is { Number: > 0 } outer ? new("cause:", outer.Name + outer.Number.ToString(CultureInfo.InvariantCulture) + ".", Number: owner.Causes.Count + 1)
+                : new("cause:", Number: owner.Causes.Count + 1);
+            var cause = new Cause(chart.Scene.Part(ScenePartKind.Node, string.Empty, text, owner?.Part ?? -1, sourceSpan: document.Row(row).Span, ast: place), label);
             causes[row] = (cause, depth);
             owner?.Causes.Add(cause);
             effect ??= cause;

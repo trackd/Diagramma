@@ -95,7 +95,7 @@ internal static partial class BlockLowering {
         var edges = new List<BoundaryEdge>();
         var root = new Group();
         StyleRegistry? styles = null;
-        int spaces = 0;
+        int spaces = 0, unnamed = 0;
         int maximumNodes = Math.Min(chart?.Options.MaxNodes ?? MermaidLimits.MaxNodes, MaxNodes);
         int maximumLabelLength = chart?.Options.MaxLabelLength ?? MermaidLimits.MaxLabelLength;
         SourceSpan keyword = default;
@@ -128,6 +128,8 @@ internal static partial class BlockLowering {
                         return document.FailOnce(current.Span, DiagnosticCode.NestingTooDeep, Cap.Depth(chart?.Options.MaxDepth ?? MermaidLimits.MaxDepth, "Blocks", chart is not null));
                     ref BlockCompositeData data = ref document.Data<BlockCompositeData>(row);
                     int span = Span(document, data.Columns, data.ColumnsValue);
+                    if (data.Id.IsEmpty)
+                        unnamed++;
                     string id = data.Id.IsEmpty ? "$block" + nodes.Count.ToString(CultureInfo.InvariantCulture) : Key(document.Text(data.Id));
                     if (!data.Label.IsEmpty)
                         LabelWarnings.CheckWritten(document, data.Label);
@@ -149,7 +151,9 @@ internal static partial class BlockLowering {
                         break;
                     }
                     ids.Add(id, nodes.Count);
-                    var node = new Node(id) { Shape = ShapeKind.Cluster, Label = label, SourceSpan = current.Span };
+                    var node = new Node(id) { Shape = ShapeKind.Cluster, Label = label, SourceSpan = current.Span,
+                        // Mermaid 13 numbers the blocks without a name and the spaces together (diagram-block parser/builder.ts nextId).
+                        Ast = data.Id.IsEmpty && AstNames.On ? new("block:id-", Number: unnamed) : null };
                     nodes.Add(node);
                     compositeSlots.Add(node, compositeSlots.Count);
                     var item = new Item(node, span) { Children = new() };
@@ -159,6 +163,7 @@ internal static partial class BlockLowering {
                     break;
                 }
                 case SyntaxKind.BlockSpace:
+                    unnamed++;
                     if (++spaces > (maximumNodes - nodes.Count))
                         return document.FailOnce(current.Span, DiagnosticCode.TooManyNodes, Cap.Nodes(maximumNodes, "blocks", maximumNodes < MaxNodes));
                 {

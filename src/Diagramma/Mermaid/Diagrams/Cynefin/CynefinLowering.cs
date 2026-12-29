@@ -8,6 +8,8 @@ namespace Diagramma.Mermaid.Diagrams.Cynefin;
 
 /// <summary>Cynefin diagrams in pixels: four domains around confusion, each with how one acts in it and what is in it, and arrows between them.</summary>
 internal static class CynefinLowering {
+    private static readonly string[] s_itemPrefixes = ["i:complex/", "i:complicated/", "i:clear/", "i:chaotic/", "i:confusion/"];
+
     private readonly record struct Item(PixelText Text, SourceSpan Span, string Whole) {
         internal Vector2 Size => Text.Size;
         internal List<(string Text, float Width)> Lines => Text.Lines;
@@ -64,6 +66,8 @@ internal static class CynefinLowering {
                         return Fail(document, item.LabelSpan, DiagnosticCode.InvalidLabelText);
                     PixelText block = chart.Wrap(text, chart.Em(13));
                     items[(int)item.Owner.Kind].Add(new(block, item.Node.Span, text));
+                    if (AstNames.On)
+                        AstNames.Tell(item.Node.Span, item.LabelForm == TextForm.Plain ? item.Label.ToString() : MermaidText.UnescapeLangium(item.Label, new char[item.Label.Length], lineFeeds: true).ToString());
                     break;
                 }
                 case SyntaxKind.CynefinTransition: {
@@ -228,12 +232,12 @@ internal static class CynefinLowering {
                 Vector2 min = new(padding + (i is 1 or 2 ? width / 2 : 0), originTop + (bottom ? upper : 0));
                 Vector2 dimensions = new(width / 2, bottom ? lower : upper);
                 points[i] = min + new Vector2(width / 4, bottom ? bottomOffset : halfHeight / 2);
-                int group = chart.Scene.Part(ScenePartKind.Group, s_ids[i], showDescriptions ? s_groupText[i] : s_names[i], sourceSpan: domainSpans[i]);
+                int group = chart.Scene.Part(ScenePartKind.Group, s_ids[i], showDescriptions ? s_groupText[i] : s_names[i], sourceSpan: domainSpans[i], ast: AstNames.On && domainSpans[i] is null ? new(null, s_ids[i]) : null);
                 chart.Scene.Area(group, min, min + dimensions);
                 chart.Scene.FillRectangle(min, min + dimensions, 0, new RgbaColor(fills[i], 102));
             }
             points[4] = center;
-            int confusion = chart.Scene.Part(ScenePartKind.Group, "confusion", s_names[4], sourceSpan: domainSpans[4]);
+            int confusion = chart.Scene.Part(ScenePartKind.Group, "confusion", s_names[4], sourceSpan: domainSpans[4], ast: AstNames.On && domainSpans[4] is null ? new(null, "confusion") : null);
             // What each domain says: its name, its way of working and its items, in one block.
             var blocks = new (Vector2 Min, Vector2 Max)[5];
             for (int i = 0; i < 5; i++) {
@@ -309,9 +313,10 @@ internal static class CynefinLowering {
                             lineY += itemLine;
                         }
                     }
-                    string retained = i == 4 && overflowItems is not null && ReferenceEquals(text.Text, texts[4][^1].Text)
-                        ? text.Whole + "\n" + overflowItems : text.Whole;
-                    chart.Scene.Area(chart.Scene.Part(ScenePartKind.Node, string.Empty, retained, sourceSpan: text.Span),
+                    bool overflow = i == 4 && overflowItems is not null && ReferenceEquals(text.Text, texts[4][^1].Text);
+                    string retained = overflow ? text.Whole + "\n" + overflowItems : text.Whole;
+                    chart.Scene.Area(chart.Scene.Part(ScenePartKind.Node, string.Empty, retained, sourceSpan: text.Span,
+                        ast: !overflow && AstNames.Written(text.Span) is { } written ? new(s_itemPrefixes[i], written) : AstName.None),
                         new(left, y), new(left + badgeWidth, y + badgeHeight));
                     blocks[i] = (Vector2.Min(blocks[i].Min, new(left, y)), Vector2.Max(blocks[i].Max, new(left + badgeWidth, y + badgeHeight)));
                     y += badgeHeight + (4 * s);

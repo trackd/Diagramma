@@ -1,6 +1,8 @@
 using Diagramma.Layout;
 using System.Globalization;
 using System.Numerics;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using Diagramma.Imaging;
@@ -268,10 +270,11 @@ public sealed class SvgEncoderTests {
 
     [Fact]
     public void DataAst_NamesWhatIsDrawnAsMermaid13Does() {
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nsubgraph one\nA\nend\nA --> B\nA --> B\nB --> C\nclick C href \"https://example.com\"");
-        string plain = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        const string Source = "flowchart LR\nsubgraph one\nA\nend\nA --> B\nA --> B\nB --> C\nclick C href \"https://example.com\"";
+        PixelScene scene = MermaidDiagram.Arrange(Source, new PixelLayoutOptions { DataAst = true });
+        string plain = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Source), new RasterOptions());
         Assert.DoesNotContain("data-ast", plain, StringComparison.Ordinal);
-        foreach (SvgOptions options in (SvgOptions[])[new() { DataAst = true }, new() { DataAst = true, DisableInteractions = true }]) {
+        foreach (SvgOptions options in (SvgOptions[])[new(), new() { DisableInteractions = true }]) {
             XElement root = Parse(SvgEncoder.EncodeToString(scene, new RasterOptions(), options)).Root!;
             string[] ids = [.. root.Descendants().Select(element => (string?)element.Attribute("data-ast")).OfType<string>().Distinct()];
             Assert.Equal(["e:A>B", "e:A>B#2", "e:B>C", "n:A", "n:B", "n:C", "s:one"], ids.Order(StringComparer.Ordinal));
@@ -279,11 +282,55 @@ public sealed class SvgEncoderTests {
         }
     }
 
+    /// <summary>What Mermaid 13 names that is no part of its own in a scene, by the start of the fixture's name.</summary>
+    private static readonly (string Type, string Ids)[] s_unnamed = [
+        ("", "^(title|st:[0-9]+)$"), ("class", "^m:"), ("entity", "^a:"), ("gantt", "^s:"), ("journey", "^a:"), ("quadrant", "^ax:"), ("xychart", "^[xy]-axis$"),
+        ("railroad", "^rule:.*/"), ("venn", "^text:"), ("wardley", "^(evolve:.*|evolution|annotations)$"),
+    ];
+
+    public static TheoryData<string> DataAstFixtures() {
+        using JsonDocument recorded = RecordedAstIds();
+        return [.. recorded.RootElement.GetProperty("ids").EnumerateObject().Select(static fixture => fixture.Name)];
+    }
+
+    // Written by tools/mermaid-comparison/data-ast-ids.mjs.
+    private static JsonDocument RecordedAstIds() =>
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Conformance", "mermaid13-data-ast.json")));
+
+    private static HashSet<string> AstIds(string source) =>
+        [.. Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DataAst = true }), new RasterOptions())).Descendants()
+            .Select(static element => (string?)element.Attribute("data-ast")).OfType<string>()];
+
+    [Theory]
+    [MemberData(nameof(DataAstFixtures))]
+    public void DataAst_HasMermaid13sIdsInEveryType(string fixture) {
+        using JsonDocument recorded = RecordedAstIds();
+        string[] expected = [.. recorded.RootElement.GetProperty("ids").GetProperty(fixture).EnumerateArray().Select(static id => id.GetString()!)];
+        HashSet<string> actual = AstIds(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Comparison", fixture + ".mmd")));
+        // `[a: first]` is a map of one pair, which has a box of its own; Mermaid 13 reads it as a string (deliberate-differences.json).
+        Assert.Equal(fixture == "yaml-grammar-pairs" ? ["$[0].a", "$[1].b"] : [], actual.Except(expected).Order(StringComparer.Ordinal));
+        Assert.All(expected.Except(actual), id => Assert.Contains(s_unnamed, unnamed => fixture.StartsWith(unnamed.Type, StringComparison.Ordinal) && Regex.IsMatch(id, unnamed.Ids)));
+    }
+
+    // Each id as Mermaid 13 writes it for the same source.
+    [Theory]
+    [InlineData("sequenceDiagram\nbox Team\nparticipant A\nend\nA->>B: x\nA->>B: y\nNote over A: n\nalt a\nB-->>A: z\nend\nrect rgb(1,2,3)\nA->>A: s\nend",
+        "box:1 f:alt#1 m:A>A m:A>B m:A>B#2 m:B>A note:1 p:A p:B st:1")]
+    [InlineData("stateDiagram-v2\n[*] --> A\nA --> [*]\nstate S {\n[*] --> B\n}\nnote right of A : n", "e:A>[*]end e:S/[*]start>B e:[*]start>A n:A n:B n:S/[*]start n:[*]end n:[*]start note:1 s:S")]
+    [InlineData("classDiagram\nA <|-- B\nnamespace N.M {\nclass C\n}\nD --() I", "e:A>B e:D>I i:I n:A n:B n:C n:D s:N.M")]
+    [InlineData("pie\n\"a #amp; b\" : 1\n\"`**c**`\" : 2", "slice:`**c**` slice:a_&amp;_b")]
+    [InlineData("block\nblock\na\nspace\nend\na --> b\na --> b", "block:a block:b block:id-1 edge:a->b edge:a->b@2")]
+    [InlineData("flowchart LR\nsubgraph \"two words\"\nA --> B\nend\nsubgraph one\nC\nend", "e:A>B n:A n:B n:C s:one s:subGraph0")]
+    [InlineData("json\n{\"a\": 1, \"b\": {\"c\": [true]}, \"d e\": 2}", "$ a b b.c b.c[0] [\"d_e\"]")]
+    [InlineData("xychart\nbar [1, 2]\nline [2, 1]", "plot:1 plot:2")]
+    public void DataAst_NamesPartsByTheirType(string source, string expected) =>
+        Assert.Equal(expected.Split(' ').Order(StringComparer.Ordinal), AstIds(source).Select(static id => id.Replace(' ', '_')).Order(StringComparer.Ordinal));
+
     [Fact]
     public void DataAst_PercentEncodesWhatWouldBreakTheId() {
         // A state id may hold %, >, @ and #; Mermaid's AST id encodes them so `>` only joins an edge's ends.
-        PixelScene scene = MermaidDiagram.Arrange("stateDiagram-v2\na%b --> c>d\ne@f --> g#h");
-        XElement root = Parse(SvgEncoder.EncodeToString(scene, new RasterOptions(), new SvgOptions { DataAst = true })).Root!;
+        PixelScene scene = MermaidDiagram.Arrange("stateDiagram-v2\na%b --> c>d\ne@f --> g#h", new PixelLayoutOptions { DataAst = true });
+        XElement root = Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
         string[] ids = [.. root.Descendants().Select(element => (string?)element.Attribute("data-ast")).OfType<string>().Distinct()];
         Assert.Equal(["e:a%25b>c%3Ed", "e:e%40f>g%23h", "n:a%25b", "n:c%3Ed", "n:e%40f", "n:g%23h"], ids.Order(StringComparer.Ordinal));
     }

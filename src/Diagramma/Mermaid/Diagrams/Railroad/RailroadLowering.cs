@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -13,10 +14,15 @@ internal sealed class RailroadLowering {
     private abstract class Piece {
         internal float Width, Up, Down;
 
+        /// <summary>Names its parts by their place in the rule, <c>rule:expr/0/1</c> (diagram-railroad parser/tree.ts).</summary>
+        internal abstract void Name(PixelSceneBuilder scene, string path);
+
         internal abstract void Draw(RailroadLowering on, float x, float y);
     }
 
     private sealed class Station(PixelText text, RailroadElementKind kind, int part, float shift) : Piece {
+        internal override void Name(PixelSceneBuilder scene, string path) => scene.Name(part, new(string.Empty, path));
+
         internal override void Draw(RailroadLowering on, float x, float y) {
             PixelChart chart = on._chart;
             DiagramTheme? theme = chart.Options.Theme;
@@ -63,7 +69,14 @@ internal sealed class RailroadLowering {
         }
     }
 
+    private static void NameAll(List<Piece> pieces, PixelSceneBuilder scene, string path) {
+        for (int i = 0; i < pieces.Count; i++)
+            pieces[i].Name(scene, string.Create(CultureInfo.InvariantCulture, $"{path}/{i}"));
+    }
+
     private sealed class Sequence(List<Piece> pieces) : Piece {
+        internal override void Name(PixelSceneBuilder scene, string path) => NameAll(pieces, scene, path);
+
         internal override void Draw(RailroadLowering on, float x, float y) {
             for (int i = 0; i < pieces.Count; i++) {
                 pieces[i].Draw(on, x, y);
@@ -76,6 +89,8 @@ internal sealed class RailroadLowering {
 
     /// <summary>Pieces one below the other; <paramref name="tracks"/> is how far below the choice's own track each one's is.</summary>
     private sealed class Choice(List<Piece> pieces, float[] tracks) : Piece {
+        internal override void Name(PixelSceneBuilder scene, string path) => NameAll(pieces, scene, path);
+
         /// <summary>
         /// Up to this many pieces each has its whole track, as in Mermaid 13. Those lie on one another, so painting n of them
         /// takes n times the drawing's height; of more, each track leaves the one before it: the same lines, painted once.
@@ -103,6 +118,8 @@ internal sealed class RailroadLowering {
 
     /// <summary>A way around a piece, a way back, or both.</summary>
     private sealed class Loop(Piece piece, bool around, bool back, PixelText? times) : Piece {
+        internal override void Name(PixelSceneBuilder scene, string path) => piece.Name(scene, path + "/0");
+
         internal override void Draw(RailroadLowering on, float x, float y) {
             float r = on._radius, left = x + (r * 2), right = left + piece.Width, end = x + Width;
             float shift = (Width - (r * 4) - piece.Width) / 2;
@@ -184,6 +201,7 @@ internal sealed class RailroadLowering {
     private bool Draw() {
         string? title = null;
         var rules = new List<(int Part, PixelText Name, Piece Track)>();
+        Dictionary<string, int>? named = AstNames.On ? new(StringComparer.Ordinal) : null;
         for (int row = 1; row < _document.NodeCount; row++) {
             if (_document.Row(row).Kind == SyntaxKind.Title) {
                 SourceSpan text = new Title(new SyntaxNode(_document, row)).TextSpan;
@@ -200,6 +218,10 @@ internal sealed class RailroadLowering {
                 int part = _rule;
                 if (Alternatives(rule.Alternatives) is not { } track)
                     return false;
+                if (named is not null) {
+                    int count = ++CollectionsMarshal.GetValueRefOrAddDefault(named, name, out _);
+                    track.Name(_chart.Scene, count == 1 ? $"rule:{name}/0" : string.Create(CultureInfo.InvariantCulture, $"rule:{name}@{count}/0"));
+                }
                 rules.Add((part, _chart.Wrap(name + " =", _font, float.PositiveInfinity, true), track));
             }
         }

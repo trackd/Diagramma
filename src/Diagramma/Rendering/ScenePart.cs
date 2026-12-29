@@ -65,6 +65,75 @@ public sealed class SceneCallback {
     public SourceSpan? SourceSpan { get; internal init; }
 }
 
+/// <summary>
+/// A part's <c>data-ast</c> name: the id's prefix, null for a part without an id, the name as written, what follows it, and up
+/// to two numbers with <paramref name="Join"/> between them, below 0 for none.
+/// </summary>
+internal sealed record AstName(string? Prefix, string Name = "", string Suffix = "", int Number = -1, int Sub = -1, char Join = '.') {
+    /// <summary>A <see cref="Number"/> that is the part's place among those named alike.</summary>
+    internal const int Counted = -2;
+
+    /// <summary>For one of several marks of one statement, such as the bars of a plot or an assigned call's result: the id of an earlier part.</summary>
+    internal static AstName SameAs(int part) => new(null, Number: part);
+    /// <summary>For a part Mermaid 13 draws without an id.</summary>
+    internal static readonly AstName None = new((string?)null);
+}
+
+/// <summary>
+/// The <c>data-ast</c> names of the drawing being arranged, which only <see cref="Layout.PixelLayoutOptions.DataAst"/> asks for. What
+/// is named keeps a number, in room it had, so that a drawing without them allocates nothing for them; what would make a name
+/// first asks whether they are <see cref="On"/>.
+/// </summary>
+internal sealed class AstNames {
+    [ThreadStatic]
+    private static AstNames? t_names;
+
+    private readonly List<AstName> _names = [];
+    private readonly Dictionary<object, object> _facts = [];
+
+    /// <summary>Whether the drawing being arranged on this thread is to have names.</summary>
+    internal static bool On => t_names is not null;
+
+    /// <summary>Starts a drawing, with names or without; returns what <see cref="End"/> goes back to.</summary>
+    internal static AstNames? Begin(bool names) {
+        AstNames? outer = t_names;
+        t_names = names ? new() : null;
+        return outer;
+    }
+
+    internal static void End(AstNames? outer) => t_names = outer;
+
+    /// <summary>Keeps a name and returns its number, 0 for none.</summary>
+    internal static int Keep(AstName? name) {
+        if (name is null || t_names is not { } names)
+            return 0;
+        names._names.Add(name);
+        return names._names.Count;
+    }
+
+    /// <summary>The name of a number.</summary>
+    internal static AstName? Of(int number) => number > 0 && t_names is { } names ? names._names[number - 1] : null;
+
+    /// <summary>Keeps what the name of <paramref name="item"/> needs until its part is made, such as how it is written.</summary>
+    internal static void Tell<T>(T item, object fact) where T : notnull {
+        if (t_names is { } names)
+            names._facts[item] = fact;
+    }
+
+    /// <summary>What <see cref="Tell"/> was told of <paramref name="item"/>, or null.</summary>
+    internal static object? Told<T>(T item) where T : notnull => t_names?._facts.GetValueOrDefault(item);
+
+    /// <summary>How <paramref name="item"/> is written, where <see cref="Tell"/> was told that.</summary>
+    internal static string? Written<T>(T item) where T : notnull => Told(item) as string;
+
+    /// <summary>Counts one more for <paramref name="owner"/>, from 1.</summary>
+    internal static int Next(object owner) {
+        int count = (Told(owner) as int? ?? 0) + 1;
+        Tell(owner, count);
+        return count;
+    }
+}
+
 /// <summary>Something of a diagram that can be pointed at, found by <see cref="PixelScene.HitTest"/>.</summary>
 public sealed record ScenePart {
     internal ScenePart(ScenePartKind kind, string id, string text) => (Kind, Id, Text) = (kind, id, text);
@@ -94,6 +163,12 @@ public sealed record ScenePart {
     public string? Tooltip { get; internal init; }
     /// <summary>The tooltip value's range, excluding quotes, in the Mermaid source.</summary>
     public SourceSpan? TooltipSourceSpan { get; internal init; }
+
+    /// <summary>What Mermaid 13's <c>data-ast</c> calls it, where the type's scheme does not say so from the part itself (<see cref="Imaging.SvgAstIds"/>).</summary>
+    internal AstName? Ast { get => AstNames.Of(_ast); init => _ast = AstNames.Keep(value); }
+    private readonly int _ast;
+    /// <summary>Whether an edge's statement names <see cref="To"/> before <see cref="From"/>, as <c>A &lt;|-- B</c> does.</summary>
+    internal bool AstReversed { get; init; }
 
     /// <summary>One line for what is at an edge's end.</summary>
     internal string Name => Text.Length == 0 || (Id.Length > 0 && Text.Contains('\n', StringComparison.Ordinal)) ? Id : Text.ReplaceLineEndings(" ");
@@ -262,10 +337,13 @@ internal sealed partial class PixelSceneBuilder {
     internal SourceSpan? SourceSpanOf(int part) => _parts[part].SourceSpan;
 
     /// <summary>Names a part. Generated dollar-prefixed ids are hidden unless the lowering identifies them as authored.</summary>
-    internal int Part(ScenePartKind kind, string id, string text, int from = -1, int to = -1, bool directed = false, SourceSpan? sourceSpan = null, bool authoredId = false) {
-        _parts.Add(new(kind, !authoredId && id.StartsWith('$') ? string.Empty : id, text) { From = from, To = to, Directed = directed, SourceSpan = sourceSpan });
+    internal int Part(ScenePartKind kind, string id, string text, int from = -1, int to = -1, bool directed = false, SourceSpan? sourceSpan = null, bool authoredId = false,
+        AstName? ast = null, bool astReversed = false) {
+        _parts.Add(new(kind, !authoredId && id.StartsWith('$') ? string.Empty : id, text) { From = from, To = to, Directed = directed, SourceSpan = sourceSpan, Ast = ast, AstReversed = astReversed });
         return _parts.Count - 1;
     }
+
+    internal void Name(int part, AstName ast) => _parts[part] = _parts[part] with { Ast = ast };
 
     internal void Interactions(int part, SceneLink? link, IReadOnlyList<SceneCallback> callbacks, string? tooltip, SourceSpan? tooltipSpan) =>
         _parts[part] = _parts[part] with { Link = link, Callbacks = callbacks, Tooltip = tooltip, TooltipSourceSpan = tooltipSpan };

@@ -1,5 +1,7 @@
 using System.Buffers;
+using System.Globalization;
 using System.Numerics;
+using Diagramma.Imaging;
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
 using static Diagramma.Mermaid.Parsing.StyleDirectives;
@@ -583,6 +585,30 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     private string Id(int row) {
         ref FlowchartNodeData data = ref Data<FlowchartNodeData>(row);
         return data.GeneratedId ?? _document.Text(data.Id).ToString();
+    }
+
+    /// <summary>The name <c>data-ast</c> has for a subgraph, null for a node's own id: one with only a title is <c>subGraph0</c>, by its <c>end</c>.</summary>
+    private AstName? AstOf(int row) {
+        if (!AstNames.On || _document.Row(row).Kind != SyntaxKind.FlowchartSubgraph)
+            return null;
+        ref FlowchartNodeData data = ref Data<FlowchartNodeData>(row);
+        ReadOnlySpan<char> id = _document.Text(data.Id);
+        if ((data.LabelForm & FlowchartLabelFlags.Quoted) != 0 && id is ['`', .. var inside, '`'])
+            id = inside;
+        return data.GeneratedId is null && (id.IsEmpty || !IsAgentflow && (id.IndexOfAny(' ', '\t') >= 0 || IsBlankAfter(data))) ? new("s:", "subGraph", Suffix: string.Create(CultureInfo.InvariantCulture, $"{Math.Max(data.CloseOrder - 1, 0)}")) : new("s:", data.GeneratedId ?? id.ToString());
+    }
+
+    // `subgraph title   `: v12 reads the blanks after a lone word as part of a title, which then is no id.
+    private bool IsBlankAfter(in FlowchartNodeData data) =>
+        (data.LabelForm & FlowchartLabelFlags.Quoted) == 0 && data.Id.End < _document.SourceText.Length && _document.SourceText[data.Id.End] is ' ' or '\t'
+            && _document.SourceText[data.Id.End..].TrimStart(" \t") is [] or ['\n' or '\r', ..];
+
+    /// <summary>The name of an edge that is drawn to a collapsed subgraph: it stays that of the nodes written. Null for the others.</summary>
+    private AstName? AstOfEdge(int row) {
+        ref FlowchartEdgeData data = ref Data<FlowchartEdgeData>(row);
+        if (!AstNames.On || _boxes[_boxOf[data.From]].Row == data.From && _boxes[_boxOf[data.To]].Row == data.To)
+            return null;
+        return new("e:", Suffix: SvgAstIds.Escape(Id(data.From), SvgAstScheme.Reserved) + ">" + SvgAstIds.Escape(Id(data.To), SvgAstScheme.Reserved));
     }
 
     private bool AddBox(int row, List<string>? classes) {
@@ -1177,7 +1203,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         Titles.Drop();
         // A box's part has its index.
         foreach (Box box in _boxes)
-            scene.Part(box.IsCluster ? ScenePartKind.Group : ScenePartKind.Node, Data<FlowchartNodeData>(box.Row).GeneratedId ?? _document.Text(Data<FlowchartNodeData>(box.Row).Id).ToString(), box.Label, sourceSpan: _document.Row(box.Row).Span);
+            scene.Part(box.IsCluster ? ScenePartKind.Group : ScenePartKind.Node, Id(box.Row), box.Label, sourceSpan: _document.Row(box.Row).Span, ast: AstOf(box.Row));
         if (_agentflowSettings is not null) {
             var rows = new int[_boxes.Count];
             for (int i = 0; i < rows.Length; i++)
@@ -1223,7 +1249,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
             }
             bool invisible = _lines[e].Stroke == FlowchartEdgeStroke.Invisible;
             int part = invisible && _lines[e].Text is null ? -1
-                : scene.Part(ScenePartKind.Edge, _lines[e].Id, _lines[e].Label, edge.From, edge.To, _lines[e].Start != _lines[e].End, _document.Row(EdgeRow(e)).Span);
+                : scene.Part(ScenePartKind.Edge, _lines[e].Id, _lines[e].Label, edge.From, edge.To, _lines[e].Start != _lines[e].End, _document.Row(EdgeRow(e)).Span, ast: AstOfEdge(EdgeRow(e)));
             if (_lines[e].Text is { } written)
                 labels.Area(part, Graph.Edges[e].Label + shift, written.Size + GraphDrawing.LabelFramePadding(_options.Font.Size / 16));
             if (invisible) {

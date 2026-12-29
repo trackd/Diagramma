@@ -372,6 +372,9 @@ internal sealed class SequencePixelLowering {
     /// <summary>Reads a container's children in source order, because a block's end is an item of its own.</summary>
     private bool Walk(int parent) {
         for (int row = Row(parent).FirstChild; row >= 0; row = Row(row).NextSibling) {
+            // Mermaid 13 numbers the statements without a name of their own.
+            if (AstNames.On && Row(row).Kind is not (SyntaxKind.SequenceParticipant or SyntaxKind.SequenceMessage or SyntaxKind.SequenceNote or SyntaxKind.SequenceBlock or SyntaxKind.SequenceBox))
+                AstNames.Next(this);
             bool ok = Row(row).Kind switch {
                 SyntaxKind.SequenceParticipant => Declared(row),
                 SyntaxKind.SequenceAutonumber => Autonumber(row),
@@ -563,6 +566,9 @@ internal sealed class SequencePixelLowering {
             return false;
         string keyword = Frame.KeywordFor(data.Block);
         var frame = new Frame { SourceSpan = Row(row).Span, Kind = data.Block, Label = label, LabelSpan = data.Label, PartText = label is null ? keyword : string.Concat(keyword, " ", labelText), Depth = _depth, Fill = rect ? RectFill(data.Label) : null };
+        if (AstNames.On)
+            AstNames.Tell(frame, rect ? AstNames.Next(this).ToString(CultureInfo.InvariantCulture)
+                : data.Block == SequenceBlockKind.Par && _document.Text(Row(row).Span).StartsWith("par_over", StringComparison.OrdinalIgnoreCase) ? "par_over" : frame.Keyword);
         _frames.Add(frame);
         _items.Add(new Item { Kind = ItemKind.Open, Frame = frame });
         _depth++;
@@ -1342,7 +1348,7 @@ internal sealed class SequencePixelLowering {
             (float left, float right) = GroupSpan(g);
             if (left > right)
                 continue;
-            int part = scene.Part(ScenePartKind.Group, string.Empty, _groups[g].Text?.Whole ?? string.Empty, sourceSpan: _groups[g].SourceSpan);
+            int part = scene.Part(ScenePartKind.Group, string.Empty, _groups[g].Text?.Whole ?? string.Empty, sourceSpan: _groups[g].SourceSpan, ast: AstNames.On ? new("box:", Number: g + 1) : null);
             float groupTop = state.MarginY + state.TitleHeight + state.GroupTopOffset;
             float groupBottom = GroupBottom(state);
             scene.Area(part, new(left, groupTop), new(right, groupBottom));
@@ -1358,7 +1364,8 @@ internal sealed class SequencePixelLowering {
                 scene.FillRectangle(new(frame.Left, frame.Top), new(frame.Right, frame.Bottom), 0, fill);
         }
         foreach (Frame frame in _frames)
-            scene.Area(scene.Part(ScenePartKind.Group, string.Empty, frame.PartText, sourceSpan: frame.SourceSpan), new(frame.Left, frame.Top), new(frame.Right, frame.Bottom));
+            scene.Area(scene.Part(ScenePartKind.Group, string.Empty, frame.PartText, sourceSpan: frame.SourceSpan,
+                ast: AstNames.Written(frame) is not { } written ? null : frame.IsRect ? new("st:", written) : new("f:", written, "#", AstName.Counted)), new(frame.Left, frame.Top), new(frame.Right, frame.Bottom));
         for (int i = 0; i < _columns.Count; i++) {
             Column column = _columns[i];
             float start = column.HeadY - (column.Size.Y / 2) + LifelineOffset(column);
@@ -1846,7 +1853,7 @@ internal sealed class SequencePixelLowering {
         float side = item.IsSelf ? 1 : MathF.Sign(to.X - from.X);
         Vector2 fromAt = from, toAt = to;
         string label = item.Number is { } number ? number + ". " + (item.Text?.Whole ?? string.Empty) : item.Text?.Whole ?? string.Empty;
-        int part = scene.Part(ScenePartKind.Edge, string.Empty, label, item.Reverse && !item.Both ? item.To : item.From, item.Reverse && !item.Both ? item.From : item.To, !item.Both, item.SourceSpan);
+        int part = scene.Part(ScenePartKind.Edge, string.Empty, label, item.Reverse && !item.Both ? item.To : item.From, item.Reverse && !item.Both ? item.From : item.To, !item.Both, item.SourceSpan, astReversed: item.Reverse && !item.Both);
         if (item.IsSelf && SquareSelf)
             scene.Line(part, from, new(SquareRight(item, from, to), from.Y), new(SquareRight(item, from, to), to.Y), to);
         else if (!item.IsSelf)

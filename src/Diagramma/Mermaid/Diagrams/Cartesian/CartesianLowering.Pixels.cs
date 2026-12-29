@@ -71,7 +71,7 @@ internal static partial class CartesianLowering {
                 // A singleton has no line segment, so retain one visible value mark.
                 Marker = (item.Kind != SeriesKind.Line || item.Values.Length != 1) ? ChartMarker.None : ChartMarker.Automatic,
             };
-            int group = chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Name ?? string.Empty, sourceSpan: document.Row(item.SourceRow).Span);
+            int group = chart.Scene.Part(ScenePartKind.Group, string.Empty, item.Name ?? string.Empty, sourceSpan: document.Row(item.SourceRow).Span, ast: AstNames.On ? new("plot:", Number: model.Parts.Series.Count + 1) : null);
             model.Parts.Series.Add((group, chart.Scene.PartCount));
             int point = 0;
             for (int child = document.Row(item.SourceRow).FirstChild; child >= 0; child = document.Row(child).NextSibling) {
@@ -82,7 +82,8 @@ internal static partial class CartesianLowering {
                     if (!Label(document, label.TextSpan, caption, chart.Options.MaxLabelLength, true))
                         return false;
                 }
-                int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, caption ?? item.Name ?? string.Empty, from: group, sourceSpan: document.Row(child).Span);
+                int part = chart.Scene.Part(ScenePartKind.Node, string.Empty, caption ?? item.Name ?? string.Empty, from: group, sourceSpan: document.Row(child).Span,
+                    ast: !AstNames.On ? null : item.Kind == SeriesKind.Bar || item.Values.Length == 1 ? AstName.SameAs(group) : AstName.None);
                 if (!string.IsNullOrEmpty(caption) && point < item.Values.Length) {
                     double position = categorical && !historic ? point : x.Span[point];
                     model.Annotations.Add(new(position, item.Values.Span[point], caption));

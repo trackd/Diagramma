@@ -1066,7 +1066,7 @@
         },
         {
           "output": "`data-ast` ids",
-          "ruling": "Opt-in through `SvgOptions.DataAst`. Diagramma draws no element per part, so the ids go on a transparent region per part; writing them by default would add those regions to every SVG. The ids themselves (`n:A`, `s:one`, `e:A>B`, `#2` for parallel edges, `%`, `>`, `@` and `#` percent-encoded) are Mermaid's.",
+          "ruling": "Opt-in through `PixelLayoutOptions.DataAst`. Diagramma draws no element per part, so the ids go on a transparent region per part; writing them by default would add those regions to every SVG. The ids are Mermaid's for every type (`n:A`, `s:one`, `e:A>B#2`, `p:A`, `m:A>B`, `slice:Dogs`, …), compared over the comparison fixtures by `SvgEncoderTests`. What is no part of its own in a scene has none: titles, axes, class members, entity attributes, Gantt sections, a journey task's people, the sections of a sequence block, the groupings of a railroad rule, the texts in a Venn set, Wardley evolve arrows, stages and annotation lists, and invisible links. An item the source declares twice keeps the id of its first declaration.",
           "mermaid": "writes `data-ast` on drawn elements by default (`output.dataAst`, experimental)"
         },
         {

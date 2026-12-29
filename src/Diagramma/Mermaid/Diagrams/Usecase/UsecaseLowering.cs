@@ -188,6 +188,7 @@ internal sealed class UsecaseLowering {
                     _ => symbol.Rectangle ? ShapeKind.Rectangle : PixelShapes.Ellipse,
                 },
                 Style = style with { StrokeWidth = outline },
+                Ast = !AstNames.On ? null : symbol.Kind switch { Kind.Actor => new("actor:", symbol.Id), Kind.Json => new("json:", symbol.Id), _ => null },
                 Table = symbol.Rows,
                 Slash = symbol.Business,
                 Tab = symbol.Kind == Kind.Boundary && symbol.Type == "package",
@@ -557,6 +558,8 @@ internal sealed class UsecaseLowering {
             _ => default,
         }).Merge(styles.Resolve(relation.IdSpan.IsEmpty ? string.Empty : relation.Id.ToString()));
         bool dotted = !association && relation.Kind != UsecaseRelationKind.Generalization;
+        if (AstNames.On && !relation.IdSpan.IsEmpty)
+            AstNames.Tell((edges, edges.Count), new AstName("rel:", relation.Id.ToString()));
         edges.Add(new Edge(ends[0], ends[1], label!, false, dotted) {
             FromMarker = Marker(relation.FromEnd),
             ToMarker = relation.Kind == UsecaseRelationKind.Generalization ? EdgeMarker.Triangle : Marker(relation.ToEnd),

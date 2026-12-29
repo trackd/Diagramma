@@ -108,7 +108,8 @@ internal static partial class TreemapLowering {
                     // A row may sit as deep as the limit under a top one, and no deeper (core limits checkDepth).
                     if (depth > (chart?.Options.MaxDepth ?? MaxDepth))
                         return document.FailOnce(current.Span, DiagnosticCode.NestingTooDeep, Cap.Depth(chart?.Options.MaxDepth ?? MaxDepth, "Items", chart is not null));
-                    var node = new Node("$tree" + nodes.Count) { Label = label, Parent = data.ParentOrdinal, SourceSpan = current.Span };
+                    var node = new Node("$tree" + nodes.Count) { Label = label, Parent = data.ParentOrdinal, SourceSpan = current.Span,
+                        Ast = !AstNames.On || document.Text(data.Label).SequenceEqual(label) ? null : new("node:", document.Text(data.Label).ToString()) };
                     if (!data.Class.IsEmpty)
                         node.Classes = [document.Text(data.Class).ToString()];
                     int index = entries.Count;

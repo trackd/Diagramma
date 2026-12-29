@@ -92,15 +92,14 @@ public sealed class DiagrammaEngine : Engine {
         if (scene is null || document.HasErrors) throw Fail(document);
         return new RenderOutput(_renderer.RenderSvg(scene), 0, null, []);
     }
-    private static readonly Diagramma.Imaging.ImageOptions Marked = new() { Svg = new() { DataAst = true } };
-    public override string? RenderMarked(string source) => _renderer.RenderSvg(Arrange(source), Marked);
+    public override string? RenderMarked(string source) => _renderer.RenderSvg(Arrange(source, Options with { DataAst = true }));
     public override bool HasPng => true;
     public override PngOutput RenderPng(string source) => EncodePng(Arrange(source));
     /// <summary>Source to the arranged scene: parse and layout, shared by the SVG and the PNG.</summary>
-    public Diagramma.Rendering.PixelScene Arrange(string source) {
+    public Diagramma.Rendering.PixelScene Arrange(string source, Diagramma.Layout.PixelLayoutOptions? options = null) {
         using var document = _context.Parse(source);
         if (document.HasErrors) throw Fail(document);
-        var scene = Diagramma.Mermaid.MermaidDiagram.Arrange(document, Options);
+        var scene = Diagramma.Mermaid.MermaidDiagram.Arrange(document, options ?? Options);
         if (scene is null || document.HasErrors) throw Fail(document);
         return scene;
     }

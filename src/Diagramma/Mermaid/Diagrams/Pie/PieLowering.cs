@@ -78,6 +78,7 @@ internal static partial class PieLowering {
                         styled.Add(runs);
                     }
                     slices.Add((label, data.Number, current.Span));
+                    AstNames.Tell(current.Span, key);
                     break;
                 }
             }

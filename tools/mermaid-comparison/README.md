@@ -188,6 +188,9 @@ of the matrix comes from these inputs, so edit them, never the matrix. Without
 `--write` it fails when the committed file is stale, and so does
 `support-matrix.test.mjs`.
 
+`data-ast-ids.mjs` records the `data-ast` ids Mermaid 13 writes for the comparison
+fixtures, which `SvgEncoderTests` compares with those of `PixelLayoutOptions.DataAst`.
+
 ### Meaning comparison
 
 `meaning-corpus.mjs` checks that a diagram means the same in both renderers
