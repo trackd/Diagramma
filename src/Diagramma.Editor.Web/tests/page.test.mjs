@@ -27,11 +27,11 @@ it('the colours lie exactly under the letters, with tabs, wide letters and long 
     const at = await site.open(), { page } = at;
     const text = `flowchart LR\n\ta["漢字 und \u{1F680} é"] --> b["${'long '.repeat(80)}"]\n${'  c --> d\n'.repeat(300)}`;
     await at.write(text);
-    await page.evaluate(() => document.getElementById('source').scrollTo(0, 0));
+    await page.evaluate(() => inside.getElementById('source').scrollTo(0, 0));
     await page.waitForSelector('.ink [data-line="1"]');
     const same = await page.evaluate(() => {
         // The pane's own scroll size says how wide its longest line is: as wide as the coloured one with the space before it.
-        const area = document.getElementById('source'), row = document.querySelector('.ink [data-line="1"]'), range = document.createRange();
+        const area = inside.getElementById('source'), row = inside.querySelector('.ink [data-line="1"]'), range = document.createRange();
         range.selectNodeContents(row);
         return [range.getBoundingClientRect().width + 4, area.scrollWidth, area.scrollHeight, area.value.split('\n').length];
     });
@@ -47,7 +47,7 @@ it('a mistake is marked at its place, listed, and keeps the last good drawing', 
     assert.ok(await page.locator('#stage.is-stale').count());
     await at.at('Alpha');
     await page.locator('.problem').first().click();
-    const line = await page.evaluate(() => { const s = document.getElementById('source'); return s.value.slice(0, s.selectionStart).split('\n').length; });
+    const line = await page.evaluate(() => { const s = inside.getElementById('source'); return s.value.slice(0, s.selectionStart).split('\n').length; });
     assert.equal(line, 3);
     await at.write(flow);
     assert.equal(await page.locator('#problems').isVisible(), false);
@@ -56,11 +56,11 @@ it('a mistake is marked at its place, listed, and keeps the last good drawing', 
 });
 
 it('each template of every type draws without a remark', async () => {
-    const index = JSON.parse(await readFile(`${root}wwwroot/templates/index.json`, 'utf8')), wrong = [];
+    const index = JSON.parse(await readFile(`${root}wwwroot/element/templates/index.json`, 'utf8')), wrong = [];
     const at = await site.open(), { page } = at;
     for (const { file, type } of index.templates) {
-        const source = await readFile(`${root}wwwroot/templates/${file}`, 'utf8');
-        const answer = await page.evaluate(async text => (await import('./engine.mjs')).render(text), source);
+        const source = await readFile(`${root}wwwroot/element/templates/${file}`, 'utf8');
+        const answer = await page.evaluate(async text => document.querySelector('diagramma-editor').engine.render(text), source);
         if (!answer.svg || answer.type !== type || answer.diagnostics.length) wrong.push(`${file}: ${answer.type} ${answer.diagnostics.map(d => d.message)}`);
     }
     assert.deepEqual(wrong, []);
@@ -78,7 +78,7 @@ it('the gallery finds, filters, draws and opens a template as a new draft', asyn
     await page.locator('.type', { hasText: 'Gantt' }).click();
     assert.equal(await page.locator('.card').count(), 3);
     await page.locator('.card').first().click();
-    await page.waitForFunction(() => document.getElementById('source').value.startsWith('gantt'));
+    await page.waitForFunction(() => inside.getElementById('source').value.startsWith('gantt'));
     await at.drawn();
     await page.click('#drafts');
     assert.equal(await page.locator('.draft-row').count(), 2);
@@ -101,7 +101,7 @@ it('a link holds the diagram and opens beside the reader’s own', async () => {
     await other.page.waitForTimeout(350);
     await other.page.goto('about:blank');
     await other.page.goto(link.href);
-    await other.page.waitForFunction(wanted => document.getElementById('source')?.value === wanted, text);
+    await other.page.waitForFunction(wanted => inside.getElementById('source')?.value === wanted, text);
     assert.equal(new URL(other.page.url()).hash, '');
     await other.page.click('#drafts');
     assert.equal(await other.page.locator('.draft-row').count(), 2);
@@ -135,7 +135,7 @@ it('every export gives a file', async () => {
     const text = await file('Terminal text');
     assert.match(String(text.data), /[─│][^]*Alpha|Alpha[^]*[─│]/);
     await page.getByRole('radio', { name: 'ASCII' }).check();
-    await page.waitForFunction(() => /\+-/.test(document.querySelector('#export-panel pre').textContent) && !/[─│]/.test(document.querySelector('#export-panel pre').textContent));
+    await page.waitForFunction(() => /\+-/.test(inside.querySelector('#export-panel pre').textContent) && !/[─│]/.test(inside.querySelector('#export-panel pre').textContent));
     await page.locator('#export-kinds').getByRole('tab', { name: 'Terminal picture' }).click();
     for (const [name, begin] of [['Sixel', '\x1bP'], ['Kitty', '\x1b_G'], ['iTerm2', '\x1b]1337']]) {
         await page.getByRole('radio', { name }).check();
@@ -144,7 +144,7 @@ it('every export gives a file', async () => {
     }
     assert.equal(String((await file('Mermaid')).data), flow);
     await page.locator('#export-kinds').getByRole('tab', { name: 'Link' }).click();
-    await page.waitForFunction(() => document.querySelector('.link-text').value.includes('#d='));
+    await page.waitForFunction(() => inside.querySelector('.link-text').value.includes('#d='));
     await at.close();
 });
 
@@ -164,10 +164,10 @@ it('C# with colours', async () => {
 it('theme, look and direction are written into the source, and undone', async () => {
     const at = await site.open({ source: flow }), { page } = at;
     await page.selectOption('#direction', 'TB');
-    await page.waitForFunction(() => /flowchart T[BD]/.test(document.getElementById('source').value));
+    await page.waitForFunction(() => /flowchart T[BD]/.test(inside.getElementById('source').value));
     await at.drawn();
     await page.selectOption('#theme', 'forest');
-    await page.waitForFunction(() => /theme: forest/.test(document.getElementById('source').value));
+    await page.waitForFunction(() => /theme: forest/.test(inside.getElementById('source').value));
     await at.drawn();
     assert.equal(await page.inputValue('#theme'), 'forest');
     await page.click('#undo');
@@ -208,7 +208,7 @@ it('find counts and moves on', async () => {
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('#find-count').innerText(), '2 of 2');
     await page.keyboard.press('Escape');
-    assert.equal(await page.evaluate(() => { const s = document.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), 'two');
+    assert.equal(await page.evaluate(() => { const s = inside.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), 'two');
     await at.close();
 });
 
@@ -254,12 +254,12 @@ it('every control has a name, and text has a contrast of 4.5 in light and dark',
             const rgb = color => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = color; canvas.fillRect(0, 0, 1, 1); return [...canvas.getImageData(0, 0, 1, 1).data]; };
             const light = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
             const behind = node => { for (; node; node = node.parentElement) { const c = rgb(getComputedStyle(node).backgroundColor); if (c[3] > 200) return c; } return [255, 255, 255, 255]; };
-            for (const node of document.querySelectorAll('button, input, select, textarea, [role=separator]')) {
+            for (const node of inside.querySelectorAll('button, input, select, textarea, [role=separator]')) {
                 if (!node.checkVisibility()) continue;
                 const name = node.getAttribute('aria-label') || node.labels?.[0]?.textContent || node.textContent;
                 if (!name.trim()) out.push(`No name: ${node.outerHTML.slice(0, 120)}`);
             }
-            for (const node of document.querySelectorAll('.bar *, .code-pane *, .foot *, .details *, .palette *')) {
+            for (const node of inside.querySelectorAll('.bar *, .code-pane *, .foot *, .details *, .palette *')) {
                 if (!node.checkVisibility({ visibilityProperty: true }) || node.closest(':disabled, .hidden-text, select:disabled') || ![...node.childNodes].some(c => c.nodeType === 3 && c.data.trim()) || node.matches('option, textarea#source, optgroup')) continue;
                 const a = light(rgb(getComputedStyle(node).color)), b = light(behind(node)), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
                 if (ratio < 4.5) out.push(`${ratio.toFixed(2)}: ${node.className} ${node.textContent.slice(0, 30)}`);

@@ -27,6 +27,9 @@ async function serve() {
     return { url, stop() { try { process.kill(-child.pid); } catch { /* It has ended. */ } } };
 }
 
+/** What docs/guide/editor.md asks of a page, and nothing more. */
+export const strictPolicy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self'; img-src blob:; base-uri 'none'; form-action 'none'";
+
 export async function start() {
     const server = await serve(), browser = await playwright().chromium.launch();
     return {
@@ -39,6 +42,8 @@ export async function start() {
             page.on('console', message => { if (['error', 'warning'].includes(message.type())) wrong.push(message.text()); });
             page.on('pageerror', error => wrong.push(error.message));
             page.on('request', request => { if (!/^(?:blob|data):/.test(request.url()) && new URL(request.url()).origin !== new URL(server.url).origin) wrong.push(`Request to ${request.url()}`); });
+            // What the tests look up in the page is in the editor's shadow root.
+            await page.addInitScript(() => Object.defineProperty(window, 'inside', { get: () => document.querySelector('diagramma-editor').shadowRoot }));
             if (options.before) await page.addInitScript(options.before);
             await page.goto(`${server.url}${process.env.EDITOR_WASM ? '' : '?dev'}${hash}`);
             await page.waitForSelector('html[data-ready]');
@@ -47,10 +52,10 @@ export async function start() {
                 source: () => page.inputValue('#source'),
                 async write(text) { await page.fill('#source', text); await it.drawn(); },
                 /** Until the drawing is of the text as it is now. */
-                async drawn() { await page.waitForFunction(() => document.documentElement.dataset.drawn === String(document.getElementById('source').value.length) && !document.documentElement.dataset.busy); },
+                async drawn() { await page.evaluate(() => document.querySelector('diagramma-editor').settled()); },
                 /** The middle of a drawn text, in the page's pixels. */
                 at: text => page.evaluate(wanted => {
-                    const node = [...document.querySelector('.drawing-holder').shadowRoot.querySelectorAll('text')].find(t => t.textContent.trim() === wanted);
+                    const node = [...inside.querySelector('.drawing-holder').shadowRoot.querySelectorAll('text')].find(t => t.textContent.trim() === wanted);
                     if (!node) throw new Error(`Nothing drawn says ${wanted}`);
                     const box = node.getBoundingClientRect();
                     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -63,6 +68,36 @@ export async function start() {
             };
             if (source !== null) await it.write(source);
             return it;
+        },
+        /** Another page that holds the element: `body` is its HTML; `policy` what it allows. `window.ready` is there when the element is. */
+        async embed(body, { policy = strictPolicy, css = '', also = null, before = null } = {}) {
+            const context = await browser.newContext({ viewport: { width: 1360, height: 820 } });
+            const page = await context.newPage(), wrong = [];
+            page.setDefaultTimeout(process.env.EDITOR_WASM ? 20_000 : 6000);
+            page.on('console', message => { if (['error', 'warning'].includes(message.type())) wrong.push(message.text()); });
+            page.on('pageerror', error => wrong.push(error.message));
+            await page.route('**/host.html', route => route.fulfill({
+                contentType: 'text/html; charset=utf-8', headers: { 'Content-Security-Policy': policy },
+                body: `<!DOCTYPE html><html lang="en"><head><title>Host</title><link rel="stylesheet" href="host.css"><script type="module" src="host.mjs"></script></head><body>${body}</body></html>`,
+            }));
+            await page.route('**/host.css', route => route.fulfill({ contentType: 'text/css', body: css }));
+            await page.route('**/host.mjs', route => route.fulfill({
+                contentType: 'text/javascript', body: `import { Engine } from './element/diagramma-editor.mjs';
+const call = ${process.env.EDITOR_WASM ? 'null' : "async (name, args) => { const answer = await fetch(`./engine/${name}`, { method: 'POST', body: JSON.stringify(args) }); return name === 'png' ? new Uint8Array(await answer.arrayBuffer()) : answer.text(); }"};
+window.prepare = editor => { if (call) editor.engine = new Engine({ call }); return editor; };
+window.events = [];
+for (const editor of document.querySelectorAll('diagramma-editor')) {
+    prepare(editor);
+    for (const name of ['change', 'diagnostics', 'elementselect', 'codewidth']) editor.addEventListener(name, event => events.push({ name, id: editor.id, detail: event.detail }));
+}
+await Promise.all([...document.querySelectorAll('diagramma-editor')].map(editor => editor.settled()));
+window.ready = true;`,
+            }));
+            if (also) await context.route(also[0], async route => route.fulfill({ response: await route.fetch({ url: also[1](route.request().url()) }) }));
+            if (before) await page.addInitScript(before);
+            await page.goto(`${server.url}host.html`);
+            await page.waitForFunction(() => window.ready);
+            return { page, wrong, async close() { await context.close(); if (wrong.length) throw new Error(wrong.join('\n')); } };
         },
         async stop() { await browser.close(); server.stop(); },
     };

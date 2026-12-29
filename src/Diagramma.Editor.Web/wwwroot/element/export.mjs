@@ -1,40 +1,44 @@
 // Taking the diagram away: pictures, terminal text and pictures, Mermaid, C# and a link.
-import { $, closeButtons, copy, h, save, toast } from './dom.mjs';
-import * as engine from './engine.mjs';
+import { closeButtons, h } from './dom.mjs';
 import { StaleError } from './engine.mjs';
 import { csharp } from './highlight.mjs';
 import { icon } from './icons.mjs';
-import { toLink } from './share.mjs';
 
 const kinds = [['svg', 'SVG', 'Sharp at any size'], ['png', 'PNG', 'For documents and chat'], ['text', 'Terminal text', 'Drawn with letters'], ['terminal', 'Terminal picture', 'Sixel, Kitty, iTerm2'],
     ['mermaid', 'Mermaid', 'The source'], ['csharp', 'C#', 'The same with the builders'], ['link', 'Link', 'Holds the whole diagram']];
 const protocols = [['sixel', 'Sixel', 'six'], ['kitty', 'Kitty', 'kitty'], ['iterm2', 'iTerm2', 'iterm2']];
 
 export class ExportDialog {
-    #dialog = $('export-dialog'); #kind = 'svg'; #state; #turn = 0; #urls = [];
+    #shell; #$; #dialog; #kinds = kinds; #kind = 'svg'; #state; #turn = 0; #urls = [];
     #png = { scale: 2, background: 'theme' }; #text = { width: 100, ascii: false }; #protocol = 'sixel';
 
-    /** `state()` gives {source, svg, name, broken}. */
-    constructor(state) {
+    /** `state()` gives {source, svg, name, broken, engine, toLink}; without `toLink` there is no link to take. */
+    constructor(shell, state) {
+        this.#shell = shell;
+        this.#$ = shell.$;
+        this.#dialog = shell.$('export-dialog');
         this.#state = state;
         closeButtons(this.#dialog);
         this.#dialog.addEventListener('close', () => { this.#turn++; this.#free(); });
-        const tabs = $('export-kinds');
-        tabs.replaceChildren(...kinds.map(([id, name, about]) => h('button', { type: 'button', role: 'tab', id: `export-${id}`, 'aria-controls': 'export-panel', onclick: () => this.#show(id) }, h('strong', {}, name), h('span', { class: 'faint' }, about))));
+        const tabs = this.#$('export-kinds');
         tabs.addEventListener('keydown', event => {
             const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
             if (!step) return;
             event.preventDefault();
-            const next = (kinds.findIndex(k => k[0] === this.#kind) + step + kinds.length) % kinds.length;
-            this.#show(kinds[next][0]);
+            const next = (this.#kinds.findIndex(k => k[0] === this.#kind) + step + this.#kinds.length) % this.#kinds.length;
+            this.#show(this.#kinds[next][0]);
             tabs.children[next].focus();
         });
     }
 
     open(kind = this.#kind) {
+        const { toLink } = this.#state();
+        this.#kinds = kinds.filter(([id]) => id !== 'link' || toLink);
+        if (!this.#kinds.some(([id]) => id === kind)) kind = 'svg';
+        this.#$('export-kinds').replaceChildren(...this.#kinds.map(([id, name, about]) => h('button', { type: 'button', role: 'tab', id: `export-${id}`, 'aria-controls': 'export-panel', onclick: () => this.#show(id) }, h('strong', {}, name), h('span', { class: 'faint' }, about))));
         if (!this.#dialog.open) this.#dialog.showModal();
         this.#show(kind);
-        $(`export-${this.#kind}`).focus();
+        this.#$(`export-${this.#kind}`).focus();
     }
 
     #free() { this.#urls.splice(0).forEach(url => URL.revokeObjectURL(url)); }
@@ -43,12 +47,12 @@ export class ExportDialog {
         this.#kind = kind;
         this.#turn++;
         this.#free();
-        for (const node of $('export-kinds').children) {
+        for (const node of this.#$('export-kinds').children) {
             const here = node.id === `export-${kind}`;
             node.setAttribute('aria-selected', String(here));
             node.tabIndex = here ? 0 : -1;
         }
-        const panel = $('export-panel');
+        const panel = this.#$('export-panel');
         panel.setAttribute('aria-labelledby', `export-${kind}`);
         const state = this.#state();
         if (state.broken && !['mermaid', 'link'].includes(kind)) {
@@ -82,7 +86,7 @@ export class ExportDialog {
 
     _svg(panel, state) {
         panel.replaceChildren(h('div', { class: 'preview' }, this.#picture(state.svg, 'image/svg+xml')),
-            this.#actions(this.#button('download', 'Save SVG', () => save(this.#file(state, 'svg'), state.svg, 'image/svg+xml'), true), this.#button('copy', 'Copy the markup', () => copy(state.svg, 'SVG copied'))));
+            this.#actions(this.#button('download', 'Save SVG', () => this.#shell.save(this.#file(state, 'svg'), state.svg, 'image/svg+xml'), true), this.#button('copy', 'Copy the markup', () => this.#shell.copy(state.svg, 'SVG copied'))));
     }
 
     _png(panel, state) {
@@ -92,7 +96,7 @@ export class ExportDialog {
             const turn = ++this.#turn;
             bytes = null;
             this.#fill(preview, turn, async () => {
-                const got = await engine.png(state.source, this.#png.scale, this.#png.background);
+                const got = await state.engine.png(state.source, this.#png.scale, this.#png.background);
                 if (!got.length) throw new Error('the picture would be too large. Choose a smaller size.');
                 if (turn === this.#turn) {
                     bytes = got;
@@ -104,16 +108,16 @@ export class ExportDialog {
                 return this.#picture(got, 'image/png');
             });
         };
-        const ready = async action => { if (bytes) await action(bytes); else toast('One moment, the picture is not ready yet.'); };
+        const ready = async action => { if (bytes) await action(bytes); else this.#shell.toast('One moment, the picture is not ready yet.'); };
         panel.replaceChildren(h('div', { class: 'options' }, this.#choice('Size', [[1, '1x'], [2, '2x'], [3, '3x'], [4, '4x']], this.#png.scale, value => { this.#png.scale = value; draw(); }),
             this.#choice('Background', [['theme', 'Page'], ['transparent', 'None']], this.#png.background, value => { this.#png.background = value; draw(); }), size), preview,
-        this.#actions(this.#button('download', 'Save PNG', () => ready(data => save(this.#file(state, 'png'), data, 'image/png')), true),
+        this.#actions(this.#button('download', 'Save PNG', () => ready(data => this.#shell.save(this.#file(state, 'png'), data, 'image/png')), true),
             this.#button('copy', 'Copy the picture', () => ready(async data => {
                 try {
                     await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([data], { type: 'image/png' }) })]);
-                    toast('Picture copied');
+                    this.#shell.toast('Picture copied');
                 } catch {
-                    toast('The browser does not let the page copy pictures. Save the file instead.', true);
+                    this.#shell.toast('The browser does not let the page copy pictures. Save the file instead.', true);
                 }
             }))));
         draw();
@@ -123,39 +127,39 @@ export class ExportDialog {
         const preview = h('pre', { class: 'preview terminal', tabindex: '0', 'aria-label': 'Terminal text' });
         const width = h('input', { type: 'range', min: '40', max: '200', step: '5', value: String(this.#text.width) }), shown = h('output', {}, `${this.#text.width} columns`);
         const draw = () => this.#fill(preview, ++this.#turn, async () => {
-            const text = await engine.text(state.source, this.#text.width, this.#text.ascii);
+            const text = await state.engine.text(state.source, this.#text.width, this.#text.ascii, { key: this });
             return text || 'The drawing does not fit in this width.';
         });
         width.addEventListener('input', () => { this.#text.width = Number(width.value); shown.textContent = `${width.value} columns`; draw(); });
         panel.replaceChildren(h('div', { class: 'options' }, this.#choice('Letters', [[false, 'Unicode'], [true, 'ASCII']], this.#text.ascii, value => { this.#text.ascii = value; draw(); }), h('label', { class: 'range' }, 'Width', width, shown)), preview,
-            this.#actions(this.#button('copy', 'Copy', () => copy(preview.textContent, 'Text copied'), true), this.#button('download', 'Save as a file', () => save(this.#file(state, 'txt'), preview.textContent, 'text/plain'))));
+            this.#actions(this.#button('copy', 'Copy', () => this.#shell.copy(preview.textContent, 'Text copied'), true), this.#button('download', 'Save as a file', () => this.#shell.save(this.#file(state, 'txt'), preview.textContent, 'text/plain'))));
         draw();
     }
 
     _terminal(panel, state) {
         const get = async action => {
             const [, name, ending] = protocols.find(p => p[0] === this.#protocol);
-            const sequence = await engine.terminal(state.source, this.#protocol);
-            if (sequence) action(sequence, name, ending); else toast('The picture would be too large for a terminal.', true);
+            const sequence = await state.engine.terminal(state.source, this.#protocol);
+            if (sequence) action(sequence, name, ending); else this.#shell.toast('The picture would be too large for a terminal.', true);
         };
         panel.replaceChildren(h('div', { class: 'options' }, this.#choice('Terminal', protocols.map(([id, name]) => [id, name]), this.#protocol, value => { this.#protocol = value; })),
             h('p', {}, 'The file holds the picture as the terminal reads it. Print it in a terminal that shows pictures:'), h('pre', { class: 'preview terminal short' }, `cat ${this.#file(state, 'six')}`),
             h('p', { class: 'faint' }, 'Sixel works in Windows Terminal, foot, WezTerm and others. Kitty works in kitty, Ghostty and WezTerm. iTerm2 works in iTerm2 and WezTerm.'),
-            this.#actions(this.#button('download', 'Save as a file', () => get((data, name, ending) => save(this.#file(state, ending), data, 'application/octet-stream')), true), this.#button('copy', 'Copy the sequence', () => get((data, name) => copy(data, `${name} sequence copied`)))));
+            this.#actions(this.#button('download', 'Save as a file', () => get((data, name, ending) => this.#shell.save(this.#file(state, ending), data, 'application/octet-stream')), true), this.#button('copy', 'Copy the sequence', () => get((data, name) => this.#shell.copy(data, `${name} sequence copied`)))));
     }
 
     _mermaid(panel, state) {
         panel.replaceChildren(h('pre', { class: 'preview code-preview', tabindex: '0', 'aria-label': 'Mermaid source' }, state.source),
-            this.#actions(this.#button('copy', 'Copy', () => copy(state.source, 'Mermaid copied'), true), this.#button('text', 'Copy for Markdown', () => copy(`\`\`\`mermaid\n${state.source.trimEnd()}\n\`\`\`\n`, 'Markdown copied')),
-                this.#button('download', 'Save as .mmd', () => save(this.#file(state, 'mmd'), state.source, 'text/plain'))));
+            this.#actions(this.#button('copy', 'Copy', () => this.#shell.copy(state.source, 'Mermaid copied'), true), this.#button('text', 'Copy for Markdown', () => this.#shell.copy(`\`\`\`mermaid\n${state.source.trimEnd()}\n\`\`\`\n`, 'Markdown copied')),
+                this.#button('download', 'Save as .mmd', () => this.#shell.save(this.#file(state, 'mmd'), state.source, 'text/plain'))));
     }
 
     _csharp(panel, state, turn) {
         const preview = h('pre', { class: 'preview code-preview', tabindex: '0', 'aria-label': 'C# code' }), notes = h('div', {});
         let code = '';
-        panel.replaceChildren(preview, notes, this.#actions(this.#button('copy', 'Copy', () => code && copy(code, 'C# copied'), true), this.#button('download', 'Save as .cs', () => code && save(this.#file(state, 'cs'), code, 'text/plain'))));
+        panel.replaceChildren(preview, notes, this.#actions(this.#button('copy', 'Copy', () => code && this.#shell.copy(code, 'C# copied'), true), this.#button('download', 'Save as .cs', () => code && this.#shell.save(this.#file(state, 'cs'), code, 'text/plain'))));
         this.#fill(preview, turn, async () => {
-            const answer = await engine.csharp(state.source);
+            const answer = await state.engine.csharp(state.source);
             code = answer.code ?? '';
             const list = [answer.notes ?? []].flat().filter(Boolean);
             if (list.length && turn === this.#turn) notes.replaceChildren(h('div', { class: 'notice' }, h('strong', {}, 'Good to know'), h('ul', {}, list.map(note => h('li', {}, note)))));
@@ -166,10 +170,10 @@ export class ExportDialog {
     _link(panel, state, turn) {
         const field = h('textarea', { class: 'link-text', readonly: true, rows: '5', 'aria-label': 'Link' });
         panel.replaceChildren(h('p', {}, 'The link holds the whole diagram, after the # sign. Browsers do not send that part to a server, so only people who have the link can read it.'), field, h('div', { class: 'faint', id: 'link-size' }),
-            this.#actions(this.#button('copy', 'Copy the link', () => copy(field.value, 'Link copied'), true)));
+            this.#actions(this.#button('copy', 'Copy the link', () => this.#shell.copy(field.value, 'Link copied'), true)));
         this.#fill(h('div'), turn, async () => {
-            field.value = await toLink(state.source);
-            $('link-size').textContent = `${field.value.length.toLocaleString('en')} characters${field.value.length > 8000 ? '. Some chat apps cut links this long; send the Mermaid file instead.' : ''}`;
+            field.value = await state.toLink(state.source);
+            this.#$('link-size').textContent = `${field.value.length.toLocaleString('en')} characters${field.value.length > 8000 ? '. Some chat apps cut links this long; send the Mermaid file instead.' : ''}`;
             return [];
         });
     }

@@ -33,7 +33,7 @@ for (const [type, one] of Object.entries(types)) {
         await page.locator('.palette-item').first().click();
         await page.locator('.rename').fill('Delta');
         await page.keyboard.press('Enter');
-        await page.waitForFunction(() => /Delta/.test(document.getElementById('source').value));
+        await page.waitForFunction(() => /Delta/.test(inside.getElementById('source').value));
         await at.drawn();
         assert.match(await at.source(), /%% kept/);
         await page.keyboard.press('Control+z');
@@ -47,7 +47,7 @@ for (const [type, one] of Object.entries(types)) {
         const at = await open(), { page } = at;
         const hover = async () => { const p = await at.at(one.b); await page.mouse.move(p.x, p.y); };
         await at.drag(await handle(page, { hover }), await at.at(one.c));
-        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        await page.waitForFunction(old => inside.getElementById('source').value !== old, one.source);
         await at.drawn();
         const line = (await at.source()).split('\n').find(l => l.includes(type === 'flowchart' ? 'b' : one.b) && l.includes(type === 'flowchart' ? 'c' : one.c) && /--|->/.test(l));
         assert.ok(line, await at.source());
@@ -59,7 +59,7 @@ for (const [type, one] of Object.entries(types)) {
         await at.doubleClick(one.a);
         await page.locator('.rename').fill('Omega');
         await page.keyboard.press('Enter');
-        await page.waitForFunction(() => /Omega/.test(document.getElementById('source').value));
+        await page.waitForFunction(() => /Omega/.test(inside.getElementById('source').value));
         await at.drawn();
         await at.at('Omega');
         assert.match(await at.source(), /%% kept/);
@@ -71,7 +71,7 @@ for (const [type, one] of Object.entries(types)) {
         await at.click(one.b);
         await page.locator('#tools .tool').first().click();
         await page.locator('.shape-menu').getByRole('menuitemradio', { name: one.kind, exact: true }).click();
-        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        await page.waitForFunction(old => inside.getElementById('source').value !== old, one.source);
         assert.match(await at.source(), one.kindText);
         await at.drawn();
         await at.close();
@@ -84,12 +84,12 @@ for (const [type, one] of Object.entries(types)) {
         await page.locator('.link-list button').first().click();
         await page.locator('#tools .tool').first().click();
         await page.locator('.line-menu').getByRole('menuitemradio', { name: one.line, exact: true }).click();
-        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        await page.waitForFunction(old => inside.getElementById('source').value !== old, one.source);
         assert.match(await at.source(), one.lineText);
         await at.drawn();
         const before = await at.source();
         await page.locator('#tools').getByRole('button', { name: 'Turn around' }).click();
-        await page.waitForFunction(old => document.getElementById('source').value !== old, before);
+        await page.waitForFunction(old => inside.getElementById('source').value !== old, before);
         await at.drawn();
         await at.close();
     });
@@ -98,7 +98,7 @@ for (const [type, one] of Object.entries(types)) {
         const at = await open(), { page } = at;
         await at.click(one.b);
         await page.locator('#tools').getByRole('button', { name: 'Delete' }).click();
-        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        await page.waitForFunction(old => inside.getElementById('source').value !== old, one.source);
         await at.drawn();
         await assert.rejects(at.at(one.b));
         await page.keyboard.press('Control+z');
@@ -106,7 +106,7 @@ for (const [type, one] of Object.entries(types)) {
         assert.equal(await at.source(), one.source);
         await at.click(one.c);
         await page.keyboard.press('Delete');
-        await page.waitForFunction(old => document.getElementById('source').value !== old, one.source);
+        await page.waitForFunction(old => inside.getElementById('source').value !== old, one.source);
         await at.drawn();
         await assert.rejects(at.at(one.c));
         await at.close();
@@ -116,17 +116,17 @@ for (const [type, one] of Object.entries(types)) {
         const at = await open(), { page } = at;
         await page.focus('#stage');
         await page.keyboard.press('ArrowRight');
-        await page.waitForFunction(() => document.querySelector('.marks .selected'));
+        await page.waitForFunction(() => inside.querySelector('.marks .selected'));
         await page.keyboard.press('Enter');
         await page.locator('.rename').fill('Sigma');
         await page.keyboard.press('Enter');
-        await page.waitForFunction(() => /Sigma/.test(document.getElementById('source').value));
+        await page.waitForFunction(() => /Sigma/.test(inside.getElementById('source').value));
         await at.drawn();
-        const count = await page.evaluate(() => document.getElementById('source').value.length);
+        const count = await page.evaluate(() => inside.getElementById('source').value.length);
         await page.keyboard.press('Tab');
         await page.locator('.rename').fill('Theta');
         await page.keyboard.press('Enter');
-        await page.waitForFunction(() => /Theta/.test(document.getElementById('source').value));
+        await page.waitForFunction(() => /Theta/.test(inside.getElementById('source').value));
         await at.drawn();
         assert.ok((await at.source()).length > count);
         await page.keyboard.press('Escape');
@@ -140,12 +140,12 @@ it('flowchart: colour, group and a shape dropped on an element', async () => {
     await at.click('Alpha');
     await page.getByRole('button', { name: 'Colour' }).click();
     await page.getByRole('menuitem', { name: 'Green', exact: true }).click();
-    await page.waitForFunction(() => /#d3f2d9/i.test(document.getElementById('source').value));
+    await page.waitForFunction(() => /#d3f2d9/i.test(inside.getElementById('source').value));
     await at.drawn();
     await page.locator('#tools').getByRole('button', { name: 'Group' }).click();
     await page.getByPlaceholder('New group').fill('Front');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => /subgraph[^]*Front[^]*end/.test(document.getElementById('source').value));
+    await page.waitForFunction(() => /subgraph[^]*Front[^]*end/.test(inside.getElementById('source').value));
     await at.drawn();
     await page.keyboard.press('Control+z');
     await at.drawn();
@@ -154,7 +154,7 @@ it('flowchart: colour, group and a shape dropped on an element', async () => {
     await at.drag({ x: box.x + 15, y: box.y + 12 }, await at.at('Gamma'));
     await page.locator('.rename').fill('Store');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => /Store/.test(document.getElementById('source').value));
+    await page.waitForFunction(() => /Store/.test(inside.getElementById('source').value));
     await at.drawn();
     assert.match(await at.source(), /c --> \w+/);
     await at.close();
@@ -167,17 +167,17 @@ it('sequence: a message is put where it is dropped', { skip: only && !only.inclu
     await at.drag({ x: alpha.x, y }, { x: beta.x, y: y + 2 });
     await page.locator('.rename').fill('Between');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => /One\n[^\n]*Between\n[^\n]*Two/.test(document.getElementById('source').value));
+    await page.waitForFunction(() => /One\n[^\n]*Between\n[^\n]*Two/.test(inside.getElementById('source').value));
     await at.close();
 });
 
 it('a click in the drawing marks the code, and the caret in the code marks the drawing', async () => {
     const at = await site.open({ source: types.flowchart.source }), { page } = at;
     await at.click('Beta');
-    assert.equal(await page.evaluate(() => { const s = document.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), 'b[Beta]');
+    assert.equal(await page.evaluate(() => { const s = inside.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), 'b[Beta]');
     await page.locator('#source').focus();
-    await page.evaluate(() => document.getElementById('source').setSelectionRange(29, 29));
-    await page.waitForFunction(() => document.querySelector('#details textarea')?.value === 'Alpha');
+    await page.evaluate(() => inside.getElementById('source').setSelectionRange(29, 29));
+    await page.waitForFunction(() => inside.querySelector('#details textarea')?.value === 'Alpha');
     await at.close();
 });
 
@@ -186,6 +186,6 @@ it('a type that is changed in its text says so, and a click finds the text', asy
     assert.equal(await page.locator('#palette').isVisible(), false);
     assert.match(await page.locator('#status').innerText(), /in the code/);
     await at.click('Pears');
-    assert.match(await page.evaluate(() => { const s = document.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), /Pears/);
+    assert.match(await page.evaluate(() => { const s = inside.getElementById('source'); return s.value.slice(s.selectionStart, s.selectionEnd); }), /Pears/);
     await at.close();
 });

@@ -7,122 +7,18 @@
   <meta name="description" content="Write a Mermaid diagram, see it at once, change it with the mouse and take it with you. Nothing leaves your browser.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="page.css">
   <script type="module" src="app.mjs"></script>
 </head>
 <body>
-  <a class="skip" href="#source">Go to the code</a>
-  <header class="bar">
-    <h1 class="brand"><img src="icon.svg" width="22" height="22" alt=""><span>Diagramma</span></h1>
-    <button id="drafts" class="quiet draft-name" aria-haspopup="menu" title="Your diagrams"><span id="draft-name">Untitled</span><svg data-icon="down"></svg></button>
-    <button id="new" class="quiet" title="New diagram"><svg data-icon="plus"></svg><span class="word">New</span></button>
-    <button id="templates" class="quiet" title="Templates"><svg data-icon="grid"></svg><span class="word">Templates</span></button>
-    <span class="space"></span>
-    <button id="style-open" class="quiet" aria-expanded="false" aria-controls="style" title="Theme, look, layout"><svg data-icon="palette"></svg><span class="word">Style</span></button>
-    <div id="style" class="style" role="group" aria-label="Style of the diagram">
-      <label>Theme <select id="theme" data-config="theme"></select></label>
-      <label>Look <select id="look" data-config="look"></select></label>
-      <label>Layout <select id="layout" data-config="layout"></select></label>
-      <label>Direction <select id="direction"></select></label>
-    </div>
-    <button id="share" class="quiet" title="Copy a link that holds the diagram"><svg data-icon="link"></svg><span class="word">Share</span></button>
-    <button id="export" class="main" title="Export"><svg data-icon="download"></svg><span class="word">Export</span></button>
-    <button id="help" class="quiet only-icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg data-icon="keyboard"></svg></button>
-  </header>
-  <div class="tabs" role="tablist" aria-label="What to show">
-    <button role="tab" id="tab-code" aria-controls="code-pane" aria-selected="false" tabindex="-1">Code</button>
-    <button role="tab" id="tab-drawing" aria-controls="drawing-pane" aria-selected="true">Drawing</button>
-  </div>
-  <main id="work" class="work" data-tab="drawing">
-    <section id="code-pane" class="code-pane" aria-label="Code">
-      <div class="pane-head">
-        <span class="pane-title">Mermaid</span>
-        <span id="saved" class="faint"></span>
-        <span class="space"></span>
-        <button id="undo" class="quiet only-icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><svg data-icon="undo"></svg></button>
-        <button id="redo" class="quiet only-icon" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled><svg data-icon="redo"></svg></button>
-        <button id="find-open" class="quiet only-icon" aria-label="Find" title="Find (Ctrl+F)"><svg data-icon="search"></svg></button>
-      </div>
-      <form id="find" class="find" role="search" hidden>
-        <input id="find-text" type="text" aria-label="Find in the code" placeholder="Find" autocomplete="off" spellcheck="false">
-        <output id="find-count" class="faint"></output>
-        <button type="button" id="find-before" class="quiet only-icon" aria-label="Previous"><svg data-icon="up"></svg></button>
-        <button type="submit" class="quiet only-icon" aria-label="Next"><svg data-icon="down"></svg></button>
-        <button type="button" id="find-close" class="quiet only-icon" aria-label="Close find"><svg data-icon="close"></svg></button>
-      </form>
-      <div id="code" class="code">
-        <div class="gutter" aria-hidden="true"><div class="gutter-lines"></div></div>
-        <div class="paper">
-          <div class="ink" aria-hidden="true"><div class="ink-lines"></div></div>
-          <textarea id="source" aria-label="Mermaid source" aria-describedby="source-hint" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
-        </div>
-        <div class="code-tip" role="tooltip" hidden></div>
-      </div>
-      <p id="source-hint" class="hidden-text">Tab indents. Press Escape and then Tab to leave the code.</p>
-      <details id="problems" class="problems" hidden>
-        <summary><span id="problem-count"></span></summary>
-        <ol id="problem-list"></ol>
-      </details>
-    </section>
-    <div id="split" class="split" role="separator" aria-orientation="vertical" aria-label="Width of the code" aria-valuemin="20" aria-valuemax="75" aria-valuenow="38" tabindex="0"></div>
-    <section id="drawing-pane" class="drawing-pane" aria-label="Drawing">
-      <div id="palette" class="palette" role="toolbar" aria-label="Add to the diagram" aria-orientation="vertical" hidden></div>
-      <div id="stage" class="stage" tabindex="0" role="application" aria-label="Drawing" aria-describedby="stage-hint">
-        <div class="drawing-holder"></div>
-        <svg class="marks" aria-hidden="true"></svg>
-        <div id="handles"></div>
-        <div id="tools" class="tools" role="toolbar" aria-label="Selected element" hidden></div>
-        <p id="empty" class="empty" hidden></p>
-      </div>
-      <p id="stage-hint" class="hidden-text">Arrow keys move between elements, Enter renames, Tab adds a connected element, Delete deletes, Escape lets go.</p>
-      <aside id="details" class="details" aria-label="Selected element" hidden></aside>
-      <div class="foot">
-        <span id="status" class="status"></span>
-        <span class="space"></span>
-        <div class="zoom" role="group" aria-label="Zoom">
-          <button id="zoom-out" class="quiet only-icon" aria-label="Zoom out" title="Zoom out (-)"><svg data-icon="minus"></svg></button>
-          <button id="zoom-full" class="quiet zoom-value" title="Full size (0)" aria-label="Full size">100%</button>
-          <button id="zoom-in" class="quiet only-icon" aria-label="Zoom in" title="Zoom in (+)"><svg data-icon="plus"></svg></button>
-          <button id="zoom-fit" class="quiet only-icon" aria-label="Fit the drawing" title="Fit (1)"><svg data-icon="fit"></svg></button>
-        </div>
-      </div>
-    </section>
+  <a id="skip" class="skip" href="#editor">Go to the code</a>
+  <main>
+    <diagramma-editor id="editor">
+      <h1 slot="start" class="brand"><img src="icon.svg" width="22" height="22" alt=""><span>Diagramma</span></h1>
+      <button slot="start" id="drafts" class="draft-name" aria-haspopup="menu" title="Your diagrams"><span id="draft-name">Untitled</span><svg data-icon="down"></svg></button>
+      <button slot="start" id="new" title="New diagram"><svg data-icon="plus"></svg><span class="word">New</span></button>
+      <span slot="code" id="saved"></span>
+    </diagramma-editor>
   </main>
-  <div id="menu" class="menu" hidden></div>
-  <div id="say" class="hidden-text" role="status"></div>
-  <div id="toast" class="toast" role="status" hidden></div>
-
-  <dialog id="gallery" class="gallery" aria-labelledby="gallery-title">
-    <div class="dialog-head">
-      <h2 id="gallery-title">Templates</h2>
-      <input id="gallery-search" type="search" placeholder="Search" aria-label="Search templates" autocomplete="off">
-      <button class="quiet only-icon" data-close aria-label="Close"><svg data-icon="close"></svg></button>
-    </div>
-    <div class="gallery-body">
-      <div id="gallery-types" class="gallery-types" role="group" aria-label="Type"></div>
-      <div id="gallery-list" class="gallery-list" role="list" aria-label="Templates"></div>
-    </div>
-  </dialog>
-
-  <dialog id="export-dialog" class="export" aria-labelledby="export-title">
-    <div class="dialog-head">
-      <h2 id="export-title">Export</h2>
-      <span class="space"></span>
-      <button class="quiet only-icon" data-close aria-label="Close"><svg data-icon="close"></svg></button>
-    </div>
-    <div class="export-body">
-      <div id="export-kinds" class="export-kinds" role="tablist" aria-label="Format" aria-orientation="vertical"></div>
-      <div id="export-panel" class="export-panel" role="tabpanel"></div>
-    </div>
-  </dialog>
-
-  <dialog id="keys" class="keys" aria-labelledby="keys-title">
-    <div class="dialog-head">
-      <h2 id="keys-title">Keyboard shortcuts</h2>
-      <span class="space"></span>
-      <button class="quiet only-icon" data-close aria-label="Close"><svg data-icon="close"></svg></button>
-    </div>
-    <div id="keys-list" class="keys-list"></div>
-  </dialog>
 </body>
 </html>

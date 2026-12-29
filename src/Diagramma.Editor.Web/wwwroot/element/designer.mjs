@@ -1,5 +1,5 @@
 // Changing the diagram with the mouse and the keyboard. Nothing here writes Mermaid: a change is a request to C#, whose answer is the new text.
-import { $, button, h, item, openMenu, say, shutMenu, toast } from './dom.mjs';
+import { button, h } from './dom.mjs';
 import { icon, linePicture, shapePicture } from './icons.mjs';
 
 const ns = 'http://www.w3.org/2000/svg';
@@ -11,24 +11,22 @@ const messages = { sequence: 'Message', class: 'Relation', state: 'Transition', 
 const isFlow = type => type === 'flowchart' || type === 'swimlane';
 const centre = part => ({ x: part.x + part.w / 2, y: part.y + part.h / 2 });
 
-/** Wide enough for the panel's own column; the same width as in editor.css. */
-const beside = matchMedia('(min-width: 1101px)');
-
 export class Designer extends EventTarget {
-    #view; #stage; #palette; #tools; #details; #marks; #handles; #edit; #model = null; #parts = []; #selected = null; #hover = null; #drag = null; #next = null; #renaming = null;
+    #shell; #view; #stage; #palette; #tools; #details; #marks; #handles; #edit; #model = null; #parts = []; #selected = null; #hover = null; #drag = null; #next = null; #renaming = null;
     #partOf = new Map(); #thingOf = new Map();
 
     /** `edit(change)` asks C#, puts the new text in place, draws it and gives the answer. */
-    constructor(view, edit) {
+    constructor(shell, view, edit) {
         super();
+        this.#shell = shell;
         this.#view = view;
         this.#edit = edit;
-        this.#stage = $('stage');
-        this.#palette = $('palette');
-        this.#tools = $('tools');
-        this.#details = $('details');
+        this.#stage = shell.$('stage');
+        this.#palette = shell.$('palette');
+        this.#tools = shell.$('tools');
+        this.#details = shell.$('details');
         this.#marks = this.#stage.querySelector('.marks');
-        this.#handles = $('handles');
+        this.#handles = shell.$('handles');
         const stage = this.#stage;
         view.addEventListener('moved', () => this.#paint());
         view.addEventListener('pinch', () => this.#dropDrag());
@@ -42,8 +40,10 @@ export class Designer extends EventTarget {
             if (thing && !this.#isOwn(event.target)) { this.select(thing); this.rename(); }
         });
         stage.addEventListener('keydown', event => this.#key(event));
-        beside.addEventListener('change', () => this.#showDetails());
     }
+
+    /** The editor got wider or narrower: the panel has its own column in a wide one. */
+    resize() { this.#showDetails(); }
 
     get model() { return this.#model; }
     get editable() { return this.#model?.editable === true && !this.#paused; }
@@ -59,6 +59,15 @@ export class Designer extends EventTarget {
         for (const node of this.#palette.querySelectorAll('button')) node.disabled = true;
     }
     get selected() { return this.#selected; }
+
+    /** Brings what is selected into view. */
+    reveal() {
+        const part = this.#partOf.get(this.#selected);
+        if (part) this.#view.reveal(part);
+    }
+
+    /** What an outsider may know of a thing. */
+    about(thing) { return { kind: this.#isLink(thing) || thing.partKind === 'edge' ? 'link' : this.#isGroup(thing) || thing.partKind === 'group' ? 'group' : 'element', id: thing.id ?? null }; }
 
     /** A new drawing. The selection stays on the same element when there still is one. */
     update(model, parts, source = '') {
@@ -158,7 +167,7 @@ export class Designer extends EventTarget {
         this.#paint();
         this.#showTools();
         if (tell) {
-            if (thing) say(this.#describe(thing));
+            if (thing) this.#shell.say(this.#describe(thing));
             this.dispatchEvent(new CustomEvent('select', { detail: thing }));
         }
     }
@@ -242,7 +251,7 @@ export class Designer extends EventTarget {
     #down(event) {
         if (event.button > 1 || this.#renaming && event.target.closest('.rename')) return;
         if (event.target.closest('#tools, #empty')) return;
-        shutMenu(false);
+        this.#shell.shutMenu(false);
         this.#stage.focus({ preventScroll: true });
         const handle = event.target.closest('.handle');
         if (handle) {
@@ -388,7 +397,7 @@ export class Designer extends EventTarget {
         const answer = await this.#edit(change, select => { if (next && select) next.at = select.start; });
         if (answer?.error) {
             this.#next = null;
-            toast(answer.error, true);
+            this.#shell.toast(answer.error, true);
         }
         return !answer?.error;
     }
@@ -440,7 +449,7 @@ export class Designer extends EventTarget {
         const done = this.#isLink(thing) ? this.#change({ op: 'deleteLink', index: thing.index }) : this.#change({ op: 'delete', id: thing.id });
         done.then(ok => {
             if (!ok) return;
-            say('Deleted');
+            this.#shell.say('Deleted');
             this.select(this.#elements().find(e => e.id === neighbour) ?? null);
         });
     }
@@ -533,7 +542,7 @@ export class Designer extends EventTarget {
 
     addMessage() {
         const all = this.#elements();
-        if (!all.length) { toast('Add a participant first.'); return; }
+        if (!all.length) { this.#shell.toast('Add a participant first.'); return; }
         const thing = this.#selected;
         if (this.#isLink(thing)) return this.connect(thing.to, thing.from, thing.index);
         return this.addConnected(thing && !this.#isGroup(thing) ? thing : all[0]);
@@ -551,7 +560,7 @@ export class Designer extends EventTarget {
         };
         const move = e => {
             if (!ghost && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6) return;
-            if (!ghost) { ghost = h('div', { class: 'ghost' }, shapePicture(kind.id)); document.body.append(ghost); this.#added = true; }
+            if (!ghost) { ghost = h('div', { class: 'ghost' }, shapePicture(kind.id)); this.#shell.raise(ghost); this.#added = true; }
             ghost.style.left = `${e.clientX}px`;
             ghost.style.top = `${e.clientY}px`;
             this.#drag = { kind: 'add', ghost, target: over(e) ? this.#thingAt(e, thing => !this.#isLink(thing)) : null };
@@ -630,7 +639,7 @@ export class Designer extends EventTarget {
 
     // The part of the stage's width that the panel leaves free.
     #free(width) {
-        if (this.#details.hidden || beside.matches || getComputedStyle(this.#details).left === '0px') return [0, width];
+        if (this.#details.hidden || this.#shell.beside || getComputedStyle(this.#details).left === '0px') return [0, width];
         const room = this.#details.offsetWidth + 10;
         return this.#details.classList.contains('at-left') ? [room, width] : [0, width - room];
     }
@@ -644,47 +653,47 @@ export class Designer extends EventTarget {
     }
 
     #shapeMenu(anchor, current, choose) {
-        const grid = h('div', { class: 'shape-menu' }, this.#model.kinds.map(kind => item([shapePicture(kind.id), h('span', {}, kind.name)], () => choose(kind.id), { checked: current === null ? null : kind.id === current, label: kind.name })));
-        openMenu(anchor, grid, { label: 'Kind', columns: matchMedia('(max-width: 480px)').matches ? 2 : 3 });
+        const grid = h('div', { class: 'shape-menu' }, this.#model.kinds.map(kind => this.#shell.item([shapePicture(kind.id), h('span', {}, kind.name)], () => choose(kind.id), { checked: current === null ? null : kind.id === current, label: kind.name })));
+        this.#shell.openMenu(anchor, grid, { label: 'Kind', columns: this.#shell.width <= 480 ? 2 : 3 });
     }
 
     #lineMenu(anchor, link) {
-        openMenu(anchor, h('div', { class: 'line-menu' }, this.#model.linkKinds.map(kind => item([linePicture(kind.id, this.#model.type), h('span', {}, kind.name)],
+        this.#shell.openMenu(anchor, h('div', { class: 'line-menu' }, this.#model.linkKinds.map(kind => this.#shell.item([linePicture(kind.id, this.#model.type), h('span', {}, kind.name)],
             () => this.#send({ op: 'linkKind', index: link.index, kind: kind.id }), { checked: kind.id === link.kind }))), { label: 'Line and arrowhead' });
     }
 
     #colorMenu(anchor, thing) {
         // Dark letters on the pale colour, whatever the theme.
         const set = color => this.#send({ op: 'color', id: thing.id, fill: color, color: color && '#1f2937' });
-        const own = h('input', { type: 'color', 'aria-label': 'Another colour', title: 'Another colour', value: '#d3e5ff', onchange: () => { const color = own.value; shutMenu(); set(color); } });
-        openMenu(anchor, h('div', { class: 'color-menu' }, colors.map(([name, color]) => {
+        const own = h('input', { type: 'color', 'aria-label': 'Another colour', title: 'Another colour', value: '#d3e5ff', onchange: () => { const color = own.value; this.#shell.shutMenu(); set(color); } });
+        this.#shell.openMenu(anchor, h('div', { class: 'color-menu' }, colors.map(([name, color]) => {
             const swatch = h('span', { class: 'swatch' });
             swatch.style.background = color;
-            return item(swatch, () => set(color), { label: name });
-        }), item(h('span', { class: 'swatch none' }), () => set(''), { label: 'No colour' }), own), { label: 'Colour', columns: 5 });
+            return this.#shell.item(swatch, () => set(color), { label: name });
+        }), this.#shell.item(h('span', { class: 'swatch none' }), () => set(''), { label: 'No colour' }), own), { label: 'Colour', columns: 5 });
     }
 
     #groupMenu(anchor, thing) {
-        const nodes = [item('No group', () => this.#send({ op: 'group', id: thing.id, group: null }), { checked: !thing.group }),
-            ...this.#groups().map(group => item(plain(group.label || group.id), () => this.#send({ op: 'group', id: thing.id, group: group.id }), { checked: group.id === thing.group }))];
+        const nodes = [this.#shell.item('No group', () => this.#send({ op: 'group', id: thing.id, group: null }), { checked: !thing.group }),
+            ...this.#groups().map(group => this.#shell.item(plain(group.label || group.id), () => this.#send({ op: 'group', id: thing.id, group: group.id }), { checked: group.id === thing.group }))];
         if (this.#model.type !== 'sequence') {
             const name = h('input', { type: 'text', placeholder: 'New group', 'aria-label': 'Name of a new group', onkeydown: event => { if (event.key === 'Enter') { event.preventDefault(); make(); } } });
             const make = () => {
                 const label = name.value.trim();
                 if (!label) { name.focus(); return; }
-                shutMenu();
+                this.#shell.shutMenu();
                 this.#newGroup(thing, label);
             };
             nodes.push(h('div', { class: 'new-group' }, name, button('check', 'Make the group', make)));
         }
-        openMenu(anchor, h('div', {}, nodes), { label: 'Group' });
+        this.#shell.openMenu(anchor, h('div', {}, nodes), { label: 'Group' });
     }
 
     async #newGroup(thing, label) {
         const id = this.#freeId(label);
         const made = await this.#edit({ op: 'add', kind: 'group', id, label });
         const moved = made.error ? made : await this.#edit({ op: 'group', id: thing.id, group: id }, () => { }, true);
-        if (moved.error) toast(moved.error, true);
+        if (moved.error) this.#shell.toast(moved.error, true);
     }
 
     #freeId(label) {
@@ -702,14 +711,14 @@ export class Designer extends EventTarget {
         const thing = this.#selected, panel = this.#details;
         if (!thing || !this.editable || this.#isPart(thing)) {
             // Focus must not fall to the page when the panel goes.
-            if (panel.contains(document.activeElement)) this.#stage.focus({ preventScroll: true });
+            if (panel.contains(this.#shell.focused)) this.#stage.focus({ preventScroll: true });
             // Beside the drawing the panel stays, also while the code has a mistake, or the drawing would jump.
-            const stays = beside.matches && this.#model?.editable === true;
+            const stays = this.#shell.beside && this.#model?.editable === true;
             panel.hidden = !stays;
             panel.replaceChildren(...stays ? [h('p', { class: 'details-hint' }, 'Click something in the drawing to change it, or drag a shape onto the drawing.')] : []);
             return;
         }
-        const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+        const focused = panel.contains(this.#shell.focused) ? this.#shell.focused.dataset.key : null;
         const { type } = this.#model;
         const field = (label, node) => h('label', { class: 'field' }, h('span', {}, label), node);
         const options = (list, value, empty) => [empty === undefined ? null : new Option(empty, ''), ...list.map(([id, name]) => new Option(name, id, false, id === value))];

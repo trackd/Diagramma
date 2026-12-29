@@ -7,7 +7,7 @@ const maxUndoLength = 20_000_000;
 
 export class CodePane extends EventTarget {
     #area; #ink; #gutter; #lines = ['']; #starts = [0]; #states = ['top']; #problems = []; #marks = []; #lineHeight = 20;
-    #undo = []; #redo = []; #last = null; #lastKind = ''; #lastTime = 0; #composing = false; #focused = null; #tip;
+    #ownUndo = true; #undo = []; #redo = []; #last = null; #lastKind = ''; #lastTime = 0; #composing = false; #focused = null; #tip;
 
     constructor(root) {
         super();
@@ -29,9 +29,20 @@ export class CodePane extends EventTarget {
         area.addEventListener('keydown', event => this.#key(event));
         area.addEventListener('mousemove', event => this.#hover(event));
         area.addEventListener('mouseleave', () => { this.#tip.hidden = true; });
-        document.addEventListener('selectionchange', () => { if (document.activeElement === area) this.#moved(); });
+        // Newer browsers tell the field itself; the editor passes on what the document hears.
+        area.addEventListener('selectionchange', () => this.selectionChanged());
         new ResizeObserver(() => this.#draw()).observe(area);
         this.#read();
+    }
+
+    get hasFocus() { return this.#area.getRootNode().activeElement === this.#area; }
+    selectionChanged() { if (this.hasFocus) this.#moved(); }
+
+    set readOnly(value) { this.#area.readOnly = value; }
+    /** Off for a page that has the source in an editor of its own, with its own undo. */
+    set ownUndo(value) {
+        this.#ownUndo = value;
+        if (!value) this.#undo = this.#redo = [];
     }
 
     get text() { return this.#area.value; }
@@ -85,6 +96,7 @@ export class CodePane extends EventTarget {
     #remember() { this.#last = this.#now(); }
 
     #push(state) {
+        if (!this.#ownUndo) return;
         this.#undo.push(state);
         this.#redo = [];
         let length = 0;
@@ -117,7 +129,10 @@ export class CodePane extends EventTarget {
     #key(event) {
         const area = this.#area;
         const command = event.ctrlKey || event.metaKey;
-        if (command && !event.altKey && event.key.toLowerCase() === 'z') {
+        if (area.readOnly) return;
+        if (command && !event.altKey && !this.#ownUndo && ['z', 'y'].includes(event.key.toLowerCase())) {
+            // The page's undo: the key goes on to it.
+        } else if (command && !event.altKey && event.key.toLowerCase() === 'z') {
             event.preventDefault();
             if (event.shiftKey) this.redo(); else this.undo();
         } else if (command && !event.altKey && event.key.toLowerCase() === 'y') {
@@ -230,7 +245,7 @@ export class CodePane extends EventTarget {
         const first = Math.max(0, Math.floor(area.scrollTop / height) - 5);
         const last = Math.min(this.#lines.length, Math.ceil((area.scrollTop + area.clientHeight) / height) + 5);
         const ink = [], numbers = [];
-        const caret = document.activeElement === area ? this.lineOf(area.selectionStart) : -1;
+        const caret = this.hasFocus ? this.lineOf(area.selectionStart) : -1;
         const worst = new Map();
         for (const problem of this.#problems) {
             const line = this.lineOf(problem.start);

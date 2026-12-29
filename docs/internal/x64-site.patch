@@ -18,7 +18,7 @@ index 5558b70..797ef4f 100644
 +        const editor=process.env.DIAGRAMMA_EDITOR_DIST;
 +        if(editor) {
 +          const published=resolve(editor);
-+          if(!['index.html','app.mjs','browser/Editor.wasm'].every(file=>existsSync(join(published,file)))) {
++          if(!['index.html','app.mjs','element/browser/Editor.wasm'].every(file=>existsSync(join(published,file)))) {
 +            throw new Error('DIAGRAMMA_EDITOR_DIST must point to the published wwwroot of the Diagramma editor.');
 +          }
 +          const target='./.generated/public/diagramma/editor';

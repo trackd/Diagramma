@@ -1,0 +1,666 @@
+// <diagramma-editor>: joins the code pane, the drawing, the designer and the dialogs. The source text is the only state. Nothing here reads the
+// page's address or storage; what a page may want to do itself is an option or an event. docs/guide/editor.md is for those who use it.
+import { CodePane } from './code.mjs';
+import { Designer } from './designer.mjs';
+import { closeButtons, h, Shell } from './dom.mjs';
+import { Engine, StaleError, Urgent } from './engine.mjs';
+import { ExportDialog } from './export.mjs';
+import { Gallery } from './gallery.mjs';
+import { fillIcons } from './icons.mjs';
+import { markup } from './markup.mjs';
+import { DrawingView, readSvg } from './view.mjs';
+
+export { Engine };
+
+const themes = [['', 'Default'], ['redux', 'Redux'], ['redux-dark', 'Redux dark'], ['redux-color', 'Redux colour'], ['redux-dark-color', 'Redux dark colour'], ['neo', 'Neo'], ['neo-dark', 'Neo dark'],
+    ['classic', 'Classic'], ['classic-dark', 'Classic dark'], ['default', 'Lavender'], ['dark', 'Dark'], ['forest', 'Forest'], ['neutral', 'Neutral'], ['base', 'Base']];
+const looks = [['', 'Default'], ['classic', 'Classic'], ['neo', 'Neo']];
+const layouts = [['', 'Default'], ['dagre', 'Dagre'], ['elk', 'ELK'], ['tidy-tree', 'Tidy tree'], ['grid', 'Grid'], ['cose-bilkent', 'Cose']];
+const directions = [['TB', 'Down'], ['BT', 'Up'], ['LR', 'Right'], ['RL', 'Left']];
+const allPanels = ['code', 'designer', 'templates', 'export'];
+const maxShownProblems = 100;
+const defaultCodeWidth = 38;
+
+const lines = text => text.replace(/\r\n?/g, '\n');
+
+/** The smallest range of `old` that `text` replaces; a pair of surrogates stays whole. */
+function difference(old, text) {
+    const most = Math.min(old.length, text.length);
+    let start = 0, end = 0;
+    while (start < most && old.charCodeAt(start) === text.charCodeAt(start)) start++;
+    if (start > 0 && isHigh(old.charCodeAt(start - 1))) start--;
+    while (end < most - start && old.charCodeAt(old.length - 1 - end) === text.charCodeAt(text.length - 1 - end)) end++;
+    if (end > 0 && isLow(old.charCodeAt(old.length - end))) end--;
+    return { start, length: old.length - start - end, text: text.slice(start, text.length - end) };
+}
+const isHigh = unit => unit >= 0xD800 && unit <= 0xDBFF;
+const isLow = unit => unit >= 0xDC00 && unit <= 0xDFFF;
+
+/** A place as line and character, both from 0: the same in a text with other line ends. */
+function placeOf(text, offset) {
+    let line = 0, start = 0;
+    for (let at = text.indexOf('\n'); at >= 0 && at < offset; at = text.indexOf('\n', start)) { line++; start = at + 1; }
+    return { line, character: offset - start };
+}
+
+export class DiagrammaEditor extends HTMLElement {
+    static observedAttributes = ['value', 'panels', 'readonly', 'no-undo', 'base', 'code-width'];
+
+    #shell; #$; #code; #view; #designer; #gallery; #exporting; #sheet; #styled; #atStyled;
+    // Of this editor alone: a page may share one engine between several.
+    #keys = { draw: Symbol('draw'), model: Symbol('model') };
+    #engine = null; #own = null; #link = null; #live = false; #globals = null;
+    #value = ''; #outside = false; #drawn = null; #answer = null; #model = null; #typeNames = new Map(); #wanted = null;
+    #drawTimer = 0; #turn = 0; #busy = false; #drawing = Promise.resolve(); #linking = false; #editing = Promise.resolve(); #found = []; #foundAt = 0;
+
+    constructor() {
+        super();
+        const root = this.attachShadow({ mode: 'open' });
+        root.innerHTML = markup;
+        fillIcons(root);
+        this.#shell = new Shell(root);
+        this.#$ = this.#shell.$;
+        this.#styled = new Promise(resolve => { this.#atStyled = resolve; });
+        this.#code = new CodePane(this.#$('code-pane'));
+        this.#view = new DrawingView(this.#$('stage'));
+        this.#designer = new Designer(this.#shell, this.#view, (...change) => this.#applyEdit(...change));
+        const editor = this;
+        this.#gallery = new Gallery(this.#shell, { get engine() { return editor.engine; }, address: path => this.#address(path) }, entry => this.#useTemplate(entry));
+        this.#exporting = new ExportDialog(this.#shell, () => ({
+            source: this.value, svg: this.#current ? this.#drawn.svg : '', name: this.name, broken: !this.#current, engine: this.engine, toLink: this.#link,
+        }));
+        closeButtons(this.#$('keys'));
+        this.#listen(root);
+        this.#setSplit(defaultCodeWidth, false);
+        this.#showPanels();
+    }
+
+    // ---- What a page sets and reads ----
+
+    /** The Mermaid source. Setting it is a change from outside: the selection stays where it can, and there is no `change` event. */
+    get value() { return this.#code.text; }
+    set value(value) {
+        const text = lines(String(value ?? '')), old = this.#code.text;
+        if (text === old) return;
+        if (!old) { this.load(text); return; }
+        const { start, length, text: written } = difference(old, text), end = start + length, { selection } = this.#code;
+        const moved = at => at <= start ? at : at >= end ? at + written.length - length : Math.min(at, start + written.length);
+        const from = moved(selection.start);
+        this.#quietly(() => this.#code.replace(text, { start: from, length: Math.max(0, moved(selection.end) - from) }));
+        this.#draw();
+    }
+
+    /** Another diagram: like `value`, but the undo list, the selection and the place of the drawing start anew. */
+    load(source) {
+        this.#view.clear();
+        this.#quietly(() => this.#code.load(lines(String(source ?? ''))));
+    }
+
+    /** The name for exported files. */
+    get name() { return this.getAttribute('name') || 'diagram'; }
+    set name(value) { this.setAttribute('name', value); }
+
+    /** `light`, `dark`, or empty: as the system. The editor's own colours, not the diagram's. */
+    get theme() { return this.getAttribute('theme') ?? ''; }
+    set theme(value) { if (value) this.setAttribute('theme', value); else this.removeAttribute('theme'); }
+
+    /** The panels to show: `code designer templates export`, which is all of them, or fewer. The drawing is always there. */
+    get panels() { return this.getAttribute('panels') ?? allPanels.join(' '); }
+    set panels(value) { this.setAttribute('panels', Array.isArray(value) ? value.join(' ') : value); }
+
+    get readOnly() { return this.hasAttribute('readonly'); }
+    set readOnly(value) { this.toggleAttribute('readonly', !!value); }
+
+    /** True for a page that has the source in an editor with its own undo. */
+    get noUndo() { return this.hasAttribute('no-undo'); }
+    set noUndo(value) { this.toggleAttribute('no-undo', !!value); }
+
+    /** The address of the editor's files, when they are not beside this module. */
+    get base() { return this.getAttribute('base') ?? ''; }
+    set base(value) { this.setAttribute('base', value); }
+
+    /** The code's part of the width, in percent. */
+    get codeWidth() { return Number(this.#$('split').getAttribute('aria-valuenow')); }
+    set codeWidth(value) { this.setAttribute('code-width', value); }
+
+    /** An Engine to use in place of the editor's own; the page that made it closes it. */
+    get engine() { return this.#engine ?? (this.#own ??= new Engine(this.base ? { base: this.#address('') } : {})); }
+    set engine(value) {
+        this.#own?.close();
+        this.#own = null;
+        this.#engine = value ?? null;
+        this.#draw();
+    }
+
+    /** `async source => address`: with it the editor offers to copy a link that holds the diagram. */
+    get toLink() { return this.#link; }
+    set toLink(value) {
+        this.#link = value ?? null;
+        this.#showPanels();
+    }
+
+    /** The menu, the messages and the clipboard, for a page's own buttons in the editor's bar. Not a promise to others: it may change. */
+    get shell() { return this.#shell; }
+
+    get canUndo() { return this.#code.canUndo; }
+    get canRedo() { return this.#code.canRedo; }
+    undo() { if (!this.readOnly) this.#code.undo(); }
+    redo() { if (!this.readOnly) this.#code.redo(); }
+
+    /** Puts the focus in the code, or on the drawing when the code is not shown. */
+    focus() { if (this.#has('code')) { this.#showTab('code'); this.#code.focus(); } else this.#$('stage').focus({ preventScroll: true }); }
+
+    /** Opens `templates` or `export`, or goes to `code` or `drawing`. */
+    show(panel) {
+        if (panel === 'code') this.focus();
+        else if (panel === 'drawing') { this.#showTab('drawing'); this.#$('stage').focus({ preventScroll: true }); }
+        else if (panel === 'templates' && this.#hasTemplates) this.#gallery.open();
+        else if (panel === 'export' && this.#has('export')) this.#openExport();
+    }
+
+    /** Shows a place of the source: selects it in the code, and the element that it belongs to in the drawing. The focus stays; no event. */
+    showPosition(start, length = 0) {
+        const most = this.value.length;
+        start = Math.min(most, Math.max(0, start));
+        this.#linking = true;
+        this.#code.select(start, Math.min(length, most - start), false);
+        this.#linking = false;
+        this.#wanted = start;
+        if (this.#current) this.#showWanted();
+    }
+
+    /** Resolves when the drawing is of the source as it is. */
+    async settled() {
+        await this.#styled;
+        while (this.#busy) await new Promise(resolve => { this.#waiting.push(resolve); });
+    }
+    #waiting = [];
+
+    /**
+     * The diagram as `svg`, `mermaid` or `text` (a string; `width` and `ascii` for `text`), `png` (bytes; `scale` 1 to 4, `background` `theme`,
+     * `transparent` or `#rrggbb`), `terminal` (a string; `protocol` `sixel`, `kitty` or `iterm2`) or `csharp` (`{code, notes}`).
+     * Throws for a source with mistakes, but for `mermaid`.
+     */
+    async export(kind, { scale = 2, background = 'theme', width = 100, ascii = false, protocol = 'sixel' } = {}) {
+        const source = this.value, { engine } = this;
+        if (kind === 'mermaid') return source;
+        const calls = {
+            svg: () => svg, png: () => engine.png(source, scale, background), text: () => engine.text(source, width, ascii), terminal: () => engine.terminal(source, protocol), csharp: () => engine.csharp(source),
+        };
+        if (!Object.hasOwn(calls, kind)) throw new TypeError(`There is no export '${kind}'.`);
+        const { svg, diagnostics } = await engine.render(source);
+        if (!svg) throw new Error(diagnostics.find(d => d.severity === 'error')?.message ?? 'There is nothing to draw.');
+        const answer = await calls[kind]();
+        if (!answer.length && kind !== 'csharp') throw new Error('The picture would be too large.');
+        return answer;
+    }
+
+    /** A key that was pressed outside the editor, for a page that is nothing but the editor. True when the editor used it. */
+    handleKey(event) {
+        if (event.defaultPrevented || this.#shell.root.querySelector('dialog[open]')) return false;
+        const command = (event.ctrlKey || event.metaKey) && !event.altKey, key = event.key.toLowerCase(), target = event.composedPath()[0];
+        const inField = target instanceof Element && target.matches('input, textarea');
+        if (command && key === 'k' && this.#hasTemplates) this.#gallery.open();
+        else if (command && key === 'e' && this.#has('export')) this.#openExport();
+        else if (command && key === 's' && this.#link) this.#copyLink();
+        else if (command && key === 'f' && this.#has('code')) this.#openFind();
+        else if (command && (key === 'z' || key === 'y') && !inField && !this.noUndo) { if (key === 'y' || event.shiftKey) this.redo(); else this.undo(); }
+        else if (event.key === 'F6' && this.#has('code')) this.show(this.#$('drawing-pane').contains(this.#shell.focused) ? 'code' : 'drawing');
+        else if (event.key === '?' && !inField && !(target instanceof Element && target.matches('select'))) this.#$('keys').showModal();
+        else return false;
+        event.preventDefault();
+        return true;
+    }
+
+    // ---- On the page and off it ----
+
+    connectedCallback() {
+        if (this.#live) return;
+        this.#live = true;
+        // What a page set before this module had been read.
+        for (const name of ['value', 'name', 'theme', 'panels', 'readOnly', 'noUndo', 'base', 'codeWidth', 'engine', 'toLink']) if (Object.hasOwn(this, name)) {
+            const value = this[name];
+            delete this[name];
+            this[name] = value;
+        }
+        this.#globals = new AbortController();
+        document.addEventListener('selectionchange', () => this.#code.selectionChanged(), { signal: this.#globals.signal });
+        if (!this.#sheet) this.#style();
+        this.#gallery.index().then(index => {
+            this.#typeNames = new Map(index.types.map(t => [t.id, t.name]));
+            if (this.#answer) this.#showStatus(this.#answer);
+        }).catch(() => { /* The types keep their short names. */ });
+        this.#draw();
+    }
+
+    disconnectedCallback() {
+        // An element that only moves within the page is back at once.
+        queueMicrotask(() => {
+            if (this.isConnected || !this.#live) return;
+            this.#live = false;
+            this.#globals.abort();
+            clearTimeout(this.#drawTimer);
+            this.#turn++;
+            this.#setBusy(false);
+            this.#shell.close();
+            this.#closeStyle();
+            this.#gallery.close();
+            this.#own?.close();
+        });
+    }
+
+    attributeChangedCallback(name, old, value) {
+        if (old === value) return;
+        if (name === 'value') this.value = value;
+        else if (name === 'code-width') this.#setSplit(Number(value) || defaultCodeWidth, false);
+        else if (name === 'base') {
+            if (this.#sheet) this.#style();
+            this.#own?.close();
+            this.#own = null;
+            this.#draw();
+        } else {
+            this.#showPanels();
+            this.#draw();
+        }
+    }
+
+    #address(path) { return this.base ? new URL(path, new URL(this.base, document.baseURI)).href : new URL(`./${path}`, import.meta.url).href; }
+
+    #style() {
+        this.#sheet?.remove();
+        this.#sheet = h('link', { rel: 'stylesheet', href: this.#address('editor.css') });
+        // Nothing is shown without its styles; without a style sheet at all, plain is better than nothing.
+        const show = () => { this.#$('work').parentElement.hidden = false; this.#atStyled(); };
+        this.#sheet.addEventListener('load', show);
+        this.#sheet.addEventListener('error', show);
+        this.shadowRoot.prepend(this.#sheet);
+    }
+
+    #has(panel) { return this.panels.split(/[\s,]+/).includes(panel); }
+    get #hasTemplates() { return this.#has('templates') && !this.readOnly; }
+    get #designs() { return this.#has('designer') && !this.readOnly; }
+
+    #showPanels() {
+        const code = this.#has('code'), exports = this.#has('export'), own = !this.noUndo && !this.readOnly;
+        this.#code.readOnly = this.readOnly;
+        this.#code.ownUndo = !this.noUndo;
+        this.#$('work').classList.toggle('no-code', !code);
+        for (const [id, shown] of [['tab-code', code], ['templates', this.#hasTemplates], ['style-open', this.#designs], ['style', this.#designs], ['share', !!this.#link], ['export', exports], ['undo', own], ['redo', own]]) this.#$(id).hidden = !shown;
+        this.#$('tab-code').parentElement.hidden = !code;
+        const start = this.shadowRoot.querySelector('slot[name=start]');
+        this.shadowRoot.querySelector('.bar').hidden = !(this.#hasTemplates || this.#designs || this.#link || exports || start.assignedNodes().length);
+        this.#$('undo').disabled = !this.canUndo;
+        this.#$('redo').disabled = !this.canRedo;
+        this.#showKeys();
+    }
+
+    #tell(name, detail) { this.dispatchEvent(new CustomEvent(name, { detail })); }
+
+    // The code's own change event comes at once, so a flag tells whose change it is.
+    #quietly(change) {
+        this.#outside = true;
+        try { change(); } finally { this.#outside = false; }
+    }
+
+    // ---- Drawing ----
+
+    get #current() { return !!this.#drawn?.svg && this.#drawn.source === this.value; }
+
+    #setBusy(busy) {
+        this.#busy = busy;
+        if (!busy) for (const done of this.#waiting.splice(0)) done();
+    }
+
+    #draw(wait = 0) {
+        clearTimeout(this.#drawTimer);
+        if (!this.#live) return Promise.resolve();
+        this.#setBusy(true);
+        if (wait) this.#drawTimer = setTimeout(() => { this.#drawing = this.#drawNow(); }, wait);
+        else this.#drawing = this.#drawNow();
+        return this.#drawing;
+    }
+
+    async #drawNow() {
+        const mine = ++this.#turn;
+        try {
+            await this.#drawTurn(mine);
+        } finally {
+            if (mine === this.#turn) this.#setBusy(false);
+        }
+    }
+
+    async #drawTurn(mine) {
+        const source = this.value;
+        if (!source.trim()) {
+            this.#drawn = this.#answer = null;
+            this.#view.clear();
+            this.#designer.update(null, []);
+            this.#showProblems([]);
+            this.#showEmpty(this.#has('code') || this.#hasTemplates ? `An empty page. ${[this.#has('code') && 'Write Mermaid in the code', this.#hasTemplates && 'pick a template'].filter(Boolean).join(', or ')}.` : 'An empty page.');
+            this.#showStatus();
+            this.#tell('diagnostics', { value: source, diagnostics: [] });
+            return;
+        }
+        const { engine } = this;
+        let answer, model = null;
+        try {
+            answer = await engine.render(source, {}, { urgency: Urgent, key: this.#keys.draw });
+            if (mine !== this.#turn) return;
+            if (answer.svg) model = await engine.model(source, { urgency: Urgent, key: this.#keys.model });
+        } catch (error) {
+            if (error instanceof StaleError || mine !== this.#turn) return;
+            this.#showEmpty('The drawing part did not start. Reload the page to try again.');
+            this.#shell.toast(`The drawing did not work: ${error.message}`, true);
+            return;
+        }
+        if (mine !== this.#turn) return;
+        const svg = answer.svg ? readSvg(answer.svg) : null;
+        this.#answer = answer;
+        this.#showProblems(answer.diagnostics);
+        this.#$('stage').classList.toggle('is-stale', !svg);
+        if (svg) {
+            this.#$('empty').hidden = true;
+            this.#drawn = { ...answer, source };
+            this.#model = model;
+            this.#view.show(svg, answer.width, answer.height, answer.parts);
+            this.#designer.update(this.#designs ? model : { ...model, editable: false }, answer.parts, source);
+            this.#showStyle(model);
+            this.#showWanted();
+        } else {
+            this.#designer.pause();
+            if (!this.#view.svg) this.#showEmpty(`The code has a mistake. ${this.#has('code') ? 'The list under the code shows where.' : answer.diagnostics.find(d => d.severity === 'error')?.message ?? ''}`);
+        }
+        this.#showStatus(answer);
+        this.#tell('diagnostics', { value: source, diagnostics: answer.diagnostics });
+    }
+
+    #showWanted() {
+        if (this.#wanted === null) return;
+        const thing = this.#designer.thingAtText(this.#wanted);
+        this.#wanted = null;
+        this.#designer.selectQuietly(thing);
+        this.#designer.reveal();
+    }
+
+    #showEmpty(message) {
+        const empty = this.#$('empty');
+        empty.textContent = message;
+        if (!this.#view.svg && !this.value.trim() && this.#hasTemplates) empty.append(h('br'), h('button', { type: 'button', class: 'main', onclick: () => this.#gallery.open() }, 'Open templates'));
+        empty.hidden = false;
+    }
+
+    #showStatus(answer = null) {
+        const type = answer?.type ?? '', name = this.#typeNames.get(type) ?? type, status = this.#$('status');
+        status.replaceChildren();
+        if (!answer) return;
+        if (!answer.svg) { status.append(this.#view.svg ? 'The last drawing, until the mistake is gone' : ''); return; }
+        status.append(h('span', { class: 'status-type' }, name));
+        if (this.#designs && this.#has('code') && !this.#designer.editable) status.append(h('span', { class: 'status-hint' }, 'Here the mouse finds text: click a part to see it in the code. Change this type in the code.'));
+        else status.append(h('span', { class: 'faint' }, `${answer.width} × ${answer.height}, ${answer.ms < 1 ? 'under 1' : Math.round(answer.ms)} ms`));
+    }
+
+    #showProblems(all) {
+        this.#code.problems = all;
+        const box = this.#$('problems'), errors = all.filter(p => p.severity === 'error').length, others = all.length - errors;
+        if (box.hidden && errors) box.open = true;
+        box.hidden = all.length === 0;
+        box.classList.toggle('has-errors', errors > 0);
+        this.#$('tab-code').classList.toggle('has-errors', errors > 0);
+        const parts = [];
+        if (errors) parts.push(errors === 1 ? '1 mistake' : `${errors} mistakes`);
+        if (others) parts.push(others === 1 ? '1 remark' : `${others} remarks`);
+        this.#$('problem-count').textContent = parts.join(', ');
+        this.#$('problem-list').replaceChildren(...all.slice(0, maxShownProblems).map(problem => h('li', {}, h('button', { type: 'button', class: `problem is-${problem.severity}`, onclick: () => { this.#showTab('code'); this.#code.select(problem.start, problem.length); } },
+            h('span', { class: 'place' }, `Line ${problem.line}`), h('span', {}, problem.message)))));
+    }
+
+    // ---- Changes by mouse ----
+
+    // One after the other: each is made in the text that the one before left.
+    #applyEdit(change, onSelect = () => { }, joined = false) {
+        const run = async () => {
+            if (this.readOnly) return { error: 'This diagram can only be read.' };
+            for (let tries = 0; tries < 3; tries++) {
+                const source = this.value;
+                let answer;
+                try { answer = await this.engine.edit(source, change); } catch (error) { return { error: `This change did not work: ${error.message}` }; }
+                if (answer.error) return answer;
+                if (this.value !== source) continue;
+                onSelect(answer.select);
+                this.#linking = true;
+                this.#code.replace(answer.source, answer.select, joined);
+                if (answer.select) this.#code.reveal(answer.select.start);
+                this.#linking = false;
+                await this.#draw();
+                return answer;
+            }
+            return { error: 'The code changed meanwhile. Try again.' };
+        };
+        return this.#editing = this.#editing.then(run, run);
+    }
+
+    async #useTemplate(entry) {
+        try {
+            const source = await this.#gallery.template(entry.file);
+            if (this.dispatchEvent(new CustomEvent('template', { cancelable: true, detail: { title: entry.title, type: entry.type, value: source } }))) {
+                // One step to undo, and drawn from the start like any new diagram.
+                this.#view.clear();
+                this.#code.replace(lines(source), { start: 0, length: 0 });
+                this.#draw();
+            }
+            this.#$('stage').focus({ preventScroll: true });
+        } catch (error) {
+            this.#shell.toast(error.message, true);
+        }
+    }
+
+    // ---- Theme, look, layout, direction ----
+
+    // What the block at the top says; the C# side writes it, reading one plain key is enough to show it.
+    #configured(key) {
+        const front = /^\s*---\r?\n([\s\S]*?)\r?\n---/.exec(this.value)?.[1] ?? '';
+        const line = new RegExp(`^config:\\s*\\r?\\n(?:[ \\t]+.*\\r?\\n?)*?[ \\t]+${key}:[ \\t]*["']?([\\w-]+)`, 'm').exec(front);
+        return line?.[1] ?? '';
+    }
+
+    #showStyle(model) {
+        for (const select of this.shadowRoot.querySelectorAll('[data-config]')) {
+            const value = model?.[select.dataset.config] ?? this.#configured(select.dataset.config);
+            select.querySelector('[data-own]')?.remove();
+            if (![...select.options].some(option => option.value === value)) {
+                const option = new Option(value, value);
+                option.dataset.own = '';
+                select.append(option);
+            }
+            select.value = value;
+        }
+        const direction = this.#$('direction'), turns = model?.editable && ['flowchart', 'class', 'state', 'er', 'swimlane'].includes(model.type);
+        direction.disabled = !turns;
+        direction.value = turns ? { TD: 'TB', '': 'TB' }[model.direction] ?? model.direction : 'TB';
+        this.#$('layout').disabled = !['flowchart', 'class', 'state', 'er', 'mindmap', 'requirement', 'agentflow', 'swimlane', 'usecase'].includes(model?.type);
+    }
+
+    async #restyle(change) {
+        const answer = await this.#applyEdit(change);
+        if (answer.error) { this.#shell.toast(answer.error, true); this.#showStyle(this.#model); }
+    }
+
+    #styleOutside = event => { const path = event.composedPath(); if (!path.includes(this.#$('style')) && !path.includes(this.#$('style-open'))) this.#closeStyle(); };
+    #openStyle() {
+        this.#$('style').classList.add('is-open');
+        this.#$('style-open').setAttribute('aria-expanded', 'true');
+        addEventListener('pointerdown', this.#styleOutside);
+        this.#$('theme').focus();
+    }
+    #closeStyle() {
+        this.#$('style').classList.remove('is-open');
+        this.#$('style-open').setAttribute('aria-expanded', 'false');
+        removeEventListener('pointerdown', this.#styleOutside);
+    }
+
+    // ---- What the reader does ----
+
+    #listen(root) {
+        const $ = this.#$, code = this.#code, designer = this.#designer, view = this.#view;
+        const on = (id, name, does) => $(id).addEventListener(name, does);
+
+        for (const [id, all] of [['theme', themes], ['look', looks], ['layout', layouts], ['direction', directions]]) $(id).replaceChildren(...all.map(([value, name]) => new Option(name, value)));
+        for (const select of root.querySelectorAll('[data-config]')) select.addEventListener('change', () => this.#restyle({ op: 'config', key: select.dataset.config, value: select.value || null }));
+        on('direction', 'change', () => this.#restyle({ op: 'direction', direction: $('direction').value }));
+        on('style-open', 'click', () => { if ($('style').classList.contains('is-open')) this.#closeStyle(); else this.#openStyle(); });
+        on('style', 'keydown', event => { if (event.key === 'Escape' && $('style').classList.contains('is-open')) { this.#closeStyle(); $('style-open').focus(); } });
+
+        // Code and drawing point at each other.
+        designer.addEventListener('select', ({ detail: thing }) => {
+            const span = thing?.range;
+            code.focused = span?.length ? span : null;
+            if (span?.length) {
+                this.#linking = true;
+                code.select(span.start, span.length, false);
+                this.#linking = false;
+            }
+            this.#tell('elementselect', thing ? { ...designer.about(thing), start: span?.start ?? 0, length: span?.length ?? 0 } : null);
+        });
+        designer.addEventListener('hover', event => { code.focused = event.detail?.range ?? designer.selected?.range ?? null; });
+        designer.addEventListener('show-code', ({ detail: { range } }) => {
+            if (this.#has('code')) { this.#showTab('code'); code.select(range.start, range.length); }
+        });
+        code.addEventListener('move', () => {
+            // Only when the drawing is of this very text are the places right.
+            if (this.#linking || !this.#current || !code.hasFocus) return;
+            designer.selectQuietly(designer.thingAtText(code.selection.start));
+        });
+        code.addEventListener('change', ({ detail: reason }) => {
+            const old = this.#value, value = this.#value = code.text;
+            code.focused = null;
+            this.#wanted = null;
+            $('undo').disabled = !code.canUndo;
+            $('redo').disabled = !code.canRedo;
+            if (!$('find').hidden) this.#find(0, false);
+            if (!this.#outside) {
+                const { start, length, text } = difference(old, value);
+                this.#tell('change', { value, start, length, text, from: placeOf(old, start), to: placeOf(old, start + length) });
+                // The page may have answered with a text of its own.
+                if (this.value !== value) return;
+            }
+            if (reason === 'replace') return;
+            // A pause of a blink: a quick typist's half words are not drawn, and a slow drawing holds nothing up.
+            this.#draw(reason === 'type' ? Math.min(400, Math.max(60, (this.#drawn?.ms ?? 0) * 1.5)) : 0);
+        });
+
+        on('undo', 'click', () => this.undo());
+        on('redo', 'click', () => this.redo());
+        on('templates', 'click', () => this.#gallery.open());
+        on('export', 'click', () => this.#openExport());
+        on('share', 'click', () => this.#copyLink());
+        on('help', 'click', () => $('keys').showModal());
+        root.addEventListener('keydown', event => this.handleKey(event));
+        root.querySelector('slot[name=start]').addEventListener('slotchange', () => this.#showPanels());
+
+        on('find-open', 'click', () => this.#openFind());
+        on('find-close', 'click', () => this.#closeFind());
+        on('find-text', 'input', () => this.#find());
+        on('find-before', 'click', () => this.#find(-1));
+        on('find', 'submit', event => { event.preventDefault(); this.#find(1); });
+        on('find', 'keydown', event => {
+            if (event.key === 'Escape') { event.preventDefault(); this.#closeFind(); }
+            if (event.key === 'Enter' && event.shiftKey && event.target === $('find-text')) { event.preventDefault(); this.#find(-1); }
+        });
+
+        on('zoom-in', 'click', () => view.zoomTo(view.zoom * 1.25));
+        on('zoom-out', 'click', () => view.zoomTo(view.zoom / 1.25));
+        on('zoom-full', 'click', () => view.zoomTo(1));
+        on('zoom-fit', 'click', () => view.fit());
+        view.addEventListener('moved', () => { $('zoom-full').textContent = `${Math.round(view.zoom * 100)}%`; });
+
+        const split = $('split'), work = $('work');
+        on('split', 'pointerdown', event => { split.setPointerCapture(event.pointerId); event.preventDefault(); split.focus({ preventScroll: true }); });
+        on('split', 'pointermove', event => { if (split.hasPointerCapture(event.pointerId)) this.#setSplit((event.clientX - work.getBoundingClientRect().left) / work.clientWidth * 100); });
+        on('split', 'dblclick', () => this.#setSplit(defaultCodeWidth));
+        on('split', 'keydown', event => {
+            const step = { ArrowLeft: -2, ArrowRight: 2 }[event.key];
+            if (step) { event.preventDefault(); this.#setSplit(this.codeWidth + step); }
+        });
+
+        for (const [tab, other] of [['code', 'drawing'], ['drawing', 'code']]) {
+            on(`tab-${tab}`, 'click', () => this.#showTab(tab));
+            on(`tab-${tab}`, 'keydown', event => {
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                this.#showTab(other);
+                $(`tab-${other}`).focus();
+            });
+        }
+
+        let beside = null;
+        new ResizeObserver(() => {
+            if (beside === this.#shell.beside) return;
+            beside = this.#shell.beside;
+            designer.resize();
+        }).observe(this);
+    }
+
+    #setSplit(percent, tell = true) {
+        percent = Math.min(75, Math.max(20, percent));
+        this.#$('work').style.setProperty('--code-width', `${percent}%`);
+        this.#$('split').setAttribute('aria-valuenow', String(Math.round(percent)));
+        if (tell) this.#tell('codewidth', percent);
+    }
+
+    #showTab(name) {
+        this.#$('work').dataset.tab = name;
+        for (const tab of ['code', 'drawing']) {
+            this.#$(`tab-${tab}`).setAttribute('aria-selected', String(tab === name));
+            this.#$(`tab-${tab}`).tabIndex = tab === name ? 0 : -1;
+        }
+    }
+
+    async #copyLink() { this.#shell.copy(await this.#link(this.value), 'Link copied. It holds the whole diagram.'); }
+
+    async #openExport() {
+        // What was typed last may still wait to be drawn.
+        if (this.#drawn?.source !== this.value) await this.#draw();
+        this.#exporting.open();
+    }
+
+    // ---- Find ----
+
+    #find(step = 0, jump = true) {
+        const word = this.#$('find-text').value.toLowerCase(), text = this.value.toLowerCase(), found = this.#found = [];
+        if (word) for (let at = text.indexOf(word); at >= 0 && found.length < 5000; at = text.indexOf(word, at + word.length)) found.push(at);
+        if (step === 0) this.#foundAt = Math.max(0, found.findIndex(at => at >= this.#code.selection.start));
+        else this.#foundAt = (this.#foundAt + step + found.length) % (found.length || 1);
+        this.#$('find-count').textContent = word ? found.length ? `${this.#foundAt + 1} of ${found.length}` : 'Nothing found' : '';
+        this.#code.marks = found.map((start, i) => ({ start, length: word.length, here: i === this.#foundAt }));
+        if (jump && found.length) this.#code.select(found[this.#foundAt], word.length, false);
+    }
+    #openFind() {
+        this.#showTab('code');
+        const { start, end } = this.#code.selection, field = this.#$('find-text');
+        if (end > start && end - start < 80 && !this.value.slice(start, end).includes('\n')) field.value = this.value.slice(start, end);
+        this.#$('find').hidden = false;
+        field.focus();
+        field.select();
+        this.#find(0, false);
+    }
+    #closeFind() {
+        this.#$('find').hidden = true;
+        this.#code.marks = [];
+        this.#code.focus();
+    }
+
+    // ---- The list of keys ----
+
+    #showKeys() {
+        const control = /Mac|iP/.test(navigator.platform) ? '⌘' : 'Ctrl', code = this.#has('code'), undo = !this.noUndo && !this.readOnly;
+        const shortcuts = [
+            ['Everywhere', [this.#hasTemplates && [`${control} K`, 'Templates'], this.#has('export') && [`${control} E`, 'Export'], this.#link && [`${control} S`, 'Copy a link'], code && [`${control} F`, 'Find in the code'],
+                undo && [`${control} Z`, 'Undo'], undo && [`${control} Shift Z`, 'Redo'], code && ['F6', 'Between code and drawing'], ['?', 'This list, in the drawing']]],
+            ['Code', code && !this.readOnly && [['Tab', 'Indent'], ['Shift Tab', 'Less indent'], [`${control} /`, 'Comment on or off'], ['Esc, then Tab', 'Leave the code']]],
+            ['Drawing', [['Arrows', 'Next element that way'], ...this.#designs ? [['Enter', 'Rename'], ['Tab', 'Add a connected element'], ['N', 'Add an element'], ['C', 'Connect to…'], ['Shift F10', 'Tools of the selection'], ['Delete', 'Delete']] : [],
+                ['Esc', 'Let go'], ['Shift arrows', 'Move the drawing'], ['+  -', 'Zoom'], ['0  1', 'Full size, fit']]],
+        ];
+        this.#$('keys-list').replaceChildren(...shortcuts.filter(([, rows]) => rows).map(([title, rows]) => h('section', {}, h('h3', {}, title), h('dl', {}, rows.filter(Boolean).map(([keys, what]) => h('div', {}, h('dt', {}, h('kbd', {}, keys)), h('dd', {}, what)))))));
+    }
+}
+
+if (!customElements.get('diagramma-editor')) customElements.define('diagramma-editor', DiagrammaEditor);

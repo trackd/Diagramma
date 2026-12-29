@@ -30,6 +30,15 @@
     </ItemGroup>
     <RemoveDir Directories="$(SiteDirectory)" />
     <Copy SourceFiles="@(SiteFile)" DestinationFolder="$(SiteDirectory)%(RecursiveDir)" />
-    <Copy SourceFiles="@(ModuleFile)" DestinationFolder="$(SiteDirectory)browser/%(RecursiveDir)" />
+    <Copy SourceFiles="@(ModuleFile)" DestinationFolder="$(SiteDirectory)element/browser/%(RecursiveDir)" />
+    <!-- The module that NetWasm writes imports its adapter from a blob: address, which script-src 'self' refuses on a page's own thread. The same
+         file lies beside it, so it is imported from there. The checks of its hash stay. -->
+    <PropertyGroup>
+      <PageModule>$(SiteDirectory)element/browser/netwasm.page.mjs</PageModule>
+      <PageModuleText>$([System.IO.File]::ReadAllText('$(PageModule)'))</PageModuleText>
+      <PageModuleOwnFile>$([System.Text.RegularExpressions.Regex]::Replace($(PageModuleText), '\.\.\.(\w+)\}\),platformProviderCatalog', '...$1,importModule:()=>import("./Editor.raw-adapter.mjs")}),platformProviderCatalog'))</PageModuleOwnFile>
+    </PropertyGroup>
+    <Error Condition="'$(PageModuleText)' == '$(PageModuleOwnFile)'" Text="netwasm.page.mjs has another shape than PublishSite knows: see how it imports Editor.raw-adapter.mjs." />
+    <WriteLinesToFile File="$(PageModule)" Lines="$([MSBuild]::Escape($(PageModuleOwnFile)))" Overwrite="true" />
   </Target>
 </Project>

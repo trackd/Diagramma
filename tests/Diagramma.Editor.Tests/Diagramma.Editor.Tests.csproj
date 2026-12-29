@@ -19,6 +19,6 @@
     <Compile Include="../../src/Diagramma.Editor.Web/EditorEngine.cs;../../src/Diagramma.Editor.Web/JsonOutput.cs" LinkBase="Web" />
     <Using Include="Diagramma.Editor.Web" />
     <None Include="../Diagramma.Tests/Fixtures/mermaid.md;../Diagramma.Tests/Fixtures/Comparison/*.mmd" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../src/Diagramma.Editor.Web/wwwroot/templates/**/*.mmd" LinkBase="Templates" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/Diagramma.Editor.Web/wwwroot/element/templates/**/*.mmd" LinkBase="Templates" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
