@@ -558,10 +558,10 @@ V8 sampled allocation, KiB per render (4 KiB sampling interval, collected object
 Errors and timeouts:
 
 - mermaid-cli flowchart-large: timeout after 120 s
-- mermaid-cli class-large: exit 1: 
-- mermaid-cli state-large: exit 1: 
-- mermaid-cli sequence-large: exit 1: 
-- mermaid-cli pie-large: exit 1: 
+- mermaid-cli class-large: exit 1:
+- mermaid-cli state-large: exit 1:
+- mermaid-cli sequence-large: exit 1:
+- mermaid-cli pie-large: exit 1:
 - beautiful-mermaid bench-pie-10: Invalid mermaid header: "pie title Allocation". Expected "graph TD", "flowchart LR", "stateDiagram-v2", etc.
 - beautiful-mermaid gantt-medium: Invalid mermaid header: "---". Expected "graph TD", "flowchart LR", "stateDiagram-v2", etc.
 - beautiful-mermaid mindmap-medium: Invalid mermaid header: "---". Expected "graph TD", "flowchart LR", "stateDiagram-v2", etc.
