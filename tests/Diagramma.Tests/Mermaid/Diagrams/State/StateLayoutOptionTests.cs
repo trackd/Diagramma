@@ -172,8 +172,8 @@ public sealed class StateLayoutOptionTests {
         Assert.Single(large.Text.Lines.ToArray());
         Assert.Equal(Label, string.Join(' ', small.Text.Lines.ToArray().Select(line => line.Text)));
         Assert.Equal(Label, large.Text.Lines[0].Text);
-        Assert.Equal(Assert.Single(narrow.Boxes, box => box.IsNote).Text.Lines, Assert.Single(wide.Boxes, box => box.IsNote).Text.Lines);
-        Assert.Equal(Assert.Single(narrow.Lines, line => line.Label.Length > 0).Text!.Lines, Assert.Single(wide.Lines, line => line.Label.Length > 0).Text!.Lines);
+        Assert.Equal(Assert.Single(narrow.Boxes, box => box.IsNote).Text.Lines.ToArray(), Assert.Single(wide.Boxes, box => box.IsNote).Text.Lines.ToArray());
+        Assert.Equal(Assert.Single(narrow.Lines, line => line.Label.Length > 0).Text!.Lines.ToArray(), Assert.Single(wide.Lines, line => line.Label.Length > 0).Text!.Lines.ToArray());
         foreach (var scene in new[] { Scene(narrow, modern), Scene(wide, modern) }) {
             var transition = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text.Length > 0);
             Assert.Equal("Active", scene.Parts[transition.From].Id);
@@ -227,8 +227,8 @@ public sealed class StateLayoutOptionTests {
         var wide = Graph(context, Init("'wrappingWidth':600,'minNodeWidth':320", body), modern);
         var small = Assert.Single(narrow.Boxes, box => box.Id == "A");
         var large = Assert.Single(wide.Boxes, box => box.Id == "A");
-        Assert.Equal(small.Text.Lines, large.Text.Lines);
-        Assert.Equal(small.Description!.Lines, large.Description!.Lines);
+        Assert.Equal(small.Text.Lines.ToArray(), large.Text.Lines.ToArray());
+        Assert.Equal(small.Description!.Lines.ToArray(), large.Description!.Lines.ToArray());
         Assert.Equal(336, narrow.Graph.Items[0].Width, 3);
         Assert.Equal(narrow.Graph.Items[0].Width, wide.Graph.Items[0].Width);
         Assert.Equal(narrow.Graph.Items[0].Height, wide.Graph.Items[0].Height);

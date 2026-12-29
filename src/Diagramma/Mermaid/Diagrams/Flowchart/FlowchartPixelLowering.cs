@@ -12,7 +12,7 @@ namespace Diagramma.Mermaid.Diagrams.Flowchart;
 /// Flowchart pixel path: rows to sized boxes and edges, <see cref="LayeredGraph"/> for their places, then drawing commands.
 /// The cell path (<see cref="FlowchartLowering"/>) is separate and unaffected.
 /// </summary>
-internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawing {
+internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawing, IDisposable {
     private const float ClusterPadding = 12, EdgeLabelPadding = 4, EdgeWidth = 1.2f, ThickPixels = 3.5f, ThickWeight = 2.6f;
     /// <summary>
     /// Mermaid 13's agentflow frame (render.ts <c>drawFrames</c>): <c>flowRadius</c> corners and a 0.75 pixel line,
@@ -90,6 +90,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     }
 
     private FlowchartPixelLowering(MermaidDocument document, in LayoutSettings options) {
+        Graph = _read;
         _document = document;
         _options = options;
         _markdownAlwaysOn = ThemeReader.MarkdownAlwaysOn(document);
@@ -123,7 +124,12 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     }
 
     // What tests check the drawing against.
-    internal LayeredGraph Graph { get; private set; } = new(pooled: true);
+    internal LayeredGraph Graph { get; private set; }
+    // The graph as it was read, from the shared pool; a narrower arrangement may take its place in Graph.
+    private readonly LayeredGraph _read = new(pooled: true);
+
+    public void Dispose() => _read.Dispose();
+
 
     /// <summary>
     /// The least gap between ranks: an arrowhead's trim and its lead (Mermaid 13's D601, diagram-flowchart
@@ -137,7 +143,9 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     internal IReadOnlyList<(PixelText? Text, FlowchartEdgeStroke Stroke, EdgeMarker Start, EdgeMarker End, string Id, string Label)> Lines => _lines;
 
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
-        return Lower(document, options, caption, false, out scene, out size, out _);
+        bool drawn = Lower(document, options, caption, false, out scene, out size, out FlowchartPixelLowering lowering);
+        lowering.Dispose();
+        return drawn;
     }
 
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, bool keep,
@@ -146,7 +154,6 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         scene = new PixelSceneBuilder(options.DrawnOnce);
         scene.UseMaxWidth = lowering._agentflowSettings?.UseMaxWidth ?? lowering._useMaxWidth;
         size = default;
-        using LayeredGraph? graph = keep ? null : lowering.Graph;
         if (!lowering.Read())
             return false;
         if (lowering._swimlanes) {
@@ -162,13 +169,13 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         if (lowering._crossedTitles is { } crossed) {
             int reported = document.Diagnostics.Length;
             var low = new FlowchartPixelLowering(document, options) { _lowTitles = crossed };
-            using LayeredGraph lowGraph = low.Graph;
             if (low.Read() && low.Arrange()) {
                 var lowScene = new PixelSceneBuilder { UseMaxWidth = scene.UseMaxWidth };
                 Vector2 lowSize = low.Draw(lowScene, caption, keep);
                 if (low._titleCrossings < lowering._titleCrossings)
-                    (lowering, scene, size) = (low, lowScene, lowSize);
+                    (lowering, low, scene, size) = (low, lowering, lowScene, lowSize);
             }
+            low.Dispose();
             document.RewindDiagnostics(reported);
         }
         const float integerPixelLimit = 2147483648f;

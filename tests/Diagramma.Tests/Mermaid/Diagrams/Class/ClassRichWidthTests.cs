@@ -103,7 +103,7 @@ public sealed class ClassRichWidthTests {
         var font = new PixelLayoutOptions().Font;
         var baseline = new PixelText(runs, font, 300, false);
         var bounded = new PixelText(runs, font, 300, false, breakLongWords: true);
-        Assert.Equal(baseline.Lines, bounded.Lines);
+        Assert.Equal(baseline.Lines.ToArray(), bounded.Lines.ToArray());
         Assert.Equal(Allocations.Measure(() => _ = new PixelText(runs, font, 300, false)), Allocations.Measure(() => _ = new PixelText(runs, font, 300, false, breakLongWords: true)));
     }
 
