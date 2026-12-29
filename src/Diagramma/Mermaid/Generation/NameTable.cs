@@ -101,6 +101,9 @@ internal sealed class NameTable {
         return ref entry;
     }
 
+    /// <summary>Whether an element with this name was added.</summary>
+    internal bool IsDeclared(string name) => IndexOf(name) is >= 0 and var index && (_entries[index].State & NameState.Declared) != 0;
+
     internal void ThrowIfUndeclared(string how) {
         if (_undeclared == 0)
             return;
@@ -119,7 +122,7 @@ internal sealed class NameTable {
     }
 
     /// <summary>The added name that <paramref name="name"/> is most likely a misspelling of.</summary>
-    private string? Closest(string name) {
+    internal string? Closest(string name) {
         string? closest = null;
         int least = 2 + name.Length / 4; // one more than the mistakes allowed
         foreach (ref readonly NameEntry entry in _entries.AsSpan(0, _count)) {
@@ -128,6 +131,17 @@ internal sealed class NameTable {
             int mistakes = Mistakes(name, entry.Name);
             if (mistakes < least)
                 (closest, least) = (entry.Name, mistakes);
+        }
+        return closest;
+    }
+
+    /// <summary>The name in <paramref name="known"/> that <paramref name="name"/> is most likely a misspelling of.</summary>
+    internal static string? Closest(string name, IEnumerable<string> known) {
+        string? closest = null;
+        int least = 2 + name.Length / 4;
+        foreach (string other in known) {
+            if (Math.Abs(other.Length - name.Length) < least && Mistakes(name, other) is var mistakes && mistakes < least)
+                (closest, least) = (other, mistakes);
         }
         return closest;
     }
@@ -165,7 +179,7 @@ internal sealed class NameTable {
         _undeclared++;
         if (index < 0) {
             index = Add(name);
-            if (!Syntax.NamesAreIds || (IsIdentifier(name) && !s_reserved.Contains(name) && !Syntax.IsWord(name))) {
+            if (!Syntax.NamesAreIds || (IsIdentifier(name) && !s_reserved.Contains(name) && !Syntax.IsWord(name) && !Syntax.StartsWithWord(name))) {
                 _entries[index].Id = name;
                 return ref _entries[index];
             }
@@ -242,6 +256,11 @@ internal sealed class NameTable {
         }
         if (length == 0)
             buffer[length++] = 'n';
+        if (Syntax.StartsWithWord(buffer[..length])) {
+            buffer[..length].CopyTo(buffer[2..]);
+            "n_".CopyTo(buffer);
+            length += 2;
+        }
         if (s_reservedSpans.Contains(buffer[..length]) || Syntax.IsWord(buffer[..length]))
             buffer[length++] = '_';
 

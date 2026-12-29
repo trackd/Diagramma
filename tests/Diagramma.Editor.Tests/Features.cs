@@ -620,6 +620,211 @@ internal static class Features {
             ref("Shipping", Api, Store)
             """,
         ],
+        "git" => [
+            """
+            ---
+            config:
+              gitGraph:
+                mainBranchName: trunk
+                showCommitLabel: true
+            ---
+            gitGraph BT:
+              commit
+              %% goes on beside
+              branch develop order: 2
+              commit id: "a \"b\" <br> c" tag: "v1" tag: "v2" msg: "why"
+              commit tag: "x" type: REVERSE
+              branch "feature/x y"
+              commit "only a message"
+              checkout develop
+              commit id: 'one'
+              switch trunk
+              cherry-pick id: "one" tag: ""
+              merge develop type: NORMAL tag: "m"
+              checkout "feature/x y"
+              commit id: "two" type: HIGHLIGHT
+              merge develop id: "both" tag: "q" tag: "r"
+              checkout trunk
+              cherry-pick id:"both" parent:"two"
+              cherry-pick id: "two" tag: "z" tag: "zz"
+            """,
+            """
+            gitGraph:
+              branch empty
+              checkout main
+              commit id: "same"
+              commit
+            """,
+        ],
+        "quadrant" => [
+            """
+            quadrantChart
+              title Where to go
+              x-axis "Low & slow" --> High
+              y-axis Less
+              %% what is good
+              quadrant-1 "Plan" it
+              quadrant-3 Later
+              "A: point":::hot: [0.3, 0.8] radius: 9
+              Plain: [1, 0] color: #00ff00, stroke-width: 3px, stroke-color: #0000ff
+              Other:::hot: [0.25, 0.5]
+              classDef hot color: #ff0000, radius: 12, stroke-width: 2px
+            """,
+            """
+            quadrantChart
+              x-axis Low --> High
+              y-axis Few --> Many
+              quadrant-2 One
+              quadrant-4 Two
+            """,
+        ],
+        "radar" => [
+            """
+            radar-beta
+              title Teams
+              axis a["Speed #quot;x#quot;"], b, c["Two<br>lines"]
+              %% ours
+              curve one["The first"]{3, 4.5, 2}
+              curve two{c: 5, a: 1, b: 2}, three["Third"]{1, 1, 1}
+              min 1
+              max 6
+              ticks 4
+              graticule polygon
+              showLegend false
+            """,
+            """
+            radar
+              axis x, y, z
+              curve c{1, 2, 3}
+              max 5
+            """,
+            """
+            radar
+              axis x, y, z
+              curve c{4, 2, 3}
+              min 1
+              ticks 3
+            """,
+        ],
+        "sankey" => [
+            """
+            ---
+            config:
+              sankey:
+                showValues: false
+            ---
+            sankey
+            %% the plant
+            "Sun, wind","A ""big"" house",12.5
+            "Sun, wind",Grid,3
+
+            Grid,"A ""big"" house",0.5
+            "A ""big"" house",Heat &amp; light,7
+            """,
+        ],
+        "packet" => [
+            """
+            packet
+              title A header
+              0: "Flag"
+              1-7: "Kind #quot;x#quot;"
+              %% goes on
+              +24: "Length"
+              32-79: "Data <br> and more"
+            """,
+        ],
+        "venn" => [
+            """
+            venn-beta
+              title Teams
+              set A["Design"]:20
+                text t1["Colours"]
+                text t2["Paper"]
+              %% they talk
+              set "Two words"
+              set C:12
+              union A,"Two words"["Both"]:4
+                text t3
+              union C,A
+              union A,"Two words",C["All"]
+              text C late["Added late"]
+              style A fill:#7777ff, stroke:#4444aa, stroke-width:4px
+              style t1 color:#ff0000
+              style C color:#112233, fill-opacity:0.5
+              style "Two words",A fill:#ffcc00
+            """,
+            """
+            venn-beta
+              set A["One"]
+              set B
+              set A["Two"]
+              union A,B
+            """,
+        ],
+        "cynefin" => [
+            """
+            cynefin-beta
+              title Problems
+              complex
+                "Slow \"now\" and then"
+                %% often
+                "Two<br>lines"
+              chaotic
+                "Fire"
+              confusion
+                "What?"
+              chaotic --> complex : "calm #amp; down"
+              complex --> complicated
+            """,
+        ],
+        "wardley" => [
+            """
+            wardley-beta
+              title Tea shop
+              size [900, 500]
+              evolution Genesis -> Custom / Product -> Commodity
+              anchor Public [0.95, 0.63]
+              component Cup of Tea [0.79, 0.61] label [-85, 5]
+              component "Power; all" [0.1, 0.7] (buy)
+              %% must change
+              component Kettle [0.43, 0.35] label [-10, 12] (build) (inertia)
+              pipeline Kettle {
+                component "Campfire" [0.2]
+                component "Electric" [0.63] label [5, 5]
+              }
+              Public -> Cup of Tea; drinks
+              Cup of Tea -.-> Kettle
+              Cup of Tea +> Kettle
+              Kettle +'heat'<> "Power; all"
+              Kettle +< "Power; all"
+              Public -> Nobody
+              evolve Kettle 0.62
+              note "Try \"it\"" [0.3, 0.49]
+              annotations [0.72, 0.03]
+              annotation 1,[0.43, 0.49] "Standard"
+              annotation 5,[0.08, 0.79] "Hot water"
+              accelerator Price [0.2, 0.2]
+              deaccelerator Law [0.1, 0.3]
+            """,
+            """
+            wardley-beta
+              evolution New@0.2 -> Known@0.6 -> Common@1.0
+              component A [0.5, 0.5]
+              component B [0.2, 0.5]
+              component A [0.4, 0.6]
+              A -> B
+            """,
+            """
+            wardley-beta
+              evolution New@0.2 -> Known -> Common@1.0
+              component A [0.5, 0.5]
+              component B [0.2, 0.5]
+              pipeline B {
+                component "A" [0.3]
+                component "C" [0.6]
+              }
+            """,
+        ],
         _ => [],
     };
 }

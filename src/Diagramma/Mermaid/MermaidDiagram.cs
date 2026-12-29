@@ -96,6 +96,41 @@ public static class MermaidDiagram {
     /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
     public static ZenUmlBuilder ZenUml(MermaidSettings? settings = null) => With(new ZenUmlBuilder(), settings);
 
+    /// <summary>Starts a git graph. The builder stands for its first branch; see <see cref="GitGraphBuilder"/>.</summary>
+    /// <param name="direction">Where the commits go: left to right, top to bottom or bottom to top.</param>
+    /// <param name="mainBranch">The name of the first branch: letters, digits, <c>-</c>, <c>_</c>, <c>.</c> and <c>/</c>.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static GitGraphBuilder GitGraph(DiagramDirection direction = DiagramDirection.LeftToRight, string mainBranch = "main", MermaidSettings? settings = null) =>
+        With(new GitGraphBuilder(direction, mainBranch), settings);
+
+    /// <summary>Starts a quadrant chart: points on two axes, <b>x before y</b>.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static QuadrantBuilder Quadrant(MermaidSettings? settings = null) => With(new QuadrantBuilder(), settings);
+
+    /// <summary>Starts a radar chart.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static RadarBuilder Radar(MermaidSettings? settings = null) => With(new RadarBuilder(), settings);
+
+    /// <summary>Starts a Sankey diagram. Its nodes are added by the flows that name them.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static SankeyBuilder Sankey(MermaidSettings? settings = null) => With(new SankeyBuilder(), settings);
+
+    /// <summary>Starts a packet diagram: the fields of a message, bit by bit.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static PacketBuilder Packet(MermaidSettings? settings = null) => With(new PacketBuilder(), settings);
+
+    /// <summary>Starts a Venn diagram.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static VennBuilder Venn(MermaidSettings? settings = null) => With(new VennBuilder(), settings);
+
+    /// <summary>Starts a Cynefin diagram.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static CynefinBuilder Cynefin(MermaidSettings? settings = null) => With(new CynefinBuilder(), settings);
+
+    /// <summary>Starts a Wardley map. Places on it are given as <b>visibility before evolution</b>.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static WardleyBuilder Wardley(MermaidSettings? settings = null) => With(new WardleyBuilder(), settings);
+
     private static TBuilder With<TBuilder>(TBuilder builder, MermaidSettings? settings) where TBuilder : MermaidBuilder {
         if (settings is not null)
             builder.SetSettings(settings);

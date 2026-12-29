@@ -21,6 +21,22 @@ Diagramma.Mermaid.ClassDiagramBuilder.Type(System.Type! type) -> Diagramma.Merma
 Diagramma.Mermaid.ClassDiagramBuilder.Type<T>() -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Types(params System.ReadOnlySpan<System.Type!> types) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.CynefinBuilder
+Diagramma.Mermaid.CynefinBuilder.Items(Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind domain, params System.ReadOnlySpan<string!> items) -> Diagramma.Mermaid.CynefinBuilder!
+Diagramma.Mermaid.CynefinBuilder.Items<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind>! domain, System.Func<T, string!>! text) -> Diagramma.Mermaid.CynefinBuilder!
+Diagramma.Mermaid.CynefinBuilder.Transition(Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind from, Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind to, string? label = null) -> Diagramma.Mermaid.CynefinBuilder!
+Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
+Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Chaotic = 3 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
+Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Clear = 2 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
+Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Complex = 0 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
+Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Complicated = 1 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
+Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Confusion = 4 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
+[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitCherryPick.HasTag.get -> bool
+Diagramma.Mermaid.Diagrams.Git.GitCommitType
+Diagramma.Mermaid.Diagrams.Git.GitCommitType.Highlight = 2 -> Diagramma.Mermaid.Diagrams.Git.GitCommitType
+Diagramma.Mermaid.Diagrams.Git.GitCommitType.Normal = 0 -> Diagramma.Mermaid.Diagrams.Git.GitCommitType
+Diagramma.Mermaid.Diagrams.Git.GitCommitType.Reverse = 1 -> Diagramma.Mermaid.Diagrams.Git.GitCommitType
+[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitMerge.HasType.get -> bool
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Bang = 4 -> Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Circle = 3 -> Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
@@ -48,6 +64,31 @@ Diagramma.Mermaid.EventModelingBuilder.Processor(string! step, string? data = nu
 Diagramma.Mermaid.EventModelingBuilder.ReadModel(string! step, string? data = null, string? name = null, params System.ReadOnlySpan<string!> from) -> Diagramma.Mermaid.EventModelingBuilder!
 Diagramma.Mermaid.EventModelingBuilder.Ui(string! step, string? data = null, string? name = null, params System.ReadOnlySpan<string!> from) -> Diagramma.Mermaid.EventModelingBuilder!
 Diagramma.Mermaid.FlowchartBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.FlowchartBuilder!
+Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
+Diagramma.Mermaid.Diagrams.Radar.RadarGraticule.Circle = 0 -> Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
+Diagramma.Mermaid.Diagrams.Radar.RadarGraticule.Polygon = 1 -> Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
+Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
+Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow.Backward = 2 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
+Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow.Both = 3 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
+Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow.Forward = 1 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
+Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow.None = 0 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
+Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
+Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.Build = 1 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
+Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.Buy = 2 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
+Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.Market = 4 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
+Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.None = 0 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
+Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.Outsource = 3 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
+Diagramma.Mermaid.GitGraphBuilder
+Diagramma.Mermaid.GitGraphBuilder.Branch(string! name, System.Action<Diagramma.Mermaid.GitGraphBuilder!>! commits, int? order = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.CherryPick(string! id, System.ReadOnlySpan<string!> tags, string? parent = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.CherryPick(string! id, string? tag = null, string? parent = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.Commit(string? id = null, string? tag = null, Diagramma.Mermaid.Diagrams.Git.GitCommitType kind = Diagramma.Mermaid.Diagrams.Git.GitCommitType.Normal, string? message = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.Commit(string? id, System.ReadOnlySpan<string!> tags, Diagramma.Mermaid.Diagrams.Git.GitCommitType kind = Diagramma.Mermaid.Diagrams.Git.GitCommitType.Normal, string? message = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.Commits(params System.ReadOnlySpan<string!> ids) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.Commits<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string?>! id, System.Func<T, string?>? tag = null, System.Func<T, Diagramma.Mermaid.Diagrams.Git.GitCommitType>? kind = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.InBranch(string! name, int? order = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.Merge(string! branch, string? id = null, string? tag = null, Diagramma.Mermaid.Diagrams.Git.GitCommitType? kind = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.Merge(string! branch, string? id, System.ReadOnlySpan<string!> tags, Diagramma.Mermaid.Diagrams.Git.GitCommitType? kind = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.IshikawaBuilder
 Diagramma.Mermaid.IshikawaBuilder.Cause(string! text) -> Diagramma.Mermaid.IshikawaBuilder!
 Diagramma.Mermaid.IshikawaBuilder.Cause(string! text, System.Action<Diagramma.Mermaid.IshikawaBuilder!>! causes) -> Diagramma.Mermaid.IshikawaBuilder!
@@ -101,6 +142,27 @@ Diagramma.Mermaid.RailroadPartBuilder.Terminal(string! text) -> Diagramma.Mermai
 Diagramma.Mermaid.RailroadPartBuilder.Terminals(params System.ReadOnlySpan<string!> texts) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.ZeroOrMore(System.Action<Diagramma.Mermaid.RailroadPartBuilder!>! parts) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.StateDiagramBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.StateDiagramBuilder!
+Diagramma.Mermaid.PacketBuilder
+Diagramma.Mermaid.PacketBuilder.Field(string! label, int bits) -> Diagramma.Mermaid.PacketBuilder!
+Diagramma.Mermaid.PacketBuilder.Fields<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! label, System.Func<T, int>! bits) -> Diagramma.Mermaid.PacketBuilder!
+Diagramma.Mermaid.QuadrantBuilder
+Diagramma.Mermaid.QuadrantBuilder.Point(string! label, double x, double y, int? radius = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.QuadrantBuilder!
+Diagramma.Mermaid.QuadrantBuilder.Points<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! label, System.Func<T, TValue>! x, System.Func<T, TValue>! y, System.Func<T, int?>? radius = null, System.Func<T, Diagramma.Mermaid.MermaidStyle>? style = null) -> Diagramma.Mermaid.QuadrantBuilder!
+Diagramma.Mermaid.QuadrantBuilder.Quadrants(string? topRight = null, string? topLeft = null, string? bottomLeft = null, string? bottomRight = null) -> Diagramma.Mermaid.QuadrantBuilder!
+Diagramma.Mermaid.QuadrantBuilder.XAxis(string! low, string? high = null) -> Diagramma.Mermaid.QuadrantBuilder!
+Diagramma.Mermaid.QuadrantBuilder.YAxis(string! low, string? high = null) -> Diagramma.Mermaid.QuadrantBuilder!
+Diagramma.Mermaid.RadarBuilder
+Diagramma.Mermaid.RadarBuilder.Axes(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.RadarBuilder.Axes<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.RadarBuilder.Axis(string! name, string? label = null) -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.RadarBuilder.Curve(string! label, params System.ReadOnlySpan<double> values) -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.RadarBuilder.Curve<T, TValue>(string! label, System.Collections.Generic.IEnumerable<T>! items, System.Func<T, TValue>! value) -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.RadarBuilder.Graticule(Diagramma.Mermaid.Diagrams.Radar.RadarGraticule shape = Diagramma.Mermaid.Diagrams.Radar.RadarGraticule.Circle, int? ticks = null) -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.RadarBuilder.HideLegend() -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.RadarBuilder.Range(double min = 0, double? max = null) -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.SankeyBuilder
+Diagramma.Mermaid.SankeyBuilder.Flow(string! from, string! to, double value) -> Diagramma.Mermaid.SankeyBuilder!
+Diagramma.Mermaid.SankeyBuilder.Flows<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, TValue>! value) -> Diagramma.Mermaid.SankeyBuilder!
 Diagramma.Mermaid.TimelineBuilder
 Diagramma.Mermaid.TimelineBuilder.InSection(string! title) -> Diagramma.Mermaid.TimelineBuilder!
 Diagramma.Mermaid.TimelineBuilder.Period(Diagramma.Mermaid.MermaidLabel name, params System.ReadOnlySpan<Diagramma.Mermaid.MermaidLabel> events) -> Diagramma.Mermaid.TimelineBuilder!
@@ -153,6 +215,41 @@ Diagramma.Mermaid.ZenUmlIfBuilder.ElseIf(string! condition, System.Action<Diagra
 Diagramma.Mermaid.ZenUmlTryBuilder
 Diagramma.Mermaid.ZenUmlTryBuilder.Catch(string! failure, System.Action<Diagramma.Mermaid.ZenUmlBuilder!>! body) -> Diagramma.Mermaid.ZenUmlTryBuilder!
 Diagramma.Mermaid.ZenUmlTryBuilder.Finally(System.Action<Diagramma.Mermaid.ZenUmlBuilder!>! body) -> Diagramma.Mermaid.ZenUmlBuilder!
+Diagramma.Mermaid.VennBuilder
+Diagramma.Mermaid.VennBuilder.InSet(string! name, string? label = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennPartBuilder!
+Diagramma.Mermaid.VennBuilder.InUnion(System.ReadOnlySpan<string!> sets, string? label = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennPartBuilder!
+Diagramma.Mermaid.VennBuilder.Set(string! name, System.Action<Diagramma.Mermaid.VennPartBuilder!>! content) -> Diagramma.Mermaid.VennBuilder!
+Diagramma.Mermaid.VennBuilder.Set(string! name, string? label = null, System.Action<Diagramma.Mermaid.VennPartBuilder!>? content = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennBuilder!
+Diagramma.Mermaid.VennBuilder.Sets(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.VennBuilder!
+Diagramma.Mermaid.VennBuilder.Sets<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, TValue>! size, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.VennBuilder!
+Diagramma.Mermaid.VennBuilder.Union(System.ReadOnlySpan<string!> sets, System.Action<Diagramma.Mermaid.VennPartBuilder!>! content) -> Diagramma.Mermaid.VennBuilder!
+Diagramma.Mermaid.VennBuilder.Union(System.ReadOnlySpan<string!> sets, string? label = null, System.Action<Diagramma.Mermaid.VennPartBuilder!>? content = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennBuilder!
+Diagramma.Mermaid.VennPartBuilder
+Diagramma.Mermaid.VennPartBuilder.Text(string! text, int? color = null) -> Diagramma.Mermaid.VennPartBuilder!
+Diagramma.Mermaid.VennPartBuilder.Texts(params System.ReadOnlySpan<string!> texts) -> Diagramma.Mermaid.VennPartBuilder!
+Diagramma.Mermaid.VennPartBuilder.Texts<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! text) -> Diagramma.Mermaid.VennPartBuilder!
+Diagramma.Mermaid.WardleyBuilder
+Diagramma.Mermaid.WardleyBuilder.Accelerator(string! text, double visibility, double evolution) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Anchor(string! name, double visibility, double evolution) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Annotation(string! text, double visibility, double evolution, int? number = null) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.AnnotationList(double visibility, double evolution) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Component(string! name, double visibility, double evolution, Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy strategy = Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.None, bool inertia = false, (int X, int Y)? labelOffset = null) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Components<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, TValue>! visibility, System.Func<T, TValue>! evolution, System.Func<T, Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy>? strategy = null) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Deaccelerator(string! text, double visibility, double evolution) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Dependencies<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, System.Collections.Generic.IEnumerable<string!>!>! to) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Depends(string! from, string! to, string? label = null, bool dashed = false) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Evolve(string! name, double evolution) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Flow(string! from, string! to, string? label = null, Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow flow = Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow.Forward) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.InPipeline(string! name) -> Diagramma.Mermaid.WardleyPipelineBuilder!
+Diagramma.Mermaid.WardleyBuilder.Note(string! text, double visibility, double evolution) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Pipeline(string! name, System.Action<Diagramma.Mermaid.WardleyPipelineBuilder!>! components) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Pipeline(string! name, double visibility, double evolution, System.Action<Diagramma.Mermaid.WardleyPipelineBuilder!>! components) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Size(int width, int height) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Stages(System.ReadOnlySpan<string!> names, System.ReadOnlySpan<double> ends) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Stages(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyPipelineBuilder
+Diagramma.Mermaid.WardleyPipelineBuilder.Component(string! name, double evolution, (int X, int Y)? labelOffset = null) -> Diagramma.Mermaid.WardleyPipelineBuilder!
+Diagramma.Mermaid.WardleyPipelineBuilder.Components<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, TValue>! evolution) -> Diagramma.Mermaid.WardleyPipelineBuilder!
 override Diagramma.Charts.ChartHit.GetHashCode() -> int
 Diagramma.Charts.ChartHit.Index.get -> int
 Diagramma.Charts.ChartHit.Position.get -> System.Numerics.Vector2
@@ -254,16 +351,24 @@ static Diagramma.Charts.TimeSeries.ToTime(double seconds) -> System.DateTimeOffs
 Diagramma.Charts.TimeSeries.Version.get -> long
 Diagramma.Charts.TimeSeries.Window.get -> System.TimeSpan?
 static Diagramma.Mermaid.MermaidDiagram.EventModeling(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.EventModelingBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Cynefin(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.CynefinBuilder!
+static Diagramma.Mermaid.MermaidDiagram.GitGraph(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, string! mainBranch = "main", Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.GitGraphBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Ishikawa(string! effect, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.IshikawaBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Journey(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.JourneyBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Json(string! json, Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.JsonBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Kanban(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.KanbanBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Mindmap(Diagramma.Mermaid.MermaidLabel root, Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape shape = Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Default, string? icon = null, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.MindmapBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Railroad(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RailroadBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Packet(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.PacketBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Quadrant(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.QuadrantBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Radar(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RadarBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Sankey(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.SankeyBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Timeline(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TimelineBuilder!
 static Diagramma.Mermaid.MermaidDiagram.TreeView(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TreeViewBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Treemap(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TreemapBuilder!
 static Diagramma.Mermaid.MermaidDiagram.ZenUml(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.ZenUmlBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Venn(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.VennBuilder!
+static Diagramma.Mermaid.MermaidDiagram.Wardley(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.WardleyBuilder!
 ~override Diagramma.Charts.ChartHit.Equals(object obj) -> bool
 ~override Diagramma.Charts.ChartHit.ToString() -> string
 Diagramma.Imaging.FrameRenderer
@@ -1217,12 +1322,6 @@ Diagramma.Mermaid.Diagrams.Class.ClassMemberVisibility.Public = 1 -> Diagramma.M
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomain.Name.get -> System.ReadOnlySpan<char>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomain.NameSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomain.Node.get -> Diagramma.Mermaid.Syntax.SyntaxNode
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Chaotic = 3 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Clear = 2 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Complex = 0 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Complicated = 1 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Confusion = 4 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinItem
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinItem.CynefinItem() -> void
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Cynefin.CynefinItem.Label.get -> System.ReadOnlySpan<char>
@@ -1654,10 +1753,6 @@ Diagramma.Mermaid.Diagrams.Gantt.GanttTags.Vertical = 16 -> Diagramma.Mermaid.Di
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitCommit.Tag.get -> System.ReadOnlySpan<char>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitCommit.TagSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitCommit.Type.get -> Diagramma.Mermaid.Diagrams.Git.GitCommitType
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitCommitType
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitCommitType.Highlight = 2 -> Diagramma.Mermaid.Diagrams.Git.GitCommitType
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitCommitType.Normal = 0 -> Diagramma.Mermaid.Diagrams.Git.GitCommitType
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitCommitType.Reverse = 1 -> Diagramma.Mermaid.Diagrams.Git.GitCommitType
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitDiagram
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitDiagram.Direction.get -> Diagramma.Mermaid.Syntax.DiagramDirection
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Git.GitDiagram.DirectionSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
@@ -1937,9 +2032,6 @@ Diagramma.Mermaid.Diagrams.Gantt.GanttTags.Vertical = 16 -> Diagramma.Mermaid.Di
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Radar.RadarDiagram.Node.get -> Diagramma.Mermaid.Syntax.SyntaxNode
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Radar.RadarDiagram.RadarDiagram() -> void
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Radar.RadarDiagram.TryFindAxis(System.ReadOnlySpan<char> id, out Diagramma.Mermaid.Diagrams.Radar.RadarAxis axis) -> bool
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Radar.RadarGraticule.Circle = 0 -> Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Radar.RadarGraticule.Polygon = 1 -> Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Radar.RadarOption
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Radar.RadarOption.Graticule.get -> Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Radar.RadarOption.IsLegendShown.get -> bool
@@ -2561,11 +2653,6 @@ Diagramma.Mermaid.Diagrams.Sequence.SequenceParticipantKind.Queue = 7 -> Diagram
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyEvolve.Node.get -> Diagramma.Mermaid.Syntax.SyntaxNode
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyEvolve.Target.get -> double
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyEvolve.WardleyEvolve() -> void
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow.Backward = 2 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow.Both = 3 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow.Forward = 1 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow.None = 0 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyLink
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyLink.Flow.get -> Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyLink.From.get -> System.ReadOnlySpan<char>
@@ -2615,12 +2702,6 @@ Diagramma.Mermaid.Diagrams.Sequence.SequenceParticipantKind.Queue = 7 -> Diagram
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyStage.SecondName.get -> System.ReadOnlySpan<char>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyStage.SecondNameSpan.get -> Diagramma.Mermaid.Syntax.SourceSpan
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyStage.WardleyStage() -> void
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.Build = 1 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.Buy = 2 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.Market = 4 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.None = 0 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
-[DIAGRAMMA001]Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.Outsource = 3 -> Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlDiagram
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlDiagram.Groups.get -> Diagramma.Mermaid.Syntax.SyntaxDescendants<Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlGroup>
 [DIAGRAMMA001]Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlDiagram.HasImplicitStarter.get -> bool

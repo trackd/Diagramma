@@ -4,7 +4,8 @@ A builder makes a diagram from your code and your data. You don't write any Merm
 diagram: quotes, brackets and line breaks are drawn as they are.
 
 All builders start at `MermaidDiagram`: `Flowchart`, `Sequence`, `ClassDiagram`, `StateDiagram`, `EntityDiagram`, `Gantt`,
-`Timeline`, `Journey`, `Kanban`, `Mindmap`, `TreeView`, `Treemap`, `Ishikawa`, `PieChart`, `XyChart`, `EventModeling`, `Railroad`, `Json` and `ZenUml`. The folder
+`Timeline`, `Journey`, `Kanban`, `Mindmap`, `TreeView`, `Treemap`, `Ishikawa`, `PieChart`, `XyChart`, `GitGraph`, `Quadrant`,
+`Radar`, `Sankey`, `Packet`, `Venn`, `Cynefin`, `Wardley`, `EventModeling`, `Railroad`, `Json` and `ZenUml`. The folder
 [samples/diagrams](https://github.com/trackd/diagramma/tree/main/samples/diagrams) has a small program for each type, which
 `dotnet run` starts as it is. The [editor](editor.md) also turns Mermaid text into a C# program.
 
@@ -315,6 +316,89 @@ var checkout = MermaidDiagram.ZenUml()
 - A step of an event model comes from the step before it. Name another with `from`; `NewFlow()` starts without one.
 - `Json` takes the JSON as text, for example from `JsonSerializer.Serialize(…)`. A path such as `regions[0]` names a part of it.
 - In ZenUML, what a call leads to stands in its lambda.
+
+## Git graphs
+
+```csharp
+using Diagramma.Mermaid;
+
+var graph = MermaidDiagram.GitGraph()
+    .Commit("start")
+    .Branch("search", search => search.Commit("index").Commit("ranking"))
+    .Commit("fix a typo")
+    .Merge("search", tag: "v2.0");
+```
+
+A builder stands for a branch, and a commit goes to the branch you call it on. After the lambda of `Branch` the chain is on the
+outer branch again. `InBranch` gives you a branch in a variable, and you can go on with any of them at any time. The order of your
+code is the order of the commits.
+
+## Points, curves and flows
+
+```csharp
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Radar;
+
+var ideas = MermaidDiagram.Quadrant()
+    .XAxis("Little effort", "Much effort")
+    .YAxis("Little value", "Much value")
+    .Quadrants(topRight: "Plan well", topLeft: "Do now", bottomLeft: "Later", bottomRight: "Leave out")
+    .Point("Search", x: 0.25, y: 0.82)
+    .Point("Phone app", x: 0.86, y: 0.88);
+
+var teams = MermaidDiagram.Radar()
+    .Axes("Code", "Tests", "Design")
+    .Curve("Web team", 8, 6, 9)
+    .Curve("Core team", 9, 9, 2)
+    .Range(max: 10)
+    .Graticule(RadarGraticule.Polygon);
+
+var energy = MermaidDiagram.Sankey()
+    .Flow("Sun", "House", 6)
+    .Flow("Grid", "House", 9)
+    .Flow("House", "Heating", 8);
+
+var header = MermaidDiagram.Packet()
+    .Field("Version", 4)
+    .Field("Kind", 4)
+    .Field("Length", 24);
+```
+
+- A point of a quadrant chart has its **x before its y**, both from 0 to 1.
+- The values of a curve stand in the order of the axes.
+- A Sankey diagram has no call for a node: a flow adds the nodes that it names. Flows in a circle are an error.
+- A field has a width in bits. You don't count where it starts.
+
+## Maps
+
+```csharp
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Cynefin;
+
+var skills = MermaidDiagram.Venn()
+    .Set("Design", design => design.Text("Colours"))
+    .Set("Code")
+    .Union(["Design", "Code"], both => both.Text("Prototypes"));
+
+var problems = MermaidDiagram.Cynefin()
+    .Items(CynefinDomainKind.Clear, "Disk is full")
+    .Items(CynefinDomainKind.Complex, "Slow now and then")
+    .Transition(CynefinDomainKind.Complex, CynefinDomainKind.Clear, "learn");
+
+var tea = MermaidDiagram.Wardley()
+    .Anchor("Guest", visibility: 0.95, evolution: 0.63)
+    .Component("Tea", visibility: 0.79, evolution: 0.61)
+    .Pipeline("Kettle", visibility: 0.43, evolution: 0.35, kettle => kettle
+        .Component("Campfire", 0.2)
+        .Component("Electric", 0.63))
+    .Depends("Guest", "Tea")
+    .Depends("Tea", "Kettle", "hot water")
+    .Evolve("Kettle", 0.62);
+```
+
+- Add the sets of a Venn diagram before their union.
+- On a Wardley map, **visibility comes before evolution**, as in Mermaid. In a chart that would be y before x, so name the
+  arguments.
 
 ## Get the result
 

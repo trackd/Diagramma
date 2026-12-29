@@ -3,7 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 namespace Diagramma.Mermaid.Diagrams.Cynefin;
 
 /// <summary>A domain of the Cynefin framework.</summary>
-[Experimental(Experiments.SyntaxTrees)]
 public enum CynefinDomainKind : byte {
     /// <summary><c>complex</c>, at the top left.</summary>
     Complex,

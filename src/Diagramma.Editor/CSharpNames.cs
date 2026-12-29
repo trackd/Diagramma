@@ -1,12 +1,16 @@
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Class;
+using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.EventModeling;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Gantt;
+using Diagramma.Mermaid.Diagrams.Git;
 using Diagramma.Mermaid.Diagrams.Mindmap;
+using Diagramma.Mermaid.Diagrams.Radar;
 using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Mermaid.Diagrams.ZenUml;
+using Diagramma.Mermaid.Diagrams.Wardley;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
@@ -108,6 +112,36 @@ internal static class CSharpNames {
         _ => nameof(EventModelingBuilder.Event),
     };
 
+    // Git graphs.
+    public const string GitGraph = nameof(MermaidDiagram.GitGraph), Commit = nameof(GitGraphBuilder.Commit), Branch = nameof(GitGraphBuilder.Branch), Merge = nameof(GitGraphBuilder.Merge);
+    public const string CherryPick = nameof(GitGraphBuilder.CherryPick), MainBranch = "mainBranch", TagArgument = "tag", MessageArgument = "message", ParentArgument = "parent", OrderArgument = "order";
+
+    // Quadrant charts.
+    public const string Quadrant = nameof(MermaidDiagram.Quadrant), QuadrantXAxis = nameof(QuadrantBuilder.XAxis), QuadrantYAxis = nameof(QuadrantBuilder.YAxis), Quadrants = nameof(QuadrantBuilder.Quadrants), Point = nameof(QuadrantBuilder.Point);
+    public const string TopRight = "topRight", TopLeft = "topLeft", BottomLeft = "bottomLeft", BottomRight = "bottomRight", RadiusArgument = "radius", StyleArgument = "style";
+
+    // Radar charts.
+    public const string Radar = nameof(MermaidDiagram.Radar), Axis = nameof(RadarBuilder.Axis), Axes = nameof(RadarBuilder.Axes), RadarCurve = nameof(RadarBuilder.Curve), Range = nameof(RadarBuilder.Range);
+    public const string Graticule = nameof(RadarBuilder.Graticule), HideLegend = nameof(RadarBuilder.HideLegend), MaxArgument = "max", TicksArgument = "ticks";
+
+    // Sankey diagrams.
+    public const string Sankey = nameof(MermaidDiagram.Sankey), SankeyFlow = nameof(SankeyBuilder.Flow);
+
+    // Packet diagrams.
+    public const string Packet = nameof(MermaidDiagram.Packet), PacketField = nameof(PacketBuilder.Field);
+
+    // Venn diagrams.
+    public const string Venn = nameof(MermaidDiagram.Venn), Set = nameof(VennBuilder.Set), Union = nameof(VennBuilder.Union), VennText = nameof(VennPartBuilder.Text), VennTexts = nameof(VennPartBuilder.Texts), SizeArgument = "size";
+
+    // Cynefin diagrams.
+    public const string Cynefin = nameof(MermaidDiagram.Cynefin), Items = nameof(CynefinBuilder.Items), CynefinTransition = nameof(CynefinBuilder.Transition);
+
+    // Wardley maps.
+    public const string Wardley = nameof(MermaidDiagram.Wardley), Anchor = nameof(WardleyBuilder.Anchor), Component = nameof(WardleyBuilder.Component), Pipeline = nameof(WardleyBuilder.Pipeline), Depends = nameof(WardleyBuilder.Depends);
+    public const string MapFlow = nameof(WardleyBuilder.Flow), Evolve = nameof(WardleyBuilder.Evolve), MapNote = nameof(WardleyBuilder.Note), Accelerator = nameof(WardleyBuilder.Accelerator), Deaccelerator = nameof(WardleyBuilder.Deaccelerator);
+    public const string MapAnnotation = nameof(WardleyBuilder.Annotation), AnnotationList = nameof(WardleyBuilder.AnnotationList), Stages = nameof(WardleyBuilder.Stages), Size = nameof(WardleyBuilder.Size), EvolutionArgument = "evolution";
+    public const string InertiaArgument = "inertia", LabelOffsetArgument = "labelOffset", DashedArgument = "dashed", FlowArgument = "flow", NumberArgument = "number";
+
     // By hand: WebAssembly knows a type's name only from a file beside it, which may not have come.
     private static readonly Dictionary<Type, (string Name, string Namespace)> s_types = new() {
         [typeof(DiagramDirection)] = (nameof(DiagramDirection), "Diagramma.Mermaid.Syntax"),
@@ -128,6 +162,11 @@ internal static class CSharpNames {
         [typeof(EntityKeys)] = (nameof(EntityKeys), "Diagramma.Mermaid.Diagrams.Entity"),
         [typeof(GanttTags)] = (nameof(GanttTags), "Diagramma.Mermaid.Diagrams.Gantt"),
         [typeof(MindmapNodeShape)] = (nameof(MindmapNodeShape), "Diagramma.Mermaid.Diagrams.Mindmap"),
+        [typeof(GitCommitType)] = (nameof(GitCommitType), "Diagramma.Mermaid.Diagrams.Git"),
+        [typeof(RadarGraticule)] = (nameof(RadarGraticule), "Diagramma.Mermaid.Diagrams.Radar"),
+        [typeof(CynefinDomainKind)] = (nameof(CynefinDomainKind), "Diagramma.Mermaid.Diagrams.Cynefin"),
+        [typeof(WardleyStrategy)] = (nameof(WardleyStrategy), "Diagramma.Mermaid.Diagrams.Wardley"),
+        [typeof(Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow)] = (nameof(Diagramma.Mermaid.Diagrams.Wardley.WardleyFlow), "Diagramma.Mermaid.Diagrams.Wardley"),
         [typeof(KanbanPriority)] = (nameof(KanbanPriority), "Diagramma.Mermaid"),
         [typeof(MermaidBuilder)] = (nameof(MermaidBuilder), "Diagramma.Mermaid"),
         [typeof(ZenUmlParticipantKind)] = (nameof(ZenUmlParticipantKind), "Diagramma.Mermaid.Diagrams.ZenUml"),

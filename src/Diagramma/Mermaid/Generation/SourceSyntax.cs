@@ -8,8 +8,9 @@ namespace Diagramma.Mermaid;
 /// <param name="ownFirst">Whether the diagram's own lines have to stand before all containers.</param>
 /// <param name="depth">How deep the diagram's own lines stand; one where a line of the diagram itself is the root of a tree.</param>
 /// <param name="indentNests">Whether the indentation says what stands in what, so that each level needs more of it.</param>
+/// <param name="starts">Words, in any case, that no id of this type may even start with.</param>
 /// <param name="words">Words, in any case, that only this type reads as syntax where an id stands.</param>
-internal sealed class SourceSyntax(string foot = "", bool namesAreIds = true, bool ownFirst = false, int depth = 0, bool indentNests = false, params string[] words) {
+internal sealed class SourceSyntax(string foot = "", bool namesAreIds = true, bool ownFirst = false, int depth = 0, bool indentNests = false, string[]? starts = null, params string[] words) {
     private readonly FrozenSet<string> _words = words.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     internal static SourceSyntax Plain { get; } = new();
@@ -18,6 +19,14 @@ internal sealed class SourceSyntax(string foot = "", bool namesAreIds = true, bo
     internal bool OwnFirst { get; } = ownFirst;
     internal int Depth { get; } = depth;
     internal bool IndentNests { get; } = indentNests;
+
+    internal bool StartsWithWord(ReadOnlySpan<char> id) {
+        foreach (string word in starts ?? []) {
+            if (id.StartsWith(word, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
 
     internal bool IsWord(ReadOnlySpan<char> id) => _words.Count > 0 && _words.GetAlternateLookup<ReadOnlySpan<char>>().Contains(id);
 }

@@ -6,7 +6,9 @@ using Diagramma.Charts;
 using Diagramma.Editor;
 using Diagramma.Imaging;
 using Diagramma.Layout;
+using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Mindmap;
+using Diagramma.Mermaid.Diagrams.Radar;
 
 namespace Diagramma.Tests.Guide;
 
@@ -467,6 +469,74 @@ public sealed class GuideExamples : IDisposable {
                 .Call("Shop", "Payment", "charge(total)", returns: "receipt")
                 .If("receipt.isPaid", then => then.Return("confirmation"))
                 .Else(otherwise => otherwise.Return("try another card")));
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildAGitGraph() {
+        // example: BuildAGitGraph
+        var graph = MermaidDiagram.GitGraph()
+            .Commit("start")
+            .Branch("search", search => search.Commit("index").Commit("ranking"))
+            .Commit("fix a typo")
+            .Merge("search", tag: "v2.0");
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildPlots() {
+        // example: BuildPlots
+        var ideas = MermaidDiagram.Quadrant()
+            .XAxis("Little effort", "Much effort")
+            .YAxis("Little value", "Much value")
+            .Quadrants(topRight: "Plan well", topLeft: "Do now", bottomLeft: "Later", bottomRight: "Leave out")
+            .Point("Search", x: 0.25, y: 0.82)
+            .Point("Phone app", x: 0.86, y: 0.88);
+
+        var teams = MermaidDiagram.Radar()
+            .Axes("Code", "Tests", "Design")
+            .Curve("Web team", 8, 6, 9)
+            .Curve("Core team", 9, 9, 2)
+            .Range(max: 10)
+            .Graticule(RadarGraticule.Polygon);
+
+        var energy = MermaidDiagram.Sankey()
+            .Flow("Sun", "House", 6)
+            .Flow("Grid", "House", 9)
+            .Flow("House", "Heating", 8);
+
+        var header = MermaidDiagram.Packet()
+            .Field("Version", 4)
+            .Field("Kind", 4)
+            .Field("Length", 24);
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildMaps() {
+        // example: BuildMaps
+        var skills = MermaidDiagram.Venn()
+            .Set("Design", design => design.Text("Colours"))
+            .Set("Code")
+            .Union(["Design", "Code"], both => both.Text("Prototypes"));
+
+        var problems = MermaidDiagram.Cynefin()
+            .Items(CynefinDomainKind.Clear, "Disk is full")
+            .Items(CynefinDomainKind.Complex, "Slow now and then")
+            .Transition(CynefinDomainKind.Complex, CynefinDomainKind.Clear, "learn");
+
+        var tea = MermaidDiagram.Wardley()
+            .Anchor("Guest", visibility: 0.95, evolution: 0.63)
+            .Component("Tea", visibility: 0.79, evolution: 0.61)
+            .Pipeline("Kettle", visibility: 0.43, evolution: 0.35, kettle => kettle
+                .Component("Campfire", 0.2)
+                .Component("Electric", 0.63))
+            .Depends("Guest", "Tea")
+            .Depends("Tea", "Kettle", "hot water")
+            .Evolve("Kettle", 0.62);
         // end
         OnPage("builders.md");
     }

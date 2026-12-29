@@ -14,7 +14,6 @@ public enum WardleyComponentKind : byte {
 }
 
 /// <summary>Where a component comes from.</summary>
-[Experimental(Experiments.SyntaxTrees)]
 public enum WardleyStrategy : byte {
     /// <summary>It does not say.</summary>
     None,
@@ -29,7 +28,6 @@ public enum WardleyStrategy : byte {
 }
 
 /// <summary>Which way something flows along a link.</summary>
-[Experimental(Experiments.SyntaxTrees)]
 public enum WardleyFlow : byte {
     /// <summary>Nothing does: it only depends.</summary>
     None,

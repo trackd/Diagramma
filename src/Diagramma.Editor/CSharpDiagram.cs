@@ -61,6 +61,14 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
             "railroad" => new CSharpRailroad(model, code),
             "json" when model.Diagram.Text.StartsWith("json") => new CSharpJson(model, code),
             "zenuml" => new CSharpZenUml(model, code),
+            "git" => new CSharpGit(model, code),
+            "quadrant" => new CSharpQuadrant(model, code),
+            "radar" => new CSharpRadar(model, code),
+            "sankey" => new CSharpSankey(model, code),
+            "packet" => new CSharpPacket(model, code),
+            "venn" => new CSharpVenn(model, code),
+            "cynefin" => new CSharpCynefin(model, code),
+            "wardley" => new CSharpWardley(model, code),
             _ => null,
         };
         code.Using<MermaidBuilder>();
@@ -83,6 +91,42 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
 
     /// <summary>A label as it is read. Tags, icons and formulas are not text, so they are none for a builder: see <see cref="IsMarkup"/>.</summary>
     protected static string Decode(ReadOnlySpan<char> label) => MermaidText.Decode(label);
+
+    /// <summary>A text in quotes of the types whose strings have escapes: <c>\"</c> is a quote, and <c>\n</c> a line break.</summary>
+    /// <param name="text">The text without its quotes.</param>
+    /// <param name="readsTags">Whether the type reads <c>&lt;br&gt;</c>; if not, a line has no breaks at all.</param>
+    protected static string Escaped(ReadOnlySpan<char> text, bool readsTags = true) {
+        var plain = new StringBuilder(text.Length);
+        for (int i = 0; i < text.Length; i++) {
+            if (text[i] == '\\' && ++i < text.Length) {
+                _ = text[i] switch {
+                    'n' => plain.Append(readsTags ? "<br>" : " "),
+                    'r' or 't' or 'v' or 'f' => plain.Append(' '),
+                    'b' or '0' => plain,
+                    '\\' => plain.Append("&#92;"),
+                    '<' when !readsTags => plain.Append("&lt;"),
+                    _ => plain.Append(text[i]),
+                };
+            }
+            else if (i < text.Length)
+                _ = !readsTags && text[i] == '<' ? plain.Append("&lt;") : plain.Append(!readsTags && text[i] is '\n' or '\r' ? ' ' : text[i]);
+        }
+        return Decode(plain.ToString());
+    }
+
+    /// <summary>A text for a builder that takes plain text only; what it loses is told.</summary>
+    /// <param name="written">The text as it is written.</param>
+    /// <param name="form">How it is quoted.</param>
+    /// <param name="hasEscapes">Whether its quotes have escapes: see <see cref="Escaped"/>.</param>
+    protected string Plain(ReadOnlySpan<char> written, TextForm form = default, bool hasEscapes = false) {
+        if (written.Length > 2 && written[0] == '`' && written[^1] == '`') {
+            written = written[1..^1];
+            form = TextForm.Markdown;
+        }
+        if (IsMarkdown(form) || IsMarkup(written))
+            Code.Lost("The markdown, tags, icons and formulas in the texts: this builder writes them as text.");
+        return hasEscapes ? Escaped(written) : Decode(written);
+    }
 
     /// <summary>A label as an argument.</summary>
     /// <param name="label">The label as it is written.</param>
@@ -163,6 +207,9 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
         }
         return false;
     }
+
+    /// <summary>Takes a setting that the type's builder has an argument for, or a part of it; true when nothing of it is left.</summary>
+    protected virtual bool Take(ConfigValue setting) => false;
 
     /// <summary>The diagram's direction as an argument; empty for the one that is meant without it.</summary>
     protected string Direction() => Model.Direction switch {
@@ -356,11 +403,17 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
                     break;
             }
         }
-        string parts = Part(CSharpNames.Fill, fill) + Part(CSharpNames.Stroke, stroke) + Part(CSharpNames.TextColor, text) + Part(CSharpNames.StrokeWidth, width) + marks;
-        if (parts.Length == 0)
+        string written = Style(fill, stroke, text, width, marks);
+        if (written.Length == 0)
             return false;
-        style = $"new {CSharpNames.StyleType} {{ {parts[2..]} }}";
+        style = written;
         return true;
+    }
+
+    /// <summary>A <see cref="MermaidStyle"/> of its written parts, those that are not empty; empty without any.</summary>
+    protected static string Style(string fill, string stroke, string text, string width, string marks = "") {
+        string parts = Part(CSharpNames.Fill, fill) + Part(CSharpNames.Stroke, stroke) + Part(CSharpNames.TextColor, text) + Part(CSharpNames.StrokeWidth, width) + marks;
+        return parts.Length == 0 ? "" : $"new {CSharpNames.StyleType} {{ {parts[2..]} }}";
 
         static string Part(string name, string value) => value.Length == 0 ? "" : $", {name} = {value}";
     }
@@ -400,7 +453,7 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
         foreach (SyntaxNode node in Model.Nodes) {
             if (node.Kind == SyntaxKind.Title) {
                 ReadOnlySpan<char> title = node.As<Title>().Text;
-                return Decode(Model.Type == "pie" && title is ['"', .. var quoted, '"'] ? quoted : title);
+                return Decode(Model.Type is "pie" or "venn" && title is ['"', .. var quoted, '"'] ? quoted : title);
             }
         }
         return "";
@@ -452,7 +505,7 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
                     taken = inner.Count == 0;
                     break;
                 default:
-                    taken = false;
+                    taken = Take(setting);
                     break;
             }
             if (taken)

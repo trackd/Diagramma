@@ -57,6 +57,35 @@ public readonly record struct MermaidStyle {
         output.Write('\n');
     }
 
+    /// <summary>Writes the colours and the width as the values that a point has behind its place.</summary>
+    /// <param name="output">Where to.</param>
+    /// <param name="separator">What stands before the first of them.</param>
+    internal void WritePoint(SourceText output, string separator) {
+        WriteColor(output, ref separator, " color: ", _fill);
+        WriteColor(output, ref separator, " stroke-color: ", _stroke);
+        if (StrokeWidth > 0) {
+            output.Write(separator);
+            output.Write(" stroke-width: ");
+            output.Write(StrokeWidth);
+            output.Write("px");
+        }
+    }
+
+    /// <summary>Throws if anything is set that <paramref name="what"/> has not.</summary>
+    internal void ThrowIfOther(string what, bool hasText, bool hasStroke = true, string parameter = "style") {
+        if (Dashed || Bold || (!hasText && _text != 0) || (!hasStroke && (_stroke != 0 || StrokeWidth > 0)))
+            throw new ArgumentException($"{what} can have a {nameof(Fill)}{(hasText ? $", a {nameof(Text)}" : "")}{(hasStroke ? $", a {nameof(Stroke)} and a {nameof(StrokeWidth)}" : "")} only.", parameter);
+    }
+
+    private static void WriteColor(SourceText output, ref string separator, string property, int stored) {
+        if (stored == 0)
+            return;
+        output.Write(separator);
+        output.Write(property);
+        WriteColor(output, stored - 1);
+        separator = ",";
+    }
+
     private static void WriteColor(SourceText output, ref char separator, string property, int stored) {
         if (stored == 0)
             return;

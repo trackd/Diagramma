@@ -1,5 +1,7 @@
 using System.Buffers;
 using System.Collections.Frozen;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using Diagramma.Text;
 
 namespace Diagramma.Mermaid;
@@ -7,7 +9,8 @@ namespace Diagramma.Mermaid;
 /// <summary>Where a text stands, for the few rules that differ between the diagram types.</summary>
 internal enum TextPlace : byte {
     Flowchart, Markdown, Sequence, Entity, Pie, Class, ClassMember, State, Gantt, XyChart, Link,
-    Mindmap, MindmapMarkdown, ColonMarkdown, Timeline, TimelineEvent, Journey, JourneyPerson, Item, TreeView, Treemap, Ishikawa, Data, Railroad,
+    Mindmap, MindmapMarkdown, ColonMarkdown, Timeline, TimelineEvent, Journey, JourneyPerson, Item, TreeView, Treemap, Ishikawa,
+    Data, Railroad, Git, Quadrant, Radar, Packet, Venn, Cynefin, Wardley, WardleyLink,
 }
 
 /// <summary>
@@ -16,8 +19,11 @@ internal enum TextPlace : byte {
 /// </summary>
 internal static class SourceWriter {
     /// <summary>What only a member of a class, a bare node of a mindmap or the list of a journey's people reads.</summary>
-    private static readonly SearchValues<char> s_memberSyntax = SearchValues.Create("(){}~$*:,"), s_brackets = SearchValues.Create("()[]{}"), s_comma = SearchValues.Create(",");
+    private static readonly SearchValues<char> s_memberSyntax = SearchValues.Create("(){}~$*:,"), s_brackets = SearchValues.Create("()[]{}"), s_comma = SearchValues.Create(","), s_apostrophe = SearchValues.Create("'");
     private static readonly SearchValues<char> s_special = SearchValues.Create(Special());
+
+    /// <summary>What is written as another character, or may be.</summary>
+    private static readonly SearchValues<char> s_replaced = SearchValues.Create([.. Special().Where(value => value is < ' ' or > '~')]);
 
     /// <summary>What is never syntax in any place. Most texts hold nothing else, and this set is much faster to search for.</summary>
     private static readonly SearchValues<char> s_plain = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ,.()/?!='{}");
@@ -62,6 +68,86 @@ internal static class SourceWriter {
             output.Write("#160;");
         else
             Text(output, text, place);
+    }
+
+    /// <summary>
+    /// What two texts have in common that a diagram cannot tell apart, where a text itself is the name: characters that cannot be
+    /// drawn are replaced. Any other text is its own key.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="lineBreak">What a line break is drawn as.</param>
+    internal static string Key(string text, char lineBreak = ' ') {
+        ArgumentNullException.ThrowIfNull(text);
+        if (text.Length == 0)
+            return " ";
+        if (text.AsSpan().IndexOfAny(s_replaced) < 0)
+            return text;
+        var written = new StringBuilder(text.Length);
+        for (int at = 0; at < text.Length;) {
+            at += Drawn(text, at, out Rune value);
+            written.Append(value.Value == '\n' ? lineBreak.ToString() : value.ToString());
+        }
+        return written.ToString();
+    }
+
+    /// <summary>The character that is drawn for the one at <paramref name="at"/>: any line break is <c>\n</c>, and what no output can hold is U+FFFD.</summary>
+    /// <returns>How many characters of the text it takes.</returns>
+    private static int Drawn(ReadOnlySpan<char> text, int at, out Rune value) {
+        if (Rune.DecodeFromUtf16(text[at..], out value, out int length) != OperationStatus.Done)
+            return length;
+        value = value.Value switch {
+            '\r' or '\n' or '\u0085' or '\u2028' or '\u2029' => new('\n'),
+            '\t' => new(' '),
+            '\uFFFE' or '\uFFFF' => Rune.ReplacementChar,
+            _ => Rune.IsControl(value) ? Rune.ReplacementChar : value,
+        };
+        return text[at] == '\r' && at + 1 < text.Length && text[at + 1] == '\n' ? 2 : length;
+    }
+
+    /// <summary>
+    /// A name in a Sankey diagram's list, in quotes where it needs them. Mermaid allows only ASCII there and no entity codes, but it
+    /// reads HTML's character references, also without their <c>;</c>, which would make a code of them.
+    /// </summary>
+    internal static void Field(SourceText output, string text) {
+        if (IsBareField(text)) {
+            output.Write(text);
+            return;
+        }
+        output.Write('"');
+        if (string.IsNullOrWhiteSpace(text))
+            output.Write("&#160");
+        bool afterReference = false;
+        for (int at = string.IsNullOrWhiteSpace(text) ? text.Length : 0; at < text.Length;) {
+            int length = Drawn(text, at, out Rune value);
+            bool isEnd = at == 0 || at + length == text.Length;
+            at += length;
+            afterReference = !value.IsAscii || value.Value is '\n' or '"' or '&' or ';' or '<' or '\\' || (value.Value == ' ' && isEnd) || (value.Value == '%' && (Has(text, at - length - 1, '%') || Has(text, at, '%'))) || (afterReference && Rune.IsDigit(value));
+            if (afterReference) {
+                output.Write("&#");
+                output.Write(value.Value);
+            }
+            else
+                output.Write((char)value.Value);
+        }
+        output.Write('"');
+
+        static bool Has(string text, int at, char value) => (uint)at < (uint)text.Length && text[at] == value;
+    }
+
+    private static bool IsBareField(string text) {
+        if (text.Length == 0 || !char.IsAsciiLetterOrDigit(text[0]) || text[^1] == ' ' || text.StartsWith("sankey", StringComparison.OrdinalIgnoreCase))
+            return false;
+        foreach (char value in text) {
+            if (!char.IsAsciiLetterOrDigit(value) && value is not (' ' or '_' or '-'))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>Throws unless a place of something is a share of the way, 0 to 1.</summary>
+    internal static void CheckShare(double value, string name, [CallerArgumentExpression(nameof(value))] string? parameter = null) {
+        if (value is not (>= 0 and <= 1))
+            throw new ArgumentOutOfRangeException(parameter, value, $"The place of '{ControlText.Visible(name)}' must be from 0 to 1.");
     }
 
     /// <summary>A label without quotes, or a markdown string.</summary>
@@ -121,6 +207,7 @@ internal static class SourceWriter {
             TextPlace.ClassMember => s_memberSyntax,
             TextPlace.Mindmap or TextPlace.MindmapMarkdown => s_brackets,
             TextPlace.JourneyPerson => s_comma,
+            TextPlace.WardleyLink => s_apostrophe,
             _ => null,
         };
         string[]? words = place switch {
@@ -139,7 +226,7 @@ internal static class SourceWriter {
         // `direction LR` anywhere on a flowchart or entity line makes Mermaid read the whole line as a direction.
         bool direction = place is TextPlace.Flowchart or TextPlace.Markdown or TextPlace.Entity or TextPlace.Class or TextPlace.ClassMember or TextPlace.State or TextPlace.Link && text.Contains("direction", StringComparison.OrdinalIgnoreCase);
         // Many types draw `- item` as a list, and a member that starts so would have a visibility.
-        bool list = !IsMarkdown(place) && place is not (TextPlace.Flowchart or TextPlace.Sequence or TextPlace.Pie or TextPlace.Class or TextPlace.Gantt or TextPlace.XyChart or TextPlace.Link or TextPlace.Data or TextPlace.Railroad) && text.ContainsAny('-', '+');
+        bool list = !IsMarkdown(place) && place is not (TextPlace.Flowchart or TextPlace.Sequence or TextPlace.Pie or TextPlace.Class or TextPlace.Gantt or TextPlace.XyChart or TextPlace.Link or TextPlace.Data or TextPlace.Railroad or TextPlace.Git) && text.ContainsAny('-', '+');
         // A line that starts with a word or a mark of the type is that statement.
         if (words is not null && !blankEnds && text.Length > 0 && (StartsWithWord(text, words) || (place != TextPlace.Gantt && text[0] is '%' or ':' or '-'))) {
             output.Write('#');
@@ -209,7 +296,7 @@ internal static class SourceWriter {
                 '\r' when place == TextPlace.Railroad => "#92;r",
                 '\t' when place == TextPlace.Railroad => "#92;t",
                 '\r' when next == '\n' => "",
-                '\n' or '\r' or '\u0085' or '\u2028' or '\u2029' => "<br/>",
+                '\n' or '\r' or '\u0085' or '\u2028' or '\u2029' => place == TextPlace.Git ? " " : "<br/>", // a git graph draws the tag
                 '\t' => " ",
                 _ when char.IsHighSurrogate(value) && char.IsLowSurrogate(next) => null,
                 _ when char.IsLowSurrogate(value) && char.IsHighSurrogate(previous) => null,
@@ -304,6 +391,7 @@ internal static class SourceWriter {
     /// <summary>A number without an exponent, which Mermaid does not read. The shortest form has one only for very large and small numbers.</summary>
     internal static void Number(SourceText output, double value) {
         Span<char> number = stackalloc char[400];
+        value += 0.0; // no sign on a zero
         _ = value.TryFormat(number, out int written, "R", CultureInfo.InvariantCulture);
         if (number[..written].Contains('E'))
             _ = value.TryFormat(number, out written, "0.####################", CultureInfo.InvariantCulture);

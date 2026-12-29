@@ -15,7 +15,7 @@ namespace Diagramma.Editor.Tests;
 /// <summary>The C# the editor writes for each source is compiled and run, and its diagram has to mean the same.</summary>
 public sealed partial class CSharpTests {
     private const string TrustedAssemblies = "TRUSTED_PLATFORM_ASSEMBLIES";
-    private static readonly string[] BuilderTypes = ["flowchart", "sequence", "class", "state", "er", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml"];
+    private static readonly string[] BuilderTypes = ["flowchart", "sequence", "class", "state", "er", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml", "git", "quadrant", "radar", "sankey", "packet", "venn", "cynefin", "wardley"];
     private static readonly Lazy<Program[]> Programs = new(Compile);
 
     /// <summary>What differs and why. Anything else is a fault, and one that no longer happens has to go.</summary>
@@ -53,6 +53,14 @@ public sealed partial class CSharpTests {
     [InlineData("railroad")]
     [InlineData("json")]
     [InlineData("zenuml")]
+    [InlineData("git")]
+    [InlineData("quadrant")]
+    [InlineData("radar")]
+    [InlineData("sankey")]
+    [InlineData("packet")]
+    [InlineData("venn")]
+    [InlineData("cynefin")]
+    [InlineData("wardley")]
     public void Program_BuildsTheSameDiagram(string type) {
         var faults = new List<string>();
         var known = new HashSet<string>(Known.Keys.Where(key => key.StartsWith(type + " ", StringComparison.Ordinal)), StringComparer.Ordinal);

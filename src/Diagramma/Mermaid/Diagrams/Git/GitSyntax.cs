@@ -4,14 +4,13 @@ namespace Diagramma.Mermaid.Diagrams.Git;
 
 /// <summary>The direction2 after <c>gitGraph</c>.</summary>
 
-/// <summary>The <c>type:</c> of a commit, merge or cherry-pick.</summary>
-[Experimental(Experiments.SyntaxTrees)]
+/// <summary>The <c>type:</c> of a commit, merge or cherry-pick: how it is drawn.</summary>
 public enum GitCommitType : byte {
-    /// <summary>Normal.</summary>
+    /// <summary>A plain dot: <c>NORMAL</c>.</summary>
     Normal,
-    /// <summary>Reverse.</summary>
+    /// <summary>A crossed dot, for a commit that takes another one back: <c>REVERSE</c>.</summary>
     Reverse,
-    /// <summary>Highlight.</summary>
+    /// <summary>A square, to stand out: <c>HIGHLIGHT</c>.</summary>
     Highlight,
 }
 
@@ -166,6 +165,8 @@ public readonly struct GitMerge : ISyntaxNode<GitMerge> {
     public ReadOnlySpan<char> Tag => Node.Document.Text(TagSpan);
     /// <summary>The <c>type:</c> value, or <see cref="GitCommitType.Normal"/> when none was written.</summary>
     public GitCommitType Type => Data.Type;
+    /// <summary>True when <c>type:</c> was written: a merge without one is drawn as a merge, and with <see cref="GitCommitType.Normal"/> as a plain commit.</summary>
+    public bool HasType => !Data.TypeSpan.IsEmpty;
 
     static bool ISyntaxNode<GitMerge>.Accepts(SyntaxKind kind) => kind == SyntaxKind.GitMerge;
     static GitMerge ISyntaxNode<GitMerge>.Create(SyntaxNode node) => new(node);
@@ -191,6 +192,8 @@ public readonly struct GitCherryPick : ISyntaxNode<GitCherryPick> {
     public SourceSpan TagSpan => Data.Tag;
     /// <summary>The text of <see cref="TagSpan"/>, undecoded.</summary>
     public ReadOnlySpan<char> Tag => Node.Document.Text(TagSpan);
+    /// <summary>True when <c>tag:</c> was written, also an empty one: a pick without any has a tag that names the commit.</summary>
+    public bool HasTag => (Data.Quoted & GitQuoted.Tag) != 0;
     /// <summary>The <c>type:</c> value, or <see cref="GitCommitType.Normal"/> when none was written.</summary>
     public GitCommitType Type => Data.Type;
 

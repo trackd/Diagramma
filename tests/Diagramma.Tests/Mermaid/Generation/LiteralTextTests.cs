@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Tests.Mermaid.Generation;
@@ -109,6 +110,40 @@ public sealed class LiteralTextTests {
         yield return ("zenuml divider", Zen().Divider(text).Send("a", "b", "c"));
         yield return ("zenuml reference", Zen().Reference(text, "a"));
         yield return ("json", MermaidDiagram.Json(JsonSerializer.Serialize(new Dictionary<string, string> { ["a" + text] = "b" + text })));
+
+        yield return ("commit", MermaidDiagram.GitGraph().Commit(text));
+        yield return ("git tag", MermaidDiagram.GitGraph().Commit("a", tag: text));
+        yield return ("branch", MermaidDiagram.GitGraph().Commit("a").Branch(text, branch => branch.Commit("b")).Commit("c").Merge(text));
+        yield return ("cherry-pick", MermaidDiagram.GitGraph().Commit("a").Branch("b", branch => branch.Commit(text)).CherryPick(text));
+
+        yield return ("quadrant point", MermaidDiagram.Quadrant().Point(text, 0.5, 0.5));
+        yield return ("quadrant axis", MermaidDiagram.Quadrant().XAxis(text, "a").YAxis("b", text).Point("c", 0.5, 0.5));
+        yield return ("quarter", MermaidDiagram.Quadrant().Quadrants(topLeft: text, bottomRight: text).Point("a", 0.5, 0.5));
+
+        yield return ("radar axis", MermaidDiagram.Radar().Axes(text, "a", "b").Curve("c", 1, 2, 3));
+        yield return ("curve", MermaidDiagram.Radar().Axes("a", "b", "c").Curve(text, 1, 2, 3));
+
+        yield return ("sankey node", MermaidDiagram.Sankey().Flow("a", text, 2).Flow(text, "b", 1));
+
+        yield return ("packet field", MermaidDiagram.Packet().Field(text, 32).Field("a", 4));
+
+        yield return ("set", MermaidDiagram.Venn().Set(text).Set("a").Union([text, "a"], "b"));
+        yield return ("union", MermaidDiagram.Venn().Sets("a", "b").Union(["a", "b"], text));
+        yield return ("text in a set", MermaidDiagram.Venn().Set("a", a => a.Text(text)).Set("b"));
+
+        yield return ("cynefin item", MermaidDiagram.Cynefin().Items(CynefinDomainKind.Clear, text));
+        yield return ("cynefin arrow", MermaidDiagram.Cynefin().Transition(CynefinDomainKind.Complex, CynefinDomainKind.Complicated, text));
+
+        yield return ("component", MermaidDiagram.Wardley().Component(text, 0.5, 0.4).Component("a", 0.2, 0.2).Depends(text, "a").Evolve(text, 0.7));
+        yield return ("anchor", MermaidDiagram.Wardley().Anchor(text, 0.5, 0.4));
+        yield return ("pipeline", MermaidDiagram.Wardley().Pipeline(text, 0.5, 0.4, line => line.Component("a", 0.2)));
+        yield return ("component of a pipeline", MermaidDiagram.Wardley().Component("a", 0.2, 0.2).Pipeline("b", 0.5, 0.4, line => line.Component(text, 0.2)).Depends("a", text));
+        yield return ("dependency", MermaidDiagram.Wardley().Component("a", 0.5, 0.4).Component("b", 0.2, 0.2).Depends("a", "b", text));
+        yield return ("wardley flow", MermaidDiagram.Wardley().Component("a", 0.5, 0.4).Component("b", 0.2, 0.2).Flow("a", "b", text));
+        yield return ("map note", MermaidDiagram.Wardley().Note(text, 0.5, 0.4));
+        yield return ("accelerator", MermaidDiagram.Wardley().Accelerator(text, 0.5, 0.4).Deaccelerator(text, 0.2, 0.2));
+        yield return ("map annotation", MermaidDiagram.Wardley().Annotation(text, 0.5, 0.4).AnnotationList(0.2, 0.2));
+        yield return ("stage", MermaidDiagram.Wardley().Stages(text, "a"));
 
         yield return ("class title", A().Title(text));
         yield return ("state title", MermaidDiagram.StateDiagram().State("a").Title(text));

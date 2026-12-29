@@ -23,14 +23,13 @@ public enum RadarOptionKind : byte {
 
 }
 
-/// <summary>The shape of the radar grid.</summary>
-[Experimental(Experiments.SyntaxTrees)]
+/// <summary>The shape of the grid of a radar chart.</summary>
 public enum RadarGraticule : byte {
 
-    /// <summary>Circle.</summary>
+    /// <summary>Rings.</summary>
     Circle,
 
-    /// <summary>Polygon.</summary>
+    /// <summary>Straight lines from axis to axis.</summary>
     Polygon,
 
 }

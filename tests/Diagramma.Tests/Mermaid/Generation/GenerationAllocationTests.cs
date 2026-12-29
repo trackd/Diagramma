@@ -1,5 +1,8 @@
 using System.Buffers;
 using System.Globalization;
+using Diagramma.Mermaid.Diagrams.Cynefin;
+using Diagramma.Mermaid.Diagrams.Radar;
+using Diagramma.Mermaid.Diagrams.Wardley;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 
@@ -121,6 +124,46 @@ public sealed class GenerationAllocationTests {
                 folder.Folder(name, static inner => inner.File("a", "about"));
                 group.Group(name, static inner => inner.Leaf("a", 2.5));
                 cause.Cause(name, static inner => inner.Causes("a", "b"));
+            }
+        }, warmup: 256));
+        Assert.All(all, builder => GeneratedDiagram.Parse(builder));
+    }
+
+    /// <summary>The names of a chart are its texts, and git's branches are builders.</summary>
+    [Fact]
+    public void GraphsAndCharts_AreBuiltAgainForNothing() {
+        var graph = MermaidDiagram.GitGraph();
+        var quadrant = MermaidDiagram.Quadrant();
+        var radar = MermaidDiagram.Radar();
+        var sankey = MermaidDiagram.Sankey();
+        var packet = MermaidDiagram.Packet();
+        var venn = MermaidDiagram.Venn();
+        var cynefin = MermaidDiagram.Cynefin();
+        var wardley = MermaidDiagram.Wardley();
+        MermaidBuilder[] all = [graph, quadrant, radar, sankey, packet, venn, cynefin, wardley];
+        Assert.Equal(0, Allocations.Measure(() => {
+            foreach (MermaidBuilder builder in all)
+                builder.Clear();
+            GitGraphBuilder branch = graph.Commit("first").InBranch("a branch");
+            foreach (string name in s_names) {
+                branch.Commit(name, tag: "v1");
+                graph.CherryPick(name).Branch("other", static other => other.Commit());
+            }
+            graph.Merge("a branch");
+            quadrant.XAxis("low", "high").Quadrants("one", "two", "three", "four");
+            radar.Range(0, 10).Graticule(RadarGraticule.Polygon);
+            venn.Sets("a", "b").Union(["a", "b"], "both", static both => both.Text("x", 0x112233), 2, new() { Fill = 1 });
+            wardley.Anchor("root", 0.9, 0.5).InPipeline("root").Component("inside", 0.3);
+            string last = "last";
+            foreach (string name in s_names) {
+                quadrant.Point(name, 0.25, 0.75, 5, new() { Fill = 0xff0000, Stroke = 2, StrokeWidth = 1 });
+                radar.Axis(name).Curve(name, 1, 2.5);
+                sankey.Flow(name, last, 2).Flow("first", name, 1);
+                packet.Field(name, 7);
+                venn.Set(name, size: 3, style: new() { Fill = 1 }).InSet(name).Texts("x", "y");
+                cynefin.Items(CynefinDomainKind.Clear, name).Transition(CynefinDomainKind.Clear, CynefinDomainKind.Complex, name);
+                wardley.Component(name, 0.5, 0.25, WardleyStrategy.Buy, inertia: true, (1, 2)).Depends("root", name, "needs").Evolve(name, 0.5);
+                last = name;
             }
         }, warmup: 256));
         Assert.All(all, builder => GeneratedDiagram.Parse(builder));

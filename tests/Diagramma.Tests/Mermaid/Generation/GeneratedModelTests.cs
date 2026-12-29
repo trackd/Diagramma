@@ -1,9 +1,13 @@
 using System.Text.Json;
+using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.Flowchart;
+using Diagramma.Mermaid.Diagrams.Git;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 using Diagramma.Mermaid.Diagrams.ZenUml;
 using Diagramma.Rendering;
+using Diagramma.Mermaid.Diagrams.Radar;
+using Diagramma.Mermaid.Diagrams.Wardley;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 
@@ -20,7 +24,7 @@ public class GeneratedModelTests {
         ":::c", "~T~", "https://a.example/b?c=d&e=f", "note right of", "[*]", "---", "", " ", "accTitle: x", "click A", "default", "0", "o", "100%",
     ];
 
-    private static readonly string[] s_types = ["flowchart", "sequence", "class", "state", "entity", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml"];
+    private static readonly string[] s_types = ["flowchart", "sequence", "class", "state", "entity", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml", "git", "quadrant", "radar", "sankey", "packet", "venn", "cynefin", "wardley"];
 
     public static TheoryData<string> Types() => [.. s_types];
 
@@ -295,6 +299,83 @@ public class GeneratedModelTests {
                 texts.AddRange(["N0", "N1: 5"]);
                 return (MermaidDiagram.Json("{\"N0\": {\"N1\": 5}}").Style(new() { Fill = Ink() }, "N0.N1"), texts);
             }
+            case "git": {
+                GitGraphBuilder chart = MermaidDiagram.GitGraph(random.Next(2) == 0 ? DiagramDirection.LeftToRight : DiagramDirection.BottomToTop).Commit(Name(0)), other = chart.InBranch(Name(1)).Commit(Name(2));
+                GitCommitType[] kinds = Enum.GetValues<GitCommitType>();
+                for (int i = 3; i < nodes; i++)
+                    _ = (random.Next(2) == 0 ? chart : other).Commit(Name(i), kind: kinds[random.Next(kinds.Length)]);
+                _ = chart.Commit(Name(90)).Merge("N1", Name(91));
+                return (chart.Branch(Name(92), last => last.CherryPick("N2")), parts);
+            }
+            case "quadrant": {
+                QuadrantBuilder chart = MermaidDiagram.Quadrant().XAxis("low", "high").Quadrants("Best", bottomLeft: "Worst");
+                texts.AddRange(["Best", "Worst"]);
+                for (int i = 0; i < nodes; i++) {
+                    texts.Add($"N{i}");
+                    _ = chart.Point($"N{i}", random.NextDouble(), random.NextDouble(), random.Next(2) == 0 ? null : random.Next(3, 20), new() { Fill = Ink(), Stroke = Ink(), StrokeWidth = random.Next(1, 5) });
+                }
+                return (chart, texts);
+            }
+            case "radar": {
+                RadarBuilder chart = MermaidDiagram.Radar().Graticule((RadarGraticule)random.Next(2), random.Next(2, 6)).Range(random.Next(3), 100);
+                for (int i = 0; i < nodes; i++)
+                    _ = chart.Axis(Name(i));
+                for (int i = 0; i < 3; i++) {
+                    texts.Add($"curve {i}");
+                    _ = chart.Curve($"curve {i}", Enumerable.Range(0, nodes), _ => random.Next(5, 90));
+                }
+                return (chart, texts);
+            }
+            case "sankey": {
+                SankeyBuilder chart = MermaidDiagram.Sankey();
+                for (int i = 1; i < nodes; i++) {
+                    texts.AddRange([$"N{i - 1}", $"N{i}"]);
+                    _ = chart.Flow($"N{random.Next(i)}", $"N{i}", random.Next(1, 90)).Flow($"N{i - 1}", $"N{i}", random.Next(1, 90) / 8.0);
+                }
+                return (chart, texts);
+            }
+            case "packet": {
+                PacketBuilder chart = MermaidDiagram.Packet();
+                for (int i = 0, at = 0; i < nodes; i++) {
+                    int bits = random.Next(1, 50);
+                    texts.Add($"{at}-{at + bits - 1}: N{i}");
+                    at += bits;
+                    _ = chart.Field($"N{i}", bits);
+                }
+                return (chart, texts);
+            }
+            case "venn": {
+                VennBuilder chart = MermaidDiagram.Venn();
+                for (int i = 0; i < 3; i++)
+                    _ = random.Next(2) == 0 ? chart.Set(Name(i), size: random.Next(5, 20), content: set => set.Text("in it"), style: new() { Fill = Ink(), Stroke = Ink(), StrokeWidth = 2 }) : chart.InSet(Name(i)).Texts("in it", "too") is null ? chart : chart;
+                parts.AddRange(["N0,N1", "N0,N1,N2"]);
+                VennPartBuilder both = chart.InUnion(["N0", "N1"], "Both", style: new() { Fill = Ink() });
+                _ = both.Text("shared", random.Next(0x1000000));
+                return (chart.Union(["N0", "N1", "N2"], "All"), parts);
+            }
+            case "cynefin": {
+                CynefinBuilder chart = MermaidDiagram.Cynefin();
+                CynefinDomainKind[] domains = Enum.GetValues<CynefinDomainKind>();
+                for (int i = 0; i < nodes; i++) {
+                    texts.Add($"N{i}");
+                    CynefinDomainKind from = domains[random.Next(5)], to = domains[((int)from + random.Next(1, 5)) % 5];
+                    _ = chart.Items(domains[random.Next(5)], $"N{i}").Transition(from, to, random.Next(2) == 0 ? null : "goes");
+                    texts.Add($"{from}>{to}".ToLowerInvariant());
+                }
+                return (chart, texts);
+            }
+            case "wardley": {
+                WardleyBuilder chart = MermaidDiagram.Wardley().Size(900, 500).Anchor(Name(0), 0.9, 0.5);
+                for (int i = 1; i < nodes; i++) {
+                    _ = chart.Component(Name(i), random.NextDouble(), random.NextDouble(), (WardleyStrategy)random.Next(5), inertia: random.Next(2) == 0, random.Next(2) == 0 ? null : (-10, 5));
+                    (string from, string to) = Line(random.Next(i), i);
+                    _ = random.Next(2) == 0 ? chart.Depends(from, to, "needs", dashed: random.Next(2) == 0) : chart.Flow(from, to);
+                }
+                WardleyPipelineBuilder pipeline = chart.Evolve("N1", 0.9).InPipeline("N1");
+                parts.AddRange(["N1_early", "N1_late", "N1_late>N0"]);
+                _ = pipeline.Component("early", 0.1, (3, 4)).Component("late", 0.8);
+                return (chart.Flow("N0", "late", flow: WardleyFlow.Backward).Annotation("why", 0.4, 0.4).AnnotationList(0.1, 0.1), parts);
+            }
             default: {
                 XyChartBuilder chart = MermaidDiagram.XyChart().XAxis("across", "a", "b", "c").YAxis("up", 0, 9);
                 return (chart.Bar("Bars", 1, 2, 3).Line("Lines", 3, 2, 1), parts);
@@ -420,6 +501,31 @@ public class GeneratedModelTests {
             case "json":
                 // JSON is shown with its escapes.
                 return (MermaidDiagram.Json(JsonSerializer.Serialize(new Dictionary<string, object> { ["a" + Bare()] = "b" + Bare() })), labels);
+            case "git": {
+                string Unique(int at) {
+                    string label = $"{Label()} {at}";
+                    return labels[^1] = label;
+                }
+                GitGraphBuilder chart = MermaidDiagram.GitGraph().Commit(Unique(0), tag: Label());
+                return (chart.Branch(Unique(1), branch => branch.Commit(Unique(2), tag: Label())).Commit(Unique(3)).Merge(labels[2], Unique(4)), labels);
+            }
+            case "quadrant":
+                return (MermaidDiagram.Quadrant().XAxis(Label(), Label()).YAxis(Label()).Quadrants(Label(), Label(), Label(), Label()).Point("a" + Label(), 0.2, 0.3).Point("b" + Label(), 0.7, 0.8), labels);
+            case "radar":
+                return (MermaidDiagram.Radar().Axis("a", Label()).Axis("b", Label()).Axis("c", Label()).Curve("1" + Label(), 1, 2, 3).Curve("2" + Label(), 3, 2, 1), labels);
+            case "sankey":
+                return (MermaidDiagram.Sankey().Flow("a" + Label(), "b" + Label(), 3).Flow("a" + Label(), "b" + Label(), 1).Flow("a" + Label(), "c" + Label(), 2), labels);
+            case "packet":
+                return (MermaidDiagram.Packet().Field(Label(), 32).Field(Label(), 64), labels);
+            case "venn":
+                return (MermaidDiagram.Venn().Set("a", Label()).Set("b", b => b.Text(Label())).Union(["a", "b"], Label(), content: both => both.Text(Label())), labels);
+            case "cynefin":
+                return (MermaidDiagram.Cynefin().Items(CynefinDomainKind.Complex, Label(), Label()).Transition(CynefinDomainKind.Complex, CynefinDomainKind.Complicated, Label()), labels);
+            case "wardley": {
+                string first = "a" + Label(), second = "b" + Label();
+                WardleyBuilder chart = MermaidDiagram.Wardley().Anchor(first, 0.9, 0.3).Component(second, 0.4, 0.6).Depends(first, second, Label()).Note(Label(), 0.2, 0.2).Annotation(Label(), 0.3, 0.8).AnnotationList(0.1, 0.5);
+                return (chart.Pipeline(second, line => line.Component("c" + Label(), 0.2).Component("d", 0.7)), labels);
+            }
             default: {
                 XyChartBuilder chart = MermaidDiagram.XyChart().XAxis(Label(), "a", "b").YAxis(Label(), 0, 9);
                 return (chart.Bar("Bars", random.Next(1, 9), random.Next(1, 9)), labels);
