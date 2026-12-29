@@ -48,6 +48,15 @@ internal sealed class ContentCanvas(PixelChart chart, ChartSettings options, str
     internal float Width => options.Width;
     internal float Height => options.Height;
 
+    /// <summary>How many names, and how many values beside names that are drawn, the content had no room for.</summary>
+    internal int OmittedNames { get; set; }
+    internal int OmittedValues { get; set; }
+    /// <summary>The height kept free at the bottom to say so, or 0.</summary>
+    internal float Foot { get; init; }
+
+    /// <summary>Whether the content should be drawn again with a <see cref="Foot"/>; a drawing of a few lines is all content.</summary>
+    internal bool NeedsFoot => Foot == 0 && OmittedNames + OmittedValues > 0 && (!HasHeight || options.Height >= Chart.Line * 6);
+
     /// <summary>Writes the title, where there is room for one, and returns where the content starts.</summary>
     internal float Begin(float needs, LabelFont? font = null, bool bold = true, int? color = null, float? padding = null, float wrapWidth = float.PositiveInfinity) {
         float top = Chart.Begin(title, font, bold, color: color, padding: padding, wrapWidth: wrapWidth, runs: TitleRuns);
@@ -56,7 +65,7 @@ internal sealed class ContentCanvas(PixelChart chart, ChartSettings options, str
 
     /// <summary>How wide and high the content can be, given what it wants.</summary>
     internal Vector2 Room(float top, float width, float height) => Vector2.Max(Vector2.One,
-        new(HasWidth ? options.Width - (Margin * 2) : width, HasHeight ? options.Height - top - Margin : height));
+        new(HasWidth ? options.Width - (Margin * 2) : width, HasHeight ? options.Height - top - Margin - Foot : height));
 
     internal void Add(float x, float y, float width, float height, int index, double value, int series = 0) =>
         shapes.Add(new(new(x, y), new(x + width, y + height), null, series, index, value));
@@ -70,6 +79,11 @@ internal sealed class ContentCanvas(PixelChart chart, ChartSettings options, str
 
     /// <summary>Ends the drawing at the size asked for, or that of the content; <paramref name="grow"/> makes it wider for what passes its width.</summary>
     internal void Finish(float width, float height, bool grow = false) {
+        if (Foot > 0) {
+            height += Foot;
+            if (OmittedNames + OmittedValues > 0)
+                Chart.Text(Fit(Chart.More(OmittedNames, OmittedValues), (HasWidth ? options.Width : width) - (Margin * 2)), Margin, (HasHeight ? options.Height : height) - Margin - (Foot / 2));
+        }
         float asked = grow ? MathF.Max(options.Width, width) : options.Width;
         Chart.Finish(HasWidth ? asked : width, HasHeight ? options.Height : height);
         if (HasWidth || HasHeight)

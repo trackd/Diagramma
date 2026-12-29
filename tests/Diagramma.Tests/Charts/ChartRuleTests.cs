@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using System.Text.RegularExpressions;
 using Diagramma.Charts;
 using Diagramma.Layout;
 using Diagramma.Layout.Pixels;
@@ -8,7 +9,7 @@ using Diagramma.Rendering;
 namespace Diagramma.Tests.Charts;
 
 /// <summary>What holds for every chart, whatever its kind and data.</summary>
-public sealed class ChartRuleTests {
+public sealed partial class ChartRuleTests {
     private const string Long = "Donaudampfschifffahrtsgesellschaft and a few more words";
 
     private static readonly string[] Contents = ["Treemap", "Flame", "Icicle", "Flow", "Schedule", "Quadrant", "Layered", "Network"];
@@ -67,36 +68,114 @@ public sealed class ChartRuleTests {
         }
     }
 
+    public static TheoryData<string> Kinds() {
+        var data = new TheoryData<string>();
+        foreach (PlotKind kind in Enum.GetValues<PlotKind>())
+            data.Add(kind.ToString());
+        foreach (string content in Contents)
+            data.Add(content);
+        return data;
+    }
+
     // The names along an axis are not here: an axis that names every other slot says which ones it leaves out.
     [Theory]
-    [InlineData("Pie")]
-    [InlineData("RadialBars")]
-    [InlineData("Radar")]
-    [InlineData("Schedule")]
-    public void ANameThatIsNotDrawn_IsCounted(string kind) {
-        const int Count = 40;
-        string[] names = [.. Enumerable.Range(0, Count).Select(static i => string.Create(CultureInfo.InvariantCulture, $"n{i:00} {Long}"))];
-        ChartModel model;
-        if (kind == "Schedule") {
-            var schedule = new ScheduleContent();
-            for (int i = 0; i < Count; i++)
-                schedule.Items.Add(new ScheduleItem(names[i], new DateTime(2026, 1, 1).AddDays(i), new DateTime(2026, 1, 3).AddDays(i)));
-            model = new ChartModel { Content = schedule };
-        }
-        else {
-            model = new ChartModel { ShowValues = true, XAxis = { Categories = names }, Plots = { new ChartSeries(ChartData.From(Enumerable.Range(0, Count).Select(static i => 10.0 + i).ToArray()), Enum.Parse<PlotKind>(kind)) } };
-        }
-        foreach ((int width, int height) in new[] { (640, 400), (480, 320), (0, 0) }) {
-            ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height });
-            AssertLabels(view, $"{width}x{height}");
-            int counted = 0;
-            foreach (GeometryLabel label in view.Texts.Labels) {
-                if (label.Value.EndsWith(" more", StringComparison.Ordinal) && int.TryParse(label.Value.AsSpan(0, label.Value.IndexOf(' ', StringComparison.Ordinal)), NumberStyles.None, CultureInfo.InvariantCulture, out int more))
-                    counted += more;
+    [MemberData(nameof(Kinds))]
+    public void ANameOrValueThatIsNotDrawn_IsCounted(string kind) {
+        foreach (int count in new[] { 6, 40, 60 })
+            foreach (bool named in new[] { false, true }) {
+                (ChartModel model, string[] names, string[] values) = Counted(kind, count, named ? " " + Long : string.Empty);
+                foreach ((int width, int height) in new[] { (640, 400), (480, 320), (240, 200), (0, 0) }) {
+                    ChartView view = model.Arrange(new ChartSettings { Width = width, Height = height });
+                    string what = $"{count} at {width}x{height}";
+                    AssertLabels(view, what);
+                    (int namesCounted, int valuesCounted) = (0, 0);
+                    foreach (GeometryLabel label in view.Texts.Labels) {
+                        foreach (Match more in Counts().Matches(label.Value)) {
+                            int number = int.Parse(more.Groups[1].Value, CultureInfo.InvariantCulture);
+                            (namesCounted, valuesCounted) = more.Groups[2].Success ? (namesCounted, valuesCounted + number) : (namesCounted + number, valuesCounted);
+                        }
+                    }
+                    int nameless = names.Count(name => !view.Texts.Labels.Any(label => label.Value.StartsWith(name, StringComparison.Ordinal)));
+                    Assert.True(nameless == namesCounted, $"{what}: {nameless} names are not drawn, {namesCounted} are counted: {string.Join("; ", view.Texts.Labels.Take(20).Select(static label => label.Value))}");
+                    // A name that is missing has its value missing with it, but a gauge has it in the middle.
+                    // The scale of a heatmap is below it, with two of the values.
+                    int valueless = values.Count(value => !view.Texts.Labels.Any(label => Holds(label.Value, value) && (kind != "Heatmap" || label.Y < view.Plot.Max.Y)));
+                    Assert.True(valueless == valuesCounted + (values.Length > 0 && kind != "Gauge" ? namesCounted : 0), $"{what}: {valueless} values are not drawn, {valuesCounted} are counted, and {namesCounted} names");
+                }
             }
-            string[] missing = [.. names.Where(name => !view.Texts.Labels.Any(label => label.Value.StartsWith(name[..3], StringComparison.Ordinal)))];
-            Assert.True(missing.Length == counted, $"{width}x{height}: {missing.Length} names are not drawn, {counted} are counted: {string.Join(", ", missing.Take(5))}");
+
+        static bool Holds(string label, string value) =>
+            label == value || label.EndsWith(" " + value, StringComparison.Ordinal) || label.EndsWith("[" + value + "]", StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex("(\\d+) more( values?)?")]
+    private static partial Regex Counts();
+
+    /// <summary>A chart whose names begin with a word and whose values are written like no other number of it.</summary>
+    private static (ChartModel Model, string[] Names, string[] Values) Counted(string kind, int count, string more) {
+        string[] names = [.. Enumerable.Range(0, count).Select(i => string.Create(CultureInfo.InvariantCulture, $"n{i:00}{more}"))];
+        string[] starts = [.. names.Select(static name => name[..3])];
+        // Values of three digits and a half, and a zero among them where the kind has one.
+        double[] numbers = [.. Enumerable.Range(0, count).Select(static i => 100.5 + (i * 7 % 61))];
+        static string[] Written(IEnumerable<double> values) => [.. values.Select(static value => value.ToString("G6", CultureInfo.InvariantCulture))];
+        if (Enum.TryParse(kind, out PlotKind plot)) {
+            if (plot == PlotKind.Gauge)
+                numbers = numbers[..1];
+            var series = new ChartSeries(ChartData.From(numbers), plot) { Lower = numbers, Upper = numbers };
+            var chart = new ChartModel { ShowValues = true, Title = "Title", Plots = { series } };
+            if (plot is PlotKind.Pie or PlotKind.RadialBars or PlotKind.Radar)
+                chart.XAxis.Categories = names;
+            if (plot is PlotKind.Gauge)
+                (chart.XAxis.Categories, starts) = ([names[0]], starts[..1]);
+            // A radar and a Kagi chart write no values, a box plot is five of them, and a histogram counts its own.
+            bool valued = plot is not (PlotKind.Radar or PlotKind.Kagi or PlotKind.BoxPlot or PlotKind.Histogram);
+            return (chart, plot is >= PlotKind.Pie and <= PlotKind.Radar ? starts : [], valued ? Written(numbers) : []);
         }
+        ChartContent content;
+        string[] values = [];
+        switch (kind) {
+            case "Flow":
+                var flow = new FlowContent();
+                foreach (string name in names)
+                    flow.Places.Add(name);
+                for (int i = 0; i < count / 2; i++)
+                    flow.Flows.Add(new ChartFlow(i, (count / 2) + i, numbers[i]));
+                content = flow;
+                break;
+            case "Schedule":
+                var schedule = new ScheduleContent();
+                for (int i = 0; i < count; i++)
+                    schedule.Items.Add(new ScheduleItem(names[i], new DateTime(2026, 1, 1).AddDays(i), new DateTime(2026, 1, 3).AddDays(i)));
+                content = schedule;
+                break;
+            case "Quadrant":
+                var quadrant = new QuadrantContent();
+                for (int i = 0; i < count; i++)
+                    quadrant.Items.Add(new QuadrantItem(names[i], i * 37 % 100 / 100.0, i * 61 % 101 / 100.0));
+                content = quadrant;
+                break;
+            case "Layered" or "Network":
+                var graph = new GraphContent { Style = Enum.Parse<GraphStyle>(kind) };
+                foreach (string name in names)
+                    graph.Nodes.Add(new GraphNode(name));
+                for (int i = 1; i < count; i++)
+                    graph.Edges.Add(new GraphEdge(i / 2, i));
+                content = graph;
+                break;
+            default:
+                var tree = new TreeContent { Style = Enum.Parse<TreeStyle>(kind) };
+                // The first is what the next three are in and has a size of its own; the last has none.
+                numbers[^1] = 0;
+                for (int i = 0; i < count; i++)
+                    tree.Items.Add(new TreeItem(names[i], i is > 0 and < 4 ? 0 : -1, numbers[i]));
+                if (kind == "Treemap") {
+                    numbers[0] += numbers[1] + numbers[2] + numbers[3];
+                    values = Written(numbers);
+                }
+                content = tree;
+                break;
+        }
+        return (new ChartModel { Title = "Title", Content = content }, starts, values);
     }
 
     [Theory]
@@ -143,6 +222,20 @@ public sealed class ChartRuleTests {
             model.YAxis.Format = "0,.# K";
             Assert.Contains(model.Arrange(new ChartSettings { Width = 640, Height = 400 }).Texts.Labels, static label => label.Value == "1250 K");
         }
+    }
+
+    [Fact]
+    public void WhatAPartHasOfItsOwn_IsNotGivenToWhatIsInIt() {
+        var tree = new TreeContent { Items = { new TreeItem("parent", -1, 60), new TreeItem("nothing", 0, 0), new TreeItem("child", 0, 20) } };
+        ChartView view = new ChartModel { Content = tree }.Arrange(new ChartSettings { Width = 480, Height = 320 });
+
+        Assert.DoesNotContain(view.Texts.Labels, static label => label.Value == "nothing");
+        Assert.Contains(view.Texts.Labels, static label => label.Value == "1 more");
+        int child = 0;
+        for (int x = 0; x < 480; x += 4)
+            for (int y = 0; y < 320; y += 4)
+                child += view.HitTest(new(x, y))?.Index == 2 ? 1 : 0;
+        Assert.InRange(child, 480 * 320 / 16 * 0.12, 480 * 320 / 16 * 0.27);
     }
 
     [Fact]

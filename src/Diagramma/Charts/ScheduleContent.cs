@@ -213,7 +213,7 @@ internal sealed class ScheduleContent : ChartContent {
         // A crowded schedule has lower rows with smaller letters, before it leaves out tasks.
         float scale = 1;
         if (!HasLook && canvas.HasHeight) {
-            float needs = 0, has = canvas.Height - top - margin - chart.Line - (gap * 2) - (TopAxis ? chart.Line + gap : 0);
+            float needs = 0, has = canvas.Height - canvas.Foot - top - margin - chart.Line - (gap * 2) - (TopAxis ? chart.Line + gap : 0);
             for (int i = 0; i < tasks.Length;) {
                 int next = SectionEnd(i);
                 needs += Compact ? LanesOf(tasks.AsSpan(i..next)) : next - i;
@@ -279,18 +279,6 @@ internal sealed class ScheduleContent : ChartContent {
         // Where the names stand in a narrow chart, and how high that makes each row.
         NamePlace[]? places = Narrow ? new NamePlace[tasks.Length] : null;
         float[]? rows = Narrow ? new float[tasks.Length] : null;
-        // The line that says how many tasks there is no room for.
-        float more = 0;
-        if (!HasLook && canvas.HasHeight) {
-            float all = 0;
-            for (int i = 0; i < tasks.Length;) {
-                int next = SectionEnd(i);
-                float height = Math.Max(1, Folds.Max(Lanes(i, next)) + 1) * row;
-                all += crowded || sections <= 0 ? height : MathF.Max(height, SectionText(tasks[i].Section, tasks[i].SectionRuns).Size.Y + gap);
-                i = next;
-            }
-            more = top + all > floor + 0.5f ? chart.Line : 0;
-        }
         for (int i = 0; i < tasks.Length;) {
             int next = SectionEnd(i);
             PixelText name = SectionText(tasks[i].Section, tasks[i].SectionRuns);
@@ -311,7 +299,7 @@ internal sealed class ScheduleContent : ChartContent {
                 height = MathF.Max(height, name.Size.Y + (Narrow ? 0 : MathF.Max(-row, 2 * (nameEnd - bottom))));
                 nameEnd = bottom + ((height + name.Size.Y) / 2) + GanttBandOffset;
             }
-            float shown = MathF.Min(height, floor - more - bottom);
+            float shown = MathF.Min(height, floor - bottom);
             if (crowded && shown < height && shown > 0)
                 name = FitSection(tasks[i], shown);
             if (HasLook && shown > 0)
@@ -431,7 +419,7 @@ internal sealed class ScheduleContent : ChartContent {
             // Mermaid 13's axis runs to the last end, so a task that ends before it starts may start past it: it stands on its edge.
             if (task.End < minimum || (task.Start > maximum && !HasLook))
                 continue;
-            if (tops[i] + RowOf(i) > floor - more + 0.5f) {
+            if (tops[i] + RowOf(i) > floor + 0.5f) {
                 omitted++;
                 continue;
             }
@@ -538,8 +526,7 @@ internal sealed class ScheduleContent : ChartContent {
                     TextAt(shown, taskFont, a - gap, middle, GeometryAnchor.End, outsideColor, outsideDecoration);
             }
         }
-        if (!HasLook && omitted > 0)
-            chart.Text(chart.More(omitted), margin + gap, bottom - (chart.Line / 2));
+        canvas.OmittedNames = omitted;
         if (Look is { CurrentTime: { } now } look && now >= minimum && now <= maximum && bottom > top) {
             float x = At(now);
             if (HasLook)

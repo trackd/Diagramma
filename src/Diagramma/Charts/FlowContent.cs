@@ -201,9 +201,19 @@ internal sealed class FlowContent : ChartContent {
         }
         // Without room for labels there are none.
         float least = layers * chart.Em(1.5f), labels = Folds.Sum(widths) + (layers * gap * 2) + least;
+        bool[]? chosen = null;
         if (!HasLook && ((canvas.HasWidth && room.X < labels) || (canvas.HasHeight && Folds.Max(counts) * ((chart.Line * 2) + gap) > room.Y))) {
-            named = false;
             Array.Clear(widths);
+            float most = canvas.HasWidth ? MathF.Min(wrap, ((room.X - least) / layers) - (gap * 2)) : wrap;
+            named = most >= chart.Em(3);
+            // One line each, shortened to its column; a column with too many has those of its largest places.
+            for (int i = 0; i < count && named; i++) {
+                string value = " " + PixelChart.Number(Total(i), chart.Options.Culture);
+                texts[i] = chart.Fit(Places[i] + value, chart.Font, most, 1, tail: value.Length);
+                widths[ranks[i]] = MathF.Max(widths[ranks[i]], texts[i].Size.X);
+            }
+            if (!named || (canvas.HasHeight && Folds.Max(counts) * (chart.Line + gap) > room.Y))
+                chosen = new bool[count];
         }
         // The layer holding the largest node (the first such): outlined labels turn there. A label left of the plot or right of
         // it stands outside it, and the plot keeps its width; the view box grows over it, with an outlined label's 2 px halo
@@ -221,10 +231,10 @@ internal sealed class FlowContent : ChartContent {
         // so each label keeps its own line, and the view box follows (below).
         float plot = HasLook && named ? MathF.Max(room.Y, Folds.Max(counts) * chart.Font.Size * (14f / 16)) : room.Y, between = HasLook && layers > 1 ? MathF.Max(0, (room.X - bar) / (layers - 1) - bar)
             : canvas.HasWidth && layers > 1 ? MathF.Max(1, (room.X - (bar * layers) - Folds.Sum(widths) - (named ? ((layers * 2) - 1) * gap : 0)) / (layers - 1)) : chart.Em(7);
-        if (!named)
+        if (chosen is not null)
             pad = MathF.Min(pad, plot / (Folds.Max(counts) * 4));
         float stackGap = HasLook || Look?.NodePadding is not null ? MathF.Min((Look?.NodePadding ?? 12) + (HasLook && showValues ? 15 : 0), MathF.Max(0, (plot - Folds.Max(counts)) / Math.Max(1, Folds.Max(counts) - 1)))
-            : HasLook && named ? 12 : named ? gap : pad;
+            : HasLook && named ? 12 : chosen is null ? gap : pad;
         // A node takes at least its label's height, so labels of one column never touch.
         double scale = 0;
         foreach (double total in totals) {
@@ -465,6 +475,8 @@ internal sealed class FlowContent : ChartContent {
         }
         // Mermaid sizes its view box to what is drawn, a label beside the lowest bar included.
         float labelBottom = 0;
+        if (chosen is not null)
+            Choose();
         for (int i = 0; i < count; i++) {
             float size = MathF.Max(1, (float)(Total(i) / maximum * scale)), x = margin + columns[ranks[i]];
             float nodeTop = NodeTop(i, size);
@@ -487,10 +499,37 @@ internal sealed class FlowContent : ChartContent {
                         y += labelFont.LineHeight;
                     }
                 }
-                else
-                    chart.Block(texts[i], textX, (float)ys[i] + (size / 2) - (texts[i].Size.Y / 2));
+                else if (chosen is null || chosen[i]) {
+                    // In a crowded drawing a name can be on many ribbons, which together are too strong for it.
+                    if (chosen is not null)
+                        chart.Scene.FillRectangle(new(textX - 2, LabelMiddle(i) - (texts[i].Size.Y / 2) + 1), new(textX + texts[i].Size.X + 2, LabelMiddle(i) + (texts[i].Size.Y / 2) - 1), 2, new RgbaColor(PixelScene.Backdrop, 170));
+                    chart.Block(texts[i], textX, LabelMiddle(i) - (texts[i].Size.Y / 2));
+                }
             }
         }
+        void Choose() {
+            var largestFirst = new int[count];
+            for (int i = 0; i < count; i++)
+                largestFirst[i] = i;
+            Array.Sort(largestFirst, (a, b) => ranks[a] != ranks[b] ? ranks[a] - ranks[b] : Total(b) != Total(a) ? Total(b).CompareTo(Total(a)) : a - b);
+            var taken = new List<float>();
+            for (int k = 0; k < count; k++) {
+                int i = largestFirst[k];
+                if (k == 0 || ranks[i] != ranks[largestFirst[k - 1]])
+                    taken.Clear();
+                float middle = LabelMiddle(i);
+                bool free = named;
+                foreach (float other in taken)
+                    free &= MathF.Abs(other - middle) >= chart.Line;
+                if (free) {
+                    chosen![i] = true;
+                    taken.Add(middle);
+                }
+                else if (Places[i].Length > 0)
+                    canvas.OmittedNames++;
+            }
+        }
+
         // The page's colour behind a label that a bar of the next column leaves too faint to read; the bands are half as strong.
         for (int i = 0; HasLook && named && i < count; i++) {
             float textX = TextX(i), textTop = labelY![i] - (labelFont.LineHeight / 2);
@@ -541,7 +580,13 @@ internal sealed class FlowContent : ChartContent {
 
         float Slot(int i) {
             float size = (float)(Total(i) / maximum * scale);
-            return MathF.Max(size, named ? texts[i].Size.Y : 0);
+            return MathF.Max(size, named && chosen is null ? texts[i].Size.Y : 0);
+        }
+
+        // A host's label beside the middle of its place, inside the plot.
+        float LabelMiddle(int i) {
+            float half = texts[i].Size.Y / 2;
+            return Math.Clamp((float)(ys[i] + (Total(i) / maximum * scale / 2)), top + half, MathF.Max(top + half, top + height - half));
         }
         // Faint enough for a name on it.
         RgbaColor Tint(int place) => new(Color(place), MarkStyle.ReadableAlpha(Color(place), chart.Options.Theme, 100));

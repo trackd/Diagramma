@@ -434,12 +434,15 @@ internal sealed partial class PixelChart {
         return kept;
     }
 
-    private (int Count, string Text) _more = (-1, string.Empty);
+    private (int Names, int Values, string Text) _more = (-1, -1, string.Empty);
 
-    /// <summary>What stands for the <paramref name="count"/> names or values there is no room for.</summary>
-    internal string More(int count) {
-        if (_more.Count != count)
-            _more = (count, string.Create(CultureInfo.InvariantCulture, $"{count} more"));
+    /// <summary>What stands for the names, and for the values beside other names, there is no room for.</summary>
+    internal string More(int names, int values = 0) {
+        if (_more.Names != names || _more.Values != values) {
+            string text = values == 0 ? string.Create(CultureInfo.InvariantCulture, $"{names} more")
+                : string.Create(CultureInfo.InvariantCulture, $"{(names == 0 ? string.Empty : $"{names} more, ")}{values} more value{(values == 1 ? string.Empty : "s")}");
+            _more = (names, values, text);
+        }
         return _more.Text;
     }
 

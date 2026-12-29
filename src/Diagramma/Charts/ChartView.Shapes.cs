@@ -289,6 +289,8 @@ public sealed partial class ChartView {
                     for (int i = 0; i < series.Count; i++) {
                         if (series.To![i] > series.From![i])
                             Cell(series, i, PlaceAt(i == 0 ? 0 : _widths[i - 1], series.From[i]), PlaceAt(_widths[i], series.To[i]), series.Style, series.Y[i]);
+                        else if (_model.ShowValues && double.IsFinite(series.Y[i]))
+                            _valuesOmitted++;
                     }
                 }
                 break;
@@ -345,7 +347,9 @@ public sealed partial class ChartView {
             if (!_model.ShowValues)
                 return;
             string text = _chart.NumberText(value, _largest);
-            if (_chart.Width(text) + 4 <= size.X && _chart.Line <= size.Y)
+            if (_chart.Width(text) + 4 > size.X || _chart.Line > size.Y)
+                _valuesOmitted++;
+            else
                 _chart.Text(text, (min.X + max.X) / 2, (min.Y + max.Y) / 2, GeometryAnchor.Middle, _chart.TextOn(style.Fill));
         }
     }
@@ -427,6 +431,13 @@ public sealed partial class ChartView {
             throw Wrong("A chart shows series or content, not both.");
         var canvas = new ContentCanvas(_chart, options, _model.Title, _shapes) { TitleRuns = _model.TitleRuns };
         content.Draw(canvas);
+        if (canvas.NeedsFoot) {
+            // How many there are is known when all is drawn: once more, with a line less.
+            _chart.Reset(_chart.Options);
+            _shapes.Clear();
+            canvas = new ContentCanvas(_chart, options, _model.Title, _shapes) { TitleRuns = _model.TitleRuns, Foot = _chart.Line };
+            content.Draw(canvas);
+        }
         _nameOf = canvas.Name;
         (_left, _top, _right, _bottom) = (0, 0, _chart.Size.X, _chart.Size.Y);
         _x.Fit(0, 1, 0, 8);

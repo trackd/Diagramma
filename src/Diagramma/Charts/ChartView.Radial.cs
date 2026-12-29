@@ -310,7 +310,11 @@ public sealed partial class ChartView {
         _titleTop = chart.Begin(title ? _model.Title : null);
         Plotted first = _series[First];
         bool half = first.Kind == PlotKind.Gauge;
-        Entries(legend && (!IsRadar || LegendSays()));
+        Entries(axes && (!IsRadar || LegendSays()));
+        // A drawing too small for its legend still says how many names that leaves out.
+        int lost = legend || !_model.ShowLegend || _model.Look is not null || (options.Height > 0 && options.Height < chart.Line * 6) ? 0 : _entries.Count;
+        if (!legend)
+            _entries.Clear();
         Vector2 legendSize = MeasureLegend(options, out bool legendFits);
         float legendWidth = legendSize.X, legendHeight = legendSize.Y;
         if (!legendFits)
@@ -319,14 +323,16 @@ public sealed partial class ChartView {
         // Room for a radar's labels on every side of its circle.
         SpokeTexts(IsRadar && axes, chart.Font, chart.Em(9));
         _spokesOmitted = 0;
-        float note = 0;
+        float note = lost > 0 ? chart.Line : 0;
         float natural = chart.Em(IsRadar ? 12 : half ? 11 : 9.5f);
         (Vector2 low, Vector2 high) = Extent(natural);
         float radius = natural;
         if (options.Width > 0 || options.Height > 0) {
             radius = Room(options, natural);
-            if (radius < chart.Em(4) && _spokeTexts.Length > 0) {
-                SpokeTexts(true, chart.Font, chart.Em(5), 1);
+            // Fewer lines, then shorter ones, until the circle has a size.
+            for (int step = 0; step < 5 && radius < chart.Em(4) && _spokeTexts.Length > 0; step++) {
+                (float wide, int lines) = step switch { 0 => (9f, 3), 1 => (9f, 2), 2 => (7f, 2), 3 => (5f, 2), _ => (5f, 1) };
+                SpokeTexts(true, chart.Font, chart.Em(wide), lines);
                 (low, high) = Extent(natural);
                 radius = Room(options, natural);
             }
@@ -334,6 +340,11 @@ public sealed partial class ChartView {
                 return false;
             radius = MathF.Max(radius, 1);
             (low, high) = Extent(radius);
+            // Names above and below reach further past a small circle than past the natural one.
+            for (int round = 0; round < 4 && _spokeTexts.Length > 0 && Room(options, radius) is var less && less < radius - 0.1f; round++) {
+                radius = MathF.Max(1, less);
+                (low, high) = Extent(radius);
+            }
         }
         _radius = radius;
         if (OmittedSpokes() > 0) {
@@ -345,6 +356,7 @@ public sealed partial class ChartView {
             }
             _spokesOmitted = OmittedSpokes();
         }
+        _spokesOmitted += lost;
         float width = high.X - low.X, height = high.Y - low.Y + note;
         float total = options.Height > 0 ? options.Height - margin - _titleTop : MathF.Max(height, legendHeight);
         float spare = options.Width > 0 ? MathF.Max(0, options.Width - (margin * 2) - width - beside) / 2 : 0;
@@ -385,7 +397,13 @@ public sealed partial class ChartView {
         float key = _chart.Em(1.3f);
         if (options.Width > 0)
             _legendWrap = MathF.Min(_legendWrap, ((options.Width - (_chart.Margin * 2)) / 2) - key - _chart.Em(1.5f));
-        if (_legendWrap < _chart.Em(3)) {
+        // Room for three letters of each name before its value, or for all of it.
+        float least = _chart.Em(3);
+        for (int i = 0; i < _entries.Count && _entryTexts[i].Tail > 0; i++) {
+            ReadOnlySpan<char> entry = _entries[i].Text;
+            least = MathF.Max(least, MathF.Min(_chart.Font.Measure(entry), _chart.Em(2.8f) + _chart.Font.Measure(entry[^_entryTexts[i].Tail..])));
+        }
+        if (_legendWrap < least) {
             fits = false;
             return default;
         }
@@ -619,8 +637,8 @@ public sealed partial class ChartView {
             }
             return;
         }
-        if (_model.Look is null && _model.XAxis.Names is null && _xScale == ChartScale.Linear && !(_model.ShowValues && first.Count > 1)) {
-            // Values without names have no legend, but one alone can have its series' name.
+        if (_model.Look is null && _model.XAxis.Names is null && _xScale == ChartScale.Linear && !((_model.ShowValues || first.Kind == PlotKind.RadialBars) && first.Count > 1)) {
+            // Values without names have no legend but for the order of bars around each other, but one alone can have its series' name.
             if (first is { Count: 1, Source.Name: { Length: > 0 } name } && string.IsNullOrEmpty(_model.Title))
                 Add(name, [], ColorOf(first, 0), StyleOf(first, 0));
             return;
@@ -802,8 +820,11 @@ public sealed partial class ChartView {
             if (_legendShown < _entries.Count)
                 chart.Text(chart.More(_entries.Count - _legendShown), _legendAt.X + chart.Em(1.3f), y + (chart.Line / 2));
         }
+        if (_spokesOmitted > 0)
+            _chart.Text(_chart.More(_spokesOmitted), _center.X, _spokeNoteTop + (_chart.Line / 2), GeometryAnchor.Middle);
         float? titleCenter = _modernPie ? _pieLegendColumn is [.., > 0] ? _center.X : PieMiddle + _pieTitleShift : null;
-        chart.Finish(_radialSize.X, _radialSize.Y, titleCenter, _modernPie ? 0 : null);
+        // A host's title is centred on the canvas, as on every other chart.
+        chart.Finish(_model.Look is null && options.Width > 0 ? options.Width : _radialSize.X, _radialSize.Y, titleCenter, _modernPie ? 0 : null);
         if (options.Width > 0 || options.Height > 0)
             chart.Resize(options.Width > 0 ? options.Width : chart.Size.X, options.Height > 0 ? options.Height : chart.Size.Y);
     }
@@ -1133,8 +1154,6 @@ public sealed partial class ChartView {
             Vector2 text = _center + Label(i, _radius);
             _chart.Block(_spokeTexts[i], text.X, text.Y - (_spokeTexts[i].Size.Y / 2), GeometryAnchor.Middle);
         }
-        if (_spokesOmitted > 0)
-            _chart.Text(_chart.More(_spokesOmitted), _center.X, _spokeNoteTop + (_chart.Line / 2), GeometryAnchor.Middle);
         foreach (Plotted series in _series) {
             if (!series.Shown)
                 continue;

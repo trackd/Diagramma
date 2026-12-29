@@ -131,7 +131,8 @@ public sealed partial class ChartView {
             across.Ticks(acrossCount, _acrossTicks, _chart.Options.Culture);
         }
         float widestLabel = _xyLook is not null ? float.PositiveInfinity : options.Width > 0 ? MathF.Min(chart.Em(10), options.Width * 0.4f) : chart.Em(10);
-        float wrapUp = _xyLook is null ? widestLabel : (horizontal && categories) || rows > 0 ? chart.Em(10) : float.PositiveInfinity;
+        // A number is not broken before it takes much of the width.
+        float wrapUp = _xyLook is null ? up.IsCategory || _model.XAxis.Ticks is not null || _model.YAxis.Ticks is not null ? widestLabel : options.Width > 0 ? MathF.Max(widestLabel, options.Width * 0.36f) : chart.Em(18) : (horizontal && categories) || rows > 0 ? chart.Em(10) : float.PositiveInfinity;
         WrapAll(_upTicks, _upTexts, wrapUp, (upHidden & ChartAxisParts.Labels) == 0, upType.LabelFontSize);
         if (_xyLook is not null && axes && !string.IsNullOrEmpty(upTitle)) {
             LabelFont font = AxisTitleFont(upType.TitleFontSize);
@@ -256,7 +257,7 @@ public sealed partial class ChartView {
                 + (_below is null ? 0 : _below.Size.Y + (2 * (acrossType.TitlePadding ?? 5)));
         else
             acrossSpace += acrossLine + acrossTick;
-        float axisTopGap = _xyLook is null && axes ? (reserved.HasValue ? margin : chart.Line / 2) : 0;
+        float axisTopGap = _xyLook is null && axes ? (reserved.HasValue ? margin : _model.ShowValues && !IsBoxes ? chart.Line * 1.1f : chart.Line / 2) : 0;
         if (_xyLook is null && _above is not null && upType.TitlePadding is { } upPadding)
             axisTopGap += 2 * upPadding;
         _top = MathF.Ceiling(_titleTop + (_xyLook is not null ? 0 : _above?.Size.Y ?? 0) + (acrossTop ? acrossSpace : 0) + axisTopGap);
@@ -668,6 +669,7 @@ public sealed partial class ChartView {
 
     private int Paint(in ChartSettings options, bool axes, bool legend) {
         legend = _layoutLegend;
+        _valuesOmitted = 0;
         PixelChart chart = _chart;
         float margin = chart.Margin, gap = chart.Em(0.5f);
         float frameWidth = options.Width > 0 ? options.Width : _right + margin;
@@ -771,6 +773,9 @@ public sealed partial class ChartView {
             valueLabels = BarValueLabels();
         else if (_model.ShowValues && !_shaped)
             valueLabels = SeriesValues(firstLabel);
+        // Above the plot, where no value stands; a chart without axes is only its marks.
+        if (_xyLook is null && axes && _valuesOmitted > 0 && chart.More(0, _valuesOmitted) is { } more && chart.Width(more) <= _right - _left)
+            chart.Text(more, _right, _top - (chart.Line * 0.55f), GeometryAnchor.End);
         if (_xyLook is not null)
             Notes();
         chart.Scene.MarksAt = chart.Scene.Count;

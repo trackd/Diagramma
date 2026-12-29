@@ -139,6 +139,7 @@ internal sealed class QuadrantContent : ChartContent {
         if (canvas.HasWidth)
             left += MathF.Max(0, (canvas.Room(top, 0, 0).X - beside - (half * 2)) / 2);
         var placed = new List<(float X, float Y, float Width, float Height)>();
+        List<(PixelText Text, float X, float Y, int Fill, int Ink)>? covering = null;
         for (int i = 0; i < 4; i++) {
             float x = left + (i is 0 or 3 ? half : 0), y = top + (i >= 2 ? halfHeight : 0);
             int fill = HasLook || chart.Options.Theme is not null ? chart.Options.Theme?.QuadrantFills?[i] ?? (i switch { 0 => 0xececfe, 1 => 0xf1f1ff, 2 => 0xf6f6ff, _ => 0xfbfbff }) : chart.Color(i == 0 ? 4 : i == 1 ? 0 : i == 2 ? 6 : 1);
@@ -146,10 +147,16 @@ internal sealed class QuadrantContent : ChartContent {
             if (Parts is { AxisFirst: var first })
                 chart.Scene.Area(first + i, new(x, y), new(x + half, y + halfHeight));
             if (named) {
-                PixelText label = HasLook ? Wrap(Quarters[i], quadrantFont, half * WrapRatio)
-                    : chart.Fit(Quarters[i], quadrantFont, MathF.Max(1, half - (gap * 2)), Math.Clamp((int)(halfHeight / quadrantFont.LineHeight / 3), 1, 3), true);
-                float textTop = HasLook && Items.Count == 0 ? y + ((halfHeight - label.Size.Y) / 2)
-                    : y + (metrics?.QuadrantTopPadding ?? (HasLook ? chart.Em(5f / 16) : gap));
+                float textTop = 0;
+                PixelText label = HasLook ? Wrap(Quarters[i], quadrantFont, half * WrapRatio) : QuarterName(i, x, y, out textTop);
+                if (!HasLook && !ClearOfPoints(new(x + ((half - label.Size.X) / 2), textTop), label.Size)) {
+                    // Nowhere to stand clear: over the points, on its quarter's own ground.
+                    (covering ??= []).Add((label, x + (half / 2), textTop, fill, QuadrantTextColor(chart, i)));
+                    placed.Add((x + (half / 2), textTop, label.Size.X, label.Size.Y));
+                    continue;
+                }
+                if (HasLook)
+                    textTop = Items.Count == 0 ? y + ((halfHeight - label.Size.Y) / 2) : y + (metrics?.QuadrantTopPadding ?? chart.Em(5f / 16));
                 Paint(label, x + (half / 2), textTop, GeometryAnchor.Middle,
                     color: HasLook || chart.Options.Theme is not null ? QuadrantTextColor(chart, i) : PixelScene.Foreground,
                     decoration: HasLook ? LabelDecoration.None : LabelDecoration.Bold);
@@ -202,8 +209,15 @@ internal sealed class QuadrantContent : ChartContent {
                 Paint(text, hungX, hungY, GeometryAnchor.Middle, chart.Options.Theme?.QuadrantPointText ?? PixelScene.Foreground);
             }
         }
+        foreach ((PixelText text, float x, float y, int fill, int ink) in covering ?? []) {
+            Vector2 reach = new((text.Size.X / 2) + 3, 0);
+            chart.Scene.FillRectangle(new Vector2(x, y) - reach, new Vector2(x, y + text.Size.Y) + reach, 2, new RgbaColor(chart.Options.Theme is null ? PixelScene.Backdrop : fill, 220));
+            Paint(text, x, y, GeometryAnchor.Middle, chart.Options.Theme is null ? PixelScene.Foreground : ink, LabelDecoration.Bold);
+        }
         if (named && !HasLook)
             NameItems();
+        for (int i = 0; i < Items.Count && !named && !HasLook; i++)
+            canvas.OmittedNames += Items[i].Name.Length > 0 ? 1 : 0;
         float under = plotPadding;
         if (named) {
             int yColor = HasLook ? chart.Options.Theme?.QuadrantYAxisText ?? PixelScene.Foreground : PixelScene.Foreground;
@@ -237,48 +251,58 @@ internal sealed class QuadrantContent : ChartContent {
                 }
             }
         }
-        // A host's names go beside their points where they touch no other text and no point; how many found no place is said in the corner.
+        // A host's names go beside their points where they touch no other text and no point; the canvas says how many found no place.
         void NameItems() {
             for (int i = 0; i < Items.Count; i++) {
                 float reach = Items[i].Radius ?? chart.Em(0.32f);
                 placed.Add((left + ((float)Items[i].X * half * 2), bottom - ((float)Items[i].Y * halfHeight * 2) - reach, reach * 2, reach * 2));
             }
-            int fixedCount = placed.Count, omitted = 0;
-            for (int round = 0; round < 2; round++) {
-                placed.RemoveRange(fixedCount, placed.Count - fixedCount);
-                PixelText? more = omitted == 0 ? null : chart.Wrap($"{omitted} more names", pointFont, half);
-                if (more is not null)
-                    placed.Add((right - gap - (more.Size.X / 2), bottom - more.Size.Y - 2, more.Size.X, more.Size.Y));
-                int labels = 0;
-                var found = new List<(PixelText Text, float X, float Y)>();
-                for (int i = 0; i < Items.Count; i++) {
-                    QuadrantItem item = Items[i];
-                    if (item.Name.Length == 0)
-                        continue;
-                    PixelText text = chart.Fit(item.Name, pointFont, MathF.Min(half - 4, chart.Em(12)), 2);
-                    float x = left + ((float)item.X * half * 2), y = bottom - ((float)item.Y * halfHeight * 2);
-                    float reach = (item.Radius ?? chart.Em(0.32f)) + ((item.StrokeWidth ?? (item.Stroke is null ? 0 : 1)) / 2) + 1, wide = text.Size.X / 2, high = text.Size.Y;
-                    float centered = Math.Clamp(x, left + wide + 2, MathF.Max(left + wide + 2, right - wide - 2)), line = pointFont.LineHeight;
-                    labels++;
-                    ReadOnlySpan<(float X, float Y)> places = [(centered, y + reach), (centered, y - reach - high), (x + reach + wide + 2, y - (high / 2)), (x - reach - wide - 2, y - (high / 2)), (centered, y + reach + line), (centered, y - reach - high - line)];
-                    foreach ((float atX, float atY) in places) {
-                        if (!Free(atX, atY, text.Size))
-                            continue;
-                        placed.Add((atX, atY, text.Size.X, high));
-                        found.Add((text, atX, atY));
-                        break;
-                    }
-                }
-                if (found.Count < labels && round == 0) {
-                    omitted = labels - found.Count;
+            foreach (QuadrantItem item in Items) {
+                if (item.Name.Length == 0)
                     continue;
-                }
-                if (more is not null)
-                    found.Add((chart.Wrap($"{labels - found.Count} more names", pointFont, half), placed[fixedCount].X, placed[fixedCount].Y));
-                foreach ((PixelText text, float atX, float atY) in found)
+                PixelText text = chart.Fit(item.Name, pointFont, MathF.Min(half - 4, chart.Em(12)), 2);
+                float x = left + ((float)item.X * half * 2), y = bottom - ((float)item.Y * halfHeight * 2);
+                float reach = (item.Radius ?? chart.Em(0.32f)) + ((item.StrokeWidth ?? (item.Stroke is null ? 0 : 1)) / 2) + 1, wide = text.Size.X / 2, high = text.Size.Y;
+                float centered = Math.Clamp(x, left + wide + 2, MathF.Max(left + wide + 2, right - wide - 2)), line = pointFont.LineHeight;
+                ReadOnlySpan<(float X, float Y)> places = [(centered, y + reach), (centered, y - reach - high), (x + reach + wide + 2, y - (high / 2)), (x - reach - wide - 2, y - (high / 2)), (centered, y + reach + line), (centered, y - reach - high - line)];
+                canvas.OmittedNames++;
+                foreach ((float atX, float atY) in places) {
+                    if (!Free(atX, atY, text.Size))
+                        continue;
+                    placed.Add((atX, atY, text.Size.X, high));
                     Paint(text, atX, atY, GeometryAnchor.Middle, PixelScene.Foreground);
-                return;
+                    canvas.OmittedNames--;
+                    break;
+                }
             }
+        }
+
+        // A quarter's name at its top, or else at its foot or as far down as it must be to clear the points, with fewer lines before it covers one.
+        PixelText QuarterName(int quarter, float x, float y, out float textTop) {
+            int lines = Math.Clamp((int)(halfHeight / quadrantFont.LineHeight / 3), 1, 3);
+            PixelText text;
+            do {
+                text = chart.Fit(Quarters[quarter], quadrantFont, MathF.Max(1, half - (gap * 2)), lines, true);
+                float room = halfHeight - (gap * 2) - text.Size.Y;
+                for (int step = 0; step <= 8; step++) {
+                    // The top, the foot, then between them from the top down.
+                    textTop = y + gap + (MathF.Max(0, room) * (step == 0 ? 0 : step == 1 ? 1 : (step - 1) / 8f));
+                    if (ClearOfPoints(new(x + ((half - text.Size.X) / 2), textTop), text.Size))
+                        return text;
+                }
+            } while (--lines > 0);
+            textTop = y + gap;
+            return text;
+        }
+
+        bool ClearOfPoints(Vector2 corner, Vector2 size) {
+            foreach (QuadrantItem item in Items) {
+                Vector2 at = new(left + ((float)item.X * half * 2), top + (halfHeight * 2) - ((float)item.Y * halfHeight * 2));
+                float reach = (item.Radius ?? chart.Em(0.32f)) + 1;
+                if (Vector2.DistanceSquared(at, Vector2.Clamp(at, corner, corner + size)) < reach * reach)
+                    return false;
+            }
+            return true;
         }
 
         bool Free(float x, float y, Vector2 size) {

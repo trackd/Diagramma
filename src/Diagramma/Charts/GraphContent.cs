@@ -119,6 +119,10 @@ internal sealed class GraphContent : ChartContent {
         }
         float shrink = MathF.Max(1, Over(placed, room));
         bool written = shrink < 1.02f;
+        for (int i = 0; i < Nodes.Count && !written; i++)
+            canvas.OmittedNames += Nodes[i].Name.Length > 0 ? 1 : 0;
+        for (int i = 0; i < Edges.Count && !written; i++)
+            canvas.OmittedNames += string.IsNullOrEmpty(Edges[i].Label) ? 0 : 1;
         Vector2 extent = placed.Size / shrink;
         Vector2 corner = new(chart.Margin, top);
         if (canvas.HasWidth)

@@ -195,11 +195,19 @@ internal sealed class TreeContent : ChartContent {
         double inner = (Look?.Padding ?? chart.Em(0.625f)) / 2, sectionPad = chart.Em(0.625f);
         double tiling = fitting && tilingWidth > 0 ? tilingWidth : room.X, narrowing = room.X / tiling;
         TreemapTiling.Cell[]? cells = maximum > 0 && HasLook ? new TreemapTiling.Cell[Items.Count] : null;
+        // Each name that is drawn takes one off again.
+        for (int i = 0; i < Items.Count && !HasLook; i++)
+            canvas.OmittedNames += Items[i].Name.Length > 0 ? 1 : 0;
         if (cells is not null)
             Squarify(root, margin - inner, top - inner, margin + tiling + inner, top + room.Y + inner);
         else if (maximum > 0)
             Partition(root, -1, margin, top, room.X, room.Y);
         canvas.Finish(room.X + (margin * 2), top + room.Y + margin);
+
+        void Written(int index, bool value) {
+            canvas.OmittedNames -= Items[index].Name.Length > 0 ? 1 : 0;
+            canvas.OmittedValues += value || !showValues ? 0 : 1;
+        }
 
         // `cell` is the hit area: Mermaid's whole cell, gaps and all, unrounded, so hit areas tile and keep the values' ratios.
         void Place(int index, double x0, double y0, double x1, double y1, TreemapTiling.Cell? cell = null) {
@@ -282,6 +290,12 @@ internal sealed class TreeContent : ChartContent {
                     }
                     else if (HasLook && Shorten(label, nameFont, bold, nameRoom) is { } shown && nameFont.Measure(shown, bold) is var cut && cut + nameInset <= w)
                         chart.Put(shown, nameFont, x + nameInset, y + (header / 2), cut, color, nameLook);
+                    if (!HasLook) {
+                        bool beside = showValues && one && name + value + (pad * 4) <= w;
+                        if (!one || name > nameRoom)
+                            chart.Block(chart.Fit(label, chart.Font, nameRoom, 1, true), x + pad, y, color: color, decoration: LabelDecoration.Bold);
+                        Written(index, beside);
+                    }
                     if (showValues && (HasLook && !fitting ? value + valueInset <= w : one && name + value + (pad * 4) <= w)) {
                         if (HasLook)
                             chart.Put(total, valueFont, x + w - valueInset - value, y + (header / 2), value, color, valueLook);
@@ -299,7 +313,14 @@ internal sealed class TreeContent : ChartContent {
                     return;
                 }
                 float inset = MathF.Min(pad, MathF.Min(w, h) / 8), head = named ? headingHeight : inset;
-                Partition(first[index], -1, x + inset, y + head, MathF.Max(0, w - (inset * 2)), MathF.Max(0, h - head - inset));
+                float insideWidth = MathF.Max(0, w - (inset * 2)), insideHeight = MathF.Max(0, h - head - inset);
+                // What is the parent's own stays empty, after what is in it.
+                float share = (float)(1 - (Items[index].Value / totals[index]));
+                if (insideWidth >= insideHeight)
+                    insideWidth *= share;
+                else
+                    insideHeight *= share;
+                Partition(first[index], -1, x + inset, y + head, insideWidth, insideHeight);
                 return;
             }
             // Mermaid's cells are already inset by half the padding.
@@ -369,11 +390,15 @@ internal sealed class TreeContent : ChartContent {
             }
             PixelText text = fitting ? chart.WrapBounded(label, chart.Font, MathF.Max(1, w - pad * 2), (decoration & LabelDecoration.Bold) != 0)
                 : chart.Wrap(label, w - (pad * 2), (decoration & LabelDecoration.Bold) != 0);
+            if (!HasLook && (text.Size.X + (pad * 2) > w || text.Size.Y > h - 2) && w - (pad * 2) >= chart.Em(3) && h - 2 >= chart.Line)
+                text = chart.Fit(label, chart.Font, w - (pad * 2), (int)((h - 2) / chart.Line), (decoration & LabelDecoration.Bold) != 0);
             if (text.Size.X + (pad * 2) > w || text.Size.Y > h - 2)
                 return;
             bool stacked = showValues && text.Size.Y + chart.Line <= h - 2 && chart.Width(total) + (pad * 2) <= w;
             float start = y + ((h - text.Size.Y - (stacked ? chart.Line : 0)) / 2);
             chart.Block(text, x + (w / 2), start, GeometryAnchor.Middle, ink, decoration);
+            if (!HasLook)
+                Written(index, stacked);
             if (stacked)
                 chart.Text(total, x + (w / 2), start + text.Size.Y + (chart.Line / 2), GeometryAnchor.Middle, ink);
         }
@@ -689,6 +714,12 @@ internal sealed class TreeContent : ChartContent {
         int depth = 1;
         for (int i = 0; i < frames.Count; i++)
             depth = Math.Max(depth, frames[i].Depth - first + 1);
+        // The frames that are to be seen, and how many of them have their name.
+        var seen = new bool[frames.Count];
+        for (int i = 0; i < frames.Count; i++) {
+            seen[i] = focus < 0 || i == focus || (frames[i].Parent >= 0 && seen[frames[i].Parent]);
+            canvas.OmittedNames += seen[i] && Items[frames[i].Item].Name.Length > 0 ? 1 : 0;
+        }
         float top = canvas.Begin(chart.Line * 2), row = chart.Line;
         Vector2 room = canvas.Room(top, chart.Em(50), depth * row);
         // Thin rows before missing ones.
@@ -718,8 +749,11 @@ internal sealed class TreeContent : ChartContent {
             canvas.Add(x, y, width, row, own, weights[next.Frame]);
             if (row >= chart.Font.Size && width > chart.Em(1.2f)) {
                 string text = canvas.Fit(name.ReplaceLineEndings(" "), width - chart.Em(0.5f));
-                if (text.Length > 0)
+                // Two letters and an ellipsis are no name.
+                if (text.Length > 3 || text.Length == name.Length) {
                     chart.Text(text, x + chart.Em(0.25f), y + (row / 2), color: chart.TextOn(mark.Fill));
+                    canvas.OmittedNames--;
+                }
             }
             // What is its own is at the right, under nothing.
             double left = next.Left;

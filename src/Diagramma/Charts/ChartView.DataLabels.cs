@@ -91,14 +91,19 @@ public sealed partial class ChartView {
             Plotted series = _series[s];
             bool bars = series.Kind is PlotKind.Bars or PlotKind.Waterfall or PlotKind.Histogram;
             // Values closer than half a letter would only be a few by chance.
-            if (!series.Shown || IsBoxes || series.Count * font.Size * 0.5f > length)
+            if (!series.Shown || IsBoxes)
                 continue;
+            bool crowded = series.Count * font.Size * 0.5f > length;
             for (int i = 0; i < series.Count; i++) {
                 double value = series.Y[i];
-                if (!double.IsFinite(value) || !PixelChart.Shown(value, format).TryFormat(buffer, out int written, format, DisplayCulture.OrInvariant(_chart.Options.Culture)))
+                if (!double.IsFinite(value))
                     continue;
                 Vector2 at = bars ? default : Point(series, i);
+                // What the axes leave out has no place to be missed from.
                 if (!float.IsFinite(at.X + at.Y) || (!bars && !Inside(at)))
+                    continue;
+                _valuesOmitted++;
+                if (crowded || !PixelChart.Shown(value, format).TryFormat(buffer, out int written, format, DisplayCulture.OrInvariant(_chart.Options.Culture)))
                     continue;
                 (Vector2 Min, Vector2 Max) bar = bars ? Bar(series, i) : (at - new Vector2(away), at + new Vector2(away));
                 Vector2 extent = new(font.Measure(buffer[..written]), font.Size); // digits have nothing below their line
@@ -111,8 +116,12 @@ public sealed partial class ChartView {
                     if (bars && _stacked && !inside)
                         continue;
                     Vector2 center;
-                    if (bars)
+                    if (bars) {
                         center = ValuePosition(bar, extent, forward, placement);
+                        // The first and the last bar are at the plot's sides, and their values can be wider.
+                        if (!inside && !_horizontal)
+                            center.X = Math.Clamp(center.X, _left + (extent.X / 2), MathF.Max(_left + (extent.X / 2), _right - (extent.X / 2)));
+                    }
                     else {
                         // Above and below, then both a little to the right and to the left; inside the plot's sides.
                         float aside = choice < 2 ? 0 : (choice < 4 ? 1 : -1) * ((extent.X / 2) + 2);
@@ -124,12 +133,16 @@ public sealed partial class ChartView {
                     _chart.Put(buffer[..written].ToString(), font, center.X, center.Y, extent.X,
                         inside ? _chart.TextOn(fill) : text, anchor: GeometryAnchor.Middle, lineHeight: height);
                     printed++;
+                    _valuesOmitted--;
                     break;
                 }
             }
         }
         return printed;
     }
+
+    /// <summary>How many values of a host's chart with axes found no room.</summary>
+    private int _valuesOmitted;
 
     private enum ValuePlacement : byte { InsideTip, OutsideTip, Center, AfterSide, BeforeSide }
 
