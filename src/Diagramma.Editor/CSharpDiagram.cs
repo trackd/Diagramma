@@ -18,7 +18,7 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
     private readonly StringBuilder _raw = new();
     private readonly Dictionary<string, string> _ids = new(StringComparer.Ordinal);
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);
-    private int _known;
+    private int _known, _commentsAt;
 
     protected SourceModel Model { get; } = model;
     protected CSharpCode Code { get; } = code;
@@ -49,6 +49,13 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
             "gantt" => new CSharpGantt(model, code),
             "pie" => new CSharpPie(model, code),
             "xychart" => new CSharpXyChart(model, code),
+            "mindmap" => new CSharpMindmap(model, code),
+            "timeline" => new CSharpTimeline(model, code),
+            "journey" => new CSharpJourney(model, code),
+            "kanban" => new CSharpKanban(model, code),
+            "treeview" => new CSharpTreeView(model, code),
+            "treemap" => new CSharpTreemap(model, code),
+            "ishikawa" => new CSharpIshikawa(model, code),
             _ => null,
         };
         code.Using<MermaidBuilder>();
@@ -59,6 +66,7 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
         diagram.WriteSettings();
         diagram.Write();
         diagram.EndRaw();
+        diagram.Comments(int.MaxValue);
         return code.Finish($"{CSharpNames.Mermaid}.{diagram.Factory}");
     }
 
@@ -70,6 +78,30 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
 
     /// <summary>A label as it is read. Tags, icons and formulas are not text, so they are none for a builder: see <see cref="IsMarkup"/>.</summary>
     protected static string Decode(ReadOnlySpan<char> label) => MermaidText.Decode(label);
+
+    /// <summary>A label as an argument.</summary>
+    /// <param name="label">The label as it is written.</param>
+    /// <param name="form">How it is quoted.</param>
+    /// <param name="readsMarkdown">Whether the type reads markdown in every label, not only in a markdown string.</param>
+    protected static string Label(ReadOnlySpan<char> label, TextForm form, bool readsMarkdown = false) {
+        string text = Text(Decode(label));
+        return IsMarkdown(form) || (readsMarkdown && label.ContainsAny('*', '_', '`')) ? $"{CSharpNames.Markdown}({text})" : text;
+    }
+
+    /// <summary>Writes the author's comments that stand before a place in the source and were not written yet.</summary>
+    protected void Comments(int before) {
+        ReadOnlySpan<char> source = Model.Document.Source;
+        while (_commentsAt < Math.Min(before, source.Length)) {
+            ReadOnlySpan<char> line = source[_commentsAt..];
+            int end = line.IndexOf('\n');
+            if (_commentsAt + (end < 0 ? line.Length : end) > before)
+                return;
+            line = (end < 0 ? line : line[..end]).Trim();
+            _commentsAt = end < 0 ? source.Length : _commentsAt + end + 1;
+            if (line.StartsWith("%%") && !line.StartsWith("%%{") && line.TrimStart('%').Trim() is { IsEmpty: false } text)
+                Code.Remark(text.ToString());
+        }
+    }
 
     /// <summary>Whether a label holds what a builder would show as text: a tag other than a line break, an icon or a formula.</summary>
     protected static bool IsMarkup(ReadOnlySpan<char> label) {
@@ -244,8 +276,8 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
         return true;
     }
 
-    /// <summary>The style declarations as a <see cref="MermaidStyle"/>; false when it has no place for one of them.</summary>
-    protected static bool TryStyle(SyntaxChildren declarations, [NotNullWhen(true)] out string? style) {
+    /// <summary>The style declarations as a <see cref="MermaidStyle"/>; false when it has no place for one of them, or for any if <paramref name="partly"/>.</summary>
+    protected static bool TryStyle(SyntaxChildren declarations, [NotNullWhen(true)] out string? style, bool partly = false) {
         style = null;
         string fill = "", stroke = "", text = "", width = "", marks = "";
         foreach (SyntaxNode node in declarations) {
@@ -253,7 +285,7 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
                 continue;
             var declaration = node.As<StyleDeclaration>();
             ReadOnlySpan<char> value = declaration.Value.Trim();
-            if (declaration.IsImportant)
+            if (declaration.IsImportant && !partly)
                 return false;
             switch (declaration.Property) {
                 case "fill" or "stroke" or "color" when TryColor(value, out int rgb, out byte alpha) && alpha == 255:
@@ -270,7 +302,9 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
                     marks += $", {CSharpNames.Bold} = true";
                     break;
                 default:
-                    return false;
+                    if (!partly)
+                        return false;
+                    break;
             }
         }
         string parts = Part(CSharpNames.Fill, fill) + Part(CSharpNames.Stroke, stroke) + Part(CSharpNames.TextColor, text) + Part(CSharpNames.StrokeWidth, width) + marks;

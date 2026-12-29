@@ -8,8 +8,8 @@ internal sealed class CSharpCode {
     private const string Indent = "    ";
     private readonly StringBuilder _calls = new();
     private readonly SortedSet<string> _usings = new(StringComparer.Ordinal);
-    private readonly List<string> _comments = [], _plain = [];
-    private readonly Stack<int> _open = new();
+    private readonly List<string> _comments = [], _plain = [], _remarks = [];
+    private readonly Stack<(int At, string Name)> _open = new();
     private string _one = "", _many = "";
 
     public List<string> Notes { get; } = [];
@@ -33,6 +33,12 @@ internal sealed class CSharpCode {
             _comments.Add(what);
     }
 
+    /// <summary>A comment of the author, for the line above the next call.</summary>
+    public void Remark(string text) {
+        Flush();
+        _remarks.Add($"// {CSharpText.Visible(text)}");
+    }
+
     /// <summary>One call of the chain. Arguments that are empty are left out.</summary>
     public void Call(string name, params ReadOnlySpan<string?> arguments) {
         Flush();
@@ -49,22 +55,31 @@ internal sealed class CSharpCode {
         _plain.Add(CSharpText.Literal(name));
     }
 
-    /// <summary>A call whose last argument is a lambda with a chain of its own.</summary>
+    /// <summary>A call whose last argument is a lambda with a chain of its own. Its parameter is called as the first argument says, or else <paramref name="parameter"/>.</summary>
     public void Open(string name, string parameter, params ReadOnlySpan<string?> arguments) {
         Flush();
         Line().Append('.').Append(name).Append('(');
         if (Arguments(arguments))
             _calls.Append(", ");
-        if (Depth > 0)
+        parameter = arguments.Length > 0 && CSharpText.Variable(arguments[0]) is { } own && !IsTaken(own) ? own : parameter;
+        if (IsTaken(parameter))
             parameter += (Depth + 1).ToString(CultureInfo.InvariantCulture);
         _calls.Append(parameter).Append(" => ").Append(parameter);
-        _open.Push(_calls.Length);
+        _open.Push((_calls.Length, parameter));
+    }
+
+    private bool IsTaken(string name) {
+        foreach ((_, string open) in _open) {
+            if (open == name)
+                return true;
+        }
+        return false;
     }
 
     /// <summary>Ends the lambda; an argument can stand behind it.</summary>
     public void Close(string argument = "") {
         Flush();
-        if (_open.Pop() == _calls.Length) {
+        if (_open.Pop().At == _calls.Length) {
             // Nothing stands in it, and a parameter alone is no statement.
             while (_calls[^1] != '>')
                 _calls.Length--;
@@ -101,6 +116,8 @@ internal sealed class CSharpCode {
             Close();
         StringBuilder program = Head();
         program.Append("var diagram = ").Append(factory).Append(_calls).Append(";\n\n");
+        foreach (string remark in _remarks)
+            program.Append(remark).Append('\n');
         return program.Append(CultureInfo.InvariantCulture, $"File.WriteAllText(\"diagram.svg\", diagram.{CSharpNames.ToSvg}());\n").ToString();
     }
 
@@ -130,7 +147,12 @@ internal sealed class CSharpCode {
 
     private string Margin() => new(' ', Indent.Length * (_open.Count + 1));
 
-    private StringBuilder Line() => _calls.Append('\n').Append(Margin());
+    private StringBuilder Line() {
+        foreach (string remark in _remarks)
+            _calls.Append('\n').Append(Margin()).Append(remark);
+        _remarks.Clear();
+        return _calls.Append('\n').Append(Margin());
+    }
 
     private bool Arguments(ReadOnlySpan<string?> arguments) {
         bool any = false;
@@ -161,6 +183,40 @@ internal static class CSharpText {
         }
         return Escaped(text);
     }
+
+    /// <summary>A variable's name from a literal of one to three words, such as <c>orderService</c>; null when it makes none.</summary>
+    public static string? Variable(string? literal) {
+        const int Longest = 20;
+        if (literal is not ['"', .. var text, '"'] || text.Length is 0 or > Longest || !char.IsAsciiLetter(text[0]))
+            return null;
+        var name = new StringBuilder(text.Length);
+        bool starts = false;
+        foreach (char c in text) {
+            if (c is ' ' or '-' or '_')
+                starts = true;
+            else if (char.IsAsciiLetterOrDigit(c)) {
+                name.Append(name.Length == 0 ? char.ToLowerInvariant(c) : starts ? char.ToUpperInvariant(c) : c);
+                starts = false;
+            }
+            else
+                return null;
+        }
+        // HTTP becomes http, not hTTP.
+        if (name.Length > 1 && text.AsSpan().IndexOfAnyInRange('a', 'z') < 0)
+            return Free(text.Replace(" ", "", StringComparison.Ordinal).Replace("-", "", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal).ToLowerInvariant());
+        return Free(name.ToString());
+
+        static string? Free(string name) => Array.IndexOf(s_words, name) >= 0 ? null : name;
+    }
+
+    // What C# or the program around the chain has taken.
+    private static readonly string[] s_words = [
+        "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked", "class", "const", "continue", "decimal", "default", "delegate", "do", "double", "else",
+        "enum", "event", "explicit", "extern", "false", "finally", "fixed", "float", "for", "foreach", "goto", "if", "implicit", "in", "int", "interface", "internal", "is", "lock",
+        "long", "namespace", "new", "null", "object", "operator", "out", "override", "params", "private", "protected", "public", "readonly", "ref", "return", "sbyte", "sealed",
+        "short", "sizeof", "stackalloc", "static", "string", "struct", "switch", "this", "throw", "true", "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using",
+        "virtual", "void", "volatile", "while", "await", "var", "args", "diagram", "source",
+    ];
 
     public static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
 

@@ -15,15 +15,15 @@ namespace Diagramma.Editor.Tests;
 /// <summary>The C# the editor writes for each source is compiled and run, and its diagram has to mean the same.</summary>
 public sealed partial class CSharpTests {
     private const string TrustedAssemblies = "TRUSTED_PLATFORM_ASSEMBLIES";
-    private static readonly string[] BuilderTypes = ["flowchart", "sequence", "class", "state", "er", "gantt", "pie", "xychart"];
+    private static readonly string[] BuilderTypes = ["flowchart", "sequence", "class", "state", "er", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa"];
     private static readonly Lazy<Program[]> Programs = new(Compile);
 
     /// <summary>What differs and why. Anything else is a fault, and one that no longer happens has to go.</summary>
     private static readonly Dictionary<string, (string Difference, string Why)> Known = new(StringComparer.Ordinal) {
-        ["sequence Fixtures/sequence-wrap-config.mmd"] = ("missing: ; added: Request | validation", "The builder's title also names the drawing for screen readers; a `title` statement does not."),
         ["state tricky 0"] = ("missing: A [A] state in  | B [B] state in  | A --> B:  | B --> [*]end: ; added: A_2 [A] state in  | B_2 [B] state in  | B_2 --> [*]end:  | A_2 --> B: ",
             "Mermaid reads `A;` as a name of its own beside `A`. The builder gives them ids that this test cannot join."),
         ["class features 1"] = ("missing: +Map~string, | List&lt;int~&gt;; added: +Map&lt;string, | List&lt;int&gt;&gt;", "Mermaid leaves the ~ of a generic type with a comma as it is; the program writes the type that is meant."),
+        ["treeview Fixtures/treeview.mmd"] = ("missing: ; added: Project", "Mermaid draws no title for a tree. The builder's names the drawing for screen readers."),
         ["xychart features 2"] = ("missing: one; added: ", "The builder has no labels for values. Raw has those of a later series; the first is needed as a call, and a comment says what it lost."),
     };
 
@@ -40,6 +40,13 @@ public sealed partial class CSharpTests {
     [InlineData("gantt")]
     [InlineData("pie")]
     [InlineData("xychart")]
+    [InlineData("mindmap")]
+    [InlineData("timeline")]
+    [InlineData("journey")]
+    [InlineData("kanban")]
+    [InlineData("treeview")]
+    [InlineData("treemap")]
+    [InlineData("ishikawa")]
     public void Program_BuildsTheSameDiagram(string type) {
         var faults = new List<string>();
         var known = new HashSet<string>(Known.Keys.Where(key => key.StartsWith(type + " ", StringComparison.Ordinal)), StringComparer.Ordinal);
@@ -105,7 +112,7 @@ public sealed partial class CSharpTests {
                 .Settings(new MermaidSettings { Theme = MermaidTheme.Forest })
                 .Title("Orders")
                 .Node("web-1", "Web shop")
-                .Subgraph("back", "Back end", group => group
+                .Subgraph("back", "Back end", back => back
                     .Node("api", "API", FlowchartNodeShape.Hexagon)
                     .Database("db", """Say "hi" now""")
                     .Nodes("q", "r"))
@@ -187,13 +194,18 @@ public sealed partial class CSharpTests {
         string svg = answer.RootElement.GetProperty("svg").GetString()!
             .Replace("fill=\"#000000\" fill-opacity=\"0\"", "", StringComparison.Ordinal); // what nobody sees
         var found = new List<string>();
+        // The builder's title also names the drawing for screen readers; a `title` statement does not in every type.
+        string words = string.Concat(Text().Matches(svg).Select(text => text.Value));
+        svg = Name().Replace(svg, name => words.Contains(name.Groups[1].Value, StringComparison.Ordinal) || name.Groups[1].Value.Split(' ').All(word => words.Contains(word, StringComparison.Ordinal)) ? "" : name.Value);
         foreach (Match text in Words().Matches(svg))
             found.AddRange(text.Groups[1].Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         found.AddRange(Colors().Matches(svg).Select(color => color.Value).Distinct());
         // A chart is its places too, and its text output has them.
-        if (type is "gantt" or "pie" or "xychart")
-            found.AddRange(EditorEngine.Text(source, 120, false).Split('\n'));
-        return found;
+        if (type is not ("flowchart" or "sequence" or "class" or "state" or "er"))
+            // The text output lists the details of a card in the order of the source.
+            found.AddRange(EditorEngine.Text(source, 120, false).Split(type == "kanban" ? [' ', '\n'] : ['\n']));
+        // Mermaid turns the quotes in a written tag.
+        return found.ConvertAll(word => word.Replace("&apos;", "&quot;", StringComparison.Ordinal).Replace('\'', '"'));
     }
 
     [GeneratedRegex("[^A-Za-z0-9_]+")]
@@ -201,6 +213,12 @@ public sealed partial class CSharpTests {
 
     [GeneratedRegex(">([^<>]+)</(?:text|tspan|title|desc)>")]
     private static partial Regex Words();
+
+    [GeneratedRegex("<text.*?</text>", RegexOptions.Singleline)]
+    private static partial Regex Text();
+
+    [GeneratedRegex("<title[^>]*>([^<]*)</title>")]
+    private static partial Regex Name();
 
     [GeneratedRegex("#[0-9a-fA-F]{6}\\b")]
     private static partial Regex Colors();

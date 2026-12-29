@@ -420,6 +420,111 @@ internal static class Features {
               line [0.5, 0.25]
             """,
         ],
+        "mindmap" => [
+            """
+            %% How it began
+            mindmap
+              root((The **big** idea))
+                Origins
+                  ::icon(fa fa-book)
+                  %% two of them
+                  Long history
+                  "Quoted (text)"
+                a[Square]
+                  b(Round)
+                  c))Bang((
+                  d)Cloud(
+                e{{Hexagon}}
+                  :::urgent large
+                f["`**bold** and _it_`"]
+                  g<br/>h
+            """,
+        ],
+        "timeline" => [
+            """
+            timeline TD
+              title What happened
+              2002 : LinkedIn
+              section The web
+                2004 : Facebook : Google
+                     : another
+                2005
+              %% later on
+              section Mobile
+                2007 : "iPhone" : a <br> b
+            """,
+        ],
+        "journey" => [
+            """
+            journey
+              title My day
+              Wake up: 2
+              section Go to work
+                Make tea: 5: Me
+                %% stairs
+                Go up: 3.5: Me, Cat
+              section Go home
+                Sit down: 5: Me
+            """,
+        ],
+        "kanban" => [
+            """
+            ---
+            config:
+              kanban:
+                ticketBaseUrl: 'https://example.com/#TICKET#'
+            ---
+            kanban
+              Todo
+                [Write **docs**]
+                docs[Blog post]@{ assigned: 'Ann', ticket: MC-1, priority: 'Very High' }
+              id2[In progress]
+                id3[Same]
+                id4[Same]@{ priority: 'Low' }
+              %% nothing yet
+              done[Done]
+            """,
+        ],
+        "treeview" => [
+            """
+            treeView-beta
+              src/
+                "index.ts" :::highlight ## where it starts
+                app.ts icon(file)
+                %% more
+                lib/ ## shared
+                  a.ts
+                  b.ts
+              README.md
+            """,
+        ],
+        "treemap" => [
+            """
+            treemap-beta
+            "Budget":::big
+                "Salaries": 700.5
+                "Events": 100:::hot
+                "Tools"
+                    "Laptops": 50
+            %% the rest
+            "Other": 20
+            classDef hot fill:#ff0000,color:#fff
+            classDef big stroke:#00ff00
+            """,
+        ],
+        "ishikawa" => [
+            """
+            ishikawa-beta
+              Blurry photo
+              User
+                Shaky hands
+                In a hurry
+              %% the thing itself
+              Camera
+                Lens
+                  Dirty
+            """,
+        ],
         _ => [],
     };
 }

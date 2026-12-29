@@ -3,6 +3,7 @@ using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Gantt;
+using Diagramma.Mermaid.Diagrams.Mindmap;
 using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
@@ -74,6 +75,14 @@ internal static class CSharpNames {
     public const string Slice = nameof(PieChartBuilder.Slice), ShowValues = "showValues", Horizontal = "horizontal";
     public const string XAxis = nameof(XyChartBuilder.XAxis), YAxis = nameof(XyChartBuilder.YAxis), Bar = nameof(XyChartBuilder.Bar), Line = nameof(XyChartBuilder.Line);
 
+    // Trees and boards.
+    public const string Mindmap = nameof(MermaidDiagram.Mindmap), Ishikawa = nameof(MermaidDiagram.Ishikawa), TreeView = nameof(MermaidDiagram.TreeView), Treemap = nameof(MermaidDiagram.Treemap);
+    public const string Timeline = nameof(MermaidDiagram.Timeline), Journey = nameof(MermaidDiagram.Journey), Kanban = nameof(MermaidDiagram.Kanban);
+    public const string Topic = nameof(MindmapBuilder.Topic), Topics = nameof(MindmapBuilder.Topics), Cause = nameof(IshikawaBuilder.Cause), Causes = nameof(IshikawaBuilder.Causes);
+    public const string File = nameof(TreeViewBuilder.File), Files = nameof(TreeViewBuilder.Files), Folder = nameof(TreeViewBuilder.Folder), Entry = nameof(TreeViewBuilder.Entry), Leaf = nameof(TreemapBuilder.Leaf), Group = nameof(TreemapBuilder.Group);
+    public const string Period = nameof(TimelineBuilder.Period), Column = nameof(KanbanBuilder.Column), Card = nameof(KanbanColumnBuilder.Card), Cards = nameof(KanbanColumnBuilder.Cards);
+    public const string IconArgument = "icon", HighlightArgument = "highlight", AssignedArgument = "assigned", TicketArgument = "ticket", PriorityArgument = "priority";
+
     // By hand: WebAssembly knows a type's name only from a file beside it, which may not have come.
     private static readonly Dictionary<Type, (string Name, string Namespace)> s_types = new() {
         [typeof(DiagramDirection)] = (nameof(DiagramDirection), "Diagramma.Mermaid.Syntax"),
@@ -93,6 +102,8 @@ internal static class CSharpNames {
         [typeof(EntityCardinality)] = (nameof(EntityCardinality), "Diagramma.Mermaid.Diagrams.Entity"),
         [typeof(EntityKeys)] = (nameof(EntityKeys), "Diagramma.Mermaid.Diagrams.Entity"),
         [typeof(GanttTags)] = (nameof(GanttTags), "Diagramma.Mermaid.Diagrams.Gantt"),
+        [typeof(MindmapNodeShape)] = (nameof(MindmapNodeShape), "Diagramma.Mermaid.Diagrams.Mindmap"),
+        [typeof(KanbanPriority)] = (nameof(KanbanPriority), "Diagramma.Mermaid"),
         [typeof(MermaidBuilder)] = (nameof(MermaidBuilder), "Diagramma.Mermaid"),
         [typeof(RgbaColor)] = (nameof(RgbaColor), "Diagramma.Rendering"),
     };
