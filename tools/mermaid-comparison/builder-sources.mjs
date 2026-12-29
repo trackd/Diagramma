@@ -4,7 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import mermaid from 'mermaid13';
 
-const plain = text => text.replace(/\s+/g, '');
+const plain = text => text.replace(/[\s\u200B]+/g, '');
 const drawn = svg => plain((svg.match(/<text[\s\S]*?<\/text>/g) ?? []).join('').replace(/<[^>]*>/g, '')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
 const counts = {};

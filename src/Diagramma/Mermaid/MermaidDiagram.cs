@@ -77,6 +77,25 @@ public static class MermaidDiagram {
     /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
     public static IshikawaBuilder Ishikawa(string effect, MermaidSettings? settings = null) => With(new IshikawaBuilder(effect), settings);
 
+    /// <summary>Starts an event model.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static EventModelingBuilder EventModeling(MermaidSettings? settings = null) => With(new EventModelingBuilder(), settings);
+
+    /// <summary>Starts a railroad diagram, which draws the rules of a grammar.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static RailroadBuilder Railroad(MermaidSettings? settings = null) => With(new RailroadBuilder(), settings);
+
+    /// <summary>Draws JSON as a tree. For an object of your own, give <c>JsonSerializer.Serialize(value)</c>.</summary>
+    /// <param name="json">The JSON. It is checked, so nothing in it can become a statement of the diagram.</param>
+    /// <param name="direction">Where the tree grows to.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    /// <exception cref="ArgumentException">The text is not JSON.</exception>
+    public static JsonBuilder Json(string json, DiagramDirection direction = DiagramDirection.LeftToRight, MermaidSettings? settings = null) => With(new JsonBuilder(json, direction), settings);
+
+    /// <summary>Starts a ZenUML sequence diagram, in which a call holds what it leads to.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static ZenUmlBuilder ZenUml(MermaidSettings? settings = null) => With(new ZenUmlBuilder(), settings);
+
     private static TBuilder With<TBuilder>(TBuilder builder, MermaidSettings? settings) where TBuilder : MermaidBuilder {
         if (settings is not null)
             builder.SetSettings(settings);

@@ -62,11 +62,16 @@ public readonly record struct MermaidStyle {
             return;
         output.Write(separator);
         output.Write(property);
+        WriteColor(output, stored - 1);
+        separator = ',';
+    }
+
+    /// <summary>Writes a colour as <c>#rrggbb</c>.</summary>
+    internal static void WriteColor(SourceText output, int rgb) {
         output.Write('#');
         Span<char> digits = stackalloc char[6];
-        _ = (stored - 1).TryFormat(digits, out _, "x6", CultureInfo.InvariantCulture);
+        _ = rgb.TryFormat(digits, out _, "x6", CultureInfo.InvariantCulture);
         output.Write(digits);
-        separator = ',';
     }
 
     private static int? Get(int stored) => stored == 0 ? null : stored - 1;

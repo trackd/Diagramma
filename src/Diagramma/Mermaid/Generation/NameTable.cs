@@ -77,6 +77,12 @@ internal sealed class NameTable {
         return true;
     }
 
+    /// <summary>The number of a name; zero for one that is not there or has none.</summary>
+    internal int NumberOf(string name) {
+        ArgumentNullException.ThrowIfNull(name);
+        return IndexOf(name) is var index and >= 0 ? _entries[index].Number : 0;
+    }
+
     internal void EnsureRoomFor(int names) {
         if (_count + (long)names > _mask + 1)
             Grow(checked(_count + names));

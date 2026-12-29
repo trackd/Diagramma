@@ -40,7 +40,7 @@ internal static partial class GeneratedDiagram {
         return text.ToString();
     }
 
-    internal static string WithoutSpace(string text) => string.Concat(text.Where(value => !char.IsWhiteSpace(value)));
+    internal static string WithoutSpace(string text) => string.Concat(text.Where(value => !char.IsWhiteSpace(value) && value != '\u200B'));
 
     [GeneratedRegex("<text.*?</text>", RegexOptions.Singleline)]
     private static partial Regex TextElement();

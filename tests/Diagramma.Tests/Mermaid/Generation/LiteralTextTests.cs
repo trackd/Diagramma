@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Tests.Mermaid.Generation;
@@ -92,6 +93,23 @@ public sealed class LiteralTextTests {
         yield return ("effect", MermaidDiagram.Ishikawa(text).Cause("a"));
         yield return ("cause", MermaidDiagram.Ishikawa("a").Cause(text, cause => cause.Cause(text)));
 
+        yield return ("data", MermaidDiagram.EventModeling().Ui("a", text));
+        yield return ("terminal", MermaidDiagram.Railroad().Rule("a", rule => rule.Terminal(text)));
+        yield return ("reference", MermaidDiagram.Railroad().Rule("a", rule => rule.Rule(text)));
+        yield return ("special", MermaidDiagram.Railroad().Rule("a", rule => rule.Special(text)));
+        static ZenUmlBuilder Zen() => MermaidDiagram.ZenUml();
+        yield return ("zenuml name", Zen().Participant(text));
+        yield return ("zenuml label", Zen().Participant("a", text));
+        yield return ("zenuml group", Zen().Group(text, group => group.Participant("a")));
+        yield return ("zenuml call", Zen().Call("a", "b", text, call => call.Return(text), returns: text));
+        yield return ("zenuml new", Zen().Create("a", text));
+        yield return ("zenuml message", Zen().Send("a", "b", text));
+        yield return ("zenuml if", Zen().If(text, then => then.Send("a", "b", "c")).ElseIf(text, then => then.Send("a", "b", "c")));
+        yield return ("zenuml loop", Zen().Loop(text, body => body.Send("a", "b", "c")));
+        yield return ("zenuml divider", Zen().Divider(text).Send("a", "b", "c"));
+        yield return ("zenuml reference", Zen().Reference(text, "a"));
+        yield return ("json", MermaidDiagram.Json(JsonSerializer.Serialize(new Dictionary<string, string> { ["a" + text] = "b" + text })));
+
         yield return ("class title", A().Title(text));
         yield return ("state title", MermaidDiagram.StateDiagram().State("a").Title(text));
         yield return ("gantt title", MermaidDiagram.Gantt().Task("a", day, TimeSpan.FromDays(3)).Title(text));
@@ -108,13 +126,17 @@ public sealed class LiteralTextTests {
         string expected = GeneratedDiagram.WithoutSpace(text);
         // The head of a treemap's group is one line high.
         // The reader does not decode entity codes in an annotation yet, which Mermaid does.
-        Assert.All(Places(text).Where(place => place.Place != "annotation" && (place.Place != "group" || !text.Contains('\n', StringComparison.Ordinal))), place => Assert.Contains(expected, GeneratedDiagram.DrawnText(place.Builder), StringComparison.Ordinal));
+        // Mermaid has no way to write a condition with half a pair of quotes, so the builder writes single ones.
+        bool isHalf = text.Contains('"', StringComparison.Ordinal);
+        // JSON and the text of a grammar show a line break as \n and a tab as \t.
+        bool isEscaped = text.AsSpan().ContainsAny('\n', '\t');
+        Assert.All(Places(text).Where(place => place.Place != "annotation" && !(isHalf && place.Place == "zenuml if") && !(isEscaped && place.Place is "json" or "terminal" or "reference" or "special") && (place.Place != "group" || !text.Contains('\n', StringComparison.Ordinal))), place => Assert.Contains(expected, GeneratedDiagram.DrawnText(place.Builder), StringComparison.Ordinal));
     }
 
     [Theory]
     [MemberData(nameof(Texts))]
     public void Text_AddsNoElements(string text) {
-        foreach (((string place, MermaidBuilder builder), (_, MermaidBuilder plain)) in Places(text).Zip(Places("plain")))
+        foreach (((string place, MermaidBuilder builder), (_, MermaidBuilder plain)) in Places(text).Zip(Places("plain")).Where(pair => pair.First.Place != "data" || !text.Contains('\n', StringComparison.Ordinal))) // data of several lines is a block of its own
             Assert.True(Kinds(plain).SequenceEqual(Kinds(builder)), place + "\n" + builder);
 
         static List<SyntaxKind> Kinds(MermaidBuilder builder) {

@@ -2,28 +2,27 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Diagramma.Mermaid.Diagrams.ZenUml;
 
-/// <summary>Typed ZenUML participant alternatives.</summary>
-[Experimental(Experiments.SyntaxTrees)]
+/// <summary>The symbol of a participant in a ZenUML diagram.</summary>
 public enum ZenUmlParticipantKind : byte {
-    /// <summary>Participant.</summary>
+    /// <summary>A box with the name.</summary>
     Participant,
-    /// <summary>Actor.</summary>
+    /// <summary>A person.</summary>
     Actor,
-    /// <summary>Boundary.</summary>
+    /// <summary>What others talk to, such as a screen.</summary>
     Boundary,
-    /// <summary>Control.</summary>
+    /// <summary>What decides or steers.</summary>
     Control,
-    /// <summary>Entity.</summary>
+    /// <summary>A thing with data.</summary>
     Entity,
-    /// <summary>Database.</summary>
+    /// <summary>A database.</summary>
     Database,
-    /// <summary>Collections.</summary>
+    /// <summary>Several of the same kind.</summary>
     Collections,
-    /// <summary>Queue.</summary>
+    /// <summary>A queue.</summary>
     Queue,
-    /// <summary>Starter.</summary>
+    /// <summary>Who makes the calls that name no caller.</summary>
     Starter,
-    /// <summary>Cloud.</summary>
+    /// <summary>A service in the cloud.</summary>
     Cloud,
 }
 

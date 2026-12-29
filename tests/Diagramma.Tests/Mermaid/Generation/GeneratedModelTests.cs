@@ -2,6 +2,8 @@ using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Mindmap;
+using Diagramma.Mermaid.Diagrams.ZenUml;
+using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 
@@ -18,7 +20,7 @@ public class GeneratedModelTests {
         ":::c", "~T~", "https://a.example/b?c=d&e=f", "note right of", "[*]", "---", "", " ", "accTitle: x", "click A", "default", "0", "o", "100%",
     ];
 
-    private static readonly string[] s_types = ["flowchart", "sequence", "class", "state", "entity", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa"];
+    private static readonly string[] s_types = ["flowchart", "sequence", "class", "state", "entity", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa", "eventmodeling", "railroad", "json", "zenuml"];
 
     public static TheoryData<string> Types() => [.. s_types];
 
@@ -266,6 +268,33 @@ public class GeneratedModelTests {
                 }
                 return (chart, texts);
             }
+            case "eventmodeling": {
+                EventModelingBuilder chart = MermaidDiagram.EventModeling();
+                for (int i = 0; i < nodes; i++) {
+                    parts.Add($"{i:00}"); // Mermaid gives a step a number, not a name
+                    if (i > 0)
+                        parts.Add($"{i - 1:00}>{i:00}");
+                    _ = (i % 3) switch {
+                        0 => chart.Ui($"N{i}"),
+                        1 => chart.Command($"N{i}", "{ id: 1 }", from: $"N{i - 1}"),
+                        _ => chart.Event($"Lane.N{i}", "a\nb"),
+                    };
+                }
+                return (chart, texts);
+            }
+            case "railroad": {
+                texts.AddRange(["N0", "N1", "? N2 ?", "N3"]);
+                return (MermaidDiagram.Railroad().Rule("a", a => a.Terminal("N0").Optional(b => b.Rule("N1")).Choice(c => c.Special("N2").Sequence(d => d.Terminals("N3", "x")))), texts);
+            }
+            case "zenuml": {
+                ZenUmlBuilder chart = MermaidDiagram.ZenUml().Group("Inside", group => group.Database("N0").Participant("N1", kind: ZenUmlParticipantKind.Cloud, fill: new RgbaColor(0xffeedd)));
+                parts.AddRange(["N0", "N1", "N0>N1", "N1>N0", "N2>N0"]);
+                return (chart.Call("N0", "N1", "go(x)", call => call.If("a > b", yes => yes.Return("one")).Else(no => no.Send("N1", "N0", "two"))).Create("N1", "N2").Reply("N2", "N0", "x"), parts);
+            }
+            case "json": {
+                texts.AddRange(["N0", "N1: 5"]);
+                return (MermaidDiagram.Json("{\"N0\": {\"N1\": 5}}").Style(new() { Fill = Ink() }, "N0.N1"), texts);
+            }
             default: {
                 XyChartBuilder chart = MermaidDiagram.XyChart().XAxis("across", "a", "b", "c").YAxis("up", 0, 9);
                 return (chart.Bar("Bars", 1, 2, 3).Line("Lines", 3, 2, 1), parts);
@@ -293,6 +322,16 @@ public class GeneratedModelTests {
         string Label() {
             string label = s_labels[random.Next(s_labels.Length)];
             labels.Add(label);
+            return label;
+        }
+        string OneLine() {
+            string label = Label().ReplaceLineEndings("\\"); // a grammar's text shows a line break as \n
+            labels[^1] = label;
+            return label;
+        }
+        string Bare() {
+            string label = Label().ReplaceLineEndings("/").Replace('\\', '/').Replace('"', '\'');
+            labels[^1] = label;
             return label;
         }
         int nodes = random.Next(2, 6);
@@ -369,6 +408,18 @@ public class GeneratedModelTests {
                 return (MermaidDiagram.Treemap().Leaf(Label(), 500).Group(Label(), group => group.Leaf(Label(), 500)), labels);
             case "ishikawa":
                 return (MermaidDiagram.Ishikawa("e" + Label()).Cause("a" + Label(), cause => cause.Causes("b" + Label(), "c" + Label())), labels);
+            case "eventmodeling":
+                return (MermaidDiagram.EventModeling().Ui("Cart", Label()).Command("Shop.Add", Label() + "\n  " + Label()).NewFlow().Event("Shop.Added", Label(), from: "Shop.Add"), labels);
+            case "railroad":
+                return (MermaidDiagram.Railroad().Rule("a-1", rule => rule.Terminal(OneLine()).Optional(some => some.Rule(OneLine()).ZeroOrMore(more => more.Special(OneLine())))
+                    .Choice(any => any.Terminals(OneLine(), "b").Sequence(both => both.OneOrMore(more => more.Rule("c")).Terminal(OneLine())))), labels);
+            case "zenuml":
+                return (MermaidDiagram.ZenUml().Participant("A", "a" + Label()).Group("G", group => group.Actor("b" + Label())).Call("A", "B", "c" + Label(), call => call
+                    .Loop("d" + Label(), loop => loop.Send("B", "A", "e" + OneLine())).Return("f" + Label()), returns: "g" + Label())
+                    .Divider("h" + OneLine()).Reference("i" + Label(), "A", "B").Comment("**bold**").Reply("B", "A", ""), labels);
+            case "json":
+                // JSON is shown with its escapes.
+                return (MermaidDiagram.Json(JsonSerializer.Serialize(new Dictionary<string, object> { ["a" + Bare()] = "b" + Bare() })), labels);
             default: {
                 XyChartBuilder chart = MermaidDiagram.XyChart().XAxis(Label(), "a", "b").YAxis(Label(), 0, 9);
                 return (chart.Bar("Bars", random.Next(1, 9), random.Next(1, 9)), labels);

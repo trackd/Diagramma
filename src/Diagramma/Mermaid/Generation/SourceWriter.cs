@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Collections.Frozen;
 using Diagramma.Text;
 
 namespace Diagramma.Mermaid;
@@ -6,7 +7,7 @@ namespace Diagramma.Mermaid;
 /// <summary>Where a text stands, for the few rules that differ between the diagram types.</summary>
 internal enum TextPlace : byte {
     Flowchart, Markdown, Sequence, Entity, Pie, Class, ClassMember, State, Gantt, XyChart, Link,
-    Mindmap, MindmapMarkdown, ColonMarkdown, Timeline, TimelineEvent, Journey, JourneyPerson, Item, TreeView, Treemap, Ishikawa,
+    Mindmap, MindmapMarkdown, ColonMarkdown, Timeline, TimelineEvent, Journey, JourneyPerson, Item, TreeView, Treemap, Ishikawa, Data, Railroad,
 }
 
 /// <summary>
@@ -74,6 +75,45 @@ internal static class SourceWriter {
         output.Write("`\"");
     }
 
+    /// <summary>JSON that was checked. What Mermaid's preprocessing would read can only stand in its strings, which have codes of their own.</summary>
+    internal static void Json(SourceText output, ReadOnlySpan<char> json) {
+        int start = 0;
+        for (int at = 0; at < json.Length; at++) {
+            string? written = json[at] switch {
+                '%' => "\\u0025",
+                '#' => "\\u0023",
+                '<' => "\\u003c",
+                '\uFB02' => "\\ufb02",
+                '\u00B6' => "\\u00b6",
+                '\u2028' => "\\u2028",
+                '\u2029' => "\\u2029",
+                _ => null,
+            };
+            // An escape such as \% is no JSON, so a backslash before one of these is itself escaped.
+            if (written is null)
+                continue;
+            output.Write(json[start..at]);
+            output.Write(written);
+            start = at + 1;
+        }
+        output.Write(json[start..]);
+    }
+
+    /// <summary>Checks a name that Mermaid writes as an identifier and draws as it is, so that no other can stand for it.</summary>
+    /// <param name="name">The whole name, for the message.</param>
+    /// <param name="part">The part to check.</param>
+    /// <param name="hyphens">Whether it can have a <c>-</c>.</param>
+    /// <param name="words">The words that the type reads as syntax.</param>
+    internal static void CheckIdentifier(string name, ReadOnlySpan<char> part, bool hyphens, FrozenSet<string> words) {
+        bool isGood = !part.IsEmpty && (char.IsAsciiLetter(part[0]) || part[0] == '_');
+        foreach (char value in part)
+            isGood &= char.IsAsciiLetterOrDigit(value) || value == '_' || (hyphens && value == '-');
+        if (!isGood)
+            throw new ArgumentException($"Mermaid cannot draw the name '{ControlText.Visible(name)}'. It needs ASCII letters, digits{(hyphens ? ", _ and -" : " and _")}, and a letter first.", nameof(name));
+        if (words.GetAlternateLookup<ReadOnlySpan<char>>().Contains(part))
+            throw new ArgumentException($"'{ControlText.Visible(name)}' cannot be a name: '{part}' is a word of Mermaid's syntax here. Write it with a capital letter, for example.", nameof(name));
+    }
+
     internal static void Text(SourceText output, ReadOnlySpan<char> text, TextPlace place) {
         const int ShortestDirection = 12;
         bool blankEnds = text.Length > 0 && (text[0] == ' ' || text[^1] == ' ');
@@ -99,7 +139,7 @@ internal static class SourceWriter {
         // `direction LR` anywhere on a flowchart or entity line makes Mermaid read the whole line as a direction.
         bool direction = place is TextPlace.Flowchart or TextPlace.Markdown or TextPlace.Entity or TextPlace.Class or TextPlace.ClassMember or TextPlace.State or TextPlace.Link && text.Contains("direction", StringComparison.OrdinalIgnoreCase);
         // Many types draw `- item` as a list, and a member that starts so would have a visibility.
-        bool list = !IsMarkdown(place) && place is not (TextPlace.Flowchart or TextPlace.Sequence or TextPlace.Pie or TextPlace.Class or TextPlace.Gantt or TextPlace.XyChart or TextPlace.Link) && text.ContainsAny('-', '+');
+        bool list = !IsMarkdown(place) && place is not (TextPlace.Flowchart or TextPlace.Sequence or TextPlace.Pie or TextPlace.Class or TextPlace.Gantt or TextPlace.XyChart or TextPlace.Link or TextPlace.Data or TextPlace.Railroad) && text.ContainsAny('-', '+');
         // A line that starts with a word or a mark of the type is that statement.
         if (words is not null && !blankEnds && text.Length > 0 && (StartsWithWord(text, words) || (place != TextPlace.Gantt && text[0] is '%' or ':' or '-'))) {
             output.Write('#');
@@ -164,6 +204,10 @@ internal static class SourceWriter {
                 // The marker pairs that stand for entity codes while Mermaid lexes.
                 '\uFB02' => next == '\u00B0' ? "#64258;" : null,
                 '\u00B6' => next == '\u00DF' ? "#182;" : null,
+                // A grammar's text has no lines of its own: a line break in it is a character that the rule reads.
+                '\n' when place == TextPlace.Railroad => "#92;n",
+                '\r' when place == TextPlace.Railroad => "#92;r",
+                '\t' when place == TextPlace.Railroad => "#92;t",
                 '\r' when next == '\n' => "",
                 '\n' or '\r' or '\u0085' or '\u2028' or '\u2029' => "<br/>",
                 '\t' => " ",
