@@ -116,7 +116,7 @@ Describe 'Export-Diagram' {
         @{ Extension = '.svg'; Start = '<svg' }
         @{ Extension = '.txt'; Start = '' }
         @{ Extension = '.mmd'; Start = 'flowchart' }
-        @{ Extension = '.cs'; Start = 'using' }
+        @{ Extension = '.cs'; Start = '#:property' }
     ) {
         $file = Join-Path $out "a$Extension"
         $flow | Export-Diagram $file | Should -BeNullOrEmpty

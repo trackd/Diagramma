@@ -73,6 +73,9 @@ Describe 'The library' {
             'Charts.ChartSeries'              = 'changes a chart that is on the screen'
             'Charts.ChartView'                = 'hit testing and updates of a program with a window'
             'Editor.DiagramModel'             = 'finds what is at a place on the screen'
+            'Editor.DiagramEdit.AddAfter'     = 'newer than the commands: Edit-Diagram has no parameter for it yet'
+            'Editor.DiagramEdit.MoveUp'       = 'newer than the commands: Edit-Diagram has no parameter for it yet'
+            'Editor.DiagramEdit.MoveDown'     = 'newer than the commands: Edit-Diagram has no parameter for it yet'
         }
         $reader = [System.Reflection.PortableExecutable.PEReader]::new([System.IO.File]::OpenRead([Diagramma.PowerShell.Diagram].Assembly.Location))
         $called = [System.Collections.Generic.HashSet[string]]::new()
@@ -106,7 +109,10 @@ Describe 'The library' {
                     continue
                 }
                 $short = $name -replace '^Diagramma\.'
-                if ($excused.ContainsKey($short)) {
+                if ($excused.ContainsKey("$short.$($method.Name)")) {
+                    $null = $needed.Add("$short.$($method.Name)")
+                }
+                elseif ($excused.ContainsKey($short)) {
                     $null = $needed.Add($short)
                 }
                 else {
