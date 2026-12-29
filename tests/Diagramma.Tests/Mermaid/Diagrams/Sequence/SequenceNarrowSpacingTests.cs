@@ -27,7 +27,7 @@ public sealed class SequenceNarrowSpacingTests {
         }) {
             var narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, constrained));
             var ordinary = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, constrained with { AvailableWidth = 600 }));
-            Assert.Equal(SvgEncoder.EncodeToString(ordinary, new RasterOptions()), SvgEncoder.EncodeToString(narrow, new RasterOptions()));
+            Assert.Equal(FlatSvg.EncodeToString(ordinary, new RasterOptions()), FlatSvg.EncodeToString(narrow, new RasterOptions()));
         }
     }
 
@@ -41,7 +41,7 @@ public sealed class SequenceNarrowSpacingTests {
         var narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, new PixelLayoutOptions { Theme = theme, AvailableWidth = 300 }));
         var ordinary = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, new PixelLayoutOptions { Theme = theme, AvailableWidth = 600 }));
         Assert.True(narrow.GetSize().Width < ordinary.GetSize().Width);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(narrow, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(narrow, new RasterOptions()));
         float width = float.Parse(svg.Root!.Attribute("viewBox")!.Value.Split(' ')[2], CultureInfo.InvariantCulture);
         foreach (var label in svg.Descendants().Where(element => element.Name.LocalName == "text"))
             Assert.True(float.Parse(label.Attribute("font-size")!.Value, CultureInfo.InvariantCulture) * 300 / width >= 8);
@@ -58,7 +58,7 @@ public sealed class SequenceNarrowSpacingTests {
         var ordinary = narrow with { AvailableWidth = 600 };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + Source, narrow));
         var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + Source, ordinary));
-        Assert.Equal(SvgEncoder.EncodeToString(second, new RasterOptions()), SvgEncoder.EncodeToString(first, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(second, new RasterOptions()), FlatSvg.EncodeToString(first, new RasterOptions()));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class SequenceNarrowSpacingTests {
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 400 };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
         var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(prefix + Source, options));
-        Assert.Equal(SvgEncoder.EncodeToString(first, new RasterOptions()), SvgEncoder.EncodeToString(second, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(first, new RasterOptions()), FlatSvg.EncodeToString(second, new RasterOptions()));
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class SequenceNarrowSpacingTests {
         }) {
             var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options));
             var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Source, options with { AvailableWidth = 600 }));
-            Assert.Equal(SvgEncoder.EncodeToString(second, new RasterOptions()), SvgEncoder.EncodeToString(first, new RasterOptions()));
+            Assert.Equal(FlatSvg.EncodeToString(second, new RasterOptions()), FlatSvg.EncodeToString(first, new RasterOptions()));
         }
     }
 
@@ -94,7 +94,7 @@ public sealed class SequenceNarrowSpacingTests {
     public void NarrowColumns_KeepAMessageLabelOffTheLifelinesItPasses(int width, bool moved) {
         const string source = "sequenceDiagram\nparticipant a as Alice\nparticipant b\nparticipant c as Donald\na->>b: Hello Bob?\na->>c: Hello Donald";
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width }));
-        XElement label = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Single(element => element.Name.LocalName == "text" && element.Value == "Hello Donald");
+        XElement label = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Single(element => element.Name.LocalName == "text" && element.Value == "Hello Donald");
         float wide = new LabelFont { Size = float.Parse(label.Attribute("font-size")!.Value, CultureInfo.InvariantCulture) }.Measure("Hello Donald");
         float left = float.Parse(label.Attribute("x")!.Value, CultureInfo.InvariantCulture) - (label.Attribute("text-anchor") is null ? 0 : wide / 2), right = left + wide;
         float[] lines = [.. Enumerable.Range(0, 3).Select(part => (scene.PartBounds(part).Min.X + scene.PartBounds(part).Max.X) / 2)];
@@ -109,7 +109,7 @@ public sealed class SequenceNarrowSpacingTests {
     public void NarrowQueue_KeepsItsNameOffItsOpenEnd() {
         const string source = "sequenceDiagram\nactor lead-actor@{ \"type\" : \"database\" }\nparticipant order-svc@{ \"type\" : \"queue\" }\nactor kebab-case@{ \"type\" : \"control\" } as Kebab-Cased\nparticipant web-ui@{ \"type\" : \"entity\" } as Web UI";
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 300 }));
-        XElement[] shapes = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()];
+        XElement[] shapes = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()];
         XElement label = shapes.First(element => element.Name.LocalName == "text" && element.Value == "order-svc");
         Assert.Equal("middle", label.Attribute("text-anchor")!.Value);
         float name = new LabelFont { Size = float.Parse(label.Attribute("font-size")!.Value, CultureInfo.InvariantCulture) }.Measure("order-svc");

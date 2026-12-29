@@ -25,7 +25,7 @@ public sealed class FlowchartBudgetTests {
         var document = context.Parse("flowchart LR\na[\"&#65;&#65;&#65;&#65;&#65;&#65;&#65;&#65;\"]");
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
         Assert.NotNull(scene);
-        Assert.Contains(">AAAAAAAA</text>", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains(">AAAAAAAA</text>", FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -38,7 +38,7 @@ public sealed class FlowchartBudgetTests {
         var document = context.Parse("flowchart LR\na[Target]\n" + definitions + "\nclass a " + string.Join(',', Enumerable.Range(0, 9).Select(i => $"c{i}")));
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        Assert.Contains("fill=\"#000008\"", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains("fill=\"#000008\"", FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -54,7 +54,7 @@ public sealed class FlowchartBudgetTests {
         var document = context.Parse("flowchart LR\n" + nodes + "\n" + styles);
         var scene = MermaidDiagram.Arrange(document);
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Equal(65, svg.Descendants().Count(element => (string?)element.Attribute("fill") == "#ff0000"));
         Assert.Contains(scene.Parts, part => part.Id == "n64" && part.Text == "Target64");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -128,7 +128,7 @@ public sealed class FlowchartBudgetTests {
         var document = context.Parse("flowchart LR\na[Target]\nclassDef hot fill:red\nclassDef hot fill:blue\nstyle a stroke:red\nstyle a stroke:green\nclass a hot");
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 });
         Assert.NotNull(scene);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("fill=\"#0000ff\"", svg);
         Assert.Contains("stroke=\"#008000\"", svg);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -164,7 +164,7 @@ public sealed class FlowchartBudgetTests {
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         Assert.NotNull(scene);
         Assert.Contains(scene.Parts, part => part.Id == "a" && part.Text == label);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         string painted = string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
         Assert.Equal(102, painted.Split(' ', StringSplitOptions.RemoveEmptyEntries).Count(word => word == "word"));
         Assert.EndsWith("End", painted, StringComparison.Ordinal);
@@ -182,7 +182,7 @@ public sealed class FlowchartBudgetTests {
         Assert.False(document.HasErrors);
         var scene = MermaidDiagram.Arrange(document);
         Assert.NotNull(scene);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("fill=\"#000020\"", svg);
         Assert.Contains(">Target</text>", svg);
         Assert.Empty(document.Diagnostics.ToArray());

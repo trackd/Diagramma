@@ -16,7 +16,7 @@ public sealed class PieTests {
     [InlineData("neo", "#ececfe", "#e9e9f1")]
     [InlineData("redux-color", "#f4a8ff", "#46ecd5")]
     public void ReduxAndNeo_PaintTheThemesSeriesColours(string theme, string first, string second) {
-        static XElement Render(string source) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        static XElement Render(string source) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         const string body = "pie title Pets\n\"Dogs\" : 386\n\"Cats\" : 85";
         XElement root = Render("%%{init: {\"theme\": \"" + theme + "\"}}%%\n" + body);
@@ -30,7 +30,7 @@ public sealed class PieTests {
 
     [Fact]
     public void Mermaid13_PieFollowsTheIndigoSlotsShowsNarrowSharesAndReadsOpacity() {
-        static XElement Render(string source) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        static XElement Render(string source) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
         const string body = "pie\n\"Dogs\" : 386\n\"Cats\" : 85\n\"Rats\" : 15\n\"Fish\" : 40";
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement light = Render(body);
@@ -83,7 +83,7 @@ public sealed class PieTests {
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         Assert.Equal(450, scene.GetSize().Height);
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { LineWidth = 1 })).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 })).Root!;
         XElement outer = Assert.Single(root.Descendants(svg + "circle"), circle => (string?)circle.Attribute("r") == "186");
         Assert.Equal("225", outer.Attribute("cx")!.Value);
         Assert.Equal("225", outer.Attribute("cy")!.Value);
@@ -107,7 +107,7 @@ public sealed class PieTests {
         const string source = "%%{init: {\"themeVariables\": {\"pieStrokeColor\": \"#123456\", \"pieOuterStrokeColor\": \"#654321\", \"pieTitleTextColor\": \"#112233\", \"pieLegendTextColor\": \"#334455\", \"pieSectionTextColor\": \"#556677\"}}}%%\npie title Data\n\"A\": 1\n\"B\": 1";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "circle"), circle => (string?)circle.Attribute("stroke") == "#654321");
         Assert.Contains(root.Descendants(svg + "line"), line => (string?)line.Attribute("stroke") == "#123456");
         Assert.Equal("#112233", Assert.Single(root.Descendants(svg + "text"), label => label.Value == "Data").Attribute("fill")!.Value);
@@ -117,7 +117,7 @@ public sealed class PieTests {
 
     [Fact]
     public void Mermaid13_PieReadsSlotOutlinesAndLegendStrokeWidth() {
-        static XElement Render(string source) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        static XElement Render(string source) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         // Indigo: slot 2's own outline outlines its slice and swatch; pieLegendStrokeWidth sets every swatch's width.
         XElement indigo = Render("%%{init: {\"themeVariables\": {\"pieStroke2\": \"#ff0000\", \"pieLegendStrokeWidth\": \"3px\"}}}%%\npie\n\"A\": 1\n\"B\": 1");
@@ -142,10 +142,10 @@ public sealed class PieTests {
         PixelScene? scene = MermaidDiagram.Arrange("pie\n\"A\": 0", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         Assert.NotNull(scene);
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "circle"), circle => (string?)circle.Attribute("stroke") == "#6a6fdc" && circle.Attribute("stroke-opacity") is null);
         scene = MermaidDiagram.Arrange("%%{init: {\"themeVariables\": {\"pieEmptyStrokeColor\": \"#abcdef\"}}}%%\npie\n\"A\": 0", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-        root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "circle"), circle => (string?)circle.Attribute("stroke") == "#abcdef");
     }
 
@@ -154,7 +154,7 @@ public sealed class PieTests {
         const string source = "pie\n\"Large\": 1000\n\"Small\": 1";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Single(root.Descendants().Where(element => element.Attribute("fill-opacity") is not null && element.Name.LocalName != "rect"));
         Assert.Contains(root.Descendants(svg + "text"), label => label.Value == "Small");
         XElement percent = Assert.Single(root.Descendants(svg + "text"), label => label.Value == "100%");
@@ -167,7 +167,7 @@ public sealed class PieTests {
         const string source = "---\nconfig:\n  pie:\n    donutHole: 0.5\n    textPosition: 0.6\n---\npie\n\"A\": 1\n\"B\": 1";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         // A slice of the ring is two arcs, as d3's arc writes Mermaid's.
         Assert.Equal(2, root.Descendants(svg + "path").Count(element => (string?)element.Attribute("fill-opacity") == "0.5"
             && element.Attribute("d")!.Value.Split(" A").Length == 3));
@@ -193,7 +193,7 @@ public sealed class PieTests {
         const string source = "---\nconfig:\n  pie:\n    donutHole: 0.5\n    textPosition: 0.6\n---\n%%{init: {'pie': {'donutHole': 0.25}}}%%\npie\n\"A\": 1\n\"B\": 1";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "path"), path => path.Attribute("d")!.Value.Contains("46.25", StringComparison.Ordinal));
         XElement first = root.Descendants(svg + "text").First(text => text.Value == "50%");
         Assert.InRange(float.Parse(first.Attribute("x")!.Value, System.Globalization.CultureInfo.InvariantCulture), 315, 335);
@@ -209,7 +209,7 @@ public sealed class PieTests {
         string source = $"%%{{init: {{'pie': {{'legendPosition': '{position}'}}}}}}%%\npie\n\"A\": 1\n\"B\": 1";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement outer = root.Descendants(svg + "circle").First(circle => (string?)circle.Attribute("r") == "186");
         float cx = float.Parse(outer.Attribute("cx")!.Value, System.Globalization.CultureInfo.InvariantCulture);
         float cy = float.Parse(outer.Attribute("cy")!.Value, System.Globalization.CultureInfo.InvariantCulture);
@@ -226,7 +226,7 @@ public sealed class PieTests {
         MermaidDocument document = context.Parse("%%{init: {'pie': {'legendPosition': 'diagonal'}}}%%\npie\n\"A\": 1");
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "rect"), rect => (string?)rect.Attribute("x") == "441" && (string?)rect.Attribute("width") == "18");
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Severity == DiagnosticSeverity.Warning);
     }
@@ -319,7 +319,7 @@ public sealed class PieTests {
     [InlineData("pie\n\"**as written**\" : 40\n", "**as written**", null, "**as written**")]
     public void Mermaid13_AMarkdownSliceLabel_DrawsItsRunsInTheLegend(string source, string legend, string? view, string text) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        var svg = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Equal(legend, string.Join('|', svg.Descendants().Where(element => element.Name.LocalName == "text" && !element.Value.EndsWith('%')).Select(element =>
             (string?)element.Attribute("font-weight") == "bold" ? $"*{element.Value}*" : (string?)element.Attribute("font-style") == "italic" ? $"/{element.Value}/" : element.Value)));
         if (view is not null)
@@ -336,7 +336,7 @@ public sealed class PieTests {
     [InlineData("' x  \\n y'", "x|y [1]", 545)]
     public void Mermaid13_ALegendLabelsSpaces_AreCollapsed(string label, string legend, int width) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"pie{(width > 0 ? " showData" : "")}\n{label}: 1", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Equal(legend, string.Join('|', svg.Descendants().Where(static element => element.Name.LocalName == "text" && !element.Value.EndsWith('%')).Select(static element => element.Value)));
         if (width > 0)
             Assert.Equal(width, scene.GetSize().Width);

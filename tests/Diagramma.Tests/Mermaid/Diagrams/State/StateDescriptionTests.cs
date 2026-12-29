@@ -133,7 +133,7 @@ public sealed class StateDescriptionTests {
             Assert.True((label.Decoration & LabelDecoration.Bold) != 0);
         });
         var scene = builder.Build(size.X, size.Y, null, null, options.Theme);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         foreach (string value in new[] { "Header", "Body" })
             Assert.Equal("#ff0000", (string?)Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value).Attribute("fill"));
         var raster = new RgbaRaster();
@@ -246,7 +246,7 @@ public sealed class StateDescriptionTests {
     /// <summary>A character reference keeps its semicolon to itself; 13.0.0 ends the text there and makes states of the rest.</summary>
     [Fact]
     public void CharacterReference_IsPartOfTheText() {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(
             "stateDiagram-v2\nA: a &lt; b\nA --> B: c &lt; d\nnote right of A: raw &lt; x"), new RasterOptions());
         Assert.All((string[])[">a &lt; b<", ">c &lt; d<", ">raw &lt; x<"], text => Assert.Contains(text, svg, StringComparison.Ordinal));
     }

@@ -45,7 +45,7 @@ public sealed class C4ReadableTextTests {
         var document = context.Parse("C4Context\nComponent_Ext(a,\"Target\")\nUpdateElementStyle(a,$fontColor=\"#112233\")");
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         Assert.Equal("#112233", (string?)label.Attribute("fill"));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -59,7 +59,7 @@ public sealed class C4ReadableTextTests {
         var document = context.Parse("C4Context\nComponent_Ext(a,\"Target\")");
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         string ink = modern ? "#1f2240" : "#000000";
         Assert.Equal(ink, (string?)label.Attribute("fill"));

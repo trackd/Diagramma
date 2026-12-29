@@ -97,7 +97,7 @@ public sealed class ClassMermaid13BoxTests {
     [InlineData("neutral", "#111111")]
     public void ClassicFamily_InksClassTextInPrimaryTextColor(string theme, string ink) {
         DiagramTheme chosen = theme switch { "forest" => DiagramTheme.Forest, "neutral" => DiagramTheme.Neutral, _ => DiagramTheme.Classic };
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  class A {\n    +int x\n  }\n  A \"1\" --> \"many\" B\n",
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  class A {\n    +int x\n  }\n  A \"1\" --> \"many\" B\n",
             new PixelLayoutOptions { Theme = chosen })), new RasterOptions())).Root!;
         Assert.All(svg.Descendants(Svg + "text").Where(static t => t.Value is "A" or "+int x" or "1" or "many"), t => Assert.Equal(ink, (string?)t.Attribute("fill")));
     }
@@ -107,7 +107,7 @@ public sealed class ClassMermaid13BoxTests {
         return (float.Parse((string)rect.Attribute("width")!, CultureInfo.InvariantCulture), float.Parse((string)rect.Attribute("height")!, CultureInfo.InvariantCulture));
     }
 
-    private static XElement Draw(string source, bool classic) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
 
     /// <summary>An annotation is not bold as the name under it is (diagram-class layout/box.ts): the sizes 13.0.0 draws.</summary>

@@ -43,9 +43,9 @@ public sealed class ArchitectureHostIconTests {
         Assert.Equal("db", scene.Parts[edge.To].Id);
         Assert.True(edge.Directed);
         Assert.Equal("Application", Assert.Single(scene.Parts, part => part.Id == "app").Text);
-        string before = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string before = FlatSvg.EncodeToString(scene, new RasterOptions());
         context.Parse("pie\n\"Different\":1");
-        Assert.Equal(before, SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Equal(before, FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public sealed class ArchitectureHostIconTests {
         var document = context.Parse("architecture-beta\nservice app(pack:missing)[Application]");
         var baseline = Arrange(document, modern, null);
         var actual = Arrange(document, modern, new Resolver { Available = false });
-        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal("pack:missing", document.Text(diagnostic.Span).ToString());
@@ -101,7 +101,7 @@ public sealed class ArchitectureHostIconTests {
         var document = context.Parse("architecture-beta\nservice app(database)[Database]");
         var baseline = Arrange(document, modern, null);
         var invalid = Arrange(document, modern, new Resolver { AllNames = true, Invalid = true });
-        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(invalid, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(invalid, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
         var actual = Arrange(document, modern, new Resolver { AllNames = true });
         Assert.Single(Svg(actual).Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");
@@ -128,11 +128,11 @@ public sealed class ArchitectureHostIconTests {
         var document = context.Parse("architecture-beta\nservice app(pack:service)[Application]");
         var resolver = new Resolver();
         var first = Arrange(document, modern, resolver);
-        string before = SvgEncoder.EncodeToString(first, new RasterOptions());
+        string before = FlatSvg.EncodeToString(first, new RasterOptions());
         resolver.Glyph = "\ue002";
         var second = Arrange(document, modern, resolver);
         Assert.Single(Svg(second).Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue002");
-        Assert.Equal(before, SvgEncoder.EncodeToString(first, new RasterOptions()));
+        Assert.Equal(before, FlatSvg.EncodeToString(first, new RasterOptions()));
         Assert.Equal(2, resolver.Calls.Count);
     }
 
@@ -166,7 +166,7 @@ public sealed class ArchitectureHostIconTests {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
         }));
 
-    private static XDocument Svg(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+    private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
 
     private sealed class Resolver : IDiagramIconResolver {

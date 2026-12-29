@@ -10,7 +10,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Journey;
 public sealed class JourneyTitleConfigurationTests {
     private const string Body = "journey\ntitle Working day\nsection Work\nPlan: 5: User\nBuild: 2: Reviewer";
     private static string Init(string settings, string body = Body) => "%%{init:{\"journey\":{" + settings + "}}}%%\n" + body;
-    private static XElement Render(string source, bool modern, float size = 16) => XDocument.Parse(SvgEncoder.EncodeToString(
+    private static XElement Render(string source, bool modern, float size = 16) => XDocument.Parse(FlatSvg.EncodeToString(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Font = new LabelFont { Size = size } }), new RasterOptions())).Root!;
     private static XElement Text(XElement svg, string value) => Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
     private static float Number(XElement element, string key) => float.Parse(element.Attribute(key)!.Value, CultureInfo.InvariantCulture);
@@ -134,7 +134,7 @@ public sealed class JourneyTitleConfigurationTests {
         string source = Init("\"titleFontSize\":48,\"titleColor\":\"#ff000080\"");
         var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal("#ff7f7f", (string?)Text(svg, "Working day").Attribute("fill"));
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
         var raster = new RgbaRaster();

@@ -33,9 +33,9 @@ public sealed class TreeViewHostIconTests {
             Vector2 point = new(Number(glyph, "x"), Number(glyph, "y"));
             Assert.InRange(actual.HitTest(point, 0), 1, 2);
         }
-        string before = SvgEncoder.EncodeToString(actual, new RasterOptions());
+        string before = FlatSvg.EncodeToString(actual, new RasterOptions());
         context.Parse("pie\n\"Different\":1");
-        Assert.Equal(before, SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(before, FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
     [Theory]
@@ -124,11 +124,11 @@ public sealed class TreeViewHostIconTests {
         var document = context.Parse("treeView-beta\na icon(pack:code)");
         var host = new Resolver();
         var first = Arrange(document, modern, host);
-        string before = SvgEncoder.EncodeToString(first, new RasterOptions());
+        string before = FlatSvg.EncodeToString(first, new RasterOptions());
         host.Glyph = "\ue002";
         var second = Arrange(document, modern, host);
         Assert.Equal("\ue002", Assert.Single(Glyphs(second)).Value);
-        Assert.Equal(before, SvgEncoder.EncodeToString(first, new RasterOptions()));
+        Assert.Equal(before, FlatSvg.EncodeToString(first, new RasterOptions()));
         Assert.Equal(2, host.Calls.Count);
     }
 
@@ -196,7 +196,7 @@ public sealed class TreeViewHostIconTests {
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
         }));
-    private static XDocument Svg(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+    private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
     private static XElement[] Glyphs(PixelScene scene) => Svg(scene).Descendants().Where(element => element.Name.LocalName == "text" && element.Value is "\ue001" or "\ue002").ToArray();
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
 

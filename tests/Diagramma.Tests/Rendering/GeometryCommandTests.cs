@@ -29,7 +29,7 @@ public sealed class GeometryCommandTests {
         sink.BeginFrame(new GeometryFrame(400, 100, -1, false));
         draw(ref sink);
         sink.EndFrame();
-        return XDocument.Parse(Encoding.UTF8.GetString(buffer.Span)).Root!;
+        return XDocument.Parse(FlatSvg.Of(Encoding.UTF8.GetString(buffer.Span))).Root!;
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class GeometryCommandTests {
             new GeometryGradient(new(0, 0), new(20, 0), new(0xff0000, 128), new(0x0000ff, 128)));
         PixelScene scene = builder.Build(20, 10);
         RasterOptions options = new() { Scale = 2, Background = null };
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, options)).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, options)).Root!;
         XElement gradient = Assert.Single(root.Descendants(Svg + "linearGradient"));
         Assert.Equal("40", (string?)gradient.Attribute("x2"));
         var raster = new RgbaRaster();
@@ -92,7 +92,7 @@ public sealed class GeometryCommandTests {
             for (int y = 12; y < 20; y++)
                 for (int x = 12; x < 20; x++)
                     ink += raster.Pixels.Span[(((y * raster.Width) + x) * 4) + 3];
-            return (ink, SvgEncoder.EncodeToString(scene, new RasterOptions { Background = null }));
+            return (ink, FlatSvg.EncodeToString(scene, new RasterOptions { Background = null }));
         }
     }
 
@@ -146,7 +146,7 @@ public sealed class GeometryCommandTests {
         scene.Rasterize(raster);
         byte[] pixel = raster.Pixels.Span.Slice((5 * 10 + 5) * 4, 4).ToArray();
         Assert.Equal(new byte[] { 128, 144, 64, 255 }, pixel);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { Background = null })).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { Background = null })).Root!;
         Assert.Equal("mix-blend-mode:multiply", (string?)root.Descendants(Svg + "polygon").Last().Attribute("style"));
 
         var transparent = new PixelSceneBuilder();
@@ -376,7 +376,7 @@ public sealed class GeometryCommandTests {
         var builder = new PixelSceneBuilder();
         builder.Label(label);
         PixelScene scene = builder.Build(200, 160);
-        XElement text = Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "text"));
+        XElement text = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "text"));
         Assert.Equal("rotate(-90 100 80)", (string?)text.Attribute("transform"));
         var raster = new RgbaRaster();
         scene.Rasterize(raster);
@@ -458,7 +458,7 @@ public sealed class GeometryCommandTests {
         var builder = new PixelSceneBuilder();
         builder.FillGradientPolygon([new(0, 0), new(20, 0), new(20, 10), new(0, 10)], gradient);
         PixelScene scene = builder.Build(20, 10);
-        return XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     }
 
     [Theory]
@@ -570,7 +570,7 @@ public sealed class GeometryCommandTests {
         builder.FillRectangle(new(0, 0), new(10, 10), 0, PixelScene.Backdrop);
         builder.Label(Label(GeometryAnchor.Start, 0));
         builder.StrokeLine(new(0, 5), new(20, 5), new RgbaColor(0xff0000), 1);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(builder.Build(20, 20), new RasterOptions { Background = null })).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(builder.Build(20, 20), new RasterOptions { Background = null })).Root!;
         XElement line = Assert.Single(root.Descendants(Svg + "line"));
         Assert.Null(line.Parent!.Attribute("mask"));
         Assert.NotEmpty(root.Descendants(Svg + "mask"));

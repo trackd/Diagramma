@@ -39,7 +39,7 @@ public sealed class PacketSyntaxTests {
     public void NarrowFields_PastSixtyFour_AreReferencedInTwoCharacters(bool pixels) {
         string source = "packet\n" + string.Join('\n', Enumerable.Range(0, 100).Select(i => "+1: \"a label too long for one bit\""));
         string drawn = pixels
-            ? SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source)), new RasterOptions())
+            ? FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source)), new RasterOptions())
             : Assert.IsType<TextScene>(MermaidDiagram.ArrangeText(new MermaidParserContext().Parse(source), new TextLayoutOptions { Width = 120 })).ToText(Diagramma.Rendering.CellCharset.Unicode);
         Assert.Contains("AA: 64-64 a label too long for one bit", drawn, StringComparison.Ordinal);
         Assert.Contains("Aj: 99-99 a label too long for one bit", drawn, StringComparison.Ordinal);
@@ -77,7 +77,7 @@ public sealed class PacketSyntaxTests {
     [Fact]
     public void Mermaid13_PaintsPastelSeparatedFieldsAndClassicThemesTheirOneFill() {
         const string source = "packet\n0-7: \"First\"\n8-15: \"Second\"";
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] fields = XDocument.Parse(Render(DiagramTheme.Mermaid13)).Descendants(svg + "rect")
             .Where(rect => (string?)rect.Attribute("fill") is "#fdf4ff" or "#f0fdfa").ToArray();
@@ -214,7 +214,7 @@ public sealed class PacketSyntaxTests {
         // move down by what it grew.
         static Dictionary<string, float> Ys(string source) {
             PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-            return XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(XName.Get("text", "http://www.w3.org/2000/svg"))
+            return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(XName.Get("text", "http://www.w3.org/2000/svg"))
                 .GroupBy(text => text.Value).ToDictionary(group => group.Key, group => float.Parse(group.First().Attribute("y")!.Value, CultureInfo.InvariantCulture));
         }
         Dictionary<string, float> one = Ys("packet\n0-31: \"One\"\n32-63: \"Next\"");

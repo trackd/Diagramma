@@ -81,7 +81,7 @@ public sealed class SvgEncoderTests {
             sectors: [new Sector(0, 0, 9, 5, 0.25, 1.5, TextColor.FromRgb(0x336699), "s", 1)]);
         var recorder = new Recorder();
         scene.Draw(Options, ref recorder);
-        XElement root = Parse(SvgEncoder.EncodeToString(scene, Options)).Root!;
+        XElement root = Parse(FlatSvg.EncodeToString(scene, Options)).Root!;
 
         // Lines in order: the two strokes, then the arrow's shaft.
         XElement[] lines = [.. root.Descendants(Svg + "line")];
@@ -155,9 +155,9 @@ public sealed class SvgEncoderTests {
     public void Labels_PositionStyleAndFont() {
         var style = new SceneStyle(Color: TextColor.FromRgb(0xff8800), Fill: TextColor.FromRgb(0x202020), Decoration: LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline);
         TextScene scene = Build(labels: [new SceneLabel(3, 2, "AB", style), new SceneLabel(5, 4, "plain")]);
-        XElement root = Parse(SvgEncoder.EncodeToString(scene, Options with { Labels = RasterLabels.Overlay }, new SvgOptions { FontFamily = "Fira Code, \"Mono\"" })).Root!;
+        XElement root = Parse(FlatSvg.EncodeToString(scene, Options with { Labels = RasterLabels.Overlay }, new SvgOptions { FontFamily = "Fira Code, \"Mono\"" })).Root!;
         XElement group = root.Elements(Svg + "g").Last();
-        Assert.Equal("Fira Code, \"Mono\"", (string?)group.Attribute("font-family"));
+        Assert.Equal("Fira Code, \"Mono\"", (string?)group.Elements(Svg + "text").First().Attribute("font-family"));
         XElement[] texts = [.. group.Elements(Svg + "text")];
         Near(3 * 8, Number(texts[0], "x"));
         Near((2 * 16) + 8, Number(texts[0], "y"));
@@ -210,7 +210,7 @@ public sealed class SvgEncoderTests {
     public void Strokes_DashesWidthsAndColors() {
         var shape = new SceneShape(2, 2, 6, 3, ShapeKind.Rectangle, "a") { Style = new SceneStyle(Stroke: TextColor.FromRgb(0x00ff00), Fill: TextColor.FromRgb(0x0000ff), StrokeWidth: 2) };
         TextScene scene = Build(strokes: [new SceneStroke(10, 1, 18, 1, true)], shapes: [shape]);
-        XElement root = Parse(SvgEncoder.EncodeToString(scene, Options with { LineWidth = 1.25f, Scale = 2 })).Root!;
+        XElement root = Parse(FlatSvg.EncodeToString(scene, Options with { LineWidth = 1.25f, Scale = 2 })).Root!;
         XElement line = root.Descendants(Svg + "line").Single();
         // Width 2.5 px: dash 7.5 and gap 6.25, less and plus the width for the round caps.
         Assert.Equal("2.5", (string?)line.Attribute("stroke-width"));

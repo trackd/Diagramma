@@ -208,7 +208,7 @@ public sealed class JourneyDerivedColorsTests {
         var document = context.Parse(source);
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, UseSourceTheme = useSourceTheme });
         Assert.NotNull(scene);
-        return (scene, XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!, document);
+        return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
 
     private static string Hex(int color) => "#" + color.ToString("x6", System.Globalization.CultureInfo.InvariantCulture);

@@ -92,7 +92,7 @@ public sealed class FlowchartMetadataIconTests {
         var part = Assert.Single(scene.Parts, part => part.Id == "A");
         Assert.Equal("Alpha", part.Text);
         Assert.DoesNotContain("\ue001", part.Text, StringComparison.Ordinal);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var icon = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Alpha");
         Assert.Equal("Diagramma Metadata Icons", (string?)icon.Attribute("font-family"));
@@ -374,7 +374,7 @@ public sealed class FlowchartMetadataIconTests {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
         }));
 
-    private static XDocument Svg(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+    private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
     private static XElement Text(XDocument svg, string value) => Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
 
     private static bool Covers(XElement element, float x, float y) {

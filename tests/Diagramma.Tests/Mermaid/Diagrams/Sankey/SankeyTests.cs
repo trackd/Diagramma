@@ -40,7 +40,7 @@ public sealed class SankeyTests {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace ns = "http://www.w3.org/2000/svg";
-        var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(new[] { "A 0", "B 0" }, root.Descendants(ns + "text").Select(label => label.Value).ToArray());
         var ribbon = Assert.Single(root.Descendants(ns + "polygon"));
         var points = ribbon.Attribute("points")!.Value.Split(' ').Select(pair => pair.Split(',').Select(value => float.Parse(value, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).Select(pair => new System.Numerics.Vector2(pair[0], pair[1])).ToArray();
@@ -68,7 +68,7 @@ public sealed class SankeyTests {
         string source = $"---\nconfig:\n  sankey:\n    linkColor: '{value}'\n---\nsankey-beta\nA,B,4\nA,C,2";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement[] links = root.Descendants(svg + "polygon").ToArray();
         Assert.Equal(2, links.Length);
         Assert.Equal([first, second], links.Select(link => (string)link.Attribute("fill")!).ToArray());
@@ -81,7 +81,7 @@ public sealed class SankeyTests {
         const string source = "%%{init: {'sankey': {'nodeColors': {'A': '#112233', 'B': '#abcdef'}}}}%%\nsankey-beta\nA,B,4";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement gradient = Assert.Single(root.Descendants(svg + "linearGradient"));
         Assert.Equal(["#112233", "#abcdef"], gradient.Elements(svg + "stop").Select(stop => (string)stop.Attribute("stop-color")!).ToArray());
         Assert.Contains(root.Descendants(svg + "rect"), node => (string?)node.Attribute("fill") == "#112233");
@@ -93,7 +93,7 @@ public sealed class SankeyTests {
         const string source = "%%{init: {'sankey': {'nodeColors': {'A': '#112233', 'B': '#abcdef'}}}}%%\nsankey-beta\nA,B,4\nA,C,2\nB,D,4";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         string[] colors = root.Descendants(svg + "rect").Where(node => node.Attribute("x") is not null)
             .Select(node => (string)node.Attribute("fill")!).ToArray();
         Assert.Equal(["#112233", "#abcdef", "#4e79a7", "#f28e2c"], colors);
@@ -106,14 +106,14 @@ public sealed class SankeyTests {
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null })!;
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Severity == DiagnosticSeverity.Warning);
         XNamespace svg = "http://www.w3.org/2000/svg";
-        Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "linearGradient"));
+        Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "linearGradient"));
     }
 
     [Fact]
     public void PixelSankey_UsesTableauColorsAndGradientsBetweenNodes() {
         PixelScene scene = MermaidDiagram.Arrange("sankey-beta\nA,B,4\nA,C,2\nB,C,1", new PixelLayoutOptions { Theme = null });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { Scale = 2 })).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { Scale = 2 })).Root!;
         XElement[] gradients = root.Descendants(svg + "linearGradient").ToArray();
         Assert.Equal(3, gradients.Length);
         Assert.Equal(3, gradients.Select(g => (string?)g.Attribute("id")).Distinct().Count());
@@ -130,7 +130,7 @@ public sealed class SankeyTests {
         string source = "sankey-beta\n" + string.Join('\n', Enumerable.Range(1, 10).Select(i => $"A,N{i},1"));
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement[] gradients = root.Descendants(svg + "linearGradient").ToArray();
         Assert.Equal("#bab0ab", (string?)gradients[8].Elements(svg + "stop").Last().Attribute("stop-color"));
         Assert.Equal("#4e79a7", (string?)gradients[9].Elements(svg + "stop").Last().Attribute("stop-color"));
@@ -140,7 +140,7 @@ public sealed class SankeyTests {
     public void PixelSankey_UsesInlineValuesAndPlacesFinalLabelBeforeNode() {
         PixelScene scene = MermaidDiagram.Arrange("sankey-beta\nSource,Destination,9", new PixelLayoutOptions { Theme = null });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement source = Assert.Single(root.Descendants(svg + "text"), e => e.Value == "Source 9");
         XElement destination = Assert.Single(root.Descendants(svg + "text"), e => e.Value == "Destination 9");
         XElement[] nodes = root.Descendants(svg + "rect").Where(e => e.Attribute("x") is not null).ToArray();
@@ -155,7 +155,7 @@ public sealed class SankeyTests {
     public void PixelSankey_UsesMermaidNodePadding() {
         PixelScene scene = MermaidDiagram.Arrange("sankey-beta\nA,B,6\nA,C,3", new PixelLayoutOptions { Theme = null });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement b = Assert.Single(root.Descendants(svg + "rect"), e => (string?)e.Attribute("fill") == "#f28e2c");
         XElement c = Assert.Single(root.Descendants(svg + "rect"), e => (string?)e.Attribute("fill") == "#e15759");
         static float Number(XElement element, string name) =>
@@ -171,7 +171,7 @@ public sealed class SankeyTests {
         Assert.Equal(600, scene.GetSize().Width);
         Assert.Equal(400, scene.GetSize().Height);
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement[] nodes = root.Descendants(svg + "rect").Where(rect => rect.Attribute("x") is not null).ToArray();
         Assert.Equal(["0", "295", "295", "590"], nodes.Select(node => node.Attribute("x")!.Value));
         Assert.All(nodes, node => Assert.Equal("10", node.Attribute("width")!.Value));
@@ -195,7 +195,7 @@ public sealed class SankeyTests {
             .First(item => item.GetProperty("id").GetString() == "sankey-v12-specs/v12-docs/sankey.md#1").GetProperty("source").GetString()!;
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, System.Globalization.CultureInfo.InvariantCulture);
         // The first column's labels, right of its bars (x 0, 10 wide, then a gap of 6), top to bottom.
         string[] order = root.Descendants(svg + "text").Where(text => text.Attribute("x")?.Value == "16")
@@ -212,7 +212,7 @@ public sealed class SankeyTests {
         string source = "sankey-beta\n" + string.Join('\n', Enumerable.Range(1, 25).Select(i => $"A,N{i},1"));
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement[] nodes = root.Descendants(svg + "rect").Where(rect => rect.Attribute("x") is not null).ToArray();
         Assert.Equal(26, nodes.Length);
         // The first node's label stands over the plot, for which 13.0.0 makes the canvas 416 px tall and starts the plot that much lower.
@@ -235,7 +235,7 @@ public sealed class SankeyTests {
         Assert.Equal(501, scene.GetSize().Width);
         Assert.Equal(260, scene.GetSize().Height);
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement[] nodes = root.Descendants(svg + "rect").Where(rect => rect.Attribute("x") is not null).ToArray();
         Assert.All(nodes, node => Assert.Equal("18", node.Attribute("width")!.Value));
         float bottom = float.Parse(nodes[1].Attribute("y")!.Value, System.Globalization.CultureInfo.InvariantCulture)
@@ -263,13 +263,13 @@ public sealed class SankeyTests {
         XNamespace svg = "http://www.w3.org/2000/svg";
         static XElement[] Labels(string source, PixelLayoutOptions options) {
             XNamespace ns = "http://www.w3.org/2000/svg";
-            return XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Descendants(ns + "text").ToArray();
+            return XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Descendants(ns + "text").ToArray();
         }
         Assert.Contains(Labels(format + body, options), label => label.Value == "B $1.23 units");
         XElement[] hidden = Labels(format + "%%{init: {'sankey': {'showValues': false}}}%%\n" + body, options);
         Assert.Equal(["A", "B", "C"], hidden.Select(label => label.Value));
         PixelScene hiddenScene = MermaidDiagram.Arrange(format + "%%{init: {'sankey': {'showValues': false}}}%%\n" + body, options);
-        XElement[] nodes = XDocument.Parse(SvgEncoder.EncodeToString(hiddenScene, new RasterOptions())).Descendants(svg + "rect").Where(rect => rect.Attribute("x") is not null).ToArray();
+        XElement[] nodes = XDocument.Parse(FlatSvg.EncodeToString(hiddenScene, new RasterOptions())).Descendants(svg + "rect").Where(rect => rect.Attribute("x") is not null).ToArray();
         float bottom = float.Parse(nodes[1].Attribute("y")!.Value, System.Globalization.CultureInfo.InvariantCulture)
             + float.Parse(nodes[1].Attribute("height")!.Value, System.Globalization.CultureInfo.InvariantCulture);
         float next = float.Parse(nodes[2].Attribute("y")!.Value, System.Globalization.CultureInfo.InvariantCulture);
@@ -282,7 +282,7 @@ public sealed class SankeyTests {
         MermaidDocument document = context.Parse("%%{init: {'sankey': {'showValues': 'false', 'prefix': 10, 'suffix': {}}}}%%\nsankey-beta\nA,B,1");
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
         XNamespace svg = "http://www.w3.org/2000/svg";
-        Assert.Contains(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "text"), label => label.Value == "A 1");
+        Assert.Contains(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "text"), label => label.Value == "A 1");
         Assert.Equal(3, document.Diagnostics.ToArray().Count(diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Severity == DiagnosticSeverity.Warning));
     }
 
@@ -295,7 +295,7 @@ public sealed class SankeyTests {
         string source = $"%%{{init: {{'sankey': {{'nodeAlignment': '{alignment}'}}}}}}%%\nsankey-beta\nA,B,1\nA,C,1\nC,D,1\nE,D,1";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement[] nodes = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "rect").Where(rect => rect.Attribute("x") is not null).ToArray();
+        XElement[] nodes = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "rect").Where(rect => rect.Attribute("x") is not null).ToArray();
         Assert.Equal(leafX, nodes[1].Attribute("x")!.Value);
         Assert.Equal(sourceX, nodes[4].Attribute("x")!.Value);
     }
@@ -306,7 +306,7 @@ public sealed class SankeyTests {
         MermaidDocument document = context.Parse("%%{init: {'sankey': {'nodeAlignment': 'diagonal'}}}%%\nsankey-beta\nA,B,1\nA,C,1\nC,D,1");
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement leaf = Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "rect"),
+        XElement leaf = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "rect"),
             rect => (string?)rect.Attribute("fill") == "#f28e2c");
         Assert.Equal("590", leaf.Attribute("x")!.Value);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && diagnostic.Severity == DiagnosticSeverity.Warning);
@@ -317,7 +317,7 @@ public sealed class SankeyTests {
         const string source = "sankey-beta\nA,X,1\nB,X,1\nB,Y,1\nA,Y,1";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement[] links = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "polygon").ToArray();
+        XElement[] links = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "polygon").ToArray();
         Assert.Equal(4, links.Length);
         static float DestinationTop(XElement link) {
             string[] points = link.Attribute("points")!.Value.Split(' ');
@@ -330,7 +330,7 @@ public sealed class SankeyTests {
     public void Mermaid13_UnbalancedNodeAttachesIncomingLinksAtTop() {
         PixelScene scene = MermaidDiagram.Arrange("sankey-beta\nA,X,1\nX,B,2", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement node = Assert.Single(root.Descendants(svg + "rect"), rect => (string?)rect.Attribute("fill") == "#f28e2c");
         XElement first = root.Descendants(svg + "polygon").First();
         string destination = first.Attribute("points")!.Value.Split(' ')[32].Split(',')[1];

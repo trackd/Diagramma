@@ -115,7 +115,7 @@ public sealed class PieLegendSourceTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("pie\n\"\": 1");
         var scene = Arrange(document, modern);
-        var svg = XDocument.Parse(new ImageRenderer().RenderSvg(scene));
+        var svg = XDocument.Parse(FlatSvg.Of(new ImageRenderer().RenderSvg(scene)));
         var swatch = svg.Descendants().First(element => element.Name.LocalName == "rect"
             && element.Attribute("x") is not null && element.Attribute("y") is not null
             && element.Attribute("fill") is { Value: not "none" } && element.Attribute("width")?.Value == element.Attribute("height")?.Value);
@@ -194,7 +194,7 @@ public sealed class PieLegendSourceTests {
 
     private readonly record struct SvgLabel(string Value, float Left, float Y, float FontSize);
 
-    private static SvgLabel[] Labels(PixelScene scene) => XDocument.Parse(new ImageRenderer().RenderSvg(scene))
+    private static SvgLabel[] Labels(PixelScene scene) => XDocument.Parse(FlatSvg.Of(new ImageRenderer().RenderSvg(scene)))
         .Descendants().Where(element => element.Name.LocalName == "text").Select(element => new SvgLabel(element.Value,
             float.Parse(element.Attribute("x")!.Value, CultureInfo.InvariantCulture),
             float.Parse(element.Attribute("y")!.Value, CultureInfo.InvariantCulture),
@@ -203,7 +203,7 @@ public sealed class PieLegendSourceTests {
     /// <summary>A break before a legend entry's first letter leaves its text beside its swatch.</summary>
     [Fact]
     public void EntryThatStartsWithABreak_StandsBesideItsSwatch() {
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("pie\n\"One\" : 3\n\"<br>Two\" : 4\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("pie\n\"One\" : 3\n\"<br>Two\" : 4\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
         XElement swatch = svg.Descendants().Last(static element => element.Name.LocalName == "rect"), entry = svg.Descendants().Single(static element => element.Value == "Two");
         Assert.Equal((float)swatch.Attribute("y")! + 9, (float)entry.Attribute("y")!, 0.01f);
     }

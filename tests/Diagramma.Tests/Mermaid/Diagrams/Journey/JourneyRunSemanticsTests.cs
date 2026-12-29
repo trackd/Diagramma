@@ -118,6 +118,6 @@ public sealed class JourneyRunSemanticsTests {
     private static (PixelScene Scene, XElement Svg, MermaidDocument Document) Render(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
-        return (scene, XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!, document);
+        return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
 }

@@ -12,7 +12,7 @@ public sealed class JourneyYamlPaletteTests {
         var document = context.Parse(source);
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         Assert.NotNull(scene);
-        return (XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!, document);
+        return (XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
     private static int Dots(XElement svg, string color) => svg.Descendants().Count(node => node.Name.LocalName == "circle" && (string?)node.Attribute("fill") == color);
     private static string TextColor(XElement svg, string text) => Assert.Single(svg.Descendants(), node => node.Name.LocalName == "text" && node.Value == text).Attribute("fill")!.Value;

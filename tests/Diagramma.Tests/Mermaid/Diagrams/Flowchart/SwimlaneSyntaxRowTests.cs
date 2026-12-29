@@ -159,8 +159,8 @@ public sealed class SwimlaneSyntaxRowTests {
     [InlineData("stepDuration: 3")]
     public void InertKeys_LeaveTheLanes(string setting) {
         const string Body = "swimlane-beta LR\nsubgraph L1\nsubgraph inner\nA e1@--> B\nend\nend\nsubgraph L2\nC\nend\nB --> C\ne1@{ step: 1 }\n";
-        string plain = SvgEncoder.EncodeToString(Arrange(Body), new RasterOptions());
-        Assert.Equal(plain, SvgEncoder.EncodeToString(Arrange("---\nconfig:\n  flowchart:\n    " + setting + "\n---\n" + Body), new RasterOptions()));
+        string plain = FlatSvg.EncodeToString(Arrange(Body), new RasterOptions());
+        Assert.Equal(plain, FlatSvg.EncodeToString(Arrange("---\nconfig:\n  flowchart:\n    " + setting + "\n---\n" + Body), new RasterOptions()));
     }
 
     private const string TwoLanes = "subgraph L1\nA\nB\nend\nsubgraph L2\nC\nD\nend\nA --> C\nC --> B\nB --> D\n",
@@ -225,5 +225,5 @@ public sealed class SwimlaneSyntaxRowTests {
     }
     private static PixelScene Arrange(string source, DiagramTheme? theme = null) =>
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13 }));
-    private static XElement Xml(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+    private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
 }

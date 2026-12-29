@@ -127,7 +127,7 @@ public sealed class MindmapThemeTests {
         Assert.Contains(new System.Numerics.Vector2(100, 40), points.ToArray());
         Assert.DoesNotContain(new System.Numerics.Vector2(0, 0), points.ToArray());
         Assert.DoesNotContain(new System.Numerics.Vector2(100, 0), points.ToArray());
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("---\nconfig:\n  theme: neo\n---\nmindmap\n  root\n    A\n    B(Round)\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("---\nconfig:\n  theme: neo\n---\nmindmap\n  root\n    A\n    B(Round)\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true }), new RasterOptions());
         Assert.Contains("rx=\"3\"", svg);
         Assert.Contains("<polygon", svg);
     }
@@ -187,7 +187,7 @@ public sealed class MindmapThemeTests {
             MermaidDocument document = context.Parse(source);
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
             diagnostics = document.Diagnostics.Length;
-            return Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions());
+            return FlatSvg.EncodeToString(scene, new RasterOptions());
         }
         string expected = Svg(body, out _);
         Assert.Equal(expected, Svg($"---\nconfig:\n  mindmap:\n    layoutAlgorithm: {algorithm}\n---\n{body}", out int count));
@@ -203,14 +203,14 @@ public sealed class MindmapThemeTests {
     [InlineData("themeVariables:\n    useGradient: true")]
     public void Mermaid13_Gradient_OutlinesEveryNode(string config) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  " + config + "\n---\n" + Tree, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        Assert.Equal(7, Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()).Split("stroke=\"url(#").Length - 1);
+        Assert.Equal(7, FlatSvg.EncodeToString(scene, new RasterOptions()).Split("stroke=\"url(#").Length - 1);
     }
 
     /// <summary>The dark theme tints each branch with its outline's colour, 16 % over the background, as mindmapSectionFill1 to 3 in 13.0.0's drawing.</summary>
     [Fact]
     public void Mermaid13Dark_TintsEachBranch() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("mindmap\n  root((Root))\n    A\n    B\n    C", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13Dark }));
-        string svg = Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         foreach (string branch in (string[])["fill=\"#173339\" stroke=\"#2dd4bf\"", "fill=\"#382824\" stroke=\"#fb923c\"", "fill=\"#153340\" stroke=\"#22d3ee\""])
             Assert.Contains(branch, svg, StringComparison.Ordinal);
     }
@@ -224,7 +224,7 @@ public sealed class MindmapThemeTests {
     [InlineData("forest", "#9070d9", "#fdcb8d")]
     public void PlainNodes_AreRuledInTheirSlotsInverse(string theme, string root, string rule) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  theme: " + theme + "\n  themeVariables:\n    cScale1: '#bfdbfe'\n---\nmindmap\n  root\n    A", new PixelLayoutOptions { UseSourceTheme = true }));
-        string svg = Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("stroke=\"" + root + "\"", svg, StringComparison.Ordinal);
         Assert.Contains("stroke=\"" + rule + "\"", svg, StringComparison.Ordinal);
     }

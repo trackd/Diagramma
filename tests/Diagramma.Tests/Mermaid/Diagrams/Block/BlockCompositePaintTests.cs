@@ -20,7 +20,7 @@ public sealed class BlockCompositePaintTests {
     [InlineData("a(\"x\")", "rect")]
     public void ASeeThroughFill_KeepsToTheShape(string block, string element) {
         PixelScene scene = MermaidDiagram.Arrange($"block\n{block}\nstyle a fill:#f00,fill-opacity:0.4", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-        string fill = new ImageRenderer().RenderSvg(scene).Split('<').Single(static tag => tag.Contains("fill=\"#ff0000\"", StringComparison.Ordinal));
+        string fill = FlatSvg.Of(new ImageRenderer().RenderSvg(scene)).Split('<').Single(static tag => tag.Contains("fill=\"#ff0000\"", StringComparison.Ordinal));
         Assert.StartsWith(element, fill);
         Assert.Contains("fill-opacity=\"0.4\"", fill);
         Assert.Equal(element == "rect", fill.Contains(" rx=", StringComparison.Ordinal));
@@ -80,7 +80,7 @@ public sealed class BlockCompositePaintTests {
             && (string?)a.Attribute("width") == (string?)b.Attribute("width");
     }
 
-    private static XElement Draw(string source, bool classic) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
 
     private static int Graded(XElement svg) => svg.Descendants().Count(static e => ((string?)e.Attribute("stroke"))?.StartsWith("url(#", StringComparison.Ordinal) == true);

@@ -144,7 +144,7 @@ public sealed class KanbanPaintTests {
         var squares = built.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == 0x087ebf).ToArray();
         Assert.Equal(2, squares.Length);
         Assert.All(squares, square => Assert.Equal(line, square.B.X - square.A.X, 0.01f));
-        var svg = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options)), new RasterOptions()));
+        var svg = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options)), new RasterOptions()));
         var marks = svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value == "?").ToArray();
         Assert.Equal(2, marks.Length);
         Assert.All(marks, mark => Assert.Equal("#FFFFFF", ((string?)mark.Attribute("fill"))?.ToUpperInvariant()));
@@ -156,7 +156,7 @@ public sealed class KanbanPaintTests {
     /// <summary>`@{ icon }` draws on a column and on a card, as `::icon()` does (13.0.0 layout/layout.ts `placeHeader`).</summary>
     [Fact]
     public void MetadataIcons_AreDrawnOnColumnsAndCards() {
-        var svg = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+        var svg = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
             MermaidDiagram.Arrange("kanban\n  a@{ icon: star }\n    b@{ icon: 'pack:name' }\n    c")), new RasterOptions()));
         Assert.Equal(2, svg.Descendants().Count(static element => element.Name.LocalName == "text" && element.Value == "?"));
         Assert.Equal(2, svg.Descendants().Count(static element => (string?)element.Attribute("fill") == "#087ebf"));

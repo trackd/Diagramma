@@ -74,7 +74,7 @@ public sealed class SwimlaneCaptionSpacingTests {
             Contains(scene, "outer", "B");
             Assert.Equal(3, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
             if (direction is "LR" or "RL") {
-                var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+                var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var title = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Team");
                 float size = Number(title, "font-size");
                 float half = modern ? size / 2 : new LabelFont { Size = size }.Measure("Team") / 2;
@@ -141,7 +141,7 @@ public sealed class SwimlaneCaptionSpacingTests {
         foreach (float? width in new float?[] { null, 300, 600 }) {
             var scene = Render(document, modern, width);
             AssertHierarchy(scene, depth);
-            var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+            var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
             foreach (var text in svg.Descendants().Where(element => element.Name.LocalName == "text" && element.Value.StartsWith("Heading ", StringComparison.Ordinal))) {
                 float y = Number(text, "y"), size = Number(text, "font-size");
                 Assert.True(y + size / 2 < MathF.Min(Bounds(scene, "A").Min.Y, Bounds(scene, "B").Min.Y), $"Caption '{text.Value}' overlaps a task.");

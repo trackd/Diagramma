@@ -223,7 +223,9 @@ export class DrawingView extends EventTarget {
         const edges = this.#parts.filter(part => part.kind === 'edge');
         if (!edges.length || edges.length > 2000) return this.#lines;
         const shapes = [];
-        for (const shape of this.#svg.querySelectorAll('path[fill="none"], line, polyline')) {
+        for (const shape of this.#svg.querySelectorAll('path, line, polyline')) {
+            // A run of lines may have its paint from the group around it.
+            if (shape.localName === 'path' && shape.closest('[fill]')?.getAttribute('fill') !== 'none') continue;
             let box;
             try { box = shape.getBBox(); } catch { continue; }
             const to = this.#svg.getScreenCTM()?.inverse()?.multiply(shape.getScreenCTM());

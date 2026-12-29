@@ -79,7 +79,7 @@ public sealed partial class GroupTitleCorpusTests {
         return MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
     }
 
-    private static XElement Svg(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+    private static XElement Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
 
     private static (float X, float Y, float Size)? Title(XElement svg, string text, Vector2 min, Vector2 max) {
         foreach (XElement element in svg.Descendants()) {

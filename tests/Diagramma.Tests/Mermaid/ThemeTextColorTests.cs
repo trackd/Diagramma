@@ -68,6 +68,6 @@ public sealed class ThemeTextColorTests {
         Assert.Contains(svg.Descendants(Svg + "rect"), box => (string?)box.Attribute(attribute) == color);
     }
 
-    private static XElement Draw(string body, string theme, string variables) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string body, string theme, string variables) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange($"---\nconfig:\n  theme: {theme}\n  themeVariables: {{{variables}}}\n---\n{body}", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
 }

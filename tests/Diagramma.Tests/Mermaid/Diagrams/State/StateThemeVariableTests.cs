@@ -267,7 +267,7 @@ public sealed class StateThemeVariableTests {
         Assert.DoesNotContain(styled.Descendants(Svg + "rect"), static rect => (string?)rect.Attribute("fill") == "#ffcc00");
     }
 
-    private static XElement Draw(string source, bool classic) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
     private static float F(XElement element, string name) => float.Parse((string)element.Attribute(name)!, CultureInfo.InvariantCulture);
 
@@ -282,7 +282,7 @@ public sealed class StateThemeVariableTests {
         string source = state ? $"stateDiagram-v2\nstate f <<fork>>\n[*] --> f\nf --> A\nf --> B\nclassDef x {style}\nclass f x\n"
             : $"flowchart TD\nA --> f@{{shape: fork}}\nf --> B\nstyle f {style}\n";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement[] bars = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect").Where(rect => (string?)rect.Attribute("width") == "70").ToArray();
+        XElement[] bars = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect").Where(rect => (string?)rect.Attribute("width") == "70").ToArray();
         Assert.Equal(fill, (string?)bars[0].Attribute("fill"));
         Assert.Equal(stroke, bars.Length > 1 ? (string?)bars[1].Attribute("stroke") : null);
     }
@@ -298,7 +298,7 @@ public sealed class StateThemeVariableTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  theme: neo\n---\nstateDiagram-v2\n  [*] --> A\n  state A {\n    x --> y\n    --\n    z\n  }\n"
             + "  state f <<fork>>\n  A --> f\n  state c <<choice>>\n  f --> c\n  c --> [*]\n  B\n  note left of B: hi\n  classDef r stroke:#ff0000\n  class B r\n",
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         // The composite and its rule, x, y, z, the fork, the choice, the note, the start, and the end's ring and dot.
         Assert.Equal(11, Graded(svg));
         Assert.Contains(svg.Descendants(Svg + "line"), static e => e.Attribute("stroke-dasharray") is not null && (string?)e.Attribute("stroke") == "#000000");
@@ -311,7 +311,7 @@ public sealed class StateThemeVariableTests {
     [InlineData("flowchart TD\nf@{shape: fork}\n", "2")]
     public void Mermaid13_AForkBar_HasTheTypesCorners(string source, string? radius) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement bar = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect").First(static rect => (string?)rect.Attribute("width") == "70");
+        XElement bar = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "rect").First(static rect => (string?)rect.Attribute("width") == "70");
         Assert.Equal(radius, (string?)bar.Attribute("rx"));
     }
 }

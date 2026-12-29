@@ -33,7 +33,7 @@ public sealed class LinkLabelCorpusTests {
             using var context = new MermaidParserContext();
             if (MermaidDiagram.Arrange(context.Parse(WithEngine(source, engine)), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }) is not { } scene)
                 continue;
-            List<(float Left, float Top, float Right, float Bottom)> pills = Pills(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!);
+            List<(float Left, float Top, float Right, float Bottom)> pills = Pills(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
             labels += pills.Count;
             int pairs = 0;
             for (int i = 0; i < pills.Count; i++)

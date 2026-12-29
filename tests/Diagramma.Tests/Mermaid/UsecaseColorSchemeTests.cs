@@ -106,7 +106,7 @@ public sealed class UsecaseColorSchemeTests {
 
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
-    private static XDocument Xml(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+    private static XDocument Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
 
     /// <summary>
     /// The boxes 13.0.0 draws: every kind of actor has a figure of 56 by 72 with 10 px round it and 8 over its name, which wraps at

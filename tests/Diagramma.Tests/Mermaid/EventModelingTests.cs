@@ -482,7 +482,7 @@ public sealed class EventModelingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"eventmodeling tf 1 evt Order {{{data}}}");
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), label => label.Value == data);
     }
@@ -501,7 +501,7 @@ public sealed class EventModelingTests {
         Assert.Equal($"a{invalid}b", document.Text(warning.Span).ToString());
         Assert.Contains("replaced in SVG", warning.Message);
         XNamespace svg = "http://www.w3.org/2000/svg";
-        Assert.Contains(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()))
+        Assert.Contains(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()))
             .Descendants(svg + "text"), text => text.Value == "a\ufffdb");
     }
 
@@ -540,7 +540,7 @@ public sealed class EventModelingTests {
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(single, new PixelLayoutOptions { Theme = null, FontResolver = singleFont }));
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(shared, new PixelLayoutOptions { Theme = null, FontResolver = sharedFont }));
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(2, root.Descendants(svg + "text").Count(text => text.Value == "shared text"));
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "different");
         Assert.True(sharedFont.PlainMeasures > singleFont.PlainMeasures);
@@ -619,7 +619,7 @@ public sealed class EventModelingTests {
         Assert.Equal("Order.Saved", frame.GetNameText());
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.Equal("Saved", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node).Text);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "Stream: Order");
     }
@@ -947,7 +947,7 @@ public sealed class EventModelingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] texts = [.. root.Descendants(svg + "text")];
         XElement first = Assert.Single(texts, text => text.Value == "first");
@@ -965,7 +965,7 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.Parse($"eventmodeling tf 1 evt {name} {{{value}}}");
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.False(document.HasErrors);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         string[] labels = [.. root.Descendants(svg + "text").Select(text => text.Value)];
         string[] nameLines = [.. labels.Where(text => text.Length > 0 && text.All(c => c == 'W'))];
@@ -986,7 +986,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.False(document.HasErrors);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] labels = [.. root.Descendants(svg + "text")];
         XElement first = Assert.Single(labels, label => label.Value == "first");
@@ -1011,7 +1011,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.False(document.HasErrors);
         XNamespace svg = "http://www.w3.org/2000/svg";
-        string[] labels = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()))
+        string[] labels = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()))
             .Descendants(svg + "text").Select(text => text.Value)];
         Assert.Contains(first, labels);
         Assert.Contains(second, labels);
@@ -1023,7 +1023,7 @@ public sealed class EventModelingTests {
     public void Data_Mermaid13UsesReferenceLineSpacing(string config, float expected) {
         string source = config + "eventmodeling tf 1 evt Order [[D]]\ndata D {\nfirst\nsecond\n}";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement first = Assert.Single(root.Descendants(svg + "text"), label => label.Value == "first");
         XElement second = Assert.Single(root.Descendants(svg + "text"), label => label.Value == "second");
@@ -1039,7 +1039,7 @@ public sealed class EventModelingTests {
         Assert.Contains('\r', data.GetValueText());
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement[] labels = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "text")];
+        XElement[] labels = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "text")];
         XElement first = Assert.Single(labels, label => label.Value == "first");
         XElement second = Assert.Single(labels, label => label.Value == "second");
         XElement third = Assert.Single(labels, label => label.Value == "third");
@@ -1059,7 +1059,7 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.False(document.HasErrors);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "line40");
     }
@@ -1070,7 +1070,7 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.Parse("eventmodeling tf 1 evt Shop /* comment */ . /* comment */ Saved");
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), label => label.Value == "Stream: Shop");
         Assert.Contains(root.Descendants(svg + "text"), label => label.Value == "Saved");
@@ -1115,7 +1115,7 @@ public sealed class EventModelingTests {
         ScenePart node = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == "01");
         Assert.Equal(frames[0].Node.Span, node.SourceSpan);
         Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#123456");
         Assert.Contains(root.Descendants(svg + "text"), element => element.Value == "entry");
@@ -1139,7 +1139,7 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#123456");
         Assert.Equal(2, All<Directive>(document).Count);
@@ -1159,7 +1159,7 @@ public sealed class EventModelingTests {
             previous = child.Span.Start;
         }
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Equal(2, root.Descendants(svg + "rect").Count(element => (string?)element.Attribute("fill") == "#00ff00"));
     }
@@ -1292,7 +1292,7 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.False(document.HasErrors);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#123456");
     }
@@ -1306,7 +1306,7 @@ public sealed class EventModelingTests {
         Assert.False(document.HasErrors);
         Assert.Equal(2, All<Directive>(document).Count);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#00ff00");
     }
@@ -1370,7 +1370,7 @@ public sealed class EventModelingTests {
         Assert.False(document.HasErrors);
         Assert.Equal("BeforeAfter", scene.AccessibleTitle);
         Assert.Equal("BeforeAfter", scene.AccessibleDescription);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Equal(value, root.Element(svg + "title")!.Value);
         Assert.Equal(value, root.Element(svg + "desc")!.Value);
@@ -1411,7 +1411,7 @@ public sealed class EventModelingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Equal(value, root.Element(svg + "title")!.Value);
     }
@@ -1555,7 +1555,7 @@ public sealed class EventModelingTests {
         PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         PixelScene configured = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(init + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Equal(20, configured.PartBounds(0).Min.X - baseline.PartBounds(0).Min.X, 3);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(configured, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(configured, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#123456");
         Assert.Contains(root.Descendants(svg + "text"), element => element.Value == "Order" && (string?)element.Attribute("fill") == "#ffffff");
@@ -1570,7 +1570,7 @@ public sealed class EventModelingTests {
     public void Configuration_AppliesFillAndStrokeForEachFrameKind(string kind, string prefix) {
         string source = $"%%{{init: {{'themeVariables': {{'{prefix}Fill': '#123456', '{prefix}Stroke': '#654321'}}}}}}%%\neventmodeling tf 1 {kind} Box";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#123456");
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("stroke") == "#654321");
@@ -1670,7 +1670,7 @@ public sealed class EventModelingTests {
         Assert.Equal(4, resolver.Calls.Count);
         Assert.All(resolver.Calls, call => Assert.Equal("'" + call.Value + "'", document.Text(call.Span).ToString()));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), d => d.Code == DiagnosticCode.NotRendered);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#123456");
         Assert.Contains(root.Descendants(svg + "text"), element => element.Value == "Order" && (string?)element.Attribute("font-size") == "20");
@@ -1709,7 +1709,7 @@ public sealed class EventModelingTests {
         }));
         Assert.Equal(0x336699, scene.Theme!.Background);
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.Contains("#336699", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains("#336699", FlatSvg.EncodeToString(scene, new RasterOptions()));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         Assert.Equal(new byte[] { 0x33, 0x66, 0x99, 255 }, raster.Pixels.Span[..4].ToArray());
@@ -1788,7 +1788,7 @@ public sealed class EventModelingTests {
             MermaidDocument resolved = context.Parse(source);
             PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(resolved, new PixelLayoutOptions { Theme = null, ThemeValueResolver = resolver }));
             Assert.Empty(resolved.Diagnostics.ToArray());
-            Assert.Contains("#123456", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+            Assert.Contains("#123456", FlatSvg.EncodeToString(scene, new RasterOptions()));
             Assert.Equal($"'{value}'", resolved.Text(Assert.Single(resolver.Calls).Span).ToString());
         }
     }
@@ -1835,7 +1835,7 @@ public sealed class EventModelingTests {
         Assert.Equal(1, face.ResolveCalls);
         Assert.True(face.BoldMeasures > 0);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), d => d.Code == DiagnosticCode.NotRendered);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "Order" && (string?)text.Attribute("font-family") == face.Family);
         var raster = new RgbaRaster();
@@ -1849,7 +1849,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("eventmodeling tf 1 evt Order",
             new PixelLayoutOptions { Theme = null, FontResolver = face }));
         Assert.Equal(1, face.ResolveCalls);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "Order" &&
             (string?)text.Attribute("font-family") == face.Family);
@@ -1874,7 +1874,7 @@ public sealed class EventModelingTests {
         var face = new TestFont { ResolveMonospace = true };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null, FontResolver = face }));
         Assert.Equal(2, face.ResolveCalls);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] labels = [.. root.Descendants(svg + "text").Where(text => text.Value is "payload" or "other")];
         Assert.Equal(2, labels.Length);
@@ -1889,7 +1889,7 @@ public sealed class EventModelingTests {
         var resolver = new TestFont();
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("eventmodeling tf 1 evt Order {payload}",
             new PixelLayoutOptions { Theme = null, FontResolver = resolver }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement data = Assert.Single(root.Descendants(svg + "text"), text => text.Value == "payload");
         Assert.Equal(LabelFont.MonospaceFamily, (string?)data.Attribute("font-family"));
@@ -1905,7 +1905,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null, FontResolver = face }));
         // Mermaid 13 writes the family it is given and measures it with the default table; the embedded face draws it.
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.Contains("font-family=\"Unavailable, Arimo, ", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.Contains("font-family=\"Unavailable, Arimo, ", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         var raster = new RgbaRaster();
         scene.Rasterize(raster);
         Assert.Equal(0, face.RenderCalls);
@@ -1960,7 +1960,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
             Theme = DiagramTheme.Mermaid13, FontResolver = font,
         }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         string[] labels = [.. root.Descendants(svg + "text").Select(node => node.Value)];
         Assert.Contains(first + "-", labels);
@@ -1995,7 +1995,7 @@ public sealed class EventModelingTests {
         var face = new TestFont();
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("flowchart LR\nA[Alpha] --> B[Beta]",
             new PixelLayoutOptions { Theme = null, Font = new LabelFont { Face = face } }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "Alpha" && (string?)text.Attribute("font-family") == face.Family);
         scene.Rasterize(new RgbaRaster());
@@ -2026,7 +2026,7 @@ public sealed class EventModelingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         foreach (string text in new[] { "Events", "Order", "item" }) {
             XElement label = Assert.Single(root.Descendants(svg + "text"), element => element.Value == text);
@@ -2044,7 +2044,7 @@ public sealed class EventModelingTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         foreach (string value in new[] { "Events", "A", "B" }) {
             XElement text = Assert.Single(root.Descendants(svg + "text"), element => element.Value == value);
@@ -2077,7 +2077,7 @@ public sealed class EventModelingTests {
     public void Configuration_ReduxAndNamedThemeFontSizes(string config, float expected) {
         string source = $"%%{{init: {{{config}}}}}%%\neventmodeling tf 1 evt Order";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement label = Assert.Single(root.Descendants(svg + "text"), element => element.Value == "Order");
         Assert.Equal(expected, (float)label.Attribute("font-size")!);
@@ -2092,7 +2092,7 @@ public sealed class EventModelingTests {
             frontMatter + "%%{init: {'themeVariables': {'fontSize': '24px'}}}%%\n" + body, new PixelLayoutOptions { Theme = null }));
         Assert.True(configured.PartBounds(0).Max.X - configured.PartBounds(0).Min.X >
             baseline.PartBounds(0).Max.X - baseline.PartBounds(0).Min.X);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(configured, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(configured, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement label = Assert.Single(root.Descendants(svg + "text"), element => element.Value == "VeryLongEventName");
         Assert.Equal(24f, (float)label.Attribute("font-size")!);
@@ -2102,7 +2102,7 @@ public sealed class EventModelingTests {
     public void Configuration_LargeFontKeepsLaneLabelWithinLane() {
         const string source = "%%{init: {'themeVariables': {'fontSize': 256}}}%%\neventmodeling tf 1 evt Order";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement label = Assert.Single(root.Descendants(svg + "text"), element => element.Value == "Events");
         Assert.True((float)label.Attribute("y")! - (256 * 1.15f / 2) >= 30);
@@ -2115,7 +2115,7 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.Parse(source);
         var options = new PixelLayoutOptions { Theme = null, UseSourceTheme = false, Font = new LabelFont { Size = 18 } };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement label = Assert.Single(root.Descendants(svg + "text"), element => element.Value == "Order");
         Assert.Equal(18f, (float)label.Attribute("font-size")!);
@@ -2170,7 +2170,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.Equal(responsive, scene.UseMaxWidth);
         Assert.Empty(document.Diagnostics.ToArray());
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         if (responsive) {
             Assert.Equal("100%", (string?)root.Attribute("width"));
             Assert.Null(root.Attribute("height"));
@@ -2192,7 +2192,7 @@ public sealed class EventModelingTests {
             MermaidDocument document = context.Parse(source);
             PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
             Assert.Equal(suffix.Contains("invalid", StringComparison.Ordinal), document.Diagnostics.ToArray().Any(d => d.Code == DiagnosticCode.NotRendered));
-            XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
             XNamespace svg = "http://www.w3.org/2000/svg";
             Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "Order" && (string?)text.Attribute("fill") == expected);
         }
@@ -2209,7 +2209,7 @@ public sealed class EventModelingTests {
         string source = "%%{init: {" + settings + "'eventmodeling': {}}}%%\neventmodeling\ntf 01 ui Shop.Browse\ntf 02 command Shop.PlaceOrder";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement label = Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "text"), text => text.Value == "UI/A: Shop");
+        XElement label = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "text"), text => text.Value == "UI/A: Shop");
         Assert.Equal(expected, (string?)label.Attribute("fill"));
         Assert.Equal(size, (string?)label.Attribute("font-size"));
     }
@@ -2227,7 +2227,7 @@ public sealed class EventModelingTests {
         string source = "%%{init: {" + settings + "'eventmodeling': {}}}%%\neventmodeling\ntf 01 " + kind + " Order";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement[] rects = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "rect")];
+        XElement[] rects = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "rect")];
         // The dark theme has no pale fills: a kind's tint is its outline mixed 16 % into the page.
         int expectedFill = fill >= 0 ? fill : ThemeVariables.Mix(stroke, 0x13141f, 0.16);
         Assert.Contains(rects, rect => (string?)rect.Attribute("fill") == $"#{expectedFill:x6}" && (string?)rect.Attribute("rx") == radius);
@@ -2241,7 +2241,7 @@ public sealed class EventModelingTests {
             string source = "%%{init: {" + settings + "'eventmodeling': {}}}%%\neventmodeling\ntf 01 cmd Order\ntf 02 evt Placed ->> 01";
             PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
             XNamespace svg = "http://www.w3.org/2000/svg";
-            return (string?)XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "line").First().Attribute("stroke-width");
+            return (string?)XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "line").First().Attribute("stroke-width");
         }
         Assert.Equal("1.5", Width(""));
         Assert.Equal("1.25", Width("'theme': 'forest', "));
@@ -2262,7 +2262,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XDocument drawn = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        XDocument drawn = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         XElement[] outlines = [.. drawn.Descendants(svg + "rect").Where(rect => (string?)rect.Attribute("fill") == "none")];
         Assert.Equal(2, outlines.Count(rect => (string?)rect.Attribute("rx") == laneRadius));
         Assert.Equal(2, outlines.Count(rect => (string?)rect.Attribute("rx") == boxRadius && (string?)rect.Attribute("stroke-width") == boxWidth));
@@ -2290,7 +2290,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Equal(DiagnosticCode.NotRendered, Assert.Single(document.Diagnostics.ToArray()).Code);
         PixelScene family = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        Assert.Equal(SvgEncoder.EncodeToString(family, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(family, new RasterOptions()), FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
 
     // Mermaid 13.0.0 measures a lane label with its letter spacing after each character (layout.ts spaced); the indigo
@@ -2303,7 +2303,7 @@ public sealed class EventModelingTests {
             string source = "%%{init: {" + settings + "'themeVariables': {" + variables + "}}}%%\neventmodeling\ntf 01 evt AVeryLongNamespaceForTheLaneLabel.Placed";
             PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
             XNamespace svg = "http://www.w3.org/2000/svg";
-            return (float)XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "rect")
+            return (float)XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "rect")
                 .Where(rect => (string?)rect.Attribute("fill") == "none").Max(rect => (double)rect.Attribute("x")!);
         }
         // "Stream: AVeryLongNamespaceForTheLaneLabel" is forty-one characters, and long enough to move the boxes clear of it.
@@ -2321,7 +2321,7 @@ public sealed class EventModelingTests {
         string source = $"%%{{init: {{'themeVariables': {{'emEventFill': '{fill}'}}}}}}%%\neventmodeling tf 1 evt Order";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement label = Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()))
+        XElement label = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()))
             .Descendants(svg + "text"), text => text.Value == "Order");
         Assert.Equal(expected, (string?)label.Attribute("fill"));
     }
@@ -2343,7 +2343,7 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Equal(fill == "invalid" || textColor.Contains("invalid", StringComparison.Ordinal), document.Diagnostics.ToArray().Any(d => d.Code == DiagnosticCode.NotRendered));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "Events" && (string?)text.Attribute("fill") == expected);
     }
@@ -2369,7 +2369,7 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Empty(document.Diagnostics.ToArray());
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement eventFill = Assert.Single(root.Descendants(svg + "rect"), e => (string?)e.Attribute("fill") == rgb);
         Assert.Equal(alpha / 255f, (float?)eventFill.Attribute("fill-opacity") ?? 1, 0.0051f);
@@ -2388,7 +2388,7 @@ public sealed class EventModelingTests {
     public void Configuration_TransparentFillUsesCompositeForTextContrast() {
         const string source = "%%{init: {'themeVariables': {'emEventFill': 'rgba(0, 0, 0, 0)'}}}%%\neventmodeling tf 1 evt Order";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "Order" && (string?)text.Attribute("fill") == "#1f2240");
     }
@@ -2397,7 +2397,7 @@ public sealed class EventModelingTests {
     public void Configuration_ArrowheadFollowsTheRelationsStroke() {
         const string source = "%%{init: {'themeVariables': {'emRelationStroke': '#ff0000'}}}%%\neventmodeling tf 1 ui Start tf 2 evt Order";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "line"), line => (string?)line.Attribute("stroke") == "#ff0000");
         Assert.Equal("#ff0000", (string?)Assert.Single(root.Descendants(svg + "polygon")).Attribute("fill"));
@@ -2408,13 +2408,13 @@ public sealed class EventModelingTests {
         const string source = "%%{init: {'themeVariables': {'lineColor': '#112233', 'canvasLineColor': '#44556680', 'emRelationStroke': '#ff0000'}}}%%\n" +
             "eventmodeling tf 1 ui Start tf 2 evt Order";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "line"), line => (string?)line.Attribute("stroke") == "#ff0000");
         Assert.Equal("#ff0000", (string?)Assert.Single(root.Descendants(svg + "polygon")).Attribute("fill"));
         string fallbackSource = source.Replace(", 'emRelationStroke': '#ff0000'", "", StringComparison.Ordinal);
         PixelScene fallback = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(fallbackSource, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement fallbackRoot = XDocument.Parse(SvgEncoder.EncodeToString(fallback, new RasterOptions())).Root!;
+        XElement fallbackRoot = XDocument.Parse(FlatSvg.EncodeToString(fallback, new RasterOptions())).Root!;
         XElement line = Assert.Single(fallbackRoot.Descendants(svg + "line"), e => (string?)e.Attribute("stroke") == "#445566");
         Assert.Equal(128 / 255f, (float?)line.Attribute("stroke-opacity") ?? 1, 0.0051f);
         XElement arrow = Assert.Single(fallbackRoot.Descendants(svg + "polygon"));
@@ -2426,7 +2426,7 @@ public sealed class EventModelingTests {
     public void DarkLaneColors_AreDerivedFromThemeBackground() {
         DiagramTheme theme = DiagramTheme.ClassicDark with { Background = 0x202030 };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("eventmodeling tf 1 evt Order", new PixelLayoutOptions { Theme = theme }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         string fill = $"#{ThemeVariables.Adjust(theme.Background, 0, 0, 5):x6}";
         string stroke = $"#{ThemeVariables.Adjust(theme.Background, 0, 0, 12):x6}";
@@ -2441,7 +2441,7 @@ public sealed class EventModelingTests {
     public void NamedTheme_UsesThemeTraitRatherThanBackgroundBrightness(string theme, string background, string eventFill) {
         string source = $"%%{{init: {{'theme': '{theme}', 'themeVariables': {{'background': '{background}'}}}}}}%%\neventmodeling tf 1 evt Order";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == eventFill);
     }
@@ -2452,7 +2452,7 @@ public sealed class EventModelingTests {
     public void CustomTheme_WithoutTraitInfersFromBackground(int background, string eventFill) {
         DiagramTheme theme = DiagramTheme.Classic with { IsDark = null, Background = background };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("eventmodeling tf 1 evt Order", new PixelLayoutOptions { Theme = theme }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == eventFill);
     }
@@ -2517,7 +2517,7 @@ public sealed class EventModelingTests {
         MermaidDocument document = context.Parse("eventmodeling tf 1 evt Order [[Missing]] {fallback}");
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.EventModelingUnknownData);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "fallback");
     }
@@ -2555,7 +2555,7 @@ public sealed class EventModelingTests {
     public void Data_UsesDecodedMermaidEntitiesInRenderedText() {
         const string source = "eventmodeling tf 1 evt Order {#35; &amp; #unknown;}";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "# &amp; #unknown;");
     }
@@ -2564,7 +2564,7 @@ public sealed class EventModelingTests {
     public void DataBlock_DecodesEntitiesWhenReferenced() {
         const string source = "eventmodeling data Example {\n  #35; &amp;\n}\ntf 1 evt Order [[Example]]";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "# &amp;");
     }
@@ -2583,7 +2583,7 @@ public sealed class EventModelingTests {
         Assert.Contains(edges, edge => scene.Parts[edge.From].Id == "1" && scene.Parts[edge.To].Id == "2");
         ScenePart explicitEdge = Assert.Single(edges, edge => scene.Parts[edge.From].Id == "2" && scene.Parts[edge.To].Id == "3");
         Assert.Equal("->> 2", source.Substring(explicitEdge.SourceSpan!.Value.Start, explicitEdge.SourceSpan.Value.Length));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#fff7ed");
     }
@@ -2642,7 +2642,7 @@ public sealed class EventModelingTests {
     public void Accessibility_IsIncludedAndEscapedInSvg() {
         const string source = "eventmodeling accTitle: Model & details\ntf 1 evt Order accDescr: A < B";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Equal("img", (string?)root.Attribute("role"));
         Assert.Equal("Model & details", (string?)root.Element(svg + "title"));
@@ -2729,7 +2729,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
             Theme = DiagramTheme.Mermaid13,
         }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] elements = root.Descendants().ToArray();
         int lastBox = Array.FindLastIndex(elements, element =>
@@ -2751,7 +2751,7 @@ public sealed class EventModelingTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
             Theme = DiagramTheme.Mermaid13, FontResolver = face,
         }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement[] elements = root.Descendants().ToArray();
         int text = Array.FindIndex(elements, element => element.Name == svg + "text" && element.Value == "Middle");
@@ -2817,7 +2817,7 @@ public sealed class EventModelingTests {
         string source = $"%%{{init: {{'eventmodeling': {{'padding': {padding}}}}}}}%%\neventmodeling tf 1 evt A tf 2 evt B ->> 1";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement arrow = Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(svg + "polygon"));
+        XElement arrow = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(svg + "polygon"));
         string[] points = ((string)arrow.Attribute("points")!).Split(' ');
         Assert.All(points, point => {
             string[] xy = point.Split(',');
@@ -2890,7 +2890,7 @@ public sealed class EventModelingTests {
         Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
         int middle = scene.Parts.ToList().FindIndex(part => part.Kind == ScenePartKind.Node && part.Id == "2");
         (Vector2 min, Vector2 max) = scene.PartBounds(middle);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         foreach (XElement line in root.Descendants(svg + "line")) {
             Vector2 start = new((float)line.Attribute("x1")!, (float)line.Attribute("y1")!);
@@ -2907,7 +2907,7 @@ public sealed class EventModelingTests {
     public void CrossLaneRelation_UnobstructedUsesDirectRoute() {
         const string source = "eventmodeling tf 1 ui Start tf 2 evt End ->> 1";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Single(root.Descendants(svg + "line"));
         ScenePart edge = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -2951,7 +2951,7 @@ public sealed class EventModelingTests {
 
         static XElement Svg(string source) {
             PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-            return XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+            return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         }
     }
 
@@ -2966,7 +2966,7 @@ public sealed class EventModelingTests {
         Assert.Equal(plain + 2, hopping);
 
         static int Lines(string config) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {" + config + "}}%%\n" + Model, new PixelLayoutOptions { Theme = null })) is var scene
-            ? XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Count(static element => element.Name.LocalName == "line") : 0;
+            ? XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Count(static element => element.Name.LocalName == "line") : 0;
     }
 
     /// <summary>Relations that leave one side of a box leave from points of their own, in the order of their targets (Mermaid 13's D743).</summary>
@@ -2997,7 +2997,7 @@ public sealed class EventModelingTests {
     }
 
     private static IEnumerable<(float X1, float Y1, float X2, float Y2)> Relations(PixelScene scene) =>
-        XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(static element => element.Name.LocalName == "line")
+        XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Where(static element => element.Name.LocalName == "line")
             .Select(static line => (Number(line, "x1"), Number(line, "y1"), Number(line, "x2"), Number(line, "y2")));
 
     private static float Number(XElement line, string name) => float.Parse(line.Attribute(name)!.Value, System.Globalization.CultureInfo.InvariantCulture);
@@ -3015,8 +3015,8 @@ public sealed class EventModelingTests {
         PixelScene baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(model, new PixelLayoutOptions { Theme = null }));
         PixelScene enabled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(config + model, new PixelLayoutOptions { Theme = null }));
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement plainRoot = XDocument.Parse(SvgEncoder.EncodeToString(baseline, new RasterOptions())).Root!;
-        XElement enabledRoot = XDocument.Parse(SvgEncoder.EncodeToString(enabled, new RasterOptions())).Root!;
+        XElement plainRoot = XDocument.Parse(FlatSvg.EncodeToString(baseline, new RasterOptions())).Root!;
+        XElement enabledRoot = XDocument.Parse(FlatSvg.EncodeToString(enabled, new RasterOptions())).Root!;
         Assert.Empty(plainRoot.Descendants(svg + "path"));
         Assert.Single(enabledRoot.Descendants(svg + "path"));
         Assert.Equal(5, enabled.Parts.Count(part => part.Kind == ScenePartKind.Edge));
@@ -3027,12 +3027,12 @@ public sealed class EventModelingTests {
         const string frontMatter = "---\nconfig:\n  lineHops: true\n---\n";
         const string model = "eventmodeling tf 1 ui Start tf 2 cmd Two ->> 1 tf 3 evt Three ->> 1 tf 4 ui Four ->> 2 tf 5 cmd Five ->> 1 ->> 3";
         PixelScene enabled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(frontMatter + model, new PixelLayoutOptions { Theme = null, UseSourceTheme = false }));
-        XElement enabledRoot = XDocument.Parse(SvgEncoder.EncodeToString(enabled, new RasterOptions())).Root!;
+        XElement enabledRoot = XDocument.Parse(FlatSvg.EncodeToString(enabled, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.NotEmpty(enabledRoot.Descendants(svg + "path"));
         string source = frontMatter + "%%{init: {'lineHops': false}}%%\n" + model;
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Empty(root.Descendants(svg + "path"));
     }
 

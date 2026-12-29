@@ -30,7 +30,7 @@ public sealed class RenderingGapTests {
         return new(found.X, found.Y);
     }
 
-    private static string Svg(string source) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions());
+    private static string Svg(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions());
 
     // ----- class
 
@@ -133,7 +133,7 @@ public sealed class RenderingGapTests {
     [Fact]
     public void NodeDashArray_ScalesWithTheScene() {
         PixelScene scene = MermaidDiagram.Arrange("flowchart TD\nA\nstyle A stroke-dasharray:7 3", new PixelLayoutOptions { Theme = null });
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions { Scale = 2 });
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions { Scale = 2 });
         Assert.Contains("stroke-dasharray=\"14 6\"", svg);
     }
 
@@ -197,7 +197,7 @@ public sealed class RenderingGapTests {
         PixelCommand edge = Assert.Single(Scene(source).Commands, static command => command.Kind == PixelCommandKind.StrokeBezier);
         Assert.True(edge.Dotted);
         Assert.Contains($"stroke-dasharray=\"{expected}\"", Svg(source));
-        string scaled = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions { Scale = 2 });
+        string scaled = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions { Scale = 2 });
         Assert.Contains($"stroke-dasharray=\"{string.Join(' ', expected.Split(' ').Select(static length => int.Parse(length, System.Globalization.CultureInfo.InvariantCulture) * 2))}\"", scaled);
     }
 
@@ -495,7 +495,7 @@ public sealed class RenderingGapTests {
     }
 
     private static string[] SvgTexts(string source) =>
-        [.. System.Xml.Linq.XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions()))
+        [.. System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions()))
             .Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value)];
 
     [Fact]
@@ -545,7 +545,7 @@ public sealed class RenderingGapTests {
     [InlineData("packet\n0-15: \"Source\\nPort\"\n16-31: \"Dest\\\\nAddr\"", "Source|Port|Dest|Addr")]
     [InlineData("wardley-beta\ncomponent \"Cu\\np\" [0.5, 0.6]\nnote \"No\\\\nte\" [0.3, 0.3]", "Cu|p|No|te")]
     public void Mermaid13_LabelsBreakAtAWrittenLineBreak(string source, string lines) {
-        string[] texts = [.. System.Xml.Linq.XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions()))
+        string[] texts = [.. System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions()))
             .Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value)];
         Assert.All(lines.Split('|'), line => Assert.Contains(line, texts));
         Assert.DoesNotContain(texts, static text => text.Contains('\n') || text.Contains('\\'));
@@ -562,7 +562,7 @@ public sealed class RenderingGapTests {
     [InlineData("radar-beta\naxis A, B\ncurve c{1, 2}")]
     public void RadarWithFewerThanThreeAxes_IsDrawn(string source) {
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
-        Assert.DoesNotContain("NaN", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.DoesNotContain("NaN", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         Assert.NotEmpty(scene.Parts.Where(static part => part.Kind == ScenePartKind.Group));
     }
 
@@ -578,7 +578,7 @@ public sealed class RenderingGapTests {
     [InlineData("radar-beta\nticks 32")]
     public void RadarOptionsAndCurves_AreDrawnAsMermaidDrawsThem(string source) {
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null });
-        Assert.DoesNotContain("NaN", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.DoesNotContain("NaN", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -635,7 +635,7 @@ public sealed class RenderingGapTests {
     [InlineData("treemap\n\"s\"\n\"t\"\n  \"u\"\n  \"a\": 4\n\"b\": 2", new[] { "s", "t", "u" })]
     public void TreemapSectionWithNoItem_IsAnEmptySection(string source, string[] sections) {
         Assert.Equal(sections, Texts(source, ScenePartKind.Group));
-        Assert.DoesNotContain("NaN", SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions()), StringComparison.Ordinal);
+        Assert.DoesNotContain("NaN", FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions()), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -786,7 +786,7 @@ public sealed class RenderingGapTests {
     [InlineData("venn-beta\nset A", "#00ff00", 0x333333)]
     public void TitleAboveADrawing_HasMermaidsColour(string source, string authored = "#ff0000", int neutral = 0) {
         static string Ink(string source, DiagramTheme theme) {
-            XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
+            XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
             XElement title = svg.Descendants().Last(element => element.Name.LocalName is "text" or "tspan" && element.Value == "Zq");
             return title.AncestorsAndSelf().Select(element => (string?)element.Attribute("fill")).First(fill => fill is not null)!;
         }

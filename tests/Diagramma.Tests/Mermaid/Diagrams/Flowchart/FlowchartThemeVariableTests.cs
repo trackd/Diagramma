@@ -61,7 +61,7 @@ public sealed class FlowchartThemeVariableTests {
         Assert.DoesNotContain(styled.Descendants(), static e => (string?)e.Attribute("fill") == "#ffddee");
     }
 
-    private static XElement Draw(string source, bool classic) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
 
     private const string Neo = "---\nconfig:\n  theme: neo\n---\n";
@@ -103,7 +103,7 @@ public sealed class FlowchartThemeVariableTests {
         MermaidDocument document = context.Parse("---\nconfig:\n  theme: neo\n  themeVariables:\n    " + variable + "\n---\nflowchart LR\n  A\n");
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Equal(DiagnosticCode.ThemeVariableDropped, Assert.Single(document.Diagnostics.ToArray()).Code);
-        Assert.Contains("#0042eb", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains("#0042eb", FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
 
     /// <summary>An authored stroke wins, a class that sets no stroke keeps the gradient, and so do its dashes and its shadow.</summary>
@@ -149,12 +149,12 @@ public sealed class FlowchartThemeVariableTests {
         static PixelScene Scene(string variables) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "---\nconfig:\n  theme: neo\n  themeVariables:\n    dropShadow: none\n" + variables + "---\nflowchart LR\n  A[a wide enough label]\n",
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        static string Id(PixelScene scene) => (string)XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "linearGradient").Single().Attribute("id")!;
+        static string Id(PixelScene scene) => (string)XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(Svg + "linearGradient").Single().Attribute("id")!;
         PixelScene blue = Scene("");
         Assert.Equal(Id(blue), Id(Scene("")));
         Assert.NotEqual(Id(blue), Id(Scene("    gradientStart: '#00ff00'\n")));
 
-        XElement box = XDocument.Parse(SvgEncoder.EncodeToString(blue, new RasterOptions { Scale = 4 })).Descendants(Svg + "rect").Single(static e => e.Attribute("stroke") is not null);
+        XElement box = XDocument.Parse(FlatSvg.EncodeToString(blue, new RasterOptions { Scale = 4 })).Descendants(Svg + "rect").Single(static e => e.Attribute("stroke") is not null);
         float Number(string name) => float.Parse((string)box.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
         var raster = new RgbaRaster();
         blue.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake, Scale = 4 });
@@ -214,7 +214,7 @@ public sealed class FlowchartThemeVariableTests {
     public void UnpaintedNodeFill_ShowsTheGroupBehind(string value) {
         var scene = (PixelScene)MermaidDiagram.Arrange($"---\nconfig: {{\"themeVariables\": {{\"mainBkg\": \"{value}\"}}}}\n---\nflowchart LR\nsubgraph G\nA[Order]\nend",
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("fill-opacity=\"0\"", svg, StringComparison.Ordinal);
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });

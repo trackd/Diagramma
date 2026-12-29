@@ -19,7 +19,7 @@ public sealed class HostIconPaintTests {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver, ClassResolver = resolver,
         }));
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var icon = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");
         Assert.Equal("#a12345", (string?)icon.Attribute("fill"));
         float x = Number(icon, "x"), y = Number(icon, "y"), size = Number(icon, "font-size");
@@ -48,7 +48,7 @@ public sealed class HostIconPaintTests {
         var (min, max) = scene.PartBounds(ticket);
         Assert.Equal(ticket, scene.HitTest((min + max) / 2, 0));
         Assert.Contains("42", document.Text(scene.Parts[ticket].SourceSpan!.Value).ToString(), StringComparison.Ordinal);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var icon = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");
         // The icon square is one title line high, beside the title: the ticket starts where it ends.
         Assert.True(min.Y >= Number(icon, "y") + Number(icon, "font-size") / 2 - 0.05f);

@@ -30,7 +30,7 @@ public sealed class YamlPixelTests {
         var routes = scene.PartAreas.ToArray().Where(area => area.Line && document.Text(scene.Parts[area.Part].SourceSpan!.Value).StartsWith("*")).Select(area => area.Points!).ToArray();
         Assert.Equal([88, 258, 290], routes.Select(Length));
         Assert.Equal([4, 6, 6], routes.Select(points => points.Length));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(3, root.Descendants().Count(element => element.Attribute("stroke-dasharray") is not null));
 
         static int Length(Vector2[] points) {
@@ -98,7 +98,7 @@ public sealed class YamlPixelTests {
         var aliases = edges.Where(p => document.Text(p.SourceSpan!.Value).StartsWith("*")).ToArray();
         Assert.Equal(3, aliases.Length);
         Assert.Equal(2, aliases.Count(p => scene.Parts[p.To].Text == "root"));
-        var svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        var svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("stroke-dasharray", svg);
         var boxes = scene.PartAreas.ToArray().Where(a => !a.Line && scene.Parts[a.Part].From < 0).ToArray();
         var size = scene.GetSize();
@@ -181,7 +181,7 @@ public sealed class YamlPixelTests {
         Assert.Contains(scene.Parts, p => p.Text == "empty: [ ]");
         foreach (var edge in edges)
             Assert.StartsWith("- name:", document.Text(edge.SourceSpan!.Value).TrimStart().ToString());
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), e => e.Name.LocalName == "text" && e.Value == "Build");
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });

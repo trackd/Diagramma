@@ -14,7 +14,7 @@ public sealed class JourneyTaskTypographyTests {
     private static (PixelScene Scene, XElement Svg) Render(string source, bool modern, float size = 16) {
         var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Font = new LabelFont { Size = size } });
         Assert.NotNull(scene);
-        return (scene, XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!);
+        return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
     }
     private static XElement Text(XElement svg, string value) => Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
     private static float Number(XElement element, string key) => float.Parse(element.Attribute(key)!.Value, CultureInfo.InvariantCulture);

@@ -128,8 +128,8 @@ public sealed class FlowchartSyntaxRowTests {
         Assert.True(plain.UseMaxWidth);
         Assert.False(fixedWidth.UseMaxWidth);
         Assert.Equal(plain.GetSize(), fixedWidth.GetSize());
-        Assert.Contains("max-width", SvgEncoder.EncodeToString(plain, new RasterOptions()));
-        Assert.DoesNotContain("max-width", SvgEncoder.EncodeToString(fixedWidth, new RasterOptions()));
+        Assert.Contains("max-width", FlatSvg.EncodeToString(plain, new RasterOptions()));
+        Assert.DoesNotContain("max-width", FlatSvg.EncodeToString(fixedWidth, new RasterOptions()));
     }
 
     private static Vector2 Center(PixelScene scene, string id) {
@@ -138,6 +138,6 @@ public sealed class FlowchartSyntaxRowTests {
     }
     private static PixelScene Arrange(string source) =>
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
-    private static XElement Xml(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+    private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     private static XElement Draw(string source) => Xml(Arrange(source));
 }

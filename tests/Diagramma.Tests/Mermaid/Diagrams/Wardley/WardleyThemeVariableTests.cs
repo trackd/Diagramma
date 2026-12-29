@@ -145,13 +145,13 @@ public sealed class WardleyThemeVariableTests {
     /// <summary>A dark theme fills the glyphs and the annotations from mainBkg and draws trends #ff6b6b (theme/table.ts families).</summary>
     [Fact]
     public void DarkTheme_FillsFromMainBkg() {
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
             MermaidDiagram.Arrange(Body, new PixelLayoutOptions { Theme = DiagramTheme.ClassicDark })), new RasterOptions())).Root!;
         Assert.Contains(svg.Descendants(Svg + "circle"), static e => (string?)e.Attribute("fill") == "#1f2020");
         Assert.Contains(svg.Descendants(Svg + "circle"), static e => (string?)e.Attribute("stroke") == "#d3d3d3");
         Assert.Contains(svg.Descendants(), static e => (string?)e.Attribute("stroke") == "#ff6b6b");
     }
 
-    private static XElement Draw(string source, bool classic) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
 }

@@ -112,7 +112,7 @@ public sealed class ModernDarkThemeTests {
         Assert.Contains(root.Descendants(Svg + "rect"), rect => (string?)rect.Attribute("fill") == "#173339");
     }
 
-    private static string Render(string source, DiagramTheme theme) => SvgEncoder.EncodeToString(
+    private static string Render(string source, DiagramTheme theme) => FlatSvg.EncodeToString(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme, AvailableWidth = 800 }), new RasterOptions());
 
     private static double Contrast(int first, int second) {

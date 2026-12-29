@@ -167,7 +167,7 @@ public sealed class ConfigGapKeyTests {
         Assert.NotNull(MermaidDiagram.Arrange(known, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Equal(known.Diagnostics.ToArray().Length + 1, document.Diagnostics.ToArray().Length);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Warning && document.Text(diagnostic.Span).Contains("wobbly", StringComparison.Ordinal));
-        Assert.Equal(Drawn("%%{init:{\"eventmodeling\":{\"curve\":\"rounded\"}}}%%\n" + Frames), new ImageRenderer().RenderSvg(scene));
+        Assert.Equal(Drawn("%%{init:{\"eventmodeling\":{\"curve\":\"rounded\"}}}%%\n" + Frames), FlatSvg.Of(new ImageRenderer().RenderSvg(scene)));
     }
 
     private const string Rule = "railroad-beta\nlist = sequence(terminal(\"[\"), optional(nonterminal(\"item\")), terminal(\"]\"));";
@@ -191,7 +191,7 @@ public sealed class ConfigGapKeyTests {
         var document = context.Parse("%%{init:{\"railroad\":{\"fontSize\":-3,\"fontFamily\":\"a;b{\"}}}%%\n" + Rule);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Equal(2, document.Diagnostics.ToArray().Length);
-        Assert.Equal(Svg(Rule), new ImageRenderer().RenderSvg(scene));
+        Assert.Equal(Svg(Rule), FlatSvg.Of(new ImageRenderer().RenderSvg(scene)));
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public sealed class ConfigGapKeyTests {
     private static string Drawn(string source) {
         using var context = new MermaidParserContext();
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        return new ImageRenderer().RenderSvg(scene);
+        return FlatSvg.Of(new ImageRenderer().RenderSvg(scene));
     }
 
     /// <summary>The drawing's size, from its SVG's viewBox as Mermaid's is read.</summary>
@@ -269,7 +269,7 @@ public sealed class ConfigGapKeyTests {
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Empty(document.Diagnostics.ToArray());
-        return new ImageRenderer().RenderSvg(scene);
+        return FlatSvg.Of(new ImageRenderer().RenderSvg(scene));
     }
 
     /// <summary>How many lines of text the drawing sets for a label's words.</summary>

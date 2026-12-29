@@ -56,6 +56,6 @@ public sealed class ModernLightThemeTests {
         .SelectMany(static element => new[] { (string?)element.Attribute("fill"), (string?)element.Attribute("stroke") })
         .OfType<string>().Distinct().Order(StringComparer.Ordinal)];
 
-    private static string Render(string source) => SvgEncoder.EncodeToString(
+    private static string Render(string source) => FlatSvg.EncodeToString(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 800 }), new RasterOptions());
 }

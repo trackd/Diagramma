@@ -214,7 +214,7 @@ public sealed class C4FontSizeTests {
         var document = context.Parse(Init("\"systemFontSize\":32,\"boundaryFontSize\":24,\"messageFontSize\":24"));
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         var message = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Calls");
         Assert.Equal("32", (string?)target.Attribute("font-size"));
@@ -245,7 +245,7 @@ public sealed class C4FontSizeTests {
         var face = new HostFace();
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, Font = new LabelFont { Face = face } });
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var target = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         Assert.Equal("C4Host", (string?)target.Attribute("font-family"));
         Assert.Equal("32", (string?)target.Attribute("font-size"));

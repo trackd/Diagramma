@@ -79,8 +79,8 @@ public sealed class AgentflowContractTests {
         PixelScene wrapped = Arrange("%%{init: {'agentflow': {'wrappingWidth': 40}}}%%\n" + body);
         Assert.True(wrapped.GetSize().Height > baseline.GetSize().Height);
         PixelScene fixedWidth = Arrange("%%{init: {'agentflow': {'useMaxWidth': false}}}%%\n" + body);
-        XElement fluid = XDocument.Parse(SvgEncoder.EncodeToString(baseline, new RasterOptions())).Root!;
-        XElement fixedRoot = XDocument.Parse(SvgEncoder.EncodeToString(fixedWidth, new RasterOptions())).Root!;
+        XElement fluid = XDocument.Parse(FlatSvg.EncodeToString(baseline, new RasterOptions())).Root!;
+        XElement fixedRoot = XDocument.Parse(FlatSvg.EncodeToString(fixedWidth, new RasterOptions())).Root!;
         Assert.Equal("100%", (string?)fluid.Attribute("width"));
         Assert.NotEqual("100%", (string?)fixedRoot.Attribute("width"));
     }
@@ -166,9 +166,9 @@ public sealed class AgentflowContractTests {
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.Equal(collapsed, SvgEncoder.EncodeToString(scene, new RasterOptions()).Contains("#123456", StringComparison.Ordinal));
+        Assert.Equal(collapsed, FlatSvg.EncodeToString(scene, new RasterOptions()).Contains("#123456", StringComparison.Ordinal));
         PixelScene disabled = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { UseSourceTheme = false }));
-        Assert.DoesNotContain("#123456", SvgEncoder.EncodeToString(disabled, new RasterOptions()));
+        Assert.DoesNotContain("#123456", FlatSvg.EncodeToString(disabled, new RasterOptions()));
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public sealed class AgentflowContractTests {
     [InlineData("'flowContainerStroke': '#123456'", "style work stroke:#abcdef", "#abcdef")]
     public void Theme_ExplicitContainerStrokeAndNodeStyleHavePrecedence(string variables, string style, string expected) {
         PixelScene scene = Arrange("%%{init: {'agentflow': {'theme': 'redux'}, 'themeVariables': {" + variables + "}}}%%\nagentflow-beta\nflow work[Work]@{ view: collapsed }\nA\nend\n" + style);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace svg = "http://www.w3.org/2000/svg";
         Assert.Contains(root.Descendants(svg + (style.Length > 0 ? "rect" : "path")).Concat(root.Descendants(svg + "polyline")).Concat(root.Descendants(svg + "line")), element => (string?)element.Attribute("stroke") == expected);
     }
@@ -327,7 +327,7 @@ public sealed class AgentflowContractTests {
     [InlineData("---\nconfig:\n  agentflow:\n    nodeSpacing: 0\n---\nagentflow TB\n  a --> b & c\n  b --> d\n  c --> d", 316, 255, "83 8 150 46.1;8 104.1 150 46.1;158 104.1 150 46.1;83 200.2 150 46.1")]
     [InlineData("---\nconfig:\n  agentflow:\n    rankSpacing: 0\n---\nagentflow TB\n  a --> b & c\n  b --> d\n  c --> d", 366, 227, "108 8 150 46.1;8 90.1 150 46.1;208 90.1 150 46.1;108 172.2 150 46.1")]
     public void Geometry_ViewAndNodeBoxesAreMermaid13s(string source, int width, int height, string boxes) {
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(Arrange(source), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(Arrange(source), new RasterOptions())).Root!;
         Assert.Equal($"0 0 {width} {height}", (string?)root.Attribute("viewBox"));
         Assert.Equal(source.Contains("useMaxWidth: false", StringComparison.Ordinal) ? width.ToString(System.Globalization.CultureInfo.InvariantCulture) : "100%",
             (string?)root.Attribute("width"));
@@ -346,7 +346,7 @@ public sealed class AgentflowContractTests {
     [InlineData("---\nconfig:\n  flowchart:\n    wrappingWidth: 300\n---\nflowchart TD\nA -->|LABEL| B\nC[LABEL]", 563, 235)]
     public void LongLabels_WrapWhereMermaid13Does(string source, int width, int height) {
         const string label = "A label long enough that it has to wrap somewhere, or run past the box it was written for";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(Arrange(source.Replace("LABEL", label, StringComparison.Ordinal)), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(Arrange(source.Replace("LABEL", label, StringComparison.Ordinal)), new RasterOptions())).Root!;
         Assert.Equal($"0 0 {width} {height}", (string?)root.Attribute("viewBox"));
     }
 
@@ -357,7 +357,7 @@ public sealed class AgentflowContractTests {
     [InlineData("config:\n  agentflow:\n    titleTopMargin: 60\n    diagramPadding: 30\n", 210, 310)]
     public void Title_SitsItsMarginAboveTheDrawingAsMermaid13(string config, int width, int height) {
         string source = "---\ntitle: A flow title\n" + config + "---\nagentflow TB\n  a[\"Alpha\"] --> b[\"Beta\"]\n";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(Arrange(source), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(Arrange(source), new RasterOptions())).Root!;
         Assert.Equal($"0 0 {width} {height}", (string?)root.Attribute("viewBox"));
         XElement title = root.Descendants().Single(static element => element.Name.LocalName == "text" && element.Value == "A flow title");
         Assert.Equal("18", (string?)title.Attribute("font-size"));
@@ -366,7 +366,7 @@ public sealed class AgentflowContractTests {
 
     [Fact]
     public void Accessibility_TitleAndDescriptionReachTheSvg() {
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(Arrange("agentflow TB\n  accTitle: The title\n  accDescr: The description\n  a --> b\n"), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(Arrange("agentflow TB\n  accTitle: The title\n  accDescr: The description\n  a --> b\n"), new RasterOptions())).Root!;
         Assert.Equal("The title", root.Elements().Single(static element => element.Name.LocalName == "title").Value);
         Assert.Equal("The description", root.Elements().Single(static element => element.Name.LocalName == "desc").Value);
         Assert.Equal("0 0 166 159", (string?)root.Attribute("viewBox"));

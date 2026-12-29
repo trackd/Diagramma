@@ -202,7 +202,7 @@ public sealed class TimelineThemeVariableTests {
 
     private static float Number(XElement e, string name) => float.Parse((string)e.Attribute(name)!, CultureInfo.InvariantCulture);
 
-    private static XElement Draw(string source, DiagramTheme theme) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, DiagramTheme theme) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme })), new RasterOptions())).Root!;
 
     private static int Graded(XElement svg) => svg.Descendants().Count(static e => ((string?)e.Attribute("stroke"))?.StartsWith("url(#", StringComparison.Ordinal) == true);

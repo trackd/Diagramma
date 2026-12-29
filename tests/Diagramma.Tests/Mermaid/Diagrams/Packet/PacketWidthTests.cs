@@ -111,7 +111,7 @@ public sealed class PacketWidthTests {
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
         var natural = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { AvailableWidth = explicitWidth ? 200 : 8192 }));
-        Assert.Equal(SvgEncoder.EncodeToString(natural, new RasterOptions()), SvgEncoder.EncodeToString(hinted, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(natural, new RasterOptions()), FlatSvg.EncodeToString(hinted, new RasterOptions()));
         Assert.Equal(natural.Parts.Select(part => part.SourceSpan), hinted.Parts.Select(part => part.SourceSpan));
     }
 
@@ -168,7 +168,7 @@ public sealed class PacketWidthTests {
     /// <summary>A label with an emoji, which a reader's font may draw wider than it is measured, is held at the middle of its field.</summary>
     [Fact]
     public void EmojiLabels_AreAnchoredInTheMiddleOfTheirField() {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("packet\n0-7: \"a\U0001F600b\"\n8-15: \"ab\"", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("packet\n0-7: \"a\U0001F600b\"\n8-15: \"ab\"", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         Assert.Contains(System.Xml.Linq.XDocument.Parse(svg).Descendants(), element => element.Value == "a\U0001F600b" && element.Attribute("text-anchor")?.Value == "middle");
     }
 }

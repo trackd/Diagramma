@@ -424,7 +424,7 @@ public sealed class TreemapTests {
     [InlineData("default", "treemap\ntitle My budget\n\"A\"\n  \"x\": 10\n  \"y\": 20", 998, 429)]
     public void View_TakesInHalfTheOuterOutline(string theme, string source, float width, float height) {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"---\nconfig:\n  theme: {theme}\n---\n{source}", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        string[] view = ((string)System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox")!).Split(' ');
+        string[] view = ((string)System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox")!).Split(' ');
         Assert.Equal(width, float.Parse(view[2], System.Globalization.CultureInfo.InvariantCulture), 1f);
         Assert.Equal(height, float.Parse(view[3], System.Globalization.CultureInfo.InvariantCulture), 1f);
     }
@@ -439,7 +439,7 @@ public sealed class TreemapTests {
     public void ALeafsAuthoredSize_IsInWholePixels(string size, string drawn) {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("treemap-beta\n\"A\"\n  \"leaf\": 10:::big\n  \"other\": 20\nclassDef big font-size:" + size,
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        Assert.Matches("font-size=\"" + drawn + "\"[^>]*>leaf<", Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Matches("font-size=\"" + drawn + "\"[^>]*>leaf<", FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
 
     /// <summary>In a leaf narrowed to its page the value stays inside the border, and at 8 px or more where the leaf has the room.</summary>
@@ -449,7 +449,7 @@ public sealed class TreemapTests {
     public void NarrowLeaf_KeepsItsValueReadableInside(string source) {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 300 }));
         System.Xml.Linq.XNamespace ns = "http://www.w3.org/2000/svg";
-        var root = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        var root = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         static float Value(System.Xml.Linq.XElement element, string name) => float.Parse((string?)element.Attribute(name) ?? "0", System.Globalization.CultureInfo.InvariantCulture);
         var boxes = root.Descendants(ns + "rect").Where(static rect => ((string?)rect.Attribute("width"))?.EndsWith('%') != true).ToArray();
         Assert.All(root.Descendants(ns + "text"), text => {

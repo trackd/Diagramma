@@ -7,7 +7,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams;
 public sealed class ClusterTitleInkTests {
     private static string? Ink(string source, DiagramTheme theme) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
-        return (string?)Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Descendants(),
+        return (string?)Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants(),
             static element => element.Name.LocalName == "text" && element.Value == "Title").Attribute("fill");
     }
 
@@ -81,7 +81,7 @@ public sealed class ClusterTitleInkTests {
     public void OnlyTheClassBoxItselfTakesTheInkOfItsFill() {
         const string source = "classDiagram\nnamespace Space {\nclass Title\n}\nTitle --> Other : uses\nTitle ()-- Socket\nnote for Title \"A note\"\nstyle Title fill:#222244";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        Assert.Equal(["Title"], XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
+        Assert.Equal(["Title"], XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
             .Where(static element => element.Name.LocalName == "text" && (string?)element.Attribute("fill") == "#ffffff").Select(static element => element.Value));
     }
 
@@ -94,7 +94,7 @@ public sealed class ClusterTitleInkTests {
 
     private static string[] Inks(string source, DiagramTheme theme) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
-        return [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
+        return [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
             .Where(static element => element.Name.LocalName == "text").Select(static element => (string)element.Attribute("fill")!).Distinct()];
     }
 }

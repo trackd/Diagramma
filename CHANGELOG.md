@@ -9,6 +9,7 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - All diagram types of Mermaid 13.0.0, with the same meaning as there: elements, texts, links, grouping, order, values, styling, and which sources
   are valid. The types that are new in Mermaid 13 are previews. [Diagram types](docs/guide/diagram-types.md) lists them and what differs on purpose.
 - Output as SVG, PNG, terminal images (sixel, kitty, iTerm2) and terminal text (Unicode or ASCII).
+  In an SVG, a run of shapes or labels with the same paint or font has it from the `<g>` around them, so read inherited (computed) values, not an element's own attributes.
 - Mermaid 13's themes and layouts (layered, swimlane, compass, tidy-tree and grid), its configuration, and its front matter and directives.
 - Builders that make flowchart, sequence, class, state, entity relationship, Gantt, pie and XY diagrams from C#.
 - Charts of your own data without Mermaid: lines, areas, bars, steps, points, histograms and pies, with updates, live histories and hit testing

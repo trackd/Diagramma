@@ -67,7 +67,7 @@ public sealed class PlainLabelTagTests {
 
     private readonly record struct Run(string Value, bool Bold, bool Italic, float Size);
 
-    private static Run[] Runs(PixelScene scene) => [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
+    private static Run[] Runs(PixelScene scene) => [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()
         .Where(static element => element.Name.LocalName == "text")
         .Select(static text => new Run(text.Value, text.Attribute("font-weight")?.Value == "bold", text.Attribute("font-style")?.Value == "italic",
             float.Parse(text.Attribute("font-size")!.Value, CultureInfo.InvariantCulture)))];

@@ -12,7 +12,7 @@ public sealed class JourneyLegacyOptionTests {
         var document = context.Parse(source);
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        return (scene, SvgEncoder.EncodeToString(scene,new RasterOptions()),document);
+        return (scene, FlatSvg.EncodeToString(scene,new RasterOptions()),document);
     }
     private static byte[] RasterHash(PixelScene scene) {
         var raster = new RgbaRaster();

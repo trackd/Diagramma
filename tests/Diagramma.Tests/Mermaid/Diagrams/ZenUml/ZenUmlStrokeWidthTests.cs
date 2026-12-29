@@ -27,7 +27,7 @@ public sealed class ZenUmlStrokeWidthTests {
     public void ClassicFigureGlyph_RemainsVisibleWithoutACardBorder(string kind) {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":0}}}%%\nzenuml\n@" + kind + " Client"));
-        var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(root.Descendants(), element => element.Name.LocalName is "circle" or "ellipse"
             && element.Attribute("stroke-width") is { } width && (float)width > 0);
     }
@@ -44,7 +44,7 @@ public sealed class ZenUmlStrokeWidthTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
             for (int retry = 0; retry < 2; retry++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
-                var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+                var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
                 // The first outline is the frame around the drawing.
                 var border = Assert.Single(root.Descendants().Where(element => element.Name.LocalName == "rect" && element.Attribute("stroke") is not null).Skip(1));
                 Assert.Equal(expected, (float)border.Attribute("stroke-width")!);
@@ -106,7 +106,7 @@ public sealed class ZenUmlStrokeWidthTests {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "%%{init:{\"themeVariables\":{\"zenumlActorStrokeWidth\":4}}}%%\nzenuml\n@Actor Client",
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var strokes = root.Descendants().Where(element => element.Attribute("stroke-width") is not null).ToArray();
         Assert.Contains(strokes, element => element.Name.LocalName == "rect" && (float)element.Attribute("stroke-width")! == 4);
         Assert.Contains(strokes, element => element.Name.LocalName != "rect" && (float)element.Attribute("stroke-width")! == 1);
@@ -116,7 +116,7 @@ public sealed class ZenUmlStrokeWidthTests {
     [Fact]
     public void Lines_AreAsWideAsMermaids() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("zenuml\ntitle T\n@Actor A\nA->B: hi\nB.run() { if (x) { C.go() } }", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(["1", "1.25"], root.Descendants().Select(static element => (string?)element.Attribute("stroke-width")).OfType<string>().Distinct().Order(StringComparer.Ordinal));
     }
 }

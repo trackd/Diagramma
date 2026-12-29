@@ -32,13 +32,13 @@ public sealed partial class SvgArcTests {
         sink.BeginFrame(new GeometryFrame(400, 400, -1, false));
         draw(ref sink);
         sink.EndFrame();
-        return XDocument.Parse(Encoding.UTF8.GetString(buffer.Span)).Root!;
+        return XDocument.Parse(FlatSvg.Of(Encoding.UTF8.GetString(buffer.Span))).Root!;
     }
 
     private static string[] Paths(XElement root) => [.. root.Descendants(Svg + "path").Select(static path => path.Attribute("d")!.Value)];
 
     private static string[] Paths(string source, DiagramTheme? theme = null) =>
-        Paths(XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!);
+        Paths(XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!);
 
     /// <summary>No arc command of the path ends where it starts: a browser leaves such an arc out.</summary>
     private static void AssertDrawable(string d) {
@@ -89,7 +89,7 @@ public sealed partial class SvgArcTests {
     [InlineData("pie\n\"All\" : 5\n\"None\" : 0")]
     public void AOneSlicePie_HasAnOutlineABrowserDraws(string source) {
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
-            XElement root = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
             string[] outlines = [.. Paths(root).Where(static d => !d.EndsWith('Z'))];
             Assert.All(outlines, AssertDrawable);
             // The slice's whole circle, as two half turns or as a circle element.
@@ -107,7 +107,7 @@ public sealed partial class SvgArcTests {
     [InlineData("C4Context\nSystemDb(db, \"Store\", \"Keeps it\")\nSystemQueue(q, \"Queue\", \"Holds it\")", 2)]
     public void ACylinder_IsWrittenAsItsCapsArcs(string source, int cylinders) {
         foreach (DiagramTheme? theme in new[] { null, DiagramTheme.Mermaid13 }) {
-            XElement root = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
             // Two caps of the same radii, a side between them, and closed: fill and outline, on one element or two.
             string[] tubes = [.. Paths(root).Where(static d => Tube().IsMatch(d))];
             Assert.InRange(tubes.Length, cylinders, 2 * cylinders);
@@ -159,13 +159,13 @@ public sealed partial class SvgArcTests {
         aroundPlain.Include(plain, new(7.25f, 3));
         Assert.Equal(renderer.RenderPng(aroundPlain.Build(230, 180)), renderer.RenderPng(around.Build(230, 180)));
         // The arcs go with it, and their end points move as the drawing does.
-        string moved = SvgEncoder.EncodeToString(around.Build(230, 180), new RasterOptions());
+        string moved = FlatSvg.EncodeToString(around.Build(230, 180), new RasterOptions());
         Assert.Contains("<path d=\"M47.75,", moved, StringComparison.Ordinal);
         Assert.Contains(" A60,", moved, StringComparison.Ordinal);
         Assert.Contains(" A61.5,61.5 0 0 1 45.75,83 A61.5,61.5 0 0 1 168.75,83 Z", moved, StringComparison.Ordinal);
         Assert.DoesNotContain("<polygon", moved, StringComparison.Ordinal);
         // At another scale the radii are that scale's.
-        Assert.Contains(" A123,123 0 0 1 ", SvgEncoder.EncodeToString(arcs.Build(220, 170), new RasterOptions { Scale = 2 }), StringComparison.Ordinal);
+        Assert.Contains(" A123,123 0 0 1 ", FlatSvg.EncodeToString(arcs.Build(220, 170), new RasterOptions { Scale = 2 }), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public sealed partial class SvgArcTests {
             var scene = new PixelSceneBuilder();
             scene.FillPolygon(corners, arcs, new RgbaColor(0x336699));
             scene.StrokePolygon(corners, arcs, new RgbaColor(0), 1);
-            XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene.Build(70, 70), new RasterOptions())).Root!;
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene.Build(70, 70), new RasterOptions())).Root!;
             Assert.Equal(2, root.Descendants(Svg + "polygon").Count());
             Assert.Empty(root.Descendants(Svg + "path"));
         }

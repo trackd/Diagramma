@@ -13,7 +13,7 @@ public sealed class ZenUmlThemeTests {
     public void ActorRadius_HonorsSourceCornersIncludingSquareReset(int radius) {
         string source = "%%{init:{\"themeVariables\":{\"zenumlActorRadius\":" + radius + "}}}%%\nzenuml\nApi";
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source));
-        var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         // The first outline is the frame around the drawing, with Mermaid 13's 4 px corners.
         var borders = root.Descendants().Where(element => element.Name.LocalName == "rect" && element.Attribute("stroke") is not null).Skip(1).ToArray();
         Assert.NotEmpty(borders);
@@ -31,7 +31,7 @@ public sealed class ZenUmlThemeTests {
         Assert.True(bandMax.Y - bandMin.Y > classicMax.Y - classicMin.Y);
         Assert.Equal((classic.Parts[0].Kind, classic.Parts[0].Id, classic.Parts[0].Text),
             (banded.Parts[0].Kind, banded.Parts[0].Id, banded.Parts[0].Text));
-        Assert.Contains("<rect", SvgEncoder.EncodeToString(banded, new RasterOptions()), StringComparison.Ordinal);
+        Assert.Contains("<rect", FlatSvg.EncodeToString(banded, new RasterOptions()), StringComparison.Ordinal);
         // The band stands left of the name: 80 + 4 px high, and 80 + 4 px wider than a header of the name alone; 0 is the 24 px icon.
         Assert.Equal((84, 40), (bandMax.Y - bandMin.Y, classicMax.Y - classicMin.Y));
         Assert.True(bandMax.X - bandMin.X > classicMax.X - classicMin.X + 40);
@@ -46,7 +46,7 @@ public sealed class ZenUmlThemeTests {
     [InlineData("zenuml\nA.x()", 8.5f, true)]
     public void Headers_AreMermaid13sBoxesWithTheIconLeftOfTheName(string source, float top, bool icon) {
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
         XElement[] boxes = [.. root.Descendants().Where(static e => e.Name.LocalName == "rect" && (string?)e.Attribute("rx") == "3.5" && e.Attribute("stroke") is not null)];
         Assert.Equal(2, boxes.Length);
@@ -99,7 +99,7 @@ public sealed class ZenUmlThemeTests {
         foreach (var participant in document.Descendants<ZenUmlParticipant>())
             if (participant.IsCanonical)
                 Assert.Equal(authored, document.Text(participant.ColorSpan).ToString());
-        Assert.Equal(drawn, SvgEncoder.EncodeToString(scene, new RasterOptions()).Contains(paint, StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(drawn, FlatSvg.EncodeToString(scene, new RasterOptions()).Contains(paint, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class ZenUmlThemeTests {
     [InlineData("zenumlMessageTextColor", null, "#123456")]
     public void SequenceColor_PaintsTheNumbersOfMessagesAndNotTheirText(string variable, string? number, string? text) {
         const string source = "zenuml\nClient->Api.read() {\nif(ready) {\nStore.load()\n}\n}";
-        static string? Fill(PixelScene scene, Func<string, bool> value) => (string?)XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!
+        static string? Fill(PixelScene scene, Func<string, bool> value) => (string?)XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!
             .Descendants().First(element => element.Name.LocalName == "text" && value(element.Value)).Attribute("fill");
         foreach (DiagramTheme theme in (DiagramTheme[])[DiagramTheme.Classic, DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark]) {
             var options = new PixelLayoutOptions { Theme = theme };
@@ -150,7 +150,7 @@ public sealed class ZenUmlThemeTests {
 
     private static XElement[] Labels(string source, out PixelScene scene, DiagramTheme? theme = null, float? width = null) {
         scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme ?? DiagramTheme.Mermaid13, AvailableWidth = width });
-        return [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Descendants().Where(static element => element.Name.LocalName == "text")];
+        return [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants().Where(static element => element.Name.LocalName == "text")];
     }
 
     private const string Guards = "zenuml\nClient->Api.read() {\nif(ready) {\nStore.a()\n} else if(\"the store has not been asked for anything yet\") {\nwhile(open) {\nStore.b()\n}\n} else {\nStore.c()\n}\ntry {\nStore.d()\n} catch(Error) {\nStore.e()\n}\n}";
@@ -174,7 +174,7 @@ public sealed class ZenUmlThemeTests {
     public void NumberBadges_StandBehindNumbersOnly() {
         int Badges(string source, out PixelScene scene) {
             Labels(source, out scene);
-            return XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Descendants().Count(static element => (string?)element.Attribute("fill") == "#123456" && element.Name.LocalName != "text");
+            return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants().Count(static element => (string?)element.Attribute("fill") == "#123456" && element.Name.LocalName != "text");
         }
         const string color = "'themeVariables':{'zenumlSequenceColor':'#123456'}";
         string source = Guards + "\nref(\"Other\", Api)";
@@ -201,7 +201,7 @@ public sealed class ZenUmlThemeTests {
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
         Assert.False(document.HasErrors);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("#123456", svg, StringComparison.OrdinalIgnoreCase);
         Assert.All(scene.Parts, part => Assert.InRange(part.SourceSpan!.Value.End, 0, source.Length));
     }
@@ -213,7 +213,7 @@ public sealed class ZenUmlThemeTests {
         var document = context.Parse(source);
         Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { UseSourceTheme = false }, null, out var drawing, out var size));
         Assert.Contains(drawing.Labels, label => label.Value == "1");
-        string svg = SvgEncoder.EncodeToString(drawing.Build(size.X, size.Y), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(drawing.Build(size.X, size.Y), new RasterOptions());
         Assert.DoesNotContain("#123456", svg, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -264,7 +264,7 @@ public sealed class ZenUmlThemeTests {
 
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
-        return SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
+        return FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
     }
 
     public enum ThemeRole { Lifeline, FrameBorder, DividerBorder, ActivationBorder }

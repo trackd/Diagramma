@@ -50,7 +50,7 @@ public sealed class SequenceImplicitHeaderPackingTests {
         var narrow = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { AvailableWidth = 600 }));
         Assert.True(narrow.GetSize().Width < baseline.GetSize().Width);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(narrow, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(narrow, new RasterOptions()));
         float width = narrow.GetSize().Width;
         foreach (var text in svg.Descendants().Where(element => element.Name.LocalName == "text"))
             Assert.True(float.Parse(text.Attribute("font-size")!.Value, CultureInfo.InvariantCulture) * MathF.Min(1, 300 / width) >= 8, $"Width {width}; text {text.Value}; font {text.Attribute("font-size")!.Value}");
@@ -69,8 +69,8 @@ public sealed class SequenceImplicitHeaderPackingTests {
     public void AuthoredSpacing_DisablesImplicitPacking(string property, int value) {
         string source = $"%%{{init:{{\"sequence\":{{\"{property}\":{value}}}}}}}%%\n" + Source;
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = 300 };
-        Assert.Equal(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions()),
-            SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, options with { AvailableWidth = 600 }), new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions()),
+            FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options with { AvailableWidth = 600 }), new RasterOptions()));
     }
 
     [Fact]

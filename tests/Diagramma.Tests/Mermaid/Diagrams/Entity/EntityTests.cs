@@ -9,7 +9,7 @@ public sealed class EntityTests {
     [InlineData("erDiagram\nA ||--|| B : relates")]
     [InlineData("classDiagram\nclass A\nclass B\nA --> B")]
     public void Mermaid13_ClassAndEntityBoxesHaveDropShadows(string source) {
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(Render(DiagramTheme.Mermaid13)).Root!;
         // Mermaid 13's filter on each box's outline, with no drawn shadow beside it.
@@ -33,7 +33,7 @@ public sealed class EntityTests {
         string source = (offset > 0 ? $"---\nconfig:\n  themeVariables:\n    erZeroOrMoreCircleOffset: {offset}\n---\n" : "") +
             $"erDiagram\ndirection {direction}\n" + "A ||--o{ X : a\nB ||--o{ X : b\nC ||--o{ X : c\nX }o--|| D : d\nX }o--|| E : e";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 });
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace ns = "http://www.w3.org/2000/svg";
         // Every curve as the chord between its ends.
         var lines = root.Descendants(ns + "path").Select(static path => Points((string)path.Attribute("d")!)).Where(static points => points.Count > 1).ToArray();
@@ -66,7 +66,7 @@ public sealed class EntityTests {
               N0 ||--o{ N4 : ""
               N4 }o--|| N5["SQL"] : "yes"
             """, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace ns = "http://www.w3.org/2000/svg";
         var lines = root.Descendants(ns + "path").Select(static path => Points((string)path.Attribute("d")!)).Where(static points => points.Count > 1).ToArray();
         XElement[] circles = [.. root.Descendants(ns + "circle").Where(static circle => (string?)circle.Attribute("fill") == "none")];
@@ -102,7 +102,7 @@ public sealed class EntityTests {
     public void Mermaid13_SharedEntityMarkersRemainSeparate(int? width) {
         const string source = "erDiagram\nA ||--o| B : optional\nA ||--|{ C : required\nA ||--o{ D : several";
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source,
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source,
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width }), new RasterOptions())).Root!;
         XElement top = Assert.Single(root.Descendants(ns + "rect"), rect => (string?)rect.Attribute("stroke") == "#e879f9");
         float bottom = (float)top.Attribute("y")! + (float)top.Attribute("height")!;
@@ -117,7 +117,7 @@ public sealed class EntityTests {
     [Fact]
     public void Mermaid13_ColorsEntitiesAndDrawsAttributeGridRespectingStyles() {
         const string source = "erDiagram\nA {\nint id PK\nstring name\n}\nA ||--o{ B : has\nstyle B fill:#123456,stroke:#654321";
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         string modern = Render(DiagramTheme.Mermaid13);
         Assert.Contains("fill=\"#fdf4ff\"", modern);
         Assert.Contains("stroke=\"#e879f9\"", modern);
@@ -133,7 +133,7 @@ public sealed class EntityTests {
     public void Mermaid13_EntityGeometryMatchesReferenceDefaults() {
         const string source = "erDiagram\nCUSTOMER {\nint id PK\nstring name\n}\nCUSTOMER ||--o{ ORDER : places";
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement Render(string input, PixelLayoutOptions options) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(input, options), new RasterOptions())).Root!;
+        XElement Render(string input, PixelLayoutOptions options) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(input, options), new RasterOptions())).Root!;
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
         XElement root = Render(source, options);
         Assert.Equal("218", root.Attribute("width")!.Value);
@@ -256,7 +256,7 @@ public sealed class EntityTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         return ((string?)svg.Attribute("viewBox"), svg, [.. document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)]);
     }
 
@@ -425,7 +425,7 @@ public sealed class EntityTests {
     public void EmptySubgraph_IsFramedAsOneBesideAnEntity() {
         static string Frame(string source) {
             PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-            string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+            string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
             XElement frame = XDocument.Parse(svg).Descendants().First(static element => element.Name.LocalName == "rect" && (string?)element.Attribute("width") != "100%");
             return $"{(string?)frame.Attribute("width")}x{(string?)frame.Attribute("height")}{(svg.Contains("filter", StringComparison.Ordinal) ? " shadow" : "")}";
         }
@@ -441,7 +441,7 @@ public sealed class EntityTests {
     [InlineData("abcdefghijklmnop€£abcdefghijk", new[] { "abcdefghijklmnop€", "£abcdefghijk" })]
     public void NamesWithoutSpaces_BreakAfterPunctuation(string name, string[] lines) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange($"erDiagram\n  \"{name}\"", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(lines, root.Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value));
     }
 }

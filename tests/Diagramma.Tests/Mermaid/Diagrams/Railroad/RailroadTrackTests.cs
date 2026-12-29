@@ -49,7 +49,7 @@ public sealed class RailroadTrackTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {theme}\n---\nrailroad-ebnf-beta\na = \"x\" ;");
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        Assert.Contains($"fill=\"{colour}\">x</text>", Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.Contains($"fill=\"{colour}\">x</text>", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
     // A terminal's and a nonterminal's fill and stroke as 13.0.0 resolves them (diagram-railroad theme/table.ts).
@@ -61,7 +61,7 @@ public sealed class RailroadTrackTests {
     [InlineData("neo", "#ffffde", "#b3b3b3", "#ffffff", "#b3b3b3")]
     [InlineData("neo-dark", "#584343", "#6c6d6d", "#2a2020", "#cccccc")]
     public void NamedThemes_PaintTheirTerminals(string theme, string fill, string stroke, string nonTerminalFill, string nonTerminalStroke) {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\": \"" + theme + "\"}}%%\nrailroad-beta\na = sequence(terminal(\"x\"), nonterminal(\"y\")) ;",
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("%%{init: {\"theme\": \"" + theme + "\"}}%%\nrailroad-beta\na = sequence(terminal(\"x\"), nonterminal(\"y\")) ;",
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         foreach (string paint in new[] { $"fill=\"{fill}\"", $"stroke=\"{stroke}\"", $"fill=\"{nonTerminalFill}\"", $"stroke=\"{nonTerminalStroke}\"" })
             Assert.Contains(paint, svg, StringComparison.Ordinal);
@@ -80,7 +80,7 @@ public sealed class RailroadTrackTests {
     /// <summary>A break in a description breaks its line, and one in a string is a blank.</summary>
     [Fact]
     public void Description_KeepsItsBreak() {
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("railroad-ebnf-beta\ne = ? x<br>y ?, \"p\\nq\" ;\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("railroad-ebnf-beta\ne = ? x<br>y ?, \"p\\nq\" ;\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
         Assert.Equal(["e =", "? x", "y ?", "p q"], svg.Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value));
     }
 }

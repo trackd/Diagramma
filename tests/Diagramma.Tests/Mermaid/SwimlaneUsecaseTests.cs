@@ -59,7 +59,7 @@ public sealed class SwimlaneUsecaseTests {
         int part = scene.Parts.ToList().FindIndex(static part => part.Kind == ScenePartKind.Edge && part.Text == "hello");
         Assert.True(part >= 0);
         Assert.NotEqual(default, scene.PartBounds(part));
-        Assert.Contains(">hello<", new ImageRenderer().RenderSvg(scene));
+        Assert.Contains(">hello<", FlatSvg.Of(new ImageRenderer().RenderSvg(scene)));
         Assert.Single(bare.Parts, static part => part.Kind == ScenePartKind.Edge);
     }
 
@@ -132,7 +132,7 @@ public sealed class SwimlaneUsecaseTests {
         string source = $"swimlane-beta {direction}\nsubgraph Client\nA[Request]\nend\nsubgraph Server\nB[Process]\nend\nA --> B";
         PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#fdf4ff");
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("stroke") == "#e879f9");
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#f0fdfa");
@@ -149,7 +149,7 @@ public sealed class SwimlaneUsecaseTests {
         const string source = "swimlane-beta LR\nsubgraph Client\nA\nend\nstyle Client fill:#123456,stroke:#abcdef";
         PixelScene scene = Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("fill") == "#123456");
         Assert.Contains(root.Descendants(svg + "rect"), element => (string?)element.Attribute("stroke") == "#abcdef");
     }
@@ -377,7 +377,7 @@ public sealed class SwimlaneUsecaseTests {
     [Fact]
     public void Mermaid13_ColorsActorsBoundariesAndUsecasesAndRespectsStyles() {
         const string source = "usecase-beta\nactor Customer\nsystemBoundary Shop\nBrowse(\"Browse\")\nend\nCustomer --> Browse\nstyle Browse fill:#123456,stroke:#654321";
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         string modern = Render(DiagramTheme.Mermaid13);
         Assert.Contains("fill=\"#fdf4ff\"", modern);
         Assert.Contains("stroke=\"#e879f9\"", modern);
@@ -393,7 +393,7 @@ public sealed class SwimlaneUsecaseTests {
 
     [Fact]
     public void Mermaid13_DefaultUsecaseHasTealFillAndBorder() {
-        string svg = SvgEncoder.EncodeToString(Arrange("usecase-beta\nBrowse(\"Browse\")", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(Arrange("usecase-beta\nBrowse(\"Browse\")", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         Assert.Contains("fill=\"#f0fdfa\"", svg);
         Assert.Contains("stroke=\"#2dd4bf\"", svg);
     }
@@ -402,7 +402,7 @@ public sealed class SwimlaneUsecaseTests {
     public void Mermaid13_UsecaseUsesReferenceActorAndLabelMetrics() {
         const string source = "usecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\nend\nCustomer --> Browse";
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement Render(PixelLayoutOptions options) => XDocument.Parse(SvgEncoder.EncodeToString(Arrange(source, options), new RasterOptions())).Root!;
+        XElement Render(PixelLayoutOptions options) => XDocument.Parse(FlatSvg.EncodeToString(Arrange(source, options), new RasterOptions())).Root!;
         XElement root = Render(new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         Assert.Equal("391", root.Attribute("width")!.Value);
         Assert.Equal("162", root.Attribute("height")!.Value);
@@ -565,7 +565,7 @@ public sealed class SwimlaneUsecaseTests {
         foreach (string id in new[] { "Browse", "Checkout", "Review" })
             Assert.True(Vector2.Clamp(Bounds(scene, id).Min, low, high) == Bounds(scene, id).Min && Vector2.Clamp(Bounds(scene, id).Max, low, high) == Bounds(scene, id).Max);
         Assert.False(Vector2.Clamp(Middle(scene, "Customer"), low, high) == Middle(scene, "Customer"));
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         foreach (string color in new[] { "#c8a02a", "#3572a5", "#6b46c1" })
             Assert.Contains(color, svg, StringComparison.OrdinalIgnoreCase);
         foreach (string cell in new[] { "items[0].name", "Book } &quot; x", "tags", "none", "{}" })
@@ -589,7 +589,7 @@ public sealed class SwimlaneUsecaseTests {
         const string source = "usecase-beta\ndirection LR\nactor Customer\nCustomer --> Browse\nBrowse --> Checkout\nCheckout --> Review\nReview --> Search\nSearch --> Pay";
         PixelScene baseline = Arrange(source);
         PixelScene wide = Arrange(source, new PixelLayoutOptions { AvailableWidth = 1200 });
-        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(wide, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(wide, new RasterOptions()));
 
         PixelScene narrow = Arrange(source, new PixelLayoutOptions { AvailableWidth = 300 });
         Vector2 way = Middle(narrow, "Pay") - Middle(narrow, "Customer");
@@ -611,16 +611,16 @@ public sealed class SwimlaneUsecaseTests {
     [Fact]
     public void Variants_LookDifferent() {
         string[] looks = [.. new[] { "actor A", "actor A@{ type: hollow }", "actor A@{ type: awesome }", "actor A@{ icon: \"x\" }", "actor A@{ business: true }", "A(A)", "A[A]", "A(A)@{ business: true }" }
-            .Select(static line => SvgEncoder.EncodeToString(Arrange("usecase-beta\n" + line), new RasterOptions()))];
+            .Select(static line => FlatSvg.EncodeToString(Arrange("usecase-beta\n" + line), new RasterOptions()))];
         Assert.Equal(looks.Length, looks.Distinct().Count());
         Assert.NotEqual(Look("rect"), Look("package"));
 
-        static string Look(string type) => SvgEncoder.EncodeToString(Arrange("usecase-beta\nsystemBoundary S@{ type: " + type + " }\nA(a)\nend"), new RasterOptions());
+        static string Look(string type) => FlatSvg.EncodeToString(Arrange("usecase-beta\nsystemBoundary S@{ type: " + type + " }\nA(a)\nend"), new RasterOptions());
     }
 
     [Fact]
     public void Duplicates_InJson_HaveTheirLastValueInTheirFirstPlace() {
-        string svg = SvgEncoder.EncodeToString(Arrange("usecase-beta\njson J@{ \"a\": 1, \"b\": 2, \"a\": 3 }"), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(Arrange("usecase-beta\njson J@{ \"a\": 1, \"b\": 2, \"a\": 3 }"), new RasterOptions());
         List<string> texts = [.. System.Xml.Linq.XDocument.Parse(svg).Descendants().Where(static e => e.Name.LocalName == "text").Select(static e => e.Value)];
         Assert.Equal(["J", "a", "3", "b", "2"], texts);
     }
@@ -634,7 +634,7 @@ public sealed class SwimlaneUsecaseTests {
     public void EveryPart_IsInThePicture(string source) {
         foreach (DiagramTheme? theme in new[] { null, DiagramTheme.ClassicDark }) {
             PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme });
-            string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+            string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
             Assert.DoesNotContain("NaN", svg, StringComparison.Ordinal);
             (int width, int height) = scene.GetSize();
             for (int i = 0; i < scene.Parts.Count; i++) {

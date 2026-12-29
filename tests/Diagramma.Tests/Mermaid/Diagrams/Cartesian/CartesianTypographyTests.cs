@@ -73,7 +73,7 @@ public sealed class CartesianTypographyTests {
         var document = context.Parse(source);
         var actual = Arrange(document, true);
         _ = Arrange(document, true);
-        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, diagnostic.Code);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
@@ -100,7 +100,7 @@ public sealed class CartesianTypographyTests {
         var actual = Render(context, Source("'titleFontSize':80,'titlePadding':80,'legendFontSize':80,'legendPadding':80," + hidden
             + ",'xAxis':{'showTitle':false,'showLabel':false,'titleFontSize':80,'titlePadding':80,'labelFontSize':80,'labelPadding':80},'yAxis':{'showTitle':false,'showLabel':false,'titleFontSize':80,'titlePadding':80,'labelFontSize':80,'labelPadding':80}"), true);
         Assert.Equal(baseline.Chart!.Plot, actual.Chart!.Plot);
-        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public sealed class CartesianTypographyTests {
         AssertFont(scene, "Jan", 22);
         AssertFont(scene, "0", 20);
         Assert.All(new float[] { 18, 20, 22, 32 }, size => Assert.Contains(size, face.Sizes));
-        Assert.Contains("Host XY Sans", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains("Host XY Sans", FlatSvg.EncodeToString(scene, new RasterOptions()));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         Assert.True(face.RasterCalls > 0);
@@ -229,7 +229,7 @@ public sealed class CartesianTypographyTests {
     }
 
     private static void AssertFont(PixelScene scene, string text, float size) {
-        var label = Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text" && element.Value == text));
+        var label = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text" && element.Value == text));
         Assert.Equal(size.ToString(CultureInfo.InvariantCulture), label.Attribute("font-size")?.Value);
     }
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);

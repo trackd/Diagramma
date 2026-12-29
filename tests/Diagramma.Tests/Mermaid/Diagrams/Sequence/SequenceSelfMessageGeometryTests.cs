@@ -10,7 +10,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 /// </summary>
 public sealed partial class SequenceSelfMessageGeometryTests {
     private static string Svg(string source, DiagramTheme theme) =>
-        SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme })), new RasterOptions());
+        FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme })), new RasterOptions());
 
     private static (float Width, float Height) ViewBox(string svg) {
         Match box = ViewBoxPattern().Match(svg);

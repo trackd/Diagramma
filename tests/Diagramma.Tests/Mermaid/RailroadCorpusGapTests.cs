@@ -49,7 +49,7 @@ public sealed class RailroadCorpusGapTests {
     [InlineData(1_000, true)]
     public void A_choice_of_many_paints_its_uprights_once(int pieces, bool once) {
         string source = "railroad-ebnf-beta\na = b" + string.Concat(Enumerable.Repeat(" | b", pieces - 1)) + " ;";
-        string svg = new ImageRenderer().RenderSvg(MermaidDiagram.Arrange(source));
+        string svg = FlatSvg.Of(new ImageRenderer().RenderSvg(MermaidDiagram.Arrange(source)));
         List<(float X, float Top, float Bottom)> uprights = [];
         foreach (string[] path in svg.Split("<path d=\"").Skip(1).Select(static path => path.Split('"')).Where(static path => path[2] == "none")) {
             float[][] points = [.. path[0].Split(' ').Where(static point => point.Contains(',')).Select(static point =>

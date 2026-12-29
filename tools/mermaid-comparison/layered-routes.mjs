@@ -121,7 +121,10 @@ export const noteLinks = (dashed, notes) => dashed.filter(line => [[line[0], lin
 
 // Runs in the page: the dashed open lines of ours, as polylines.
 function readDashed() {
-  return [...document.querySelectorAll('svg path[stroke-dasharray][fill="none"]')].filter(line => !/z\s*$/i.test(line.getAttribute('d'))).map(line => {
+  return [...document.querySelectorAll('svg path')].filter(line => {
+    const style = getComputedStyle(line);
+    return style.fill === 'none' && style.strokeDasharray !== 'none' && !/z\s*$/i.test(line.getAttribute('d'));
+  }).map(line => {
     const length = line.getTotalLength(), points = [];
     for (let i = 0, n = Math.max(1, Math.ceil(length * 2)); i <= n; i++) { const point = line.getPointAtLength(length * i / n); points.push(point.x, point.y); }
     return points;

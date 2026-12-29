@@ -80,7 +80,7 @@ public sealed class ZenUmlGroupLabelTests {
     private static string Svg(string source) {
         using var context = new MermaidParserContext();
         PixelScene? scene = MermaidDiagram.Arrange(context.Parse(source, ZenUmlParser.Instance), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-        return Diagramma.Imaging.SvgEncoder.EncodeToString(scene!, new RasterOptions());
+        return FlatSvg.EncodeToString(scene!, new RasterOptions());
     }
 
     [Fact]

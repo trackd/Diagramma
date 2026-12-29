@@ -73,7 +73,7 @@ public sealed class FlowchartShapeTests {
             FlowchartPixelLowering chart = Lower($"flowchart TD\nA@{{ shape: {shape}, label: \"A label that is never drawn\" }} --> B", out PixelScene scene, theme);
             Assert.Equal((width, height), (chart.Graph.Items[0].Width, chart.Graph.Items[0].Height));
             Assert.Equal(corners, chart.Boxes[0].Outline.Length);
-            string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+            string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
             Assert.DoesNotContain("never", svg, StringComparison.Ordinal);
             Assert.Equal("A label that is never drawn", scene.Parts[0].Text);
         }
@@ -96,7 +96,7 @@ public sealed class FlowchartShapeTests {
     public void NarrowLanes_KeepSymbolsWithoutText() {
         FlowchartPixelLowering chart = Lower("swimlane-beta TB\nsubgraph one\nA@{ shape: bolt, label: \"A label that is never drawn\" } --> B\nend\nsubgraph two\nB --> C@{ shape: hourglass, label: \"Another one\" }\nend", out PixelScene scene);
         Assert.All(chart.Boxes.Where(static box => PixelShapes.IsSymbol(box.Shape)), static box => Assert.Equal(0, box.Text.Size.X));
-        Assert.DoesNotContain("never", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.DoesNotContain("never", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class FlowchartShapeTests {
     [Fact]
     public void Datastore_HasRulesAtItsTopAndBottomOnly() {
         FlowchartPixelLowering chart = Lower("flowchart TD\nA@{ shape: datastore, label: \"Orders\" }\nstyle A fill:#123456,stroke:#abcdef", out PixelScene scene);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement[] stroked = [.. root.Descendants().Where(static element => (string?)element.Attribute("stroke") == "#abcdef")];
         Assert.Equal(2, stroked.Length);
         Assert.All(stroked, static line => Assert.Equal((string?)line.Attribute("y1"), (string?)line.Attribute("y2")));
@@ -171,7 +171,7 @@ public sealed class FlowchartShapeTests {
     public void Braces_HaveNoBoxAndNoFill(string shape, int braces) {
         foreach (DiagramTheme theme in (DiagramTheme[])[DiagramTheme.Classic, DiagramTheme.Mermaid13]) {
             FlowchartPixelLowering chart = Lower($"flowchart TD\nA@{{ shape: {shape}, label: \"Note\" }}\nstyle A fill:#123456,stroke:#abcdef", out PixelScene scene, theme);
-            XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
             Assert.DoesNotContain(root.Descendants(), static element => (string?)element.Attribute("fill") == "#123456");
             Assert.Equal(braces, root.Descendants().Count(static element => (string?)element.Attribute("stroke") == "#abcdef"));
             // The text stands on what is behind the node, not on the fill that is not drawn.
@@ -186,7 +186,7 @@ public sealed class FlowchartShapeTests {
     [InlineData("swimlane-beta TD", "brace-r", "#111122", "#ffffff")]
     public void LabelsWithoutABox_StayReadableOnADarkSubgraph(string header, string shape, string fill, string ink) {
         Lower($"{header}\nsubgraph G\nA@{{ shape: {shape}, label: \"Note\" }}\nend\nstyle G fill:{fill}", out PixelScene scene, DiagramTheme.Mermaid13);
-        XElement label = Assert.Single(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Descendants(), static element => element.Name.LocalName == "text" && element.Value == "Note");
+        XElement label = Assert.Single(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants(), static element => element.Name.LocalName == "text" && element.Value == "Note");
         Assert.Equal(ink, (string?)label.Attribute("fill"));
     }
 
@@ -195,7 +195,7 @@ public sealed class FlowchartShapeTests {
     [InlineData("st-rect")]
     public void Stacks_DrawThreeLayersAndLabelTheFrontOne(string shape) {
         FlowchartPixelLowering chart = Lower($"flowchart TD\nA@{{ shape: {shape}, label: \"Many\" }}\nstyle A fill:#123456", out PixelScene scene);
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(3, root.Descendants().Count(static element => (string?)element.Attribute("fill") == "#123456"));
         Vector2 center = chart.Graph.Items[0].Center;
         Assert.True(chart.Boxes[0].LabelCenter.X < center.X && chart.Boxes[0].LabelCenter.Y > center.Y);
@@ -285,7 +285,7 @@ public sealed class FlowchartShapeTests {
         MermaidDocument document = context.Parse($"agentflow-beta\nA@{{ shape: {shape}, label: \"Work\" }}");
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.AgentflowShapeUnsupported);
-        Assert.Contains("Work", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.Contains("Work", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -293,6 +293,6 @@ public sealed class FlowchartShapeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart TD\nA@{ shape: bolt, icon: \"fa:user\", label: \"Kept\" }");
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
-        Assert.Contains("Kept", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.Contains("Kept", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 }

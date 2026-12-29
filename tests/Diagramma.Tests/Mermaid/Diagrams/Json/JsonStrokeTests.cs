@@ -29,7 +29,7 @@ public sealed class JsonStrokeTests {
         Assert.All(builder.Commands.Where(c => c.Kind is PixelCommandKind.StrokeLine or PixelCommandKind.StrokePolyline or PixelCommandKind.StrokeEllipse), c => Assert.Equal(255, c.Ink.Alpha));
         Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeEllipse && c.Ink.Rgb == 0x123456));
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), e => (string?)e.Attribute("stroke") == "#123456" && (string?)e.Attribute("stroke-width") == "1.25" && e.Attribute("stroke-opacity") is not null);
     }
 
@@ -147,7 +147,7 @@ public sealed class JsonStrokeTests {
     /// <summary>In the SVG a rule is 1 px, a link 1.5 px, and a port's ring and a box's outline 2 px (13.0.0 layout/metrics.ts).</summary>
     [Fact]
     public void Lines_HaveMermaidsWidths() {
-        var svg = System.Xml.Linq.XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("json\n{\"a\":1,\"b\":{\"c\":2,\"d\":3}}")), new RasterOptions()));
+        var svg = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("json\n{\"a\":1,\"b\":{\"c\":2,\"d\":3}}")), new RasterOptions()));
         Assert.Equal(["1", "1.5", "2"], svg.Descendants().Select(static e => (string?)e.Attribute("stroke-width")).OfType<string>().Distinct().Order());
     }
 }

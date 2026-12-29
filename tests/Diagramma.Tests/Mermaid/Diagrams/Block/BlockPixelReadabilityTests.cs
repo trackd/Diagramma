@@ -199,7 +199,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData(false, 16)]
     public void EdgeLabel_HasTheThemesTextSize(bool modern, float size) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("block\n  columns 3\n  e space f\n  e -- \"yes\" --> f", new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
-        System.Xml.Linq.XElement label = System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Single(static element => element.Name.LocalName == "text" && element.Value == "yes");
+        System.Xml.Linq.XElement label = System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Single(static element => element.Name.LocalName == "text" && element.Value == "yes");
         Assert.Equal(size, float.Parse(label.Attribute("font-size")!.Value, System.Globalization.CultureInfo.InvariantCulture));
     }
 
@@ -292,7 +292,7 @@ public sealed class BlockPixelReadabilityTests {
             for (int loops = 1; loops <= 4; loops++) {
                 using var context = new MermaidParserContext();
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("block-beta\na\n" + string.Concat(Enumerable.Repeat($"a {link} a\n", loops))), new PixelLayoutOptions { Theme = theme }));
-                System.Xml.Linq.XElement svg = System.Xml.Linq.XElement.Parse(new ImageRenderer().RenderSvg(scene));
+                System.Xml.Linq.XElement svg = System.Xml.Linq.XElement.Parse(FlatSvg.Of(new ImageRenderer().RenderSvg(scene)));
                 Vector2 size = new(Number(svg, "width"), Number(svg, "height"));
                 int heads = 0;
                 foreach (System.Xml.Linq.XElement mark in svg.Descendants())
@@ -328,7 +328,7 @@ public sealed class BlockPixelReadabilityTests {
         using var context = new MermaidParserContext();
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse("block-beta\na\n" + string.Concat(Enumerable.Repeat("a <--> a\n", 4))), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         var image = new ImageRenderer();
-        System.Xml.Linq.XElement svg = System.Xml.Linq.XElement.Parse(image.RenderSvg(scene));
+        System.Xml.Linq.XElement svg = System.Xml.Linq.XElement.Parse(FlatSvg.Of(image.RenderSvg(scene)));
         var png = Diagramma.Tests.Imaging.PngReader.Read(image.RenderPng(scene, new ImageOptions { Raster = new RasterOptions { Scale = scale } }));
         // Both round a size up to whole pixels, the PNG after scaling.
         int width = int.Parse(svg.Attribute("width")!.Value, CultureInfo.InvariantCulture) * scale, height = int.Parse(svg.Attribute("height")!.Value, CultureInfo.InvariantCulture) * scale;

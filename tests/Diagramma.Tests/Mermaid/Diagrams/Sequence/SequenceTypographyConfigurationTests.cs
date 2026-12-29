@@ -141,7 +141,7 @@ public sealed class SequenceTypographyConfigurationTests {
             Assert.Equal([face.Family], face.Requests);
             Assert.All(labels, label => Assert.Same(face, label.FontFace));
             Assert.All(chart.Columns[0].Text.Lines, line => Assert.Equal(face.Measure(line.Text, 24, LabelDecoration.None), line.Width, 2));
-            Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()));
+            Assert.Contains(face.Family, FlatSvg.EncodeToString(scene, new RasterOptions()));
             scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
             Assert.True(face.RasterCalls >= labels.Length);
         }
@@ -168,7 +168,7 @@ public sealed class SequenceTypographyConfigurationTests {
         var document = context.Parse(Init("\"fontFamily\":\"Missing\",\"sequence\":{\"actorFontSize\":false}"));
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { FontResolver = face, UseSourceTheme = false }));
         Assert.Equal([LabelFont.SansFamily], face.Requests);
-        Assert.Contains(face.Family, SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains(face.Family, FlatSvg.EncodeToString(scene, new RasterOptions()));
         scene.Rasterize(new RgbaRaster(), new RasterOptions { Labels = RasterLabels.Bake });
         Assert.True(face.RasterCalls > 0);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -205,10 +205,10 @@ public sealed class SequenceTypographyConfigurationTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"fontSize\":" + value));
             var options = new PixelLayoutOptions { Theme = theme };
-            var baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
+            var baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-                Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
+                Assert.Equal(baseline, FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Contains(value, document.Text(warning.Span).ToString());
             }
@@ -233,10 +233,10 @@ public sealed class SequenceTypographyConfigurationTests {
             var document = context.Parse(Init("\"sequence\":{\"noteFontFamily\":\"Missing Sequence Font\"}"));
             var face = new HostFace();
             var options = new PixelLayoutOptions { Theme = theme, Font = new LabelFont { Face = face } };
-            string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
+            string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-                string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+                string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
                 Assert.Contains("font-family=\"Missing Sequence Font, Host Sequence Sans\"", svg, StringComparison.Ordinal);
                 Assert.Equal(baseline, svg.Replace("Missing Sequence Font, Host Sequence Sans", "Host Sequence Sans", StringComparison.Ordinal));
                 Assert.Empty(document.Diagnostics.ToArray());
@@ -255,7 +255,7 @@ public sealed class SequenceTypographyConfigurationTests {
         var document = context.Parse(Init("\"sequence\":{\"" + key + "\":\"" + value + "\"}"));
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
         Assert.Contains("font-family=\"" + System.Security.SecurityElement.Escape(written).Replace("&apos;", "'", StringComparison.Ordinal) + "\"",
-            SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+            FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
         Assert.Empty(document.Diagnostics.ToArray());
     }
     public static TheoryData<string, string> InvalidValues {
@@ -280,10 +280,10 @@ public sealed class SequenceTypographyConfigurationTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init("\"sequence\":{\"" + key + "\":" + value + "}"));
             var options = new PixelLayoutOptions { Theme = theme };
-            string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
+            string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-                Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
+                Assert.Equal(baseline, FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
                 Assert.Contains(value, document.Text(warning.Span).ToString());
@@ -322,7 +322,7 @@ public sealed class SequenceTypographyConfigurationTests {
             var options = new PixelLayoutOptions { Theme = theme, UseSourceTheme = false, Font = new LabelFont { Size = 20, Kind = LabelFontKind.Monospace } };
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
-            Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
+            Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(scene, new RasterOptions()));
             Assert.Empty(document.Diagnostics.ToArray());
         }
     }
@@ -335,7 +335,7 @@ public sealed class SequenceTypographyConfigurationTests {
                 string text = string.Join(' ', labels.Select(label => label.Value));
                 foreach (string word in new[] { "Font", "Request", "Processing", "Waiting", "Return", "Retry" })
                     Assert.Contains(word, text);
-                _ = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+                _ = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var raster = new RgbaRaster();
                 scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
                 Assert.InRange(raster.Width, 1, 8192);

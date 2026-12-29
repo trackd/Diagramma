@@ -101,7 +101,7 @@ public sealed class StateAuthoredContrastTests {
         var explicitScene = MermaidDiagram.Arrange(body + fill + ",color:" + ink, options);
         Assert.NotNull(automatic);
         Assert.NotNull(explicitScene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(automatic, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(automatic, new RasterOptions()));
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         Assert.Equal(ink, (string?)label.Attribute("fill"));
         var actualRaster = new RgbaRaster();
@@ -130,7 +130,7 @@ public sealed class StateAuthoredContrastTests {
         using var context = new MermaidParserContext();
         const string body = "stateDiagram-v2\nA\nstyle A fill:#000020";
         var first = Draw(context, body, true);
-        string expected = SvgEncoder.EncodeToString(first.Builder.Build(first.Graph.Graph.Width, first.Graph.Graph.Height), new RasterOptions());
+        string expected = FlatSvg.EncodeToString(first.Builder.Build(first.Graph.Graph.Width, first.Graph.Graph.Height), new RasterOptions());
         var document = first.Document;
         for (int i = 0; i < 3; i++) {
             var graph = StateLowering.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
@@ -138,7 +138,7 @@ public sealed class StateAuthoredContrastTests {
             var builder = new PixelSceneBuilder();
             graph.Draw(builder, null);
             Assert.Equal(0xffffff, Text(builder, "A").Color);
-            Assert.Equal(expected, SvgEncoder.EncodeToString(builder.Build(graph.Graph.Width, graph.Graph.Height), new RasterOptions()));
+            Assert.Equal(expected, FlatSvg.EncodeToString(builder.Build(graph.Graph.Width, graph.Graph.Height), new RasterOptions()));
             Assert.Empty(document.Diagnostics.ToArray());
         }
         var changed = Draw(context, body + "\nstyle A fill:white", true);

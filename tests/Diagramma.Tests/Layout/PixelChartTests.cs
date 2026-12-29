@@ -69,7 +69,7 @@ public sealed class PixelChartTests {
         const string source = "block-beta\ncolumns 2\nA[\"Input\"] B[\"Validate\"]\nstyle B fill:#123456,stroke:#abcdef";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement[] boxes = [.. root.Descendants(svg + "rect").Where(rect => (string?)rect.Attribute("stroke") is "#6a6fdc" or "#abcdef")];
         Assert.Equal(2, boxes.Length);
         float x0 = (float)boxes[0].Attribute("x")!, x1 = (float)boxes[1].Attribute("x")!, width = (float)boxes[0].Attribute("width")!;
@@ -86,7 +86,7 @@ public sealed class PixelChartTests {
         // Each block casts the theme's shadow, Mermaid 13's filter on its one element; the classic family casts none.
         Assert.Equal(2, root.Descendants().Count(static element => (string?)element.Attribute("filter") == "drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"));
         PixelScene legacy = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic });
-        Assert.DoesNotContain(XDocument.Parse(SvgEncoder.EncodeToString(legacy, new RasterOptions())).Descendants(), static element => element.Attribute("filter") is not null);
+        Assert.DoesNotContain(XDocument.Parse(FlatSvg.EncodeToString(legacy, new RasterOptions())).Descendants(), static element => element.Attribute("filter") is not null);
     }
 
     [Theory]
@@ -150,7 +150,7 @@ public sealed class PixelChartTests {
         PixelScene? scene = MermaidDiagram.Arrange(s_samples[name], new PixelLayoutOptions { Theme = null });
         Assert.NotNull(scene);
         Assert.Null(scene.Cells);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.NotNull(XDocument.Parse(svg).Root);
         Assert.DoesNotContain("NaN", svg, StringComparison.Ordinal);
         var renderer = new ImageRenderer();
@@ -229,7 +229,7 @@ public sealed class PixelChartTests {
         Assert.Equal((32 * 32) + 2, size.X, 2);
         Assert.True(title.Y < size.Y);
 
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(body, options), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(body, options), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement field = XDocument.Parse(svg).Descendants(ns + "rect").First(rect => (string?)rect.Attribute("fill") == "#fdf4ff");
         Assert.Equal(32, float.Parse(field.Attribute("height")!.Value, CultureInfo.InvariantCulture), 2);
@@ -244,7 +244,7 @@ public sealed class PixelChartTests {
         (_, Vector2 size) = Labels(source, options);
         Assert.Equal(new Vector2(1026, expectedHeight), size);
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Root!;
         XElement field = root.Descendants(ns + "rect").First(rect => (string?)rect.Attribute("fill") == "#fdf4ff");
         Assert.Equal("1", (string?)field.Attribute("x"));
         Assert.Equal("15", (string?)field.Attribute("y"));
@@ -255,7 +255,7 @@ public sealed class PixelChartTests {
         const string body = "packet-beta\n0: \"A label that cannot fit one bit\"\n1-40: \"Across rows\"";
         const string source = "---\ntitle: Header\n---\n" + body;
         var modern = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, modern), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, modern), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement[] texts = [.. XDocument.Parse(svg).Descendants(ns + "text")];
         float titleY = float.Parse(Assert.Single(texts, text => text.Value == "Header").Attribute("y")!.Value, CultureInfo.InvariantCulture);
@@ -281,7 +281,7 @@ public sealed class PixelChartTests {
 
         static void Check(string source, PixelLayoutOptions options) {
             XNamespace ns = "http://www.w3.org/2000/svg";
-            XElement root = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Root!;
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Root!;
             Assert.Single(root.Descendants(ns + "rect"), element => (string?)element.Attribute("fill") == "#112233");
             Assert.Single(root.Descendants(ns + "rect"), element => (string?)element.Attribute("stroke") == "#223344");
             foreach ((string text, string color) in new[] { ("Version", "#334455"), ("0", "#445566"), ("7", "#556677"), ("Header", "#667788") })
@@ -292,7 +292,7 @@ public sealed class PixelChartTests {
     [Fact]
     public void Packet_Mermaid13DarkThemeUsesReferencePalette() {
         const string source = "---\nconfig:\n  theme: dark\n---\npacket-beta\ntitle Header\n0-7: \"Version\"";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         Assert.Contains("fill=\"#13141f\"", svg);
         Assert.Contains("stroke=\"#e879f9\"", svg);
         Assert.Contains("fill=\"#e8e9f7\"", svg);
@@ -303,7 +303,7 @@ public sealed class PixelChartTests {
         const string source = "---\nconfig:\n  theme: dark\n  themeVariables:\n"
             + "    packetBlockFillColor: '#112233'\n    packet:\n      blockFillColor: '#445566'\n      labelColor: '#778899'\n"
             + "---\npacket-beta\n0-7: \"Version\"";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         Assert.Contains("fill=\"#112233\"", svg);
         Assert.Contains("fill=\"#778899\"", svg);
         Assert.DoesNotContain("fill=\"#445566\"", svg);
@@ -313,18 +313,18 @@ public sealed class PixelChartTests {
     public void Titles_ComeFromTheDiagramElseTheFrontMatter() {
         Assert.Contains(">Own</text>", Svg("---\ntitle: Front\n---\npie title Own\n\"a\" : 1"), StringComparison.Ordinal);
         Assert.Contains(">Front</text>", Svg("---\ntitle: Front\n---\npie\n\"a\" : 1"), StringComparison.Ordinal);
-        static string Svg(string source) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions());
+        static string Svg(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }), new RasterOptions());
     }
 
     [Fact]
     public void Sectors_StayArcsInSvg() {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(s_samples["pie"], new PixelLayoutOptions { Theme = null }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(s_samples["pie"], new PixelLayoutOptions { Theme = null }), new RasterOptions());
         Assert.Contains(XDocument.Parse(svg).Descendants(), static element => ((string?)element.Attribute("d"))?.Contains('A', StringComparison.Ordinal) == true);
     }
 
     [Fact]
     public void ClassesOfTreemaps_Apply() {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("treemap-beta\n\"A\"\n    \"B\": 1:::hot\nclassDef hot fill:#8a3b12,color:#ffeedd", new PixelLayoutOptions { Theme = null }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange("treemap-beta\n\"A\"\n    \"B\": 1:::hot\nclassDef hot fill:#8a3b12,color:#ffeedd", new PixelLayoutOptions { Theme = null }), new RasterOptions());
         Assert.Contains("#8a3b12", svg, StringComparison.Ordinal);
         Assert.Contains("#ffeedd", svg, StringComparison.Ordinal);
     }
@@ -368,7 +368,7 @@ public sealed class PixelChartTests {
 
     [Fact]
     public void Architecture_ArrowsFollowTheStatement() {
-        static int Heads(string edge) => XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("architecture-beta\nservice a[A]\nservice b[B]\n" + edge, new PixelLayoutOptions { Theme = null }), new RasterOptions())).Descendants()
+        static int Heads(string edge) => XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("architecture-beta\nservice a[A]\nservice b[B]\n" + edge, new PixelLayoutOptions { Theme = null }), new RasterOptions())).Descendants()
             // The outline of a service without an icon is a polygon without a fill.
             .Count(static element => element.Name.LocalName == "polygon" && (string?)element.Attribute("fill") != "none");
         Assert.Equal(0, Heads("a:R -- L:b"));

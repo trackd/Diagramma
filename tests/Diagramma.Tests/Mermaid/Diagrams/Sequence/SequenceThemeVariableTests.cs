@@ -90,7 +90,7 @@ public sealed class SequenceThemeVariableTests {
         int grown = authored.GetSize().Height - plain.GetSize().Height;
         // actorFooterPadding replaces the family's own: 0 in classic, 30 in the redux family; the taller tab sits in the frame.
         Assert.InRange(grown, (classic ? 80 : 50) - 2, (classic ? 80 : 50) + 2);
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(authored, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(authored, new RasterOptions())).Root!;
         Assert.Contains(svg.Descendants(Svg + "rect"), static e => (string?)e.Attribute("rx") == "20");
         // The lowering takes the derived theme's slots, as themeVariables set them.
         DiagramTheme lengthened = theme with { SequenceMessageEndGap = 12, SequenceLabelBoxExtraHeight = 30 };
@@ -115,8 +115,8 @@ public sealed class SequenceThemeVariableTests {
     [InlineData(false)]
     public void UnreadableValues_KeepTheFamilyDrawing(bool classic) {
         DiagramTheme theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13;
-        string plain = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, new PixelLayoutOptions { Theme = theme })), new RasterOptions());
-        string bad = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  themeVariables:\n"
+        string plain = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, new PixelLayoutOptions { Theme = theme })), new RasterOptions());
+        string bad = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("---\nconfig:\n  themeVariables:\n"
             + "    signalColor: 'notacolour'\n    rectBkgColor: 'nope'\n    labelBoxBkgColor: '#12'\n    actorRadius: 'round'\n"
             + "    messageEndGap: -4\n    actorFooterPadding: 'tall'\n---\n" + Body, new PixelLayoutOptions { Theme = theme })), new RasterOptions());
         Assert.Equal(plain, bad);
@@ -126,6 +126,6 @@ public sealed class SequenceThemeVariableTests {
 
     private static string? Fill(XElement svg, string value) => (string?)svg.Descendants(Svg + "text").First(e => e.Value == value).Attribute("fill");
 
-    private static XElement Draw(string source, DiagramTheme theme) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, DiagramTheme theme) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme })), new RasterOptions())).Root!;
 }

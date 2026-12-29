@@ -68,7 +68,7 @@ public sealed class WardleyWidthTests {
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
         var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         var hinted = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options with { AvailableWidth = authored ? 300 : 1200 }));
-        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(hinted, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(hinted, new RasterOptions()));
     }
 
     [Theory]
@@ -265,7 +265,7 @@ public sealed class WardleyWidthTests {
     [InlineData("component \"A need with a longer name\" [0.90, 0.99]", 971, 852)]
     public void Labels_StayBesideTheirPointAndTheCanvasGrows(string statement, int width, float left) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley-beta\n" + statement, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         var root = System.Xml.Linq.XDocument.Parse(svg).Root!;
         Assert.InRange(float.Parse(root.Attribute("width")!.Value, System.Globalization.CultureInfo.InvariantCulture), width - 3, width + 3);
         var label = root.Descendants().Single(element => element.Name.LocalName == "text" && element.Value.Contains("need", StringComparison.OrdinalIgnoreCase));
@@ -278,7 +278,7 @@ public sealed class WardleyWidthTests {
     [InlineData("accelerator Fast [0.5, 0.99]")]
     [InlineData("note \"A long note that goes on\" [0.5, 0.95]")]
     public void WideHost_LetsTheCanvasGrow(string statement) {
-        string Draw(float? width) => SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley-beta\n" + statement,
+        string Draw(float? width) => FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley-beta\n" + statement,
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width })), new RasterOptions());
         float Width(string svg) => float.Parse(System.Xml.Linq.XDocument.Parse(svg).Root!.Attribute("width")!.Value, System.Globalization.CultureInfo.InvariantCulture);
         Assert.True(Width(Draw(null)) > 902);
@@ -290,7 +290,7 @@ public sealed class WardleyWidthTests {
     [Fact]
     public void StageLines_LeaveTheLabelsFree() {
         System.Xml.Linq.XNamespace ns = "http://www.w3.org/2000/svg";
-        System.Xml.Linq.XElement Draw(string body) => System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+        System.Xml.Linq.XElement Draw(string body) => System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
             MermaidDiagram.Arrange("wardley-beta\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
         int Dashed(System.Xml.Linq.XElement root) => root.Descendants().Count(static element => (string?)element.Attribute("stroke-dasharray") == "5 5");
         Assert.Equal(3, Dashed(Draw("component A [0.5, 0.05]")));

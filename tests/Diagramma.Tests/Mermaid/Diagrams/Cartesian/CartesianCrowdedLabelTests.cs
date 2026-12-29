@@ -44,7 +44,7 @@ public sealed class CartesianCrowdedLabelTests {
     /// <summary>The canvas keeps its size, so a last category's long label moves in from its edge.</summary>
     [Fact]
     public void LongLastCategory_StaysInsideTheCanvas() {
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("xychart\nx-axis [c0, \"Averyveryverylongwordwithoutanyplacetobreakitanywhere\"]\nline [41, 49]\n",
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("xychart\nx-axis [c0, \"Averyveryverylongwordwithoutanyplacetobreakitanywhere\"]\nline [41, 49]\n",
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions())).Root!;
         XElement label = svg.Descendants().Single(static element => element.Name.LocalName == "text" && element.Value.StartsWith("Avery", StringComparison.Ordinal));
         Assert.Equal("0 0 700 500", (string?)svg.Attribute("viewBox"));

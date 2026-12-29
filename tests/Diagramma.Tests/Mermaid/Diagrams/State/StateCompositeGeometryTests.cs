@@ -65,6 +65,6 @@ public sealed class StateCompositeGeometryTests {
     private static bool Near(float a, float b) => MathF.Abs(a - b) < 0.15f;
     private static float Number(XElement element, string name) => float.Parse((string)element.Attribute(name)!, CultureInfo.InvariantCulture);
 
-    private static XElement Draw(string source) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
 }

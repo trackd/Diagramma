@@ -92,7 +92,7 @@ public sealed class StateCompositeBandTests {
     [InlineData("mermaid13")]
     public void SvgAndCpuRaster_PaintTheSameCompositesAtTheSamePlaces(string theme) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Nested + "  style Outer stroke:#ff0000\n", new PixelLayoutOptions { Theme = ThemeOf(theme) }));
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         int checkedRects = 0;
@@ -123,6 +123,6 @@ public sealed class StateCompositeBandTests {
 
     private static IEnumerable<XElement> Rects(XElement svg) => svg.Descendants(Svg + "rect");
 
-    private static XElement Draw(string source, DiagramTheme theme) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, DiagramTheme theme) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme })), new RasterOptions())).Root!;
 }

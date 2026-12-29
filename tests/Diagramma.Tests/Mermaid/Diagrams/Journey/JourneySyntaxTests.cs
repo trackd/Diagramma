@@ -58,7 +58,7 @@ public sealed class JourneySyntaxTests {
     public void UnreadableScore_DrawsTheMiddleFace() {
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Mermaid13 }) {
             var options = new PixelLayoutOptions { Theme = theme };
-            string Render(string source) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions());
+            string Render(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions());
             // Only the score's own text differs from a task scored 3.
             Assert.Equal(Render("journey\nT: 3\nU: 5").Replace("T: 3", "T: NaN", StringComparison.Ordinal).Replace(">3<", ">NaN<", StringComparison.Ordinal).Length, Render("journey\nT: bad\nU: 5").Length);
             Assert.DoesNotContain("\"NaN", Render("journey\nT: bad\nU: 5"), StringComparison.Ordinal);
@@ -69,7 +69,7 @@ public sealed class JourneySyntaxTests {
     private static (string? View, string[] Texts, DiagnosticCode[] Codes) Probe(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions())).Root!;
         return ((string?)svg.Attribute("viewBox"), [.. svg.Descendants().Where(static element => element.Name.LocalName == "text").Select(static element => element.Value)],
             [.. document.Diagnostics.ToArray().Select(static diagnostic => diagnostic.Code)]);
     }
@@ -171,7 +171,7 @@ public sealed class JourneySyntaxTests {
     [Fact]
     public void Mermaid13_UsesSectionActorAndFaceColorsWithoutNumericScoreLabels() {
         const string source = "journey\nsection Work\nPlan: 5: User\nBuild: 2: Other\nsection Home\nRest: 3: User";
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         string modern = Render(DiagramTheme.Mermaid13);
         foreach (string color in new[] { "#fdf4ff", "#f0fdfa", "#8fbc8f", "#7cfc00", "#fff8dc" })
             Assert.Contains($"fill=\"{color}\"", modern);
@@ -188,7 +188,7 @@ public sealed class JourneySyntaxTests {
     [Fact]
     public void Mermaid13_PlacesScoresBelowActivityArrow() {
         const string source = "journey\nsection Work\nBest: 5\nMiddle: 3\nWorst: 0";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XDocument document = XDocument.Parse(svg);
         float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
@@ -206,7 +206,7 @@ public sealed class JourneySyntaxTests {
     [Fact]
     public void Mermaid13_UsesReferenceTaskGridAndSideLegend() {
         const string source = "journey\ntitle Working day\nsection Work\nPlan: 4: User\nBuild: 3: Other";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XDocument document = XDocument.Parse(svg);
         float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
@@ -228,7 +228,7 @@ public sealed class JourneySyntaxTests {
     public void Mermaid13_WidensLongWordsAndAvoidsClippingManyActors() {
         string actorList = string.Join(", ", Enumerable.Range(1, 20).Select(i => "Actor" + i));
         string source = $"journey\nsection Work\nSupercalifragilisticexpialidocious: 5: {actorList}\nNext: 4";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XDocument document = XDocument.Parse(svg);
         float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
@@ -242,7 +242,7 @@ public sealed class JourneySyntaxTests {
     [Fact]
     public void Mermaid13_GrowsTallTasksWithoutOverlappingArrow() {
         const string source = "journey\nsection Work\nA long task label with many words that need multiple wrapped lines for the box: 4\nShort: 3";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XDocument document = XDocument.Parse(svg);
         float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);

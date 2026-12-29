@@ -156,7 +156,7 @@ public sealed class C4AuthoredContrastTests {
         var options = new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic };
         var automatic = MermaidDiagram.Arrange(document, options);
         Assert.NotNull(automatic);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(automatic, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(automatic, new RasterOptions()));
         var label = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Target");
         Assert.Equal(ink, (string?)label.Attribute("fill"));
         Assert.Empty(document.Diagnostics.ToArray());

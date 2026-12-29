@@ -60,7 +60,7 @@ public sealed class PieThemeVariableTests {
     public void NoSlices_DrawsTheEmptyCircle(bool classic) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Themed("pie title Empty\n", "pieEmptyStrokeColor: '#ff0000'"), Options(classic)));
         Assert.Equal((512, 450), (scene.GetSize().Width, scene.GetSize().Height));
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal("#ff0000", (string?)Assert.Single(svg.Descendants(Svg + "circle")).Attribute("stroke"));
     }
 
@@ -70,5 +70,5 @@ public sealed class PieThemeVariableTests {
     private static PixelLayoutOptions Options(bool classic) => new() { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 };
 
     private static XElement Draw(string source, bool classic) =>
-        XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, Options(classic))), new RasterOptions())).Root!;
+        XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, Options(classic))), new RasterOptions())).Root!;
 }

@@ -17,7 +17,7 @@ public sealed class ShapedChartTests {
     }
 
     private static string Svg(ChartView view) {
-        string svg = SvgEncoder.EncodeToString(view.Scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(view.Scene, new RasterOptions());
         Assert.DoesNotContain("NaN", svg, StringComparison.Ordinal);
         Assert.DoesNotContain("Infinity", svg, StringComparison.Ordinal);
         return svg;

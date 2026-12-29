@@ -41,7 +41,7 @@ public sealed class StateTextBudgetTests {
                 scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 9 });
             }
             Assert.NotNull(scene);
-            Assert.Contains(">" + label + "</text>", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+            Assert.Contains(">" + label + "</text>", FlatSvg.EncodeToString(scene, new RasterOptions()));
             Assert.Equal(rows, document.NodeCount);
             Assert.Equal(source, document.SourceText);
         }
@@ -59,7 +59,7 @@ public sealed class StateTextBudgetTests {
         var document = context.Parse(Source(kind, encoded));
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
         Assert.NotNull(scene);
-        Assert.Contains(">AAAAAAAA</text>", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains(">AAAAAAAA</text>", FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -84,7 +84,7 @@ public sealed class StateTextBudgetTests {
         var document = context.Parse(source);
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 });
         Assert.NotNull(scene);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains(">abc</text>", svg);
         Assert.Contains(">defg</text>", svg);
         document = context.Parse(source.Replace("defg", "defgh", StringComparison.Ordinal));
@@ -118,7 +118,7 @@ public sealed class StateTextBudgetTests {
         var document = context.Parse(Source(kind, label));
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         string painted = string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
         Assert.Equal(110, painted.Split(' ', StringSplitOptions.RemoveEmptyEntries).Count(word => word == "word"));
         Assert.Contains("End", painted);
@@ -156,7 +156,7 @@ public sealed class StateTextBudgetTests {
         var document = context.Parse("stateDiagram-v2\nA:::hot\nclassDef hot fill:red\nclassDef hot fill:blue\nstyle A stroke:red\nstyle A stroke:green");
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { MaxStyleEntries = 1 });
         Assert.NotNull(scene);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("fill=\"#0000ff\"", svg);
         Assert.Contains("stroke=\"#008000\"", svg);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -172,7 +172,7 @@ public sealed class StateTextBudgetTests {
         var document = context.Parse("stateDiagram-v2\nA\n" + definitions + "\n" + classes);
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        Assert.Contains("fill=\"#000020\"", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains("fill=\"#000020\"", FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -188,7 +188,7 @@ public sealed class StateTextBudgetTests {
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         Assert.NotNull(scene);
         Assert.Equal(65, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Equal(65, svg.Descendants().Count(element => (string?)element.Attribute("fill") == "#ff0000"));
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -200,7 +200,7 @@ public sealed class StateTextBudgetTests {
         var document = context.Parse("stateDiagram-v2\nA\n" + definitions + "\nclass A " + string.Join(',', Enumerable.Range(0, 9).Select(i => "c" + i)));
         var scene = MermaidDiagram.Arrange(document);
         Assert.NotNull(scene);
-        Assert.Contains("fill=\"#000008\"", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains("fill=\"#000008\"", FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -224,6 +224,6 @@ public sealed class StateTextBudgetTests {
         var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { MaxLabelLength = 1 });
         Assert.NotNull(scene);
         Assert.Equal("Long metadata title", scene.AccessibleTitle);
-        Assert.Contains("Long metadata title", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Contains("Long metadata title", FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
 }

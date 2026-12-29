@@ -9,7 +9,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Sequence;
 /// tools/mermaid-comparison): v12's marker shapes, turned with the line, so a head's top is on the left of the message's travel.
 /// </summary>
 public sealed partial class SequenceHalfArrowTests {
-    private static string Svg(string body) => SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
+    private static string Svg(string body) => FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
         "sequenceDiagram\nparticipant A\nparticipant B\n" + body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })), new RasterOptions());
 
     // The head's points, after the one message line drawn at that height.
@@ -93,7 +93,7 @@ public sealed partial class SequenceHalfArrowTests {
     [InlineData("A-x()B: x", false, 8f)]
     [InlineData("A-x()B: x", true, 5f)]
     public void Heads_StopWhere13StopsThem(string message, bool classic, float short_) {
-        string svg = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nparticipant A\nparticipant B\n" + message,
+        string svg = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nparticipant A\nparticipant B\n" + message,
             new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions());
         (_, float[] ys, float[] xs) = Head(svg);
         float lifeline = LifelinePattern().Matches(svg).Select(match => float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture)).Max();
@@ -176,7 +176,7 @@ public sealed partial class SequenceHalfArrowTests {
     [InlineData("A<<->>B: x", false, 7, 7)]
     [InlineData("A<<->>B: x", true, 4, 4)]
     public void MessageLine_StartsAndEndsWhere13DrawsIt(string message, bool classic, float start, float end) {
-        string svg = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nparticipant A\nparticipant B\n" + message,
+        string svg = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange("sequenceDiagram\nparticipant A\nparticipant B\n" + message,
             new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions());
         float[] lifelines = [.. LifelinePattern().Matches(svg).Select(match => float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture))];
         Match line = MessageLineEndsPattern().Match(svg);

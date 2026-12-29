@@ -457,7 +457,7 @@ public sealed class FlowchartPixelTests {
 
     private static string StyledSvg(string source) {
         using var context = new MermaidParserContext();
-        return SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+        return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.Parse(source), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
     }
 
     /// <summary>
@@ -471,7 +471,7 @@ public sealed class FlowchartPixelTests {
             + "  linkStyle 2 stroke-dasharray: 6 4,stroke-linecap: butt\n  linkStyle 3 stroke-dasharray: 6 4 2 4,stroke-linecap: square\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.NotRendered);
         XElement[] dashed = [.. XDocument.Parse(svg).Descendants().Where(static e => e.Attribute("stroke-dasharray") is not null)];
         Assert.Equal(["5 5", "8 3", "6 4", "6 4 2 4"], dashed.Select(static e => (string)e.Attribute("stroke-dasharray")!));
@@ -491,7 +491,7 @@ public sealed class FlowchartPixelTests {
     public void Mermaid13_AnimatedEdges_DrawNineFiveAndMoveInSvg(string source, string seconds, string caps) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.NotRendered);
         XElement[] dashed = [.. XDocument.Parse(svg).Descendants().Where(static e => e.Attribute("stroke-dasharray") is not null)];
         Assert.All(dashed, static e => Assert.Equal("9 5", (string?)e.Attribute("stroke-dasharray")));
@@ -522,7 +522,7 @@ public sealed class FlowchartPixelTests {
         foreach (string theme in (string[])["default", "redux", "neo", "classic"]) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {theme}\n---\n{source}");
-            string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+            string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
             Assert.DoesNotContain(document.Diagnostics.ToArray(), static d => d.Code == DiagnosticCode.NotRendered);
             // A labelled line is drawn in two pieces.
             var drawn = new List<string>();
@@ -627,14 +627,14 @@ public sealed class FlowchartPixelTests {
         static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
         static XElement[] Drawn(string theme, string variables, string body) {
             using var context = new MermaidParserContext();
-            return [.. XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  theme: {theme}\n  themeVariables: {{{variables}}}\n---\n{body}\n"),
+            return [.. XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  theme: {theme}\n  themeVariables: {{{variables}}}\n---\n{body}\n"),
                 new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions())).Descendants()];
         }
     }
 
     private static string Rendered(string theme, string nodes) {
         using var context = new MermaidParserContext();
-        return SvgEncoder.EncodeToString(MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  theme: {theme}\n---\nflowchart LR\n{nodes}\n"),
+        return FlatSvg.EncodeToString(MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  theme: {theme}\n---\nflowchart LR\n{nodes}\n"),
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
     }
 
@@ -760,7 +760,7 @@ public sealed class FlowchartPixelTests {
     public void Mermaid13_PngShadowFallsWhereTheFilterPutsIt(string theme, int right, int down, int shadowGreen, int pageGreen) {
         string source = "---\nconfig:\n  theme: " + theme + "\n---\nflowchart LR\n  A[Box]\n";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement box = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Single(static e => e.Attribute("filter") is not null);
+        XElement box = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Single(static e => e.Attribute("filter") is not null);
         float Number(string name) => float.Parse((string)box.Attribute(name)!, System.Globalization.CultureInfo.InvariantCulture);
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
@@ -783,7 +783,7 @@ public sealed class FlowchartPixelTests {
     public void Mermaid13_DefaultNodesHaveDropShadowsButLanesDoNot(string source) {
         FlowchartPixelLowering chart = Lower(source, out PixelScene scene, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         // SVG: Mermaid 13's filter on the node's one filled and outlined shape, and no drawn shadow.
         XElement shape = Assert.Single(root.Descendants(), element => element.Attribute("filter") is not null);
         Assert.Equal("drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))", (string?)shape.Attribute("filter"));
@@ -799,8 +799,8 @@ public sealed class FlowchartPixelTests {
         Vector2 first = Assert.Single(shadows)[0];
         Assert.Equal(nodeCorner.X + 3, first.X, 2);
         Assert.Equal(nodeCorner.Y + 3, first.Y, 2);
-        Assert.DoesNotContain("filter=", SvgEncoder.EncodeToString(LowerScene(DiagramTheme.Classic), new RasterOptions()));
-        Assert.DoesNotContain("filter=", SvgEncoder.EncodeToString(LowerScene(DiagramTheme.Mermaid13 with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic }), new RasterOptions()));
+        Assert.DoesNotContain("filter=", FlatSvg.EncodeToString(LowerScene(DiagramTheme.Classic), new RasterOptions()));
+        Assert.DoesNotContain("filter=", FlatSvg.EncodeToString(LowerScene(DiagramTheme.Mermaid13 with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic }), new RasterOptions()));
 
         PixelScene LowerScene(DiagramTheme theme) {
             Lower(source, out PixelScene result, new PixelLayoutOptions { Theme = theme });
@@ -827,7 +827,7 @@ public sealed class FlowchartPixelTests {
         foreach (string body in (string[])["flowchart TD\nA[Start] --> B[End]", "stateDiagram-v2\n[*] --> A\nA --> [*]"]) {
             string source = "%%{init: {'theme':'" + theme + "'}}%%\n" + body;
             PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-            string[] filters = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
+            string[] filters = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
                 .Select(element => (string?)element.Attribute("filter")).OfType<string>().Distinct().ToArray();
             Assert.Equal(filter is null ? [] : [filter], filters);
         }
@@ -845,7 +845,7 @@ public sealed class FlowchartPixelTests {
     public void Mermaid13_ShadowFilterFollowsTheScale(string theme, int scale, string filter) {
         string source = "%%{init: {'theme':'" + theme + "'}}%%\nflowchart TD\nA[Start] --> B[End]";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-        string[] filters = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { Scale = scale })).Root!.Descendants()
+        string[] filters = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { Scale = scale })).Root!.Descendants()
             .Select(element => (string?)element.Attribute("filter")).OfType<string>().Distinct().ToArray();
         Assert.Equal([filter], filters);
     }
@@ -863,7 +863,7 @@ public sealed class FlowchartPixelTests {
     public void Mermaid13_DocumentShapesAreDrawnAsMermaid13DrawsThem(string shape, int width, int height, string layers, string? line) {
         string source = "flowchart LR\n  A@{ shape: " + shape + ", label: \"Document text\" } --> B@{ shape: " + shape + ", label: \"B\" }";
         Lower(source, out PixelScene scene, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(width.ToString(CultureInfo.InvariantCulture), (string?)root.Attribute("width"));
         Assert.Equal(height.ToString(CultureInfo.InvariantCulture), (string?)root.Attribute("height"));
         string[] outlines = [.. root.Descendants().Where(static e => e.Name.LocalName == "polygon").Select(static e => (string?)e.Attribute("points") ?? "")];
@@ -947,7 +947,7 @@ public sealed class FlowchartPixelTests {
             "classDiagram\nclass A\nA <|-- B", "erDiagram\nA ||--o{ B : has", "mindmap\nroot((R))\n  A[Child]"]) {
             string source = "%%{init: {'themeVariables': {'dropShadow': '" + value + "'}}}%%\n" + body;
             PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-            string[] filters = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
+            string[] filters = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Descendants()
                 .Select(element => (string?)element.Attribute("filter")).OfType<string>().Distinct().ToArray();
             Assert.Equal(filter is null ? [] : [filter], filters);
             var shadows = new List<Vector2[]>();
@@ -1006,7 +1006,7 @@ public sealed class FlowchartPixelTests {
         Lower("flowchart LR\nA -->|ready| B\nlinkStyle 0 stroke:#3a86ff", out PixelScene scene,
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement box = Assert.Single(root.Descendants(ns + "rect"), rect => (string?)rect.Attribute("stroke") == "#3a86ff");
         Assert.Equal("6", box.Attribute("rx")!.Value);
         int edge = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge);
@@ -1129,7 +1129,7 @@ public sealed class FlowchartPixelTests {
         string source = $"flowchart {direction}\nA[First] --> B[Second] --> C[Third] --> D[Fourth] --> E[Fifth] --> F[Sixth] --> G[Seventh] --> H[Eighth]";
         FlowchartPixelLowering baseline = Lower(source, out PixelScene normal);
         FlowchartPixelLowering wide = Lower(source, out PixelScene wideScene, new PixelLayoutOptions { Theme = null, AvailableWidth = 10_000 });
-        Assert.Equal(SvgEncoder.EncodeToString(normal, new RasterOptions()), SvgEncoder.EncodeToString(wideScene, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(normal, new RasterOptions()), FlatSvg.EncodeToString(wideScene, new RasterOptions()));
         Assert.Equal(baseline.Graph.Width, wide.Graph.Width);
 
         FlowchartPixelLowering atBreakpoint = Lower(source, out _, new PixelLayoutOptions { Theme = null, AvailableWidth = 640 });
@@ -1151,7 +1151,7 @@ public sealed class FlowchartPixelTests {
         FlowchartPixelLowering baseline = Lower(source, out PixelScene normal);
         float width = baseline.Graph.Width;
         FlowchartPixelLowering fitting = Lower(source, out PixelScene adaptive, new PixelLayoutOptions { Theme = null, AvailableWidth = width });
-        Assert.Equal(SvgEncoder.EncodeToString(normal, new RasterOptions()), SvgEncoder.EncodeToString(adaptive, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(normal, new RasterOptions()), FlatSvg.EncodeToString(adaptive, new RasterOptions()));
         Assert.True(fitting.Graph.Items[1].X > fitting.Graph.Items[0].X);
     }
 
@@ -1244,7 +1244,7 @@ public sealed class FlowchartPixelTests {
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("<polygon", svg, StringComparison.Ordinal);
         Assert.Contains("#123456", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#abcdef", svg, StringComparison.OrdinalIgnoreCase);
@@ -1268,7 +1268,7 @@ public sealed class FlowchartPixelTests {
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         XElement root = XDocument.Parse(svg).Root!;
         XElement polygon = Assert.Single(root.Descendants("{http://www.w3.org/2000/svg}polygon"), static element => (string?)element.Attribute("fill") == "#123456");
         Assert.True(polygon.Attribute("points")!.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 72);
@@ -1296,7 +1296,7 @@ public sealed class FlowchartPixelTests {
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         XElement root = XDocument.Parse(svg).Root!;
         XElement polygon = Assert.Single(root.Descendants("{http://www.w3.org/2000/svg}polygon"), static element => (string?)element.Attribute("fill") == "#123456");
         string[] vertices = polygon.Attribute("points")!.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -1324,7 +1324,7 @@ public sealed class FlowchartPixelTests {
         Assert.False(document.HasErrors);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         XElement root = XDocument.Parse(svg).Root!;
         XElement polygon = Assert.Single(root.Descendants("{http://www.w3.org/2000/svg}polygon"), static element => (string?)element.Attribute("fill") == "#123456");
         string[] vertices = polygon.Attribute("points")!.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -1378,7 +1378,7 @@ public sealed class FlowchartPixelTests {
         Assert.False(IsLinear(styled.Drawn[2].Curve));
         Assert.False(IsLinear(basis.Drawn[2].Curve));
         Assert.Contains(styled.Drawn.Where((_, index) => index != 2), edge => !basis.Drawn.Any(other => other.Curve.SequenceEqual(edge.Curve)));
-        Assert.Contains("#123456", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("#123456", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.OrdinalIgnoreCase);
 
         static bool IsLinear(Vector2[] curve) {
             for (int i = 1; i + 2 < curve.Length; i += 3) {
@@ -1460,9 +1460,9 @@ public sealed class FlowchartPixelTests {
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "linkStyle default interpolate step\ne@{ curve: linear }\n", new PixelLayoutOptions { Theme = null }));
-        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
         PixelScene allLinear = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "linkStyle default interpolate linear\n", new PixelLayoutOptions { Theme = null }));
-        Assert.NotEqual(SvgEncoder.EncodeToString(allLinear, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.NotEqual(FlatSvg.EncodeToString(allLinear, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
     [Fact]
@@ -1486,9 +1486,9 @@ public sealed class FlowchartPixelTests {
         MermaidDocument document = context.Parse(source + "linkStyle default interpolate linear");
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
-        string linear = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string linear = FlatSvg.EncodeToString(scene, new RasterOptions());
         PixelScene curved = MermaidDiagram.Arrange(source + "linkStyle default interpolate basis", new PixelLayoutOptions { Theme = null });
-        Assert.NotEqual(SvgEncoder.EncodeToString(curved, new RasterOptions()), linear);
+        Assert.NotEqual(FlatSvg.EncodeToString(curved, new RasterOptions()), linear);
         var straightRaster = new RgbaRaster();
         var curvedRaster = new RgbaRaster();
         scene.Rasterize(straightRaster, new RasterOptions { Labels = RasterLabels.Overlay });
@@ -1512,12 +1512,12 @@ public sealed class FlowchartPixelTests {
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source + "linkStyle 0 interpolate step", new PixelLayoutOptions { Theme = null }));
-        string svg = SvgEncoder.EncodeToString(actual, new RasterOptions());
-        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), svg);
+        string svg = FlatSvg.EncodeToString(actual, new RasterOptions());
+        Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), svg);
         // A swimlane gives each task outside a lane its own rank (Mermaid 13), so both of its edges are straight.
         PixelScene linear = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
         if (!header.StartsWith("swimlane", StringComparison.Ordinal))
-            Assert.NotEqual(SvgEncoder.EncodeToString(linear, new RasterOptions()), svg);
+            Assert.NotEqual(FlatSvg.EncodeToString(linear, new RasterOptions()), svg);
         var actualRaster = new RgbaRaster();
         var expectedRaster = new RgbaRaster();
         actual.Rasterize(actualRaster, new RasterOptions { Labels = RasterLabels.Overlay });
@@ -1542,7 +1542,7 @@ public sealed class FlowchartPixelTests {
         Assert.Equal(2, diagnostics.Count(static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered));
         Assert.Contains(diagnostics, diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && document.Text(diagnostic.Span) is "curve");
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = null }));
-        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
     [Fact]
@@ -1577,7 +1577,7 @@ public sealed class FlowchartPixelTests {
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "linkStyle default interpolate linear", new PixelLayoutOptions { Theme = null }));
-        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
     [Theory]
@@ -1587,7 +1587,7 @@ public sealed class FlowchartPixelTests {
         string body = header + "\nA --> B\nA --> C\nB --> D\nC --> D\nD --> A\n";
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {'flowchart': {'curve': 'basis'}}}%%\n" + body, new PixelLayoutOptions { Theme = null }));
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "linkStyle default interpolate basis", new PixelLayoutOptions { Theme = null }));
-        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
     [Theory]
@@ -1600,7 +1600,7 @@ public sealed class FlowchartPixelTests {
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(config + body, options));
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body + "linkStyle default interpolate linear", options));
         Assert.Null(actual.Theme);
-        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
     [Theory]
@@ -1615,7 +1615,7 @@ public sealed class FlowchartPixelTests {
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered && document.Text(diagnostic.Span).Contains("curve", StringComparison.Ordinal));
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body, new PixelLayoutOptions { Theme = null }));
-        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
     [Theory]
@@ -1633,7 +1633,7 @@ public sealed class FlowchartPixelTests {
         PixelScene actual = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = null }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         PixelScene expected = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(drawnAs is null ? body : body + $"linkStyle default interpolate {drawnAs}\n", new PixelLayoutOptions { Theme = null }));
-        Assert.Equal(SvgEncoder.EncodeToString(expected, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(expected, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
     }
 
     [Fact]
@@ -1731,7 +1731,7 @@ public sealed class FlowchartPixelTests {
         Assert.Null(scene.Cells);
         var raster = new RasterOptions { Background = 0x1e1e1e, Scale = name == "large" ? 1 : 2 };
         (int width, int height) = scene.GetSize(raster);
-        XElement root = Parse(SvgEncoder.EncodeToString(scene, raster)).Root!;
+        XElement root = Parse(FlatSvg.EncodeToString(scene, raster)).Root!;
         Assert.Equal($"0 0 {width} {height}", (string?)root.Attribute("viewBox"));
         var renderer = new ImageRenderer();
         byte[] png = renderer.RenderPng(scene, new ImageOptions { Raster = raster });
@@ -1752,7 +1752,7 @@ public sealed class FlowchartPixelTests {
         XNamespace svg = "http://www.w3.org/2000/svg";
         foreach (LabelFont font in (LabelFont[])[new(), new() { Kind = LabelFontKind.Monospace, Size = 12 }]) {
             PixelScene scene = MermaidDiagram.Arrange("flowchart TD\n A[One] --> B[Two]", new PixelLayoutOptions { Theme = null, Font = font });
-            XElement[] labels = [.. Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { Scale = 2 })).Descendants(svg + "text")];
+            XElement[] labels = [.. Parse(FlatSvg.EncodeToString(scene, new RasterOptions { Scale = 2 })).Descendants(svg + "text")];
             Assert.Equal(["One", "Two"], labels.Select(static label => label.Value));
             Assert.All(labels, label => Assert.Equal(font.Family, (string?)label.Attribute("font-family")));
             Assert.All(labels, label => Assert.Equal((font.Size * 2).ToString(CultureInfo.InvariantCulture), (string?)label.Attribute("font-size")));
@@ -1789,7 +1789,7 @@ public sealed class FlowchartPixelTests {
 
     [Fact]
     public void Styles_ReachTheDrawing() {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(s_samples["styles"], new PixelLayoutOptions { Theme = null }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(s_samples["styles"], new PixelLayoutOptions { Theme = null }), new RasterOptions());
         foreach (string color in (string[])["#8a3b12", "#ffb454", "#12408a", "#202838", "#5080c0"])
             Assert.Contains(color, svg, StringComparison.Ordinal);
         Assert.Contains("font-weight=\"bold\"", svg, StringComparison.Ordinal);
@@ -1803,14 +1803,14 @@ public sealed class FlowchartPixelTests {
     [InlineData("12px", "12")]
     [InlineData("0", "0")]
     public void StrokeWidth_IsDrawnAsWritten(string width, string drawn) {
-        XElement root = Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange($"flowchart LR\nsubgraph g\nA\nend\nB ==> C\nstyle A stroke-width:{width}\nstyle g stroke-width:{width}\nlinkStyle 0 stroke-width:{width}", new PixelLayoutOptions { Theme = null }), new RasterOptions())).Root!;
+        XElement root = Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange($"flowchart LR\nsubgraph g\nA\nend\nB ==> C\nstyle A stroke-width:{width}\nstyle g stroke-width:{width}\nlinkStyle 0 stroke-width:{width}", new PixelLayoutOptions { Theme = null }), new RasterOptions())).Root!;
         Assert.Equal(3, root.Descendants().Count(element => (string?)element.Attribute("stroke-width") == drawn));
     }
 
     [Fact]
     public void EdgeStyles_ReachTheDrawing() {
         XNamespace svg = "http://www.w3.org/2000/svg";
-        XElement root = Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange("flowchart LR\n A --> B\n B -.-> C\n C ==> D\n D --- E", new PixelLayoutOptions { Theme = null }), new RasterOptions())).Root!;
+        XElement root = Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange("flowchart LR\n A --> B\n B -.-> C\n C ==> D\n D --- E", new PixelLayoutOptions { Theme = null }), new RasterOptions())).Root!;
         XElement[] paths = [.. root.Descendants(svg + "path")];
         Assert.Equal(["1", "1", "3.5", "1"], paths.Select(static path => (string)path.Attribute("stroke-width")!));
         Assert.Equal([false, true, false, false], paths.Select(static path => path.Attribute("stroke-dasharray") is not null));
@@ -1822,7 +1822,7 @@ public sealed class FlowchartPixelTests {
         PixelScene scene = MermaidDiagram.Arrange("---\ntitle: Release flow\n---\nflowchart TD\n accTitle: Accessible\n accDescr: Described\n A --> B", new PixelLayoutOptions { Theme = null });
         Assert.Equal("Accessible", scene.AccessibleTitle);
         Assert.Equal("Described", scene.AccessibleDescription);
-        Assert.Contains(">Release flow</text>", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.Contains(">Release flow</text>", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
     [Fact]

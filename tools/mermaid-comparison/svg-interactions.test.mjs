@@ -23,7 +23,7 @@ test('exported native SVG links activate by mouse and keyboard without visible p
     const page = await browser.newPage();
     await page.setViewport({ width: 900, height: 500 });
     await page.setContent(`<style>body{margin:0}svg{width:800px;height:400px;max-width:none!important}</style>${svg}`);
-    assert.equal(await page.evaluate(() => document.querySelectorAll('rect[fill="#abcdef"]').length), 3);
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('rect')].filter(rect => getComputedStyle(rect).fill === 'rgb(171, 205, 239)').length), 3);
     await page.evaluate(() => {
       window.calls = [];
       window.launched = false;

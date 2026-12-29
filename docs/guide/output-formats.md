@@ -53,6 +53,8 @@ True
 `HttpContext.RequestAborted` as the `cancellationToken`.
 
 - The text in an SVG is real text. You can select it, and it is drawn with the fonts of the computer that shows it.
+- Neighbours with the same colors or font get them from the `<g>` around them. A program that reads an SVG has to look there too, or ask
+  the browser with `getComputedStyle`.
 - An SVG holds no scripts. Links are kept only if they are web, mail or relative addresses.
 
 ## PNG

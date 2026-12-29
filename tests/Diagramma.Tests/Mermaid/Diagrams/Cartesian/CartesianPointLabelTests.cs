@@ -29,7 +29,7 @@ public sealed class CartesianPointLabelTests {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
         }));
         Assert.False(document.HasErrors);
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         var painted = XDocument.Parse(svg).Descendants(ns + "text").Select(element => element.Value).ToArray();
         Assert.Contains("Launch", painted);
@@ -71,7 +71,7 @@ public sealed class CartesianPointLabelTests {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, AvailableWidth = 600,
         }));
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement caption = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "Launch");
         XElement line = root.Descendants(ns + "polyline").First();
         string first = line.Attribute("points")!.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
@@ -134,7 +134,7 @@ public sealed class CartesianPointLabelTests {
     public void PointLabel_StandsClearOfItsBar_OrReadsOnIt(string theme) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             $"---\nconfig:\n  theme: {theme}\n---\nxychart\nx-axis [a, b]\ny-axis -50 --> 50\nbar [5, -27 \"note\"]\n", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement caption = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "note"),
             bar = root.Descendants(ns + "rect").Where(rect => rect.Attribute("x") is not null).MaxBy(rect => (double)rect.Attribute("height")!)!;
@@ -169,7 +169,7 @@ public sealed class CartesianPointLabelTests {
 
     private static ((double Left, double Top, double Right, double Bottom) Caption, (double Left, double Top, double Right, double Bottom)[] Bars, XElement? Plate) Drawn(string source, float width) {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, AvailableWidth = width }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement text = Assert.Single(root.Descendants(ns + "text"), element => element.Value == "note");
         double x = (double)text.Attribute("x")!, y = (double)text.Attribute("y")!;

@@ -154,7 +154,7 @@ public sealed class UsecaseSyntaxRowTests {
         XElement text = Xml(scene).Descendants().Single(e => e.Name.LocalName == "text" && e.Value == value);
         Assert.Equal("middle", (string?)text.Attribute("text-anchor"));
         Assert.Equal(valueCenter, Number(text, "x") - (min.X + max.X) / 2, 0.02);
-        Assert.DoesNotContain("drop-shadow", SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.DoesNotContain("drop-shadow", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -278,15 +278,15 @@ public sealed class UsecaseSyntaxRowTests {
     [InlineData("false", "width=\"391\" height=\"162\" viewBox=\"0 0 391 162\"")]
     public void Mermaid13_UseMaxWidth_KeepsTheViewBox(string value, string root) {
         const string body = "usecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\nend\nCustomer --> Browse";
-        string svg = SvgEncoder.EncodeToString(Arrange("%%{init: {'usecase': {'useMaxWidth': " + value + "}}}%%\n" + body, true), new RasterOptions());
-        string plain = SvgEncoder.EncodeToString(Arrange(body, true), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(Arrange("%%{init: {'usecase': {'useMaxWidth': " + value + "}}}%%\n" + body, true), new RasterOptions());
+        string plain = FlatSvg.EncodeToString(Arrange(body, true), new RasterOptions());
         Assert.Contains(root, svg[..svg.IndexOf('>')], StringComparison.Ordinal);
         Assert.Equal(plain[plain.IndexOf('>')..], svg[svg.IndexOf('>')..]);
     }
 
     private static PixelScene Arrange(string source, bool modern) => Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
-    private static XDocument Xml(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+    private static XDocument Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
     private static int Part(PixelScene scene, string id) => scene.Parts.ToList().FindIndex(part => part.Id == id);
     private static Vector2 Middle(PixelScene scene, string id) {
         (Vector2 min, Vector2 max) = scene.PartBounds(Part(scene, id));

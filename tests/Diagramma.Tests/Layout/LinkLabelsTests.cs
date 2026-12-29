@@ -154,7 +154,7 @@ public sealed class LinkLabelsTests {
         foreach (string engine in (string[])["layered", "compass", "tidy-tree", "grid", "swimlane"]) {
             using var context = new MermaidParserContext();
             PixelScene scene = MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  layout: {engine}\n---\n{source}"), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
-            XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+            XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
             Assert.True(svg.Descendants().Any(static e => e.Name.LocalName == "path" && (string?)e.Attribute("fill") == "none" && Turns((string)e.Attribute("d")!)),
                 $"{engine} draws no line for {source}");
         }
@@ -229,7 +229,7 @@ public sealed class LinkLabelsTests {
     public void AFlowchartsLane_MovesTheLabelsOfLinksBackAndForthApart(string direction) {
         using var context = new MermaidParserContext();
         PixelScene scene = MermaidDiagram.Arrange(context.Parse($"---\nconfig:\n  layout: swimlane\n---\nflowchart {direction}\nA -->|This is the first link| B\nB -->|This is the link back| A\n"), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Vector2[] at = [.. svg.Descendants().Where(static e => e.Name.LocalName == "text" && e.Value.StartsWith("This", StringComparison.Ordinal))
             .Select(static e => new Vector2(float.Parse((string)e.Attribute("x")!, CultureInfo.InvariantCulture), float.Parse((string)e.Attribute("y")!, CultureInfo.InvariantCulture)))];
         Assert.Equal(2, at.Length);
@@ -256,7 +256,7 @@ public sealed class LinkLabelsTests {
         using var context = new MermaidParserContext();
         string links = string.Concat(Enumerable.Range(0, count).Select(static i => $"A -->|L{i}| B\n"));
         PixelScene scene = MermaidDiagram.Arrange(context.Parse($"swimlane-beta {direction}\nsubgraph Lane\nA\n{(two ? "end\nsubgraph Other\n" : "")}B\nend\n{links}"), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         var at = svg.Descendants().Where(static e => e.Name.LocalName == "text" && e.Value.StartsWith('L') && e.Value != "Lane")
             .ToDictionary(static e => e.Value, static e => new Vector2(float.Parse((string)e.Attribute("x")!, CultureInfo.InvariantCulture), float.Parse((string)e.Attribute("y")!, CultureInfo.InvariantCulture)));
         Assert.Equal(count, at.Count);
@@ -305,7 +305,7 @@ public sealed class LinkLabelsTests {
         (_, Vector2 last) = scene.PartBounds(Part("Other"));
         Assert.InRange(left - first.X, 0, 45);
         Assert.InRange(last.X - right, 0, 45);
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Vector2[] places = [.. svg.Descendants().Where(static e => e.Name.LocalName == "text" && e.Value.StartsWith('L') && e.Value != "Lane")
             .Select(static e => new Vector2(float.Parse((string)e.Attribute("x")!, CultureInfo.InvariantCulture), float.Parse((string)e.Attribute("y")!, CultureInfo.InvariantCulture)))];
         Assert.Equal(count, places.Length);

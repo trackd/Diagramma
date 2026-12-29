@@ -213,14 +213,14 @@ public sealed class WardleySyntaxRowTests {
 
     private static PixelScene Arrange(string source) =>
         Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
-    private static XElement Xml(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+    private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     private static XElement Draw(string source) => Xml(Arrange(source));
 
     /// <summary>The lines as wide as 13.0.0's: an axis, a link and a component 1 px, an annotation 1.5, a market dot 2 (layout/metrics.ts).</summary>
     [Fact]
     public void Lines_AreAsWideAsMermaids() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("wardley-beta\nanchor B [0.9, 0.6]\ncomponent Cup [0.7, 0.6]\ncomponent D [0.5, 0.8] (market)\nB -> Cup\nevolve Cup 0.8\nannotation 1,[0.4, 0.4] \"Std\"", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(["1", "1.5", "2"], root.Descendants().Select(static element => (string?)element.Attribute("stroke-width")).OfType<string>().Distinct().Order(StringComparer.Ordinal));
     }
 }

@@ -10,7 +10,7 @@ public sealed class ArchitectureTests {
     [Fact]
     public void Mermaid13_BuiltInServicesUseBlueIconsAndTransparentGroups() {
         const string source = "architecture-beta\ngroup api(cloud)[API]\nservice web(server)[Web] in api\nservice db(database)[Data] in api\nweb:R --> L:db";
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         string svg = Render(DiagramTheme.Mermaid13);
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement[] blue = XDocument.Parse(svg).Descendants(ns + "rect").Where(rect => (string?)rect.Attribute("fill") == "#087ebf").ToArray();
@@ -41,7 +41,7 @@ public sealed class ArchitectureTests {
     public void Mermaid13_ArchitectureLabelsUseThemeFontAndConsistentLineSpacing() {
         const string body = "architecture-beta\ngroup api(cloud)[API]\nservice web(server)[A long service label that wraps] in api";
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement Render(string source, DiagramTheme theme) => XDocument.Parse(SvgEncoder.EncodeToString(
+        XElement Render(string source, DiagramTheme theme) => XDocument.Parse(FlatSvg.EncodeToString(
             MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions())).Root!;
         XElement modern = Render(body, DiagramTheme.Mermaid13);
         XElement[] texts = modern.Descendants(ns + "text").ToArray();
@@ -68,7 +68,7 @@ public sealed class ArchitectureTests {
     public void Mermaid13_ArchitectureGroupTitleRemainsOnOneLine() {
         const string title = "A long architecture group title";
         const string source = "architecture-beta\ngroup api(cloud)[" + title + "]\nservice web(server)[Web] in api";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         Assert.Single(XDocument.Parse(svg).Descendants(ns + "text"), text => text.Value == title);
     }
@@ -76,7 +76,7 @@ public sealed class ArchitectureTests {
     [Fact]
     public void Mermaid13_BuiltInGlyphsIncludeTheirDistinctiveDetails() {
         const string source = "architecture-beta\nservice a(server)[Server]\nservice b(database)[Database]\nservice c(disk)[Disk]\nservice d(internet)[Internet]\nservice e(cloud)[Cloud]";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XDocument document = XDocument.Parse(svg);
         Assert.Contains(document.Descendants(ns + "rect"), rect => (string?)rect.Attribute("stroke") == "#ffffff" && (string?)rect.Attribute("width") == "45");
@@ -89,7 +89,7 @@ public sealed class ArchitectureTests {
     [Fact]
     public void Mermaid13_BottomPortStartsBelowServiceLabel() {
         const string source = "architecture-beta\nservice a(server)[Service A]\nservice b(database)[Service B]\na:B --> T:b";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XDocument document = XDocument.Parse(svg);
         XElement label = document.Descendants(ns + "text").Single(text => text.Value == "Service A");
@@ -116,7 +116,7 @@ public sealed class ArchitectureTests {
         string source = $"architecture-beta\nservice a(server)[A]\nservice b(database)[B]\na:{from} <--> {to}:b";
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         XElement[] arrows = [.. root.Descendants(ns + "polygon").Where(polygon => (string?)polygon.Attribute("fill") == "#1f2240")];
         Assert.Equal(2, arrows.Length);
         AssertArrow(arrows[0], from);
@@ -140,7 +140,7 @@ public sealed class ArchitectureTests {
         const string body = "architecture-beta\ngroup api(cloud)[API]\nservice a(server)[A] in api\nservice b(database)[B] in api\na:R --> L:b";
         const string init = "%%{init: {'theme': 'forest', 'themeVariables': {'archEdgeColor': '#123456', 'archEdgeArrowColor': '#abcdef', 'archGroupBorderColor': '#fedcba'}}}%%\n";
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 };
-        string Render(string source, PixelLayoutOptions layout) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, layout), new RasterOptions());
+        string Render(string source, PixelLayoutOptions layout) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, layout), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(Render(init + body, options)).Root!;
         Assert.Contains(root.Descendants(ns + "path"), path => (string?)path.Attribute("stroke") == "#123456");
@@ -167,11 +167,11 @@ public sealed class ArchitectureTests {
         // callout border (core/src/theme/specs classic.ts; scales.ts `gitLabelRules` in forest.ts, neutral.ts, classic-dark.ts).
         const string body = "architecture-beta\ngroup g(cloud)[G]\nservice a(server)[A] in g";
         var options = new PixelLayoutOptions { Theme = DiagramTheme.FromMermaid(theme), UseSourceTheme = false };
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(body, options), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(body, options), new RasterOptions());
         Assert.Contains("stroke=\"" + border + "\"", svg);
         // An author's primaryBorderColor is the callout border.
         var authored = options with { Theme = DiagramTheme.FromMermaid(theme, new Dictionary<string, string> { ["primaryBorderColor"] = "#123456" }) };
-        Assert.Contains("stroke=\"#123456\"", SvgEncoder.EncodeToString(MermaidDiagram.Arrange(body, authored), new RasterOptions()));
+        Assert.Contains("stroke=\"#123456\"", FlatSvg.EncodeToString(MermaidDiagram.Arrange(body, authored), new RasterOptions()));
     }
 
     [Theory]

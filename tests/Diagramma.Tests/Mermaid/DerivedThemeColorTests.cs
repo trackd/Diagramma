@@ -106,5 +106,5 @@ public class DerivedThemeColorTests {
         Assert.Contains("font-family=\"Georgia, ", Svg($"---\nconfig:\n  {key}: Georgia\n---\n{body}"), StringComparison.Ordinal);
 
     private static string Svg(string source) =>
-        SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true }), new RasterOptions());
+        FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = true }), new RasterOptions());
 }

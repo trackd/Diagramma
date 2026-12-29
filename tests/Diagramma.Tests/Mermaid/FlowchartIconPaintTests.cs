@@ -20,7 +20,7 @@ public sealed class FlowchartIconPaintTests {
             "icon: \"test:service\", label: \"Alpha\", form: \"rounded\", h: 60"), new PixelLayoutOptions {
                 Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
             }));
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         var icon = Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue001");
         float x = float.Parse(icon.Attribute("x")!.Value, CultureInfo.InvariantCulture);
         float y = float.Parse(icon.Attribute("y")!.Value, CultureInfo.InvariantCulture);

@@ -13,7 +13,7 @@ public sealed class JourneyThemeTests {
         var document = context.Parse(source);
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, ThemeValueResolver = resolver });
         Assert.NotNull(scene);
-        return (scene, XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!, document);
+        return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
     private static int PaintCount(XElement svg, string element, string color) => svg.Descendants().Count(node => node.Name.LocalName == element && (string?)node.Attribute("fill") == color);
     private static XElement Text(XElement svg, string value) => Assert.Single(svg.Descendants(), node => node.Name.LocalName == "text" && node.Value == value);
@@ -159,7 +159,7 @@ public sealed class JourneyThemeTests {
         var document = context.Parse(Init("faceColor", "bad-color"));
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, UseSourceTheme = false });
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(9, PaintCount(svg, "circle", "#fff8dc"));
         Assert.Empty(document.Diagnostics.ToArray());
     }

@@ -10,13 +10,13 @@ public sealed class StateThemeScopeTests {
         using var context = new MermaidParserContext();
         string source = Init("'theme':'dark','state':{'theme':'forest'}");
         var document = context.Parse(source);
-        string expected = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document, Options(true))!, new RasterOptions());
+        string expected = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, Options(true))!, new RasterOptions());
         for (int i = 0; i < 3; i++) {
             var repeated = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
-            Assert.Equal(expected, SvgEncoder.EncodeToString(repeated, new RasterOptions()));
+            Assert.Equal(expected, FlatSvg.EncodeToString(repeated, new RasterOptions()));
             document = context.Parse(source);
             var reparsed = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, Options(true)));
-            Assert.Equal(expected, SvgEncoder.EncodeToString(reparsed, new RasterOptions()));
+            Assert.Equal(expected, FlatSvg.EncodeToString(reparsed, new RasterOptions()));
             Assert.Empty(document.Diagnostics.ToArray());
         }
     }
@@ -87,7 +87,7 @@ public sealed class StateThemeScopeTests {
         Assert.Equal(expected.NoteFill, scene.Theme.NoteFill);
         // The family follows the theme drawn: a classic theme under a Mermaid 13 host stays classic.
         Assert.Equal(modern && name is "default" or "dark", scene.Theme.Tokens.Family != ThemeFamily.Classic);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == $"#{expected.NodeFill:x6}");
         Assert.Contains(scene.Parts, part => part.Id == "A" && part.Text == "Processing\nValidate the request");
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && scene.Parts[part.From].Id == "A" && scene.Parts[part.To].Id == "B");
@@ -153,7 +153,7 @@ public sealed class StateThemeScopeTests {
         Assert.Equal(0x123456, scene.Theme!.Background);
         Assert.Equal(0xffffff, scene.Theme.Text);
         Assert.Equal(0xabcdef, scene.Theme.NodeFill);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == "#123456");
         Assert.Contains(svg.Descendants(), element => (string?)element.Attribute("fill") == "#abcdef");
         var raster = new RgbaRaster();

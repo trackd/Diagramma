@@ -83,7 +83,7 @@ public sealed class TreeViewThemeTests {
         var document = context.Parse(Init("'" + role + "':" + value, Body));
         for (int retry = 0; retry < 2; retry++) {
             var actual = Arrange(document, true);
-            Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+            Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
             var warning = Assert.Single(document.Diagnostics.ToArray());
             Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
             Assert.Equal(value, document.Text(warning.Span).ToString());
@@ -112,7 +112,7 @@ public sealed class TreeViewThemeTests {
         var baseline = Arrange(context.Parse(Body), modern);
         var document = context.Parse(Init("'treeViewLabelColor':'currentColor','treeViewLabelFontSize':'var(--size)'", Body));
         var actual = Arrange(document, modern, new PixelLayoutOptions { UseSourceTheme = false, ThemeValueResolver = host });
-        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
         Assert.Empty(host.Calls);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -130,13 +130,13 @@ public sealed class TreeViewThemeTests {
         Assert.Equal(new[] { "'currentColor'", "'var(--size)'" }, host.Calls.Select(call => document.Text(call.Span).ToString()));
         Assert.Equal("#123456", (string?)Text(Svg(first), "app.js").Attribute("fill"));
         Assert.Equal(24, Number(Text(Svg(first), "app.js"), "font-size"));
-        string before = SvgEncoder.EncodeToString(first, new RasterOptions());
+        string before = FlatSvg.EncodeToString(first, new RasterOptions());
         host.Color = "#abcdef";
         host.Size = "32px";
         var second = Arrange(document, modern, options);
         Assert.Equal("#abcdef", (string?)Text(Svg(second), "app.js").Attribute("fill"));
         Assert.Equal(32, Number(Text(Svg(second), "app.js"), "font-size"));
-        Assert.Equal(before, SvgEncoder.EncodeToString(first, new RasterOptions()));
+        Assert.Equal(before, FlatSvg.EncodeToString(first, new RasterOptions()));
         Assert.Equal(4, host.Calls.Count);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -290,7 +290,7 @@ public sealed class TreeViewThemeTests {
         Assert.Single(svg.Descendants(), static element => element.Name.LocalName == "text" && element.Value == "?");
     }
 
-    private static XDocument Svg(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+    private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
     private static XElement Text(XDocument svg, string value) => Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value);
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
 

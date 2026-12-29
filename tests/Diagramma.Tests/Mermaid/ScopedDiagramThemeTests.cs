@@ -62,7 +62,7 @@ public sealed class ScopedDiagramThemeTests {
     public void DarkUsecaseTheme_UsesDarkSurfacesAndReadableNodeText() {
         using var context = new MermaidParserContext();
         var scene = Arrange(context.Parse("%%{init:{\"usecase\":{\"theme\":\"dark\"}}}%%\n" + Body("usecase")), true);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         string fill = "#" + scene.Theme!.NodeFill.ToString("x6", CultureInfo.InvariantCulture);
         string text = "#" + scene.Theme.NodeText.ToString("x6", CultureInfo.InvariantCulture);
         string slotFill = "#" + scene.Theme.SlotStyle(1).Fill.Rgb.ToString("x6", CultureInfo.InvariantCulture);
@@ -120,7 +120,7 @@ public sealed class ScopedDiagramThemeTests {
     private static string Svg(string source, out Diagnostic[] diagnostics) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        string svg = SvgEncoder.EncodeToString(Arrange(document, true), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(Arrange(document, true), new RasterOptions());
         diagnostics = document.GetDiagnostics();
         return svg;
     }

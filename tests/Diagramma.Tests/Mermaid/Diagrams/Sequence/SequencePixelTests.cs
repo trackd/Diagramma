@@ -30,7 +30,7 @@ public sealed class SequencePixelTests {
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme }));
             Assert.Empty(document.Diagnostics.ToArray());
             Assert.DoesNotContain(scene.Parts, part => part.Kind is ScenePartKind.Node or ScenePartKind.Edge);
-            var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+            var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
             string text = string.Join(' ', svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
             foreach (string label in labels)
                 // Mermaid 13 breaks a caption in an empty fragment at labelBoxWidth, inside its word (layout/rows.ts titleOf).
@@ -50,7 +50,7 @@ public sealed class SequencePixelTests {
     public void Mermaid13_LifelinesStayContinuousBehindNotesAndUseActorBorder() {
         const string source = "sequenceDiagram\nparticipant A\nparticipant B\nA->>B: Hello\nNote over A,B: Waiting\nB->>A: Done";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 with { ActorStroke = 0xff0000 } }));
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         var lifelines = svg.Descendants(ns + "line").Where(line => (string?)line.Attribute("stroke-width") == "1.6"
             && line.Attribute("x1")?.Value == line.Attribute("x2")?.Value).ToArray();
@@ -296,7 +296,7 @@ public sealed class SequencePixelTests {
             + "sequenceDiagram\nparticipant A as Example\nNote over A: first<br/>second";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement[] texts = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(ns + "text")];
+        XElement[] texts = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(ns + "text")];
         foreach (string value in new[] { "Example", "first", "second" })
             Assert.Equal(theme == "base" ? "16" : "14", Assert.Single(texts, text => text.Value == value).Attribute("font-size")!.Value);
     }
@@ -308,7 +308,7 @@ public sealed class SequencePixelTests {
     public void Mermaid13_SourceThemesKeepReferenceSequenceSideMargins(string theme) {
         string source = $"%%{{init: {{'theme': '{theme}'}}}}%%\nsequenceDiagram\nparticipant A\nparticipant B\nA->>B: Hello";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal("450", root.Attribute("width")!.Value);
     }
 
@@ -327,7 +327,7 @@ public sealed class SequencePixelTests {
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = 1 } };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, options));
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         float bottom = scene.GetSize().Height;
         XElement lifeline = Assert.Single(root.Descendants(ns + "line"), line => (string?)line.Attribute("stroke-width") == "2");
         Assert.True(float.Parse(lifeline.Attribute("y2")!.Value, CultureInfo.InvariantCulture) < bottom);
@@ -361,7 +361,7 @@ public sealed class SequencePixelTests {
         const string source = "sequenceDiagram\nparticipant A as Example";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement text = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()))
+        XElement text = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()))
             .Descendants(ns + "text").First(element => element.Value == "Example");
         Assert.Equal("14", text.Attribute("font-size")!.Value);
     }
@@ -379,7 +379,7 @@ public sealed class SequencePixelTests {
         Assert.Equal(lineHeight * 2, text.Size.Y, 2);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement line = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()))
+        XElement line = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()))
             .Descendants(ns + "text").First(element => element.Value == "first");
         Assert.Equal(fontSize.ToString(CultureInfo.InvariantCulture), line.Attribute("font-size")!.Value);
     }
@@ -489,7 +489,7 @@ public sealed class SequencePixelTests {
 
         static void Check(string source, PixelLayoutOptions options) {
             XNamespace ns = "http://www.w3.org/2000/svg";
-            XElement root = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Root!;
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Root!;
             Assert.Contains(root.Descendants(ns + "line"), element => (string?)element.Attribute("stroke") == "#123456");
             Assert.Contains(root.Descendants(ns + "polygon"), element => (string?)element.Attribute("fill") == "#123456");
             Assert.Contains(root.Descendants(ns + "circle"), element => (string?)element.Attribute("fill") == "#123456");
@@ -518,14 +518,14 @@ public sealed class SequencePixelTests {
         int edge = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge);
         Assert.Equal(edge, scene.HitTest(new Vector2(from.X + 45, (from.Y + to.Y) / 2)));
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Contains(root.Descendants(ns + "path"), path => ((string?)path.Attribute("d"))?.Contains('C') == true);
     }
 
     [Fact]
     public void Mermaid13_DarkThemeUsesReferenceSignalColors() {
         const string source = "---\nconfig:\n  theme: dark\n---\nsequenceDiagram\nA->>B: Hello";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(svg).Root!;
         Assert.Contains(root.Descendants(ns + "line"), element => (string?)element.Attribute("stroke") == "#ffffff");
@@ -546,7 +546,7 @@ public sealed class SequencePixelTests {
 
         static void Check(string source, PixelLayoutOptions options) {
             XNamespace ns = "http://www.w3.org/2000/svg";
-            XElement root = XDocument.Parse(SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Root!;
+            XElement root = XDocument.Parse(FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, options), new RasterOptions())).Root!;
             Assert.Contains(root.Descendants(ns + "line"), element => (string?)element.Attribute("stroke") == "#112233");
             Assert.Contains(root.Descendants(ns + "line"), element => (string?)element.Attribute("stroke") == "#223344");
             Assert.Contains(root.Descendants(ns + "polygon"), element => (string?)element.Attribute("fill") == "#334455");
@@ -560,7 +560,7 @@ public sealed class SequencePixelTests {
     public void Mermaid13_ActorAndParticipantLabelsUseActorTextColor() {
         const string source = "%%{init: {'theme': 'default', 'themeVariables': {'actorTextColor': '#123456'}, 'sequence': {'mirrorActors': false}}}%%\n"
             + "sequenceDiagram\nactor A as Alice\nparticipant B as Box\nA->>B: Hello";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(svg).Root!;
         foreach (string text in new[] { "Alice", "Box" })
@@ -572,7 +572,7 @@ public sealed class SequencePixelTests {
         const string source = "sequenceDiagram\nactor A\nparticipant B\nA->>B: Hello";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         Assert.Equal(450, scene.GetSize().Width);
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         Assert.Equal(2, svg.Descendants(ns + "circle").Count(element => (string?)element.Attribute("r") == "10.15" && (string?)element.Attribute("fill") == "#fdf4ff"));
         Assert.Contains(svg.Descendants(ns + "line"), line => (string?)line.Attribute("stroke-width") == "1.6"
@@ -582,7 +582,7 @@ public sealed class SequencePixelTests {
     [Fact]
     public void Mermaid13_ParticipantAndActivationColorsFollowReferenceSlots() {
         const string source = "sequenceDiagram\nactor A\nparticipant B\nA->>+B: Hello\nB-->>-A: Done";
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions { LineWidth = 1 });
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions { LineWidth = 1 });
         string svg = Render(DiagramTheme.Mermaid13);
         Assert.Contains("fill=\"#fdf4ff\"", svg, StringComparison.Ordinal);
         Assert.Contains("stroke=\"#e879f9\"", svg, StringComparison.Ordinal);
@@ -596,7 +596,7 @@ public sealed class SequencePixelTests {
         string custom = Render(customized);
         foreach (string color in new[] { "#123456", "#abcdef", "#234567", "#bcdef0" })
             Assert.Contains(color, custom, StringComparison.Ordinal);
-        string dark = SvgEncoder.EncodeToString(MermaidDiagram.Arrange("%%{init: {'theme': 'dark'}}%%\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string dark = FlatSvg.EncodeToString(MermaidDiagram.Arrange("%%{init: {'theme': 'dark'}}%%\n" + source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         Assert.DoesNotContain("fill=\"#fdf4ff\"", dark, StringComparison.Ordinal);
     }
 
@@ -604,7 +604,7 @@ public sealed class SequencePixelTests {
     public void Mermaid13_AutonumbersUseSeparateCirclesAndPreserveEdgeText() {
         const string source = "sequenceDiagram\nautonumber 3 2\nA->>B: Hello\nB->>B: Again\nautonumber off\nB->>A: Done";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         Assert.Equal(2, svg.Descendants(ns + "circle").Count(element => (string?)element.Attribute("r") == "12"));
         Assert.Contains(svg.Descendants(ns + "text"), element => element.Value == "3");
@@ -618,7 +618,7 @@ public sealed class SequencePixelTests {
     public void Mermaid13_FragmentLabelsAndDashedBordersMatchReferenceStyle() {
         const string source = "sequenceDiagram\nalt accepted\nA-->>B: yes\nelse rejected\nB-->>B: no\nend";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         Assert.Contains(svg.Descendants(ns + "text"), element => element.Value == "[accepted]");
         Assert.Contains(svg.Descendants(ns + "text"), element => element.Value == "[rejected]");
@@ -669,7 +669,7 @@ public sealed class SequencePixelTests {
               U->>N: make
             """;
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement[] cast = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Attribute("filter") is not null)];
+        XElement[] cast = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Attribute("filter") is not null)];
         // Two boxes, a tag, a note, and A, S, Q, D, C and N in the header (N where it is created) and the footer.
         Assert.Equal(filter is null ? 0 : 2 + 1 + 1 + (6 * 2), cast.Length);
         Assert.All(cast, element => Assert.Equal(filter, (string?)element.Attribute("filter")));
@@ -694,7 +694,7 @@ public sealed class SequencePixelTests {
         const string source = "sequenceDiagram\nbox Storage\nparticipant A\nparticipant B\nend\nalt accepted\nA->>B: yes\nelse rejected\nB->>A: no\nend";
         var theme = DiagramTheme.Mermaid13 with { NodeStroke = 0xff0000, ActorStroke = 0x00aa00, ActorText = 0x0000ff };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
         Assert.Single(svg.Descendants(ns + "rect"), rect => (string?)rect.Attribute("stroke") == "#ff0000");
         Assert.True(svg.Descendants(ns + "path").Count(path => (string?)path.Attribute("stroke") == "#00aa00" && path.Attribute("stroke-dasharray") is not null) >= 5);
@@ -710,7 +710,7 @@ public sealed class SequencePixelTests {
         const string source = "sequenceDiagram\ntitle Overview\nbox Storage\nparticipant A\nend\nA->>A: ping";
         DiagramTheme theme = (modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic) with { Text = 0x123456, Title = 0xabcdef };
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement title = Assert.Single(svg.Descendants(ns + "text"), text => text.Value == "Overview");
         XElement group = Assert.Single(svg.Descendants(ns + "text"), text => text.Value == "Storage");
@@ -779,7 +779,7 @@ public sealed class SequencePixelTests {
     public void ParticipantAliasWrap_PublicSceneShowsCleanAlias() {
         const string source = "sequenceDiagram\nparticipant A as nowrap: A very long name\nA->>B: hi";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { WrapWidth = 30 }));
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Equal(2, svg.Descendants().Count(element => element.Name.LocalName == "text" && element.Value == "A very long name"));
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Node && part.Id == "A" && part.Text == "A very long name");
     }
@@ -848,7 +848,7 @@ public sealed class SequencePixelTests {
         Assert.Empty(document.Diagnostics.ToArray());
         ScenePart group = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
         Assert.Equal(text, group.Text);
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         IEnumerable<string> labels = svg.Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value);
         Assert.Equal(!wrapped, labels.Contains(text));
         if (wrapped)
@@ -881,7 +881,7 @@ public sealed class SequencePixelTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { WrapWidth = 30 }));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(["", "first second"], scene.Parts.Where(part => part.Kind == ScenePartKind.Group).Select(part => part.Text));
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains(">first</text>", svg);
         Assert.Contains(">second</text>", svg);
     }
@@ -912,7 +912,7 @@ public sealed class SequencePixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  sequence:\n    wrap: false\n---\nsequenceDiagram\nA->>B: {text}");
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { WrapWidth = 30 }));
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == text);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -947,7 +947,7 @@ public sealed class SequencePixelTests {
     public void Box_EndsWhere13EndsIt(bool classic, bool mirror, int marginY, float boxHeight, float height) {
         string source = "%%{init: {\"sequence\":{\"mirrorActors\":" + (mirror ? "true" : "false") + ",\"diagramMarginY\":" + marginY.ToString(CultureInfo.InvariantCulture)
             + "}}}%%\nsequenceDiagram\nbox Aqua Group\nparticipant A\nparticipant B\nend\nparticipant C\nA->>B: hello\nB-->>C: reply\nC->>A: back";
-        string svg = SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
+        string svg = FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
             new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions());
         XElement root = XElement.Parse(svg);
         XElement box = root.Descendants().First(element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == "#00ffff");
@@ -984,7 +984,7 @@ public sealed class SequencePixelTests {
         PixelScene mirrored = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(body));
         PixelScene single = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {'sequence': {'mirrorActors': false}}}%%\n" + body));
         Assert.True(single.GetSize().Height < mirrored.GetSize().Height);
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(single, new RasterOptions()));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(single, new RasterOptions()));
         Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Alice");
         int index = Enumerable.Range(0, single.Parts.Count).Single(i => single.Parts[i].Id == "A");
         (Vector2 min, Vector2 max) = single.PartBounds(index);
@@ -1038,7 +1038,7 @@ public sealed class SequencePixelTests {
     public void ShowSequenceNumbers_PublicPixelSceneRendersNumbers() {
         const string source = "%%{init: {'sequence': {'showSequenceNumbers': true}}}%%\nsequenceDiagram\nA->>B: hello";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source));
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "1");
         Assert.Contains(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "hello");
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == "1. hello");
@@ -1105,7 +1105,7 @@ public sealed class SequencePixelTests {
         PixelScene? scene = MermaidDiagram.Arrange(s_samples[name]);
         Assert.NotNull(scene);
         Assert.Null(scene.Cells);
-        Assert.NotNull(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root);
+        Assert.NotNull(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root);
         var renderer = new ImageRenderer();
         foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2])
             Assert.StartsWith("\e", renderer.RenderToString(scene, new ImageOptions { Protocol = protocol }), StringComparison.Ordinal);
@@ -1230,7 +1230,7 @@ public sealed class SequencePixelTests {
 
     [Fact]
     public void RectAndBoxFills_KeepTheirOpacity() {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(s_samples["boxes"]), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(s_samples["boxes"]), new RasterOptions());
         Assert.Contains("#283c28", svg, StringComparison.Ordinal);
         Assert.Contains("#5078dc", svg, StringComparison.Ordinal);
         Assert.Contains("fill-opacity", svg, StringComparison.Ordinal);

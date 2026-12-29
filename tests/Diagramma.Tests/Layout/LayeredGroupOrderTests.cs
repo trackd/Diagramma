@@ -341,6 +341,6 @@ public sealed partial class LayeredGroupOrderTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        return XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     }
 }

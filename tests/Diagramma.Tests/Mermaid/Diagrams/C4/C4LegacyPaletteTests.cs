@@ -94,7 +94,7 @@ public sealed class C4LegacyPaletteTests {
     public void TitleColor_PaintsTheLegacyTitle(bool modern) {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init:{\"themeVariables\":{\"c4TitleColor\":\"#0000a3\"}}}%%\nC4Context\ntitle Bank\nSystem(a,\"A\")",
             new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         Assert.Equal("#0000a3", (string?)Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == "Bank").Attribute("fill"));
     }
 

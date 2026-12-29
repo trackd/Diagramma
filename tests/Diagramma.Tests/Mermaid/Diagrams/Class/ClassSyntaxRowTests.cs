@@ -71,7 +71,7 @@ public sealed class ClassSyntaxRowTests {
             + "  namespace Other {\n    class Line\n  }\n  Circle --> Line\n", new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
         Assert.Equal(2, scene.Parts.Count(static part => part.Kind == ScenePartKind.Group));
         Assert.Single(scene.Parts, static part => part.Kind == ScenePartKind.Edge);
-        string text = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Value;
+        string text = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Value;
         foreach (string word in (string[])["Shapes", "Other", "Circle", "Square", "Line"])
             Assert.Contains(word, text, StringComparison.Ordinal);
     }
@@ -108,7 +108,7 @@ public sealed class ClassSyntaxRowTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("classDiagram\n  A <|-- B : extends\n  C *-- D : composes\n  E o-- F : aggregates\n"
             + "  G <-- H : depends\n  I -- J : links\n  K ..> L : uses\n  M ..|> N : realizes\n  O .. P : dotted\n  Q \"1\" --> \"*\" R : many\n  S --() T\n  U ()-- V\n",
             new PixelLayoutOptions { Theme = DiagramTheme.Classic }));
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(11, scene.Parts.Count(static part => part.Kind == ScenePartKind.Edge));
         string[] texts = [.. svg.Descendants(Svg + "text").Select(static text => text.Value)];
         foreach (string word in (string[])["extends", "composes", "aggregates", "depends", "links", "uses", "realizes", "dotted", "many", "1", "*", "T", "U"])
@@ -123,7 +123,7 @@ public sealed class ClassSyntaxRowTests {
 
     private static int Fills(XElement svg, string fill) => svg.Descendants(Svg + "rect").Count(rect => (string?)rect.Attribute("fill") == fill);
 
-    private static XElement Draw(string source) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Classic })), new RasterOptions())).Root!;
 
     private static (float X, float Y) At(XElement svg, string label) {

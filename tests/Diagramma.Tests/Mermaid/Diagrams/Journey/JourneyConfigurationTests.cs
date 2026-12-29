@@ -13,7 +13,7 @@ public sealed class JourneyConfigurationTests {
     private static (PixelScene Scene, XElement Svg) Render(string source, bool modern) {
         var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        return (scene, XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!);
+        return (scene, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
     }
     private static float Number(XElement element, string key) => float.Parse(element.Attribute(key)!.Value, CultureInfo.InvariantCulture);
     private static XElement[] Boxes(XElement svg) => svg.Descendants().Where(element => element.Name.LocalName == "rect" && element.Attribute("fill") is { Value: not "none" } && (string?)element.Attribute("width") != "100%").ToArray();
@@ -234,7 +234,7 @@ public sealed class JourneyConfigurationTests {
         string source = Init("\"maxLabelWidth\":80", "journey\nsection Work\nPlan: 5: Customer success representative, Quality assurance reviewer");
         var scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = 32 } });
         Assert.NotNull(scene);
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         var labels = svg.Descendants().Where(element => element.Name.LocalName == "text").ToArray();
         var last = Assert.Single(labels, label => label.Value == "representative");
         var next = Assert.Single(labels, label => label.Value == "Quality");
@@ -246,7 +246,7 @@ public sealed class JourneyConfigurationTests {
     [Fact]
     public void Lines_AreAsWideAsMermaids() {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("journey\ntitle T\nsection S\nTea: 5: Me\nUp: 3: Me", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(["1", "1.68", "2", "4"], root.Descendants().Select(static element => (string?)element.Attribute("stroke-width")).OfType<string>().Distinct().Order(StringComparer.Ordinal));
     }
 }

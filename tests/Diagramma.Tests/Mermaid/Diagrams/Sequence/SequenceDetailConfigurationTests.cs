@@ -82,7 +82,7 @@ public sealed class SequenceDetailConfigurationTests {
             var (from, to) = chart.Ends(self);
             Assert.Equal(chart.Columns[1].X + width, from.X, 2);
             Assert.Equal(from.X, to.X, 2);
-            var rectangles = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
+            var rectangles = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()
                 .Where(element => element.Name.LocalName == "rect" && element.Attribute("stroke") is not null
                     && MathF.Abs(float.Parse(element.Attribute("width")!.Value, CultureInfo.InvariantCulture) - width) < 0.01f).ToArray();
             Assert.Equal(2, rectangles.Length);
@@ -151,7 +151,7 @@ public sealed class SequenceDetailConfigurationTests {
             var item = Assert.Single(chart.Items);
             var (from, to) = chart.Ends(item);
             Assert.Equal(square ? 25 : 20, to.Y - from.Y, 2);
-            var root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+            var root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
             bool curve = root.Descendants().Any(element => element.Name.LocalName == "path" && ((string?)element.Attribute("d"))?.Contains('C') == true);
             Assert.Equal(!square, curve);
             int edge = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Kind == ScenePartKind.Edge);
@@ -210,7 +210,7 @@ public sealed class SequenceDetailConfigurationTests {
             Assert.Equal(80, max.X - chart.Columns[1].X - chart.Columns[1].Size.X / 2, 2);
             Assert.InRange(min.X, 0, scene.GetSize().Width);
             Assert.InRange(max.X, min.X, scene.GetSize().Width);
-            Assert.Contains("Service group", SvgEncoder.EncodeToString(scene, new RasterOptions()));
+            Assert.Contains("Service group", FlatSvg.EncodeToString(scene, new RasterOptions()));
         }
     }
     [Fact]
@@ -265,7 +265,7 @@ public sealed class SequenceDetailConfigurationTests {
             var baseline = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body, options));
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-                Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
+                Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
                 Assert.Contains(value, document.Text(warning.Span).ToString());
@@ -290,7 +290,7 @@ public sealed class SequenceDetailConfigurationTests {
             foreach (var theme in Themes) {
                 string source = entry.GetProperty("source").GetString()!;
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
-                string labels = string.Join(' ', XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
+                string labels = string.Join(' ', XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
                 foreach (string word in new[] { "Request", "Processing", "Waiting", "Validate", "Found", "missing", "Retry" })
                     Assert.Contains(word, labels);
                 var raster = new RgbaRaster();

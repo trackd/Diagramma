@@ -149,7 +149,7 @@ public sealed class RequirementSyntaxTests {
             MermaidDocument document = context.Parse(source);
             var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
             diagnostics = document.Diagnostics.ToArray();
-            return Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions());
+            return FlatSvg.EncodeToString(scene, new RasterOptions());
         }
     }
 
@@ -351,7 +351,7 @@ public sealed class RequirementSyntaxTests {
         string source = "requirementDiagram\n" + string.Concat(Enumerable.Range(0, elements).Select(i => $"element e{i} {{\n}}\n"))
             + $"classDef c{classes - 1} fill:#ff0000\nclass {string.Join(',', Enumerable.Range(0, elements).Select(i => "e" + i))} {string.Join(',', Enumerable.Range(0, classes).Select(i => "c" + i))}\n";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        Assert.Equal(elements, Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()).Split("fill=\"#ff0000\"").Length - 1);
+        Assert.Equal(elements, FlatSvg.EncodeToString(scene, new RasterOptions()).Split("fill=\"#ff0000\"").Length - 1);
         // A hundred boxes side by side are over the text's 240 columns.
         Assert.Equal(elements == 1, MermaidDiagram.TryArrangeText(source, out _, new TextLayoutOptions { Width = 240 }));
     }
@@ -372,7 +372,7 @@ public sealed class RequirementSyntaxTests {
     public void Mermaid13_ALongField_StaysOnOneLine(string text, int times, string view) {
         string source = "requirementDiagram\nelement a {\ntype: \"" + string.Concat(Enumerable.Repeat(text, times)) + "\"\n}\n";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        Assert.Contains($"viewBox=\"{view}\"", Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
+        Assert.Contains($"viewBox=\"{view}\"", FlatSvg.EncodeToString(scene, new RasterOptions()), StringComparison.Ordinal);
     }
 
     // diagram-requirement render/markers.ts: a circle of radius 9 and a cross in it from side to side.
@@ -392,7 +392,7 @@ public sealed class RequirementSyntaxTests {
     [InlineData("requirementDiagram\nrequirement n0 {\n  id: 0\n  risk: high\n}\nrequirement n1 {\n  id: 1\n  text: a longer text of the requirement\n}\nelement n2 {\n}\nrequirement n3 {\n  id: 3\n  text: x\n  risk: high\n}\nn1 <- refines - n0\nn2 - refines -> n3\nn2 - verifies -> n3\nn2 - verifies -> n3", 538, 337)]
     public void SeveralRelations_KeepTheirMarkersApart(string source, int width, int height) {
         PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
-        string box = (string)System.Xml.Linq.XDocument.Parse(Diagramma.Imaging.SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox")!;
+        string box = (string)System.Xml.Linq.XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!.Attribute("viewBox")!;
         Assert.Equal($"0 0 {width} {height}", box);
     }
 }

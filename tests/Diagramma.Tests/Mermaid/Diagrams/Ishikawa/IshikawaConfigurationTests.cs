@@ -97,10 +97,10 @@ public sealed class IshikawaConfigurationTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(Init(value));
             var options = new PixelLayoutOptions { Theme = theme };
-            string baseline = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
+            string baseline = FlatSvg.EncodeToString(MermaidDiagram.Arrange(Body, options), new RasterOptions());
             for (int repeat = 0; repeat < 2; repeat++) {
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-                Assert.Equal(baseline, SvgEncoder.EncodeToString(scene, new RasterOptions()));
+                Assert.Equal(baseline, FlatSvg.EncodeToString(scene, new RasterOptions()));
                 var warning = Assert.Single(document.Diagnostics.ToArray());
                 Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
                 Assert.Contains(value, document.Text(warning.Span).ToString());
@@ -126,7 +126,7 @@ public sealed class IshikawaConfigurationTests {
             foreach (var theme in Themes) {
                 string source = entry.GetProperty("source").GetString()!;
                 var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }));
-                string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+                string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
                 _ = XDocument.Parse(svg);
                 Assert.Contains(entry.GetProperty("id").GetString() == "effect-only" ? "Single effect" : "Slow delivery", svg);
                 if (entry.GetProperty("id").GetString() == "caption")
@@ -149,7 +149,7 @@ public sealed class IshikawaConfigurationTests {
         const string source = "ishikawa\n Outage\n  Process\n   Shutter speed too slow\n   Lens\n    Dirty\n  People\n   Tools\n    Old";
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
         XNamespace ns = "http://www.w3.org/2000/svg";
-        XDocument svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        XDocument svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
         static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
         XElement[] texts = svg.Descendants(ns + "text").ToArray(), lines = svg.Descendants(ns + "line").ToArray();
         XElement Text(string value) => Assert.Single(texts, text => text.Value == value);
@@ -161,6 +161,6 @@ public sealed class IshikawaConfigurationTests {
         Assert.Contains(lines, line => MathF.Abs(Number(line, "x2") - Number(Text("Old"), "x")) < 0.02f && Number(line, "y2") - Number(Text("Old"), "y") is > -8.1f and < -8);
         // The box of the leftmost cause is 20 px wider than its label on each side; the spine stops at the label.
         scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("ishikawa\n P\n  Alone", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        Assert.Equal(41, Number(XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(ns + "line").First(), "x1"), 0.01f);
+        Assert.Equal(41, Number(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants(ns + "line").First(), "x1"), 0.01f);
     }
 }

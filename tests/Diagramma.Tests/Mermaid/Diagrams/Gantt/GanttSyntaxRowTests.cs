@@ -213,7 +213,7 @@ public sealed class GanttSyntaxRowTests {
     private static PixelScene Arrange(string source, DiagramTheme theme) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source,
         new PixelLayoutOptions { Theme = theme, AvailableWidth = 800, Now = new DateTime(2026, 1, 7) }));
     // LineWidth 1 draws strokes at the scene's widths, as Mermaid writes them (the host default thickens them by 1.25).
-    private static XElement Xml(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { LineWidth = 1 })).Root!;
+    private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 })).Root!;
     private static XElement Draw(string source) => Xml(Arrange(source, DiagramTheme.Mermaid13));
     private static IEnumerable<string> Texts(XElement svg) => svg.Descendants(Svg + "text").Select(static text => text.Value);
     private static float F(XElement element, string name) => float.Parse((string)element.Attribute(name)!, CultureInfo.InvariantCulture);

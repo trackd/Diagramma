@@ -120,7 +120,7 @@ public sealed class NewTypeTests {
     [Fact]
     public void TreeViews_AreTheSame_HoweverTheyAreWritten() {
         const string indented = "treeView-beta\ntitle Files\napp/\n  src/\n    index.js ## entry point\n    \"my file.ts\" :::highlight\n    lib/ icon(folder)\n      util.ts icon(file)\n  package.json icon(none)\nREADME";
-        Assert.Equal(SvgEncoder.EncodeToString(Arrange(indented), new RasterOptions()), SvgEncoder.EncodeToString(Arrange(Boxes), new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(Arrange(indented), new RasterOptions()), FlatSvg.EncodeToString(Arrange(Boxes), new RasterOptions()));
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public sealed class NewTypeTests {
     [Fact]
     public void Mermaid13_FishboneUsesReferenceSpacingAndOutlinedCauseBoxes() {
         const string source = "ishikawa-beta\nSlow build\n Process\n  Reviews\n  Dependencies\n Tools\n  Hardware";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(svg).Root!;
         Assert.Equal("289", root.Attribute("width")!.Value);
@@ -165,7 +165,7 @@ public sealed class NewTypeTests {
     [Fact]
     public void Mermaid13_FishboneLeafBoxDoesNotOverlapHead() {
         const string source = "ishikawa\nEffect\n First\n  One\n  Two\n  Three\n A cause with a very long label that reaches the head";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(svg).Root!;
         XElement box = root.Descendants(ns + "rect").Where(rect => (string?)rect.Attribute("stroke") == "#1f2240")
@@ -179,7 +179,7 @@ public sealed class NewTypeTests {
     [Fact]
     public void Mermaid13_FishboneNamedThemeKeepsThemeFontForCauses() {
         const string source = "%%{init: {'theme': 'forest'}}%%\nishikawa\nEffect\n Cause";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement[] labels = XDocument.Parse(svg).Descendants(ns + "text").ToArray();
         Assert.Equal("14", Assert.Single(labels, label => label.Value == "Effect").Attribute("font-size")!.Value);
@@ -260,7 +260,7 @@ public sealed class NewTypeTests {
     public void EmptyInput_UsesEachFormatsOwnResult(string source) {
         using MermaidDocument document = Parse(source);
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document));
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         string[] expected = source == "treeView-beta" ? ["/"] : source.EndsWith("title only", StringComparison.Ordinal) ? ["only"] : [];
         Assert.Equal(expected, XDocument.Parse(svg).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value));
         Assert.Empty(Codes(document));
@@ -290,7 +290,7 @@ public sealed class NewTypeTests {
         foreach (DiagramTheme? theme in new[] { null, DiagramTheme.ClassicDark }) {
             PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme });
             Assert.NotNull(scene);
-            string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+            string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
             Assert.DoesNotContain("NaN", svg, StringComparison.Ordinal);
             Assert.DoesNotContain("Infinity", svg, StringComparison.Ordinal);
             (int width, int height) = scene.GetSize();
@@ -358,11 +358,11 @@ public sealed class NewTypeTests {
 
     [Fact]
     public void TreeViews_ShowFoldersIconsAndHighlights() {
-        string svg = SvgEncoder.EncodeToString(Arrange(Boxes), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(Arrange(Boxes), new RasterOptions());
         Assert.Contains("#546e7a", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#ffc107", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#6a9955", svg, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("#546e7a", SvgEncoder.EncodeToString(Arrange("treeView-beta\na\nb icon(none)\nc icon()"), new RasterOptions()), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("#546e7a", FlatSvg.EncodeToString(Arrange("treeView-beta\na\nb icon(none)\nc icon()"), new RasterOptions()), StringComparison.OrdinalIgnoreCase);
         // A folder that is empty is still one.
         PixelScene scene = Arrange("treeView-beta\na/\nb");
         Assert.Equal([ScenePartKind.Group, ScenePartKind.Group, ScenePartKind.Node], scene.Parts.Select(static part => part.Kind));
@@ -663,7 +663,7 @@ public sealed class NewTypeTests {
     public void Mermaid13_CynefinDarkThemeUsesDarkDomainPalette() {
         var theme = DiagramTheme.Mermaid13 with { Background = 0x111111, Text = 0xeeeeee, Line = 0xaaaaaa };
         PixelScene scene = MermaidDiagram.Arrange("cynefin-beta\ncomplex\n \"one\"", new PixelLayoutOptions { Theme = theme });
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Contains("#1b5e20", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#aaaaaa", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("#eeeeee", svg, StringComparison.OrdinalIgnoreCase);

@@ -116,7 +116,7 @@ public sealed class CynefinThemeVariableTests {
     [InlineData(true)]
     [InlineData(false)]
     public void DarkThemes_TakeTheDarkBackgrounds(bool classic) {
-        XElement svg = XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body,
+        XElement svg = XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(MermaidDiagram.Arrange(Body,
             new PixelLayoutOptions { Theme = classic ? DiagramTheme.ClassicDark : DiagramTheme.Mermaid13Dark })), new RasterOptions())).Root!;
         Assert.Contains(svg.Descendants(), static e => (string?)e.Attribute("fill") == "#1b5e20");
         Assert.Contains(svg.Descendants(), static e => (string?)e.Attribute("fill") == "#4a148c");
@@ -171,6 +171,6 @@ public sealed class CynefinThemeVariableTests {
     private static string? Fill(XElement svg, string value) =>
         (string?)svg.Descendants(Svg + "text").First(text => text.Value == value).Attribute("fill");
 
-    private static XElement Draw(string source, bool classic) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
 }

@@ -108,7 +108,7 @@ public sealed class SwimlanePeerTests {
         using var context = new MermaidParserContext();
         PixelScene scene = Arrange(context, source);
         // The link's line is the first path and level; the label's outline is the only one with these corners.
-        XElement[] shapes = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()];
+        XElement[] shapes = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()];
         string[] path = shapes.First(static e => e.Name.LocalName == "path").Attribute("d")!.Value.Split(' ', ',');
         float line = float.Parse(path[1], CultureInfo.InvariantCulture);
         Assert.Equal(line, float.Parse(path[^1], CultureInfo.InvariantCulture), 0.1f);
@@ -122,7 +122,7 @@ public sealed class SwimlanePeerTests {
     public void ACurve_DoesNotRunOverALanesTitle() {
         using var context = new MermaidParserContext();
         PixelScene scene = Arrange(context, Swimlane + "usecase-beta\ndirection LR\nactor Customer\nactor Support\nsystemBoundary Storefront\n  Browse(\"Browse catalogue\")\n  Checkout(\"Checkout\")\nend\nsystemBoundary Fulfilment\n  Track(\"Track delivery\")\nend\nCustomer --> Browse\nCustomer --> Checkout\nCustomer --> Track\nSupport --> Track\nCheckout ..> : include Browse\n");
-        XElement[] shapes = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()];
+        XElement[] shapes = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()];
         XElement title = shapes.Single(static e => e.Name.LocalName == "text" && e.Value == "Fulfilment");
         // The text is about 58 px wide, in the middle of its x, and 10 px high above its y.
         Vector2 middle = new(float.Parse(title.Attribute("x")!.Value, CultureInfo.InvariantCulture), float.Parse(title.Attribute("y")!.Value, CultureInfo.InvariantCulture) - 5);
@@ -242,7 +242,7 @@ public sealed class SwimlanePeerTests {
     }
 
     private static IEnumerable<(Vector2 From, Vector2 To)> Dividers(PixelScene scene) =>
-        XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
+        XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()
             .Where(static e => e.Name.LocalName == "line" && (string?)e.Attribute("stroke-dasharray") == "10 10")
             .Select(static e => (new Vector2(Number(e, "x1"), Number(e, "y1")), new Vector2(Number(e, "x2"), Number(e, "y2"))));
 
@@ -461,7 +461,7 @@ public sealed class SwimlanePeerTests {
                 // The pieces of a line that is cut at a label follow each other.
                 line.AddRange(points);
             }
-        (Vector2 Min, Vector2 Max)[] labels = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
+        (Vector2 Min, Vector2 Max)[] labels = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()
             .Where(static e => e.Name.LocalName == "rect" && (string?)e.Attribute("rx") == "6" && (string?)e.Attribute("fill") == "none")
             .Select(static e => (new Vector2(Read(e, "x"), Read(e, "y")), new Vector2(Read(e, "x") + Read(e, "width"), Read(e, "y") + Read(e, "height"))))];
         Assert.NotEmpty(labels);
@@ -485,7 +485,7 @@ public sealed class SwimlanePeerTests {
     public void ALabel_StandsOnAStraightStretchOfItsLink(string source, string text) {
         using var context = new MermaidParserContext();
         PixelScene scene = Arrange(context, source.StartsWith("swimlane", StringComparison.Ordinal) ? source : Swimlane + source);
-        XElement[] shapes = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()];
+        XElement[] shapes = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()];
         (Vector2 low, Vector2 high) = Assert.Single(shapes.Where(static e => e.Name.LocalName == "rect" && (string?)e.Attribute("rx") == "6" && (string?)e.Attribute("fill") == "none")
             .Select(static e => (Min: new Vector2(Read(e, "x"), Read(e, "y")), Max: new Vector2(Read(e, "x") + Read(e, "width"), Read(e, "y") + Read(e, "height")))),
             box => shapes.Any(e => e.Name.LocalName == "text" && e.Value == text && Read(e, "x") > box.Min.X && Read(e, "x") < box.Max.X && Read(e, "y") > box.Min.Y && Read(e, "y") < box.Max.Y));
@@ -574,7 +574,7 @@ public sealed class SwimlanePeerTests {
 
     /// <summary>The drawn lines that are open, by points on their pieces: the ends alone, or so many steps along each.</summary>
     private static Vector2[][] Lines(PixelScene scene, int steps = 1) =>
-        [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()
+        [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()
             .Where(static e => e.Name.LocalName == "path" && (string?)e.Attribute("fill") == "none").Select(static e => e.Attribute("d")!.Value).Where(static d => d.Contains('C') && !d.Contains('Z'))
             .Select(static d => d.Split(['M', 'C', ' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(static n => float.Parse(n, CultureInfo.InvariantCulture)).ToArray())
             .Select(at => Enumerable.Range(0, (((at.Length - 2) / 6) * steps) + 1).Select(i => On(at, i, steps)).ToArray())];
@@ -714,7 +714,7 @@ public sealed class SwimlanePeerTests {
     public void AnAgentflowsTitles_StandInTheirLanes(string direction) {
         using var context = new MermaidParserContext();
         PixelScene scene = Arrange(context, Swimlane + $"agentflow-beta {direction}\nflow one[\"Triage Agent\"]\n  a[\"ticket\"]@{{ shape: input }} --> b{{\"Severe?\"}}\nend\nflow two[\"Resolution Agent\"]\n  c[\"draft\"]@{{ shape: task }}\nend\nb --> c\n");
-        XElement[] shapes = [.. XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants()];
+        XElement[] shapes = [.. XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants()];
         foreach ((string id, string title) in ((string, string)[])[("one", "Triage Agent"), ("two", "Resolution Agent")]) {
             (Vector2 min, Vector2 max) = Bounds(scene, ScenePartKind.Group, id);
             XElement text = shapes.Single(e => e.Name.LocalName == "text" && e.Value == title);
@@ -735,7 +735,7 @@ public sealed class SwimlanePeerTests {
         PixelScene scene = Arrange(context, Swimlane + source);
         (Vector2 min, Vector2 max) = Bounds(scene, ScenePartKind.Group, id);
         Assert.True(Parts(scene, ScenePartKind.Node).Min(static box => box.Min.X) > 20, "nothing sticks out on the left");
-        XElement text = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Single(e => e.Name.LocalName == "text" && e.Value == title);
+        XElement text = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().Single(e => e.Name.LocalName == "text" && e.Value == title);
         Assert.Equal((min.X + max.X) / 2, float.Parse(text.Attribute("x")!.Value, CultureInfo.InvariantCulture), 0.6f);
     }
 
@@ -752,7 +752,7 @@ public sealed class SwimlanePeerTests {
             using var context = new MermaidParserContext();
             PixelScene scene = Arrange(context, $"%%{{init: {{\"layout\": \"swimlane\", \"flowchart\": {{\"curve\": \"{its}\"}}}}}}%%\n{header}\nsubgraph L\na --> a\na --> b\nend\n");
             // The first path is the first link's.
-            return XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().First(static e => e.Name.LocalName == "path" && (string?)e.Attribute("fill") == "none").Attribute("d")!.Value;
+            return XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants().First(static e => e.Name.LocalName == "path" && (string?)e.Attribute("fill") == "none").Attribute("d")!.Value;
         }
     }
 

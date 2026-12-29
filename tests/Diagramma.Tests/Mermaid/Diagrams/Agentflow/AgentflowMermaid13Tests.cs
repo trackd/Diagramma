@@ -35,7 +35,7 @@ public sealed partial class AgentflowMermaid13Tests {
         Assert.NotNull(scene);
         Assert.Equal(entry.GetProperty("warnings").EnumerateArray().Select(item => item.GetString()!),
             document.Diagnostics.ToArray().Select(item => item.Code.ToString().ToLowerInvariant().Replace("agentflow", "", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
-        XElement root = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         float[] view = Read((string)root.Attribute("viewBox")!);
         JsonElement expectedView = entry.GetProperty("view");
         Assert.Equal(expectedView[0].GetSingle(), view[2], 1f);

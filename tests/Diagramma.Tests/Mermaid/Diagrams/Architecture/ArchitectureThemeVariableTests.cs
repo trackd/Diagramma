@@ -98,6 +98,6 @@ public sealed class ArchitectureThemeVariableTests {
     private static string? Border(XElement svg) =>
         (string?)svg.Descendants().First(static e => e.Attribute("stroke-dasharray") is not null && e.Attribute("stroke") is not null).Attribute("stroke");
     private static string[] Widths(XElement svg) => [.. svg.Descendants().Select(static e => (string?)e.Attribute("stroke-width")).OfType<string>()];
-    private static XElement Draw(string source, bool classic) => XDocument.Parse(SvgEncoder.EncodeToString(Assert.IsType<PixelScene>(
+    private static XElement Draw(string source, bool classic) => XDocument.Parse(FlatSvg.EncodeToString(Assert.IsType<PixelScene>(
         MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = classic ? DiagramTheme.Classic : DiagramTheme.Mermaid13 })), new RasterOptions())).Root!;
 }

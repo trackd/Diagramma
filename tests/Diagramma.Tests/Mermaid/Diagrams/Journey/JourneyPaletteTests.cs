@@ -12,7 +12,7 @@ public sealed class JourneyPaletteTests {
         var document = context.Parse(source);
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        return (XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!, document);
+        return (XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!, document);
     }
     private static string TextColor(XElement svg, string value) => Assert.Single(svg.Descendants(), element => element.Name.LocalName == "text" && element.Value == value).Attribute("fill")!.Value;
     private static int Dots(XElement svg, string color) => svg.Descendants().Count(element => element.Name.LocalName == "circle" && (string?)element.Attribute("fill") == color);
@@ -196,7 +196,7 @@ public sealed class JourneyPaletteTests {
         var document = context.Parse(Init("\"actorColours\":[\"rgba(255, 0, 0, 0.5)\"]"));
         var scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic });
         Assert.NotNull(scene);
-        var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+        var svg = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(8, Dots(svg, "#ff7f7f"));
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });

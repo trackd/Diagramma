@@ -8,7 +8,7 @@ namespace Diagramma.Tests.Mermaid;
 public sealed class RenderedPlacementReviewTests {
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
     private static PixelScene Render(string source, bool modern = true) => Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic }));
-    private static XElement Xml(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!;
+    private static XElement Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
     private static int Find(PixelScene scene, string id) => Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == id).Index;
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
     private static bool Contains(XElement rectangle, Vector2 point) => point.X >= Number(rectangle, "x") && point.X <= Number(rectangle, "x") + Number(rectangle, "width") && point.Y >= Number(rectangle, "y") && point.Y <= Number(rectangle, "y") + Number(rectangle, "height");

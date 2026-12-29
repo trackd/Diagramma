@@ -24,7 +24,7 @@ public sealed class SectionSettingsTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig: {config}\n---\n{body}");
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        return (SvgEncoder.EncodeToString(scene, new RasterOptions()), [.. document.Diagnostics]);
+        return (FlatSvg.EncodeToString(scene, new RasterOptions()), [.. document.Diagnostics]);
     }
 
     /// <summary>A length written as text is the number it spells, where Mermaid 13 takes one.</summary>

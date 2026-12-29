@@ -9,7 +9,7 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void Mermaid13_HorizontalTimelineUsesPastelBoxesAndDashedArrows() {
         const string source = "timeline\n2025 : Design\n2026 : Build : Ship";
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         string svg = Render(DiagramTheme.Mermaid13);
         foreach (string fill in new[] { "#fdf4ff", "#f0fdfa" })
             Assert.Contains($"fill=\"{fill}\"", svg);
@@ -24,7 +24,7 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void Mermaid13_SectionsShareColorsAndPeriodBeforeSectionUsesFirstColor() {
         const string source = "timeline\nBefore : X\nsection S\nA : Y\nB : Z\nsection T\nC : W";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         string[] fills = XDocument.Parse(svg).Descendants(ns + "rect").Select(rect => (string?)rect.Attribute("fill") ?? "").ToArray();
         Assert.Contains("#fdf4ff", fills);
@@ -35,7 +35,7 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void Mermaid13_EventColorsRoundLikeReferencePalette() {
         const string source = "timeline\nA : a\nB : b\nC : c\nD : d\nE : e\nF : f\nG : g\nH : h\nI : i\nJ : j\nK : k\nL : l";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         foreach (string fill in new[] { "#fdf4ff", "#f0fdfa", "#fff7ed", "#ecfeff", "#f0fdf4", "#f5f3ff", "#fef2f2", "#fefce8", "#eef2ff", "#f7fee7", "#f0f9ff", "#fff1f2" })
             Assert.Contains($"fill=\"{fill}\"", svg);
     }
@@ -43,7 +43,7 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void Mermaid13_DarkTimelineKeepsTintedSurfacesAndColoredOutlines() {
         const string source = "%%{init: {'theme': 'dark'}}%%\ntimeline\n2025 : Design\n2026 : Build";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         foreach (string fill in new[] { "#352442", "#173339" })
             Assert.Contains($"fill=\"{fill}\"", svg);
         Assert.Contains("stroke=\"#e879f9\"", svg);
@@ -58,7 +58,7 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void Mermaid13_DarkTimelinePreservesSeparateAuthoredLabelAndLineColors() {
         const string source = "%%{init: {'theme': 'dark', 'themeVariables': {'scaleLabelColor': '#408080', 'lineColor': '#ff0000'}}}%%\ntimeline\n2025 : Design";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement label = Assert.Single(XDocument.Parse(svg).Descendants(ns + "text"), text => text.Value == "2025");
         Assert.Equal("#408080", label.Attribute("fill")!.Value);
@@ -68,7 +68,7 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void Mermaid13_DefaultNamedTimelineUsesReferenceScaleRulesAndLabels() {
         const string source = "%%{init: {'theme': 'default'}}%%\ntimeline\n2025 : Design\n2026 : Build";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         // Mermaid 13 draws a named default on its modern slot palette.
         foreach (string fill in new[] { "#fdf4ff", "#f0fdfa" })
             Assert.Contains($"fill=\"{fill}\"", svg);
@@ -83,7 +83,7 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void Mermaid13_DefaultTimelineHonorsScaleLabelOverride() {
         const string source = "%%{init: {'theme': 'default', 'themeVariables': {'cScaleLabel0': '#123456', 'cScaleInv0': '#654321'}}}%%\ntimeline\n2025 : Design";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement label = Assert.Single(XDocument.Parse(svg).Descendants(ns + "text"), text => text.Value == "2025");
         Assert.Equal("#123456", label.Attribute("fill")!.Value);
@@ -95,7 +95,7 @@ public sealed class TimelineSyntaxTests {
     [Fact]
     public void Mermaid13_WrappedLabelsAndPeriodsWithoutEventsRender() {
         const string source = "timeline\nsection A very long section heading that wraps onto several lines\nA period with a long label and no event\nAnother period : An event with a long label that should wrap correctly";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         string text = string.Join(" ", XDocument.Parse(svg).Descendants(ns + "text").Select(element => element.Value));
         Assert.Contains("no event", text);
@@ -106,7 +106,7 @@ public sealed class TimelineSyntaxTests {
     [InlineData("timeline\ntitle Release\n2025 : Design\n2026 : Build : Ship", "895", "521", "205", "105.34", "64.9")]
     [InlineData("%%{init: {'theme': 'dark'}}%%\ntimeline\n2025 : Design\n2026 : Build", "790", "410", "100", "50", "64.9")]
     public void Mermaid13_TimelineCanvasAndPeriodBoundsFollowReference(string source, string width, string height, string x, string y, string periodHeight) {
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XElement root = XDocument.Parse(svg).Root!;
         Assert.Equal(width, root.Attribute("width")!.Value);
         Assert.Equal(height, root.Attribute("height")!.Value);
@@ -121,7 +121,7 @@ public sealed class TimelineSyntaxTests {
     public void Mermaid13_TimelineRespectsCustomHostMargins() {
         // Mermaid 13's timeline pads 50; a margin the host sets wins, 8 included (it is no longer read as "not set").
         const string source = "timeline\n2025 : Design";
-        string Render(float? margin) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, margin is float set
+        string Render(float? margin) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, margin is float set
             ? new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Margin = set } : new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement standard = XDocument.Parse(Render(null)).Root!;

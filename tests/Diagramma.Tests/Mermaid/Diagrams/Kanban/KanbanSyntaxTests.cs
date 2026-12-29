@@ -10,7 +10,7 @@ public sealed class KanbanSyntaxTests {
     [Fact]
     public void Mermaid13_UsesReferenceColumnAndCardGeometryAndColors() {
         const string source = "kanban\n  todo[Todo]\n    docs[Write documentation]\n  done[Done]\n    tests[Run tests]";
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement[] rects = XDocument.Parse(Render(DiagramTheme.Mermaid13)).Descendants(ns + "rect").ToArray();
         // Mermaid 13's default theme tints a column and outlines it in its slot's color (D909).
@@ -32,7 +32,7 @@ public sealed class KanbanSyntaxTests {
     [Fact]
     public void Mermaid13_DarkAndSourceColumnColorsAreHonored() {
         const string board = "kanban\n  todo[Todo]\n    docs[Write docs]\n  done[Done]\n    tests[Run tests]";
-        string Render(string source) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string Render(string source) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         string dark = Render("%%{init: {'theme': 'dark'}}%%\n" + board);
         // The dark theme has no pale fills: a column is its outline at 16 % over the page.
         Assert.Contains("fill=\"#382824\"", dark, StringComparison.Ordinal);
@@ -51,7 +51,7 @@ public sealed class KanbanSyntaxTests {
     [Fact]
     public void Mermaid13_CardsPlaceMetadataAndPriorityLikeTheReference() {
         const string board = "kanban\n  todo[Todo]\n    docs[Write documentation]@{assigned: 'Alice', ticket: DOC-42, priority: 'High'}\n    tests[Write tests]@{assigned: 'Bob', priority: 'Low'}\n  done[Done]\n    release[Release]@{priority: 'Very High', ticket: REL-3}";
-        string Render(DiagramTheme theme) => SvgEncoder.EncodeToString(MermaidDiagram.Arrange(board, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
+        string Render(DiagramTheme theme) => FlatSvg.EncodeToString(MermaidDiagram.Arrange(board, new PixelLayoutOptions { Theme = theme }), new RasterOptions());
         string svg = Render(DiagramTheme.Mermaid13);
         XNamespace ns = "http://www.w3.org/2000/svg";
         XDocument parsed = XDocument.Parse(svg);
@@ -71,7 +71,7 @@ public sealed class KanbanSyntaxTests {
         string classic = Render(DiagramTheme.Classic);
         Assert.Equal(elements.Select(element => element.Value), XDocument.Parse(classic).Descendants(ns + "text").Select(element => element.Value));
         Assert.Contains("fill=\"#0000ff\"", classic, StringComparison.Ordinal);
-        string customFont = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(board, new PixelLayoutOptions {
+        string customFont = FlatSvg.EncodeToString(MermaidDiagram.Arrange(board, new PixelLayoutOptions {
             Theme = DiagramTheme.Mermaid13, Font = new LabelFont { Size = 24 },
         }), new RasterOptions());
         Assert.All(XDocument.Parse(customFont).Descendants(ns + "text"), element => Assert.Equal("21", (string?)element.Attribute("font-size")));

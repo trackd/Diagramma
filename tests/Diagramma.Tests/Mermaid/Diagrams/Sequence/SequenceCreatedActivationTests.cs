@@ -94,7 +94,7 @@ public sealed class SequenceCreatedActivationTests {
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(
             "sequenceDiagram\nparticipant A\ncreate participant N\nA->>N: Start\nA->>C: Next\ndestroy N\nN-xC: Done\nalt Several words over the middle column\n  A->>C: More\nend\nalt And as many below it here\n  A->>C: More\nend\n",
             new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        XElement[] lines = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants("{http://www.w3.org/2000/svg}line").ToArray();
+        XElement[] lines = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Descendants("{http://www.w3.org/2000/svg}line").ToArray();
         XElement[] columns = lines.Where(line => (string?)line.Attribute("x1") == (string?)line.Attribute("x2") && (string?)line.Attribute("stroke-width") == "2").ToArray();
         Assert.All(columns, line => Assert.True((double)line.Attribute("y2")! > (double)line.Attribute("y1")!));
         Assert.Equal(3, columns.Select(line => (string?)line.Attribute("x1")).Distinct().Count());

@@ -39,7 +39,7 @@ public sealed class QuadrantConfigurationTests {
         Assert.True(QuadrantLowering.Lower(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = builder.Build(size.X, size.Y);
-        return (scene, builder, size, XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Root!);
+        return (scene, builder, size, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
     }
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
     private static (Vector2 Min, Vector2 Max) Plot(XElement svg) {

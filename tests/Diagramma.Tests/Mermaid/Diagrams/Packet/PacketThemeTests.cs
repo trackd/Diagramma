@@ -11,7 +11,7 @@ public sealed class PacketThemeTests {
 
     private static XElement Render(string variables, string? theme = null) {
         string init = "%%{init:{" + (theme is null ? string.Empty : "\"theme\":\"" + theme + "\",") + "\"themeVariables\":{" + variables + "}}}%%\n";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(init + Body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(init + Body, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }), new RasterOptions());
         return XDocument.Parse(svg).Root!;
     }
 
@@ -68,7 +68,7 @@ public sealed class PacketThemeTests {
     public void UnreadableValuesWarnAndKeepTheDefaults() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"themeVariables\":{\"packetByteFontSize\":\"big\",\"packetBlockFill0\":\"nope\"}}}%%\n" + Body);
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!, new RasterOptions());
         Assert.Equal(2, document.Diagnostics.ToArray().Count(static d => d.Code == DiagnosticCode.NotRendered));
         XElement root = XDocument.Parse(svg).Root!;
         Assert.Equal("10", Size(root, "0"));
@@ -85,7 +85,7 @@ public sealed class PacketThemeTests {
     public void NarrowField_ShrinksItsLabelToTheBitNumberSize(string label, float least, float most, bool? legend) {
         using var context = new MermaidParserContext();
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(context.Parse($"packet\n0: \"{label}\""), new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 }));
-        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string svg = FlatSvg.EncodeToString(scene, new RasterOptions());
         Assert.Equal(legend is true, svg.Contains($": 0-0 {label}<", StringComparison.Ordinal));
         if (legend is not false)
             return;
@@ -97,7 +97,7 @@ public sealed class PacketThemeTests {
     [Fact]
     public void CrowdedBitNumbers_KeepTheLabelsThatFit() {
         const string source = "---\nconfig:\n  packet:\n    bitWidth: 12\n    bitsPerRow: 16\n---\npacket\n0-95: \"Filler\"\n96-97: \"a\"\n98-99: \"b\"\n100: \"c\"\n101-111: \"d\"";
-        string svg = SvgEncoder.EncodeToString(MermaidDiagram.Arrange(source), new RasterOptions());
+        string svg = FlatSvg.EncodeToString(MermaidDiagram.Arrange(source), new RasterOptions());
         foreach (string label in (ReadOnlySpan<string>)["a", "b", "c", "d"])
             Assert.Contains($">{label}<", svg, StringComparison.Ordinal);
         Assert.DoesNotContain(": 96-97", svg, StringComparison.Ordinal);

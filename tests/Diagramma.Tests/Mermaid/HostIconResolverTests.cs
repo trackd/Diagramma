@@ -52,9 +52,9 @@ public sealed class HostIconResolverTests {
         Assert.InRange(point.Y - iconSize / 2, min.Y, max.Y);
         Assert.InRange(point.Y + iconSize / 2, min.Y, max.Y);
         Assert.True(max.X - min.X >= iconSize * 1.25f);
-        string before = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        string before = FlatSvg.EncodeToString(scene, new RasterOptions());
         context.Parse("pie\n\"Different\":1");
-        Assert.Equal(before, SvgEncoder.EncodeToString(scene, new RasterOptions()));
+        Assert.Equal(before, FlatSvg.EncodeToString(scene, new RasterOptions()));
     }
 
     [Theory]
@@ -101,7 +101,7 @@ public sealed class HostIconResolverTests {
         var document = context.Parse(Body(family, "custom missing"));
         var baseline = Arrange(document, false, null);
         var actual = Arrange(document, false, new Resolver { Invalid = id });
-        Assert.Equal(SvgEncoder.EncodeToString(baseline, new RasterOptions()), SvgEncoder.EncodeToString(actual, new RasterOptions()));
+        Assert.Equal(FlatSvg.EncodeToString(baseline, new RasterOptions()), FlatSvg.EncodeToString(actual, new RasterOptions()));
         Assert.Single(document.Diagnostics.ToArray());
     }
 
@@ -139,11 +139,11 @@ public sealed class HostIconResolverTests {
         var resolver = new Resolver();
         var options = new PixelLayoutOptions { IconResolver = resolver, UseSourceTheme = false };
         var first = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
-        string original = SvgEncoder.EncodeToString(first, new RasterOptions());
+        string original = FlatSvg.EncodeToString(first, new RasterOptions());
         resolver.Glyph = "\ue002";
         var second = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(document, options));
         Assert.Single(Svg(second).Descendants(), element => element.Name.LocalName == "text" && element.Value == "\ue002");
-        Assert.Equal(original, SvgEncoder.EncodeToString(first, new RasterOptions()));
+        Assert.Equal(original, FlatSvg.EncodeToString(first, new RasterOptions()));
         Assert.Equal(2, resolver.Calls.Count);
     }
 
@@ -215,7 +215,7 @@ public sealed class HostIconResolverTests {
             Theme = modern ? DiagramTheme.Mermaid13 : DiagramTheme.Classic, IconResolver = resolver,
         }));
 
-    private static XDocument Svg(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
+    private static XDocument Svg(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions()));
     private static float Number(XElement element, string name) => float.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture);
 
     private sealed class Resolver : IDiagramIconResolver {

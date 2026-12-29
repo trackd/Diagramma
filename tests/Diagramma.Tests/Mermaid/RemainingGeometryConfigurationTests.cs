@@ -205,7 +205,7 @@ public sealed class RemainingGeometryConfigurationTests {
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
-    private static XDocument Xml(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
+    private static XDocument Xml(PixelScene scene) => XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions { LineWidth = 1 }));
     private static IEnumerable<string> Text(PixelScene scene) => Xml(scene).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value);
     private static float Number(XElement element, string attribute) => float.Parse(element.Attribute(attribute)!.Value, CultureInfo.InvariantCulture);
     private static (Vector2 Min, Vector2 Max) Bounds(PixelScene scene, string id) => scene.PartBounds(
