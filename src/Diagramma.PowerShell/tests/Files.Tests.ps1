@@ -1,0 +1,263 @@
+#Requires -Version 7.6
+#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '6.0.0' }
+BeforeAll {
+    . (Join-Path $PSScriptRoot 'Setup.ps1')
+    $fence = '```'
+}
+
+Describe 'Import-Diagram' {
+    BeforeAll {
+        $folder = Join-Path $TestDrive 'in'
+        $null = New-Item -ItemType Directory -Path $folder
+        $mermaid = Join-Path $folder 'flow.mmd'
+        Set-Content -LiteralPath $mermaid -Value $flow
+        $odd = Join-Path $folder 'odd[1].mmd'
+        Set-Content -LiteralPath $odd -Value "pie`n`"a`" : 1"
+        $markdown = Join-Path $folder 'notes.md'
+        Set-Content -LiteralPath $markdown -Value @"
+# Notes
+
+> $($fence)mermaid
+> pie
+> "a" : 1
+> $fence
+
+$($fence)text
+$($fence)mermaid is no fence in here
+$fence
+
+- ~~~mermaid
+  flowchart LR
+    A --> B
+  ~~~
+
+````````markdown
+$($fence)mermaid
+pie
+$fence
+````````
+
+:::mermaid
+flowchart LR
+A --> [
+:::
+"@
+    }
+
+    It 'reads a file, with its name and place' {
+        $read = Import-Diagram $mermaid
+        $read.Type | Should -Be 'Flowchart'
+        $read.Name | Should -Be 'flow'
+        $read.Path | Should -Be $mermaid
+        $read.Line | Should -Be 1
+    }
+
+    It 'reads every mermaid block of a Markdown file, with its line' {
+        $read = Import-Diagram $markdown
+        $read | Should -HaveCount 3
+        $read.Type | Should -Be @('Pie', 'Flowchart', 'Flowchart')
+        $lines = Get-Content -LiteralPath $markdown
+        foreach ($one in $read) {
+            $lines[$one.Line - 1] | Should -BeLike "*$($one.Source.Split("`n")[0])"
+        }
+        $read[1].Source | Should -Be "flowchart LR`n  A --> B"
+    }
+
+    It 'takes wildcards in -Path, and characters as they are in -LiteralPath and from the pipeline' {
+        (Import-Diagram (Join-Path $folder '*.mmd')) | Should -HaveCount 2
+        Import-Diagram $odd -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
+        (Import-Diagram -LiteralPath $odd).Type | Should -Be 'Pie'
+        (Get-Item -LiteralPath $odd | Import-Diagram).Type | Should -Be 'Pie'
+        ($mermaid | Import-Diagram).Name | Should -Be 'flow'
+    }
+
+    It 'reads from where PowerShell is, not from where the process is' {
+        Push-Location -LiteralPath $folder
+        try {
+            (Import-Diagram flow.mmd).Path | Should -Be $mermaid
+        }
+        finally {
+            Pop-Location
+        }
+    }
+
+    It 'writes <Id> for <Path>, and reads the next' -ForEach @(
+        @{ Id = 'PathNotFound'; Path = 'nothing.mmd' }
+        @{ Id = 'NotAFile'; Path = 'Env:PATH' }
+        @{ Id = 'PathIsFolder'; Path = '.' }
+        @{ Id = 'PathNotFound'; Path = 'nodrive:\x.mmd' }
+    ) {
+        $found = @()
+        Import-Diagram $Path, $mermaid -ErrorAction SilentlyContinue -ErrorVariable found | Should -HaveCount 1
+        $found[0] | Get-ErrorId | Should -Be $Id
+    }
+
+    It 'gives the place in the file with a mistake' {
+        $written = Get-WrittenError { [CmdletBinding()]param() Import-Diagram $markdown | Convert-Diagram Svg }
+        $written | Should -HaveCount 1
+        $line = (Get-Content -LiteralPath $markdown | Select-String -SimpleMatch 'A --> [').LineNumber
+        $written[0].ErrorDetails.Message | Should -BeLike "*notes.md:$($line):*"
+    }
+
+    It 'keeps out what -Security does not allow' {
+        $found = @()
+        Import-Diagram $markdown -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') } -ErrorAction SilentlyContinue -ErrorVariable found | Should -HaveCount 1
+        $found | Should -HaveCount 2
+    }
+}
+
+Describe 'Export-Diagram' {
+    BeforeEach {
+        $out = Join-Path $TestDrive ([guid]::NewGuid().ToString())
+        $null = New-Item -ItemType Directory -Path $out
+    }
+
+    It 'writes <Extension> by the name of the file' -ForEach @(
+        @{ Extension = '.svg'; Start = '<svg' }
+        @{ Extension = '.txt'; Start = '' }
+        @{ Extension = '.mmd'; Start = 'flowchart' }
+        @{ Extension = '.cs'; Start = 'using' }
+    ) {
+        $file = Join-Path $out "a$Extension"
+        $flow | Export-Diagram $file | Should -BeNullOrEmpty
+        [System.IO.File]::ReadAllText($file).StartsWith($Start) | Should -BeTrue
+        [System.IO.File]::ReadAllBytes($file)[0] | Should -Not -Be 0xEF
+    }
+
+    It 'writes a PNG, and outputs the file with -PassThru' {
+        $file = $flow | Export-Diagram (Join-Path $out 'a.png') -PassThru
+        $file | Should -BeOfType ([System.IO.FileInfo])
+        [System.IO.File]::ReadAllBytes($file.FullName)[1..3] | Should -Be ([byte[]] [char[]] 'PNG')
+    }
+
+    It 'writes a file per diagram into a folder, and loses none' {
+        $names = 'a', 'A', 'a', 'CON', '../up', "x`ny:*?", '', '...' | ForEach-Object {
+            $title = $_
+            $made = if ($title) { New-Diagram Pie { $diagram.Slice('a', 1) } -Title $title } else { New-Diagram Pie { $diagram.Slice('a', 1) } }
+            $made
+        } | Export-Diagram $out -PassThru
+        $names | Should -HaveCount 8
+        Get-ChildItem -LiteralPath $out | Should -HaveCount 8
+        $names.DirectoryName | Select-Object -Unique | Should -Be $out
+        $names.Name | Should -Contain '_CON.svg'
+        $names.Name | Should -Contain '.._up.svg'
+        $names.Name | Should -Contain 'Pie.svg'
+    }
+
+    It 'writes nothing with -WhatIf' {
+        $flow | Export-Diagram (Join-Path $out 'a.svg') -WhatIf
+        $flow | Export-Diagram (Join-Path $out 'new' 'a.svg') -Force -WhatIf
+        Get-ChildItem -LiteralPath $out | Should -BeNullOrEmpty
+    }
+
+    It 'needs -Force for a folder that is not there' {
+        $file = Join-Path $out 'new' 'a.svg'
+        Get-WrittenError { [CmdletBinding()]param() $flow | Export-Diagram $file } | Get-ErrorId | Should -Be 'FolderNotFound'
+        $flow | Export-Diagram $file -Force
+        $file | Should -Exist
+    }
+
+    It 'keeps a file with -NoClobber, and writes over a read-only one with -Force alone' {
+        $file = Join-Path $out 'a.svg'
+        Set-Content -LiteralPath $file -Value 'old'
+        Get-WrittenError { [CmdletBinding()]param() $flow | Export-Diagram $file -NoClobber } | Get-ErrorId | Should -Be 'FileExists'
+        Get-Content -LiteralPath $file | Should -Be 'old'
+        Set-ItemProperty -LiteralPath $file -Name IsReadOnly -Value $true
+        Get-WrittenError { [CmdletBinding()]param() $flow | Export-Diagram $file } | Get-ErrorId | Should -Be 'NotWritten'
+        $flow | Export-Diagram $file -Force
+        Get-Content -LiteralPath $file -Raw | Should -BeLike '<svg*'
+    }
+
+    It 'leaves an older file alone when the diagram has a mistake' {
+        $file = Join-Path $out 'a.svg'
+        Set-Content -LiteralPath $file -Value 'old'
+        'flowchart LR; A --> [' | Export-Diagram $file -ErrorAction SilentlyContinue
+        Get-Content -LiteralPath $file | Should -Be 'old'
+    }
+
+    It 'does not write a second diagram over the first' {
+        $file = Join-Path $out 'a.mmd'
+        $written = Get-WrittenError { [CmdletBinding()]param() $flow, 'pie' | Export-Diagram $file }
+        $written | Get-ErrorId | Should -Be 'SecondDiagram'
+        Get-Content -LiteralPath $file -Raw | Should -Be $flow
+    }
+
+    It 'takes the characters of -LiteralPath as they are' {
+        $file = Join-Path $out 'a[1].svg'
+        $flow | Export-Diagram -LiteralPath $file
+        Test-Path -LiteralPath $file | Should -BeTrue
+    }
+
+    It 'refuses <Id>' -ForEach @(
+        @{ Id = 'UnknownExtension'; Path = 'x.docx' }
+        @{ Id = 'UnknownExtension'; Path = 'x' }
+        @{ Id = 'NotAFile'; Path = 'Env:x.svg' }
+        @{ Id = 'PathNotFound'; Path = 'nodrive:\x.svg' }
+    ) {
+        Get-ThrownId { $flow | Export-Diagram $Path } | Should -Be $Id
+    }
+
+    It 'writes a chart as a picture, and not as text' {
+        1, 2 | New-DiagramChart -Title 'T' | Export-Diagram $out
+        Join-Path $out 'T.svg' | Should -Exist
+        Get-WrittenError { [CmdletBinding()]param() 1, 2 | New-DiagramChart | Export-Diagram $out -Format Mermaid } | Get-ErrorId | Should -Be 'ChartNotSupported'
+    }
+}
+
+Describe 'Test-Diagram' {
+    It 'says true or false' {
+        $flow | Test-Diagram | Should -BeTrue
+        'flowchart LR; A --> [' | Test-Diagram | Should -BeFalse
+        'nothing' | Test-Diagram | Should -BeFalse
+        $flow | Test-Diagram | Should -BeOfType ([bool])
+    }
+
+    It 'says what is wrong and where with -Detailed, and nothing for a good one' {
+        $flow | Test-Diagram -Detailed | Should -BeNullOrEmpty
+        $found = "flowchart LR`nA --> [" | Test-Diagram -Detailed
+        $found.Code | Should -Be 'MD102'
+        $found.Severity | Should -Be 'Error'
+        $found.Line | Should -Be 2
+        $found.Column | Should -Be 7
+    }
+
+    It 'fails for warnings with -Strict' {
+        $warned = "---`nconfig:`n  nosuchkey: 1`n---`n$flow"
+        ($warned | Test-Diagram -Detailed).Severity | Should -Be 'Warning'
+        $warned | Test-Diagram | Should -BeTrue
+        $warned | Test-Diagram -Strict | Should -BeFalse
+    }
+
+    It 'reads files, with the line in the file' {
+        $file = Join-Path $TestDrive 'bad.md'
+        Set-Content -LiteralPath $file -Value "text`n$($fence)mermaid`nflowchart LR`nA --> [`n$fence"
+        (Test-Diagram -Path $file -Detailed).Line | Should -Be 4
+        Test-Diagram -LiteralPath $file | Should -BeFalse
+        Get-Item -LiteralPath $file | Test-Diagram | Should -BeFalse
+        (Import-Diagram $file | Test-Diagram -Detailed).Path | Should -Be $file
+    }
+
+    It 'fails for what -Security does not allow' {
+        $flow | Test-Diagram -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') } | Should -BeFalse
+        $flow | Test-Diagram -Security @{ Base = 'Strict'; MaxSourceLength = 5 } | Should -BeFalse
+        ($flow | Test-Diagram -Detailed -Security @{ Base = 'Strict'; MaxSourceLength = 5 }).Code | Should -Match '^MD\d+$'
+    }
+}
+
+Describe 'Import-Diagram -Security with allowed types' {
+    It 'refuses another type, also in a diagram with mistakes' {
+        Set-Content -LiteralPath (Join-Path $TestDrive 'broken-pie.mmd') -Value "pie`n`"a`" : x`n`"b`" 3"
+        $errors = @()
+        $out = Import-Diagram -Path (Join-Path $TestDrive 'broken-pie.mmd') -Security @{ Base = 'Strict'; AllowedTypes = 'Flowchart' } -ErrorAction SilentlyContinue -ErrorVariable errors
+        $out | Should -BeNullOrEmpty
+        $errors | Should -HaveCount 1
+    }
+
+    It 'reads an allowed type with mistakes, which are for the commands that draw it' {
+        Set-Content -LiteralPath (Join-Path $TestDrive 'broken-flow.mmd') -Value "flowchart LR`nA[Start --> B"
+        $errors = @()
+        $out = Import-Diagram -Path (Join-Path $TestDrive 'broken-flow.mmd') -Security @{ Base = 'Strict'; AllowedTypes = 'Flowchart' } -ErrorAction SilentlyContinue -ErrorVariable errors
+        $errors | Should -BeNullOrEmpty
+        $out.Type | Should -Be 'Flowchart'
+    }
+}

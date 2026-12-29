@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The PowerShell module Diagramma. build.ps1 makes output/Diagramma from this and module/. -->
+  <PropertyGroup>
+    <RootNamespace>Diagramma.PowerShell</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- PowerShell itself reads types at run time. -->
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management.Automation" Version="7.6.11" PrivateAssets="all" ExcludeAssets="runtime" />
+    <ProjectReference Include="../Diagramma/Diagramma.csproj" />
+    <ProjectReference Include="../Diagramma.Editor/Diagramma.Editor.csproj" />
+    <Using Include="System.Management.Automation" />
+  </ItemGroup>
+</Project>
