@@ -19,6 +19,7 @@ Diagramma.Editor.DiagramElement.LabelSpan.get -> Diagramma.Mermaid.Syntax.Source
 Diagramma.Editor.DiagramElement.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
 Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.AddAfter = 4 -> Diagramma.Editor.DiagramElementActions
+Diagramma.Editor.DiagramElementActions.Connect = 32 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.Delete = 2 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.MoveDown = 16 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.MoveUp = 8 -> Diagramma.Editor.DiagramElementActions

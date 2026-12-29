@@ -15,4 +15,6 @@ public enum DiagramElementActions {
     MoveUp = 8,
     /// <summary><see cref="DiagramEdit.MoveDown"/>: there is one behind it that it can change places with.</summary>
     MoveDown = 16,
+    /// <summary><see cref="DiagramEdit.Connect"/>: a link can start and end at it.</summary>
+    Connect = 32,
 }

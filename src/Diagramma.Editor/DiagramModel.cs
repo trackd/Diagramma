@@ -29,7 +29,7 @@ public sealed class DiagramModel {
         for (int i = 0; i < links.Length; i++)
             links[i] = new DiagramLink(source.Links[i]);
         Links = Array.AsReadOnly(links);
-        (DiagramKind[] elementKinds, DiagramKind[] linkKinds) = Kinds.Of(source.Type);
+        (DiagramKind[] elementKinds, DiagramKind[] linkKinds) = source.HasLinks ? Kinds.Of(source.Type) : (source.Offers.Kinds, source.Offers.LinkKinds);
         (ElementKinds, LinkKinds) = (Array.AsReadOnly(elementKinds), Array.AsReadOnly(linkKinds));
     }
 
@@ -42,7 +42,8 @@ public sealed class DiagramModel {
     /// <summary>
     /// Whether it has elements that can be linked, grouped and coloured: flowcharts, swimlanes, sequence, class, state and entity
     /// relationship diagrams. In any other type the elements are the statements that show something, a slice, a task or a node of a
-    /// tree; <see cref="DiagramElement.Group"/> is the one it is in, and <see cref="DiagramElement.Actions"/> says what it takes.
+    /// tree; <see cref="DiagramElement.Group"/> is the one it is in, and <see cref="DiagramElement.Actions"/> says what it takes. Some of
+    /// those have links too: they have <see cref="LinkKinds"/>.
     /// </summary>
     public bool HasLinks { get; }
 
@@ -67,10 +68,10 @@ public sealed class DiagramModel {
     /// <summary>The links, in the order of the source.</summary>
     public IReadOnlyList<DiagramLink> Links { get; }
 
-    /// <summary>The kinds an element of this type can have.</summary>
+    /// <summary>The kinds an element of this type can have, or for a type without <see cref="HasLinks"/> what can be added to it.</summary>
     public IReadOnlyList<DiagramKind> ElementKinds { get; }
 
-    /// <summary>The kinds a link of this type can have.</summary>
+    /// <summary>The kinds a link of this type can have; none when its elements cannot be linked.</summary>
     public IReadOnlyList<DiagramKind> LinkKinds { get; }
 
     /// <summary>The model of a document that is parsed already. It does not keep the document.</summary>

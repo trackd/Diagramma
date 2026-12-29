@@ -10,8 +10,8 @@ public sealed class ItemEditTests {
     /// <summary>What each type has, by kind of statement: r(ename), d(elete), a(dd after), m(ove); and how many edits of the corpus are refused.</summary>
     [Theory]
     [InlineData("agentflow", "flow:rda link:r step:r", "2 delete flow")]
-    [InlineData("architecture", "group:rdam junction:dam link:dm service:rdam", "")]
-    [InlineData("block", "block:rdam link:d space:dam", "")]
+    [InlineData("architecture", "group:rdam junction:dam link:rdm service:rdam", "")]
+    [InlineData("block", "block:rdam link:rd space:dam", "")]
     [InlineData("c4", "boundary:rdam element:rdam link:rdm", "6 delete element")]
     [InlineData("cynefin", "domain:da item:rdam link:rdm", "")]
     [InlineData("eventmodeling", "frame:rda", "")]
@@ -32,9 +32,9 @@ public sealed class ItemEditTests {
     [InlineData("timeline", "event:rdam period:rdam section:rdam", "")]
     [InlineData("treemap", "part:rdam", "")]
     [InlineData("treeview", "entry:rdam", "")]
-    [InlineData("usecase", "boundary:rda element:rdam link:dm", "")]
+    [InlineData("usecase", "boundary:rda element:rdam link:rdm", "")]
     [InlineData("venn", "name:r set:rdam text:rd union:rdam", "")]
-    [InlineData("wardley", "component:rdam evolve:d link:dm", "")]
+    [InlineData("wardley", "component:rdam evolve:d link:rdm", "")]
     [InlineData("xychart", "axis:r category:r series:rdam value:r", "10 delete series")]
     [InlineData("zenuml", "message:rdm participant:rdam", "8 delete participant")]
     public void EveryEdit(string type, string operations, string refusals) {

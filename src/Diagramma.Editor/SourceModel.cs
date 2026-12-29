@@ -29,7 +29,9 @@ internal sealed class SourceModel {
     public string Type { get; }
     /// <summary>Whether it has elements, groups and links; the elements of any other type are its statements.</summary>
     public bool HasLinks => Type is "flowchart" or "swimlane" or "sequence" or "class" or "state" or "er";
-    public bool Editable => HasLinks || Elements.Count > 0;
+    public bool Editable => HasLinks || Elements.Count > 0 || Offers.Elements.Length > 0;
+    /// <summary>What can be added when the elements are statements.</summary>
+    public Offers.Set Offers { get; private set; } = Editor.Offers.Of("");
     public string Direction { get; private set; } = "";
     public List<Element> Groups { get; } = [];
     public List<Element> Elements { get; } = [];
@@ -88,6 +90,9 @@ internal sealed class SourceModel {
     }
 
     private void ReadItems() {
+        // The beta form of C4 has other statements for the same things.
+        if (!Nodes.Exists(node => node.Kind is SyntaxKind.C4BetaElement or SyntaxKind.C4BetaRelation))
+            Offers = Editor.Offers.Of(Type);
         Dictionary<string, SyntaxNode>? chosen = Type is "usecase" or "zenuml" ? new(StringComparer.Ordinal) : null;
         var shared = new HashSet<int>();
         if (chosen is not null)
@@ -103,7 +108,7 @@ internal sealed class SourceModel {
             }
             string label = Items.Text(node) ?? Decode(text.IsEmpty ? item.Id.Of(Document.Source) : text.Of(Document.Source));
             SourceSpan span = Items.Statement(Document.Source, node, !shared.Contains(node.Index));
-            AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions, Item = item });
+            AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions | (Offers.IsEnd(item.Kind) ? DiagramElementActions.Connect : 0), Item = item });
         }
         if (Type is "treeview" or "ishikawa" or "venn") {
             // Here a node ends with its line, and what is in it follows.
@@ -128,6 +133,8 @@ internal sealed class SourceModel {
         }
         foreach (int i in last.Values)
             Elements[i] = Without(i, DiagramElementActions.MoveDown);
+        if (Offers.Links.Length > 0)
+            Editor.Offers.ReadLinks(this);
     }
 
     // A text that names its sets can stand anywhere.
@@ -355,7 +362,7 @@ internal sealed class SourceModel {
     // Mermaid has no id for a box: its place in the source serves, and is true as long as this source is.
     private static string BoxId(SyntaxNode box) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"box@{box.Span.Start}");
 
-    private static string Decode(ReadOnlySpan<char> label) => MermaidText.Decode(label);
+    internal static string Decode(ReadOnlySpan<char> label) => MermaidText.Decode(label);
 
     public static string Name(DiagramDirection direction) => direction switch {
         DiagramDirection.LeftToRight => "LR",

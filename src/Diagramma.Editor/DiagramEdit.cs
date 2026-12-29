@@ -15,7 +15,7 @@ public sealed class DiagramEdit {
     /// <param name="label">Its text; without one it shows its id.</param>
     /// <param name="kind">One of <see cref="DiagramModel.ElementKinds"/>, or <c>group</c>; null for the type's usual one.</param>
     /// <param name="id">A new id of ASCII letters, digits and <c>_</c>; null makes one from the label.</param>
-    /// <param name="group">The id of the group to put it in.</param>
+    /// <param name="group">The id of the group to put it in. In a type without <see cref="DiagramModel.HasLinks"/>: any element, to put it in that, or behind it when it takes none.</param>
     /// <param name="from">The id of an element to link it from.</param>
     /// <param name="after">In a sequence diagram: the index of the message to write that link behind, or -1 for before the first.</param>
     public static DiagramEdit Add(string? label = null, string? kind = null, string? id = null, string? group = null, string? from = null, int? after = null) =>

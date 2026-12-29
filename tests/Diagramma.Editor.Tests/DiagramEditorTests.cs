@@ -78,7 +78,7 @@ public sealed class DiagramEditorTests {
         Assert.False(result.IsApplied);
         Assert.Equal(Flow, result.Source);
         Assert.Equal("The diagram has no such element.", result.Error);
-        Assert.False(editor.Apply("pie\n \"a\": 1", DiagramEdit.Add("x")).IsApplied);
+        Assert.False(editor.Apply("pie\n \"a\": 1", DiagramEdit.Connect("slice@5", "slice@5")).IsApplied);
     }
 
     [Fact]

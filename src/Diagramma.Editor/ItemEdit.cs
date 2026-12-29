@@ -12,7 +12,7 @@ namespace Diagramma.Editor;
 /// Changes the statements of the types without an edit class of their own. Each type reads a text in its own way, so an edit is written
 /// in every way that may do, and the first is taken that reads back as what was asked with all else as it was.
 /// </summary>
-internal sealed class ItemEdit : TextChange {
+internal sealed partial class ItemEdit : TextChange {
     /// <summary>One way to write an edit.</summary>
     private readonly record struct Way(string Source, SourceSpan Select) {
         /// <summary>What a text reads as when the place takes no more than a name.</summary>
@@ -30,6 +30,8 @@ internal sealed class ItemEdit : TextChange {
     /// <param name="read">Reads a text.</param>
     /// <param name="errors">Counts the mistakes of a document.</param>
     public static (string Source, SourceSpan Select) Run(SourceModel model, EditRequest request, Func<string, MermaidDocument> read, Func<MermaidDocument, int> errors) {
+        if (request.Op is "add" or "connect" or "linkKind" or "linkLabel" or "reverse" or "deleteLink")
+            return Offered(model, request, read, errors);
         int at = model.Elements.FindIndex(element => element.Id == request.Id);
         if (request.Op is not ("rename" or "delete" or "addAfter" or "moveUp" or "moveDown"))
             throw new EditException("This type of diagram has no such edit.");
@@ -43,6 +45,8 @@ internal sealed class ItemEdit : TextChange {
             _ => DiagramElementActions.MoveDown,
         };
         List<Element> before = model.Elements;
+        if (request.Op == "rename" && before[at] is { Kind: "link", LabelSpan.IsEmpty: true } bare && model.Links.FindIndex(link => link.Node == bare.Node) is >= 0 and var line)
+            return Offered(model, new("linkLabel") { Index = line, Label = request.Label }, read, errors);
         if ((before[at].Actions & wanted) == 0) {
             throw new EditException(wanted switch {
                 DiagramElementActions.Rename => "This has no text.",
