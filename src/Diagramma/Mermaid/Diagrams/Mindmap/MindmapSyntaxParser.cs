@@ -421,13 +421,6 @@ internal ref struct MindmapSyntaxParser {
 
         data.Id = data.Label;
         Token open = _token;
-        if (_text[open.Start] == '[' && Subroutine() is var close and >= 0) {
-            data.Label = Span(open.End + 1, close);
-            data.Shape = MindmapNodeShape.Subroutine;
-            (_state, _p) = (State.Initial, close + 2);
-            Advance();
-            return Place(Span(first.Start, close + 2), data);
-        }
         Advance();
         Token text = _token;
         if (text.Kind == Kind.ShapeText)
@@ -461,15 +454,6 @@ internal ref struct MindmapSyntaxParser {
         SourceSpan span = Span(first.Start, _token.End);
         Advance();
         return Place(span, data);
-    }
-
-    /// <summary>Where the <c>]]</c> of a <c>[[text]]</c> at the current token is, on its line; or -1.</summary>
-    private readonly int Subroutine() {
-        int start = _token.End + 1;
-        if (At(_token.End) != '[')
-            return -1;
-        int close = _text[start..Until('\n', start)].IndexOf("]]");
-        return close > 0 ? start + close : -1;
     }
 
     /// <summary>Adds a node under the nearest open node with less indentation; a second root is an error.</summary>

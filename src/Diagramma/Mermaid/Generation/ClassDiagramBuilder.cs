@@ -232,10 +232,7 @@ public sealed class ClassDiagramBuilder : MermaidBuilder {
             output.Write("] {\n");
             Source.Containers.EndHead();
         }
-        List<ClassDiagramBuilder?> namespaces = _diagram._namespaces ??= [];
-        while (namespaces.Count <= entry.Number)
-            namespaces.Add(null); // a class with members is a container too
-        return namespaces[entry.Number] ??= new ClassDiagramBuilder(_diagram, entry.Number);
+        return BuilderParts.Open(ref _diagram._namespaces, _diagram, entry.Number, static (diagram, part) => new ClassDiagramBuilder(diagram, part));
     }
 
     internal SourceText Member(int container) => Source.Containers.Line(container);

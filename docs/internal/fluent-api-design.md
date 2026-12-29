@@ -1,6 +1,6 @@
 # Building Mermaid diagrams from C#
 
-Builders for eight diagram types: flowchart, sequence, class, state, entity relationship, Gantt, pie and xychart. This page
+Builders for the diagram types of Mermaid. [The other types](#the-other-types) sketches all that came after the first eight. This page
 shows the calling code first, then why it looks this way, what it costs, and the defaults I chose. `samples/GenerateMermaid.cs`
 runs most of it.
 

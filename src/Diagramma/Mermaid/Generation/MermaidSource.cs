@@ -81,6 +81,27 @@ internal sealed class MermaidSource(string keyword, SourceSyntax syntax) {
         EndedBlock = null;
     }
 
+    /// <summary>The section with a title, which is added the first time it is named.</summary>
+    /// <param name="parent">The container the call is made on.</param>
+    /// <param name="key">What names the section among all names.</param>
+    /// <param name="title">The title.</param>
+    /// <param name="place">How the title is written.</param>
+    internal int Section(int parent, string key, string title, TextPlace place) {
+        if (parent != 0)
+            throw new InvalidOperationException("A section cannot stand in another section.");
+        ref NameEntry entry = ref Names.Use(key);
+        if (entry.Number == 0) {
+            entry = ref Names.Declare(key);
+            entry.Number = Containers.Add(0, title);
+            SourceText output = Elements;
+            output.Write("section ");
+            SourceWriter.Text(output, title.Length == 0 ? " " : title, place);
+            output.Write('\n');
+            Containers.EndHead();
+        }
+        return entry.Number;
+    }
+
     /// <summary>The whole source as a string.</summary>
     /// <param name="missing">How to add an element that is used but missing.</param>
     internal string ToText(string missing) {
@@ -172,7 +193,7 @@ internal sealed class MermaidSource(string keyword, SourceSyntax syntax) {
             if (_memory is { } present)
                 return present;
             SourceMemory memory = SourceMemory.Take();
-            memory.Names.Syntax = syntax;
+            memory.Names.Syntax = memory.Containers.Syntax = syntax;
             if (_text is not null || _ascii is not null) {
                 TextBufferWriter copy = TextBufferWriter.Rent();
                 try {

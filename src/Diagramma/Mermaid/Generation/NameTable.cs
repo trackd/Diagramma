@@ -41,14 +41,13 @@ internal sealed class NameTable {
     ], StringComparer.OrdinalIgnoreCase);
     private static readonly FrozenSet<string>.AlternateLookup<ReadOnlySpan<char>> s_reservedSpans = s_reserved.GetAlternateLookup<ReadOnlySpan<char>>();
 
-    private static readonly SourceSyntax s_plain = new();
     private NameEntry[] _entries = [];
     private int[] _buckets = []; // one more than the index of a bucket's first entry
     private int _mask = -1;
     private int _count, _undeclared;
 
     /// <summary>The diagram type the names are for.</summary>
-    internal SourceSyntax Syntax { get; set; } = s_plain;
+    internal SourceSyntax Syntax { get; set; } = SourceSyntax.Plain;
 
     internal int Capacity => _entries.Length;
 

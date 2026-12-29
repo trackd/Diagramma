@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Diagramma.Imaging;
+using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Mermaid;
 
@@ -41,6 +42,40 @@ public static class MermaidDiagram {
     /// <param name="horizontal">Whether the bars lie, with the categories from top to bottom.</param>
     /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
     public static XyChartBuilder XyChart(bool horizontal = false, MermaidSettings? settings = null) => With(new XyChartBuilder(horizontal), settings);
+
+    /// <summary>Starts a mindmap.</summary>
+    /// <param name="root">What the topic in the middle shows.</param>
+    /// <param name="shape">The shape of that topic.</param>
+    /// <param name="icon">The classes of an icon from a font such as Font Awesome, for that topic: <c>fa fa-book</c>. None when left out.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static MindmapBuilder Mindmap(MermaidLabel root, MindmapNodeShape shape = MindmapNodeShape.Default, string? icon = null, MermaidSettings? settings = null) =>
+        With(new MindmapBuilder(root, shape, icon), settings);
+
+    /// <summary>Starts a timeline.</summary>
+    /// <param name="direction">Whether it runs from left to right or from top to bottom; it has no other directions.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static TimelineBuilder Timeline(DiagramDirection direction = DiagramDirection.LeftToRight, MermaidSettings? settings = null) => With(new TimelineBuilder(direction), settings);
+
+    /// <summary>Starts a user journey.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static JourneyBuilder Journey(MermaidSettings? settings = null) => With(new JourneyBuilder(), settings);
+
+    /// <summary>Starts a Kanban board.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static KanbanBuilder Kanban(MermaidSettings? settings = null) => With(new KanbanBuilder(), settings);
+
+    /// <summary>Starts a tree of folders and files.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static TreeViewBuilder TreeView(MermaidSettings? settings = null) => With(new TreeViewBuilder(), settings);
+
+    /// <summary>Starts a treemap.</summary>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static TreemapBuilder Treemap(MermaidSettings? settings = null) => With(new TreemapBuilder(), settings);
+
+    /// <summary>Starts a fishbone diagram, also called an Ishikawa diagram.</summary>
+    /// <param name="effect">What is to be explained, at the head of the fish.</param>
+    /// <param name="settings">Mermaid settings such as the theme, written in the front matter; none when null.</param>
+    public static IshikawaBuilder Ishikawa(string effect, MermaidSettings? settings = null) => With(new IshikawaBuilder(effect), settings);
 
     private static TBuilder With<TBuilder>(TBuilder builder, MermaidSettings? settings) where TBuilder : MermaidBuilder {
         if (settings is not null)

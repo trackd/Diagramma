@@ -92,6 +92,40 @@ public sealed class GenerationAllocationTests {
         Assert.All<MermaidBuilder>([classes, states, plan, chart], builder => GeneratedDiagram.Parse(builder));
     }
 
+    /// <summary>Both ways to add what stands in something: a lambda that uses nothing from around it, and the builder in a variable.</summary>
+    [Fact]
+    public void TreesAndBoards_AreBuiltAgainForNothing() {
+        var map = MermaidDiagram.Mindmap("Root");
+        var timeline = MermaidDiagram.Timeline();
+        var journey = MermaidDiagram.Journey();
+        var board = MermaidDiagram.Kanban();
+        var tree = MermaidDiagram.TreeView();
+        var sizes = MermaidDiagram.Treemap();
+        var bones = MermaidDiagram.Ishikawa("Effect");
+        MermaidBuilder[] all = [map, timeline, journey, board, tree, sizes, bones];
+        Assert.Equal(0, Allocations.Measure(() => {
+            foreach (MermaidBuilder builder in all)
+                builder.Clear();
+            MindmapBuilder topic = map.InTopic("group");
+            TimelineBuilder period = timeline.InSection("group");
+            JourneyBuilder section = journey.InSection("group");
+            KanbanColumnBuilder column = board.InColumn("group");
+            TreeViewBuilder folder = tree.InFolder("group");
+            TreemapBuilder group = sizes.InGroup("group");
+            IshikawaBuilder cause = bones.InCause("group");
+            foreach (string name in s_names) {
+                topic.Topic(name, static inner => inner.Topics("a", "b"));
+                period.Period(name, "a", "b");
+                section.Task(name, 3, "Ann");
+                column.Card(name, assigned: "Ann", priority: KanbanPriority.High);
+                folder.Folder(name, static inner => inner.File("a", "about"));
+                group.Group(name, static inner => inner.Leaf("a", 2.5));
+                cause.Cause(name, static inner => inner.Causes("a", "b"));
+            }
+        }, warmup: 256));
+        Assert.All(all, builder => GeneratedDiagram.Parse(builder));
+    }
+
     [Fact]
     public void EveryBuilder_WritesToABufferForNothing() {
         var buffer = new ArrayBufferWriter<char>(1 << 16);

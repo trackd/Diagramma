@@ -6,6 +6,7 @@ using Diagramma.Charts;
 using Diagramma.Editor;
 using Diagramma.Imaging;
 using Diagramma.Layout;
+using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Tests.Guide;
 
@@ -373,6 +374,70 @@ public sealed class GuideExamples : IDisposable {
             .Bar("2026", 31, 42, 55);
         // end
         OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildTrees() {
+        // example: BuildTrees
+        var map = MermaidDiagram.Mindmap("Product", MindmapNodeShape.Circle)
+            .Topic("Shop", shop => shop.Topics("Search", "Cart"))
+            .Topic("Stock");
+
+        var files = MermaidDiagram.TreeView()
+            .Folder("src", src => src.File("index.ts", "starts here").File("app.ts"))
+            .File("README.md");
+
+        var costs = MermaidDiagram.Treemap()
+            .Group("People", people => people.Leaf("Salaries", 700).Leaf("Training", 40))
+            .Leaf("Rent", 120);
+
+        var causes = MermaidDiagram.Ishikawa("Blurry photo")
+            .Cause("User", user => user.Causes("Shaky hands", "In a hurry"))
+            .Cause("Too dark");
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildSectionsAndColumns() {
+        // example: BuildSectionsAndColumns
+        var history = MermaidDiagram.Timeline()
+            .Period("2004", "Facebook", "Google")
+            .Period("2005", "YouTube");
+
+        var day = MermaidDiagram.Journey()
+            .Section("Work", work => work
+                .Task("Make tea", 5, "Me")
+                .Task("Go upstairs", 3, "Me", "Cat"));
+
+        var board = MermaidDiagram.Kanban()
+            .Column("To do", todo => todo
+                .Card("docs", "Write the docs", assigned: "Ann", priority: KanbanPriority.High))
+            .Columns("Doing", "Done");
+        // end
+        OnPage("builders.md");
+    }
+
+    private sealed record Part(string Name, Part[] Parts);
+
+    [Fact]
+    public void BuildATreeFromATree() {
+        string[] ideas = ["Radio"];
+        // example: BuildATreeFromATree
+        Part[] parts = [
+            new("Engine", [new("Pump", []), new("Belt", [])]),
+            new("Wheels", []),
+        ];
+
+        var map = MermaidDiagram.Mindmap("Car")
+            .Topics(parts, part => part.Name, part => part.Parts);
+
+        var later = map.InTopic("Later");
+        foreach (string idea in ideas)
+            later.Topic(idea);
+        // end
+        OnPage("builders.md");
+        Assert.Equal("mindmap\nCar\n  Engine\n    Pump\n    Belt\n  Wheels\n  Later\n    Radio\n", map.ToMermaid());
     }
 
     [Fact]

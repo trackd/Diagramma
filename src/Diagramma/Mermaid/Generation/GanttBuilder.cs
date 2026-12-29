@@ -37,7 +37,7 @@ public sealed class GanttBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(ownFirst: true, words: ["done", "active", "crit", "milestone", "vert", "after", "until"]);
     private static readonly SearchValues<char> s_formatLetters = SearchValues.Create("%ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ./,-");
     private readonly GanttBuilder _chart;
-    private List<GanttBuilder>? _sections;
+    private List<GanttBuilder?>? _sections;
     private bool _hasExcluded;
 
     internal GanttBuilder() : base("gantt\ndateFormat YYYY-MM-DD HH:mm:ss\n", s_syntax) => _chart = this;
@@ -149,23 +149,8 @@ public sealed class GanttBuilder : MermaidBuilder {
     /// <returns>The section's builder, not this one.</returns>
     public GanttBuilder InSection(string title) {
         ArgumentNullException.ThrowIfNull(title);
-        if (Container != 0)
-            throw new InvalidOperationException("A section cannot stand in another section.");
-        string key = "section " + title; // a task may have the same name
-        ref NameEntry entry = ref Source.Names.Use(key);
-        if (entry.Number == 0) {
-            entry = ref Source.Names.Declare(key);
-            entry.Number = Source.Containers.Add(0, title);
-            SourceText output = Source.Elements;
-            output.Write("section ");
-            SourceWriter.Text(output, title.Length == 0 ? " " : title, TextPlace.Gantt);
-            output.Write('\n');
-            Source.Containers.EndHead();
-        }
-        List<GanttBuilder> sections = _chart._sections ??= [];
-        while (sections.Count < entry.Number)
-            sections.Add(new GanttBuilder(_chart, sections.Count + 1));
-        return sections[entry.Number - 1];
+        int section = Source.Section(Container, "section " + title, title, TextPlace.Gantt); // a task may have the same name
+        return BuilderParts.Open(ref _chart._sections, _chart, section, static (chart, part) => new GanttBuilder(chart, part));
     }
 
     /// <summary>Leaves out days on which nobody works, so that a task which spans them takes longer. Call it once.</summary>

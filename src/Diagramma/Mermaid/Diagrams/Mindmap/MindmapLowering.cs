@@ -515,7 +515,6 @@ internal static class MindmapLowering {
                         MindmapNodeShape.Rounded => ShapeKind.RoundedRectangle,
                         MindmapNodeShape.Circle => ShapeKind.Circle,
                         MindmapNodeShape.Hexagon => ShapeKind.Hexagon,
-                        MindmapNodeShape.Subroutine => ShapeKind.Subroutine,
                         // The outline draws no node shapes (Mermaid 13 omits them), so a shape only pixels draw is no failure there.
                         _ when !pixels => ShapeKind.Text,
                         MindmapNodeShape.Default => !pixels ? ShapeKind.Text : classic ? PixelShapes.MindmapClassicDefault : ShapeKind.RoundedRectangle,

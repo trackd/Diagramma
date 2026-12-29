@@ -9,7 +9,7 @@ public sealed class StateDiagramBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "}\n", words: ["state", "as", "scale", "hide", "left", "right"]);
     private readonly StateDiagramBuilder _diagram;
     private readonly DiagramDirection _direction;
-    private List<StateDiagramBuilder>? _composites;
+    private List<StateDiagramBuilder?>? _composites;
 
     internal StateDiagramBuilder(DiagramDirection direction) : base("stateDiagram-v2\ndirection ", s_syntax) {
         _diagram = this;
@@ -220,12 +220,8 @@ public sealed class StateDiagramBuilder : MermaidBuilder {
         Source.Elements.Write('\n');
     }
 
-    private StateDiagramBuilder Open(int container) {
-        List<StateDiagramBuilder> composites = _diagram._composites ??= [];
-        while (composites.Count < container)
-            composites.Add(new StateDiagramBuilder(_diagram, composites.Count + 1));
-        return composites[container - 1];
-    }
+    private StateDiagramBuilder Open(int container) =>
+        BuilderParts.Open(ref _diagram._composites, _diagram, container, static (diagram, part) => new StateDiagramBuilder(diagram, part));
 
     private StateDiagramBuilder Point(string name, string kind) {
         Source.Containers.Check(Container);

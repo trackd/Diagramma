@@ -41,6 +41,7 @@ internal sealed class SourceContainers(SourceText text) {
     private SourceRun[] _runs = [];
     private int _runCount, _open = -1;
 
+    internal SourceSyntax Syntax { get; set; } = SourceSyntax.Plain;
     internal int Count { get; private set; }
     internal int Capacity => Math.Max(_containers.Length, _runs.Length);
 
@@ -61,8 +62,10 @@ internal sealed class SourceContainers(SourceText text) {
     /// <summary>The text, ready for a line of <paramref name="container"/>.</summary>
     internal SourceText Line(int container) {
         Check(container);
-        if (Count == 0)
+        if (Count == 0) {
+            Indent(text, Syntax.Depth);
             return text;
+        }
         if (_open < 0 || _runs[_open].Owner != container) {
             Close();
             _open = Append(container, child: 0);
@@ -75,7 +78,7 @@ internal sealed class SourceContainers(SourceText text) {
     internal int Add(int parent, string? label, bool isMarkdown = false, int trait = 0, bool needsContent = false) {
         Check(parent);
         if (Count == 0) {
-            AddContainer(new() { First = -1, Last = -1 });
+            AddContainer(new() { Depth = Syntax.Depth, First = -1, Last = -1 });
             _open = Append(0, child: 0);
             _runs[_open].Start = 0;
         }
@@ -85,6 +88,12 @@ internal sealed class SourceContainers(SourceText text) {
         AddContainer(new() { Label = label, IsMarkdown = isMarkdown, NeedsContent = needsContent, Trait = trait, Parent = parent, Depth = depth + 1, HeadStart = text.Length, First = -1, Last = -1 });
         Indent(text, depth);
         return Count - 1;
+    }
+
+    /// <summary>Begins another line of the head of the container added last.</summary>
+    internal SourceText HeadLine() {
+        Indent(text, _containers[Count - 1].Depth);
+        return text;
     }
 
     /// <param name="direction">The direction inside the container, if it has its own.</param>
@@ -132,8 +141,11 @@ internal sealed class SourceContainers(SourceText text) {
                 if (current == 0)
                     return;
                 ref SourceContainer done = ref _containers[current];
-                Indent(output, done.Depth - 1);
-                output.Write(syntax.Foot);
+                if (syntax.Foot.Length > 0) {
+                    for (int index = Blanks(done.Depth - 1); index > 0; index--)
+                        output.Write(' ');
+                    output.Write(syntax.Foot);
+                }
                 (current, next) = (done.Parent, done.After);
                 continue;
             }
@@ -208,15 +220,14 @@ internal sealed class SourceContainers(SourceText text) {
         _open = -1;
     }
 
-    private static void Indent(SourceText output, int depth) {
-        for (int index = Math.Min(depth, MaxIndent); index > 0; index--)
-            output.Write("  ");
+    private void Indent(SourceText output, int depth) {
+        for (int index = Blanks(depth); index > 0; index--)
+            output.Write(' ');
     }
 
-    private static void Indent(TextBufferWriter output, int depth) {
-        for (int index = Math.Min(depth, MaxIndent); index > 0; index--)
-            output.Write("  ");
+    /// <summary>Deep lines are not indented further, which keeps the text linear, unless the indentation is what nests them.</summary>
+    private int Blanks(int depth) {
+        const int MaxIndent = 32;
+        return (Math.Min(depth, MaxIndent) * 2) + (Syntax.IndentNests ? Math.Max(0, depth - MaxIndent) : 0);
     }
-
-    private const int MaxIndent = 32; // deeper lines are not indented further, which keeps the text linear
 }

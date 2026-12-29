@@ -29,7 +29,7 @@ public sealed class MindmapSyntaxTests {
 
     [Fact]
     public void Tree_NestsNodesByIndentation() {
-        const string source = "mindmap\n  root((Root))\n    a[Square]\n      ::icon(fa fa-book)\n      b{{Hex}}\n\t\t\tc(Rounded)\n    Bare text %% c\n    d[[Sub]]\n    e))Bang((\n    f)Cloud(\n    g:::urgent\n    h\n    :::large";
+        const string source = "mindmap\n  root((Root))\n    a[Square]\n      ::icon(fa fa-book)\n      b{{Hex}}\n\t\t\tc(Rounded)\n    Bare text %% c\n    d[Sub]\n    e))Bang((\n    f)Cloud(\n    g:::urgent\n    h\n    :::large";
         using MermaidDocument document = Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
         MindmapDiagram diagram = Diagram(document);
@@ -40,7 +40,7 @@ public sealed class MindmapSyntaxTests {
         Assert.Equal(["root", "a", "b", "c", "", "d", "e", "f", "", ""], nodes.Select(node => node.Id.ToString()));
         // A bare id runs to the end of its line, `%%` and `:::` included, as in Mermaid 13's model.
         Assert.Equal(["Root", "Square", "Hex", "Rounded", "Bare text %% c", "Sub", "Bang", "Cloud", "g:::urgent", "h"], nodes.Select(node => node.Label.ToString()));
-        Assert.Equal([MindmapNodeShape.Circle, MindmapNodeShape.Square, MindmapNodeShape.Hexagon, MindmapNodeShape.Rounded, MindmapNodeShape.Default, MindmapNodeShape.Subroutine, MindmapNodeShape.Bang, MindmapNodeShape.Cloud, MindmapNodeShape.Default, MindmapNodeShape.Default], nodes.Select(node => node.Shape));
+        Assert.Equal([MindmapNodeShape.Circle, MindmapNodeShape.Square, MindmapNodeShape.Hexagon, MindmapNodeShape.Rounded, MindmapNodeShape.Default, MindmapNodeShape.Square, MindmapNodeShape.Bang, MindmapNodeShape.Cloud, MindmapNodeShape.Default, MindmapNodeShape.Default], nodes.Select(node => node.Shape));
         Assert.Equal([2, 4, 6, 3, 4, 4, 4, 4, 4, 4], nodes.Select(node => node.Indent)); // a tab is one column, as in Mermaid
         Assert.Equal(nodes[1].Node, nodes[2].Node.Parent);
         Assert.Equal(nodes[0].Node, nodes[3].Node.Parent);

@@ -89,6 +89,8 @@ internal static partial class KanbanLowering {
                     ReadOnlySpan<char> raw = MermaidLabelText.LineFeeds(CutText.Cooked(document.Text(data.Label)), dropBlankLines: chart is not null);
                     (string label, List<PixelTextLine>? runs) = MermaidLabelText.ReadText(document, data.Label, raw,
                         markdown && (data.HasBrackets || !MermaidLabelText.IsName(raw)), unquote: data.HasBrackets);
+                    if (label.Length == 0 && data.HasBrackets && Decode(raw).Trim('"').Length > 0)
+                        label = " "; // blanks between quotes are a label in Mermaid
                     if (label.Length == 0 || !ValidDiagramLabel(label))
                         return document.FailOnce(data.Label, DiagnosticCode.InvalidLabelText);
                     bool column = current.Kind == SyntaxKind.KanbanColumn;

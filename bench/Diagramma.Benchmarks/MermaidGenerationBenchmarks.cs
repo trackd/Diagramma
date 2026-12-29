@@ -111,6 +111,75 @@ public class SequenceGenerationBenchmarks {
     }
 }
 
+/// <summary>Sections, columns and trees: a lambda that uses nothing from around it, one that does, and the builder in a variable.</summary>
+[MemoryDiagnoser]
+[ShortRunJob(RuntimeMoniker.Net10_0)]
+public class NestedGenerationBenchmarks {
+    private readonly ArrayBufferWriter<char> _destination = new(1 << 16);
+    private readonly MindmapBuilder _map = MermaidDiagram.Mindmap("Root");
+    private readonly JourneyBuilder _journey = MermaidDiagram.Journey();
+    private readonly KanbanBuilder _board = MermaidDiagram.Kanban();
+    private string[] _names = [];
+
+    [Params(10, 100)]
+    public int Parts { get; set; }
+
+    [GlobalSetup]
+    public void Setup() => _names = [.. Enumerable.Range(0, Parts).Select(index => "part" + index.ToString(CultureInfo.InvariantCulture))];
+
+    [Benchmark(Baseline = true)]
+    public int Lambdas() {
+        Clear();
+        foreach (string name in _names) {
+            _map.Topic(name, static topic => topic.Topics("a", "b"));
+            _journey.Section(name, static section => section.Task("a", 3, "Ann"));
+            _board.Column(name, static column => column.Card("a", priority: KanbanPriority.High));
+            _board.Clear(); // names are one of a kind on a board
+        }
+        return Write();
+    }
+
+    [Benchmark]
+    public int LambdasThatCapture() {
+        Clear();
+        foreach (string name in _names) {
+            _map.Topic(name, topic => topic.Topics(name, "b"));
+            _journey.Section(name, section => section.Task(name, 3, "Ann"));
+            _board.Column(name, column => column.Card("a", name, priority: KanbanPriority.High));
+            _board.Clear();
+        }
+        return Write();
+    }
+
+    [Benchmark]
+    public int Variables() {
+        Clear();
+        foreach (string name in _names) {
+            MindmapBuilder topic = _map.InTopic(name);
+            topic.Topics(name, "b");
+            JourneyBuilder section = _journey.InSection(name);
+            section.Task(name, 3, "Ann");
+            KanbanColumnBuilder column = _board.InColumn(name);
+            column.Card("a", name, priority: KanbanPriority.High);
+            _board.Clear();
+        }
+        return Write();
+    }
+
+    private void Clear() {
+        _map.Clear();
+        _journey.Clear();
+        _board.Clear();
+    }
+
+    private int Write() {
+        _destination.ResetWrittenCount();
+        _map.WriteTo(_destination);
+        _journey.WriteTo(_destination);
+        return _destination.WrittenCount;
+    }
+}
+
 /// <summary>What writing and parsing the source add to a drawing made by a builder.</summary>
 [MemoryDiagnoser]
 [ShortRunJob(RuntimeMoniker.Net10_0)]

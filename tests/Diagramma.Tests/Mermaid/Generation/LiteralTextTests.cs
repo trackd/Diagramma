@@ -1,3 +1,5 @@
+using Diagramma.Mermaid.Diagrams.Mindmap;
+
 namespace Diagramma.Tests.Mermaid.Generation;
 
 /// <summary>Text that looks like Mermaid, HTML, markdown or YAML, in every place that takes a text.</summary>
@@ -69,6 +71,27 @@ public sealed class LiteralTextTests {
         yield return ("category", MermaidDiagram.XyChart().XAxis("", text).Bar("", 1));
         yield return ("y axis", MermaidDiagram.XyChart().YAxis(text).Bar("", 1));
 
+        yield return ("mindmap root", MermaidDiagram.Mindmap(text));
+        yield return ("topic", MermaidDiagram.Mindmap("a").Topic(text));
+        yield return ("topic with a shape", MermaidDiagram.Mindmap("a").Topic(text, MindmapNodeShape.Rounded, inner => inner.Topic(text)));
+        yield return ("period", MermaidDiagram.Timeline().Period(text, "a"));
+        yield return ("event", MermaidDiagram.Timeline().Period("a", text, "b"));
+        yield return ("timeline section", MermaidDiagram.Timeline().Section(text, section => section.Period("a")));
+        yield return ("journey task", MermaidDiagram.Journey().Task(text, 3, "a"));
+        yield return ("person", MermaidDiagram.Journey().Task("a", 3, text, "b"));
+        yield return ("journey section", MermaidDiagram.Journey().Section(text, section => section.Task("a", 3)));
+        yield return ("column", MermaidDiagram.Kanban().Column(text, column => column.Card("a")));
+        yield return ("card", MermaidDiagram.Kanban().Column("a", column => column.Card(text)));
+        yield return ("card details", MermaidDiagram.Kanban().Column("a", column => column.Card("b", assigned: text)));
+        yield return ("ticket", MermaidDiagram.Kanban().Column("a", column => column.Card("b", ticket: text)));
+        yield return ("file", MermaidDiagram.TreeView().File(text));
+        yield return ("folder", MermaidDiagram.TreeView().Folder(text, folder => folder.File("a")));
+        yield return ("description", MermaidDiagram.TreeView().File("a", text));
+        yield return ("leaf", MermaidDiagram.Treemap().Leaf(text, 5));
+        yield return ("group", MermaidDiagram.Treemap().Group(text, group => group.Leaf("a", 5)));
+        yield return ("effect", MermaidDiagram.Ishikawa(text).Cause("a"));
+        yield return ("cause", MermaidDiagram.Ishikawa("a").Cause(text, cause => cause.Cause(text)));
+
         yield return ("class title", A().Title(text));
         yield return ("state title", MermaidDiagram.StateDiagram().State("a").Title(text));
         yield return ("gantt title", MermaidDiagram.Gantt().Task("a", day, TimeSpan.FromDays(3)).Title(text));
@@ -83,8 +106,9 @@ public sealed class LiteralTextTests {
     [MemberData(nameof(Texts))]
     public void Text_IsDrawnAsItIsInEveryPlace(string text) {
         string expected = GeneratedDiagram.WithoutSpace(text);
+        // The head of a treemap's group is one line high.
         // The reader does not decode entity codes in an annotation yet, which Mermaid does.
-        Assert.All(Places(text).Where(place => place.Place != "annotation"), place => Assert.Contains(expected, GeneratedDiagram.DrawnText(place.Builder), StringComparison.Ordinal));
+        Assert.All(Places(text).Where(place => place.Place != "annotation" && (place.Place != "group" || !text.Contains('\n', StringComparison.Ordinal))), place => Assert.Contains(expected, GeneratedDiagram.DrawnText(place.Builder), StringComparison.Ordinal));
     }
 
     [Theory]

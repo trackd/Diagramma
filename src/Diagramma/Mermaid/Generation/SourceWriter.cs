@@ -4,15 +4,18 @@ using Diagramma.Text;
 namespace Diagramma.Mermaid;
 
 /// <summary>Where a text stands, for the few rules that differ between the diagram types.</summary>
-internal enum TextPlace : byte { Flowchart, Markdown, Sequence, Entity, Pie, Class, ClassMember, State, Gantt, XyChart, Link }
+internal enum TextPlace : byte {
+    Flowchart, Markdown, Sequence, Entity, Pie, Class, ClassMember, State, Gantt, XyChart, Link,
+    Mindmap, MindmapMarkdown, ColonMarkdown, Timeline, TimelineEvent, Journey, JourneyPerson, Item, TreeView, Treemap, Ishikawa,
+}
 
 /// <summary>
 /// Writes literal text so that neither Mermaid 13's preprocessing, its lexers nor its label reader find syntax in it. Only
 /// what one of them would read is written as an entity code, so ordinary text stays readable in the source.
 /// </summary>
 internal static class SourceWriter {
-    /// <summary>What a member of a class would read besides.</summary>
-    private static readonly SearchValues<char> s_memberSyntax = SearchValues.Create("(){}~$*:,");
+    /// <summary>What only a member of a class, a bare node of a mindmap or the list of a journey's people reads.</summary>
+    private static readonly SearchValues<char> s_memberSyntax = SearchValues.Create("(){}~$*:,"), s_brackets = SearchValues.Create("()[]{}"), s_comma = SearchValues.Create(",");
     private static readonly SearchValues<char> s_special = SearchValues.Create(Special());
 
     /// <summary>What is never syntax in any place. Most texts hold nothing else, and this set is much faster to search for.</summary>
@@ -21,6 +24,8 @@ internal static class SourceWriter {
         "gantt", "section", "title", "call", "href", "dateFormat", "axisFormat", "excludes", "includes", "todayMarker", "tickInterval", "weekday", "weekend", "click", "inclusiveEndDates",
         "topAxis", "accTitle", "accDescr",
     ];
+    private static readonly string[] s_timelineWords = ["timeline", "section", "title", "accTitle", "accDescr"], s_journeyWords = ["journey", "section", "title", "accTitle", "accDescr"];
+    private static readonly string[] s_mindmapWords = ["mindmap", "accTitle", "accDescr"], s_ishikawaWords = ["ishikawa"];
     private static readonly SearchValues<char> s_blanks = SearchValues.Create(" \t\r\n");
 
     private static string Special() {
@@ -50,26 +55,59 @@ internal static class SourceWriter {
         output.Write(isMarkdown ? "`\"" : "\"");
     }
 
+    /// <summary>Text where Mermaid wants more than blanks: without any, one that it does not trim is written.</summary>
+    internal static void Required(SourceText output, string text, TextPlace place) {
+        if (string.IsNullOrWhiteSpace(text))
+            output.Write("#160;");
+        else
+            Text(output, text, place);
+    }
+
+    /// <summary>A label without quotes, or a markdown string.</summary>
+    internal static void Label(SourceText output, MermaidLabel label, TextPlace place) {
+        if (!label.IsMarkdown) {
+            Required(output, label.Text!, place);
+            return;
+        }
+        output.Write("\"`");
+        Text(output, label.Text, TextPlace.ColonMarkdown);
+        output.Write("`\"");
+    }
+
     internal static void Text(SourceText output, ReadOnlySpan<char> text, TextPlace place) {
         const int ShortestDirection = 12;
         bool blankEnds = text.Length > 0 && (text[0] == ' ' || text[^1] == ' ');
-        if (!blankEnds && place is not (TextPlace.ClassMember or TextPlace.Gantt) && text.Length < ShortestDirection && text.IndexOfAnyExcept(s_plain) < 0) {
+        SearchValues<char>? syntax = place switch {
+            TextPlace.ClassMember => s_memberSyntax,
+            TextPlace.Mindmap or TextPlace.MindmapMarkdown => s_brackets,
+            TextPlace.JourneyPerson => s_comma,
+            _ => null,
+        };
+        string[]? words = place switch {
+            TextPlace.Gantt => s_ganttWords,
+            TextPlace.Timeline => s_timelineWords,
+            TextPlace.Journey => s_journeyWords,
+            TextPlace.Mindmap or TextPlace.MindmapMarkdown => s_mindmapWords,
+            TextPlace.Ishikawa => s_ishikawaWords,
+            _ => null,
+        };
+        bool markdown = IsMarkdown(place);
+        if (!blankEnds && syntax is null && words is null && place != TextPlace.TreeView && text.Length < ShortestDirection && text.IndexOfAnyExcept(s_plain) < 0) {
             output.Write(text);
             return;
         }
         // `direction LR` anywhere on a flowchart or entity line makes Mermaid read the whole line as a direction.
-        bool direction = place is not (TextPlace.Sequence or TextPlace.Pie or TextPlace.Gantt or TextPlace.XyChart) && text.Contains("direction", StringComparison.OrdinalIgnoreCase);
-        // An entity or state diagram draws `- item` as a list, and a member that starts so would have a visibility.
-        bool member = place == TextPlace.ClassMember;
-        bool list = (member || place is TextPlace.Entity or TextPlace.State) && text.ContainsAny('-', '+');
-        // A line of a Gantt chart that starts with the name of a setting is that setting.
-        if (place == TextPlace.Gantt && !blankEnds && IsGanttWord(text)) {
+        bool direction = place is TextPlace.Flowchart or TextPlace.Markdown or TextPlace.Entity or TextPlace.Class or TextPlace.ClassMember or TextPlace.State or TextPlace.Link && text.Contains("direction", StringComparison.OrdinalIgnoreCase);
+        // Many types draw `- item` as a list, and a member that starts so would have a visibility.
+        bool list = !IsMarkdown(place) && place is not (TextPlace.Flowchart or TextPlace.Sequence or TextPlace.Pie or TextPlace.Class or TextPlace.Gantt or TextPlace.XyChart or TextPlace.Link) && text.ContainsAny('-', '+');
+        // A line that starts with a word or a mark of the type is that statement.
+        if (words is not null && !blankEnds && text.Length > 0 && (StartsWithWord(text, words) || (place != TextPlace.Gantt && text[0] is '%' or ':' or '-'))) {
             output.Write('#');
             output.Write((int)text[0]);
             output.Write(';');
             text = text[1..];
         }
-        if (!direction && !blankEnds && !list && !text.ContainsAny(s_special) && !(member && text.ContainsAny(s_memberSyntax))) {
+        if (!direction && !blankEnds && !list && !text.ContainsAny(s_special) && !(syntax is not null && text.ContainsAny(syntax)) && !(place == TextPlace.TreeView && text.EndsWith('/'))) {
             output.Write(text);
             return;
         }
@@ -90,7 +128,8 @@ internal static class SourceWriter {
                 start = at + 1;
                 continue;
             }
-            if (member && s_memberSyntax.Contains(value)) {
+            // The slash at the end of a name makes a folder of a file.
+            if (syntax?.Contains(value) == true || (value == '/' && place == TextPlace.TreeView && at == text.Length - 1)) {
                 output.Write(text[start..at]);
                 output.Write('#');
                 output.Write((int)value);
@@ -115,10 +154,10 @@ internal static class SourceWriter {
                 '%' => place == TextPlace.Entity || next == '%' || previous == '%' ? "#37;" : null,
                 '$' => next == '$' || previous == '$' ? "#36;" : null,
                 // Markdown's marks, which some Mermaid versions read in every label; `snake_case` is no emphasis.
-                '*' => place == TextPlace.Markdown || (place == TextPlace.Class && at > 0 && text.IndexOf('*') == text.Length - 1) ? null : "#42;",
+                '*' => markdown || (place == TextPlace.Class && at > 0 && text.IndexOf('*') == text.Length - 1) ? null : "#42;",
                 // Neither does `_field` start one as long as nothing ends it.
-                '_' => place == TextPlace.Markdown || (char.IsLetterOrDigit(next) && (previous is '\0' or ' ' || char.IsLetterOrDigit(previous))) ? null : "#95;",
-                ']' => place != TextPlace.Markdown && next == '(' ? "#93;" : null,
+                '_' => markdown || (char.IsLetterOrDigit(next) && (previous is '\0' or ' ' || char.IsLetterOrDigit(previous))) ? null : "#95;",
+                ']' => !markdown && next == '(' ? "#93;" : null,
                 '@' => next == '{' || place == TextPlace.Link ? "#64;" : null, // a link's label ends at the first @
                 '~' => place == TextPlace.Entity ? "#126;" : null, // an entity diagram draws `List~T~` as a generic
                 ':' => IsColonSyntax(text, at, place) ? "#58;" : null,
@@ -142,8 +181,10 @@ internal static class SourceWriter {
         output.Write(text[start..]);
     }
 
-    private static bool IsGanttWord(ReadOnlySpan<char> text) {
-        foreach (string word in s_ganttWords) {
+    private static bool IsMarkdown(TextPlace place) => place is TextPlace.Markdown or TextPlace.MindmapMarkdown or TextPlace.ColonMarkdown;
+
+    private static bool StartsWithWord(ReadOnlySpan<char> text, string[] words) {
+        foreach (string word in words) {
             if (text.StartsWith(word, StringComparison.OrdinalIgnoreCase))
                 return true;
         }
@@ -171,7 +212,8 @@ internal static class SourceWriter {
     /// </summary>
     private static bool IsColonSyntax(ReadOnlySpan<char> text, int at, TextPlace place) {
         ReadOnlySpan<char> rest = text[(at + 1)..];
-        if (place is TextPlace.Gantt or TextPlace.Class or TextPlace.State || rest.StartsWith("fa") || (place is TextPlace.Sequence or TextPlace.Link && text[..at].EndsWith("wrap", StringComparison.OrdinalIgnoreCase)))
+        if (place is TextPlace.Gantt or TextPlace.Class or TextPlace.State or TextPlace.Timeline or TextPlace.Journey or TextPlace.JourneyPerson or TextPlace.ColonMarkdown
+            || (place == TextPlace.TimelineEvent && (rest.IsEmpty || char.IsWhiteSpace(rest[0]))) || rest.StartsWith("fa") || (place is TextPlace.Sequence or TextPlace.Link && text[..at].EndsWith("wrap", StringComparison.OrdinalIgnoreCase)))
             return true;
         const int Scanned = 64; // a longer word counts as holding a code, which keeps this linear
         int blank = rest[..Math.Min(rest.Length, Scanned)].IndexOfAny(s_blanks);

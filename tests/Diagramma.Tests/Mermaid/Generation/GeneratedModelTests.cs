@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Entity;
 using Diagramma.Mermaid.Diagrams.Flowchart;
+using Diagramma.Mermaid.Diagrams.Mindmap;
 
 namespace Diagramma.Tests.Mermaid.Generation;
 
@@ -17,7 +18,7 @@ public class GeneratedModelTests {
         ":::c", "~T~", "https://a.example/b?c=d&e=f", "note right of", "[*]", "---", "", " ", "accTitle: x", "click A", "default", "0", "o", "100%",
     ];
 
-    private static readonly string[] s_types = ["flowchart", "sequence", "class", "state", "entity", "gantt", "pie", "xychart"];
+    private static readonly string[] s_types = ["flowchart", "sequence", "class", "state", "entity", "gantt", "pie", "xychart", "mindmap", "timeline", "journey", "kanban", "treeview", "treemap", "ishikawa"];
 
     public static TheoryData<string> Types() => [.. s_types];
 
@@ -80,6 +81,7 @@ public class GeneratedModelTests {
 
     private static (MermaidBuilder, List<string>) GenerateParts(string type, Random random) {
         var parts = new List<string>();
+        List<string> texts = parts; // where nothing has a name, the parts are found by what they show
         int nodes = random.Next(3, 7);
         string Name(int at) {
             string name = $"N{at}";
@@ -199,6 +201,71 @@ public class GeneratedModelTests {
                     _ = chart.Slice(Name(i), random.Next(1, 100));
                 return (chart, parts);
             }
+            case "mindmap": {
+                MindmapNodeShape[] shapes = Enum.GetValues<MindmapNodeShape>();
+                MindmapBuilder chart = MermaidDiagram.Mindmap("Root", shapes[random.Next(shapes.Length)]), inner = chart;
+                for (int i = 0; i < nodes; i++) {
+                    texts.Add($"N{i}");
+                    if (random.Next(2) == 0)
+                        inner = inner.InTopic($"N{i}", shapes[random.Next(shapes.Length)]);
+                    else
+                        _ = (random.Next(2) == 0 ? chart : inner).Topic($"N{i}", shapes[random.Next(shapes.Length)]);
+                }
+                return (chart, texts);
+            }
+            case "timeline": {
+                TimelineBuilder chart = MermaidDiagram.Timeline(random.Next(2) == 0 ? DiagramDirection.LeftToRight : DiagramDirection.TopToBottom);
+                for (int i = 0; i < nodes; i++) {
+                    texts.AddRange([$"N{i}", $"E{i}"]);
+                    _ = (i % 2 == 0 ? chart : chart.InSection("part")).Period($"N{i}", $"E{i}", "more");
+                }
+                return (chart, texts);
+            }
+            case "journey": {
+                JourneyBuilder chart = MermaidDiagram.Journey();
+                for (int i = 0; i < nodes; i++) {
+                    int score = random.Next(6);
+                    texts.Add($"N{i}: {score} (Ann, Bo)");
+                    _ = (i % 2 == 0 ? chart : chart.InSection("part")).Task($"N{i}", score, "Ann", "Bo");
+                }
+                return (chart, texts);
+            }
+            case "kanban": {
+                KanbanBuilder chart = MermaidDiagram.Kanban().Columns("Todo", "Done");
+                KanbanPriority[] priorities = Enum.GetValues<KanbanPriority>();
+                for (int i = 0; i < nodes; i++) {
+                    texts.Add($"N{i}");
+                    _ = chart.InColumn(i % 2 == 0 ? "Todo" : "Done").Card($"N{i}", assigned: random.Next(2) == 0 ? "Ann" : null, ticket: $"MC-{i}", priority: priorities[random.Next(priorities.Length)]);
+                }
+                return (chart, texts);
+            }
+            case "treeview": {
+                TreeViewBuilder chart = MermaidDiagram.TreeView(), inner = chart;
+                for (int i = 0; i < nodes; i++) {
+                    texts.Add($"N{i}");
+                    if (random.Next(2) == 0)
+                        inner = inner.InFolder($"N{i}", highlight: random.Next(2) == 0);
+                    else
+                        _ = (random.Next(2) == 0 ? chart : inner).File($"N{i}", icon: "file");
+                }
+                return (chart, texts);
+            }
+            case "treemap": {
+                TreemapBuilder chart = MermaidDiagram.Treemap(), group = chart.InGroup("Whole", new MermaidStyle { Fill = 0x112233 });
+                for (int i = 0; i < nodes; i++) {
+                    texts.Add($"N{i}");
+                    _ = (i % 2 == 0 ? chart : group).Leaf($"N{i}", random.Next(10, 99), random.Next(2) == 0 ? default : Look());
+                }
+                return (chart, texts);
+            }
+            case "ishikawa": {
+                IshikawaBuilder chart = MermaidDiagram.Ishikawa("Effect"), cause = chart;
+                for (int i = 0; i < nodes; i++) {
+                    texts.Add($"N{i}");
+                    cause = (random.Next(2) == 0 ? chart : cause).InCause($"N{i}");
+                }
+                return (chart, texts);
+            }
             default: {
                 XyChartBuilder chart = MermaidDiagram.XyChart().XAxis("across", "a", "b", "c").YAxis("up", 0, 9);
                 return (chart.Bar("Bars", 1, 2, 3).Line("Lines", 3, 2, 1), parts);
@@ -284,6 +351,24 @@ public class GeneratedModelTests {
                 }
                 return (chart, labels);
             }
+            case "mindmap": {
+                MindmapBuilder chart = MermaidDiagram.Mindmap(Label()).Topic(Label(), MindmapNodeShape.Hexagon).Topic(Label(), topic => topic.Topic(Label()));
+                return (chart.Topic(Label(), MindmapNodeShape.Cloud, topic => topic.Topics(Label(), Label())), labels);
+            }
+            case "timeline":
+                return (MermaidDiagram.Timeline().Period(Label(), Label(), Label()).Section(Label(), section => section.Period(Label(), Label())), labels);
+            case "journey":
+                return (MermaidDiagram.Journey().Task(Label(), 3, "Ann").Section(Label(), section => section.Task(Label(), random.Next(6), Name(0), Name(1))), labels);
+            case "kanban": {
+                KanbanBuilder chart = MermaidDiagram.Kanban().Column(Name(0), Label(), column => column.Card(Name(1), Label(), assigned: Label()));
+                return (chart.Column(Name(2), Label(), column => column.Card(Name(3), Label(), ticket: Label(), priority: KanbanPriority.High)), labels);
+            }
+            case "treeview":
+                return (MermaidDiagram.TreeView().Folder("f" + Label(), folder => folder.File("g" + Label(), "h" + Label())), labels);
+            case "treemap":
+                return (MermaidDiagram.Treemap().Leaf(Label(), 500).Group(Label(), group => group.Leaf(Label(), 500)), labels);
+            case "ishikawa":
+                return (MermaidDiagram.Ishikawa("e" + Label()).Cause("a" + Label(), cause => cause.Causes("b" + Label(), "c" + Label())), labels);
             default: {
                 XyChartBuilder chart = MermaidDiagram.XyChart().XAxis(Label(), "a", "b").YAxis(Label(), 0, 9);
                 return (chart.Bar("Bars", random.Next(1, 9), random.Next(1, 9)), labels);

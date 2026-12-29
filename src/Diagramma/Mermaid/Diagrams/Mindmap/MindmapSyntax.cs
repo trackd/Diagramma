@@ -3,7 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 namespace Diagramma.Mermaid.Diagrams.Mindmap;
 
 /// <summary>The delimiters around a <see cref="MindmapNode"/>'s label.</summary>
-[Experimental(Experiments.SyntaxTrees)]
 public enum MindmapNodeShape : byte {
     /// <summary>Bare text.</summary>
     Default,
@@ -13,14 +12,12 @@ public enum MindmapNodeShape : byte {
     Rounded,
     /// <summary><c>id((label))</c>.</summary>
     Circle,
-    /// <summary><c>id))label((</c>; not rendered.</summary>
+    /// <summary><c>id))label((</c>, drawn as an explosion.</summary>
     Bang,
-    /// <summary><c>id)label(</c>; not rendered.</summary>
+    /// <summary><c>id)label(</c>, drawn as a cloud.</summary>
     Cloud,
     /// <summary><c>id{{label}}</c>.</summary>
     Hexagon,
-    /// <summary><c>id[[label]]</c>, drawn as a subroutine box.</summary>
-    Subroutine,
 }
 
 // ----- side-table rows (internal storage) -----

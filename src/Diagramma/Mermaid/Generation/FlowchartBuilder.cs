@@ -16,7 +16,7 @@ namespace Diagramma.Mermaid;
 public sealed class FlowchartBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "end\n", words: ["cssClass"]);
     private readonly FlowchartBuilder _flowchart;
-    private List<FlowchartBuilder>? _subgraphs;
+    private List<FlowchartBuilder?>? _subgraphs;
     private int _edges;
 
     internal FlowchartBuilder(DiagramDirection direction) : base("flowchart ", s_syntax) {
@@ -227,13 +227,8 @@ public sealed class FlowchartBuilder : MermaidBuilder {
         return Open(index);
     }
 
-    /// <summary>The builder of a subgraph, which is made once and kept, also by <see cref="MermaidBuilder.Clear"/>.</summary>
-    private FlowchartBuilder Open(int container) {
-        List<FlowchartBuilder> subgraphs = _flowchart._subgraphs ??= [];
-        while (subgraphs.Count < container)
-            subgraphs.Add(new FlowchartBuilder(_flowchart, subgraphs.Count + 1));
-        return subgraphs[container - 1];
-    }
+    private FlowchartBuilder Open(int container) =>
+        BuilderParts.Open(ref _flowchart._subgraphs, _flowchart, container, static (flowchart, part) => new FlowchartBuilder(flowchart, part));
 
     /// <summary>Gives nodes or subgraphs colours. A later style adds to an earlier one.</summary>
     /// <param name="style">The colours and lines.</param>

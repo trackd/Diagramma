@@ -3,8 +3,10 @@
 A builder makes a diagram from your code and your data. You don't write any Mermaid, and no text you pass in can break the
 diagram: quotes, brackets and line breaks are drawn as they are.
 
-There are builders for eight types: `Flowchart`, `Sequence`, `ClassDiagram`, `StateDiagram`, `EntityDiagram`, `Gantt`,
-`PieChart` and `XyChart`. All start at `MermaidDiagram`.
+All builders start at `MermaidDiagram`: `Flowchart`, `Sequence`, `ClassDiagram`, `StateDiagram`, `EntityDiagram`, `Gantt`,
+`Timeline`, `Journey`, `Kanban`, `Mindmap`, `TreeView`, `Treemap`, `Ishikawa`, `PieChart` and `XyChart`. The folder
+[samples/diagrams](https://github.com/trackd/diagramma/tree/main/samples/diagrams) has a small program for each type, which
+`dotnet run` starts as it is. The [editor](editor.md) also turns Mermaid text into a C# program.
 
 To write a diagram that lives in a document, use a builder. To draw data, above all data that changes, use a
 [`ChartModel`](charts.md).
@@ -152,6 +154,72 @@ var orders = MermaidDiagram.XyChart()
     .YAxis("Orders", 0, 60)
     .Bar("2026", 31, 42, 55);
 ```
+
+## Trees
+
+```csharp
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Mindmap;
+
+var map = MermaidDiagram.Mindmap("Product", MindmapNodeShape.Circle)
+    .Topic("Shop", shop => shop.Topics("Search", "Cart"))
+    .Topic("Stock");
+
+var files = MermaidDiagram.TreeView()
+    .Folder("src", src => src.File("index.ts", "starts here").File("app.ts"))
+    .File("README.md");
+
+var costs = MermaidDiagram.Treemap()
+    .Group("People", people => people.Leaf("Salaries", 700).Leaf("Training", 40))
+    .Leaf("Rent", 120);
+
+var causes = MermaidDiagram.Ishikawa("Blurry photo")
+    .Cause("User", user => user.Causes("Shaky hands", "In a hurry"))
+    .Cause("Too dark");
+```
+
+If your data is a tree already, give the list and say where the children are. `InTopic` (and `InFolder`, `InGroup`, `InCause`)
+gives you a part of the tree in a variable, which reads better than a lambda when a loop or an `if` is involved:
+
+```csharp
+Part[] parts = [
+    new("Engine", [new("Pump", []), new("Belt", [])]),
+    new("Wheels", []),
+];
+
+var map = MermaidDiagram.Mindmap("Car")
+    .Topics(parts, part => part.Name, part => part.Parts);
+
+var later = map.InTopic("Later");
+foreach (string idea in ideas)
+    later.Topic(idea);
+```
+
+Nothing refers to an entry of a tree, so its text may repeat and every call adds one.
+
+## Sections and columns
+
+```csharp
+using Diagramma.Mermaid;
+
+var history = MermaidDiagram.Timeline()
+    .Period("2004", "Facebook", "Google")
+    .Period("2005", "YouTube");
+
+var day = MermaidDiagram.Journey()
+    .Section("Work", work => work
+        .Task("Make tea", 5, "Me")
+        .Task("Go upstairs", 3, "Me", "Cat"));
+
+var board = MermaidDiagram.Kanban()
+    .Column("To do", todo => todo
+        .Card("docs", "Write the docs", assigned: "Ann", priority: KanbanPriority.High))
+    .Columns("Doing", "Done");
+```
+
+A section or column with the same title is the same one: `InSection("Work")` and `InColumn("Done")` go on with it.
+
+A lambda and `InSection` cost the same, except that a lambda that uses a variable from outside costs one small object more.
 
 ## Get the result
 
