@@ -113,7 +113,7 @@ internal static partial class GitLowering {
             bool showId = settings.ShowCommitLabel && commits[i].Cherry < 0 && (commits[i].Second < 0 || commits[i].ExplicitId);
             // Measured at the theme's fontWeight, as drawn: regular in the classic and neo families (diagram-gitgraph
             // layout/env.ts fonts.commit).
-            ids[i] = new PixelText((showId ? lines[0] : "").AsMemory(), idFont, vertical ? chart.Em(20) : float.PositiveInfinity, !classic);
+            ids[i] = new PixelText((showId ? lines[0] : "").AsMemory(), idFont, vertical ? chart.Em(20) : float.PositiveInfinity, !classic, literal: true);
             tags[i] = [.. lines.Skip(commits[i].Cherry >= 0 ? 2 : 1).Select(static tag => tag.StartsWith("🍒 ", StringComparison.Ordinal) ? "from " + tag[3..] : tag)];
             // Mermaid tags a cherry-pick with no `tag:` with the commit it picks; `tag: ""` writes none.
             bool picked = commits[i].Cherry >= 0 && tags[i].Count == 0 && !commits[i].Tagged && lines.Length > 1 && lines[1].StartsWith("🍒 ", StringComparison.Ordinal);

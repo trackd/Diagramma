@@ -296,7 +296,7 @@ internal sealed class RailroadLowering {
     private float Gap => MathF.Max(_radius * 2, _space);
 
     private Station Plain(string text, RailroadElementKind kind, string id, SourceSpan? sourceSpan = null) {
-        PixelText block = _chart.Wrap(text, _font, float.PositiveInfinity);
+        PixelText block = new(text.AsMemory(), _font, float.PositiveInfinity, false, literal: true);
         float height = block.Size.Y + (_pad * 2);
         // The blanks at a string's ends take their room, as part of what it matches; a string of blanks alone has none in 13.0.0.
         ReadOnlySpan<char> inside = text.AsSpan().Trim(' ');

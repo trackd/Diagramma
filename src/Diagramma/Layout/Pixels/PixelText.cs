@@ -10,6 +10,8 @@ internal sealed partial class PixelText {
     private readonly List<(string Text, float Width)> _lines;
     // The lines, of the first 64, that a break inside a word parts from the line before: no blank stood between them.
     private readonly ulong _inWord;
+    // The text on one line, for one with break hints in it: its lines no longer say which hyphens were written.
+    private readonly string? _whole;
 
     /// <summary>The measured block: the widest line by all lines.</summary>
     internal Vector2 Size { get; }
@@ -27,7 +29,8 @@ internal sealed partial class PixelText {
     /// <param name="preserveWhitespace">Retain authored whitespace on explicit lines, as used by YAML block strings.</param>
     /// <param name="breakAtCommas">Prefer comma boundaries when splitting long class signatures and generic headers.</param>
     /// <param name="breakInWords">Also break a word where Mermaid 13 does, as after a hyphen, before a bracket or between two characters of Chinese.</param>
-    internal PixelText(ReadOnlyMemory<char> text, in LabelFont font, float wrap, bool bold, float? lineHeight = null, bool breakLongWords = false, bool javascriptWhitespace = false, bool mermaidData = false, bool preserveWhitespace = false, bool breakAtCommas = false, bool breakInWords = true) {
+    /// <param name="literal">Keep a soft hyphen as a character of the text, as Mermaid 13 does in what is not a label: JSON, YAML, a grammar and a commit's id.</param>
+    internal PixelText(ReadOnlyMemory<char> text, in LabelFont font, float wrap, bool bold, float? lineHeight = null, bool breakLongWords = false, bool javascriptWhitespace = false, bool mermaidData = false, bool preserveWhitespace = false, bool breakAtCommas = false, bool breakInWords = true, bool literal = false) {
         _font = font;
         _lineHeight = lineHeight ?? font.LineHeight;
         // A label on one line that does not wrap, as most are, needs a list of one rather than four; one that breaks or wraps
@@ -35,14 +38,18 @@ internal sealed partial class PixelText {
         bool single = !text.Span.Contains('\n');
         _lines = null!;
         float widest = 0;
+        // A soft hyphen or a zero-width space in a word is a place to break it, in every label.
+        bool hints = !literal && text.Span.IndexOfAny('\u00ad', '\u200b') >= 0;
+        if (hints)
+            _whole = text.ToString().Replace("\u00ad", "", StringComparison.Ordinal).Replace('\n', ' ').Trim();
         foreach (Range range in text.Span.Split('\n')) {
             ReadOnlyMemory<char> rest = text[range];
             ReadOnlySpan<char> left = preserveWhitespace ? rest.Span : javascriptWhitespace ? JavaScriptWhitespace.TrimStart(rest.Span) : rest.Span.TrimStart();
             ReadOnlySpan<char> trimmed = preserveWhitespace ? left : javascriptWhitespace ? JavaScriptWhitespace.TrimEnd(left) : left.TrimEnd();
             rest = rest.Slice(rest.Length - left.Length, trimmed.Length);
-            if (mermaidData) {
+            if (mermaidData || hints) {
                 _lines ??= [];
-                AppendMermaidData(rest, wrap, bold, ref widest);
+                AppendMermaidData(rest, wrap, bold, splitWords: mermaidData || breakLongWords, ref widest);
                 continue;
             }
             do {
@@ -70,6 +77,8 @@ internal sealed partial class PixelText {
     /// <summary>All of it on one line.</summary>
     internal string Whole {
         get {
+            if (_whole is not null)
+                return _whole;
             if (_lines.Count == 0)
                 return string.Empty;
             if (_lines.Count == 1)
@@ -91,7 +100,7 @@ internal sealed partial class PixelText {
         }
     }
 
-    private void AppendMermaidData(ReadOnlyMemory<char> text, float wrap, bool bold, ref float widest) {
+    private void AppendMermaidData(ReadOnlyMemory<char> text, float wrap, bool bold, bool splitWords, ref float widest) {
         ReadOnlySpan<char> line = text.Span;
         int at = 0, bodyStart = 0, bodyEnd = 0, prefixLength = 0;
         float width = 0;
@@ -111,8 +120,12 @@ internal sealed partial class PixelText {
                     fits = width + MeasureMermaidData(part[..^1], bold, appendHyphen: true) <= wrap;
                     if (!fits) {
                         int last = end;
-                        while (last < line.Length && line[last - 1] == '\u00ad')
+                        // It is too wide already: a long chain of soft hyphens is not gone through for each line.
+                        for (float reach = width; last < line.Length && line[last - 1] == '\u00ad' && (_font.Face is not null || reach - (_font.Size * 3) <= wrap);) {
+                            int from = last;
                             last = MermaidPieceEnd(line, last);
+                            reach += MeasureMermaidData(line[from..last], bold);
+                        }
                         ReadOnlySpan<char> remaining = JavaScriptWhitespace.TrimEnd(line[at..last]);
                         fits = width + MeasureMermaidData(remaining, bold) <= wrap;
                     }
@@ -124,7 +137,7 @@ internal sealed partial class PixelText {
                     bodyStart = bodyEnd = at;
                     width = lead = 0;
                 }
-                if (width == 0 && lead + coreWidth > wrap) {
+                if (splitWords && width == 0 && lead + coreWidth > wrap) {
                     if (bodyEnd > bodyStart) {
                         prefix ??= ArrayPool<char>.Shared.Rent(line.Length);
                         line[bodyStart..bodyEnd].CopyTo(prefix.AsSpan(prefixLength));

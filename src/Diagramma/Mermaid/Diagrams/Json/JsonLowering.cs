@@ -205,7 +205,7 @@ internal sealed partial class JsonLowering {
         }
         // Mermaid 13 wraps a value only (layout.ts); a host's width, or a key or header over 512 characters, breaks those too, as in a class box.
         float width = value ? _valueWidth : _chart.Options.HasWrapWidth || text.Length > 512 ? _chart.Options.WrapWidth : float.PositiveInfinity;
-        return new(text.AsMemory(), font ?? _chart.Font, width, bold, lineHeight: lineHeight, breakLongWords: true, preserveWhitespace: block);
+        return new(text.AsMemory(), font ?? _chart.Font, width, bold, lineHeight: lineHeight, breakLongWords: true, preserveWhitespace: block, literal: true);
     }
 
     private int AddBox(JsonDatum value, string path, string name, string header, int depth, int paintDepth, bool stub = false, bool open = false) {

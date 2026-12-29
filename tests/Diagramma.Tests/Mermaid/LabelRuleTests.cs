@@ -190,6 +190,63 @@ public sealed partial class LabelRuleTests {
         Assert.True(clock.Elapsed.TotalSeconds < 4, $"{clock.Elapsed.TotalSeconds:F1} s");
     }
 
+    [GeneratedRegex(">([^<>\\n]+)<")]
+    private static partial Regex DrawnText();
+
+    private const string Soft = "aa bb supercali\u00adfragi\u00adlistic\u00adexpiali\u00addocious\u00adnessful\u00adlyandsoon\u00adcounterrevo\u00adlution\u00adaries";
+
+    /// <summary>
+    /// A word breaks at a soft hyphen in a label of any type, with a hyphen where the line ends and none elsewhere. The lines are
+    /// Mermaid 13's (core text label.ts wrap).
+    /// </summary>
+    [Theory]
+    [InlineData("flowchart LR\nA[\"@\"]", "aa bb supercali-|fragilisticexpiali-|dociousnessful-|lyandsoon-|counterrevolution-|aries")]
+    [InlineData("flowchart LR\nA -->|\"@\"| B", "aa bb supercalifragilisticexpiali-|dociousnessfullyandsoon-|counterrevolutionaries")]
+    [InlineData("agentflow-beta LR\nA@{label: \"@\"}", "aa bb supercali-|fragilisticexpiali-|dociousnessful-|lyandsoon-|counterrevolution-|aries")]
+    [InlineData("%%{init:{\"sequence\":{\"wrap\":true}}}%%\nsequenceDiagram\nA->>B: @", "aa bb supercalifragilistic-|expialidociousnessful-|lyandsooncounterrevo-|lutionaries")]
+    [InlineData("classDiagram\nclass A[\"@\"]", "aa bb supercalifragilisticexpialidociousnessfullyandsooncounterrevolutionaries")]
+    [InlineData("stateDiagram-v2\nA --> B : @", "aa bb supercalifragilisticexpiali-|dociousnessfullyandsoon-|counterrevolutionaries")]
+    [InlineData("erDiagram\nA[\"@\"]", "aa bb supercali-|fragilisticexpiali-|dociousnessful-|lyandsoon-|counterrevolution-|aries")]
+    [InlineData("mindmap\n  root(@)", "aa bb supercalifragilistic-|expialidociousnessful-|lyandsooncounterrevolution-|aries")]
+    [InlineData("kanban\n  c1[@]", "aa bb supercalifragilistic-|expialidociousnessful-|lyandsooncounterrevolution-|aries")]
+    [InlineData("journey\nsection @\na: 5: Me", "aa bb supercalifragi-|listicexpialidocious-|nessfullyandsoon-|counterrevolutionaries")]
+    [InlineData("architecture-beta\nservice a(server)[@]", "aa bb supercali-|fragilisticexpiali-|dociousnessful-|lyandsoon-|counterrevolution-|aries")]
+    [InlineData("sequenceDiagram\nA->>B: @", "aa bb supercalifragilisticexpialidociousnessfullyandsooncounterrevolutionaries")]
+    public void SoftHyphen_BreaksAWordInEveryLabel(string source, string lines) {
+        string[] expected = lines.Split('|');
+        string text = source.Replace("@", Soft, StringComparison.Ordinal).Replace("A" + Soft + "{", "A@{", StringComparison.Ordinal);
+        PixelScene scene = MermaidDiagram.Arrange(text, new PixelLayoutOptions { AvailableWidth = 800, Theme = DiagramTheme.Mermaid13 });
+        string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
+        Assert.Equal(expected, DrawnText().Matches(svg).Select(static match => match.Groups[1].Value).Where(expected.Contains).Distinct());
+    }
+
+    /// <summary>The words a part reads as have neither the soft hyphens nor the breaks taken at them; a zero-width space breaks a word without a hyphen.</summary>
+    [Fact]
+    public void BreakHints_LeaveTheWordsOfAPart() {
+        PixelText Wrapped(string text, bool literal = false) => new(text.AsMemory(), new LabelFont(), 40, false, literal: literal);
+        Assert.Equal(["co-", "operate"], Wrapped("co\u00adoperate").Lines.Select(static line => line.Text));
+        Assert.Equal("cooperate", Wrapped("co\u00adoperate").Whole);
+        Assert.Equal(["request\u200b", "handler"], Wrapped("request\u200bhandler").Lines.Select(static line => line.Text));
+        Assert.Equal("co\u00adoperate", Assert.Single(Wrapped("co\u00adoperate", literal: true).Lines).Text);
+    }
+
+    /// <summary>A long chain of soft hyphens is not gone through to its end for each of its lines.</summary>
+    [Fact]
+    public void SoftHyphens_WrapInEvenTime() {
+        string label = string.Concat(Enumerable.Repeat("ab\u00ad", 100_000));
+        var clock = Stopwatch.StartNew();
+        Assert.True(new PixelText(label.AsMemory(), new LabelFont(), 200, false).Lines.Count > 1_000);
+        Assert.True(clock.Elapsed.TotalSeconds < 2, $"{clock.Elapsed.TotalSeconds:F1} s");
+    }
+
+    /// <summary>JSON, a grammar and a commit's id are written as they are.</summary>
+    [Theory]
+    [InlineData("json-beta\n{\"@\": 1}")]
+    [InlineData("railroad-beta\nrule = terminal(\"@\") ;")]
+    [InlineData("gitGraph\ncommit id:\"@\"")]
+    public void SoftHyphen_StaysInWhatIsNotALabel(string source) =>
+        Assert.Contains(Labels(source.Replace("@", Soft, StringComparison.Ordinal)), static label => label.Value == Soft);
+
     /// <summary>Marks at a turned axis title, in a gantt marker, in a rail's description, on a name's second line and in a comment are drawn.</summary>
     [Theory]
     [InlineData("xychart\nx-axis [a, b]\ny-axis \"t <b>b</b> H<sub>2</sub>O\" 0 --> 3\nline [1, 2]", "b", LabelDecoration.Bold)]

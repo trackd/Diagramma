@@ -21,8 +21,8 @@ internal sealed partial class PixelGraph {
         float keys = 0, values = 0, height = table.TitleHeight;
         for (int i = 0; i < rows.Count; i++) {
             string[] row = rows[i];
-            var key = new PixelText(row.Length > 0 ? row[0].AsMemory() : default, font, JsonWrap, bold);
-            var value = new PixelText(row.Length > 1 ? row[1].AsMemory() : default, font, JsonWrap, bold);
+            var key = new PixelText(row.Length > 0 ? row[0].AsMemory() : default, font, JsonWrap, bold, literal: true);
+            var value = new PixelText(row.Length > 1 ? row[1].AsMemory() : default, font, JsonWrap, bold, literal: true);
             float rowHeight = MathF.Max(key.Size.Y, value.Size.Y) + (JsonPadY * 2);
             table.Rows[i] = (key, value, rowHeight);
             keys = MathF.Max(keys, key.Size.X);
