@@ -133,6 +133,38 @@ public sealed partial class CSharpTests {
         Assert.Equal("The builders have no call for classDef and class: Raw has them.", Assert.Single(answer.RootElement.GetProperty("notes").EnumerateArray()).GetString());
     }
 
+    /// <summary>Plain arrows in a row are one call, comments stay above what they are about, and a long part has a variable.</summary>
+    [Fact]
+    public void Program_KeepsCommentsAndNamesLongParts() {
+        string steps = string.Concat(Enumerable.Range(1, 13).Select(step => $"    s{step}[Step {step}]\n"));
+        string source = $"flowchart TD\n  %% how it goes\n  Cart --> Pay --> Ship\n  subgraph Back office\n{steps}  end\n  %% the slow part\n  Pay -->|slip| s1\n  s1 --> s2\n";
+        string expected = $$"""
+            using Diagramma.Mermaid;
+
+            var diagram = MermaidDiagram.Flowchart()
+                .Nodes("Cart", "Pay", "Ship");
+
+            var backOffice = diagram.InSubgraph("Back office")
+            {{string.Join("\n", Enumerable.Range(1, 13).Select(step => $"    .Node(\"s{step}\", \"Step {step}\")"))}};
+
+            // how it goes
+            diagram
+                .Path("Cart", "Pay", "Ship")
+                // the slow part
+                .Edge("Pay", "s1", "slip")
+                .Edge("s1", "s2");
+
+            File.WriteAllText("diagram.svg", diagram.ToSvg());
+
+            """;
+        using var engine = new EditorEngine();
+        using var answer = JsonDocument.Parse(engine.CSharp(source));
+        Assert.Equal(expected, answer.RootElement.GetProperty("code").GetString());
+
+        using var small = JsonDocument.Parse(engine.CSharp("stateDiagram-v2\n  [*] --> Draft\n  Draft --> Sent\n  Sent --> Paid\n  Paid --> [*]\n"));
+        Assert.Contains("StateDiagram()\n    .Start(\"Draft\")\n    .Path(\"Draft\", \"Sent\", \"Paid\")\n    .End(\"Paid\");\n", small.RootElement.GetProperty("code").GetString(), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("hello")]

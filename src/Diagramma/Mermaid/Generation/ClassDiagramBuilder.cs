@@ -25,7 +25,7 @@ public enum ClassRelationKind : byte {
 /// Classes are known by their name. A relation may come before the classes it names, but each of them has to be added before the
 /// diagram is written. Each namespace has a builder of its own, and the one a class is added with decides where it stands.
 /// </remarks>
-public sealed class ClassDiagramBuilder : MermaidBuilder {
+public sealed partial class ClassDiagramBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "}\n", words: ["namespace", "callback", "cssClass", "link", "o"]);
     private readonly ClassDiagramBuilder _diagram;
     private readonly DiagramDirection _direction;
@@ -240,6 +240,8 @@ public sealed class ClassDiagramBuilder : MermaidBuilder {
     private protected override string Missing => "with Class, Interface or Enumeration.";
 
     private protected override void Start() {
+        _types?.Clear();
+        _awaited?.Clear();
         Source.Elements.Write(SourceWriter.DirectionName(_direction));
         Source.Elements.Write('\n');
     }

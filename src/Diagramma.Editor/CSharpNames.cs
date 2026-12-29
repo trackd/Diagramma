@@ -15,6 +15,11 @@ namespace Diagramma.Editor;
 /// library is one edit here.
 /// </summary>
 internal static class CSharpNames {
+    /// <summary>The containers that also have a builder to keep in a variable: Subgraph has InSubgraph.</summary>
+    public static readonly HashSet<string> Containers = new(StringComparer.Ordinal) {
+        Subgraph, Composite, Namespace, nameof(SequenceBuilder.Box), Section, Topic, Column, Folder, Entry, Group, Cause,
+    };
+
     // The diagram and what every builder has.
     public const string Mermaid = nameof(MermaidDiagram);
     public const string Flowchart = nameof(MermaidDiagram.Flowchart), Sequence = nameof(MermaidDiagram.Sequence), ClassDiagram = nameof(MermaidDiagram.ClassDiagram);
@@ -79,7 +84,7 @@ internal static class CSharpNames {
     public const string Mindmap = nameof(MermaidDiagram.Mindmap), Ishikawa = nameof(MermaidDiagram.Ishikawa), TreeView = nameof(MermaidDiagram.TreeView), Treemap = nameof(MermaidDiagram.Treemap);
     public const string Timeline = nameof(MermaidDiagram.Timeline), Journey = nameof(MermaidDiagram.Journey), Kanban = nameof(MermaidDiagram.Kanban);
     public const string Topic = nameof(MindmapBuilder.Topic), Topics = nameof(MindmapBuilder.Topics), Cause = nameof(IshikawaBuilder.Cause), Causes = nameof(IshikawaBuilder.Causes);
-    public const string File = nameof(TreeViewBuilder.File), Files = nameof(TreeViewBuilder.Files), Folder = nameof(TreeViewBuilder.Folder), Entry = nameof(TreeViewBuilder.Entry), Leaf = nameof(TreemapBuilder.Leaf), Group = nameof(TreemapBuilder.Group);
+    public const string File = nameof(TreeViewBuilder.File), Files = nameof(TreeViewBuilder.Files), Path = nameof(FlowchartBuilder.Path), Folder = nameof(TreeViewBuilder.Folder), Entry = nameof(TreeViewBuilder.Entry), Leaf = nameof(TreemapBuilder.Leaf), Group = nameof(TreemapBuilder.Group);
     public const string Period = nameof(TimelineBuilder.Period), Column = nameof(KanbanBuilder.Column), Card = nameof(KanbanColumnBuilder.Card), Cards = nameof(KanbanColumnBuilder.Cards);
     public const string IconArgument = "icon", HighlightArgument = "highlight", AssignedArgument = "assigned", TicketArgument = "ticket", PriorityArgument = "priority";
 

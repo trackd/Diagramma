@@ -12,6 +12,8 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
 
     protected override string Factory => $"{CSharpNames.Flowchart}({Direction()})";
 
+    private readonly HashSet<int> _linked = Lines(model, SyntaxKind.FlowchartEdge);
+
     protected override string Declare(List<string> names, Func<int, string> label) {
         FlowchartBuilder builder = MermaidDiagram.Flowchart();
         for (int i = 0; i < names.Count; i++)
@@ -31,10 +33,20 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
                 _edges[link.Node] = count++;
         }
         var styles = LinkStyles();
+        var paths = new CSharpPaths(Code, CSharpNames.Edge);
+        paths.Begin(Model.Links.FindAll(link => IsPlain(link, styles)).ConvertAll(link => (link.From, link.To)));
         foreach (Link link in Model.Links) {
-            if (_edges.ContainsKey(link.Node))
+            if (!_edges.ContainsKey(link.Node))
+                continue;
+            if (HasComments(link.Node) || !IsPlain(link, styles))
+                paths.End();
+            Comments(link.Node);
+            if (IsPlain(link, styles))
+                paths.Plain(link.From, link.To);
+            else
                 Edge(link, styles.GetValueOrDefault(link.Index));
         }
+        paths.End();
         foreach (Link link in raw) {
             _edges[link.Node] = count++;
             RawEdge(link);
@@ -44,6 +56,10 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
         foreach (SyntaxNode node in Model.Nodes)
             Statement(node, styles);
     }
+
+    /// <summary>Whether the edge is an arrow without a text.</summary>
+    private bool IsPlain(Link link, Dictionary<int, string> styles) =>
+        _edges.ContainsKey(link.Node) && !styles.ContainsKey(link.Index) && link.Node.As<FlowchartEdge>() is var edge && (!edge.HasLabel || edge.Label.IsEmpty) && Look(edge) == default;
 
     private void Elements(SyntaxNode parent) {
         foreach (SyntaxNode node in parent.Children()) {
@@ -55,9 +71,10 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
                     continue;
                 AddName(id);
                 string label = Label(head);
+                Comments(node);
                 Code.Open(CSharpNames.Subgraph, "group", Text(id), label);
                 Elements(node);
-                Code.Close(group.Direction is { } direction ? Of(direction) : "");
+                Code.Close(group.Direction is { } direction ? Of(direction) : "", "direction");
                 if (head.HasLabel && IsMarkup(head.Label))
                     Code.Lost("The title of a subgraph has tags, an icon or a formula, which the builder writes as text.");
             }
@@ -69,6 +86,8 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
     private void Node(FlowchartNode box) {
         string id = box.Id.ToString(), label = Label(box);
         AddName(id);
+        if (!_linked.Contains(box.Node.Line))
+            Comments(box.Node);
         switch (box.Shape) {
             case FlowchartNodeShape.Rectangle when label.Length == 0: Code.Plain(CSharpNames.Node, CSharpNames.Nodes, id); break;
             case FlowchartNodeShape.Rectangle: Code.Call(CSharpNames.Node, Text(id), label); break;
@@ -174,6 +193,8 @@ internal sealed class CSharpFlowchart(SourceModel model, CSharpCode code) : CSha
     }
 
     private void Statement(SyntaxNode node, Dictionary<int, string> styles) {
+        if (node.Kind is SyntaxKind.LinkStyle or SyntaxKind.StyleStatement or SyntaxKind.Click)
+            Comments(node);
         if (node.Kind == SyntaxKind.LinkStyle)
             LinkStyle(node.As<LinkStyle>(), styles);
         else if (node.Kind == SyntaxKind.EmbeddedDiagram)

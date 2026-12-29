@@ -130,6 +130,23 @@ public sealed class FlowchartBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>Connects nodes one after the other: <c>Path("Cart", "Pay", "Ship")</c> is an edge from Cart to Pay and one from Pay to Ship.</summary>
+    /// <param name="names">
+    /// The names of nodes or subgraphs. This is the one call that adds what is not there yet: such a name becomes a node here that
+    /// shows its name. What is there already keeps its label, shape and place.
+    /// </param>
+    public FlowchartBuilder Path(params ReadOnlySpan<string> names) {
+        string? last = null;
+        foreach (string name in names) {
+            if ((Source.Names.Use(name).State & NameState.Declared) == 0)
+                Node(name);
+            if (last is not null)
+                Edge(last, name);
+            last = name;
+        }
+        return this;
+    }
+
     /// <summary>Adds an edge for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="from">The name of the node an item's edge leaves.</param>

@@ -161,6 +161,23 @@ public sealed class StateDiagramBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>Goes through states one after the other: <c>Path("Draft", "Sent", "Paid")</c> is a transition from Draft to Sent and one from Sent to Paid.</summary>
+    /// <param name="names">
+    /// The names of states. This is the one call that adds what is not there yet: such a name becomes a state here that shows its
+    /// name. What is there already keeps its label and place.
+    /// </param>
+    public StateDiagramBuilder Path(params ReadOnlySpan<string> names) {
+        string? last = null;
+        foreach (string name in names) {
+            if ((Source.Names.Use(name).State & NameState.Declared) == 0)
+                State(name);
+            if (last is not null)
+                Transition(last, name);
+            last = name;
+        }
+        return this;
+    }
+
     /// <summary>Adds a transition for each item.</summary>
     /// <param name="items">The items, for example the rows of a transition table.</param>
     /// <param name="from">The name of the state an item's transition leaves.</param>

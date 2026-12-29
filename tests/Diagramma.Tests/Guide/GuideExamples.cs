@@ -349,10 +349,10 @@ public sealed class GuideExamples : IDisposable {
 
         var states = MermaidDiagram.StateDiagram()
             .Start("Open")
-            .State("Open")
-            .State("Paid")
-            .Transition("Open", "Paid", "pay")
-            .End("Paid");
+            .Path("Open", "Paid", "Sent")
+            .Transition("Open", "Cancelled", "after 30 days")
+            .State("Cancelled")
+            .End("Sent");
 
         var tables = MermaidDiagram.EntityDiagram()
             .Entity("Customer", customer => customer.PrimaryKey("id", "int"))
@@ -372,6 +372,30 @@ public sealed class GuideExamples : IDisposable {
             .XAxis("Month", "Jan", "Feb", "Mar")
             .YAxis("Orders", 0, 60)
             .Bar("2026", 31, 42, 55);
+        // end
+        OnPage("builders.md");
+    }
+
+    [Fact]
+    public void BuildAPath() {
+        // example: BuildAPath
+        var flow = MermaidDiagram.Flowchart().Path("Cart", "Pay", "Ship");
+        Console.WriteLine(flow.ToMermaid());
+        // end
+        OnPage("builders.md");
+    }
+
+    // The same as on the page.
+    private sealed record Order(int Id, DateTime? Paid, List<OrderLine> Lines);
+    private sealed record OrderLine(string Product, decimal Price);
+
+    [Fact]
+    public void BuildFromTypes() {
+        // example: BuildFromTypes
+        var model = MermaidDiagram.ClassDiagram()
+            .Type<Order>()
+            .Type<OrderLine>();
+        Console.WriteLine(model.ToMermaid());
         // end
         OnPage("builders.md");
     }

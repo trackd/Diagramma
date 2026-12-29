@@ -5,11 +5,15 @@ namespace Diagramma.Editor;
 
 /// <summary>Collects the text of a C# program: one chain of calls, each on its line, and what the page should tell about it.</summary>
 internal sealed class CSharpCode {
-    private const string Indent = "    ";
+    private const string Indent = "    ", Diagram = "diagram";
+    private const int Long = 12; // lines of a lambda, from which on a variable reads better
     private readonly StringBuilder _calls = new();
     private readonly SortedSet<string> _usings = new(StringComparer.Ordinal);
     private readonly List<string> _comments = [], _plain = [], _remarks = [];
     private readonly Stack<(int At, string Name)> _open = new();
+    private readonly HashSet<string> _parameters = new(StringComparer.Ordinal) { Diagram }, _variables = new(StringComparer.Ordinal) { Diagram };
+    private readonly StringBuilder _statements = new();
+    private (int Line, int Head, int Arguments, int Parameter) _part; // where these of the lambda in the diagram itself begin
     private string _one = "", _many = "";
 
     public List<string> Notes { get; } = [];
@@ -52,18 +56,36 @@ internal sealed class CSharpCode {
         if (_one != one)
             Flush();
         (_one, _many) = (one, many);
-        _plain.Add(CSharpText.Literal(name));
+        _plain.Add(name);
     }
+
+    /// <summary>Takes back the names of the last <see cref="Plain(string, string, string)"/> calls.</summary>
+    public List<string> TakePlain() {
+        List<string> names = [.. _plain];
+        _plain.Clear();
+        return names;
+    }
+
+    /// <summary>Gives back some of what <see cref="TakePlain"/> took.</summary>
+    public void Plain(List<string> names) => _plain.AddRange(names);
 
     /// <summary>A call whose last argument is a lambda with a chain of its own. Its parameter is called as the first argument says, or else <paramref name="parameter"/>.</summary>
     public void Open(string name, string parameter, params ReadOnlySpan<string?> arguments) {
         Flush();
-        Line().Append('.').Append(name).Append('(');
+        int line = _calls.Length;
+        Line().Append('.');
+        int head = _calls.Length;
+        _calls.Append(name).Append('(');
+        int inner = _calls.Length;
         if (Arguments(arguments))
             _calls.Append(", ");
+        if (Depth == 0)
+            _part = (line, head, inner, _calls.Length);
         parameter = arguments.Length > 0 && CSharpText.Variable(arguments[0]) is { } own && !IsTaken(own) ? own : parameter;
         if (IsTaken(parameter))
-            parameter += (Depth + 1).ToString(CultureInfo.InvariantCulture);
+            parameter = Free(parameter, IsTaken, Depth + 1);
+        if (Depth > 0)
+            _parameters.Add(parameter);
         _calls.Append(parameter).Append(" => ").Append(parameter);
         _open.Push((_calls.Length, parameter));
     }
@@ -73,13 +95,30 @@ internal sealed class CSharpCode {
             if (open == name)
                 return true;
         }
-        return false;
+        return _variables.Contains(name);
+    }
+
+    private static string Free(string name, Predicate<string> isTaken, int number) {
+        string free = name;
+        for (; isTaken(free); number++)
+            free = name + number.ToString(CultureInfo.InvariantCulture);
+        return free;
     }
 
     /// <summary>Ends the lambda; an argument can stand behind it.</summary>
-    public void Close(string argument = "") {
+    /// <param name="argument">The argument.</param>
+    /// <param name="parameterName">Its name, if a call without the lambda needs that.</param>
+    public void Close(string argument = "", string parameterName = "") {
         Flush();
-        if (_open.Pop().At == _calls.Length) {
+        (int at, string parameter) = _open.Pop();
+        if (_open.Count == 0) {
+            if (CSharpNames.Containers.Contains(_calls.ToString(_part.Head, _part.Arguments - _part.Head - 1)) && IsLong(at)) {
+                Variable(at, parameter, argument.Length > 0 && parameterName.Length > 0 ? $"{parameterName}: {argument}" : argument);
+                return;
+            }
+            _parameters.Add(parameter);
+        }
+        if (at == _calls.Length) {
             // Nothing stands in it, and a parameter alone is no statement.
             while (_calls[^1] != '>')
                 _calls.Length--;
@@ -88,6 +127,45 @@ internal sealed class CSharpCode {
         if (argument.Length > 0)
             _calls.Append(", ").Append(argument);
         _calls.Append(')');
+    }
+
+    private bool IsLong(int from) {
+        int lines = 0;
+        for (int at = from; at < _calls.Length; at++) {
+            if (_calls[at] == '\n' && ++lines > Long)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Ends the statement before the lambda, and makes one of the lambda: <c>var back = diagram.InSubgraph("back")…</c></summary>
+    private void Variable(int at, string name, string argument) {
+        string head = _calls.ToString(_part.Head, _part.Parameter - _part.Head), calls = _calls.ToString(at, _calls.Length - at);
+        string above = _calls.ToString(_part.Line, _part.Head - _part.Line - 1); // comments, each on its line
+        _calls.Length = _part.Line;
+        EndStatement();
+        name = Free(name, _parameters.Contains, 2);
+        _variables.Add(name);
+        _parameters.Add(name);
+        if (head.EndsWith(", ", StringComparison.Ordinal))
+            head = head[..^2];
+        _statements.Append('\n').Append(above.TrimEnd(' ').Replace("\n" + Indent, "\n", StringComparison.Ordinal).TrimStart('\n'));
+        _statements.Append("var ").Append(name).Append(" = ").Append(Diagram).Append(".In").Append(head);
+        if (argument.Length > 0)
+            _statements.Append(head.EndsWith('(') ? "" : ", ").Append(argument);
+        _statements.Append(')').Append(calls.Replace("\n" + Indent, "\n", StringComparison.Ordinal)).Append(";\n");
+    }
+
+    /// <summary>Ends the chain of the diagram itself, if it has calls. The first is the declaration, which <see cref="Finish"/> begins.</summary>
+    private void EndStatement() {
+        if (_statements.Length == 0)
+            _statements.Append(_calls).Append(";\n");
+        else if (_calls.Length > 0) {
+            int first = _calls.ToString().IndexOf("\n" + Indent + ".", StringComparison.Ordinal);
+            string above = _calls.ToString(0, first).Replace("\n" + Indent, "\n", StringComparison.Ordinal), calls = _calls.ToString(first, _calls.Length - first);
+            _statements.Append(above).Append('\n').Append(Diagram).Append(calls.IndexOf('\n', 1) < 0 ? calls.TrimStart() : calls).Append(";\n");
+        }
+        _calls.Clear();
     }
 
     /// <summary>An argument over several lines, indented as the next call is.</summary>
@@ -114,11 +192,12 @@ internal sealed class CSharpCode {
         Flush();
         while (_open.Count > 0)
             Close();
+        EndStatement();
         StringBuilder program = Head();
-        program.Append("var diagram = ").Append(factory).Append(_calls).Append(";\n\n");
+        program.Append(CultureInfo.InvariantCulture, $"var {Diagram} = ").Append(factory).Append(_statements).Append('\n');
         foreach (string remark in _remarks)
             program.Append(remark).Append('\n');
-        return program.Append(CultureInfo.InvariantCulture, $"File.WriteAllText(\"diagram.svg\", diagram.{CSharpNames.ToSvg}());\n").ToString();
+        return program.Append(CultureInfo.InvariantCulture, $"File.WriteAllText(\"diagram.svg\", {Diagram}.{CSharpNames.ToSvg}());\n").ToString();
     }
 
     /// <summary>A program that draws Mermaid source, for the types without a builder.</summary>
@@ -141,7 +220,7 @@ internal sealed class CSharpCode {
     private void Flush() {
         if (_plain.Count == 0)
             return;
-        Line().Append('.').Append(_plain.Count == 1 ? _one : _many).Append('(').AppendJoin(", ", _plain).Append(')');
+        Line().Append('.').Append(_plain.Count == 1 ? _one : _many).Append('(').AppendJoin(", ", _plain.ConvertAll(CSharpText.Literal)).Append(')');
         _plain.Clear();
     }
 

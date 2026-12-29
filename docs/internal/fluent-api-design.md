@@ -344,6 +344,17 @@ MermaidDiagram.Railroad()
 | Swimlane | the flowchart's builder with another keyword | Mermaid reads it as a flowchart |
 | Repeated names | an error, except in trees and where nothing refers to the text (tasks of a journey, points, fields) | the rule for names is about what an edge means |
 
+## Paths and C# types
+
+`Path("Cart", "Pay", "Ship")` on a flowchart, a swimlane and a state diagram connects names in a row. It is the one call that adds
+names: `Edge` stays strict, because a misspelt name in it should be an error and not a new box. A name that is there keeps its label,
+shape and place. Classes and entities have no `Path`: their lines need a kind or a count.
+
+`ClassDiagram().Type<Order>().Type<OrderLine>()` reads the public members of C# types. A property keeps its place in the class even
+when its type is added too, and one line without a text joins the two; otherwise the members would depend on the order of the
+calls. `Type<T>()` and `Type(typeof(X))` are safe for trimming. `Types(…)` takes a list and cannot be, so it says so and names the
+other. The `?` of a class is not known in a trimmed program and is left out there.
+
 ## Why this style
 
 ### What .NET developers know

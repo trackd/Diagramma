@@ -17,6 +17,10 @@ Diagramma.Charts.ChartAxis.Unit.set -> void
 Diagramma.Charts.ChartHit
 Diagramma.Charts.ChartHit.ChartHit() -> void
 Diagramma.Charts.ChartHit.Equals(Diagramma.Charts.ChartHit other) -> bool
+Diagramma.Mermaid.ClassDiagramBuilder.Type(System.Type! type) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Type<T>() -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Types(params System.ReadOnlySpan<System.Type!> types) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Bang = 4 -> Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Circle = 3 -> Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
@@ -25,6 +29,7 @@ Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Default = 0 -> Diagramma.Mer
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Hexagon = 6 -> Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Rounded = 2 -> Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
 Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Square = 1 -> Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape
+Diagramma.Mermaid.FlowchartBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.FlowchartBuilder!
 Diagramma.Mermaid.IshikawaBuilder
 Diagramma.Mermaid.IshikawaBuilder.Cause(string! text) -> Diagramma.Mermaid.IshikawaBuilder!
 Diagramma.Mermaid.IshikawaBuilder.Cause(string! text, System.Action<Diagramma.Mermaid.IshikawaBuilder!>! causes) -> Diagramma.Mermaid.IshikawaBuilder!
@@ -61,6 +66,7 @@ Diagramma.Mermaid.MindmapBuilder.Topic(Diagramma.Mermaid.MermaidLabel text, Diag
 Diagramma.Mermaid.MindmapBuilder.Topic(Diagramma.Mermaid.MermaidLabel text, System.Action<Diagramma.Mermaid.MindmapBuilder!>! topics, string? icon = null) -> Diagramma.Mermaid.MindmapBuilder!
 Diagramma.Mermaid.MindmapBuilder.Topics(params System.ReadOnlySpan<string!> texts) -> Diagramma.Mermaid.MindmapBuilder!
 Diagramma.Mermaid.MindmapBuilder.Topics<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! text, System.Func<T, System.Collections.Generic.IEnumerable<T>?>? children = null) -> Diagramma.Mermaid.MindmapBuilder!
+Diagramma.Mermaid.StateDiagramBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.StateDiagramBuilder!
 Diagramma.Mermaid.TimelineBuilder
 Diagramma.Mermaid.TimelineBuilder.InSection(string! title) -> Diagramma.Mermaid.TimelineBuilder!
 Diagramma.Mermaid.TimelineBuilder.Period(Diagramma.Mermaid.MermaidLabel name, params System.ReadOnlySpan<Diagramma.Mermaid.MermaidLabel> events) -> Diagramma.Mermaid.TimelineBuilder!

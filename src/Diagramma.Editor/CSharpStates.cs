@@ -10,6 +10,9 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
     private readonly Dictionary<string, string> _labels = new(StringComparer.Ordinal);
     private readonly List<(string Id, string Text)> _more = [];
 
+    private readonly CSharpPaths _paths = new(code, CSharpNames.Transition);
+    private readonly HashSet<int> _linked = Lines(model, SyntaxKind.StateTransition);
+
     protected override string Factory => $"{CSharpNames.StateDiagram}({Direction()})";
 
     protected override string Declare(List<string> names, Func<int, string> label) {
@@ -29,8 +32,17 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
                 Say(node.As<StateDescription>().Id.ToString(), node.As<StateDescription>().Text);
         }
         States(Model.Diagram);
-        foreach (SyntaxNode node in Model.Nodes)
+        foreach (SyntaxNode node in Model.Nodes) {
+            if (IsPlain(node) || node.Kind is SyntaxKind.StateTransition or SyntaxKind.StateNote or SyntaxKind.StateDeclaration) {
+                if (HasComments(node) || !IsPlain(node))
+                    _paths.End();
+                if (node.Kind != SyntaxKind.StateDeclaration && !_written.Contains(node))
+                    Comments(node);
+            }
             Statement(node);
+        }
+        _paths.End();
+        Ends(Model.Diagram, isStart: false);
         foreach ((string id, string text) in _more)
             Raw($"{Id(id)} : {text}", "State takes one text: Raw has the others.");
     }
@@ -49,6 +61,28 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
                 Composite(node.As<StateComposite>());
         }
         // The builder writes what starts and ends where it is called, so it stands with the states it is among.
+        if (parent != Model.Diagram) {
+            Ends(parent);
+            return;
+        }
+        var plain = new List<(string, string)>();
+        var started = new List<string>();
+        foreach (SyntaxNode node in Model.Nodes) {
+            if (node.Kind != SyntaxKind.StateTransition)
+                continue;
+            var transition = node.As<StateTransition>();
+            if (IsPlain(node))
+                plain.Add((transition.From.Id.ToString(), transition.To.Id.ToString()));
+            else if (transition.From.IsMarker)
+                started.Add(transition.To.Id.ToString());
+        }
+        _paths.Begin(plain, [.. started]);
+        Ends(parent, isStart: true);
+    }
+
+    private static bool IsPlain(SyntaxNode node) => node.Kind == SyntaxKind.StateTransition && node.As<StateTransition>() is { From.IsMarker: false, To.IsMarker: false, Label.IsEmpty: true };
+
+    private void Ends(SyntaxNode parent, bool? isStart = null) {
         foreach (SyntaxNode node in parent.Children()) {
             if (node.Kind != SyntaxKind.StateTransition)
                 continue;
@@ -56,7 +90,10 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
             if (transition.From.IsMarker == transition.To.IsMarker || IsMarkup(transition.Label))
                 continue;
             _written.Add(node);
+            if (isStart is { } start && start != transition.From.IsMarker)
+                continue;
             StateNode state = transition.From.IsMarker ? transition.To : transition.From;
+            Comments(node);
             Code.Call(transition.From.IsMarker ? CSharpNames.Start : CSharpNames.End, Text(state.Id.ToString()), Label(transition.Label));
         }
     }
@@ -68,6 +105,8 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
         if (IsKnown(id))
             return;
         AddName(id);
+        if (!_linked.Contains(state.Node.Line))
+            Comments(state.Node);
         switch (state.Kind) {
             case StateNodeKind.Choice: Code.Call(CSharpNames.Choice, Text(id)); return;
             case StateNodeKind.Fork: Code.Call(CSharpNames.Fork, Text(id)); return;
@@ -91,6 +130,7 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
             return;
         AddName(id);
         Tags(id, composite.State);
+        Comments(composite.Node);
         Code.Open(CSharpNames.Composite, "inner", Text(id), label == id || label.Length == 0 ? null : Text(label));
         string direction = "";
         bool isFirst = true;
@@ -109,7 +149,7 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
             States(node);
         }
         States(composite.Node);
-        Code.Close(direction);
+        Code.Close(direction, "direction");
     }
 
     private void Statement(SyntaxNode node) {
@@ -124,6 +164,10 @@ internal sealed class CSharpStates(SourceModel model, CSharpCode code) : CSharpD
                         Code.Lost("A transition from a start to an end, or one with tags, inside a composite state.");
                     else
                         Raw(Rewrite(node.Span, transition.FromSpan, transition.ToSpan), "A transition from a start to an end, or with tags in its text, has no call: Raw has it.");
+                    break;
+                }
+                if (IsPlain(node)) {
+                    _paths.Plain(transition.From.Id.ToString(), transition.To.Id.ToString());
                     break;
                 }
                 Code.Call(CSharpNames.Transition, Text(transition.From.Id.ToString()), Text(transition.To.Id.ToString()), Label(transition.Label));

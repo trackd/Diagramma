@@ -9,7 +9,7 @@ namespace Diagramma.Editor.Tests;
 
 /// <summary>Compiles and runs the programs in samples/diagrams.</summary>
 public sealed class SampleTests {
-    private const string Usings = "global using System; global using System.Collections.Generic; global using System.IO; global using System.Linq;";
+    private const string Usings = "global using System; global using System.Collections.Generic; global using System.IO; global using System.Linq; global using System.Threading; global using System.Threading.Tasks; global using System.Net.Http;";
 
     public static TheoryData<string> Samples() => [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Samples"), "*.cs").Select(file => Path.GetFileNameWithoutExtension(file))];
 

@@ -11,7 +11,35 @@ All builders start at `MermaidDiagram`: `Flowchart`, `Sequence`, `ClassDiagram`,
 To write a diagram that lives in a document, use a builder. To draw data, above all data that changes, use a
 [`ChartModel`](charts.md).
 
-## The first one
+## The shortest one
+
+```csharp
+using Diagramma.Mermaid;
+
+var flow = MermaidDiagram.Flowchart().Path("Cart", "Pay", "Ship");
+Console.WriteLine(flow.ToMermaid());
+```
+
+```text
+flowchart TB
+Cart
+Pay
+Ship
+Cart --> Pay
+Pay --> Ship
+```
+
+`ToSvg()`, `ToPng()` and `ToText()` draw it. Where to begin with what you have:
+
+| I have | Use |
+|---|---|
+| steps in a row | `Path("Cart", "Pay", "Ship")` on a flowchart or a state diagram |
+| a list of objects | the call in the plural: `Nodes(items, item => item.Name)`, `Edges(…)`, `Cards(…)`, `Slices(…)` |
+| a tree | `Topics(items, item => item.Name, item => item.Children)` on a mindmap; `Entries` and `Causes` do the same |
+| C# types | `ClassDiagram().Type<Order>()` |
+| Mermaid text | `MermaidDiagram.ToSvg(text)`; the [editor](editor.md) makes a C# program of it |
+
+## Names and labels
 
 ```csharp
 using Diagramma.Mermaid;
@@ -46,7 +74,7 @@ Three rules hold for every type:
 - **Every call returns the builder you called.** So the next line can add anything.
 - **What stands inside something else goes into a lambda.**
 
-You can connect two things before you have added them. If a name is still missing when you write the diagram, you get an error
+`Path` is the one call that adds names that are not there yet. With the others you can connect two things before you have added them. If a name is still missing when you write the diagram, you get an error
 that suggests the closest name.
 
 ## With `if` and loops
@@ -130,10 +158,10 @@ var classes = MermaidDiagram.ClassDiagram()
 
 var states = MermaidDiagram.StateDiagram()
     .Start("Open")
-    .State("Open")
-    .State("Paid")
-    .Transition("Open", "Paid", "pay")
-    .End("Paid");
+    .Path("Open", "Paid", "Sent")
+    .Transition("Open", "Cancelled", "after 30 days")
+    .State("Cancelled")
+    .End("Sent");
 
 var tables = MermaidDiagram.EntityDiagram()
     .Entity("Customer", customer => customer.PrimaryKey("id", "int"))
@@ -154,6 +182,40 @@ var orders = MermaidDiagram.XyChart()
     .YAxis("Orders", 0, 60)
     .Bar("2026", 31, 42, 55);
 ```
+
+## From C# types
+
+`Type<T>()` adds a class with the public members of a type. Types that you add are joined by lines: to a base class, to the
+interfaces, and to what the properties hold. With `record Order(int Id, DateTime? Paid, List<OrderLine> Lines)` and
+`record OrderLine(string Product, decimal Price)`:
+
+```csharp
+using Diagramma.Mermaid;
+
+var model = MermaidDiagram.ClassDiagram()
+    .Type<Order>()
+    .Type<OrderLine>();
+Console.WriteLine(model.ToMermaid());
+```
+
+```text
+classDiagram
+direction TB
+class Order {
+  <<record>>
+  +Id : int
+  +Paid : DateTime?
+  +Lines : List#lt;OrderLine#gt;
+}
+class OrderLine {
+  <<record>>
+  +Product : string
+  +Price : decimal
+}
+Order --> "#42;" OrderLine
+```
+
+`Types(…)` takes a list, such as all types of a namespace. In a trimmed program use `Type<T>()`: trimming then keeps the members.
 
 ## Trees
 

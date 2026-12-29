@@ -165,7 +165,7 @@ internal sealed class CSharpTreemap(SourceModel model, CSharpCode code) : CSharp
                 continue;
             var definition = node.As<StyleClassDefinition>();
             _ = TryStyle(definition.Declarations, out string? style, partly: true);
-            foreach (SourceSpan name in definition.Names)             {
+            foreach (SourceSpan name in definition.Names) {
                 string its = name.Of(Model.Document.Source).ToString();
                 _styles[its] = style;
                 if (TryStyle(definition.Declarations, out _))

@@ -18,7 +18,8 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
     private readonly StringBuilder _raw = new();
     private readonly Dictionary<string, string> _ids = new(StringComparer.Ordinal);
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);
-    private int _known, _commentsAt;
+    private readonly Dictionary<int, List<string>> _comments = CommentsOf(model.Document.Source); // by the line they stand above
+    private int _known;
 
     protected SourceModel Model { get; } = model;
     protected CSharpCode Code { get; } = code;
@@ -90,17 +91,61 @@ internal abstract class CSharpDiagram(SourceModel model, CSharpCode code) {
 
     /// <summary>Writes the author's comments that stand before a place in the source and were not written yet.</summary>
     protected void Comments(int before) {
-        ReadOnlySpan<char> source = Model.Document.Source;
-        while (_commentsAt < Math.Min(before, source.Length)) {
-            ReadOnlySpan<char> line = source[_commentsAt..];
-            int end = line.IndexOf('\n');
-            if (_commentsAt + (end < 0 ? line.Length : end) > before)
-                return;
-            line = (end < 0 ? line : line[..end]).Trim();
-            _commentsAt = end < 0 ? source.Length : _commentsAt + end + 1;
-            if (line.StartsWith("%%") && !line.StartsWith("%%{") && line.TrimStart('%').Trim() is { IsEmpty: false } text)
-                Code.Remark(text.ToString());
+        if (_comments.Count == 0)
+            return;
+        int last = before == int.MaxValue ? int.MaxValue : Model.Document.GetLineColumn(before).Line;
+        var lines = new List<int>(_comments.Keys);
+        lines.Sort();
+        foreach (int line in lines) {
+            if (line <= last)
+                CommentsAbove(line);
         }
+    }
+
+    /// <summary>Writes the author's comments right above a statement.</summary>
+    protected void Comments(SyntaxNode node) {
+        if (_comments.Count > 0)
+            CommentsAbove(node.Line);
+    }
+
+    protected bool HasComments(SyntaxNode node) => _comments.Count > 0 && _comments.ContainsKey(node.Line);
+
+    private void CommentsAbove(int line) {
+        if (_comments.Remove(line, out List<string>? comments))
+            comments.ForEach(Code.Remark);
+    }
+
+    private static Dictionary<int, List<string>> CommentsOf(string source) {
+        var above = new Dictionary<int, List<string>>();
+        var waiting = new List<string>();
+        int number = 0;
+        foreach (ReadOnlySpan<char> written in source.AsSpan().EnumerateLines()) {
+            number++;
+            ReadOnlySpan<char> line = written.Trim();
+            if (line.IsEmpty)
+                continue;
+            if (line.StartsWith("%%") && !line.StartsWith("%%{")) {
+                if (line.TrimStart('%').Trim() is { IsEmpty: false } text)
+                    waiting.Add(text.ToString());
+            }
+            else if (waiting.Count > 0) {
+                above.Add(number, waiting);
+                waiting = [];
+            }
+        }
+        if (waiting.Count > 0)
+            above.Add(number + 1, waiting);
+        return above;
+    }
+
+    /// <summary>The lines with a statement of this kind.</summary>
+    protected static HashSet<int> Lines(SourceModel model, SyntaxKind kind) {
+        var lines = new HashSet<int>();
+        foreach (SyntaxNode node in model.Nodes) {
+            if (node.Kind == kind)
+                lines.Add(node.Line);
+        }
+        return lines;
     }
 
     /// <summary>Whether a label holds what a builder would show as text: a tag other than a line break, an icon or a formula.</summary>
