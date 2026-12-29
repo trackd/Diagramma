@@ -44,4 +44,17 @@ public sealed class TextStyleTests {
         }
         public void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height) { }
     }
+
+    /// <summary>A link stands inside an escape sequence, so no way to set one takes a control character: ESC \\, BEL and the 8-bit ST end it.</summary>
+    [Theory]
+    [InlineData("https://x.example/\u001b\\\u001b[2J")]
+    [InlineData("https://x.example/\u0007")]
+    [InlineData("https://x.example/\u009c")]
+    [InlineData("https://x.example/\n")]
+    public void Hyperlink_WithAControlCharacter_IsRefusedHoweverItIsSet(string url) {
+        Assert.Throws<ArgumentException>(() => TextStyle.Plain.WithHyperlink(url));
+        Assert.Throws<ArgumentException>(() => TextStyle.Plain with { Hyperlink = url });
+        Assert.Throws<ArgumentException>(() => new TextStyle(hyperlink: url));
+        Assert.Equal("https://x.example/", (TextStyle.Plain with { Hyperlink = "https://x.example/" }).Hyperlink);
+    }
 }

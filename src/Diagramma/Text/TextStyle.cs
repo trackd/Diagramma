@@ -34,20 +34,24 @@ public readonly record struct TextStyle {
     public TextColor Background { get; init => field = value.Opaque; }
     /// <summary>Bold, italic, lines and the like.</summary>
     public LabelDecoration Decoration { get; init; }
-    /// <summary>The OSC 8 hyperlink, or null; see <see cref="WithHyperlink"/>.</summary>
-    public string? Hyperlink { get; init; }
+    /// <summary>The OSC 8 hyperlink, or null. Control characters are refused, as in <see cref="WithHyperlink"/>.</summary>
+    /// <exception cref="ArgumentException">The link has a control character, which could end the sequence it is written in.</exception>
+    public string? Hyperlink {
+        get;
+        init {
+            if (value is not null) {
+                foreach (char character in value) {
+                    if (char.IsControl(character))
+                        throw new ArgumentException("Links cannot contain control characters.", nameof(value));
+                }
+            }
+            field = value;
+        }
+    }
 
     public TextStyle WithForeground(TextColor color) => this with { Foreground = color };
     public TextStyle WithBackground(TextColor color) => this with { Background = color };
     public TextStyle WithDecoration(LabelDecoration decoration) => this with { Decoration = decoration };
     /// <summary>An OSC 8 hyperlink. Control characters are refused; the scheme is not checked, so a URL from diagram text goes through <see cref="Rendering.SceneLink.TryGetSafeUrl"/> first.</summary>
-    public TextStyle WithHyperlink(string? uri) {
-        if (uri is not null) {
-            foreach (char value in uri) {
-                if (char.IsControl(value))
-                    throw new ArgumentException("Links cannot contain control characters.", nameof(uri));
-            }
-        }
-        return this with { Hyperlink = uri };
-    }
+    public TextStyle WithHyperlink(string? uri) => this with { Hyperlink = uri };
 }
