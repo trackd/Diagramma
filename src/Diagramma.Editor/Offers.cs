@@ -170,7 +170,7 @@ internal static class Offers {
         ["radar"] = new([new("curve", "Curve", "curve", "", "curve {id}[\"{text}\"]{{values}}", "axis {id}A[\"One\"], {id}B[\"Two\"], {id}C[\"Three\"]\ncurve {id}[\"{text}\"]{{values}}")], []),
         ["packet"] = new([new("field", "Field", "field", "", "+8: \"{text}\"")], []),
         ["venn"] = new([new("set", "Set", "set", "", "set {id}[\"{text}\"]"), new("union", "Overlap", "union", "", "union {one},{two}[\"{text}\"]") { Names = "set" }], []),
-        ["railroad"] = new([new("rule", "Rule", "rule", "", "{id} = \"{text}\" ;", "<{id}> ::= \"{text}\"", "{id} <- \"{text}\"", "{id} = \"{text}\"") { ShowsId = true }], []),
+        ["railroad"] = new([new("rule", "Rule", "rule", "", "{id} = \"{text}\" ;", "<{id}> ::= \"{text}\"", "{id} <- \"{text}\"", "{id} = \"{text}\"", "{id} = terminal(\"{text}\") ;") { ShowsId = true }], []),
         ["json"] = new([new("member", "Key", "member", "member", "\"{text}\": \"\"", "{text}: \"\"")], []),
     };
 

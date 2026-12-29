@@ -34,7 +34,8 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
 - **Code**: line numbers, colours, the mistakes underlined with their message, find, undo.
 - **Drawing**: pan, zoom, fit; hover and click show what an element is and select its text in the code, and the other way round.
 - **Designer**, for flowchart, sequence, class, state and entity relationship: add an element, connect by dragging from one to another, rename
-  by double click, change shape, line, arrowhead and colour, move into a group, delete. For every other type: click to go to the text.
+  by double click, change shape, line, arrowhead and colour, move into a group, delete. For every other type: add from the bar, rename, move, delete, and
+  where the type has links, connect them the same way.
 - **Templates**: several per type for all 34 types, with pictures, searchable, from a small start to a full example.
 - **Look**: theme, look, layout, direction. They are written into the source's own front matter, so that the diagram looks the same in Mermaid.
 - **Take away**: SVG, PNG (1x to 4x), terminal text (Unicode or ASCII, any width), sixel, kitty and iTerm2, the Mermaid source, C# that
@@ -79,7 +80,9 @@ An edit is `{op, …}`, with these fields:
 `after` is for sequence diagrams: the index of the message to write behind, in its block, or -1 for before the first.
 `config` works for every type. A key is one of `config:`, but `title` and `displayMode` stand beside it; a directive that has the key is what changes.
 
-`csharp` gives a whole program. A type without a builder gets one that draws the source. What a builder has no call for stands in `Raw` with the
+`csharp` gives a whole program, a file for `dotnet run --file`: `CSharpCode.Head` writes the `#:` lines at its top, with the version of the build. It
+can only restore once that version of `Diagramma` is on nuget.org; until then `dotnet run --file tools/RunCSharp.cs -- <empty folder>` proves it with a package of
+its own: it runs one program of every type and compares the pictures. A type without a builder gets one that draws the source. What a builder has no call for stands in `Raw` with the
 builder's ids; what `Raw` cannot hold either is a comment at the top. `code` is empty for a source with errors. All names of the library that the programs
 use are in `src/Diagramma.Editor/CSharpNames.cs`. `CSharpTests` compiles and runs the programs of the corpus; what differs is listed there with its reason.
 
@@ -91,9 +94,11 @@ one that is not there yet. `model` has `theme`, `look` and `layout` as well, emp
 `pie`, `xychart` and so on: `src/Diagramma.Editor/DiagramTypes.cs`. `render` takes `mermaid13`, `mermaid13-dark` and Mermaid's own names as its theme;
 `png` takes `#rrggbb`, `theme` or `transparent` as the background; `terminal` takes `sixel`, `kitty` or `iterm2`.
 
-The types with `items: true` have no boxes and links: their `elements` are the statements, each with `actions` (1 rename, 2 delete, 4 add after, 8 move up,
+`connect` takes `sides` in an architecture: the side it leaves and the one it enters, as `RL`; the page chooses those that face each other.
+
+The types with `items: true` have no edit class of their own: their `elements` are the statements, each with `actions` (1 rename, 2 delete, 4 add after, 8 move up,
 16 move down) and an id of its kind, `@` and its place, good for this source only. Edits: `rename`, `delete`, `addAfter`, `moveUp` and `moveDown`, with `id` and `label`.
-`src/Diagramma.Editor/Items.cs` is the one table of what is a statement and what it takes. `ItemEdit.cs` writes an edit in each way the type may read, and takes the
+`src/Diagramma.Editor/Items.cs` is the one table of what is a statement and what it takes, `Offers.cs` the one of what the bar offers and how elements are linked (`linkKinds`, and 32 in `actions`). `ItemEdit.cs` writes an edit in each way the type may read, and takes the
 first in which all else reads as it did. `ItemEditTests` lists every edit of the corpus that is refused.
 
 Two rules hold for every edit, and tests run them over the whole corpus of examples: the text outside the edit stays as it was, and the

@@ -214,7 +214,7 @@ public sealed partial class EditorEngine : IDisposable {
         error = null;
         DiagramEdit? found = op switch {
             "add" => DiagramEdit.Add(Text("label"), kind, id, Text("group"), Text("from"), Number("after")),
-            "connect" => DiagramEdit.Connect(Text("from") ?? "", Text("to") ?? "", kind, Text("label"), Number("after")),
+            "connect" => DiagramEdit.Connect(Text("from") ?? "", Text("to") ?? "", kind, Text("label"), Number("after"), Text("sides")),
             "rename" => DiagramEdit.Rename(id, label),
             "kind" => DiagramEdit.ChangeKind(id, kind),
             "linkLabel" => DiagramEdit.RenameLink(index, label),

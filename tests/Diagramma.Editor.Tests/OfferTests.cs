@@ -33,6 +33,7 @@ public sealed class OfferTests {
     [InlineData("packet-beta", "")]
     [InlineData("venn-beta", "set set")]
     [InlineData("railroad-ebnf-beta", "")]
+    [InlineData("railroad-beta", "")]
     public void EveryOffer_AddsToAnEmptyDrawing(string header, string first) {
         using var editor = new DiagramEditor();
         List<string> faults = [];

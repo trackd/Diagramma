@@ -35,7 +35,7 @@ internal sealed partial class ItemEdit {
             LinkOffer? wanted = string.IsNullOrEmpty(request.Kind) ? offers.Links[0] : Array.Find(offers.Links, known => known.Id == request.Kind);
             if (wanted is null)
                 throw new EditException("There is no such kind of link.");
-            foreach (Way way in Connected(model, wanted, from, to, label)) {
+            foreach (Way way in Connected(model, wanted, from, to, label, Sides(request.Sides))) {
                 if (Read(way) is not { } after || after.Links.Count != links.Count + 1 || !Has(after.Elements, Names(before, null)))
                     continue;
                 // The new one is where the two lists part.
@@ -133,8 +133,10 @@ internal sealed partial class ItemEdit {
         List<string> forms = Forms(label, model.Type);
         if (Identifier(label, model.Type) is { Length: > 0 } plain && model.Type is "eventmodeling")
             forms.Add(plain);
+        // The first task needs a date to stand at: a length alone goes on from the task before.
+        string[] written = model.Type == "gantt" && !all.Exists(element => element.Kind == "task") ? [.. offer.Lines.Reverse()] : offer.Lines;
         foreach (string form in forms) {
-            foreach (string line in offer.Lines) {
+            foreach (string line in written) {
                 for (int first = 0; first < names.Count; first++) {
                     for (int second = first + 1; second < (line.Contains("{two}", StringComparison.Ordinal) ? names.Count : first + 2); second++) {
                         if (ways.Count > 200)
@@ -225,12 +227,17 @@ internal sealed partial class ItemEdit {
         return quoted ? source[(name.Start - 1)..(name.End + 1)] : name.Of(source).ToString();
     }
 
-    private static List<Way> Connected(SourceModel model, LinkOffer offer, Element from, Element to, string label) {
+    private static string Sides(string? sides) => sides is null or "" ? "RL" : sides is ['L' or 'R' or 'T' or 'B', 'L' or 'R' or 'T' or 'B'] ? sides
+        : throw new EditException("The sides are two of L, R, T and B.");
+
+    private static List<Way> Connected(SourceModel model, LinkOffer offer, Element from, Element to, string label, string sides) {
         var ways = new List<Way>();
         string start = Written(model, from), stop = Written(model, to);
         foreach (string form in label.Length == 0 ? [""] : Forms(label, model.Type)) {
-            string line = (label.Length == 0 ? offer.Plain : offer.Labelled.Length > 0 ? offer.Labelled : offer.Plain)
-                .Replace("{from}", start, StringComparison.Ordinal).Replace("{to}", stop, StringComparison.Ordinal).Replace("{text}", form, StringComparison.Ordinal);
+            string line = label.Length == 0 || offer.Labelled.Length == 0 ? offer.Plain : offer.Labelled;
+            if (model.Type == "architecture")
+                line = line.Replace(":R ", $":{sides[0]} ", StringComparison.Ordinal).Replace(" L:", $" {sides[1]}:", StringComparison.Ordinal);
+            line = line.Replace("{from}", start, StringComparison.Ordinal).Replace("{to}", stop, StringComparison.Ordinal).Replace("{text}", form, StringComparison.Ordinal);
             if (model.Type == "eventmodeling") {
                 var source = new ItemEdit(model);
                 source.Insert(to.Node.As<EventModelingFrame>().NameSpan.End, " ->> " + start);

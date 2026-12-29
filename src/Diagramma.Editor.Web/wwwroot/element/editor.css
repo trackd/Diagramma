@@ -142,6 +142,7 @@ select:disabled { color: var(--muted); }
 .palette-title { color: var(--muted); font-size: 11px; padding: 2px 0 4px; }
 .palette-item { flex: none; width: 42px; min-height: 32px; padding: 0; border-color: transparent; background: transparent; touch-action: none; }
 .palette-item:hover:enabled { color: var(--accent); }
+.palette-item.is-named { display: grid; justify-items: center; gap: 1px; width: 66px; padding: 3px 2px; font-size: 10.5px; line-height: 1.15; overflow-wrap: anywhere; }
 .palette-item svg { max-width: 34px; height: auto; }
 .ghost { position: fixed; z-index: 40; transform: translate(-50%, -50%); padding: 7px 9px; border: 1px solid var(--accent); border-radius: 6px; background: var(--panel); color: var(--accent); box-shadow: var(--shadow); pointer-events: none; }
 

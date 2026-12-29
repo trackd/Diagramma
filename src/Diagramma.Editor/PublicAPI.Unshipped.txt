@@ -63,7 +63,7 @@ static Diagramma.Editor.DiagramEdit.Add(string? label = null, string? kind = nul
 static Diagramma.Editor.DiagramEdit.AddAfter(string! id, string! label) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.ChangeKind(string! id, string! kind) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.ChangeLinkKind(int index, string! kind) -> Diagramma.Editor.DiagramEdit!
-static Diagramma.Editor.DiagramEdit.Connect(string! from, string! to, string? kind = null, string? label = null, int? after = null) -> Diagramma.Editor.DiagramEdit!
+static Diagramma.Editor.DiagramEdit.Connect(string! from, string! to, string? kind = null, string? label = null, int? after = null, string? sides = null) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.Delete(string! id) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.DeleteLink(int index) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.MoveDown(string! id) -> Diagramma.Editor.DiagramEdit!

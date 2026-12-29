@@ -54,11 +54,30 @@ these changes:
 A new one takes the value of the one before it, or one in the middle. Axes, Gantt sections and some other lines are not parts of the drawing: put the cursor
 on them in the code, and the panel shows them.
 
+### Build one from nothing
+
+The bar beside the drawing has what the type is made of: services, groups and junctions for an architecture, people and systems for C4, commits, branches
+and merges for Git, tasks, milestones and sections for a Gantt chart. Click one, or drag it onto the drawing. It goes into what is selected, or into what
+you drop it on, when that can hold it. An empty drawing says what to begin with.
+
+Architecture, block, requirement, C4, use case, agent flow, event model, Wardley, Sankey, Cynefin and ZenUML diagrams have links too. Point at an element
+and drag from one of the round handles to another element. The panel has the link's kind and its text, and turns it around. Let go beside every element
+to add a new one that is linked already; in a Cynefin diagram a link has to end at another domain. By keyboard, Tab adds a linked element, and C goes to
+**Connect to** in the panel.
+
 ## See the diagram as C#
 
 Above the code, choose **C#** to see the program that builds the diagram with the [builders](builders.md), or **Both** for Mermaid above and C# below.
-In a narrow editor C# has a tab. It follows every change of the text and of the drawing, and what you select in the drawing is marked in it. Copy it
-into your own project, or save it as a `.cs` file. This works for every type.
+In a narrow editor C# has a tab. It follows every change of the text and of the drawing, and what you select in the drawing is marked in it. This works for every type.
+
+The program is a file that runs as it is, with the [.NET 10 SDK](https://dotnet.microsoft.com/download). Save it, then:
+
+```shell
+dotnet run --file diagram.cs
+```
+
+It writes `diagram.svg`. The two lines at the top name the framework and the Diagramma package. In a project of your own, add the package
+there and leave them out.
 
 What the builders have no call for stays Mermaid text in a `Raw` call. Those lines are marked, and a note above the code says what they are.
 
@@ -114,6 +133,7 @@ Only as properties:
 - `toLink`: your function that takes the text and gives a link to it, now or as a promise. With it the editor has a Share button.
 - `engine`: an `Engine` to share between several editors on one page, so that WebAssembly starts only once. Make it with
   `new Engine()`; `diagramma-editor.mjs` exports it. Call its `close()` when you no longer need it.
+- `openCSharp`: your function that takes the C# program, to open it in an editor of your own. With it the C# view has a button for that.
 - `canUndo` and `canRedo`, to read.
 
 ### Events
@@ -253,8 +273,12 @@ Console.WriteLine(program.Code);
 ```
 
 ```text
+#:property TargetFramework=net10.0
+#:package Diagramma@0.1.0
+
 using Diagramma.Mermaid;
 
+// Save as a .cs file and run with dotnet run --file <file.cs>.
 var diagram = MermaidDiagram.PieChart()
     .Slice("Paid", 42)
     .Slice("Open", 8);

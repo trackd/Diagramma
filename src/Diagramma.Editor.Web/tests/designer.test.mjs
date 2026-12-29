@@ -290,7 +290,7 @@ it('adds at the end when nothing is selected', async () => {
     const at = await site.open({ source: 'pie\n  "Pears" : 3\n  "New" : 5\n' }), { page } = at;
     await page.locator('.palette-item').click();
     await page.locator('.rename').press('Enter');
-    await page.waitForFunction(() => /"New" : 5\n\s+"New 2" : 5/.test(inside.getElementById('source').value));
+    await page.waitForFunction(() => /"New" : 5\n\s+"New 2" : 10/.test(inside.getElementById('source').value));
     await at.close();
 });
 
@@ -363,4 +363,89 @@ for (const [name, source, word, label] of [
     await at.click(word);
     assert.equal(await page.locator('#details textarea').first().inputValue(), label);
     await at.close();
+});
+
+// The other types with links: `a` and `c` are drawn words of two elements without a link, `made` is what a drag from one to the other writes.
+// `kind` is another kind of link and what it writes; `add` is what the bar has besides the first, and `added` what a click on it writes.
+const linked = {
+    architecture: { source: 'architecture-beta\n  %% kept\n  service web(server)[Alpha]\n  service db(database)[Gamma]\n  service api(server)[Beta]\n  web:R --> L:api\n', a: 'Beta', c: 'Gamma', made: /api:[LRTB] --> [LRTB]:db/, kind: ['Line', /api:[LRTB] -- [LRTB]:db/], add: 'Junction', added: /junction \w+/ },
+    block: { source: 'block\n  columns 3\n  a["Alpha"] space b["Beta"]\n', a: 'Alpha', c: 'Beta', made: /a --> b/, kind: ['Dotted arrow', /a -\.-> b/], add: 'Circle', added: /\(\("New"\)\)/ },
+    requirement: { source: 'requirementDiagram\n  requirement Alpha {\n    id: 1\n  }\n  element Beta {\n    type: page\n  }\n', a: 'Beta', c: 'Alpha', made: /Beta - satisfies -> Alpha/, kind: ['Verifies', /Beta - verifies -> Alpha/], add: 'Element', added: /element "?New"? \{/ },
+    c4: { source: 'C4Context\n  Person(a, "Alpha")\n  System(b, "Beta")\n', a: 'Alpha', c: 'Beta', made: /Rel\(a, b, ""\)/, kind: ['Arrow both ways', /BiRel\(a, b, ""\)/], add: 'System', added: /System\(\w+, "New"\)/ },
+    usecase: { source: 'usecase\n  actor a("Alpha")\n  b("Beta")\n', a: 'Alpha', c: 'Beta', made: /a --> b/, kind: ['Line', /a -- b/], add: 'Use case', added: /\("New"\)/ },
+    agentflow: { source: 'agentflow\n  a["Alpha"]@{ shape: input }\n  b["Beta"]@{ shape: action }\n', a: 'Alpha', c: 'Beta', made: /a --> b/, add: 'Tool', added: /"New"\]@\{ shape: tool \}/ },
+    eventmodeling: { source: 'eventmodeling\n  tf 01 ui Alpha\n  tf 02 cmd Beta\n', a: 'Alpha', c: 'Beta', made: /Beta ->> 01/, add: 'Event', added: /tf 03 evt New/ },
+    wardley: { source: 'wardley-beta\n  component Alpha [0.8, 0.2]\n  component Beta [0.3, 0.7]\n', a: 'Alpha', c: 'Beta', made: /Alpha -> Beta/, kind: ['Dotted link', /Alpha -\.-> Beta/], add: 'Note', added: /note "New"/ },
+    sankey: { source: 'sankey-beta\nAlpha,Middle,5\nMiddle,Beta,5\n', a: 'Alpha 5', c: 'Beta 5', made: /Alpha,Beta,1/ },
+    cynefin: { source: 'cynefin-beta\n  complex\n    "Alpha"\n  clear\n    "Beta"\n', a: 'Alpha', c: 'Beta', made: /complex --> clear/, add: 'Item', added: /"New"/ },
+    zenuml: { source: 'zenuml\n  Alpha\n  Beta\n  Alpha->Beta: hello\n', a: 'Beta', c: 'Alpha', made: /Beta->Alpha: message/ },
+};
+for (const [type, one] of Object.entries(linked)) {
+    if (only && !only.includes(type)) continue;
+    const change = async (at, does, wanted) => {
+        const old = await at.source();
+        await does();
+        await at.page.waitForFunction(old => inside.getElementById('source').value !== old, old, { timeout: 5000 });
+        await at.drawn();
+        assert.match(await at.source(), wanted);
+    };
+
+    it(`${type}: a link is drawn from a handle, gets another kind, and goes`, async () => {
+        const at = await site.open({ source: one.source }), { page } = at;
+        const hover = async () => { const p = await at.at(one.a); await page.mouse.move(p.x, p.y); };
+        const from = await handle(page, { hover });
+        await change(at, async () => at.drag(from, await at.at(one.c)), one.made);
+        await page.waitForSelector('#details .route');
+        if (one.kind) await change(at, () => page.locator('#details [data-key=kind]').selectOption({ label: one.kind[0] }), one.kind[1]);
+        await change(at, () => page.locator('#details').getByRole('button', { name: 'Delete' }).click(), /./);
+        await page.keyboard.press('Control+z');
+        await page.keyboard.press('Control+z');
+        if (one.kind) await page.keyboard.press('Control+z');
+        await at.drawn();
+        assert.equal(await at.source(), one.source);
+        await at.close();
+    });
+
+    if (one.add) it(`${type}: the bar has what the type is made of`, async () => {
+        const at = await site.open({ source: one.source }), { page } = at;
+        await change(at, () => page.getByRole('button', { name: `Add ${one.add}`, exact: true }).click(), one.added);
+        await at.close();
+    });
+}
+
+it('a link of an architecture leaves on the side where the other element stands', async () => {
+    const at = await site.open({ source: linked.architecture.source.replace('Beta', 'Middle') }), { page } = at;
+    const hover = async () => { const p = await at.at('Middle'); await page.mouse.move(p.x, p.y); }, from = await handle(page, { hover });
+    const [a, b] = [await at.at('Middle'), await at.at('Gamma')], x = b.x - a.x, y = b.y - a.y;
+    await at.drag(from, b);
+    await page.waitForFunction(() => /api:. -->/.test(inside.getElementById('source').value));
+    assert.ok((await at.source()).includes(Math.abs(x) >= Math.abs(y) ? x > 0 ? 'api:R --> L:db' : 'api:L --> R:db' : y > 0 ? 'api:B --> T:db' : 'api:T --> B:db'), await at.source());
+    await at.close();
+});
+
+it('something from the bar dropped on an element is linked to it, in one step', async () => {
+    const at = await site.open({ source: linked.c4.source }), { page } = at, bar = await page.getByRole('button', { name: 'Add System', exact: true }).boundingBox();
+    await at.drag({ x: bar.x + 20, y: bar.y + 10 }, await at.at('Alpha'));
+    await page.locator('.rename').fill('Delta');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /System\((\w+), "Delta"\)[\s\S]*Rel\(a, \1,/.test(inside.getElementById('source').value));
+    await at.drawn();
+    await page.keyboard.press('Control+z');
+    await page.keyboard.press('Control+z');
+    await at.drawn();
+    assert.equal(await at.source(), linked.c4.source);
+    await at.close();
+});
+
+it('an empty drawing says how to begin, and the bar begins it', async () => {
+    for (const [source, first] of [['gantt\n', 'Task'], ['architecture-beta\n', 'Service'], ['flowchart LR\n', 'Box'], ['kanban\n', 'Column'], ['classDiagram\n', 'Class'], ['C4Context\n', 'Person']]) {
+        const at = await site.open({ source }), { page } = at;
+        await page.waitForSelector('#empty:not([hidden])');
+        assert.match(await page.locator('#empty').textContent(), new RegExp(`Click ${first}`));
+        await page.getByRole('button', { name: `Add ${first}`, exact: true }).click();
+        await page.locator('.rename').press('Enter');
+        await at.drawn();
+        assert.equal(await page.locator('#empty').isVisible(), false);
+        await at.close();
+    }
 });

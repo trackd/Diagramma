@@ -27,8 +27,9 @@ public sealed class DiagramEdit {
     /// <param name="kind">One of <see cref="DiagramModel.LinkKinds"/>; null for the type's usual one.</param>
     /// <param name="label">The text on it.</param>
     /// <param name="after">In a sequence diagram: the index of the message to write it behind, or -1 for before the first; null for the end.</param>
-    public static DiagramEdit Connect(string from, string to, string? kind = null, string? label = null, int? after = null) =>
-        new(new("connect") { From = from, To = to, Kind = kind, Label = label, After = after });
+    /// <param name="sides">In an architecture: the side it leaves and the side it enters, each <c>L</c>, <c>R</c>, <c>T</c> or <c>B</c>; null for <c>RL</c>.</param>
+    public static DiagramEdit Connect(string from, string to, string? kind = null, string? label = null, int? after = null, string? sides = null) =>
+        new(new("connect") { From = from, To = to, Kind = kind, Label = label, After = after, Sides = sides });
 
     /// <summary>
     /// Changes the label of an element or a group; its id stays. In a type without links (<see cref="DiagramModel.HasLinks"/>) a name that is

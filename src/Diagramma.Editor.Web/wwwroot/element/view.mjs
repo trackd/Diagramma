@@ -48,7 +48,9 @@ export class DrawingView extends EventTarget {
         this.#shadow.replaceChildren(svg);
         this.#svg = svg;
         this.#size = { width, height };
-        this.#natural = { width: svg.width.baseVal.value, height: svg.height.baseVal.value };
+        // Some types say `width="100%"`, which here would be a part of the pane.
+        const { width: w, height: h } = svg;
+        this.#natural = { width: w.baseVal.unitType === SVGLength.SVG_LENGTHTYPE_PERCENTAGE ? width : w.baseVal.value, height: h.baseVal.unitType === SVGLength.SVG_LENGTHTYPE_PERCENTAGE ? height : h.baseVal.value };
         const box = svg.viewBox?.baseVal;
         this.#offset = box && box.width ? { x: box.x, y: box.y } : { x: 0, y: 0 };
         this.#parts = parts;
