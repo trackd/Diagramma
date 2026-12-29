@@ -21,6 +21,10 @@ internal readonly record struct Element(string Id, string Label, string Kind, st
     public List<ItemValue>? Values { get; init; }
     /// <summary>The kinds it can be moved into; null when no other is there.</summary>
     public System.Collections.ObjectModel.ReadOnlyCollection<string>? Homes { get; init; }
+    /// <summary>What it is among the <see cref="Forms"/>, or a word of the source that is none of them.</summary>
+    public string? Form { get; init; }
+    /// <summary>What it can become without being another statement; null for nothing else.</summary>
+    public System.Collections.ObjectModel.ReadOnlyCollection<DiagramKind>? Forms { get; init; }
 }
 
 /// <summary>A link, message, relation or transition. Its index counts them in the order of the source.</summary>
@@ -112,7 +116,8 @@ internal sealed class SourceModel {
             }
             string label = Items.Text(node) ?? Decode(text.IsEmpty ? item.Id.Of(Document.Source) : text.Of(Document.Source));
             SourceSpan span = Items.Statement(Document.Source, node, !shared.Contains(node.Index));
-            AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions | (Offers.IsEnd(item.Kind) ? DiagramElementActions.Connect : 0), Item = item, Values = Editor.Values.Of(node, Document.Source) is { Count: > 0 } values ? values : null });
+            (string? form, System.Collections.ObjectModel.ReadOnlyCollection<DiagramKind>? forms) = Editor.Forms.Of(Type, node);
+            AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions | (forms is null ? 0 : DiagramElementActions.ChangeKind) | (Offers.IsEnd(item.Kind) ? DiagramElementActions.Connect : 0), Item = item, Form = form, Forms = forms, Values = Editor.Values.Of(node, Document.Source) is { Count: > 0 } values ? values : null });
         }
         if (Type is "treeview" or "ishikawa" or "venn") {
             // Here a node ends with its line, and what is in it follows.

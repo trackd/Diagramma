@@ -21,4 +21,6 @@ public enum DiagramElementActions {
     AddInside = 64,
     /// <summary><see cref="DiagramEdit.MoveInto"/>: it can go to another place that is there, one of the <see cref="DiagramElement.Homes"/>.</summary>
     MoveInto = 128,
+    /// <summary><see cref="DiagramEdit.ChangeKind"/>: it can become another of the <see cref="DiagramElement.Forms"/>.</summary>
+    ChangeKind = 256,
 }

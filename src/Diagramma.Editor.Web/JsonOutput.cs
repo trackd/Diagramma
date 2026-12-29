@@ -41,6 +41,11 @@ internal sealed class JsonOutput : IBufferWriter<byte> {
 
     public void EndObject() => Close((byte)'}');
 
+    public void StartArray() {
+        Separate();
+        Open((byte)'[');
+    }
+
     public void StartArray(string name) {
         Name(name);
         Open((byte)'[');

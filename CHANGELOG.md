@@ -23,7 +23,7 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - `<diagramma-editor>`, the live editor as an element for any web page: code, drawing, changes by mouse, templates and export. It is a zip on the
   GitHub release. Every type can be changed in its drawing: rename, delete, add and move, from a bar with what
   the type is made of, and in those with boxes and links also connect. In flowchart, sequence, class, state and entity relationship diagrams also group and
-  colour. Cards, topics, tasks and other parts of 13 types are dragged into another column, branch or section. The numbers and dates of charts, plans and maps are changed in a table, or by dragging them in the drawing. A C# view beside the drawing shows the program that builds the diagram, and follows every change. Saved, it runs as
+  colour. Cards, topics, tasks and other parts of 13 types are dragged into another column, branch or section. The shape, icon or kind of an element is changed in 16 types. The numbers and dates of charts, plans and maps are changed in a table, or by dragging them in the drawing. A C# view beside the drawing shows the program that builds the diagram, and follows every change. Saved, it runs as
   it is: `dotnet run --file diagram.cs`, with the .NET 10 SDK. [The editor](docs/guide/editor.md)
 - An extension for VS Code, "Diagramma for Mermaid": a live preview for `.mmd` files and Markdown blocks, diagrams in place in VS Code's own
   Markdown preview, mistakes in the Problems panel, a designer worked by mouse, templates and export. [VS Code](docs/guide/vscode.md)

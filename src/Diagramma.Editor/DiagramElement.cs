@@ -7,6 +7,7 @@ public sealed class DiagramElement {
     internal DiagramElement(in Element element, string source) {
         (Id, Label, Kind, Group, Span, LabelSpan, Actions) = (element.Id, element.Label, element.Kind, element.Group, element.Span, element.LabelSpan, element.Actions);
         Homes = element.Homes ?? [];
+        (Form, Forms) = (element.Form, element.Forms ?? []);
         if (element.Values is { } values)
             Values = values.ConvertAll(value => new DiagramValue(value, source));
     }
@@ -39,6 +40,15 @@ public sealed class DiagramElement {
 
     /// <summary>The kinds of element that <see cref="DiagramEdit.MoveInto"/> can put it in, those with <see cref="DiagramElementActions.AddInside"/>; an empty text is for the diagram itself.</summary>
     public IReadOnlyList<string> Homes { get; }
+
+    /// <summary>
+    /// What it is besides its <see cref="Kind"/>, in a type without links (<see cref="DiagramModel.HasLinks"/>): a shape, an icon, a macro, a tag. One of
+    /// <see cref="Forms"/>, or what the source says when that is none of them, such as the icon of a pack or two tags; null when there is no other.
+    /// </summary>
+    public string? Form { get; }
+
+    /// <summary>What <see cref="DiagramEdit.ChangeKind"/> can make of it in a type without links; none for what is the only thing it can be.</summary>
+    public IReadOnlyList<DiagramKind> Forms { get; }
 
     /// <summary>The numbers, dates and durations that its statement has, which <see cref="DiagramEdit.SetValues"/> changes.</summary>
     public IReadOnlyList<DiagramValue> Values { get; } = [];

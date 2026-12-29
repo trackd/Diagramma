@@ -41,7 +41,7 @@ public sealed class DiagramEdit {
 
     /// <summary>Changes the shape or kind of an element.</summary>
     /// <param name="id">The element.</param>
-    /// <param name="kind">One of <see cref="DiagramModel.ElementKinds"/>.</param>
+    /// <param name="kind">One of <see cref="DiagramModel.ElementKinds"/>, or in a type without links (<see cref="DiagramModel.HasLinks"/>) one of its <see cref="DiagramElement.Forms"/>.</param>
     public static DiagramEdit ChangeKind(string id, string kind) => new(new("kind") { Id = id, Kind = kind });
 
     /// <summary>Moves an element into a group, or out of every group.</summary>

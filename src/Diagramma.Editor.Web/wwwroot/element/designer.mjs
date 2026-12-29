@@ -9,7 +9,9 @@ const colors = [['Red', '#ffd9d4'], ['Orange', '#ffe4c4'], ['Yellow', '#fff3bf']
 // What the palette shows before "More": the shapes people reach for most.
 const paletteSize = 8;
 // What a statement takes, as C# says it for the types whose elements are their statements.
-const can = { rename: 1, remove: 2, add: 4, up: 8, down: 16, connect: 32, inside: 64, into: 128 };
+const can = { rename: 1, remove: 2, add: 4, up: 8, down: 16, connect: 32, inside: 64, into: 128, form: 256 };
+// What the forms of an element are called, where they are not its kind.
+const formWords = { block: 'Shape', agentflow: 'Shape', mindmap: 'Shape', architecture: 'Icon' };
 // What a link that ends beside every element makes there, where that is not the first in the bar. A Cynefin domain is one of five.
 const nextKinds = { c4: 'System', usecase: 'usecase', agentflow: 'action', eventmodeling: 'cmd', cynefin: null };
 // Types whose elements stand in one another: Enter writes one beside the selection, Tab one in it.
@@ -1180,6 +1182,7 @@ export class Designer extends EventTarget {
         };
         if (this.items) {
             if (this.#can('rename')) nodes.push(button('pen', 'Rename', () => this.rename()));
+            if (this.#can('form')) nodes.unshift(menuButton(shapePicture(thing.form, type), formWords[type] ?? 'Kind', node => this.#shapeMenu(node, thing.form, kind => this.#send({ op: 'kind', id: thing.id, kind }), this.#model.forms[thing.forms], formWords[type])));
             const link = this.#linkOf(thing);
             if (link && this.#model.linkKinds.length > 1) nodes.unshift(menuButton(linePicture(link.kind, type), 'Line', node => this.#lineMenu(node, link)));
             if (link && !oneWay.has(type)) nodes.push(button('swap', 'Turn around', () => this.#send({ op: 'reverse', index: link.index })));
@@ -1258,9 +1261,9 @@ export class Designer extends EventTarget {
         return this.#shapeOf.get(part);
     }
 
-    #shapeMenu(anchor, current, choose) {
-        const grid = h('div', { class: 'shape-menu' }, this.#model.kinds.map(kind => this.#shell.item([shapePicture(kind.id, this.#model.type), h('span', {}, kind.name)], () => choose(kind.id), { checked: current === null ? null : kind.id === current, label: kind.name })));
-        this.#shell.openMenu(anchor, grid, { label: 'Kind', columns: this.#shell.width <= 480 ? 2 : 3 });
+    #shapeMenu(anchor, current, choose, kinds = this.#model.kinds, label = 'Kind') {
+        const grid = h('div', { class: 'shape-menu' }, kinds.map(kind => this.#shell.item([shapePicture(kind.id, this.#model.type), h('span', {}, kind.name)], () => choose(kind.id), { checked: current === null ? null : kind.id === current, label: kind.name })));
+        this.#shell.openMenu(anchor, grid, { label, columns: this.#shell.width <= 480 ? 2 : 3 });
     }
 
     #lineMenu(anchor, link) {
@@ -1401,6 +1404,13 @@ export class Designer extends EventTarget {
         const outer = this.#elements().find(e => e.id === thing.group), inner = this.#isLink(thing) ? [] : this.#elements().filter(e => e.group === thing.id);
         if (outer) nodes.push(h('div', { class: 'field' }, h('span', {}, 'In'), h('div', {}, go(outer))));
         if (inner.length) nodes.push(h('div', { class: 'field' }, h('span', {}, 'In it'), h('ul', { class: 'link-list' }, inner.slice(0, 30).map(element => h('li', {}, go(element))))));
+        if (this.#can('form', thing)) {
+            const forms = this.#model.forms[thing.forms].map(form => [form.id, form.name]);
+            // The icon of a pack, or several tags: what is written, until another is chosen.
+            if (!forms.some(([id]) => id === thing.form)) forms.unshift([thing.form, thing.form || 'None']);
+            const select = h('select', { 'data-key': 'form', onchange: () => this.#send({ op: 'kind', id: thing.id, kind: select.value }) }, options(forms, thing.form));
+            nodes.push(field(formWords[this.#model.type] ?? 'Kind', select));
+        }
         const link = this.#linkOf(thing);
         if (link) nodes.push(...this.#linkRows(link));
         else if (this.#can('connect', thing)) nodes.push(...this.#connectRows(thing));

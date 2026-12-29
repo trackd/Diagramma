@@ -17,6 +17,7 @@ Click a part to select it. Its text and what you can do with it are in the panel
 | Add | The shapes on the left; in a chart, tree or plan the **+** adds one after the selection | `N`; `Tab` adds one that is connected, or after the selection. In a tree, a board or a plan: `Tab` in the selection, `Enter` beside it |
 | Move, in a chart, tree or plan | Drag the selected part to another beside it, or use the arrows | `Alt` with the up or down arrow |
 | Put in another, in 13 types | Drag it there: a line or a frame shows where it lands. Or **Move into** in the panel | `Alt` with the left or right arrow |
+| Change the shape, icon or kind, in 16 types | The first button above the selection, or the list in the panel | In the panel |
 | Connect, in the types with boxes and links | Drag from the edge of a box | `C` |
 
 What goes into what: topics, entries, parts and causes into each other (mindmap, tree view, treemap, Ishikawa), cards into columns (Kanban), events into periods
@@ -70,6 +71,11 @@ Architecture, block, requirement, C4, use case, agent flow, event model, Wardley
 and drag from one of the round handles to another element. The panel has the link's kind and its text, and turns it around. Let go beside every element
 to add a new one that is linked already; in a Cynefin diagram a link has to end at another domain. By keyboard, Tab adds a linked element, and C goes to
 **Connect to** in the panel.
+
+What an element is changes without writing it anew: the shape of a flowchart node, a block, an agent flow step or a mindmap topic, the icon of an
+architecture service or group, the macro of a C4 element or boundary, the kind of a requirement or an event model frame, bars or a line in an XY chart, the
+state of a Gantt task (active, done, critical, milestone) and the type of a Git commit. Participants, classes and states have kinds too. What would lose
+something is refused with the reason: a C4 container with a technology becomes no system until that is taken out.
 
 ### Change numbers and dates
 

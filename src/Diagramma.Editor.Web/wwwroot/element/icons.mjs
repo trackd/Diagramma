@@ -74,18 +74,18 @@ const other = {
 // What the bar offers for the other types: the name of a shape above, or a picture of its own.
 const requirement = 'M4 2h20v14H4zM4 6h20M7 9.500h14M7 12.500h9', frame = 'M3 2h22v14H3zM3 6h22', branch = 'M3 13h22', domains = `${box}M14 3v12M3 9h22`, section = 'M3 3h22M3 7h12v3.500H3zM3 13h18';
 const things = {
-    architecture: { service: 'M6 2h16v14H6zM6 9h16M9 5.500h.01M9 12.500h.01M12 5.500h7M12 12.500h7', disk: 'M5 3h18v12H5zM14 5.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM14 9h.01', internet: 'M14 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM7 9h14M14 2c-4.500 4-4.500 10 0 14M14 2c4.500 4 4.500 10 0 14', junction: 'M4 9h20M14 3v12M14 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' },
+    architecture: { server: 'M6 2h16v14H6zM6 9h16M9 5.500h.01M9 12.500h.01M12 5.500h7M12 12.500h7', service: 'M6 2h16v14H6zM6 9h16M9 5.500h.01M9 12.500h.01M12 5.500h7M12 12.500h7', disk: 'M5 3h18v12H5zM14 5.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM14 9h.01', internet: 'M14 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM7 9h14M14 2c-4.500 4-4.500 10 0 14M14 2c4.500 4 4.500 10 0 14', junction: 'M4 9h20M14 3v12M14 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' },
     block: { block: 'rect', space: 'M3 6V3h4M21 3h4v3M25 12v3h-4M7 15H3v-3' },
     requirement: Object.fromEntries(['requirement', 'functionalRequirement', 'interfaceRequirement', 'performanceRequirement', 'physicalRequirement', 'designConstraint'].map(kind => [kind, requirement])),
-    c4: { System: 'rounded', System_Ext: 'rounded', SystemDb: 'cylinder', ContainerDb: 'cylinder', SystemQueue: 'queue', ContainerQueue: 'queue', Container: frame, Component: 'M7 3h18v12H7zM4 5.500h6V8H4zM4 10h6v2.500H4z', Person_Ext: 'person', Boundary: 'group', System_Boundary: 'group', Enterprise_Boundary: 'group' },
+    c4: { System: 'rounded', System_Ext: 'rounded', SystemDb: 'cylinder', ContainerDb: 'cylinder', SystemQueue: 'queue', ContainerQueue: 'queue', Container: frame, Component: 'M7 3h18v12H7zM4 5.500h6V8H4zM4 10h6v2.500H4z', Person_Ext: 'person', Boundary: 'group', System_Boundary: 'group', Enterprise_Boundary: 'group', Container_Boundary: 'group', Deployment_Node: 'group', Node: 'group', Node_L: 'group', Node_R: 'group', ComponentDb: 'cylinder', ComponentQueue: 'queue' },
     usecase: { usecase: 'ellipse', boundary: 'group' },
-    agentflow: { input: 'leanright', action: 'rect', tool: 'subroutine', decision: 'diamond', flow: 'group' },
+    agentflow: { task: 'rounded', refdoc: 'lin-doc', input: 'leanright', action: 'hexagon', tool: 'subroutine', decision: 'diamond', flow: 'group' },
     eventmodeling: { ui: 'browser', cmd: 'rect', evt: 'rounded', rmo: 'document', pcr: 'hexagon' },
     wardley: { component: 'M14 5.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z', anchor: 'text' },
     sankey: { node: 'M3 2h4v14H3zM7 4c9 0 9 6 18 6M7 13c9 0 9 1.500 18 1.500' },
     cynefin: { item: 'text', complex: domains, complicated: domains, clear: domains, chaotic: domains, confusion: domains },
-    git: { commit: 'M2 9h8M18 9h8M14 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', branch: `${branch}M7 13c5 0 4-8 9-8h9`, checkout: 'M4 9h18M17 4l5 5-5 5', merge: `${branch}M3 5h8c6 0 5 8 10 8` },
-    gantt: { task: 'M4 6h20v6H4z', milestone: 'choicesmall', section },
+    git: { NORMAL: 'circle', REVERSE: 'crosscirc', HIGHLIGHT: 'rect', commit: 'M2 9h8M18 9h8M14 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', branch: `${branch}M7 13c5 0 4-8 9-8h9`, checkout: 'M4 9h18M17 4l5 5-5 5', merge: `${branch}M3 5h8c6 0 5 8 10 8` },
+    gantt: { task: 'M4 6h20v6H4z', active: 'M4 6h20v6H4zM8 12l6-6M14 12l6-6', done: 'M4 6h20v6H4zM10 9l3 2 5-4', crit: 'M4 6h20v6H4zM14 7v2.500M14 11h.01', vert: 'M14 2v14', milestone: 'choicesmall', section },
     mindmap: { topic: 'rect', root: 'doublecircle' },
     kanban: { card: 'rounded', column: 'M8 2h12v14H8zM10.500 5h7M10.500 8.500h7' },
     timeline: { period: 'M3 12h22M14 12v3M9 3h10v6H9z', event: 'rounded', section }, journey: { task: 'rect', section },
@@ -98,7 +98,7 @@ const things = {
 };
 
 export function shapePicture(kind, type = '') {
-    const key = String(kind).toLowerCase(), node = svg(28, 18), own = things[type]?.[kind];
+    const key = String(kind).toLowerCase(), node = svg(28, 18), own = things[type]?.[kind] ?? things[type]?.[String(kind).replace('_Ext', '')];
     node.append(path(shapes[own] ?? own ?? shapes[other[key]] ?? shapes[key] ?? shapes.rect, { 'stroke-width': 1.3, ...(key === 'start' || key === 'sm-circ' || key === 'fork' || key === 'join' ? { fill: 'currentColor' } : {}) }));
     return node;
 }

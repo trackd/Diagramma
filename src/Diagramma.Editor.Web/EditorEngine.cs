@@ -110,6 +110,7 @@ public sealed partial class EditorEngine : IDisposable {
         json.Text("theme", model.Theme);
         json.Text("look", model.Look);
         json.Text("layout", model.LayoutEngine);
+        _forms.Clear();
         Write(json, "groups", model.Groups);
         Write(json, "elements", model.Elements);
         json.StartArray("links");
@@ -137,6 +138,11 @@ public sealed partial class EditorEngine : IDisposable {
             json.EndArray();
         }
         json.EndObject();
+        // What an element can become, in the lists that `forms` of each element counts.
+        json.StartArray("forms");
+        foreach (IReadOnlyList<DiagramKind> forms in _forms)
+            Write(json, null, forms);
+        json.EndArray();
         Write(json, "kinds", model.ElementKinds);
         Write(json, "linkKinds", model.LinkKinds);
         return json.Finish();
@@ -155,7 +161,10 @@ public sealed partial class EditorEngine : IDisposable {
         return _editor.Read(source);
     }
 
-    private static void Write(JsonOutput json, string name, IReadOnlyList<DiagramElement> elements) {
+    // The few lists of forms that the elements of one model share.
+    private readonly List<IReadOnlyList<DiagramKind>> _forms = [];
+
+    private void Write(JsonOutput json, string name, IReadOnlyList<DiagramElement> elements) {
         json.StartArray(name);
         foreach (DiagramElement element in elements) {
             json.StartObject();
@@ -170,6 +179,15 @@ public sealed partial class EditorEngine : IDisposable {
             json.Span("labelSpan", element.LabelSpan);
             if (element.Actions != DiagramElementActions.None)
                 json.Number("actions", (int)element.Actions);
+            if (element.Form is not null) {
+                int at = _forms.IndexOf(element.Forms);
+                if (at < 0) {
+                    at = _forms.Count;
+                    _forms.Add(element.Forms);
+                }
+                json.Text("form", element.Form);
+                json.Number("forms", at);
+            }
             if (element.Values.Count > 0) {
                 json.StartArray("values");
                 foreach (DiagramValue value in element.Values) {
@@ -192,8 +210,11 @@ public sealed partial class EditorEngine : IDisposable {
         json.EndArray();
     }
 
-    private static void Write(JsonOutput json, string name, IReadOnlyList<DiagramKind> kinds) {
-        json.StartArray(name);
+    private static void Write(JsonOutput json, string? name, IReadOnlyList<DiagramKind> kinds) {
+        if (name is null)
+            json.StartArray();
+        else
+            json.StartArray(name);
         foreach (DiagramKind kind in kinds) {
             json.StartObject();
             json.Text("id", kind.Id);

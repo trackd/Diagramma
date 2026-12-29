@@ -461,6 +461,40 @@ it('an empty drawing says how to begin, and the bar begins it', async () => {
     }
 });
 
+/** What each type's elements can become: the words that find one, the name in the menu, what is written, and a second one from the panel. */
+const forms = {
+    block: ['block-beta\n  a["Ants"] b["Bees"]\n', 'Ants', 'Database', 'a[("Ants")]', 'circle', 'a(("Ants"))'],
+    architecture: ['architecture-beta\n  service a(server)[Ants]\n  service b(server)[Bees]\n', 'Ants', 'Disk', 'a(disk)[Ants]', 'cloud', 'a(cloud)[Ants]'],
+    requirement: ['requirementDiagram\n  requirement Ants {\n    id: 1\n  }\n', 'Ants', 'Design constraint', 'designConstraint Ants', 'functionalRequirement', 'functionalRequirement Ants'],
+    c4: ['C4Context\n  System(a, "Ants", "Dig")\n', 'Ants', 'Container', 'Container(a, "Ants", "", "Dig")', 'Person', 'Person(a, "Ants", "Dig")'],
+    agentflow: ['agentflow-beta\n  a["Ants"]@{ shape: input } --> b["Bees"]\n', 'Ants', 'Tool', '{ shape: tool }', 'decision', '{ shape: decision }'],
+    eventmodeling: ['eventmodeling\n  tf 01 ui Ants\n  tf 02 cmd Bees\n', 'Bees', 'Event', 'tf 02 evt Bees', 'rmo', 'tf 02 rmo Bees'],
+    mindmap: ['mindmap\n  root((Farm))\n    Ants\n', 'Ants', 'Cloud', ')Ants(', 'hex', '{{Ants}}'],
+    gantt: ['gantt\n  Ants :2026-01-01, 9d\n', 'Ants', 'Critical', 'Ants :crit, 2026-01-01, 9d', 'done', 'Ants :done, 2026-01-01, 9d'],
+    git: ['gitGraph\n  commit id: "Ants"\n  commit id: "Bees"\n', 'Ants', 'Highlight', '"Ants" type: HIGHLIGHT', 'REVERSE', '"Ants" type: REVERSE'],
+    xychart: ['xychart-beta\n  x-axis [Jan, Feb]\n  bar "Ants" [12, 18]\n', 'Ants', 'Line', 'line "Ants"', 'bar', 'bar "Ants"'],
+};
+for (const [type, [source, label, name, written, second, after]] of Object.entries(forms)) {
+    it(`${type}: what an element is changes from its menu and in the panel`, async () => {
+        const at = await site.open({ source }), { page } = at;
+        await page.evaluate(label => { const s = inside.getElementById('source'); s.focus(); const p = s.value.indexOf(label); s.setSelectionRange(p + 1, p + 1); }, label);
+        await page.waitForSelector('#details [data-key=form]');
+        await page.locator('#tools button[title=Shape], #tools button[title=Icon], #tools button[title=Kind]').first().click();
+        await page.getByRole('menuitemradio', { name, exact: true }).click();
+        await page.waitForFunction(text => inside.getElementById('source').value.includes(text), written);
+        await at.drawn();
+        await page.locator('#details [data-key=form]').selectOption(second);
+        await page.waitForFunction(text => inside.getElementById('source').value.includes(text), after);
+        await at.drawn();
+        await page.focus('#stage');
+        await page.keyboard.press('Control+z');
+        await page.keyboard.press('Control+z');
+        await at.drawn();
+        assert.equal(await at.source(), source);
+        await at.close();
+    });
+}
+
 // ---- Values: fields, the table, and what is dragged in the drawing ----
 
 /** What each type's drag is of: the words that find the statement, the edge, the way, and what the drag changes. `near` is how far from the pointer the edge may stop. */

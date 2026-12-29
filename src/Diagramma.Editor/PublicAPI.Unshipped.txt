@@ -12,6 +12,8 @@ Diagramma.Editor.DiagramEditor.WriteCSharp(string! source) -> Diagramma.Editor.C
 Diagramma.Editor.DiagramElement
 Diagramma.Editor.DiagramElement.Actions.get -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElement.Group.get -> string?
+Diagramma.Editor.DiagramElement.Form.get -> string?
+Diagramma.Editor.DiagramElement.Forms.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Editor.DiagramKind!>!
 Diagramma.Editor.DiagramElement.Homes.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Diagramma.Editor.DiagramElement.Id.get -> string!
 Diagramma.Editor.DiagramElement.Kind.get -> string!
@@ -23,6 +25,7 @@ Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.AddInside = 64 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.MoveInto = 128 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.AddAfter = 4 -> Diagramma.Editor.DiagramElementActions
+Diagramma.Editor.DiagramElementActions.ChangeKind = 256 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.Connect = 32 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.Delete = 2 -> Diagramma.Editor.DiagramElementActions
 Diagramma.Editor.DiagramElementActions.MoveDown = 16 -> Diagramma.Editor.DiagramElementActions
