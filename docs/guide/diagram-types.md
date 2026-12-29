@@ -52,7 +52,8 @@ Diagramma is meant to say the same as Mermaid 13. In these places it does someth
 - **Charts leave out what would overlap.** An axis keeps all its marks, but a number that would run into the next one isn't
   written. A pie chart does the same with its percentages.
 - **Packet:** a text that is too long for its field is written in full below the drawing, with a number that points to it.
-- **Sankey:** a column with many texts makes the drawing taller.
+- **Sankey:** a column with many texts makes the drawing taller. Names can be written in any language, such as `Göteborg` or
+  `東京`. Mermaid 13 refuses them, so you get a warning that other Mermaid tools won't draw the diagram.
 - **Gantt:** times are clock times and don't depend on the time zone of the computer. If tasks wait for each other in a circle,
   you get an error and no chart. A task without a length is shown as a diamond.
 - **Misspelled first lines are errors.** `kanban-beta` or `erDiagram-` is refused, where Mermaid reads the rest as content.

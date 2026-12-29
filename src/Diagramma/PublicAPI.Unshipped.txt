@@ -2865,6 +2865,7 @@ Diagramma.Mermaid.Syntax.DiagnosticCode.MultilineString = 286 -> Diagramma.Merma
 Diagramma.Mermaid.Syntax.DiagnosticCode.NestedLink = 375 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.NestingTooDeep = 311 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.None = 0 -> Diagramma.Mermaid.Syntax.DiagnosticCode
+Diagramma.Mermaid.Syntax.DiagnosticCode.NotInMermaid = 377 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.NotRendered = 307 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.PlotBeforeAxis = 325 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.RasterTooLarge = 370 -> Diagramma.Mermaid.Syntax.DiagnosticCode

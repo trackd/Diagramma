@@ -600,6 +600,11 @@
           "mermaid": "reads such a value as no value: a treemap leaf is drawn with no area and no label, a section past the range loses its total, and a radar point is drawn at the rim"
         },
         {
+          "output": "sankey name with a letter or sign outside English",
+          "ruling": "`Göteborg,b,1` and `Review,Ready 東京,8` are drawn, quoted or not, with one warning, `NotInMermaid` (MD377), at the first such name: the meaning is plain, and the warning says that other Mermaid tools will refuse the diagram. A tab, a control character, an entity code and a value in other digits stay errors, with a message that says so.",
+          "mermaid": "takes printable ASCII only, also in quotes, and refuses the diagram at the first other character"
+        },
+        {
           "output": "ZenUML call left open before a message",
           "ruling": "`Api.run(` at the end of a line, followed by `A->B: caption`, is refused at the `(`: the next line is a message of its own and keeps its caption. `Api.run(1,`, `A.y(]` and `if(x {` before a line break are refused at the `(` in the same way.",
           "mermaid": "draws it with a `ZENUML_INCOMPLETE` warning, but reads the caption of the next message as a call of its own, so the message loses its text and a self-call appears; for `if(x {` it reports the stray `}` lines later"

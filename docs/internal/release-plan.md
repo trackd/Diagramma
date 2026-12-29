@@ -69,7 +69,7 @@ layout. A narrow host that shrinks text is the host's decision.
       (2026-12-29).
 - [x] A review of the public API, before anything is published (owner, 2026-12-29): what is public at all, the entry points, names and shapes, and
       what could not be changed later. Read and decided ([review](reviews/public-api-review-2026-12-29.md)); every MUST and SHOULD is done.
-- [ ] `main` becomes one single commit (owner, 2026-12-29), and `lane/math` is put on it without the old history.
+- [x] `main` becomes one single commit (owner, 2026-12-29), and `lane/math` is put on it without the old history.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on
       GitHub while the repository is private (owner), so it will likely lapse on 2027-01-05. Once public: start it again on nuget.org's
       Trusted Publishing page, then run the workflow with `check`, which publishes nothing, or go straight to `publish`.

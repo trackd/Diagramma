@@ -21,7 +21,7 @@
  "radar":{"cases":129,"line":129,"column":129,"lines":[],"columns":[]},
  "railroad":{"cases":205,"line":205,"column":205,"lines":[],"columns":[]},
  "requirement":{"cases":92,"line":92,"column":92,"lines":[],"columns":[]},
- "sankey":{"cases":65,"line":65,"column":65,"lines":[],"columns":[]},
+ "sankey":{"cases":60,"line":60,"column":59,"lines":[],"columns":["sankey-cases/sankey-cases/characters-run"]},
  "sequence":{"cases":26,"line":26,"column":26,"lines":[],"columns":[]},
  "state":{"cases":16,"line":16,"column":16,"lines":[],"columns":[]},
  "timeline":{"cases":28,"line":28,"column":28,"lines":[],"columns":[]},

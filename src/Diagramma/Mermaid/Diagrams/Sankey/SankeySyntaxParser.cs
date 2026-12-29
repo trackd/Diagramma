@@ -10,7 +10,8 @@ namespace Diagramma.Mermaid.Diagrams.Sankey;
 /// record = field COMMA field COMMA field
 /// field  = DQUOTE ESCAPED_TEXT DQUOTE | NON_ESCAPED_TEXT
 /// </code>
-/// Fields are printable ASCII: any other character (a tab, a non-ASCII letter, an entity) is an error. Names are their fields
+/// Mermaid's fields are printable ASCII. A name also takes the letters, marks and symbols of every other script here, with a
+/// warning at the first, as its meaning is plain; a tab, a control character or an entity is an error, as there. Names are their fields
 /// trimmed; a value is JavaScript's <c>parseFloat</c> of its field, and one that is not a number, negative or infinite counts as
 /// 0 with a warning. A cycle of links is an error. A malformed row reports one diagnostic; parsing resumes at the next line.
 /// </summary>
@@ -22,6 +23,10 @@ internal ref struct SankeySyntaxParser {
     private readonly record struct Token(Kind Kind, int Start, int End);
 
     private readonly record struct Field(int Start, int End, bool Quoted);
+
+    /// <summary>What Mermaid 13's fields hold, and the line breaks of a quoted one.</summary>
+    private static readonly SearchValues<char> s_ascii =
+        SearchValues.Create("\n\r !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~");
 
     private readonly ReadOnlySpan<char> _source;
     private readonly MermaidDocument _document;
@@ -35,6 +40,8 @@ internal ref struct SankeySyntaxParser {
     private Token _token;
     private int _diagram;
     private int _nodes;
+    /// <summary>The warning that Mermaid 13 refuses a character of this source was given.</summary>
+    private bool _foreign;
 
     private SankeySyntaxParser(MermaidDocument document, JisonText jison) {
         _source = document.SourceText;
@@ -68,14 +75,37 @@ internal ref struct SankeySyntaxParser {
 
     // ----- lexer ------------------------------------------------------------------------------------------------------------
 
-    /// <summary><c>{TEXTDATA}</c>: printable ASCII but <c>"</c> and <c>,</c>.</summary>
-    private static bool IsTextData(char c) => c is >= ' ' and <= '~' and not '"' and not ',';
+    /// <summary><c>{TEXTDATA}</c>, printable ASCII but <c>"</c> and <c>,</c>, or a character of another script.</summary>
+    private readonly bool IsTextData(int i) => _text[i] switch {
+        '"' or ',' => false,
+        >= ' ' and <= '~' => true,
+        > '~' => IsForeign(i),
+        _ => false,
+    };
 
-    /// <summary>A character no rule consumes: outside printable ASCII and not a line break.</summary>
-    private static bool IsStall(char c) => c is < ' ' or > '~' && c != '\n';
+    /// <summary>
+    /// A letter, mark, sign or blank outside ASCII, written as itself: not a control character, a line separator, half a pair or a
+    /// part of an entity, which the source writes with other characters.
+    /// </summary>
+    private readonly bool IsForeign(int i) {
+        char c = _text[i];
+        if (_source[_jison.Span(i, i + 1, _source.Length).Start] != c)
+            return false;
+        if (char.IsSurrogate(c)) {
+            return char.IsHighSurrogate(c)
+                ? i + 1 < _n && char.IsLowSurrogate(_text[i + 1])
+                : i > 0 && char.IsHighSurrogate(_text[i - 1]);
+        }
+        // The joiners shape Persian and Indic words and hold an emoji together.
+        return c is '\u200C' or '\u200D' || char.GetUnicodeCategory(c) is not (UnicodeCategory.Control or UnicodeCategory.Format
+            or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned);
+    }
+
+    /// <summary>A character no rule consumes: neither a field's nor a mark of the grammar.</summary>
+    private readonly bool IsStall(int i) => _text[i] is not ('\n' or '"' or ',') && !IsTextData(i);
 
     private readonly int Scan(int i, bool text) {
-        while (i < _n && (text ? IsTextData(_text[i]) : IsStall(_text[i])))
+        while (i < _n && (text ? IsTextData(i) : IsStall(i)))
             i++;
         return i;
     }
@@ -111,7 +141,7 @@ internal ref struct SankeySyntaxParser {
                         break;
                     end += 2;
                 }
-                else if (IsTextData(e) || e is ',' or '\n')
+                else if (e is ',' or '\n' || IsTextData(end))
                     end++;
                 else
                     break;
@@ -149,7 +179,22 @@ internal ref struct SankeySyntaxParser {
 
     // ----- grammar ----------------------------------------------------------------------------------------------------------
 
-    private readonly void Fail(DiagnosticCode code) => _document.Error(Span(_token.Start, Math.Max(_token.End, _token.Start)), code);
+    private readonly void Fail(DiagnosticCode code) {
+        SourceSpan span = Span(_token.Start, Math.Max(_token.End, _token.Start));
+        if (code == DiagnosticCode.InvalidLink && _token.Kind == Kind.Error)
+            _document.Report(DiagnosticSeverity.Error, span, code, "A sankey name takes no tab, control character or entity code; write the character itself.", default);
+        else
+            _document.Error(span, code);
+    }
+
+    /// <summary>Warns once, at the first name with a character that Mermaid 13's sankey refuses.</summary>
+    private void WarnForeign(SourceSpan name) {
+        if (_foreign || !_document.Text(name).ContainsAnyExcept(s_ascii))
+            return;
+        _foreign = true;
+        _document.Report(DiagnosticSeverity.Warning, name, DiagnosticCode.NotInMermaid,
+            "Mermaid 13 refuses this name: its sankey takes only plain English letters, digits and signs. Other Mermaid tools will not draw this diagram.", default);
+    }
 
     private void Run() {
         Advance();
@@ -196,6 +241,12 @@ internal ref struct SankeySyntaxParser {
         }
         int end = value.Quoted ? value.End + 1 : value.End;
         SourceSpan number = Trimmed(value.Start, value.End);
+        int foreign = _text[value.Start..value.End].IndexOfAnyExcept(s_ascii);
+        if (foreign >= 0 && _document.Text(number).ContainsAnyExcept(s_ascii)) {
+            _document.Report(DiagnosticSeverity.Error, Span(value.Start + foreign, value.Start + foreign + 1), DiagnosticCode.InvalidLink,
+                "A sankey value is a number in the digits 0 to 9.", default);
+            return false;
+        }
         double read = Number(_document.Text(number), out bool trailing);
         if (!(read >= 0) || double.IsPositiveInfinity(read)) {
             _document.Report(DiagnosticSeverity.Warning, number, DiagnosticCode.SankeyInvalidValue);
@@ -204,6 +255,8 @@ internal ref struct SankeySyntaxParser {
         else if (trailing)
             _document.Report(DiagnosticSeverity.Warning, number, DiagnosticCode.SankeyValueTrailingText);
         SourceSpan source = Trimmed(from.Start, from.End), target = Trimmed(to.Start, to.End);
+        WarnForeign(source);
+        WarnForeign(target);
         var data = new SankeyLinkData {
             Source = new() { Row = Mention(source, from.Quoted), Name = source },
             Target = new() { Row = Mention(target, to.Quoted), Name = target },

@@ -90,4 +90,45 @@ public sealed class SankeyRecoveryTests {
         }
         Assert.Equal(1, count);
     }
+
+    [Theory]
+    [InlineData("Review,Ready 東京,8", "Ready 東京")]
+    [InlineData("Göteborg,b,1", "Göteborg")]
+    [InlineData("\"Göteborg, city\",b,1", "Göteborg, city")]
+    [InlineData("a,Москва – север,1", "Москва – север")]
+    [InlineData("a,שלום עולם,1", "שלום עולם")]
+    [InlineData("a,می\u200Cخواهم,1", "می\u200Cخواهم")]
+    [InlineData("a,😀 👩\u200D💻,1", "😀 👩\u200D💻")]
+    public void Name_InAnyScriptIsDrawnWithAWarning(string record, string name) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse("sankey\n" + record + "\nx,Ålesund,1");
+        Diagnostic warning = Assert.Single(document.Diagnostics.ToArray());
+        Assert.Equal((DiagnosticSeverity.Warning, DiagnosticCode.NotInMermaid), (warning.Severity, warning.Code));
+        Assert.Contains("Mermaid 13 refuses this name", warning.Message, StringComparison.Ordinal);
+        Assert.Equal(name, document.Text(warning.Span).ToString());
+        List<string> names = [];
+        foreach (var link in document.Descendants<SankeyLink>()) {
+            names.Add(link.From.Name.ToString());
+            names.Add(link.To.Name.ToString());
+        }
+        Assert.Contains(name, names);
+        Assert.Contains("Ålesund", names);
+        string svg = MermaidDiagram.ToSvg("sankey\n" + record + "\nx,Ålesund,1");
+        Assert.Contains("Ålesund", svg, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("a\tb,c,1", "a sankey name takes no tab")]
+    [InlineData("a\u0085b,c,1", "a sankey name takes no tab")]
+    [InlineData("a{half a pair},c,1", "a sankey name takes no tab")]
+    [InlineData("a#9829;b,c,1", "a sankey name takes no tab")]
+    [InlineData("a,b,1é", "digits 0 to 9")]
+    [InlineData("a,b,１", "digits 0 to 9")]
+    public void Field_WithWhatIsNoNameOrNumberIsRefusedAndSaysWhy(string record, string message) {
+        using var context = new MermaidParserContext();
+        var document = context.Parse("sankey\n" + record.Replace("{half a pair}", "\uD83D", StringComparison.Ordinal) + "\nx,y,1");
+        Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
+        Assert.Equal((DiagnosticSeverity.Error, DiagnosticCode.InvalidLink), (error.Severity, error.Code));
+        Assert.Contains(message, error.Message, StringComparison.OrdinalIgnoreCase);
+    }
 }

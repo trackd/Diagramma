@@ -467,7 +467,12 @@ public enum DiagnosticCode : ushort {
     /// link opens as one without a target does (Mermaid 13's <c>LINK_TARGET_DROPPED</c>).
     /// </summary>
     LinkTargetDropped = 376,
-    // 377-389 stay reserved.
+    /// <summary>
+    /// A warning: Mermaid 13 refuses this, though its meaning is plain, so the diagram is drawn here and other Mermaid tools refuse it,
+    /// such as a sankey name with a letter outside English.
+    /// </summary>
+    NotInMermaid = 377,
+    // 378-389 stay reserved.
     /// <summary>
     /// A warning: a <c>style</c>, <c>classDef</c> or <c>linkStyle</c> names a property that is not supported, so the declaration is
     /// ignored; the rest of the statement is drawn (Mermaid 13's <c>STYLE_PROPERTY_DROPPED</c>).
@@ -654,6 +659,7 @@ internal static class DiagnosticMessages {
         DiagnosticCode.ThemeVariableDropped => "The theme variable's value is not allowed and was dropped.",
         DiagnosticCode.ArchitectureSettingsIgnored => "Ignored architecture settings that Mermaid 13 reads nowhere.",
         DiagnosticCode.UrlRefused => "The image was removed: only http, https, relative and data:image (png, jpeg, gif, webp) sources are allowed.",
+        DiagnosticCode.NotInMermaid => "Mermaid 13 refuses this; other Mermaid tools will not draw this diagram.",
         DiagnosticCode.LinkTargetDropped => "Link target was dropped: use _self, _blank, _parent or _top.",
         DiagnosticCode.NestedLink => "Inline label link was flattened inside an enclosing node link.",
         DiagnosticCode.CallbackIgnored => "`click … callback` and `call` run nothing by themselves; the program that draws the diagram gets them if its security settings allow it.",

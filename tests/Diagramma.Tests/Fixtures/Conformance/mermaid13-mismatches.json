@@ -5,6 +5,11 @@
  {"id":"flowchart-v12-specs/v12-specs/parser/flow-style.spec.js#8","module":"flowchart","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
  {"id":"flowchart-v12-specs/v12-specs/parser/flow-style.spec.js#15","module":"flowchart","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
  {"id":"radar-cases/radar-cases/parser-huge-number","module":"radar","kind":"no-scene","diagramma":[]},
+ {"id":"sankey-cases/sankey-cases/characters-non-ascii","module":"sankey","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
+ {"id":"sankey-cases/sankey-cases/characters-non-ascii-quoted","module":"sankey","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
+ {"id":"sankey-cases/sankey-cases/characters-non-ascii-target","module":"sankey","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
+ {"id":"sankey-cases/sankey-cases/characters-nbsp","module":"sankey","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
+ {"id":"sankey-cases/sankey-cases/characters-emoji","module":"sankey","kind":"accepts-invalid","diagramma":[],"mermaid":"SYNTAX"},
  {"id":"treemap-cases/treemap-cases/layout-huge-value","module":"treemap","kind":"no-scene","diagramma":[]},
  {"id":"treemap-cases/treemap-cases/layout-overflow","module":"treemap","kind":"no-scene","diagramma":[]}
 ]}

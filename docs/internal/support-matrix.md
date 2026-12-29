@@ -45,7 +45,7 @@ Reference: `mermaid@13.0.0` (4a8460282dc6).
 | quadrant | A | 54 | 54 / 0 / 0 / 0 | 54 / 0 / 0 / 0 | 194 (101) | · | · | · | · |
 | radar | A | 43 | 43 / 0 / 0 / 0 | 43 / 0 / 0 / 0 | 317 (188) | · | · | 1 | · |
 | requirement | A | 68 | 68 / 0 / 0 / 0 | 68 / 0 / 0 / 0 | 254 (162) | · | · | · | · |
-| sankey | A | 20 | 20 / 0 / 0 / 0 | 20 / 0 / 0 / 0 | 146 (81) | · | · | · | · |
+| sankey | A | 20 | 20 / 0 / 0 / 0 | 20 / 0 / 0 / 0 | 146 (81) | · | 5 | · | · |
 | sequence | A | 120 | 120 / 0 / 0 / 0 | 120 / 0 / 0 / 0 | 251 (225) | · | · | · | · |
 | state | A | 69 | 69 / 0 / 0 / 0 | 69 / 0 / 0 / 0 | 158 (142) | · | · | · | · |
 | timeline | A | 47 | 47 / 0 / 0 / 0 | 47 / 0 / 0 / 0 | 129 (101) | · | · | · | · |
@@ -63,7 +63,7 @@ Reference: `mermaid@13.0.0` (4a8460282dc6).
 | venn | B | 32 | 32 / 0 / 0 / 0 | 32 / 0 / 0 / 0 | 254 (130) | · | · | · | · |
 | wardley | B | 52 | 52 / 0 / 0 / 0 | 52 / 0 / 0 / 0 | 224 (95) | · | · | · | · |
 | zenuml | B | 35 | 35 / 0 / 0 / 0 | 35 / 0 / 0 / 0 | — | · | · | · | · |
-| **all** | | 2026 | 2020 / 0 / 0 / 0 | 2015 / 0 / 0 / 0 | 8022 (5457) | 0 | 5 | 3 | 0 |
+| **all** | | 2026 | 2020 / 0 / 0 / 0 | 2015 / 0 / 0 / 0 | 8022 (5457) | 0 | 10 | 3 | 0 |
 
 ## Missing
 
@@ -261,6 +261,7 @@ Accepted input:
 | header with a glued suffix | `kanban-beta`, `kanban:`, `timeline-beta`, `erDiagram-` and the like are refused with `ExpectedHeader`: the header is a typo, and reading it as Mermaid does would put content in the diagram that nobody wrote. | stops the keyword at the suffix and reads the rest of the header line as content: `kanban-beta` adds a column named `-beta` |
 | text length | A text of any length is read, and SVG and PNG draw it. The cell path lays out up to 50,000 characters, Mermaid's own limit; its other limits for untrusted input are on the drawing (see Terminal text) and on the counts (see Size limits), so a long text with many comments still draws. | refuses a text over `maxTextSize` (50,000 characters by default), a limit the page or app sets |
 | numbers past the double range | A radar or treemap value, or a treemap section's total, beyond the largest double is refused with `InvalidValue` at its line: it has no place on the scale, and the drawing would not show the value written. | reads such a value as no value: a treemap leaf is drawn with no area and no label, a section past the range loses its total, and a radar point is drawn at the rim |
+| sankey name with a letter or sign outside English | `Göteborg,b,1` and `Review,Ready 東京,8` are drawn, quoted or not, with one warning, `NotInMermaid` (MD377), at the first such name: the meaning is plain, and the warning says that other Mermaid tools will refuse the diagram. A tab, a control character, an entity code and a value in other digits stay errors, with a message that says so. | takes printable ASCII only, also in quotes, and refuses the diagram at the first other character |
 | ZenUML call left open before a message | `Api.run(` at the end of a line, followed by `A->B: caption`, is refused at the `(`: the next line is a message of its own and keeps its caption. `Api.run(1,`, `A.y(]` and `if(x {` before a line break are refused at the `(` in the same way. | draws it with a `ZENUML_INCOMPLETE` warning, but reads the caption of the next message as a call of its own, so the message loses its text and a self-call appears; for `if(x {` it reports the stray `}` lines later |
 | ZenUML `<<` never closed | The error is at the `<<` that is never closed. | reports it where the text or the line ends, as a missing participant name |
 | ZenUML statement after a fragment header on its line | `if(ready) Api.read()` or `loop(x) Api.read()` is refused at the statement, with advice to put it in `{ }` or on its own line: written there, it reads as the body of the fragment, and drawing it outside an empty frame would show a different flow. A quoted or backtick argument in such a condition (`if('a) b', c)`) is therefore refused at `b`, where Mermaid fails later, at the stray quote. | draws an empty frame with a `ZENUML_INCOMPLETE` warning and the statement after it, outside the frame |
