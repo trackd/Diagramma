@@ -86,15 +86,19 @@ export class DrawingView extends EventTarget {
     /** The whole drawing in the pane. */
     get bounds() { return { x: this.#x, y: this.#y, w: this.#size.width * this.#zoom, h: this.#size.height * this.#zoom }; }
 
-    /** The largest filled path that lies in a part: its outline, the way from its own places to the drawing's, and its box. Null without one. */
+    /** The filled path that lies in a part and reaches most of its edges, the largest of those: its outline, the way from its own places to the drawing's, and its box. Null without one. */
     shapeIn(part) {
         const toScreen = this.#svg?.getScreenCTM(), back = toScreen?.inverse();
         let best = null, most = 0;
+        // Another slice can lie in the box of a slice and its row of the legend.
+        const edges = box => [box.x - part.x, box.y - part.y, box.x + box.w - part.x - part.w, box.y + box.h - part.y - part.h].filter(off => Math.abs(off) < 2).length;
         if (back) for (const shape of this.#svg.querySelectorAll('path')) {
             const matrix = shape.getScreenCTM();
             if (!matrix || getComputedStyle(shape).fill === 'none') continue;
             const box = between(back, shape.getBoundingClientRect());
-            if (box.w * box.h > most && holds(part, box)) { most = box.w * box.h; best = { d: shape.getAttribute('d'), to: back.multiply(matrix), box }; }
+            if (!holds(part, box)) continue;
+            const reach = edges(box) + 1 - 1 / (1 + box.w * box.h);
+            if (reach > most) { most = reach; best = { d: shape.getAttribute('d'), to: back.multiply(matrix), box, path: shape }; }
         }
         return best;
     }

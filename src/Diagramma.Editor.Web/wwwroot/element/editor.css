@@ -201,14 +201,24 @@ select:disabled { color: var(--muted); }
 .link-list { list-style: none; margin: 0; padding: 0; }
 .values { grid-column: 1 / -1; min-width: 0; margin-top: 14px; }
 .values summary { color: var(--muted); font-size: 12px; cursor: pointer; }
-.values-table { overflow-x: auto; }
 .values table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .values th { padding: 3px 4px 3px 0; font-weight: 400; text-align: left; }
 .values thead th { color: var(--muted); }
 .values td { padding: 1px 0 1px 4px; }
 .values tbody th { max-width: 110px; }
 .values .as-link { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
-.values td input { width: auto; min-width: 100%; min-height: 26px; padding: 2px 5px; font-size: 12px; }
+.values td input { width: 100%; min-width: 0; min-height: 26px; padding: 2px 5px; font-size: 12px; }
+/* More than fits beside the names: each statement is a block, its values under its name. */
+@container (width <= 760px) or (width > 1100px) {
+    .is-wide thead { display: none; }
+    .is-wide tr { display: flex; flex-wrap: wrap; align-items: end; gap: 3px 8px; padding: 5px 0; border-top: 1px solid var(--line); }
+    .is-wide tbody th { flex: 1 1 90px; min-width: 0; max-width: 100%; padding: 0; }
+    .is-wide .is-tall th { flex: 1 0 100%; }
+    .is-wide td { flex: 1 1 60px; min-width: 0; padding: 0; }
+    .is-wide td.is-long { flex-basis: 125px; }
+    .is-wide td:not([data-name]) { display: none; }
+    .is-wide td::before { content: attr(data-name); color: var(--muted); }
+}
 .values .is-selected th, .values .is-selected td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .row-end, .details .row { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .row-end { justify-content: flex-end; }

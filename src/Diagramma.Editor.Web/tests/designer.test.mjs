@@ -518,6 +518,8 @@ for (const [type, one] of Object.entries(drags)) {
         // Another drawing is there while the text is the old one.
         await page.waitForFunction(old => inside.querySelector('.drawing-holder').shadowRoot.innerHTML !== old, before);
         assert.equal(await at.source(), one.source);
+        // A statement that is only a number has it in the panel's first field.
+        if (/^\d/.test(one.id)) assert.equal(await page.locator('[data-key=label]').inputValue(), (await page.locator('.value-tag').textContent()).split(' ').at(-1));
         await page.keyboard.press('Escape');
         await page.mouse.up();
         assert.equal(await page.locator('.value-tag').count(), 0);
@@ -541,6 +543,40 @@ for (const [type, one] of Object.entries(drags)) {
         await at.close();
     });
 }
+
+it('the table of values fits its panel, wide and narrow', async () => {
+    for (const type of ['gantt', 'wardley', 'quadrant', 'xychart', 'sankey']) for (const width of [500, 1400]) {
+        const at = await site.open({ viewport: { width, height: 800 } }), { page } = at;
+        if (width === 500) await page.click('#tab-code');
+        await at.write(drags[type].source);
+        if (width === 500) await page.click('#tab-drawing');
+        await page.focus('#stage');
+        await page.keyboard.press('ArrowRight');
+        if (width === 500) await page.click('#tools [aria-label=More]');
+        await page.waitForSelector('.values-table input');
+        const over = await page.evaluate(() => { const table = inside.querySelector('.values-table'), { right } = table.getBoundingClientRect(); return table.scrollWidth > table.clientWidth ? 99 : [...table.querySelectorAll('input, th, td')].filter(n => n.getBoundingClientRect().right > right + 1).length; });
+        assert.equal(over, 0, `${type} at ${width}`);
+        await at.close();
+    }
+});
+
+it('a slice of a pie is taken by its row and by itself, and has its own outline, with values that are equal', async () => {
+    const at = await site.open({ source: 'pie\n  "Cats" : 8\n  "Dogs" : 8\n  "Fish" : 8\n' }), { page } = at;
+    const seen = new Set();
+    for (const name of ['Cats', 'Dogs', 'Fish']) {
+        await at.click(name);
+        await page.waitForFunction(name => inside.querySelector('[data-key=label]')?.value === name, name);
+        seen.add(await page.locator('.marks path.selected').getAttribute('d'));
+    }
+    assert.equal(seen.size, 3);
+    // Where the boxes of all three lie over each other.
+    for (const [name, turn] of [['Cats', 60], ['Dogs', 180], ['Fish', 300]]) {
+        const place = await page.evaluate(({ turn }) => { const box = [...inside.querySelector('.drawing-holder').shadowRoot.querySelectorAll('path')].map(p => p.getBoundingClientRect()).filter(b => b.width > 50), left = Math.min(...box.map(b => b.x)), top = Math.min(...box.map(b => b.y)), r = (Math.max(...box.map(b => b.bottom)) - top) / 2; return { x: left + r + r / 3 * Math.sin(turn * Math.PI / 180), y: top + r - r / 3 * Math.cos(turn * Math.PI / 180) }; }, { turn });
+        await page.mouse.click(place.x, place.y);
+        await page.waitForFunction(name => inside.querySelector('[data-key=label]')?.value === name, name);
+    }
+    await at.close();
+});
 
 it('a drag past where the edge can follow still changes the value', async () => {
     // The larger circle and the larger tile come first: both jump when they get to be that, and no value has its edge at the pointer.

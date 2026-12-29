@@ -245,8 +245,19 @@ export class Designer extends EventTarget {
 
     #thingAt(event, wanted = () => true) {
         const point = this.#view.fromEvent(event);
+        if (this.items && this.#model.type === 'pie') return this.#sliceAt(point);
         const part = this.#view.partAt(point, p => this.#thingOf.has(p) && wanted(this.#thingOf.get(p)));
         return part ? this.#thingOf.get(part) : null;
+    }
+
+    // The boxes of slices lie over each other: it is the slice itself that counts, or its row of the legend.
+    #sliceAt({ x, y }) {
+        for (const [thing, part] of this.#partOf) {
+            const shape = this.#shapes(part);
+            if (shape?.path.isPointInFill(new DOMPoint(x, y).matrixTransform(shape.to.inverse()))) return thing;
+        }
+        const row = this.#view.words().find(word => x > word.x - 24 && x < word.x + word.w && y > word.y && y < word.y + word.h);
+        return row ? this.#things().find(thing => row.text.startsWith(plain(thing.label))) ?? null : null;
     }
 
     #isOwn(target) { return target instanceof Element && target.closest('#tools, #handles, .rename, #empty') !== null; }
@@ -436,7 +447,9 @@ export class Designer extends EventTarget {
         drag.tag.style.left = `${Math.max(4, Math.min(drag.at.x + 14, this.#stage.clientWidth - drag.tag.offsetWidth - 4))}px`;
         drag.tag.style.top = `${Math.max(4, drag.at.y - 34)}px`;
         for (const value of drag.thing.values) {
-            for (const input of this.#details.querySelectorAll(`[data-key="value-${value.name}"], .is-selected [data-key$="-${value.name}"]`)) input.value = given[value.name] === undefined ? value.text : shown(value, given[value.name]);
+            // A statement that is nothing but a number has it in the field for its text.
+            const own = isNumber(this.#model.type, drag.thing.kind) && value === drag.thing.values[0] ? 'label' : `value-${value.name}`;
+            for (const input of this.#details.querySelectorAll(`[data-key="${own}"], .is-selected [data-key$="-${value.name}"]`)) input.value = given[value.name] === undefined ? value.text : shown(value, given[value.name]);
         }
     }
 
@@ -522,7 +535,6 @@ export class Designer extends EventTarget {
                 }
             } });
         input.defaultValue = value.text;
-        if (key.startsWith('cell')) input.size = Math.max(4, Math.min(20, value.text.length));
         return input;
     }
 
@@ -539,12 +551,13 @@ export class Designer extends EventTarget {
         const count = new Map(), most = 200;
         for (const { name } of all.flatMap(e => e.values)) count.set(name, (count.get(name) ?? 0) + 1);
         const names = [...count.keys()].sort((a, b) => count.get(b) - count.get(a));
+        const isWide = names.length > 2 || all.some(e => e.values.some(value => value.text.length > 9));
         const table = h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Name'), names.map(name => h('th', { scope: 'col' }, name)))), h('tbody', {}, all.slice(0, most).map((element, row) => {
             const called = this.#valueName(element);
-            return h('tr', { class: element === this.#selected ? 'is-selected' : null }, h('th', { scope: 'row' }, h('button', { type: 'button', class: 'as-link', title: called, onclick: () => this.select(element) }, called)),
-                names.map(name => { const value = element.values.find(v => v.name === name); return h('td', {}, value ? this.#valueInput(element, value, `cell-${row}-${name}`, `${name} of ${called}`) : null); }));
+            return h('tr', { class: [element === this.#selected && 'is-selected', element.values.length > 1 && 'is-tall'].filter(Boolean).join(' ') || null }, h('th', { scope: 'row' }, h('button', { type: 'button', class: 'as-link', title: called, onclick: () => this.select(element) }, called)),
+                names.map(name => { const value = element.values.find(v => v.name === name); return h('td', { 'data-name': value ? name : null, class: value?.text.length > 9 ? 'is-long' : null }, value ? this.#valueInput(element, value, `cell-${row}-${name}`, `${name} of ${called}`) : null); }));
         })));
-        const node = h('details', { class: 'values', open: this.#isTableOpen ? '' : null }, h('summary', {}, 'All values'), h('div', { class: 'values-table' }, table), all.length > most ? h('p', {}, `${all.length - most} more are in the code.`) : null);
+        const node = h('details', { class: 'values', open: this.#isTableOpen ? '' : null }, h('summary', {}, 'All values'), h('div', { class: `values-table${isWide ? ' is-wide' : ''}` }, table), all.length > most ? h('p', {}, `${all.length - most} more are in the code.`) : null);
         node.addEventListener('toggle', () => { this.#isTableOpen = node.open; });
         return [node];
     }
