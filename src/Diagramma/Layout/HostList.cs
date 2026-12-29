@@ -20,7 +20,7 @@ internal sealed class HostList : IReadOnlyList<string>, IEquatable<HostList> {
     private HostList(string[] entries, HostList? and = null) => (_entries, _and) = (entries, and);
 
     /// <exception cref="ArgumentException">An entry is no host.</exception>
-    internal static HostList Of(IEnumerable<string> hosts) {
+    internal static HostList Of(IReadOnlyList<string> hosts) {
         var entries = new SortedSet<string>(StringComparer.Ordinal);
         foreach (string host in hosts) {
             if (!IsEntry(host))
@@ -97,7 +97,11 @@ internal sealed class HostList : IReadOnlyList<string>, IEquatable<HostList> {
 
     public int Count => _entries.Length;
     public string this[int index] => _entries[index];
-    public IEnumerator<string> GetEnumerator() => ((IEnumerable<string>)_entries).GetEnumerator();
+    public IEnumerator<string> GetEnumerator() {
+        foreach (string entry in _entries)
+            yield return entry;
+    }
+
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     public bool Equals(HostList? other) => other is not null && _entries.AsSpan().SequenceEqual(other._entries) && Equals(_and, other._and);

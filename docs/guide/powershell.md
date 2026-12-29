@@ -97,6 +97,7 @@ It prints:
 ```
 
 A wrong name or value is an error that says what is allowed. Write a list as `@(…)`: inside the call, PowerShell does not take a list without it.
+Use `With` for lists: PowerShell can't make a profile with a list from `[SecurityProfile]@{…}`.
 
 ## Build a diagram from data
 

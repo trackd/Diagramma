@@ -11,7 +11,7 @@ internal sealed class TypeList : IReadOnlyList<DiagramType>, IEquatable<TypeList
     private TypeList(DiagramType[] types, ulong set) => (_types, _set) = (types, set);
 
     /// <exception cref="ArgumentException">An entry is no diagram type.</exception>
-    internal static TypeList Of(IEnumerable<DiagramType> types) {
+    internal static TypeList Of(IReadOnlyList<DiagramType> types) {
         ulong set = 0;
         foreach (DiagramType type in types)
             set |= Enum.IsDefined(type) ? 1UL << (int)type : throw new ArgumentException($"{(int)type} is no diagram type.");
@@ -22,7 +22,11 @@ internal sealed class TypeList : IReadOnlyList<DiagramType>, IEquatable<TypeList
 
     public int Count => _types.Length;
     public DiagramType this[int index] => _types[index];
-    public IEnumerator<DiagramType> GetEnumerator() => ((IEnumerable<DiagramType>)_types).GetEnumerator();
+    public IEnumerator<DiagramType> GetEnumerator() {
+        foreach (DiagramType entry in _types)
+            yield return entry;
+    }
+
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     public bool Equals(TypeList? other) => other is not null && _set == other._set;
