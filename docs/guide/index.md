@@ -42,3 +42,4 @@ Not supported yet: math in labels, and the hand-drawn look.
 - [Diagram types](diagram-types.md): what is supported, and what differs from Mermaid.
 - [Limits and security](limits-and-security.md): how large a diagram may get, and diagrams from strangers.
 - [PowerShell](powershell.md): use the library from a script.
+- [The editor](editor.md): let people edit diagrams on your own web page, or change them from C#.

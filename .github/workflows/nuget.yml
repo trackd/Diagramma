@@ -1,4 +1,4 @@
-# Publishes the package on nuget.org, only by hand (Actions > NuGet > Run workflow). nuget.org's trusted publishing policy names this
+# Publishes the packages on nuget.org and the editor element on the GitHub release, only by hand (Actions > NuGet > Run workflow). nuget.org's trusted publishing policy names this
 # file, so its name stays; there is no API key to keep.
 name: NuGet
 
@@ -48,19 +48,49 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet pack src/Diagramma -c Release -o package
+      - run: dotnet pack src/Diagramma.Editor -c Release -o package
       - name: The version is the one that was asked for
         env:
           VERSION: ${{ inputs.version }}
-        run: test -f "package/Diagramma.$VERSION.nupkg" && test -f "package/Diagramma.$VERSION.snupkg"
+        run: |
+          for name in Diagramma Diagramma.Editor; do
+            test -f "package/$name.$VERSION.nupkg" && test -f "package/$name.$VERSION.snupkg"
+          done
       - run: dotnet test tests/Diagramma.Tests
+      - run: dotnet test tests/Diagramma.Editor.Tests
       - uses: actions/upload-artifact@v6
         with:
           name: package
           path: package
           if-no-files-found: error
 
+  # <diagramma-editor> with its WebAssembly, as a folder to put on a web server.
+  element:
+    if: inputs.action == 'publish' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.4xx
+      - run: dotnet publish src/Diagramma.Editor.Web -c Release
+      - name: Zip it
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          mv src/Diagramma.Editor.Web/bin/Release/net10.0-netwasm/publish/wwwroot/element diagramma-editor
+          test -f diagramma-editor/browser/Editor.wasm
+          cp LICENSE LICENSE.*.txt diagramma-editor
+          zip -9 -r "diagramma-editor-$VERSION.zip" diagramma-editor
+      - uses: actions/upload-artifact@v6
+        with:
+          name: element
+          path: diagramma-editor-*.zip
+          if-no-files-found: error
+
   publish:
-    needs: pack
+    needs: [pack, element]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -82,3 +112,22 @@ jobs:
       - run: dotnet nuget push "package/*.nupkg" --api-key "$KEY" --source https://api.nuget.org/v3/index.json
         env:
           KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+
+  # A draft: the owner reads it and publishes it.
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: element
+      - run: |
+          gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Diagramma $VERSION" --notes "[What is new](https://github.com/$GH_REPO/blob/main/CHANGELOG.md)"
+          gh release upload "v$VERSION" "diagramma-editor-$VERSION.zip" --clobber
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}

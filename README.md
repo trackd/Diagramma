@@ -84,7 +84,7 @@ front matter so mermaid.js shows the same look. See
 ## More
 
 - [The guide](https://github.com/trackd/diagramma/blob/main/docs/guide/index.md): getting started, the C# API, builders, themes, output formats, diagram types, limits and
-  security, and PowerShell.
+  security, PowerShell, and the editor for your own page (`<diagramma-editor>`, package `Diagramma.Editor`).
 - [docs/internal/support-matrix.md](https://github.com/trackd/diagramma/blob/main/docs/internal/support-matrix.md): each diagram type's status
   against Mermaid 13.0.0, feature by feature. Types that are new in Mermaid 13
   and still changing upstream ship as preview.

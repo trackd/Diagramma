@@ -70,11 +70,19 @@ layout. A narrow host that shrinks text is the host's decision.
 - [x] A review of the public API, before anything is published (owner, 2026-12-29): what is public at all, the entry points, names and shapes, and
       what could not be changed later. Read and decided ([review](reviews/public-api-review-2026-12-29.md)); every MUST and SHOULD is done.
 - [x] `main` becomes one single commit (owner, 2026-12-29), and `lane/math` is put on it without the old history.
+- [ ] The editor for others, in 0.1 (owner, 2026-12-29: "I want it in 0.1") ([design](live-editor.md), [guide](../guide/editor.md)):
+  - [x] It moved under `src`: `Diagramma.Editor` and `Diagramma.Editor.Web`.
+  - [x] The library has a small public API of its own, without JSON.
+  - [x] The page became an element for any page, `<diagramma-editor>`.
+  - [x] The guide page. `nuget.yml` packs `Diagramma.Editor` beside `Diagramma` and pushes both in one run with one version, and puts the element as a
+        zip on a draft of the GitHub release. It has not run on GitHub yet. npm comes later.
+  - [ ] The extension for VS Code, on the element and the library's messages.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on
       GitHub while the repository is private (owner), so it will likely lapse on 2027-01-05. Once public: start it again on nuget.org's
       Trusted Publishing page, then run the workflow with `check`, which publishes nothing, or go straight to `publish`.
-- [ ] At release, by the owner: make the repository public, set the repository variable `CI` to `on`, publish the package (Actions > NuGet >
-      `publish`, with the version; it refuses while the repository is private or on another branch), then the pages. The
+- [ ] At release, by the owner: make the repository public, set the repository variable `CI` to `on`, publish both packages (Actions > NuGet >
+      `publish`, with the version; it refuses while the repository is private or on another branch) and the draft release it leaves, then the
+      pages. The
       workflow (`.github/workflows/ci.yml`) is there and skips every job without the variable: tests, the hash of every drawing on x64
       and ARM64 on three systems, native code, the package, the newest SDK, and each week every comparison with Mermaid 13. It has not run on
       GitHub yet, so its first run may need a fix. (h 3132)

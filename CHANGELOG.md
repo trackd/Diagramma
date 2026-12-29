@@ -14,6 +14,10 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - A syntax tree with source positions, and a message with a code and a place for every mistake and limit.
 - Limits on every input, and `SecurityProfile` for diagrams from strangers. Nothing is ever loaded from the network.
 - Trimming and Native AOT.
+- `Diagramma.Editor`, a package of its own: reads what is in a diagram and where, changes the text and leaves the rest as it was, and writes the C#
+  that builds the same diagram. [The editor](docs/guide/editor.md)
+- `<diagramma-editor>`, the live editor as an element for any web page: code, drawing, changes by mouse, templates and export. It is a zip on the
+  GitHub release. [The editor](docs/guide/editor.md)
 
 ### Not in this version
 

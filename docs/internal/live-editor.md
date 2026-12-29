@@ -15,6 +15,15 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
 - **NetWasm 0.17.1**, as the site's other app: about a tenth of the time per drawing of the interpreted `browser-wasm` build. It is a build tool; the
   library still has no dependency.
 - **Plain ES modules and CSS**: no framework, no bundler, no script from another server. The page works under a strict content policy.
+- **One element, `<diagramma-editor>`** (`wwwroot/element/diagramma-editor.mjs`), so that others can put the editor on their pages. It works in its
+  shadow root, reads neither the page's address nor storage, has no state in its modules, and stops its worker and its listeners when it is removed.
+  What a page may want to do itself is an option or an event: [the guide](../guide/editor.md) lists them. Our own page (`wwwroot/app.mjs`) is a thin
+  user of it: drafts, links that hold a diagram, the site's colours, and `?dev`, which sends the calls to the development server.
+- **The policy**: `script-src 'self' 'wasm-unsafe-eval'` is enough, also without a worker. NetWasm's own output imports `Editor.raw-adapter.mjs` from a
+  `blob:` address after checking its hash; the publish (`PublishSite` in the project file) rewrites that one import to the same file beside it, and
+  fails when NetWasm writes the module in another shape. A worker with files from another address does not start; then the module runs on the page's thread.
+- **The element's width decides, not the window's** (container queries): narrow, it has tabs as on a phone. Menus and messages are popovers, so nothing
+  around the element cuts them off or moves them; dialogs follow the window.
 - **Diagrams are from strangers**: a shared link carries a source, so the page draws under `SecurityProfile.Strict` and puts the SVG in a shadow root.
 
 ## What is on the page
@@ -92,6 +101,7 @@ repository is public. The patch goes away when it is applied.
 ## Tests
 
 - `dotnet test tests/Diagramma.Editor.Tests`: every call on ordinary .NET, over the whole corpus (about 35 s).
-- `node --test src/Diagramma.Editor.Web/tests/*.test.mjs`: the page in Chromium. It starts `src/Diagramma.Editor.Web/DevServer` itself.
+- `node --test src/Diagramma.Editor.Web/tests/*.test.mjs`: the page, and in `element.test.mjs` the element on another page, in Chromium. It starts
+  `src/Diagramma.Editor.Web/DevServer` itself.
 - The same on WebAssembly: publish the editor, serve its `wwwroot` with any static server that knows `.wasm` and `.mjs`, and set
-  `EDITOR_WASM=1` and `EDITOR_URL` to its address. On 2026-12-29 all 97 templates gave the same SVG, text, C# and model on both.
+  `EDITOR_WASM=1` and `EDITOR_URL` to its address. Only this run tries the policy without a worker and files at another address. On 2026-12-29 all 97 templates gave the same SVG, text, C# and model on both.

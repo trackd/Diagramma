@@ -1,0 +1,225 @@
+# The editor
+
+People can write and change a diagram with Diagramma's editor: the code on one side, the drawing on the other, and changes by mouse.
+You can put it on your own web page as one element, `<diagramma-editor>`. It runs in the browser and sends nothing anywhere.
+
+The part that reads and changes the text of a diagram is a .NET library of its own, `Diagramma.Editor`. Use it when you build an
+editor that is not a web page, or when a program should change diagrams that people wrote.
+
+## On your own page
+
+Download `diagramma-editor-<version>.zip` from the [releases](https://github.com/trackd/diagramma/releases) and put its folder on your
+web server. Then:
+
+```html
+<script type="module" src="/diagramma-editor/diagramma-editor.mjs"></script>
+
+<diagramma-editor id="editor" name="My plan" value="flowchart LR
+  A --> B"></diagramma-editor>
+```
+
+Your style sheet says how high it is; without that it is 600 pixels:
+
+```css
+diagramma-editor { height: 80vh; --diagramma-accent: #7a1fa2; }
+```
+
+Your page keeps the text. The element stores nothing in the browser:
+
+```js
+const editor = document.getElementById('editor');
+editor.value = await loadPlan();
+editor.addEventListener('change', event => savePlan(event.detail.value));
+```
+
+It needs a browser from the middle of 2025 or later: Chrome or Edge 137, Firefox 131, or Safari 18.4. The WebAssembly file is about 15 MB, and
+compresses well: let your server send it compressed, as `application/wasm`, and `.mjs` files as `text/javascript`.
+
+### Attributes
+
+Each has a property too, named in brackets where the name differs.
+
+| Attribute | What it does |
+|---|---|
+| `value` | The Mermaid text. |
+| `name` | The name for exported files. |
+| `theme` | `light` or `dark` for the editor itself. Without it, the editor follows the system. The diagram's theme is in its own text. |
+| `panels` | What to show beside the drawing: `code designer templates export`. Without it, all four. |
+| `readonly` (`readOnly`) | The diagram can be looked at and exported, not changed. |
+| `no-undo` (`noUndo`) | Turns the editor's own undo off, for a page that has its own. |
+| `code-width` (`codeWidth`) | The code's part of the width, in percent. |
+| `base` | The address of the editor's files, when they are not beside `diagramma-editor.mjs`. |
+
+Only as properties:
+
+- `toLink`: your function that takes the text and gives a link to it, now or as a promise. With it the editor has a Share button.
+- `engine`: an `Engine` to share between several editors on one page, so that WebAssembly starts only once. Make it with
+  `new Engine()`; `diagramma-editor.mjs` exports it. Call its `close()` when you no longer need it.
+- `canUndo` and `canRedo`, to read.
+
+### Events
+
+| Event | When | `event.detail` |
+|---|---|---|
+| `change` | The reader changed the text | `value`, the new text; `start`, `length` and `text`, the smallest part of the old text that was replaced and what stands there now; `from` and `to`, the same part as `line` and `character` |
+| `diagnostics` | The text was read | `value`, and `diagnostics`: a list with `severity`, `code`, `message`, `start`, `length`, `line` and `column` |
+| `elementselect` | The reader selected something in the drawing | `kind` (`element`, `group` or `link`), `id`, `start` and `length` in the text; null when nothing is selected |
+| `template` | The reader picked a template | `title`, `type` and `value`. After `preventDefault()` the editor leaves its text as it is |
+| `save` | The reader saves an exported file | `name`, `type` and `data`. After `preventDefault()` there is no download |
+| `codewidth` | The reader moved the border between code and drawing | The width in percent |
+
+`start` and `length` count as JavaScript's strings do. `line` and `character` start at 0 in `change`; in `diagnostics`, `line` and
+`column` start at 1.
+
+### Methods
+
+| Method | What it does |
+|---|---|
+| `load(text)` | Opens another diagram, with a new undo list |
+| `undo()`, `redo()` | As the buttons |
+| `showPosition(start, length)` | Selects this place in the text, and what it draws, without taking the focus |
+| `show(panel)` | Goes to `code` or `drawing`, or opens `templates` or `export` |
+| `export(kind, options)` | Gives the diagram: `svg`, `text`, `terminal` or `mermaid` as a string, `png` as bytes, `csharp` as `code` and `notes` |
+| `settled()` | Waits until the drawing is of the text as it is now |
+| `handleKey(event)` | Takes a key that was pressed outside the editor, such as Ctrl K |
+
+The options of `export` are `scale` (1 to 4) and `background` (`theme`, `transparent` or a colour as `#rrggbb`) for `png`, `width` and
+`ascii` for `text`, and `protocol` (`sixel`, `kitty` or `iterm2`) for `terminal`.
+
+### When your page has the text in an editor of its own
+
+Set `value` when the text changes on your side. The selection stays where it can, and there is no `change` event, so nothing goes round
+in circles. Apply each `change` to your text as one small edit, and set `no-undo`, so that there is one undo list: yours.
+
+The element uses `\n` as the end of a line. If your text has `\r\n`, use `from` and `to`, which are right for both.
+
+### Colours
+
+These CSS variables change the editor's colours: `--diagramma-bg`, `-panel`, `-panel2`, `-ink`, `-muted`, `-line`, `-accent`,
+`-accent-ink`, `-code-bg` and `-code-ink`. A page's other styles don't reach into the element.
+
+Two slots take your own buttons: `slot="start"` at the start of the bar, and `slot="code"` above the code.
+
+### Content security policy
+
+If your page has a policy, this is what the element needs when its files are on your own server:
+
+```text
+script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src blob:
+```
+
+It needs no `unsafe-inline`, no `unsafe-eval` and no `blob:` for scripts. When the files are at another address, name that address in
+place of `'self'`. A browser starts no worker from another address. The element then runs on the page's own thread: it works the same,
+but a large diagram can hold the page up while it is drawn. A page that forbids workers gets the same.
+
+Diagrams are drawn under [`SecurityProfile.Strict`](limits-and-security.md), so a diagram from a stranger is safe to open.
+
+## The library
+
+```shell
+dotnet add package Diagramma.Editor
+```
+
+A `DiagramEditor` reads a source, changes it, and writes C# for it. Read what is in a diagram:
+
+```csharp
+using Diagramma.Editor;
+
+using var editor = new DiagramEditor();
+DiagramModel model = editor.Read("flowchart LR\ncart[Cart] -->|check out| paid{Paid?}");
+
+foreach (DiagramElement element in model.Elements)
+    Console.WriteLine($"{element.Id}: {element.Label}, a {element.Kind}, at {element.Span.Start}");
+foreach (DiagramLink link in model.Links)
+    Console.WriteLine($"{link.From} to {link.To}: {link.Label}");
+```
+
+```text
+cart: Cart, a rect, at 13
+paid: Paid?, a diam, at 39
+cart to paid: check out
+```
+
+Change it. The rest of the text stays as its author wrote it, comments too:
+
+```csharp
+string source = "flowchart LR\n%% Ask first\ncart[Cart] --> paid{Paid?}";
+
+using var editor = new DiagramEditor();
+EditResult renamed = editor.Apply(source, DiagramEdit.Rename("cart", "Basket"));
+EditResult added = editor.Apply(renamed.Source, DiagramEdit.Add("Ship it", from: "paid"));
+Console.WriteLine(added.Source);
+
+EditResult wrong = editor.Apply(source, DiagramEdit.Delete("nobody"));
+Console.WriteLine($"{wrong.IsApplied}: {wrong.Error}");
+```
+
+```text
+flowchart LR
+%% Ask first
+cart["Basket"] --> paid{Paid?}
+Shipit["Ship it"]
+paid --> Shipit
+False: The diagram has no such element.
+```
+
+An edit that can't be made leaves the source as it was and says why. No call throws because of what a source says.
+
+Elements and links can be added, renamed, changed and deleted in flowchart, sequence, class, state and entity relationship diagrams;
+`IsEditable` tells it. `DiagramEdit.SetConfig`, for the theme and other settings, works for every type.
+
+Find what stands at a place in the text, for example at the cursor:
+
+```csharp
+string source = "flowchart LR\ncart[Cart] --> paid{Paid?}";
+using var editor = new DiagramEditor();
+DiagramElement? found = editor.Read(source).FindElementAt(source.IndexOf("Paid?", StringComparison.Ordinal));
+Console.WriteLine(found?.Id);
+```
+
+```text
+paid
+```
+
+Get the C# that builds the same diagram with the [builders](builders.md):
+
+```csharp
+using var editor = new DiagramEditor();
+CSharpProgram program = editor.WriteCSharp("pie\n\"Paid\" : 42\n\"Open\" : 8");
+Console.WriteLine(program.Code);
+```
+
+```text
+using Diagramma.Mermaid;
+
+var diagram = MermaidDiagram.PieChart()
+    .Slice("Paid", 42)
+    .Slice("Open", 8);
+
+File.WriteAllText("diagram.svg", diagram.ToSvg());
+```
+
+`Notes` lists what the builders have no call for. Use one `DiagramEditor` per thread, and dispose it when you are done.
+
+## From PowerShell
+
+As on the [PowerShell](powershell.md) page, load both libraries first:
+
+```powershell
+Add-Type -Path ./Diagramma.dll, ./Diagramma.Editor.dll
+$editor = [Diagramma.Editor.DiagramEditor]::new()
+
+$plan = "flowchart LR`ncart[Cart] --> paid{Paid?}"
+$editor.Read($plan).Elements | ForEach-Object { "$($_.Id): $($_.Label)" }
+
+$change = [Diagramma.Editor.DiagramEdit]::Rename('cart', 'Basket')
+$editor.Apply($plan, $change).Source
+$editor.Dispose()
+```
+
+```text
+cart: Cart
+paid: Paid?
+flowchart LR
+cart["Basket"] --> paid{Paid?}
+```

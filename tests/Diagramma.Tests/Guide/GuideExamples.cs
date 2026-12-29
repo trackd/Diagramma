@@ -1,5 +1,6 @@
 using Diagramma.Layout;
 using System.Runtime.CompilerServices;
+using Diagramma.Editor;
 using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Guide;
@@ -422,5 +423,56 @@ public sealed class GuideExamples : IDisposable {
                 Console.WriteLine($"{(message.Code.IsLimit() ? "Too large" : "Mistake")}: {message.Message}");
         // end
         OnPage("limits-and-security.md");
+    }
+
+    [Fact]
+    public void ReadADiagram() {
+        // example: ReadADiagram
+        using var editor = new DiagramEditor();
+        DiagramModel model = editor.Read("flowchart LR\ncart[Cart] -->|check out| paid{Paid?}");
+
+        foreach (DiagramElement element in model.Elements)
+            Console.WriteLine($"{element.Id}: {element.Label}, a {element.Kind}, at {element.Span.Start}");
+        foreach (DiagramLink link in model.Links)
+            Console.WriteLine($"{link.From} to {link.To}: {link.Label}");
+        // end
+        OnPage("editor.md");
+    }
+
+    [Fact]
+    public void ChangeADiagram() {
+        // example: ChangeADiagram
+        string source = "flowchart LR\n%% Ask first\ncart[Cart] --> paid{Paid?}";
+
+        using var editor = new DiagramEditor();
+        EditResult renamed = editor.Apply(source, DiagramEdit.Rename("cart", "Basket"));
+        EditResult added = editor.Apply(renamed.Source, DiagramEdit.Add("Ship it", from: "paid"));
+        Console.WriteLine(added.Source);
+
+        EditResult wrong = editor.Apply(source, DiagramEdit.Delete("nobody"));
+        Console.WriteLine($"{wrong.IsApplied}: {wrong.Error}");
+        // end
+        OnPage("editor.md");
+    }
+
+    [Fact]
+    public void FindAtAPlace() {
+        // example: FindAtAPlace
+        string source = "flowchart LR\ncart[Cart] --> paid{Paid?}";
+        using var editor = new DiagramEditor();
+        DiagramElement? found = editor.Read(source).FindElementAt(source.IndexOf("Paid?", StringComparison.Ordinal));
+        Console.WriteLine(found?.Id);
+        // end
+        OnPage("editor.md");
+    }
+
+    [Fact]
+    public void WriteTheCode() {
+        // example: WriteTheCode
+        using var editor = new DiagramEditor();
+        CSharpProgram program = editor.WriteCSharp("pie\n\"Paid\" : 42\n\"Open\" : 8");
+        Console.WriteLine(program.Code);
+        // end
+        OnPage("editor.md");
     }
 }
