@@ -41,6 +41,8 @@ else {
 $testRoot = New-Item -ItemType Directory -Force -Path (Join-Path $artifacts "vscode-tests/$([guid]::NewGuid().ToString('N').Substring(0, 8))")
 $profile = Join-Path $testRoot.FullName 'profile'
 $extensions = Join-Path $testRoot.FullName 'extensions'
+# Without it the list of recent folders goes to ~/.vscode-shared, which every VS Code of the user reads, whatever its profile.
+$shared = Join-Path $testRoot.FullName 'shared'
 $userSettings = New-Item -ItemType Directory -Force -Path (Join-Path $profile 'User')
 [ordered]@{
     'workbench.startupEditor'         = 'none'
@@ -50,6 +52,7 @@ $userSettings = New-Item -ItemType Directory -Force -Path (Join-Path $profile 'U
     'window.dialogStyle'              = 'custom'
     'files.simpleDialog.enable'       = $true
     'files.hotExit'                   = 'off'
+    'git.openRepositoryInParentFolders' = 'never'
     'chat.disableAIFeatures'          = $true
     'security.workspace.trust.startupPrompt' = 'never'
     'update.mode'                     = 'none'
@@ -63,7 +66,7 @@ $env:DIAGRAMMA_WORKSPACE = $workspace.FullName
 
 # Chromium's sandbox does not start for root, as in a container.
 $asRoot = -not $IsWindows -and (id -u) -eq 0 ? @('--no-sandbox') : @()
-& $codeCli --user-data-dir $profile --extensions-dir $extensions @asRoot --install-extension $vsix
+& $codeCli --user-data-dir $profile --extensions-dir $extensions --shared-data-dir $shared @asRoot --install-extension $vsix
 if ($LASTEXITCODE -ne 0) {
     throw 'VS Code could not install the test VSIX.'
 }
@@ -81,6 +84,7 @@ $env:DIAGRAMMA_VSCODE = "http://127.0.0.1:$port"
 $arguments = @(
     '--user-data-dir', ('"{0}"' -f $profile),
     '--extensions-dir', ('"{0}"' -f $extensions),
+    '--shared-data-dir', ('"{0}"' -f $shared),
     '--remote-debugging-address=127.0.0.1', "--remote-debugging-port=$port",
     '--disable-telemetry', '--skip-welcome', '--skip-release-notes', '--locale=en'
 ) + $asRoot + @('--new-window', ('"{0}"' -f $workspace.FullName))
