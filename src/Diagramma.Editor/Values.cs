@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Diagramma.Mermaid.Diagrams.Cartesian;
 using Diagramma.Mermaid.Diagrams.Gantt;
+using Diagramma.Mermaid.Diagrams.Git;
 using Diagramma.Mermaid.Diagrams.Journey;
 using Diagramma.Mermaid.Diagrams.Packet;
 using Diagramma.Mermaid.Diagrams.Pie;
@@ -22,7 +23,7 @@ internal readonly record struct ItemValue(string Name, SourceSpan Span, double N
 /// <summary>Which parts of a statement are values: the one table that the fields, the drags and the edits of every type go by.</summary>
 internal static class Values {
     public const string Value = "Value", From = "From", To = "To", Across = "Across", Up = "Up", Start = "Start", End = "End", Length = "Length", Bits = "Bits",
-        Size = "Size", Score = "Score", Evolution = "Evolution", Visibility = "Visibility";
+        Size = "Size", Score = "Score", Evolution = "Evolution", Visibility = "Visibility", Tag = "Tag";
 
     public static List<ItemValue> Of(SyntaxNode node, string source) => node.Kind switch {
         SyntaxKind.PieSlice when node.As<PieSlice>() is var slice => [new(Value, slice.ValueSpan, slice.Value, Minimum: 0)],
@@ -36,11 +37,18 @@ internal static class Values {
         SyntaxKind.VennArea when node.As<VennArea>() is var area => [area.Size is { } size ? new(Size, area.SizeSpan, size, Minimum: 0) : new(Size, new(node.Span.End, 0), double.NaN, Minimum: 0, Before: ": ")],
         SyntaxKind.JourneyTask when node.As<JourneyTask>() is var task => [new(Score, task.ScoreSpan, task.Score)],
         SyntaxKind.GanttTask => Task(node.As<GanttTask>()),
+        SyntaxKind.GitCommit => [Text(node, node.As<GitCommit>().TagSpan)],
+        SyntaxKind.GitMerge => [Text(node, node.As<GitMerge>().TagSpan)],
+        SyntaxKind.GitCherryPick => [Text(node, node.As<GitCherryPick>().TagSpan)],
         SyntaxKind.WardleyComponent when node.As<WardleyComponent>() is var component => Place(source, component.NameSpan.End, node.Span.End),
         SyntaxKind.WardleyMark when node.As<WardleyMark>() is var mark => Place(source, mark.TextSpan.IsEmpty ? node.Span.Start : mark.TextSpan.End, node.Span.End),
         SyntaxKind.WardleyEvolve when node.As<WardleyEvolve>() is var evolve && Last(source, evolve.NameSpan.End, node.Span.End) is { IsEmpty: false } target => [Share(Evolution, source, target)],
         _ => [],
     };
+
+    // An empty tag is written too.
+    private static ItemValue Text(SyntaxNode node, SourceSpan tag) =>
+        new(Tag, tag.Start > 0 ? tag : new(node.Span.End, 0), double.NaN, DiagramValueKind.Text, Before: tag.Start > 0 ? "" : " tag: ");
 
     private static List<ItemValue> Task(GanttTask task) {
         var values = new List<ItemValue>();
@@ -91,6 +99,10 @@ internal static class Values {
     /// <exception cref="EditException">It is none.</exception>
     public static string Write(SourceModel model, in ItemValue value, string given) {
         given = given.Trim();
+        if (value.Kind == DiagramValueKind.Text) {
+            return given.AsSpan().ContainsAny('"', '\r', '\n') ? throw new EditException("A tag is one line without the sign \".")
+                : value.Before.Length == 0 || given.Length == 0 ? given : $"{value.Before}\"{given}\"";
+        }
         if (value.Kind == DiagramValueKind.Number) {
             if (!double.TryParse(given, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
                 throw new EditException("This needs a number.");

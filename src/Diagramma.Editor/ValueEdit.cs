@@ -21,7 +21,11 @@ internal sealed partial class ItemEdit {
             string text = Editor.Values.Write(model, value, given);
             if (model.Type == "packet")
                 change.Resize(before, at, text);
-            else if (!value.Span.IsEmpty)
+            else if (value is { Kind: DiagramValueKind.Text, Before.Length: 0 } && text.Length == 0) {
+                int key = change.Source.AsSpan(0, value.Span.Start).LastIndexOf("tag");
+                change.Replace(change.Source.AsSpan(0, key).TrimEnd().Length, value.Span.End + 1, "");
+            }
+            else if (!value.Span.IsEmpty || value is { Kind: DiagramValueKind.Text, Before.Length: 0 })
                 change.Replace(value.Span, text);
             else
                 change.Insert(change.Trimmed(before[at].Node.Span), text);
@@ -38,11 +42,17 @@ internal sealed partial class ItemEdit {
         for (int i = 0; isRead && i < before.Count; i++)
             isRead = after.Elements[i].Kind == before[i].Kind && (after.Elements[i].Group is null) == (before[i].Group is null) && after.Elements[i].Values?.Count == before[i].Values?.Count;
         foreach ((string name, double number) in wanted)
+            // Without its first tag, a commit shows its next.
             // Mermaid takes a length that it cannot read for none.
             isRead = isRead && after.Elements[at].Values is { } values && values.FindIndex(value => value.Name == name && (double.IsNaN(number) || value.Number == number)
+                && (value.Kind != DiagramValueKind.Text || request.Values![name].Trim() is var tag && (tag.Length == 0 || value.Span.Of(source).SequenceEqual(tag)))
                 && (value.Kind != DiagramValueKind.Duration || value.Number != 0 || char.IsAsciiDigit(value.Span.Of(source)[0]))) >= 0;
         if (!isRead)
-            throw new EditException(before[at].Values![0].Kind == DiagramValueKind.Number ? "Mermaid cannot read this number here." : "Mermaid cannot read this here: it needs a date as the others are written, or a length such as 3d.");
+            throw new EditException(before[at].Values![0].Kind switch {
+                DiagramValueKind.Number => "Mermaid cannot read this number here.",
+                DiagramValueKind.Text => "Mermaid cannot read this text here.",
+                _ => "Mermaid cannot read this here: it needs a date as the others are written, or a length such as 3d.",
+            });
         return (source, new(select.Start, after.Elements[at].Node.Span.Length));
     }
 

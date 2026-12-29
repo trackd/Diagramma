@@ -50,6 +50,6 @@ public sealed class DiagramElement {
     /// <summary>What <see cref="DiagramEdit.ChangeKind"/> can make of it in a type without links; none for what is the only thing it can be.</summary>
     public IReadOnlyList<DiagramKind> Forms { get; }
 
-    /// <summary>The numbers, dates and durations that its statement has, which <see cref="DiagramEdit.SetValues"/> changes.</summary>
+    /// <summary>The numbers, dates, durations and tags that its statement has, which <see cref="DiagramEdit.SetValues"/> changes.</summary>
     public IReadOnlyList<DiagramValue> Values { get; } = [];
 }

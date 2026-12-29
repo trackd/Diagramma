@@ -73,6 +73,7 @@ Diagramma.Editor.DiagramValue.Text.get -> string!
 Diagramma.Editor.DiagramValueKind
 Diagramma.Editor.DiagramValueKind.Date = 1 -> Diagramma.Editor.DiagramValueKind
 Diagramma.Editor.DiagramValueKind.Duration = 2 -> Diagramma.Editor.DiagramValueKind
+Diagramma.Editor.DiagramValueKind.Text = 3 -> Diagramma.Editor.DiagramValueKind
 Diagramma.Editor.DiagramValueKind.Number = 0 -> Diagramma.Editor.DiagramValueKind
 Diagramma.Editor.EditResult
 Diagramma.Editor.EditResult.Error.get -> string?

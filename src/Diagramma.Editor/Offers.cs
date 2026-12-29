@@ -52,13 +52,14 @@ internal static class Offers {
         ("timeline", "event") => s_period,
         ("timeline", "period") or ("journey" or "gantt", "task") => s_section,
         ("cynefin", "item") => s_domain,
+        ("agentflow", "step") => s_flow,
         ("c4", "element" or "boundary") or ("usecase", "element") => s_boundary,
         ("architecture", "service" or "junction" or "group") or ("block", "block" or "group" or "space") => s_group,
         _ => ReadOnlyCollection<string>.Empty,
     };
 
     private static readonly ReadOnlyCollection<string> s_topic = ["topic"], s_cause = ["cause"], s_entry = ["entry", ""], s_part = ["part", ""], s_column = ["column"], s_period = ["period"], s_section = ["section"],
-        s_domain = ["domain"], s_boundary = ["boundary", ""], s_group = ["group", ""];
+        s_domain = ["domain"], s_flow = ["flow", ""], s_boundary = ["boundary", ""], s_group = ["group", ""];
 
     /// <summary>Whether something can be added in an element: a part of a treemap has a value or parts.</summary>
     public static bool Holds(Set offers, in Element element) => !(element.Kind == "part" && element.Values is not null) && Fitting(offers, element.Kind) is not null;

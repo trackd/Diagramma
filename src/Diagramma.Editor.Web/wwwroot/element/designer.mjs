@@ -535,18 +535,18 @@ export class Designer extends EventTarget {
         return [of, plain(names[at]?.label ?? '') || at + 1].filter(Boolean).join(', ');
     }
 
-    // A number, a date or a length: Enter or leaving the field writes it, the arrow keys change it by a step.
+    // A number, a date, a length or a text, which alone may be empty: Enter or leaving the field writes it, the arrow keys change it by a step.
     #valueInput(thing, value, key, name) {
         const isDay = !key.startsWith('cell') && value.kind === 'date' && /^\d{4}-\d\d-\d\d$/.test(value.text);
         let typed = false;
         const send = () => {
             const text = input.value.trim();
             typed = false;
-            if (text === value.text || text === input.dataset.sent || !text) return;
+            if (text === value.text || text === input.dataset.sent || !text && value.kind !== 'text') return;
             input.dataset.sent = text;
             this.#change({ op: 'values', id: thing.id, values: { [value.name]: text } }).then(ok => { if (!ok) delete input.dataset.sent; });
         };
-        const input = h('input', { type: isDay ? 'date' : 'text', 'data-key': key, inputmode: value.kind === 'number' ? 'decimal' : null, autocomplete: 'off', spellcheck: 'false', 'aria-label': name, placeholder: value.kind === 'number' ? 'None' : null,
+        const input = h('input', { type: isDay ? 'date' : 'text', 'data-key': key, inputmode: value.kind === 'number' ? 'decimal' : null, autocomplete: 'off', spellcheck: 'false', 'aria-label': name, placeholder: ['number', 'text'].includes(value.kind) ? 'None' : null,
             // A date field says each digit of a year that is typed.
             onchange: () => { if (!isDay || !typed) send(); }, onblur: () => { if (isDay && typed) send(); },
             onkeydown: event => {
@@ -554,7 +554,7 @@ export class Designer extends EventTarget {
                 const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
                 if (event.key === 'Enter') { event.preventDefault(); send(); }
                 else if (event.key === 'Escape' && input.value !== value.text) { event.preventDefault(); event.stopPropagation(); input.value = value.text; }
-                else if (step && !isDay && !event.altKey && !event.ctrlKey && !event.metaKey && input.value === value.text) {
+                else if (step && !isDay && value.kind !== 'text' && !event.altKey && !event.ctrlKey && !event.metaKey && input.value === value.text) {
                     event.preventDefault();
                     this.#nudge(thing, now => written(now.values.find(v => v.name === value.name), step * (event.shiftKey ? 10 : 1), this.#partOf.get(now)?.grips), `${key} ${thing.id}`);
                 }
@@ -568,9 +568,9 @@ export class Designer extends EventTarget {
     }
 
     #isTableOpen = true;
-    // Every value of the diagram, a row for each statement.
+    // Every number and date of the diagram, a row for each statement.
     #valueTable() {
-        const all = this.items ? this.#elements().filter(e => e.values?.length) : [];
+        const all = this.items ? this.#elements().filter(e => e.values?.some(value => value.kind !== 'text')) : [];
         if (all.length < 2) return [];
         // What most have comes first: the panel is narrow.
         const count = new Map(), most = 200;

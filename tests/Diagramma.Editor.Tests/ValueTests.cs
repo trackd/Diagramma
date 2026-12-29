@@ -15,6 +15,7 @@ public class ValueTests {
     private const string Packet = "packet-beta\n 0-15: \"One\"\n 16-31: \"Two\"\n +8: \"Three\"";
     private const string Pie = "pie\n \"Cats\" : 10.50\n \"Dogs\" : 30\n \"Fish\" : 20";
     private const string Quadrant = "quadrantChart\n x-axis Low --> High\n A: [0.3, 0.60]\n B: [0.7, 0.2]";
+    private const string Git = "gitGraph\n commit id: \"a\" tag: \"v1\" type: REVERSE\n commit id: \"b\"\n branch d\n commit id: \"c\" tag: \"\"\n checkout main\n merge d";
     private const string Treemap = "treemap-beta\n \"S\"\n     \"L\": 10\n     \"M\": 20\n \"T\": 5";
 
     [Theory]
@@ -38,6 +39,11 @@ public class ValueTests {
     [InlineData(Wardley, "Cup", "Evolution", "0.35", "0.3]", "0.35]")]
     [InlineData(Wardley, "Cup", "Visibility", "0.5", "0.40", "0.5")]
     [InlineData(Wardley, "N", "Visibility", "0.5", "[0.2,", "[0.5,")]
+    [InlineData(Git, "a", "Tag", "v2 & more", "v1", "v2 & more")]
+    [InlineData(Git, "a", "Tag", "", " tag: \"v1\"", "")]
+    [InlineData(Git, "b", "Tag", "v2", "id: \"b\"", "id: \"b\" tag: \"v2\"")]
+    [InlineData(Git, "c", "Tag", "v3", "tag: \"\"", "tag: \"v3\"")]
+    [InlineData(Git, "d", "Tag", "v4", "merge d", "merge d tag: \"v4\"")]
     [InlineData("wardley-beta\n component Tea [79.0, 61.0]", "Tea", "Evolution", "1", "61.0", "0.01")]
     public void SetValues_ChangesThatValueOnly(string source, string label, string name, string value, string old, string changed) {
         string id = Items(source).First(item => item.Text("label") == label && item.TryGetProperty("values", out _)).Text("id");
@@ -54,6 +60,7 @@ public class ValueTests {
     [InlineData(Gantt, "One", "Start", "", "This needs a date.")]
     [InlineData(Gantt, "One", "Start", "soon", "Mermaid cannot read this here: it needs a date as the others are written, or a length such as 3d.")]
     [InlineData(Gantt, "Two", "Length", "soon", "Mermaid cannot read this here: it needs a date as the others are written, or a length such as 3d.")]
+    [InlineData(Git, "a", "Tag", "a \"b\"", "A tag is one line without the sign \".")]
     [InlineData(Packet, "One", "Bits", "2.5", "This needs a whole number.")]
     public void SetValues_SaysWhatIsWrong(string source, string label, string name, string value, string message) {
         string id = Items(source).First(item => item.Text("label") == label && item.TryGetProperty("values", out _)).Text("id");

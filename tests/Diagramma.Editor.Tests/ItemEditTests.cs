@@ -10,7 +10,7 @@ public sealed class ItemEditTests {
 
     /// <summary>What each type has, by kind of statement: r(ename), d(elete), a(dd after), m(ove); and how many edits of the corpus are refused.</summary>
     [Theory]
-    [InlineData("agentflow", "flow:rda link:r step:r", "2 delete flow")]
+    [InlineData("agentflow", "flow:rda link:r step:rm", "2 delete flow")]
     [InlineData("architecture", "group:rdam junction:dam link:rdm service:rdam", "")]
     [InlineData("block", "block:rdam link:rd space:dam", "")]
     [InlineData("c4", "boundary:rdam element:rdam link:rdm", "6 delete element")]
@@ -163,6 +163,35 @@ public sealed class ItemEditTests {
     private static readonly string[] Odd = ["\ud800", "a\0b", "\"", "\"\"\"", "`", "'", "\\", "%%", "%%{init: {", "---\n", "\u2028", "\r", ";", "#", "#quot;", "<br", "</svg><script>", "@{", ":::", "|", "{", "}", "[*]", "😀", "a\nb", " "];
 
     /// <summary>Text that is syntax somewhere: it is written so that it reads as it was typed, or refused, and nothing throws.</summary>
+    /// <summary>What stands between two of a kind stays where it is, and a step that a link names first has no place of its own.</summary>
+    [Theory]
+    [InlineData("usecase-beta\n  systemBoundary a[\"A\"]\n    u(\"U\")\n  end\n  X --> u\n  systemBoundary b[\"B\"]\n    v(\"V\")\n  end\n", "A",
+        "usecase-beta\n  systemBoundary b[\"B\"]\n    v(\"V\")\n  end\n  X --> u\n  systemBoundary a[\"A\"]\n    u(\"U\")\n  end\n")]
+    [InlineData("agentflow-beta\n  flow a[\"A\"]\n    s[\"S\"]\n  end\n  s --> t\n  %% kept\n  flow b[\"B\"]\n    u[\"U\"]\n  end\n", "A",
+        "agentflow-beta\n  %% kept\n  flow b[\"B\"]\n    u[\"U\"]\n  end\n  s --> t\n  flow a[\"A\"]\n    s[\"S\"]\n  end\n")]
+    [InlineData("agentflow-beta\n  s[\"A ] b\"]@{ shape: task }\n  connector c\n  s --> x\n  t([\"B\"]):::k\n", "A ] b", "agentflow-beta\n  connector c\n  s[\"A ] b\"]@{ shape: task }\n  s --> x\n  t([\"B\"]):::k\n")]
+    [InlineData("agentflow-beta\n  s[\"A\"] --> t[\"B\"]\n  u[\"C\"]\n", "A", null)]
+    public void MoveDown_ChangesPlacesWithTheNextOfItsKind(string source, string label, string? expected) {
+        using var editor = new DiagramEditor();
+        DiagramElement element = editor.Read(source).Elements.First(element => element.Label == label);
+        Assert.Equal(expected is not null, element.Actions.HasFlag(DiagramElementActions.MoveDown));
+        if (expected is null)
+            return;
+        EditResult result = editor.Apply(source, DiagramEdit.MoveDown(element.Id));
+        Assert.Null(result.Error);
+        Assert.Equal(expected, result.Source);
+    }
+
+    [Theory]
+    [InlineData("block-beta\n  block:g:2\n    a\n  end\n  g --> b\n", "g", "block-beta\n  block:g[\"New (1)\"]:2\n    a\n  end\n  g --> b\n")]
+    [InlineData("block-beta\n  block:g[\"Old\"]\n    a\n  end\n", "Old", "block-beta\n  block:g[\"New (1)\"]\n    a\n  end\n")]
+    public void Rename_NamesAGroupOfBlocks(string source, string label, string expected) {
+        using var editor = new DiagramEditor();
+        EditResult result = editor.Apply(source, DiagramEdit.Rename(editor.Read(source).Elements.First(element => element.Label == label).Id, "New (1)"));
+        Assert.Null(result.Error);
+        Assert.Equal(expected, result.Source);
+    }
+
     [Fact]
     public void OddText_ReadsBackOrIsRefused() {
         using var editor = new DiagramEditor();

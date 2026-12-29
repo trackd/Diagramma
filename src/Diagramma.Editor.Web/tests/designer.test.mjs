@@ -637,6 +637,8 @@ const moves = {
     treemap: [['treemap-beta\n"Alpha"\n  "One": 6\n  "Two": 7\n"Beta"\n  "Three": 5\n', 'One', 'Three', [0.5, 0.5], 'Into Beta', 'treemap-beta\n"Alpha"\n  "Two": 7\n"Beta"\n  "Three": 5\n  "One": 6\n']],
     ishikawa: [['ishikawa-beta\n  Problem\n    Alpha\n      Deep\n    Beta\n', 'Deep', 'Beta', [0.5, 0.5], 'Into Beta', 'ishikawa-beta\n  Problem\n    Alpha\n    Beta\n      Deep\n']],
     timeline: [['timeline\n  2002 : Alpha : Beta\n  2003 : Gamma\n', 'Alpha', 'Gamma', [0.5, 1], 'After Gamma', 'timeline\n  2002 : Beta\n  2003 : Gamma : Alpha\n']],
+    agentflow: [['agentflow-beta\n  flow a["Plan"]\n    s["One"]@{ shape: task }\n    t["Two"]\n    s --> t\n  end\n  flow b["Build"]\n    u["Three"]\n  end\n', 'One', 'Build', [0.5, 0.5], 'Before Three',
+        'agentflow-beta\n  flow a["Plan"]\n    t["Two"]\n  end\n  flow b["Build"]\n    s["One"]@{ shape: task }\n    u["Three"]\n  end\n  s --> t\n']],
     journey: [['journey\n  section First\n    Alpha: 3: Me\n    Beta: 3: Me\n  section Second\n    Gamma: 3: Me\n', 'Alpha', 'Gamma', [1, 0.5], 'After Gamma', 'journey\n  section First\n    Beta: 3: Me\n  section Second\n    Gamma: 3: Me\n    Alpha: 3: Me\n']],
 };
 for (const [type, all] of Object.entries(moves)) for (const [source, one, other, [x, y], says, to] of all) {
@@ -685,6 +687,23 @@ for (const [type, [source, name, leaf, twig]] of Object.entries(grown)) {
         await at.close();
     });
 }
+
+it('the tag of a commit is a field: written, changed and taken out', async () => {
+    const source = 'gitGraph\n  commit id: "Alpha"\n  commit id: "Beta"\n', at = await site.open({ source }), { page } = at;
+    const now = text => page.waitForFunction(text => inside.getElementById('source').value === text, text);
+    await at.click('Alpha');
+    const tag = page.locator('[data-key="value-Tag"]');
+    for (const [text, written] of [['v1.0', ' tag: "v1.0"'], ['v2 & more', ' tag: "v2 & more"'], ['', '']]) {
+        await tag.fill(text);
+        await tag.press('Enter');
+        await now(source.replace('"Alpha"', `"Alpha"${written}`));
+        await at.drawn();
+        assert.equal(await tag.inputValue(), text);
+    }
+    // A table is for numbers and dates.
+    assert.equal(await page.locator('.values-table').count(), 0);
+    await at.close();
+});
 
 it('a statement goes into another by the keys and by the panel', async () => {
     const at = await site.open({ source: 'kanban\n  a[Alpha]\n    x[One]\n  b[Beta]\n' }), { page } = at, now = text => page.waitForFunction(text => inside.getElementById('source').value === text, text);

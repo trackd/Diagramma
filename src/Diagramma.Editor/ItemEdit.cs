@@ -71,8 +71,8 @@ internal sealed partial class ItemEdit : TextChange {
             DiagramElementActions.Rename => Renamed(model, at, label),
             DiagramElementActions.Delete => Deleted(model, at),
             DiagramElementActions.AddAfter => Added(model, at, label),
-            DiagramElementActions.MoveUp => [Moved(model, Sibling(before, at, -1), at, second: true)],
-            _ => [Moved(model, at, Sibling(before, at, 1), second: false)],
+            DiagramElementActions.MoveUp => [Moved(model, model.Neighbour(at, -1), at, second: true)],
+            _ => [Moved(model, at, model.Neighbour(at, 1), second: false)],
         };
         foreach (Way way in ways) {
             MermaidDocument document = read(way.Source);

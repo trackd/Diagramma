@@ -48,15 +48,15 @@ internal static class Items {
 
     public static bool TryRead(SyntaxNode node, out Item item) {
         item = node.Kind switch {
-            SyntaxKind.FlowchartSubgraph when node.As<FlowchartSubgraph>().AsNode is var flow => new("flow", flow.HasLabel ? flow.LabelSpan : default, flow.IdSpan, Rename | Delete | AddAfter),
-            SyntaxKind.FlowchartNode when node.As<FlowchartNode>() is { IsSubgraph: false } step => new("step", step.HasLabel ? step.LabelSpan : default, step.IdSpan, Rename),
+            SyntaxKind.FlowchartSubgraph when node.As<FlowchartSubgraph>().AsNode is var flow => new("flow", flow.HasLabel ? flow.LabelSpan : default, flow.IdSpan, Whole),
+            SyntaxKind.FlowchartNode when node.As<FlowchartNode>() is { IsSubgraph: false } step => new("step", step.HasLabel ? step.LabelSpan : default, step.IdSpan, Rename | Move),
             SyntaxKind.FlowchartEdge when node.As<FlowchartEdge>() is var edge => new("link", edge.HasLabel ? edge.LabelSpan : default, default, edge.HasLabel ? Rename : None),
             SyntaxKind.ArchitectureGroup when node.As<ArchitectureGroup>() is var group => new("group", group.TitleSpan, group.IdSpan, Rename | Delete | AddAfter | Move),
             SyntaxKind.ArchitectureService when node.As<ArchitectureService>() is var service => new("service", service.TitleSpan, service.IdSpan, Whole),
             SyntaxKind.ArchitectureJunction when node.As<ArchitectureJunction>() is var junction => new("junction", default, junction.IdSpan, Delete | AddAfter | Move),
             SyntaxKind.ArchitectureEdge when node.As<ArchitectureEdge>() is var edge => new("link", edge.TitleSpan, default, Delete | Move | (edge.TitleSpan.IsEmpty ? None : Rename)),
             SyntaxKind.BlockNode when node.As<BlockNode>() is var block => new("block", block.FirstMention.HasLabel ? block.FirstMention.LabelSpan : default, block.IdSpan, Whole),
-            SyntaxKind.BlockComposite when node.As<BlockComposite>() is var composite => new("group", default, composite.IdSpan, Delete | AddAfter | Move),
+            SyntaxKind.BlockComposite when node.As<BlockComposite>() is var composite => new("group", composite.LabelSpan, composite.IdSpan, Delete | AddAfter | Move | (composite.IdSpan.IsEmpty ? None : Rename)),
             SyntaxKind.BlockSpace => new("space", default, default, Delete | AddAfter | Move),
             SyntaxKind.BlockEdge when node.As<BlockEdge>() is var edge => new("link", edge.LabelSpan, default, Delete | (edge.LabelSpan.IsEmpty ? None : Rename)),
             SyntaxKind.C4Element => new("element", Argument(node, 1), Argument(node, 0), Whole),
@@ -223,6 +223,48 @@ internal static class Items {
                     return span;
                 return new(start, before.Length + (line.IndexOf("//") is >= 0 and var note ? line[..note] : line).TrimEnd().Length);
         }
+    }
+
+    /// <summary>
+    /// The statement of a step of an agentflow, when it has one that says nothing else: its id with a text in brackets, <c>@{ … }</c> and
+    /// <c>:::class</c>. False where a link names it first.
+    /// </summary>
+    public static bool TryStep(string source, SourceSpan id, out SourceSpan statement) {
+        int from = id.Start == 0 ? 0 : source.LastIndexOf('\n', id.Start - 1) + 1, at = id.End;
+        ReadOnlySpan<char> before = source.AsSpan(from, id.Start - from).TrimStart();
+        for (int start = -1; start != at;) {
+            start = at;
+            if (source.AsSpan(at) is ['[' or '(' or '{' or '>', ..] or ['@', '{', ..])
+                at = Closed(source, at);
+            else if (source.AsSpan(at) is [':', ':', ':', ..]) {
+                at += 3;
+                while (at < source.Length && (char.IsLetterOrDigit(source[at]) || source[at] is '_' or '-'))
+                    at++;
+            }
+        }
+        statement = SourceSpan.FromBounds(id.Start - before.Length, at);
+        ReadOnlySpan<char> behind = source.AsSpan(at);
+        behind = (behind.IndexOf('\n') is >= 0 and var end ? behind[..end] : behind).Trim();
+        return before.TrimEnd() is "" or "connector" && behind is [] or ";" or ['%', '%', ..];
+    }
+
+    // Behind the bracket that closes the one at a place; what stands in quotes closes none.
+    private static int Closed(string source, int at) {
+        int depth = 0;
+        for (int i = at; i < source.Length; i++) {
+            switch (source[i]) {
+                case '"' when source.IndexOf('"', i + 1) is >= 0 and var quote:
+                    i = quote;
+                    break;
+                case '[' or '(' or '{':
+                case '>' when i == at:
+                    depth++;
+                    break;
+                case ']' or ')' or '}' when --depth == 0:
+                    return i + 1;
+            }
+        }
+        return at;
     }
 
     private static SourceSpan Argument(SyntaxNode call, int index) {

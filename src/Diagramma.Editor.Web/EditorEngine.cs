@@ -193,7 +193,7 @@ public sealed partial class EditorEngine : IDisposable {
                 foreach (DiagramValue value in element.Values) {
                     json.StartObject();
                     json.Text("name", value.Name);
-                    json.Text("kind", value.Kind switch { DiagramValueKind.Date => "date", DiagramValueKind.Duration => "duration", _ => "number" });
+                    json.Text("kind", value.Kind switch { DiagramValueKind.Date => "date", DiagramValueKind.Duration => "duration", DiagramValueKind.Text => "text", _ => "number" });
                     json.Text("text", value.Text);
                     if (double.IsFinite(value.Number))
                         json.Text("number", value.Number.ToString("R", CultureInfo.InvariantCulture));

@@ -117,6 +117,15 @@ because the larger tile or circle comes first, it takes what a pixel was worth a
 Two rules hold for every edit, and tests run them over the whole corpus of examples: the text outside the edit stays as it was, and the
 new source has no error that the old one had not.
 
+What the designer still leaves to the code, on purpose for 0.1:
+
+- Railroad: the order of the symbols of a rule. C4 in its beta form: a bar to add from.
+- ZenUML: a message into or out of a block, and a participant's `@Actor`. JSON and YAML: a key into another object.
+- Wardley map: a component made an anchor, and back.
+- Agentflow: deleting a step, and moving one that a link names first or that stands in a `global` block. A step that goes into another flow takes the
+  links that name it out of the flows, to the end of the source: a flow holds every step it names. Git: a commit's second tag and those after it.
+- Block: the name of a group without an id.
+
 ## The extension for VS Code
 
 `src/Diagramma.VSCode`, plain CommonJS without a bundler or npm packages, as the fullscreen Designer's is.

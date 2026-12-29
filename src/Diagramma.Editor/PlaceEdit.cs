@@ -1,4 +1,5 @@
 using Diagramma.Mermaid;
+using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Syntax;
 
 namespace Diagramma.Editor;
@@ -18,16 +19,25 @@ internal sealed partial class ItemEdit {
         }
         if (next >= 0 && (before[next].Group != (parent < 0 ? null : before[parent].Id) || next == at))
             throw new EditException("What it goes before stands somewhere else.");
+        // Steps that a link makes share its line: the place is before them all.
+        for (int first = next; first >= 0 && before[first].Kind == "step"; first = Sibling(before, first, -1)) {
+            if (first != at && before[first].Kind == "step" && !model.Document.Source.AsSpan(before[first].Span.Start, before[next].Span.Start - before[first].Span.Start).Contains('\n'))
+                next = first;
+        }
         // Where it is already.
         if (before[at].Group == (parent < 0 ? null : before[parent].Id) && (model.Type == "architecture" || Behind(before, at) == next))
             return (model.Document.Source, before[at].Span);
         List<Element> wanted = [.. before];
+        Element own = before[at];
         wanted[at] = wanted[at] with { Group = parent < 0 ? null : before[parent].Id };
+        List<int> links = own.Kind == "step" && own.Group != wanted[at].Group ? LinksOf(before, at, parent, next) : [];
+        foreach (int i in links)
+            wanted[i] = wanted[i] with { Group = null };
         Dictionary<string, int> names = Names(wanted, null);
         string? within = parent < 0 ? null : before[parent].Label, behind = next < 0 ? null : before[next].Label;
         int faults = errors(model.Document);
         bool alone = model.Type == "c4" && before[at].Group is { } left && left != wanted[at].Group && before.FindAll(element => element.Group == left).Count == 1;
-        Way way = model.Type == "architecture" ? InGroup(model, at, parent) : Carried(model, at, parent, next);
+        Way way = model.Type == "architecture" ? InGroup(model, at, parent) : Carried(model, at, parent, next, links);
         MermaidDocument document = read(way.Source);
         if (errors(document) <= faults && new SourceModel(document) is var after && after.Type == model.Type && after.Elements.Count == before.Count && Has(after.Elements, names)) {
             foreach (Element element in after.Elements) {
@@ -39,6 +49,8 @@ internal sealed partial class ItemEdit {
                     return (way.Source, element.Span);
             }
         }
+        if (links.Count > 0)
+            throw new EditException("Its links are the first to name other steps: write those on lines of their own first.");
         if (alone)
             throw new EditException("It is the last one in there, and Mermaid reads no empty boundary.");
         throw new EditException("Mermaid would read this as something else there.");
@@ -82,7 +94,7 @@ internal sealed partial class ItemEdit {
     }
 
     // The text with its comments, taken out where it is and written as far in as those that it joins.
-    private static Way Carried(SourceModel model, int at, int parent, int next) {
+    private static Way Carried(SourceModel model, int at, int parent, int next, List<int> links) {
         var change = new ItemEdit(model);
         string source = change.Source;
         Element own = model.Elements[at];
@@ -132,7 +144,44 @@ internal sealed partial class ItemEdit {
         }
         change.SelectLast(text.Length > 0 ? change.Written() : text);
         change.TakeOut(span, own);
+        change.LinksOut(links);
         return change.Done();
+    }
+
+    // The links that name a step where it would then stand in their flow, or be read before its own statement, with those that share their lines.
+    private static List<int> LinksOf(List<Element> elements, int step, int parent, int next) {
+        int place = next >= 0 ? elements[next].Span.Start : parent >= 0 ? elements[parent].Span.End : int.MaxValue;
+        var lines = new HashSet<int>();
+        var links = new List<int>();
+        string source = elements[step].Node.Document.Source;
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < elements.Count; i++) {
+                if (elements[i].Node.Kind != SyntaxKind.FlowchartEdge)
+                    continue;
+                var edge = elements[i].Node.As<FlowchartEdge>();
+                int line = source.LastIndexOf('\n', edge.OperatorSpan.Start) + 1;
+                if (pass == 0 && (line < place || (elements[i].Group is { } flow && flow == elements[step].Group)) && (edge.From.Node == elements[step].Node || edge.To.Node == elements[step].Node))
+                    lines.Add(line);
+                else if (pass == 1 && lines.Contains(line))
+                    links.Add(i);
+            }
+        }
+        return links;
+    }
+
+    // Behind all flows they join the same steps and hold none.
+    private void LinksOut(List<int> links) {
+        int last = -1;
+        bool ends = Source.EndsWith('\n');
+        string indent = IndentAt(_model.Elements[0].Span.Start);
+        foreach (int i in links) {
+            int at = _model.Elements[i].Node.As<FlowchartEdge>().OperatorSpan.Start, line = LineStart(at), stop = LineStop(at);
+            if (line == last)
+                continue;
+            last = line;
+            Remove(new(line, stop - line));
+            Insert(Source.Length, $"{(ends ? "" : Eol)}{indent}{Source.AsSpan(line, stop - line).Trim()}{(ends ? Eol : "")}");
+        }
     }
 
     // What the source goes in by: that of the first element that stands in another on a line of its own.

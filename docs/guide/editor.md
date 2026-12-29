@@ -32,14 +32,14 @@ these changes:
 
 | Type | Rename, delete, add and move | Only some of these |
 |---|---|---|
-| Agent flow | | Flows: no move. Steps and texts on links: rename |
+| Agent flow | Flows | Steps: rename, move, also into another flow; its links then stand behind the flows. Texts on links: rename |
 | Architecture | Services, groups | Junctions: no text. Links: no add |
-| Block | Blocks | Spaces: no text. Groups: no rename. Links: delete |
+| Block | Blocks, groups with an id | Spaces, groups without an id: no text. Links: delete |
 | C4 | Elements, boundaries | Relations: no add |
 | Cynefin | Items | Domains, which have fixed names: delete, add. Transitions: no add |
 | Event modeling | | Frames: no move, as their numbers give the order |
 | Gantt | Tasks, sections | |
-| Git graph | Commits | Branches: no move; deleted with their commits. Merges, cherry-picks: delete. Checkouts: only add after |
+| Git graph | Commits, with their tags | Branches: no move; deleted with their commits. Merges, cherry-picks: delete. Checkouts: only add after |
 | Ishikawa, mindmap, tree view, treemap | Every node, with what is under it | |
 | Journey | Tasks, sections | |
 | JSON and YAML | Keys, values in lists | Values of keys: rename |
@@ -52,7 +52,7 @@ these changes:
 | Requirement | Requirements, elements | Relations: delete, move |
 | Sankey | | Nodes: no move. Values: no add |
 | Timeline | Periods, events, sections | |
-| Use case | Actors, use cases | Boundaries: no move. Relations: delete, move |
+| Use case | Actors, use cases, boundaries | Relations: delete, move |
 | Venn | Sets, unions | Names in a union: rename. Texts: no add |
 | Wardley map | Components | Links: delete, move. Evolutions: delete |
 | XY chart | Series | Axes, categories, values: rename |

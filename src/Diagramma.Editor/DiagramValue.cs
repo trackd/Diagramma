@@ -10,9 +10,11 @@ public enum DiagramValueKind {
     Date,
     /// <summary>How long something takes.</summary>
     Duration,
+    /// <summary>A text, such as the tag of a commit. An empty one takes it out.</summary>
+    Text,
 }
 
-/// <summary>A number, a date or a duration that an element of a diagram has, such as the size of a slice or the start of a task.</summary>
+/// <summary>A number, a date, a duration or a tag that an element of a diagram has, such as the size of a slice or the start of a task.</summary>
 public sealed class DiagramValue {
     internal DiagramValue(in ItemValue value, string source) =>
         (Name, Kind, Text, Number, Minimum, Maximum, Span) = (value.Name, value.Kind, value.Span.Of(source).ToString(), value.Number, value.Minimum, value.Maximum, value.Span);
@@ -26,7 +28,7 @@ public sealed class DiagramValue {
     /// <summary>The value as it is written; empty when the source leaves it out.</summary>
     public string Text { get; }
 
-    /// <summary>The value as a number: of a date the seconds since the start of 1970, of a duration its seconds.</summary>
+    /// <summary>The value as a number: of a date the seconds since the start of 1970, of a duration its seconds; not a number for a text.</summary>
     public double Number { get; }
 
     /// <summary>The smallest number that Mermaid reads here, or negative infinity.</summary>

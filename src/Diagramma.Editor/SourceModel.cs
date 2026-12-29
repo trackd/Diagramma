@@ -114,8 +114,18 @@ internal sealed class SourceModel {
                 if (Items.TryRead(around, out Item outer))
                     parent = ItemId(outer.Kind, around);
             }
+            // A step is in the flow that names it, also when a link outside does so first.
+            if (item.Kind == "step" && !node.As<AgentflowNode>().TryGetCollapsedInto(out _))
+                parent = node.As<AgentflowNode>().TryGetParent(out AgentflowNode flow) ? ItemId("flow", flow.Node) : null;
             string label = Items.Text(node) ?? Decode(text.IsEmpty ? item.Id.Of(Document.Source) : text.Of(Document.Source));
             SourceSpan span = Items.Statement(Document.Source, node, !shared.Contains(node.Index));
+            if (item.Kind == "step") {
+                // What stands in a global block is in no flow, wherever it is written.
+                if (!node.As<AgentflowNode>().IsGlobal && Items.TryStep(Document.Source, span, out SourceSpan statement))
+                    span = statement;
+                else
+                    item = item with { Actions = item.Actions & ~(DiagramElementActions.MoveUp | DiagramElementActions.MoveDown) };
+            }
             (string? form, System.Collections.ObjectModel.ReadOnlyCollection<DiagramKind>? forms) = Editor.Forms.Of(Type, node);
             AddElement(new(ItemId(item.Kind, node), label, item.Kind, parent, span, text, node) { Actions = item.Actions | (forms is null ? 0 : DiagramElementActions.ChangeKind) | (Offers.IsEnd(item.Kind) ? DiagramElementActions.Connect : 0), Item = item, Form = form, Forms = forms, Values = Editor.Values.Of(node, Document.Source) is { Count: > 0 } values ? values : null });
         }
@@ -127,11 +137,11 @@ internal sealed class SourceModel {
             }
         }
         // A move needs one to change places with.
-        var last = new Dictionary<string, int>(StringComparer.Ordinal);
+        var last = new Dictionary<(string? Group, string? Kind), int>();
         for (int i = 0; i < Elements.Count; i++) {
-            if (Elements[i].Item.IsImplied)
+            if (!HasPlace(i))
                 continue;
-            string parent = Elements[i].Group ?? "";
+            (string?, string?) parent = (Elements[i].Group, HasOrderByKind ? Elements[i].Kind : null);
             if (last.TryGetValue(parent, out int before)) {
                 if (!CanSwap(Elements[before], Elements[i]))
                     (Elements[before], Elements[i]) = (Without(before, DiagramElementActions.MoveDown), Without(i, DiagramElementActions.MoveUp));
@@ -159,7 +169,7 @@ internal sealed class SourceModel {
             Element element = Elements[i];
             System.Collections.ObjectModel.ReadOnlyCollection<string> homes = element.Item.IsImplied ? [] : Editor.Offers.Homes(Type, element.Kind);
             // The middle of a tree is its first.
-            if (homes.Count == 0 || (element.Group is null && Type is "mindmap" or "ishikawa"))
+            if (homes.Count == 0 || !HasPlace(i) || (element.Group is null && Type is "mindmap" or "ishikawa"))
                 continue;
             holders ??= new(StringComparer.Ordinal);
             if (!holders.TryGetValue(homes[0], out int[]? before)) {
@@ -220,6 +230,20 @@ internal sealed class SourceModel {
     };
 
     private Element Without(int at, DiagramElementActions actions) => Elements[at] with { Actions = Elements[at].Actions & ~actions };
+
+    // Links and what is not drawn beside it are no neighbours of a boundary or a flow: only its like is.
+    private bool HasOrderByKind => Type is "usecase" or "agentflow";
+
+    private bool HasPlace(int at) => !Elements[at].Item.IsImplied && (Elements[at].Kind != "step" || (Elements[at].Item.Actions & DiagramElementActions.MoveUp) != 0);
+
+    /// <summary>The one that an element changes places with: the nearest before (-1) or behind (1) it in the same parent, or -1.</summary>
+    public int Neighbour(int at, int step) {
+        for (int i = at + step; (uint)i < (uint)Elements.Count; i += step) {
+            if (Elements[i].Group == Elements[at].Group && HasPlace(i) && (!HasOrderByKind || Elements[i].Kind == Elements[at].Kind))
+                return i;
+        }
+        return -1;
+    }
 
     private bool CanSwap(Element first, Element second) =>
         (first.Actions & DiagramElementActions.MoveDown) != 0 && (second.Actions & DiagramElementActions.MoveUp) != 0 && first.Span.End <= second.Span.Start

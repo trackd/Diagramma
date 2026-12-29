@@ -11,6 +11,7 @@ public sealed class PlaceTests {
     [InlineData("cynefin", "item>domain", "")]
     [InlineData("gantt", "task>section", "")]
     [InlineData("ishikawa", "cause>cause", "")]
+    [InlineData("agentflow", "step>flow|", "")]
     [InlineData("journey", "task>section", "")]
     [InlineData("kanban", "card>column", "")]
     [InlineData("mindmap", "topic>topic", "")]
@@ -94,6 +95,9 @@ public sealed class PlaceTests {
     [InlineData("block-beta\n  columns 2\n  a[\"A\"] b[\"B\"]\n  block:g:2\n    c[\"C\"]\n  end\n", "A", "g", null, "block-beta\n  columns 2\n  b[\"B\"]\n  block:g:2\n    c[\"C\"]\n    a[\"A\"]\n  end\n")]
     [InlineData("usecase-beta\n  u(\"U\")\n  systemBoundary b[\"B\"]\n    v(\"V\")\n  end\n", "U", "B", "V", "usecase-beta\n  systemBoundary b[\"B\"]\n    u(\"U\")\n    v(\"V\")\n  end\n")]
     [InlineData("architecture-beta\n  group g(cloud)[G]\n  service a(server)[A] in g\n", "A", null, null, "architecture-beta\n  group g(cloud)[G]\n  service a(server)[A]\n")]
+    [InlineData("agentflow-beta\n  flow a[\"A\"]\n    s[\"One\"]@{ shape: task }\n    t[\"Two\"]\n    s --> t\n  end\n  flow b[\"B\"]\n    u[\"Three\"]\n  end\n  t --> u\n", "One", "B", null, "agentflow-beta\n  flow a[\"A\"]\n    t[\"Two\"]\n  end\n  flow b[\"B\"]\n    u[\"Three\"]\n    s[\"One\"]@{ shape: task }\n  end\n  t --> u\n  s --> t\n")]
+    [InlineData("agentflow-beta\n  flow a[\"A\"]\n    s[\"One\"]@{ shape: task }\n    t[\"Two\"]\n    s --> t\n  end\n  flow b[\"B\"]\n    u[\"Three\"]\n  end\n  t --> u\n", "Three", "A", "Two", "agentflow-beta\n  flow a[\"A\"]\n    s[\"One\"]@{ shape: task }\n    u[\"Three\"]\n    t[\"Two\"]\n    s --> t\n  end\n  flow b[\"B\"]\n  end\n  t --> u\n")]
+    [InlineData("agentflow-beta\n  flow a[\"A\"]\n    s[\"One\"]\n    t[\"Two\"]\n  end\n  s --> t", "One", null, null, "agentflow-beta\n  flow a[\"A\"]\n    t[\"Two\"]\n  end\n  s[\"One\"]\n  s --> t")]
     public void OnePlace(string source, string label, string? parent, string? before, string expected) {
         using var editor = new DiagramEditor();
         DiagramModel model = editor.Read(source);
