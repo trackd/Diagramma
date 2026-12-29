@@ -11,10 +11,11 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {WASI} from 'node:wasi';
 import {openBrowser} from '../../mermaid-comparison/browser.mjs';
+import {cache, versions} from '../versions.mjs';
 
 const here = import.meta.dirname;
 const require = createRequire(path.join(here, 'package.json'));
-export const cache = path.resolve(here, '../.cache');
+export {cache};
 const version = name => JSON.parse(require('fs').readFileSync(path.join(here, 'node_modules', name, 'package.json'), 'utf8')).version;
 
 export async function findChrome(kind = 'chrome-headless-shell') {
@@ -108,7 +109,7 @@ export const engines = {
   'merman-wasi': () => {
     const client = new MermanWasi();
     return {
-      name: 'merman-wasi', version: '0.13.1 (sdk-wasi-standard)', where: 'Node ' + process.version + ' node:wasi',
+      name: 'merman-wasi', version: versions.merman + ' (sdk-wasi-standard)', where: 'Node ' + process.version + ' node:wasi',
       setup: () => client.open(),
       async render(source) { return client.svg(source); },
       async close() { client.close(); },

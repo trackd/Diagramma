@@ -15,5 +15,10 @@
     <NoWarn>$(NoWarn);SYSLIB1045;CA1515;CA1822;CA1001;CA1812;CS1591;DIAGRAMMA001</NoWarn>
     <Optimize>true</Optimize>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <MermaiderVersion>0.20.2</MermaiderVersion>
+    <ChartForgeXVersion>5.7.3</ChartForgeXVersion>
+    <MeziantouVersion>1.0.21</MeziantouVersion>
+    <CanvasNetVersion>0.4.2</CanvasNetVersion>
+    <BenchmarkDotNetVersion>0.15.8</BenchmarkDotNetVersion>
   </PropertyGroup>
 </Project>

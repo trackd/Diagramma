@@ -1,0 +1,264 @@
+{
+ "mermaid13-chrome": {
+  "flowchart": {
+   "nodes": "[data-ast^=\"n:\"]",
+   "links": "[data-ast^=\"e:\"]"
+  },
+  "class": {
+   "nodes": "[data-ast^=\"n:\"]",
+   "links": "[data-ast^=\"e:\"]"
+  },
+  "state": {
+   "nodes": "[data-ast^=\"n:\"]",
+   "links": "[data-ast^=\"e:\"]"
+  },
+  "er": {
+   "nodes": "[data-ast^=\"n:\"]",
+   "links": "[data-ast^=\"e:\"]"
+  },
+  "sequence": {
+   "nodes": "g.participant[data-ast^=\"p:\"]",
+   "links": "g.message[data-ast^=\"m:\"]"
+  }
+ },
+ "mermaid13-node": {
+  "flowchart": {
+   "nodes": "[data-ast^=\"n:\"]",
+   "links": "[data-ast^=\"e:\"]"
+  },
+  "class": {
+   "nodes": "[data-ast^=\"n:\"]",
+   "links": "[data-ast^=\"e:\"]"
+  },
+  "state": {
+   "nodes": "[data-ast^=\"n:\"]",
+   "links": "[data-ast^=\"e:\"]"
+  },
+  "er": {
+   "nodes": "[data-ast^=\"n:\"]",
+   "links": "[data-ast^=\"e:\"]"
+  },
+  "sequence": {
+   "nodes": "g.participant[data-ast^=\"p:\"]",
+   "links": "g.message[data-ast^=\"m:\"]"
+  }
+ },
+ "diagramma": {
+  "flowchart": {
+   "nodes": "[data-part][data-ast^=\"n:\"]",
+   "links": "[data-part][data-ast^=\"e:\"]",
+   "nodeKey": "data-part",
+   "linkKey": "data-part"
+  },
+  "class": {
+   "nodes": "[data-part][data-ast^=\"n:\"]",
+   "links": "[data-part][data-ast^=\"e:\"]",
+   "nodeKey": "data-part",
+   "linkKey": "data-part"
+  },
+  "state": {
+   "nodes": "[data-part]:not([data-ast^=\"s:\"])",
+   "links": "[data-part]:has(polyline)",
+   "nodeKey": "data-part",
+   "linkKey": "data-part"
+  },
+  "er": {
+   "nodes": "[data-part][data-ast^=\"n:\"]",
+   "links": "[data-part][data-ast^=\"e:\"]",
+   "nodeKey": "data-part",
+   "linkKey": "data-part"
+  },
+  "sequence": {
+   "nodes": "[data-ast^=\"n:\"]",
+   "links": "[data-ast^=\"e:\"]",
+   "nodeKey": "data-part",
+   "linkKey": "data-part"
+  }
+ },
+ "mermaid-cli": {
+  "flowchart": {
+   "nodes": "g.nodes g.node",
+   "links": ".edgePaths path[data-edge]"
+  },
+  "class": {
+   "nodes": "g.nodes g.node",
+   "links": ".edgePaths path[data-edge]"
+  },
+  "state": {
+   "nodes": "g.nodes g.node",
+   "links": ".edgePaths path[data-edge]"
+  },
+  "er": {
+   "nodes": "g.nodes g.node",
+   "links": ".edgePaths path[data-edge]"
+  },
+  "sequence": {
+   "nodes": "[data-et=\"participant\"]",
+   "links": "[data-et=\"message\"]"
+  }
+ },
+ "mermaider": {
+  "flowchart": {
+   "nodes": "g.node",
+   "links": "path.edge"
+  },
+  "class": {
+   "nodes": "g.class-node",
+   "links": "path.class-relationship"
+  },
+  "state": {
+   "nodes": "g.node",
+   "links": "path.edge"
+  },
+  "er": {
+   "nodes": "g.entity",
+   "links": "path.er-relationship"
+  },
+  "sequence": {
+   "nodes": "g.actor:not(.actor-bottom)",
+   "links": "g.message"
+  }
+ },
+ "beautiful-mermaid": {
+  "flowchart": {
+   "nodes": "g.node",
+   "links": "polyline.edge"
+  },
+  "class": {
+   "nodes": "g.class-node",
+   "links": "polyline.class-relationship"
+  },
+  "state": {
+   "nodes": "g.node",
+   "links": "polyline.edge"
+  },
+  "er": {
+   "nodes": "g.entity",
+   "links": "polyline.er-relationship"
+  },
+  "sequence": {
+   "nodes": "g.actor:not(.actor-bottom)",
+   "links": "g.message"
+  }
+ },
+ "chartforgex": {
+  "flowchart": {
+   "nodes": "[data-cfx-role=\"topology-node\"]",
+   "links": "[data-cfx-role=\"topology-edge\"]"
+  },
+  "class": {
+   "nodes": "[data-cfx-role=\"topology-node\"]",
+   "links": "[data-cfx-role=\"topology-edge\"]"
+  },
+  "state": {
+   "nodes": "[data-cfx-role=\"topology-node\"]",
+   "links": "[data-cfx-role=\"topology-edge\"]"
+  },
+  "er": {
+   "nodes": "[data-cfx-role=\"topology-node\"]",
+   "links": "[data-cfx-role=\"topology-edge\"]"
+  },
+  "sequence": {
+   "nodes": "[data-cfx-role=\"sequence-participant\"]",
+   "links": "[data-cfx-role=\"sequence-message\"]"
+  }
+ },
+ "meziantou": {
+  "flowchart": {
+   "nodes": ".nodes g.node",
+   "links": ".edges > g.edge"
+  },
+  "class": {
+   "nodes": ".nodes > g.class",
+   "links": ".edges > g.edge"
+  },
+  "state": {
+   "nodes": ".nodes > g.state",
+   "links": ".edges > g.edge"
+  },
+  "er": {
+   "nodes": ".nodes > g.entity",
+   "links": ".edges > g.edge"
+  },
+  "sequence": {
+   "nodes": "g.participant-top",
+   "links": "g.message"
+  }
+ },
+ "canvasnet-svg": {
+  "flowchart": {
+   "nodes": ".mermaid-node-group",
+   "links": "path.mermaid-edge"
+  },
+  "class": {
+   "nodes": ".mermaid-node-group",
+   "links": "path.mermaid-edge"
+  },
+  "state": {
+   "nodes": ".mermaid-node-group",
+   "links": "path.mermaid-edge"
+  },
+  "er": {
+   "nodes": ".mermaid-node-group",
+   "links": "path.mermaid-edge"
+  },
+  "sequence": {
+   "nodes": ".mermaid-actor-top",
+   "links": ".mermaid-message"
+  }
+ },
+ "pele": {
+  "flowchart": {
+   "nodes": ".pele-nodes > .pele-node",
+   "links": ".pele-edges > .pele-edge"
+  },
+  "class": {
+   "nodes": ".pele-nodes > .pele-node",
+   "links": ".pele-edges > .pele-edge"
+  },
+  "state": {
+   "nodes": ".pele-nodes > .pele-node",
+   "links": ".pele-edges > .pele-edge"
+  },
+  "er": {
+   "nodes": ".pele-nodes > .pele-node",
+   "links": ".pele-edges > .pele-edge"
+  },
+  "sequence": {
+   "nodes": ".pele-actor:not(.pele-actor-footer)",
+   "links": ".pele-message"
+  }
+ },
+ "merman": {
+  "state": {
+   "nodes": "[data-scene-role=\"node\"]",
+   "links": "[data-scene-role=\"edge\"]"
+  },
+  "er": {
+   "nodes": "[data-scene-role=\"node\"]",
+   "links": "[data-scene-role=\"edge\"]"
+  }
+ },
+ "mmdr": {
+  "flowchart": {
+   "nodes": null,
+   "links": "path.edgePath"
+  },
+  "class": {
+   "nodes": null,
+   "links": "path.edgePath"
+  },
+  "state": {
+   "nodes": null,
+   "links": "path.edgePath"
+  },
+  "er": {
+   "nodes": null,
+   "links": "path.edgePath"
+  },
+  "sequence": {
+   "nodes": null,
+   "links": "path.edgePath"
+  }
+ }
+}

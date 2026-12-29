@@ -1,25 +1,31 @@
 # Benchmarks: Diagramma against Mermaid 13 and other implementations
 
-Three axes: **support** (does each implementation accept and render each source), **speed** and **memory**. Every
-row starts from the same Mermaid source and produces that engine's default SVG. The one exception is CanvasNet, which
-only rasterises. Nothing here is part of the solution, the library or its tests. `src/Diagramma` keeps no external
+Four axes: **support** (does each implementation accept and render each source), **correctness** (does the drawing say
+and hold what Mermaid 13's does), **speed** and **memory**. Every row starts from the same Mermaid source and produces
+that engine's default SVG. CanvasNet.Mermaid itself only rasterises (`canvasnet`); its SVG comes from the public Viewer
+package beside it (`canvasnet-svg`). Nothing here is part of the solution, the library or its tests. `src/Diagramma` keeps no external
 dependencies, and the competitors are referenced only from these projects. The dated results are in
-`docs/internal/benchmarks/benchmarks-2026-12-29.md`.
+`docs/internal/benchmarks/benchmarks-2026-12-29-2.md`.
 
 | Path | What |
 |---|---|
+| `versions.mjs` | Where downloads and results go (`BENCH_CACHE`, or `.cache`) and the versions of the Rust, Go and NetWasm downloads. The NuGet versions are in `Directory.Build.props`, the npm ones in `js/package.json`. |
 | `corpus.mjs` | Builds `.cache/corpus`. The support corpus has the repository comparison fixtures, the feature probes, and the independent documentation corpus (Mermaider README and ChartForgeX guide at the commits of the pinned package versions). The perf corpus has Flow10/50/200, Sequence20, Class20 and Pie10; small and medium inputs per type (the shortest and the median fixture); and large inputs per type (`tools/profiling gen`, at our caps). |
-| `dotnet/Engines.cs` | The .NET engines: Diagramma (project reference), Mermaider, ChartForgeX.Mermaid, Meziantou.Framework.Mermaid and DemaConsulting.CanvasNet.Mermaid. |
-| `dotnet/Compare` | Everything in one JIT process: `support` (accept/render), `bench` (BenchmarkDotNet with MemoryDiagnoser) and `exec` (wall time and peak working set of a child process). |
+| `dotnet/Engines.cs` | The .NET engines: Diagramma (project reference), Mermaider, ChartForgeX.Mermaid, Meziantou.Framework.Mermaid, DemaConsulting.CanvasNet.Mermaid and DemaConsulting.CanvasNet.Viewer. |
+| `dotnet/Compare` | Everything in one JIT process: `support` (accept/render, and with a third argument keeps every SVG), `bench` (BenchmarkDotNet with MemoryDiagnoser) and `exec` (wall time and peak working set of a child process). |
 | `dotnet/Probe` | One engine per build (`-p:Engine=`), published as JIT and as Native AOT. It reports start-up, first render, warm renders, allocation and peak working set. |
 | `dotnet/Wasm` | One engine per `browser-wasm` build, called from JavaScript through `[JSExport]`. |
 | `js/` | `package.json` and lockfile: mermaid 13.0.0, @mermaid-js/mermaid-cli 12.2.0 with Puppeteer and Chrome, pele, beautiful-mermaid. `engines.mjs` also hosts merman's WASI module under `node:wasi`. |
 | `run.mjs` | `support` runs the JS and native engines. `perf` covers JS in-process timing and V8-sampled allocation, the native CLIs, and the .NET probes for cold start. |
 | `wasm.mjs` | The browser build modes in headless Chrome (start-up, per-render time, heap), plus payload sizes for every build. |
 | `png.mjs` | The PNG axis: `perf` (cold start per .NET engine with a PNG path, Mermaid through a browser, native CLIs) and `guard` (the "draws the diagram" check). See [PNG](#png). |
+| `correctness.mjs` | Every engine's drawing against Mermaid 13's, in one browser under one set of rules, which its header writes down. `counters.json` says how an engine marks its shapes and links; `correctness.test.mjs` tests the rules (`node --test`). |
+| `sheets.mjs` | One picture per diagram type: the median source as every .NET engine and Mermaid 13 draw it, with the scores above, to check the numbers by eye. |
 | `report.mjs` | Writes the Markdown tables (`.cache/results/tables.md`) that the dated report quotes, the PNG tables included when their results exist. |
 
-Downloads, toolchains and raw results go to `tools/benchmarks/.cache/`, which git ignores.
+Downloads, toolchains and raw results go to `tools/benchmarks/.cache/`, which git ignores. `BENCH_CACHE` moves all of it to
+another folder (then read `.cache` below as that folder); with `NUGET_PACKAGES` inside it too, deleting that one folder and
+the `bin`, `obj` and `node_modules` folders here removes every trace of a run, some 2 to 5 GB.
 
 ## Setup (once)
 
@@ -31,9 +37,9 @@ cd tools/benchmarks/js && PUPPETEER_CACHE_DIR=$PWD/../.cache/puppeteer "$NODE" "
 
 # Rust and Go: prebuilt releases, checked against their published SHA-256 files
 mkdir -p tools/benchmarks/.cache/dl && cd tools/benchmarks/.cache/dl
-gh release download v0.13.1 -R Latias94/merman -p "merman-cli-x86_64-pc-windows-msvc.zip*" -p "merman-sdk-wasi-standard-wasm32-wasip1.tar.xz*"
+gh release download v0.14.0 -R Latias94/merman -p "merman-cli-x86_64-pc-windows-msvc.zip*" -p "merman-sdk-wasi-standard-wasm32-wasip1.tar.xz*"
 gh release download v0.3.1 -R 1jehuang/mermaid-rs-renderer -p mmdr-x86_64-pc-windows-msvc.zip
-gh release download v0.3.0 -R zkrebbekx/go-mermaid -p go-mermaid_0.3.0_windows_amd64.zip -p checksums.txt
+gh release download v0.4.3 -R zkrebbekx/go-mermaid -p go-mermaid_0.4.3_windows_amd64.zip -p checksums.txt
 sha256sum -c merman-cli-x86_64-pc-windows-msvc.zip.sha256 merman-sdk-wasi-standard-wasm32-wasip1.tar.xz.sha256
 grep windows_amd64 checksums.txt | sha256sum -c
 # then unpack into ../bin/{merman,mmdr,go-mermaid}/ (Expand-Archive) and ../merman-wasi/ (tar -xJf)
@@ -49,7 +55,7 @@ for e in diagramma mermaider chartforgex meziantou canvasnet; do
   dotnet publish tools/benchmarks/dotnet/Wasm -c Release -p:Engine=$e -o tools/benchmarks/.cache/publish/wasm-interp-$e
   # needs the wasm-tools workload (machine-wide install, elevated):
   # dotnet publish tools/benchmarks/dotnet/Wasm -c Release -p:Engine=$e -p:RunAOTCompilation=true -o tools/benchmarks/.cache/publish/wasm-aot-$e
-  # NetWasm 0.17.1 (third-party SDK; dotnet/NetWasm/nuget.config restores it from the local feed D:\packages\NuGet only):
+  # NetWasm 0.18.1 (third-party SDK; dotnet/NetWasm/nuget.config restores it from nuget.org only):
   dotnet publish tools/benchmarks/dotnet/NetWasm -c Release -p:Engine=$e -p:NetWasmPublishTarget=browser -o tools/benchmarks/.cache/publish/netwasm-$e
 done
 ```
@@ -61,8 +67,10 @@ The machine must be quiet: no builds, tests or fuzzing in other worktrees. Recor
 ```sh
 "$NODE" tools/benchmarks/corpus.mjs
 C=tools/benchmarks/dotnet/Compare/bin/Release/net10.0/Diagramma.Bench.Compare.dll
-dotnet $C support tools/benchmarks/.cache/corpus tools/benchmarks/.cache/results/dotnet-support.json
+dotnet $C support tools/benchmarks/.cache/corpus tools/benchmarks/.cache/results/dotnet-support.json tools/benchmarks/.cache/results/drawings
 "$NODE" --no-warnings tools/benchmarks/run.mjs support
+"$NODE" --no-warnings tools/benchmarks/correctness.mjs      # after both support runs; --show ENGINE NAME explains one drawing
+"$NODE" --no-warnings tools/benchmarks/sheets.mjs           # results/sheets/<source>.png
 BENCH_CORPUS=$(cygpath -w $PWD/tools/benchmarks/.cache/corpus) dotnet $C bench --filter "*" --maxIterationCount 20 --artifacts tools/benchmarks/.cache/results/bdn --exporters json
 BENCH_CORPUS=... BENCH_ENGINES=diagramma,mermaider,meziantou BENCH_INPUTS=flowchart-medium,sequence-medium,class-medium,state-small,er-medium,gantt-medium,pie-medium,mindmap-medium,xychart-medium,flowchart-large,sequence-large,class-large,state-large dotnet $C bench --filter "*" --iterationCount 7 --warmupCount 2 --launchCount 1 --artifacts tools/benchmarks/.cache/results/bdn-types --exporters json
 "$NODE" --no-warnings tools/benchmarks/run.mjs perf
@@ -87,13 +95,13 @@ The same inputs, measured from Mermaid source to PNG file bytes. Nothing here ch
 | Diagramma | yes | `ImageRenderer.RenderPng(PixelScene, ImageOptions)`: its own painter and encoder, labels baked with the embedded outline font. |
 | Mermaid 13.0.0 | through a browser | No PNG API. The page renders the SVG and Chrome screenshots the `<svg>` element (`png.mjs`, engine `mermaid13-chrome`). |
 | @mermaid-js/mermaid-cli 12.2.0 | yes | `renderMermaid(browser, source, 'png', …)` (Puppeteer screenshot). It bundles mermaid 12.4.1, so it is Mermaid 12's drawing. |
-| ChartForgeX.Mermaid 5.5.0 | yes | `MermaidRenderer.ToPng(MermaidDocument, MermaidRenderOptions)` in the package's XML documentation, plus one `ToPng` per diagram type. |
-| DemaConsulting.CanvasNet.Mermaid 0.3.0 | yes | It only rasterises: `MermaidDocument.Render` returns a `Surface`, and `DemaConsulting.CanvasNet.Codecs.PngCodec.Save(Surface, Stream, PngColorType)` writes it. |
+| ChartForgeX.Mermaid 5.7.3 | yes | `MermaidRenderer.ToPng(MermaidDocument, MermaidRenderOptions)` in the package's XML documentation, plus one `ToPng` per diagram type. |
+| DemaConsulting.CanvasNet.Mermaid 0.4.2 | yes | Its public API only rasterises: `MermaidDocument.Render` returns a `Surface`, and `DemaConsulting.CanvasNet.Codecs.PngCodec.Save(Surface, Stream, PngColorType)` writes it. |
 | Mermaider 0.20.2 | no | The public renderer has `RenderSvg`, `RenderSvgAsync` and `RenderAscii` only. |
-| Meziantou.Framework.Mermaid 1.0.18 | no | Its diagrams, charts and plots have `ToSvg` only (Meziantou.Framework.VectorGraphics and .Diagrams have no raster method). |
+| Meziantou.Framework.Mermaid 1.0.21 | no | Its diagrams, charts and plots have `ToSvg` only (Meziantou.Framework.VectorGraphics and .Diagrams have no raster method). |
 | mmdr 0.3.1 (Rust) | yes | README: `mmdr -i diagram.mmd -o output.png -e png`; the `png` feature rasterises its SVG with resvg/usvg. |
-| merman 0.13.1 (Rust) | yes | merman-cli README: `merman-cli render diagram.mmd --format png` (also `jpg`, `pdf`). |
-| go-mermaid 0.3.0 (Go) | yes | README: `mermaid -png -scale 2 -o d.png d.mmd`; the `raster` package. The harness passes `-scale 1`. |
+| merman 0.14.0 (Rust) | yes | merman-cli README: `merman-cli render diagram.mmd --format png` (also `jpg`, `pdf`). |
+| go-mermaid 0.4.3 (Go) | yes | README: `mermaid -png -scale 2 -o d.png d.mmd`; the `raster` package. The harness passes `-scale 1`. |
 | pele, beautiful-mermaid | not measured | SVG strings in Node; no PNG row. |
 
 Engines choose their own canvas and none of them agree on it, so every PNG row reports its pixel size and file
@@ -153,11 +161,13 @@ absent. `png.mjs perf` takes `--quick`, `--parts=probe,js,native`, `--engines=` 
 
 ## Method notes
 
-- Accept/render is the only automated check. An engine renders a source when it returns, without error, an SVG that
+- **Support** is only accept/render. An engine renders a source when it returns, without error, an SVG that
   parses as XML with an `<svg>` root (CanvasNet: a non-empty raster), within 30 s (.NET) or 60 s (JS and native).
   "Unsupported" means the engine says so: an unknown diagram type, an `IsSupported` of false, or an unsupported header.
   "Wrong type" needs a reported type that differs from the source header, so it shows up only for engines that
-  report one (ChartForgeX, Meziantou, CanvasNet). Fidelity is not judged.
+  report one (ChartForgeX, Meziantou, CanvasNet).
+- **Correctness** compares words, places and counts, not looks: colours, line styles, arrowheads, the direction of a layout
+  and lines that run through a label are not scored. `sheets.mjs` is for those.
 - .NET warm numbers come from BenchmarkDotNet (MemoryDiagnoser, default job unless stated). Cold numbers come from a
   fresh probe process per run, after one discarded launch (first-launch scanning). Peak working set uses
   `GetProcessMemoryInfo` on the exited process.

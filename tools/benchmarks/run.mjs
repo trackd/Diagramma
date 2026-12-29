@@ -1,5 +1,6 @@
 // Orchestrates the non-BenchmarkDotNet parts. Results go to tools/benchmarks/.cache/results (outside git).
-//   node tools/benchmarks/run.mjs support            JS + native engines over corpus/support (accept/render)
+//   node tools/benchmarks/run.mjs support            JS + native engines over corpus/support (accept/render); every SVG is
+//                                                    kept in results/drawings/<engine> for correctness.mjs
 //   node tools/benchmarks/run.mjs perf [--quick]     JS per-render time and sampled heap; native CLI wall time and
 //                                                    peak working set; .NET probe cold start (JIT and Native AOT)
 // Run corpus.mjs first, and build the .NET projects (README.md).
@@ -9,6 +10,7 @@ import {Session} from 'node:inspector/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {engines, closeBrowser, cache} from './js/engines.mjs';
+import {versions} from './versions.mjs';
 
 const repo = path.resolve(import.meta.dirname, '../..');
 const corpus = path.join(cache, 'corpus');
@@ -22,11 +24,12 @@ const compareDll = path.join(repo, 'tools/benchmarks/dotnet/Compare/bin/Release/
 
 // Native CLIs: argv for one source file, and for K renders in one process (marginal cost without process start).
 export const native = {
-  merman: {version: '0.13.1', exe: path.join(bin, 'merman/merman-cli.exe'), one: f => ['render', f, '-o', '-']},
-  mmdr: {version: '0.3.1', exe: path.join(bin, 'mmdr/mmdr.exe'), one: f => ['-i', f]},
-  'go-mermaid': {version: '0.3.0', exe: path.join(bin, 'go-mermaid/mermaid.exe'), one: f => [f], many: (f, k) => Array(k).fill(f)},
+  merman: {version: versions.merman, exe: path.join(bin, 'merman/merman-cli.exe'), one: f => ['render', f, '-o', '-']},
+  mmdr: {version: versions.mmdr, exe: path.join(bin, 'mmdr/mmdr.exe'), one: f => ['-i', f]},
+  'go-mermaid': {version: versions['go-mermaid'], exe: path.join(bin, 'go-mermaid/mermaid.exe'), one: f => [f], many: (f, k) => Array(k).fill(f)},
 };
 
+const keepDrawing = async (engine, name, svg) => { const folder = path.join(results, 'drawings', engine); await mkdir(folder, {recursive: true}); await writeFile(path.join(folder, name + '.svg'), svg); };
 const svgRoot = s => /^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE[^>]*>\s*)?<svg[\s>]/i.test(s);
 const unsupportedRe = /unsupported|not supported|unknown diagram|unrecognized diagram|no diagram type|not implemented|UnknownDiagramError|No diagram type detected|is not a supported/i;
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout after ' + ms / 1000 + ' s')), ms))]);
@@ -50,6 +53,7 @@ async function support() {
         // Mermaid's render() resolves with an error SVG instead of throwing for some failures.
         if (/aria-roledescription="error"|class="error-icon"|Syntax error in text/.test(svg)) throw new Error('error diagram rendered');
         r.status = 'renders'; r.svgLength = svg.length; ok++;
+        await keepDrawing(name, entry.name, svg);
       } catch (error) {
         const message = String(error?.message ?? error);
         r.status = unsupportedRe.test(message) ? 'unsupported' : 'errors';
@@ -72,7 +76,7 @@ async function support() {
       const file = path.join(corpus, 'support', entry.name + '.mmd');
       const run = spawnSync(cli.exe, cli.one(file), {encoding: 'utf8', timeout: 60000, maxBuffer: 1 << 28});
       const r = {name: entry.name, engine: name, expectedType: entry.type};
-      if (run.status === 0 && svgRoot(run.stdout ?? '')) { r.status = 'renders'; r.svgLength = run.stdout.length; ok++; }
+      if (run.status === 0 && svgRoot(run.stdout ?? '')) { r.status = 'renders'; r.svgLength = run.stdout.length; ok++; await keepDrawing(name, entry.name, run.stdout); }
       else {
         const message = (run.error ? String(run.error) : '') + (run.stderr ?? '') + (run.status === 0 ? ' (exit 0, no SVG on stdout)' : '');
         r.status = unsupportedRe.test(message) ? 'unsupported' : 'errors';

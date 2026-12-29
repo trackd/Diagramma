@@ -6,15 +6,16 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ServerGarbageCollector>false</ServerGarbageCollector>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
-    <DefineConstants>$(DefineConstants);ENGINE_DIAGRAMMA;ENGINE_MERMAIDER;ENGINE_CHARTFORGEX;ENGINE_MEZIANTOU;ENGINE_CANVASNET</DefineConstants>
+    <DefineConstants>$(DefineConstants);ENGINE_DIAGRAMMA;ENGINE_MERMAIDER;ENGINE_CHARTFORGEX;ENGINE_MEZIANTOU;ENGINE_CANVASNET;ENGINE_CANVASNETVIEWER</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Engines.cs" Link="Engines.cs" />
     <ProjectReference Include="../../../../src/Diagramma/Diagramma.csproj" />
-    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageReference Include="ChartForgeX.Mermaid" Version="5.5.0" />
-    <PackageReference Include="DemaConsulting.CanvasNet.Mermaid" Version="0.3.0" />
-    <PackageReference Include="Mermaider" Version="0.20.2" />
-    <PackageReference Include="Meziantou.Framework.Mermaid" Version="1.0.18" />
+    <PackageReference Include="BenchmarkDotNet" Version="$(BenchmarkDotNetVersion)" />
+    <PackageReference Include="ChartForgeX.Mermaid" Version="$(ChartForgeXVersion)" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Viewer" Version="$(CanvasNetVersion)" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Mermaid" Version="$(CanvasNetVersion)" />
+    <PackageReference Include="Mermaider" Version="$(MermaiderVersion)" />
+    <PackageReference Include="Meziantou.Framework.Mermaid" Version="$(MeziantouVersion)" />
   </ItemGroup>
 </Project>

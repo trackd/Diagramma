@@ -1,7 +1,8 @@
 // The .NET engines under test, each behind ENGINE_<NAME> so a single-engine build (Probe, Wasm) references only that
 // package and Native AOT / browser-wasm results are per engine. Every engine takes the same source string and returns
 // its default usable output: an SVG string, except CanvasNet.Mermaid, which only rasterises (Surface), so its rows are
-// raster work and say so. An engine with a PNG path also overrides RenderPng (source to PNG file bytes, at the engine's
+// raster work and say so. Its SVG comes from a second package of the same family, DemaConsulting.CanvasNet.Viewer, which
+// is an engine of its own here (canvasnet-svg, in Compare only). An engine with a PNG path also overrides RenderPng (source to PNG file bytes, at the engine's
 // default scale): Diagramma, ChartForgeX.Mermaid and CanvasNet.Mermaid. Mermaider and Meziantou.Framework.Mermaid have
 // no raster output.
 using System.Diagnostics.CodeAnalysis;
@@ -31,6 +32,8 @@ public abstract class Engine {
     public abstract string Package { get; }
     public virtual OutputKind Output => OutputKind.Svg;
     public abstract RenderOutput Render(string source);
+    /// <summary>The SVG that correctness.mjs reads: the same drawing, with the engine's own marks on its shapes and links where those are an option.</summary>
+    public virtual string? RenderMarked(string source) => Render(source).Svg;
     /// <summary>Whether <see cref="RenderPng"/> is implemented.</summary>
     public virtual bool HasPng => false;
     /// <summary>Source to PNG file bytes, at the engine's defaults.</summary>
@@ -54,6 +57,9 @@ public abstract class Engine {
 #endif
 #if ENGINE_CANVASNET
         list.Add(new CanvasNetEngine());
+#endif
+#if ENGINE_CANVASNETVIEWER
+        list.Add(new CanvasNetViewerEngine());
 #endif
         return list;
     }
@@ -86,6 +92,8 @@ public sealed class DiagrammaEngine : Engine {
         if (scene is null || document.HasErrors) throw Fail(document);
         return new RenderOutput(_renderer.RenderSvg(scene), 0, null, []);
     }
+    private static readonly Diagramma.Imaging.ImageOptions Marked = new() { Svg = new() { DataAst = true } };
+    public override string? RenderMarked(string source) => _renderer.RenderSvg(Arrange(source), Marked);
     public override bool HasPng => true;
     public override PngOutput RenderPng(string source) => EncodePng(Arrange(source));
     /// <summary>Source to the arranged scene: parse and layout, shared by the SVG and the PNG.</summary>
@@ -210,3 +218,21 @@ public sealed class CanvasNetEngine : Engine {
 }
 #endif
 
+#if ENGINE_CANVASNETVIEWER
+/// <summary>CanvasNet's public way to an SVG: the Viewer package over the same Mermaid package. The Mermaid package's own SVG method is internal.</summary>
+public sealed class CanvasNetViewerEngine : Engine {
+    public override string Name => "canvasnet-svg";
+    public override string Package => "DemaConsulting.CanvasNet.Viewer";
+    public override RenderOutput Render(string source) {
+        try {
+            using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(source));
+            using var picture = DemaConsulting.CanvasNet.Viewer.CanvasNetViewer.RenderPicture(stream, DemaConsulting.FileScope.ContentLocation.Parse("diagram.mmd"), new DemaConsulting.CanvasNet.Viewer.ViewerRenderOptions());
+            // A type it does not draw comes back as an empty picture with this diagnostic.
+            foreach (var diagnostic in picture.Diagnostics)
+                if (diagnostic.Code == "mermaid-diagram-unsupported") throw new EngineException(diagnostic.Message, true);
+            return new RenderOutput(picture.Svg ?? throw new EngineException("no SVG", false), 0, null, picture.Diagnostics.Select(d => d.Code + ": " + d.Message).ToArray());
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not EngineException) { throw new EngineException(ex.GetType().Name + ": " + ex.Message, LooksUnsupported(ex.Message)); }
+    }
+}
+#endif

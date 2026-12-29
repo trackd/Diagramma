@@ -21,6 +21,7 @@ import os from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 import {cache, getBrowser, closeBrowser} from './js/engines.mjs';
+import {versions} from './versions.mjs';
 
 const repo = path.resolve(import.meta.dirname, '../..');
 const corpus = path.join(cache, 'corpus');
@@ -298,9 +299,9 @@ async function jsPerf(inputs, only, quick) {
 // --format png; go-mermaid has -png (its -scale is set to 1).
 const bin = path.join(cache, 'bin');
 const native = {
-  mmdr: {version: '0.3.1', exe: path.join(bin, 'mmdr/mmdr' + exeSuffix), png: (file, out) => ['-i', file, '-o', out, '-e', 'png']},
-  merman: {version: '0.13.1', exe: path.join(bin, 'merman/merman-cli' + exeSuffix), png: (file, out) => ['render', file, '--format', 'png', '-o', out]},
-  'go-mermaid': {version: '0.3.0', exe: path.join(bin, 'go-mermaid/mermaid' + exeSuffix), png: (file, out) => ['-png', '-scale', '1', '-o', out, file]},
+  mmdr: {version: versions.mmdr, exe: path.join(bin, 'mmdr/mmdr' + exeSuffix), png: (file, out) => ['-i', file, '-o', out, '-e', 'png']},
+  merman: {version: versions.merman, exe: path.join(bin, 'merman/merman-cli' + exeSuffix), png: (file, out) => ['render', file, '--format', 'png', '-o', out]},
+  'go-mermaid': {version: versions['go-mermaid'], exe: path.join(bin, 'go-mermaid/mermaid' + exeSuffix), png: (file, out) => ['-png', '-scale', '1', '-o', out, file]},
 };
 
 async function nativePerf(inputs, only, quick) {

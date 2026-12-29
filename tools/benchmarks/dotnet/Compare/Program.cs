@@ -1,5 +1,6 @@
 // Diagramma.Bench.Compare: every .NET engine in one JIT process.
-//   support <corpusDir> <out.json>    accept/render per source and engine (renders / errors / wrong type / unsupported)
+//   support <corpusDir> <out.json> [drawingsDir]    accept/render per source and engine (renders / errors / wrong type /
+//                                     unsupported); with a folder, every SVG is kept there for correctness.mjs
 //   bench [BenchmarkDotNet args]      warm throughput with MemoryDiagnoser over BENCH_CORPUS (perf/*.mmd), filtered by
 //                                     BENCH_INPUTS (comma-separated names) and BENCH_ENGINES
 //   bench-png [BenchmarkDotNet args]  the same for PNG: source to PNG bytes per engine that has a PNG path (PngBenchmark),
@@ -13,22 +14,23 @@ using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 using Diagramma.Benchmarks;
 
-if (args.Length > 0 && args[0] == "support") return Support.Run(args[1], args[2]);
+if (args.Length > 0 && args[0] == "support") return Support.Run(args[1], args[2], args.Length > 3 ? args[3] : null);
 if (args.Length > 0 && args[0] == "exec") return Exec.Run(args[1..]);
 // `bench` stays the SVG rows alone, whatever the filter, so its results keep their shape.
 if (args.Length > 0 && args[0] == "bench") { BenchmarkSwitcher.FromTypes([typeof(RenderBenchmark)]).Run(args[1..]); return 0; }
 if (args.Length > 0 && args[0] == "bench-png") { BenchmarkSwitcher.FromTypes([typeof(PngBenchmark), typeof(PngSplitBenchmark)]).Run(args[1..]); return 0; }
 if (args.Length > 2 && args[0] == "outputs") return Outputs.Run(args[1], args[2]);
-Console.Error.WriteLine("usage: support <corpusDir> <out.json> | bench [BenchmarkDotNet args] | bench-png [BenchmarkDotNet args] | outputs <corpusDir> <outDir>");
+Console.Error.WriteLine("usage: support <corpusDir> <out.json> [drawingsDir] | bench [BenchmarkDotNet args] | bench-png [BenchmarkDotNet args] | outputs <corpusDir> <outDir>");
 return 2;
 
 static class Support {
-    public static int Run(string corpus, string output) {
+    public static int Run(string corpus, string output, string? drawings) {
         var entries = JsonDocument.Parse(File.ReadAllText(Path.Combine(corpus, "support.json"))).RootElement.EnumerateArray()
             .Select(e => (name: e.GetProperty("name").GetString()!, type: e.GetProperty("type").GetString()!)).ToList();
         var results = new List<Dictionary<string, object?>>();
         foreach (var engine in Engine.All) {
             int ok = 0;
+            if (drawings is not null) Directory.CreateDirectory(Path.Combine(drawings, engine.Name));
             foreach (var (name, type) in entries) {
                 string source = File.ReadAllText(Path.Combine(corpus, "support", name + ".mmd"));
                 var r = new Dictionary<string, object?> { ["name"] = name, ["engine"] = engine.Name, ["expectedType"] = type };
@@ -44,6 +46,7 @@ static class Support {
                         if (reader.LocalName != "svg") throw new EngineException("output root is <" + reader.LocalName + ">", false);
                         while (reader.Read()) { }
                         r["svgLength"] = output1.Svg.Length;
+                        if (drawings is not null) File.WriteAllText(Path.Combine(drawings, engine.Name, name + ".svg"), engine.RenderMarked(source));
                     }
                     else r["pixels"] = output1.Pixels;
                     if (output1.Warnings.Length > 0) r["warnings"] = output1.Warnings.Length;

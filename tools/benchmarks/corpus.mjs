@@ -1,4 +1,4 @@
-// Builds the benchmark corpora under tools/benchmarks/.cache/corpus (outside git):
+// Builds the benchmark corpora under .cache/corpus (outside git; BENCH_CACHE moves .cache):
 //   support/   every source scored for accept/render, with support.json (set, type, feature, valid)
 //   perf/      same-source SVG timing inputs, with perf.json (type, size, length)
 // Sets: the repository's comparison fixtures, targeted feature probes, the independent documentation corpus (Mermaider
@@ -8,9 +8,10 @@
 import {mkdir, readdir, readFile, writeFile, rm} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
+import {cache} from './versions.mjs';
 
 const repo = path.resolve(import.meta.dirname, '../..');
-const cache = path.join(repo, 'tools/benchmarks/.cache');
+
 const out = path.join(cache, 'corpus');
 await rm(out, {recursive: true, force: true});
 await mkdir(out + '/support', {recursive: true});

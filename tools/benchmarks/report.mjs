@@ -3,14 +3,16 @@
 import {readFile, writeFile, readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {pngTables} from './png.mjs';
+import {cache, versions} from './versions.mjs';
+import {correctnessTables} from './correctness.mjs';
 
-const results = path.resolve(import.meta.dirname, '.cache/results');
+const results = path.join(cache, 'results');
 const quick = process.argv.includes('--quick') ? '-quick' : '';
 const load = async f => { try { return JSON.parse(await readFile(path.join(results, f), 'utf8')); } catch { return null; } };
 const support = [...(await load('dotnet-support.json') ?? []), ...(await load('js-support.json') ?? []), ...(await load('native-support.json') ?? [])];
-const corpus = JSON.parse(await readFile(path.resolve(import.meta.dirname, '.cache/corpus/support.json'), 'utf8'));
+const corpus = JSON.parse(await readFile(path.join(cache, 'corpus/support.json'), 'utf8'));
 const meta = Object.fromEntries(corpus.map(c => [c.name, c]));
-const order = ['mermaid13-node', 'mermaid13-chrome', 'diagramma', 'mermaid-cli', 'mermaider', 'chartforgex', 'meziantou', 'canvasnet', 'merman', 'merman-wasi', 'mmdr', 'go-mermaid', 'pele', 'beautiful-mermaid'];
+const order = ['mermaid13-node', 'mermaid13-chrome', 'diagramma', 'mermaid-cli', 'mermaider', 'chartforgex', 'meziantou', 'canvasnet', 'canvasnet-svg', 'merman', 'merman-wasi', 'mmdr', 'go-mermaid', 'pele', 'beautiful-mermaid'];
 const engines = order.filter(e => support.some(s => s.engine === e));
 const lines = [];
 const table = (head, rows) => { lines.push('| ' + head.join(' | ') + ' |', '|' + head.map((_, i) => i ? ' ---: |' : ' --- |').join(''), ...rows.map(r => '| ' + r.join(' | ') + ' |'), ''); };
@@ -35,7 +37,7 @@ table(['Engine', 'Fixtures (renders)', 'Feature probes (renders)', 'Invalid prob
 
 const types = [...new Set(corpus.filter(c => c.valid !== false && c.type !== 'unknown').map(c => c.type))].sort();
 lines.push('### Support per diagram type (valid sources that render / valid sources of that type)', '');
-const short = {'mermaid13-node': 'M13 Node', 'mermaid13-chrome': 'M13 Chrome', 'mermaid-cli': 'mmdc (M12)', 'merman-wasi': 'merman WASI', 'beautiful-mermaid': 'beautiful'};
+const short = {'mermaid13-node': 'M13 Node', 'mermaid13-chrome': 'M13 Chrome', 'mermaid-cli': 'mmdc (M12)', 'merman-wasi': 'merman WASI', 'beautiful-mermaid': 'beautiful', 'canvasnet-svg': 'canvasnet SVG'};
 table(['Type', 'n', ...engines.map(e => short[e] ?? e)], types.map(t => {
   const n = corpus.filter(c => c.type === t && c.valid !== false).length;
   return [t, n, ...engines.map(e => { const l = by(e, m => m.type === t && m.valid !== false); const k = count(l, 'renders'); return k === l.length ? `**${k}**` : k === 0 ? '–' : String(k); })];
@@ -44,6 +46,9 @@ table(['Type', 'n', ...engines.map(e => short[e] ?? e)], types.map(t => {
 lines.push('### Feature probes', '', 'R renders, E errors, W wrong type, U unsupported. For the invalid probes, R means the engine accepted invalid source.', '');
 const letter = {renders: 'R', errors: 'E', 'wrong type': 'W', unsupported: 'U'};
 table(['Probe', ...engines.map(e => short[e] ?? e)], corpus.filter(c => c.set === 'probes').map(c => [c.feature + (c.valid === false ? ' (invalid)' : ''), ...engines.map(e => letter[support.find(s => s.engine === e && s.name === c.name)?.status] ?? '')]));
+
+const correctness = await load('correctness.json');
+if (correctness) lines.push('### Correctness against Mermaid 13', '', ...correctnessTables(correctness, corpus, order));
 
 // Speed and memory.
 const ci = arr => { if (!arr?.length) return ''; const n = arr.length, m = arr.reduce((a, b) => a + b, 0) / n; const sd = Math.sqrt(arr.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, n - 1)); const t = [0, 12.71, 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26][n - 1] ?? 2.0; return '±' + fmt(t * sd / Math.sqrt(n)); };
@@ -68,7 +73,7 @@ async function loadBdn(root) {
 let bdn = await loadBdn(results);
 const bdnAfter = await loadBdn(afterDir);
 if (bdnAfter.length) bdn = [...bdn.map(b => b.engine === 'diagramma' ? {...b, engine: 'diagramma-before'} : b), ...bdnAfter];
-const perfOrder = ['diagramma', 'diagramma-before', 'mermaider', 'meziantou', 'chartforgex', 'canvasnet'];
+const perfOrder = ['diagramma', 'diagramma-before', 'mermaider', 'meziantou', 'chartforgex', 'canvasnet', 'canvasnet-svg'];
 if (bdn.length) {
   lines.push('### .NET warm throughput (BenchmarkDotNet, JIT, MemoryDiagnoser)', '', 'Mean ms per render ± the 99.9% confidence-interval half-width. – means the engine rejects or cannot render that input, or it was not run (the per-type set ran only for the three fastest engines).', '');
   const ins = [...new Set(bdn.map(b => b.input))];
@@ -135,7 +140,7 @@ if (wasm) {
       const p = pay(payloads, `${mode}-${e}`), f10 = probeRow(e, mode, 'bench-flow-10'), f200 = probeRow(e, mode, 'bench-flow-200');
       rows.push([e, label, p ? `${kib(p.brotli)} / ${kib(p.gzip)}` : '', f10?.ok ? fmt(f10.processMedianMs) : 'E', `${f10?.ok ? fmt(f10.warmMedianUs / 1000) : 'E'} / ${f200?.ok ? fmt(f200.warmMedianUs / 1000) : 'E'}`, f10?.ok ? mib(f10.peakWorkingSetCold) : '']);
     }
-    for (const [prefix, label] of [[`wasm-interp-${e}`, 'browser-wasm, interpreted'], [`NetWasm 0.17.1 ${e}`, 'NetWasm 0.17.1']]) {
+    for (const [prefix, label] of [[`wasm-interp-${e}`, 'browser-wasm, interpreted'], [`NetWasm ${versions.netwasm} ${e}`, 'NetWasm ' + versions.netwasm]]) {
       const p = pay(payloads, prefix), b = brow(browser, prefix);
       const heap = b?.renders.filter(r => r.ok).map(r => r.jsHeapUsed ?? r.usedJsHeap).filter(Boolean);
       rows.push([e, label, p ? `${kib(p.brotli)} / ${kib(p.gzip)}` : '', b?.startupMedianMs != null ? fmt(b.startupMedianMs) : 'E', `${render(b, 'bench-flow-10')} / ${render(b, 'bench-flow-200')}`, heap?.length ? mib(Math.max(...heap)) : '']);
@@ -145,7 +150,7 @@ if (wasm) {
   const m13 = brow(browser, 'mermaid13 (mermaid.min.js)'), mp = pay(payloads, 'mermaid 13.0.0 mermaid.min.js');
   rows.push(['Mermaid 13.0.0', 'mermaid.min.js in Chrome', mp ? `${kib(mp.brotli)} / ${kib(mp.gzip)}` : '', m13 ? fmt(m13.startupMedianMs) : '', `${render(m13, 'bench-flow-10')} / ${render(m13, 'bench-flow-200')}`, '']);
   const mw = payloads.find(p => /merman/.test(p.build));
-  if (mw) rows.push(['merman 0.13.1', 'WASI module (Node host; no browser build)', `${kib(mw.brotli)} / ${kib(mw.gzip)}`, '', 'see the JS table (merman-wasi)', '']);
+  if (mw) rows.push(['merman ' + versions.merman, 'WASI module (Node host; no browser build)', `${kib(mw.brotli)} / ${kib(mw.gzip)}`, '', 'see the JS table (merman-wasi)', '']);
   table(['Engine', 'Mode', 'Payload KiB br / gz', 'Start-up ms', 'Render ms Flow10 / Flow200', 'Memory MiB'], rows);
   if (before) {
     lines.push('Diagramma before the 5964be41 merge (hot-paths-3), same harness:', '');

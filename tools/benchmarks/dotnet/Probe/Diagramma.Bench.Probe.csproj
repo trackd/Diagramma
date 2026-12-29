@@ -22,9 +22,9 @@
     <ProjectReference Include="../../../../src/Diagramma/Diagramma.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Mermaider" Version="0.20.2" Condition="'$(Engine)' == 'mermaider'" />
-    <PackageReference Include="ChartForgeX.Mermaid" Version="5.5.0" Condition="'$(Engine)' == 'chartforgex'" />
-    <PackageReference Include="Meziantou.Framework.Mermaid" Version="1.0.18" Condition="'$(Engine)' == 'meziantou'" />
-    <PackageReference Include="DemaConsulting.CanvasNet.Mermaid" Version="0.3.0" Condition="'$(Engine)' == 'canvasnet'" />
+    <PackageReference Include="Mermaider" Version="$(MermaiderVersion)" Condition="'$(Engine)' == 'mermaider'" />
+    <PackageReference Include="ChartForgeX.Mermaid" Version="$(ChartForgeXVersion)" Condition="'$(Engine)' == 'chartforgex'" />
+    <PackageReference Include="Meziantou.Framework.Mermaid" Version="$(MeziantouVersion)" Condition="'$(Engine)' == 'meziantou'" />
+    <PackageReference Include="DemaConsulting.CanvasNet.Mermaid" Version="$(CanvasNetVersion)" Condition="'$(Engine)' == 'canvasnet'" />
   </ItemGroup>
 </Project>

@@ -11,6 +11,7 @@ import {readFile, readdir, stat, writeFile} from 'node:fs/promises';
 import {brotliCompressSync, gzipSync, constants} from 'node:zlib';
 import path from 'node:path';
 import {getBrowser, closeBrowser, cache} from './js/engines.mjs';
+import {versions} from './versions.mjs';
 
 const quick = process.argv.includes('--quick');
 const inputsFilter = process.argv.find(a => a.startsWith('--inputs='))?.slice(9).split(',');
@@ -112,9 +113,9 @@ if (!process.argv.includes('--no-mermaid')) out.browser.push(await measure('merm
 console.log('mermaid13 done');
 
 const merman = path.join(cache, 'merman-wasi/merman-sdk-wasi-standard-wasm32-wasip1/lib');
-out.payloads.push({build: 'merman 0.13.1 merman_wasi.wasm (WASI, Node host)', ...await payload(merman)});
+out.payloads.push({build: `merman ${versions.merman} merman_wasi.wasm (WASI, Node host)`, ...await payload(merman)});
 
-// NetWasm 0.17.1 (a third-party toolchain): its browser publish exposes run({arguments, stdout}), which instantiates the
+// NetWasm (a third-party toolchain): its browser publish exposes run({arguments, stdout}), which instantiates the
 // component and runs Main once. Main renders the source n times and prints first and warm times measured inside the
 // module, so per-render time excludes instantiation; the run() wall time is reported beside it.
 const netwasmPage = name => '<!doctype html><html><body><script type="module">\n'
@@ -157,7 +158,7 @@ for (const dir of (await readdir(publish)).sort().filter(d => !buildsFilter || b
   } else if (dir.startsWith('netwasm-')) {
     const www = path.join(full, 'browser');
     const page = netwasmPage(dir);
-    const label = 'NetWasm 0.17.1 ' + dir.slice(8);
+    const label = `NetWasm ${versions.netwasm} ` + dir.slice(8);
     try { row = await measure(label, www, {'/': page, '/index.html': page}, inputs); }
     catch (error) { row = {build: label, startups: [], renders: [], error: String(error).slice(0, 300)}; }
     out.payloads.push({build: label, fetched: true, ...await fetchedPayload(www, row.fetched)});

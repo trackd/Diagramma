@@ -8,6 +8,11 @@
     "beautiful-mermaid": "1.1.3",
     "mermaid": "13.0.0",
     "pele": "1.13.0",
-    "puppeteer": "25.19.0"
+    "puppeteer": "26.3.0"
+  },
+  "overrides": {
+    "@mermaid-js/mermaid-cli": {
+      "puppeteer": "$puppeteer"
+    }
   }
 }
