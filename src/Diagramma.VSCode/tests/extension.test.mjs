@@ -1,0 +1,117 @@
+// The packed extension in Node with a stand-in for VS Code (vscode.mjs): mistakes, the preview's messages, and what is in the package.
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, it } from 'node:test';
+import { openExtension, until, unzip, vsixPath } from './vscode.mjs';
+
+const { Engine } = createRequire(import.meta.url)('../engine.cjs');
+let at;
+afterEach(async () => { await at?.close(); at = null; });
+const problems = document => at.problems.get(document.uri.toString());
+const short = ({ range: { start, end }, code, severity }) => [`${start.line}:${start.character}-${end.line}:${end.character}`, code, severity];
+
+it('shows mistakes at their places, in files and in Markdown blocks', async () => {
+    at = await openExtension();
+    const file = at.open('plan.mmd', 'flowchart LR\r\n  A[open --> B\r\n');
+    const [mistake] = await until(() => problems(file), 'The list of mistakes');
+    assert.deepEqual([mistake.code, mistake.severity, mistake.source, mistake.range.start.line], ['MD102 UnbalancedBracket', 0, 'Diagramma', 1]);
+    const { character } = mistake.range.start;
+
+    const notes = at.open('notes.md', '# Plan\n\n```mermaid\npie\n"a" : 1\n```\n\n> ```mermaid\n> flowchart LR\n>   A[open --> B\n> ```\n');
+    const found = await until(() => problems(notes), 'The list for Markdown');
+    assert.deepEqual([found[0].code, found[0].range.start.line, found[0].range.start.character], ['MD102 UnbalancedBracket', 9, character + 2]);
+
+    // The mistake is mended, then the document closed.
+    at.write(file, 'flowchart LR\n  A[open] --> B\n');
+    await until(() => problems(file).length === 0, 'An empty list');
+    at.events.close.fire(file);
+    assert.equal(problems(file), undefined);
+});
+
+it('leaves other texts, and texts that nobody can change, alone', async () => {
+    at = await openExtension();
+    const old = at.open('plan.mmd', 'flowchart LR\n  A[open', { scheme: 'git' }), code = at.open('a.js', '```mermaid\nnothing\n```'), last = at.open('last.mmd', 'flowchart LR\n  A[open');
+    await until(() => problems(last), 'The list of the last file');
+    assert.deepEqual([problems(old), problems(code)], [undefined, undefined]);
+});
+
+it('previews the diagram that the cursor is in, and says why it cannot', async () => {
+    at = await openExtension();
+    await at.run('preview');
+    assert.match(at.errors.pop(), /Open a \.mmd file/);
+    const notes = at.open('notes.md', 'Text\n```mermaid\npie\n"a" : 1\n```\n```mermaid\ninfo\n```\n'), editor = at.show(notes);
+    await at.run('preview');
+    assert.match(at.errors.pop(), /Put the cursor/);
+    at.show(at.open('plain.md', 'Text'));
+    await at.run('preview');
+    assert.match(at.errors.pop(), /no Mermaid diagram/);
+
+    at.show(notes);
+    const { Selection } = at.vscode;
+    editor.selection = new Selection(3, 1, 3, 1);
+    await at.run('preview');
+    const [panel] = at.panels, last = () => panel.sent.at(-1);
+    panel.receive({ kind: 'ready' });
+    assert.deepEqual([last().text, last().position, panel.title], ['pie\n"a" : 1', 5, 'Diagram 1 in notes.md']);
+    // It follows the cursor within the diagram, into the next one, and stays when the cursor is in the text between.
+    editor.selection = new Selection(2, 2, 2, 2);
+    assert.deepEqual(last(), { kind: 'position', position: 2 });
+    editor.selection = new Selection(6, 0, 6, 0);
+    assert.deepEqual([last().text, panel.title], ['info', 'Diagram 2 in notes.md']);
+    const count = panel.sent.length;
+    editor.selection = new Selection(0, 0, 0, 0);
+    assert.equal(panel.sent.length, count);
+    // A click in the drawing selects the text, and the selection that it makes does not come back.
+    panel.receive({ kind: 'select', start: 0, length: 4 });
+    assert.ok(editor.selection.isEqual(new Selection(6, 0, 6, 4)), JSON.stringify(editor.selection));
+    assert.equal(panel.sent.length, count);
+    // Asked for another block than the cursor's: the same panel. A change in the cursor's block goes back to that one.
+    await at.run('preview', notes.uri, 1);
+    assert.deepEqual([at.panels.length, last().text, last().position], [1, 'pie\n"a" : 1', undefined]);
+    at.write(notes, `\`\`\`mermaid\ninfo\n\`\`\`\n${notes.getText()}`);
+    editor.selection = new Selection(9, 0, 9, 0);
+    await until(() => last().text === 'info' && last().position === 0, 'The new number');
+    assert.equal(panel.title, 'Diagram 3 in notes.md');
+    assert.deepEqual(at.errors, []);
+});
+
+it('answers calls to C#, and refuses those that there are not', async () => {
+    at = await openExtension();
+    const panel = await preview('info');
+    const ask = async (id, name, args) => { panel.receive({ kind: 'call', id, name, args }); return until(() => panel.sent.find(message => message.id === id), `Answer ${id}`); };
+    assert.match((await ask(1, 'constructor', [])).error, /no call/);
+    assert.match((await ask(2, 'text', ['flowchart LR\nA --> B', 80, false])).value, /A.*B/);
+});
+
+it('starts its engine again after it broke', async () => {
+    const folder = mkdtempSync(path.join(process.env.TMPDIR ?? tmpdir(), 'diagramma-engine-')), file = path.join(folder, 'worker.mjs');
+    writeFileSync(file, "import { parentPort } from 'node:worker_threads'; parentPort.on('message', ({ id, args: [word] }) => { if (word === 'break') throw new Error('Broken'); parentPort.postMessage({ id, value: word }); });");
+    const engine = new Engine(file);
+    try {
+        const both = await Promise.allSettled([engine.call('text', ['break']), engine.call('text', ['lost'])]);
+        assert.deepEqual(both.map(({ reason }) => reason?.message), ['Broken', 'Broken']);
+        assert.equal(await engine.call('text', ['well']), 'well');
+    } finally {
+        engine.dispose();
+        rmSync(folder, { recursive: true });
+    }
+});
+
+async function preview(text) {
+    at.show(at.open('a.mmd', text));
+    await at.run('preview');
+    return at.panels.at(-1);
+}
+
+it('is a small package with the licences and nothing from elsewhere', () => {
+    const files = unzip(vsixPath()), names = [...files.keys()], size = statSync(vsixPath()).size;
+    assert.ok(size < 8_000_000, `${size} bytes`);
+    for (const name of ['extension.cjs', 'package.json', 'icon.png', 'LICENSE.txt', 'LICENSE.Mermaid.txt', 'LICENSE.Liberation.txt', 'media/webview.mjs', 'media/engine/Editor.wasm', 'media/element/templates/index.json'])
+        assert.ok(names.some(n => n === `extension/${name}` || n === `extension/${name.replace(/^LICENSE\.txt$/, 'LICENSE')}`), name);
+    assert.deepEqual(names.filter(name => /\.(?:d\.mts|br|gz|map|ps1)$|node_modules|tests\//.test(name)), []);
+    const readme = files.get([...files.keys()].find(name => /readme\.md$/i.test(name))).toString();
+    assert.deepEqual([...readme.matchAll(/\]\((?!https:|#)([^)]+)\)/g)].map(match => match[1]), [], 'every link in the README goes to the web');
+});

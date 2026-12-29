@@ -1,0 +1,91 @@
+// The packed extension in a real VS Code, over its debugging port. Run-ExtensionTest.ps1 starts it and sets the two variables.
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import path from 'node:path';
+import { after, afterEach, before, it } from 'node:test';
+
+const { DIAGRAMMA_VSCODE: address, DIAGRAMMA_WORKSPACE: workspace } = process.env;
+const control = process.platform === 'darwin' ? 'Meta' : 'Control';
+let browser, page, isGood = true;
+
+function playwright() {
+    for (const place of [() => import.meta.url, () => '/opt/node22/lib/node_modules/', () => path.join(execSync('npm root -g').toString().trim(), '/')]) {
+        try { return createRequire(place())('playwright'); } catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; }
+    }
+    throw new Error('Playwright is not installed: npm install -g playwright');
+}
+
+async function until(test, what) {
+    const end = Date.now() + 25_000;
+    for (; ;) {
+        const value = await test().catch(() => null);
+        if (value) return value;
+        if (Date.now() > end) throw new Error(`${what} did not happen in time.`);
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+}
+
+async function run(command) {
+    await page.keyboard.press('F1');
+    await page.locator('.quick-input-widget input').waitFor();
+    await page.keyboard.insertText(command);
+    await page.locator('.quick-input-list .monaco-list-row', { hasText: command }).first().waitFor();
+    await page.keyboard.press('Enter');
+}
+async function open(name) {
+    await page.keyboard.press(`${control}+p`);
+    await page.locator('.quick-input-widget input').waitFor();
+    await page.keyboard.insertText(name);
+    await page.locator('.quick-input-list .monaco-list-row', { hasText: name }).first().waitFor();
+    await page.keyboard.press('Enter');
+    await page.locator('.tab.active', { hasText: name }).first().waitFor();
+}
+/** The page of the panel that shows these texts. */
+const panel = (...texts) => until(async () => {
+    for (const frame of page.frames()) {
+        const drawn = await frame.evaluate(() => {
+            const editor = document.querySelector('diagramma-editor');
+            return editor && [...editor.shadowRoot.querySelector('.drawing-holder').shadowRoot.querySelectorAll('text')].map(text => text.textContent.trim());
+        }).catch(() => null);
+        if (drawn && texts.every(text => drawn.includes(text))) return frame;
+    }
+    return null;
+}, `A drawing of ${texts}`);
+const inside = (frame, does) => frame.evaluate(does => new Function('editor', 'root', `return ${does}`)(document.querySelector('diagramma-editor'), document.querySelector('diagramma-editor').shadowRoot), does);
+const text = name => readFile(path.join(workspace, name), 'utf8');
+const problems = () => page.locator('.markers-panel .monaco-list-row').allTextContents();
+
+before(async () => {
+    browser = await playwright().chromium.connectOverCDP(address);
+    page = await until(async () => browser.contexts().flatMap(context => context.pages()).find(page => page.url().includes('workbench.html')), 'The workbench');
+    page.setDefaultTimeout(20_000);
+    await page.locator('.monaco-workbench .explorer-folders-view').waitFor();
+});
+afterEach(async context => {
+    if (context.error ?? !context.passed) isGood = false;
+    if (!isGood && page && !existsSync(path.join(workspace, '../failed.png'))) await page.screenshot({ path: path.join(workspace, '../failed.png') }).catch(() => { });
+});
+after(() => browser?.close());
+
+it('previews a file as it is typed', async () => {
+    await open('plan.mmd');
+    await run('Diagramma: Preview Diagram');
+    const frame = await panel('Alpha', 'Beta');
+    assert.equal(await inside(frame, 'editor.theme'), 'dark');
+    assert.equal(await inside(frame, "root.querySelector('.bar').hidden"), true);
+    await page.locator('.editor-group-container .monaco-editor').first().click();
+    await page.keyboard.press(`${control}+End`);
+    await page.keyboard.insertText('  b --> c[Gamma]\n');
+    await panel('Alpha', 'Beta', 'Gamma');
+    await run('File: Revert File');
+    await until(async () => !(await inside(await panel('Alpha'), 'editor.value')).includes('Gamma'), 'The old text');
+});
+
+it('lists mistakes without a panel of its own', async () => {
+    await open('broken.mmd');
+    await run('Problems: Focus on Problems View');
+    await until(async () => (await problems()).some(row => /Unbalanced bracket/.test(row) && /MD102/.test(row)), 'The mistake in the list');
+});

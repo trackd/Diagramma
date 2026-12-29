@@ -34,6 +34,7 @@ public sealed class DrawingTests {
         JsonElement mistake = drawn.GetProperty("diagnostics").EnumerateArray().First(item => item.Text("severity") == "error");
         Assert.Equal(3, mistake.GetProperty("line").GetInt32());
         Assert.NotEqual("", mistake.Text("message"));
+        Assert.Matches("^MD[1-9][0-9]{2}$", mistake.Text("id"));
     }
 
     [Fact]

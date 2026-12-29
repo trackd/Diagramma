@@ -1,0 +1,228 @@
+const vscode = require('vscode');
+const { randomBytes } = require('node:crypto');
+const { posix } = require('node:path');
+const { fileDiagram, markdownDiagrams } = require('./diagrams.cjs');
+const { Engine } = require('./engine.cjs');
+
+// After a change of a document, until its mistakes are looked for and its preview is drawn.
+const checkDelay = 250;
+const drawDelay = 120;
+
+const isMermaid = document => document.languageId === 'mermaid' || /\.(?:mmd|mermaid)$/i.test(document.uri.path);
+const isMarkdown = document => document.languageId === 'markdown';
+const diagramsOf = document => isMermaid(document) ? [fileDiagram(document.getText())] : isMarkdown(document) ? markdownDiagrams(document.getText()) : [];
+const same = (one, other) => one?.toString() === other?.toString();
+
+/** The number of the diagram that holds the line, or -1. */
+const indexAt = (diagrams, line) => diagrams.findIndex(diagram => diagram.holds(line));
+
+function rangeOf(diagram, start, length) {
+    const from = diagram.placeOf(start), to = diagram.placeOf(start + length);
+    return new vscode.Range(from.line, from.character, to.line, to.character);
+}
+
+/** Runs what an event or a command asks for, and tells what went wrong. */
+const told = does => async (...args) => {
+    try {
+        return await does(...args);
+    } catch (error) {
+        void vscode.window.showErrorMessage(`Diagramma: ${error.message}`);
+    }
+};
+
+// ---- Mistakes and warnings ----
+
+class Problems {
+    #engine; #list = vscode.languages.createDiagnosticCollection('diagramma'); #timers = new Map();
+
+    constructor(engine) { this.#engine = engine; }
+
+    /** Not for the old side of a comparison or another text that nobody can change. */
+    #concerns(document) {
+        return (isMermaid(document) || isMarkdown(document)) && (document.uri.scheme === 'untitled' || vscode.workspace.fs.isWritableFileSystem(document.uri.scheme) === true);
+    }
+
+    check(document, delay = 0) {
+        if (!this.#concerns(document)) return;
+        const key = document.uri.toString();
+        clearTimeout(this.#timers.get(key));
+        this.#timers.set(key, setTimeout(() => {
+            this.#timers.delete(key);
+            this.#checkNow(document).catch(error => console.error('Diagramma:', error));
+        }, delay));
+    }
+
+    async #checkNow(document) {
+        const { version } = document, found = [];
+        for (const diagram of diagramsOf(document)) {
+            if (!diagram.source.trim()) continue;
+            const { diagnostics } = await this.#engine.render(diagram.source);
+            if (document.isClosed || document.version !== version) return;
+            for (const { severity, code, id, message, start, length } of diagnostics) {
+                const problem = new vscode.Diagnostic(rangeOf(diagram, start, length), message,
+                    { error: vscode.DiagnosticSeverity.Error, warning: vscode.DiagnosticSeverity.Warning }[severity] ?? vscode.DiagnosticSeverity.Information);
+                problem.source = 'Diagramma';
+                problem.code = id ? `${id} ${code}` : code;
+                found.push(problem);
+            }
+        }
+        this.#list.set(document.uri, found);
+    }
+
+    forget(document) {
+        clearTimeout(this.#timers.get(document.uri.toString()));
+        this.#timers.delete(document.uri.toString());
+        this.#list.delete(document.uri);
+    }
+
+    dispose() {
+        for (const timer of this.#timers.values()) clearTimeout(timer);
+        this.#list.dispose();
+    }
+}
+
+// ---- The page in a panel ----
+
+/** Puts the editor's page in a webview and answers its calls to C#; what else it says goes to `heard`. */
+function openPage(webview, assets, engine, heard) {
+    webview.options = { enableScripts: true, localResourceRoots: [assets] };
+    const messages = webview.onDidReceiveMessage(told(async message => {
+        if (message.kind !== 'call') return heard(message);
+        let answer;
+        try { answer = { value: await engine.call(message.name, message.args) }; } catch (error) { answer = { error: error.message }; }
+        await webview.postMessage({ kind: 'answer', id: message.id, ...answer });
+    }));
+    const uri = name => webview.asWebviewUri(vscode.Uri.joinPath(assets, name)).toString();
+    const source = webview.cspSource, nonce = randomBytes(16).toString('base64');
+    // The nonce is for the first script; what it imports comes from the extension's own folder.
+    webview.html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}' ${source}; style-src ${source}; connect-src ${source}; img-src blob:; base-uri 'none'; form-action 'none'">
+<title>Diagramma</title>
+<link rel="stylesheet" href="${uri('webview.css')}">
+</head>
+<body>
+<script type="module" nonce="${nonce}" src="${uri('webview.mjs')}"></script>
+</body>
+</html>`;
+    return messages;
+}
+
+/** One panel, which shows the diagram that the cursor is in, as the Markdown preview does. */
+class Preview {
+    #assets; #engine; #panel = null; #document = null; #index = 0; #shown = null; #timer = 0; #revealed = null;
+
+    constructor(assets, engine) { this.#assets = assets; this.#engine = engine; }
+
+    show(document, index) {
+        this.#document = document;
+        this.#index = index;
+        if (this.#panel) {
+            this.#panel.reveal(undefined, true);
+            this.#send();
+            return;
+        }
+        const panel = this.#panel = vscode.window.createWebviewPanel('diagramma.preview', 'Diagram', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, { retainContextWhenHidden: true });
+        panel.iconPath = vscode.Uri.joinPath(this.#assets, 'icon.png');
+        const messages = openPage(panel.webview, this.#assets, this.#engine, message => {
+            if (message.kind === 'ready') this.#send();
+            else if (message.kind === 'select') return this.#reveal(message);
+        });
+        panel.onDidDispose(() => {
+            clearTimeout(this.#timer);
+            messages.dispose();
+            this.#panel = this.#document = this.#shown = null;
+        });
+    }
+
+    changed(document) {
+        if (!this.#panel || document !== this.#document) return;
+        clearTimeout(this.#timer);
+        this.#timer = setTimeout(() => this.#send(true), drawDelay);
+    }
+
+    /** The cursor moved, or another editor has the focus. */
+    follow(editor) {
+        if (!this.#panel || !editor) return;
+        const { document, selection } = editor, diagrams = diagramsOf(document), index = indexAt(diagrams, selection.active.line);
+        if (index < 0) return;
+        if (document !== this.#document || index !== this.#index) {
+            this.#document = document;
+            this.#index = index;
+            this.#send();
+        } else if (this.#shown?.version === document.version && !(this.#revealed && selection.isEqual(this.#revealed))) {
+            this.#revealed = null;
+            void this.#panel.webview.postMessage({ kind: 'position', position: this.#shown.diagram.offsetOf(selection.active) });
+        }
+    }
+
+    #send(isChanged = false) {
+        clearTimeout(this.#timer);
+        const document = this.#document, diagrams = diagramsOf(document);
+        const cursor = vscode.window.visibleTextEditors.find(editor => editor.document === document)?.selection.active;
+        const at = cursor ? indexAt(diagrams, cursor.line) : -1;
+        // A block that was written above this one moves the numbers: the cursor tells which one is meant.
+        if (isChanged && at >= 0) this.#index = at;
+        this.#index = Math.max(0, Math.min(this.#index, diagrams.length - 1));
+        const diagram = diagrams[this.#index] ?? fileDiagram(''), name = posix.basename(document.uri.path);
+        this.#shown = { diagram, version: document.version };
+        this.#panel.title = diagrams.length > 1 ? `Diagram ${this.#index + 1} in ${name}` : `Diagram ${name}`;
+        void this.#panel.webview.postMessage({ kind: 'document', text: diagram.source, key: `${this.#index} ${document.uri}`, position: at === this.#index ? diagram.offsetOf(cursor) : undefined });
+    }
+
+    /** Selects in the text what was clicked in the drawing. */
+    async #reveal({ start, length }) {
+        const document = this.#document;
+        if (this.#shown?.version !== document.version) return;
+        const range = rangeOf(this.#shown.diagram, start, length);
+        const editor = vscode.window.visibleTextEditors.find(editor => editor.document === document)
+            ?? await vscode.window.showTextDocument(document, { viewColumn: vscode.ViewColumn.One, preserveFocus: true });
+        editor.selection = this.#revealed = new vscode.Selection(range.start, range.end);
+        editor.revealRange(range, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+    }
+
+    dispose() { this.#panel?.dispose(); }
+}
+
+// ---- Commands ----
+
+/** The diagram a command is for: at `line` of the document `uri`, or where the cursor is. */
+async function findDiagram(uri, line) {
+    const editor = vscode.window.activeTextEditor;
+    const document = uri ? await vscode.workspace.openTextDocument(uri) : editor?.document;
+    if (!document) throw new Error('Open a .mmd file or a Markdown file with a mermaid block first.');
+    line ??= document === editor?.document ? editor.selection.active.line : undefined;
+    const diagrams = diagramsOf(document), at = indexAt(diagrams, line);
+    if (at < 0 && diagrams.length !== 1) throw new Error(diagrams.length ? 'Put the cursor in one of the mermaid blocks.' : 'There is no Mermaid diagram in this file.');
+    const index = Math.max(0, at);
+    return { document, index, diagram: diagrams[index] };
+}
+
+function activate(context) {
+    const assets = vscode.Uri.joinPath(context.extensionUri, 'media');
+    const engine = new Engine(vscode.Uri.joinPath(assets, 'engine-worker.mjs').fsPath);
+    const problems = new Problems(engine), preview = new Preview(assets, engine);
+    const command = (name, does) => vscode.commands.registerCommand(`diagramma.${name}`, told(does));
+    context.subscriptions.push(
+        problems, preview, engine,
+        vscode.workspace.onDidOpenTextDocument(document => problems.check(document)),
+        vscode.workspace.onDidCloseTextDocument(document => problems.forget(document)),
+        vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
+            if (!contentChanges.length) return;
+            problems.check(document, checkDelay);
+            preview.changed(document);
+        }),
+        vscode.window.onDidChangeTextEditorSelection(({ textEditor }) => preview.follow(textEditor)),
+        vscode.window.onDidChangeActiveTextEditor(editor => preview.follow(editor)),
+        command('preview', async (uri, line) => {
+            const { document, index } = await findDiagram(uri instanceof vscode.Uri ? uri : undefined, typeof line === 'number' ? line : undefined);
+            preview.show(document, index);
+        })
+    );
+    for (const document of vscode.workspace.textDocuments) problems.check(document);
+}
+
+module.exports = { activate };

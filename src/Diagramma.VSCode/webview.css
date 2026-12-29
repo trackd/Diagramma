@@ -1,0 +1,9 @@
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+/* VS Code's own colours; one that a theme leaves out is the editor's own. */
+diagramma-editor {
+    height: 100vh;
+    --diagramma-bg: var(--vscode-editor-background); --diagramma-panel: var(--vscode-editorWidget-background); --diagramma-panel2: var(--vscode-toolbar-hoverBackground);
+    --diagramma-ink: var(--vscode-editor-foreground); --diagramma-muted: var(--vscode-descriptionForeground); --diagramma-line: var(--vscode-editorWidget-border);
+    --diagramma-accent: var(--vscode-button-background); --diagramma-accent-ink: var(--vscode-button-foreground);
+    --diagramma-code-bg: var(--vscode-editor-background); --diagramma-code-ink: var(--vscode-editor-foreground);
+}

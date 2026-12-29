@@ -20,7 +20,7 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
   What a page may want to do itself is an option or an event: [the guide](../guide/editor.md) lists them. Our own page (`wwwroot/app.mjs`) is a thin
   user of it: drafts, links that hold a diagram, the site's colours, and `?dev`, which sends the calls to the development server.
 - **The policy**: `script-src 'self' 'wasm-unsafe-eval'` is enough, also without a worker. NetWasm's own output imports `Editor.raw-adapter.mjs` from a
-  `blob:` address after checking its hash; the publish (`PublishSite` in the project file) rewrites that one import to the same file beside it, and
+  `blob:` address after checking its hash; the project file rewrites that one import to the same file beside it (`PublishPageModule`), and
   fails when NetWasm writes the module in another shape. A worker with files from another address does not start; then the module runs on the page's thread.
 - **The element's width decides, not the window's** (container queries): narrow, it has tabs as on a phone. Menus and messages are popovers, so nothing
   around the element cuts them off or moves them; dialogs follow the window.
@@ -44,7 +44,7 @@ Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in Ja
 
 | Call | Gives |
 |---|---|
-| `render(source, optionsJson)` | `{type, svg, width, height, ms, diagnostics: [{severity, code, start, length, line, column, message}], parts: [{id, kind, start, length, x, y, w, h}]}` |
+| `render(source, optionsJson)` | `{type, svg, width, height, ms, diagnostics: [{severity, code, id, start, length, line, column, message}], parts: [{id, kind, start, length, x, y, w, h}]}` |
 | `model(source)` | `{type, editable, direction, groups, elements: [{id, label, kind, group, span, labelSpan}], links: [{index, from, to, label, kind, span}], kinds, linkKinds}` |
 | `edit(source, editJson)` | `{source, select: {start, length}}`, or `{error}` when the edit cannot be made |
 | `text(source, width, ascii)` | the terminal text |

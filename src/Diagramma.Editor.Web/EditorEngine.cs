@@ -63,18 +63,18 @@ public sealed partial class EditorEngine : IDisposable {
         json.Writer.WriteNumber("height", size.Height);
         json.Writer.WriteStartArray("diagnostics");
         if (refused is { } limit)
-            WriteDiagnostic(json, limit.Severity, limit.Code.ToString(), default, 1, 1, limit.Message);
+            WriteDiagnostic(json, limit.Severity, limit.Code, default, 1, 1, limit.Message);
         if (document is not null) {
             int written = 0;
             foreach (Diagnostic diagnostic in document.Diagnostics) {
                 if (written++ == MaxDiagnostics)
                     break;
                 (int line, int column) = document.GetLineColumn(diagnostic.Span.Start);
-                WriteDiagnostic(json, diagnostic.Severity, diagnostic.Code.ToString(), diagnostic.Span, line, column, diagnostic.Message);
+                WriteDiagnostic(json, diagnostic.Severity, diagnostic.Code, diagnostic.Span, line, column, diagnostic.Message);
             }
         }
         if (failure is not null)
-            WriteDiagnostic(json, DiagnosticSeverity.Error, "Failed", default, 1, 1, failure);
+            WriteDiagnostic(json, DiagnosticSeverity.Error, null, default, 1, 1, failure);
         json.Writer.WriteEndArray();
         json.Writer.WriteStartArray("parts");
         if (scene is not null)
@@ -329,10 +329,11 @@ public sealed partial class EditorEngine : IDisposable {
         return (theme, width, security);
     }
 
-    private static void WriteDiagnostic(JsonOutput json, DiagnosticSeverity severity, string code, SourceSpan span, int line, int column, string message) {
+    private static void WriteDiagnostic(JsonOutput json, DiagnosticSeverity severity, DiagnosticCode? code, SourceSpan span, int line, int column, string message) {
         json.Writer.WriteStartObject();
         json.Text("severity", severity switch { DiagnosticSeverity.Error => "error", DiagnosticSeverity.Warning => "warning", _ => "info" });
-        json.Text("code", code);
+        json.Text("code", code is { } known ? known.ToString() : "Failed");
+        json.Text("id", code is { } numbered ? string.Create(CultureInfo.InvariantCulture, $"MD{(int)numbered}") : "");
         json.Range(span);
         json.Writer.WriteNumber("line", line);
         json.Writer.WriteNumber("column", column);

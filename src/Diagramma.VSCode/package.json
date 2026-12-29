@@ -1,0 +1,42 @@
+{
+  "name": "diagramma",
+  "displayName": "Diagramma for Mermaid",
+  "description": "Draw Mermaid diagrams while you write them: live preview, mistakes in the Problems panel, a designer worked by mouse, and export to SVG, PNG, text and C#. Works offline.",
+  "version": "0.1.0",
+  "publisher": "trackd",
+  "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trackd/diagramma.git"
+  },
+  "engines": { "vscode": "^1.104.0" },
+  "categories": ["Visualization", "Programming Languages"],
+  "keywords": ["mermaid", "diagram", "flowchart", "markdown", "preview"],
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": true
+  },
+  "main": "./extension.cjs",
+  "activationEvents": ["onLanguage:mermaid", "onLanguage:markdown"],
+  "contributes": {
+    "languages": [{
+      "id": "mermaid",
+      "aliases": ["Mermaid"],
+      "extensions": [".mmd", ".mermaid"],
+      "configuration": "./language-configuration.json"
+    }],
+    "commands": [
+      { "command": "diagramma.preview", "title": "Preview Diagram", "category": "Diagramma", "icon": "$(open-preview)" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "diagramma.preview", "when": "editorLangId == mermaid || resourceExtname =~ /^\\.(mmd|mermaid)$/i", "group": "navigation" }
+      ],
+      "explorer/context": [
+        { "command": "diagramma.preview", "when": "resourceExtname =~ /^\\.(mmd|mermaid)$/i", "group": "navigation" }
+      ]
+    }
+  }
+}

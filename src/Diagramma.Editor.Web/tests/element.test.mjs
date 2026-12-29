@@ -222,7 +222,7 @@ it('tells what is selected and what is wrong, and shows a place of the source', 
     await page.evaluate(async () => { const editor = document.getElementById('one'); editor.value = 'flowchart LR\n  a[Alpha --> b'; await editor.settled(); });
     const wrong = (await events(page, 'diagnostics')).at(-1);
     assert.equal(wrong.value, 'flowchart LR\n  a[Alpha --> b');
-    assert.ok(wrong.diagnostics.some(d => d.severity === 'error' && d.code === 'UnbalancedBracket' && d.line === 2), JSON.stringify(wrong));
+    assert.ok(wrong.diagnostics.some(d => d.severity === 'error' && d.code === 'UnbalancedBracket' && d.id === 'MD102' && d.line === 2), JSON.stringify(wrong));
     await at.close();
 });
 
