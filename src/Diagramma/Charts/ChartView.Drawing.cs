@@ -83,10 +83,8 @@ internal sealed partial class ChartView {
     private bool Layout(in ChartOptions options, bool axes, bool legend, bool title) {
         _canvasWidth = options.Width;
         PixelChart chart = _chart;
-        if (_xyLook is not null) {
-            _x.SetOuterPadding(0);
-            _y.SetOuterPadding(0);
-        }
+        _x.SetOuterPadding(0);
+        _y.SetOuterPadding(0);
         float margin = chart.Margin, gap = chart.Em(0.5f);
         CartesianTypography? typography = _xyLook?.Typography;
         LabelFont? titleFont = typography?.TitleFontSize is { } authoredTitle ? chart.Font with { Size = authoredTitle }
@@ -299,6 +297,7 @@ internal sealed partial class ChartView {
         }
         _upEvery = 1;
         if (_xyLook is null) {
+            PadForMarks();
             if (up.IsCategory && _upTexts.Count > 0) {
                 // The names of rows keep the lines their row holds.
                 WrapAll(_upTicks, _upTexts, MathF.Max(1, labels), true, null, Math.Clamp((int)((_bottom - _top) / up.Slots / chart.Line), 1, MostLines));
@@ -318,6 +317,52 @@ internal sealed partial class ChartView {
             return false;
         return true;
     }
+
+    /// <summary>
+    /// Moves the ends of the axes apart by what the marks nearest to them reach past their points: bars, points and caps along X,
+    /// and a thick line both ways. Lines and areas of an ordinary width still fill the plot from side to side.
+    /// </summary>
+    private void PadForMarks() {
+        if (_barShare == 0)
+            _barShare = _barHalf;
+        float along = _horizontal ? _bottom - _top : _right - _left, up = _horizontal ? _right - _left : _bottom - _top, padX = 0, padY = 0;
+        foreach (Plotted series in _series) {
+            if (!series.Shown || series.Kind is ChartKind.Histogram or ChartKind.BoxPlot)
+                continue;
+            float line = series.Kind is ChartKind.Line or ChartKind.Area or ChartKind.Step ? ThickReach(series) : 0;
+            float reach = series.Kind switch {
+                ChartKind.Bars or ChartKind.Waterfall => _barShare * along,
+                ChartKind.Scatter or ChartKind.Stem => _chart.Em(0.22f) + 2,
+                ChartKind.ErrorBars => _chart.Em(0.35f) + 2,
+                _ => line,
+            };
+            if (reach == 0)
+                continue;
+            for (int i = 0; i < series.Count; i++) {
+                if (!double.IsFinite(series.Top(i)))
+                    continue;
+                padX = MathF.Max(padX, Pad(_x.Fraction(series.X[i]), reach / along));
+                if (line > 0)
+                    padY = MathF.Max(padY, Pad(_y.Fraction(series.Top(i)), line / up));
+            }
+        }
+        _x.SetOuterPadding(padX);
+        _y.SetOuterPadding(padY);
+        _barHalf = _barShare * (1 - (2 * padX));
+
+        // What puts a point this far along at least this far from the ends; none for one that is not in the plot.
+        static float Pad(double at, float reach) {
+            double near = Math.Min(at, 1 - at);
+            return near >= -1e-9 && near < reach ? (float)Math.Min(0.25, (reach - near) / Math.Max(0.5, 1 - (2 * near))) : 0;
+        }
+    }
+
+    /// <summary>A bar's half width when the axis has no padding.</summary>
+    private float _barShare;
+
+    /// <summary>How far a line of this width reaches past the plot when its middle is on the edge, over a small margin.</summary>
+    private float ThickReach(Plotted series) =>
+        _xyLook is not null ? 0 : Math.Clamp((series.Source.LineWidth * 0.625f) - _chart.Em(0.25f), 0, MathF.Min(_right - _left, _bottom - _top) / 4);
 
     private const int MostLines = 3;
     /// <summary>Whether each tick of the axis has its label, in a chart of the host's.</summary>
@@ -437,36 +482,7 @@ internal sealed partial class ChartView {
         }
     }
 
-    private readonly Dictionary<(string Text, float Width, int Lines, float Size), PixelText> _shortened = [];
-
-    /// <summary>A label in a width and so many lines: wrapped, a long word broken, and what is over cut off with an ellipsis.</summary>
-    private PixelText FitLabel(string label, LabelFont font, float width, int lines) {
-        PixelText text = _chart.Wrap(label, font, width, lineHeight: font.LineHeight);
-        if (text.Size.X <= width && text.Lines.Count <= lines)
-            return text;
-        var key = (label, width, lines, font.Size);
-        if (_shortened.TryGetValue(key, out PixelText? known))
-            return known;
-        if (_shortened.Count >= 1000)
-            _shortened.Clear();
-        text = _chart.WrapBounded(label, font, width);
-        for (int low = 0, high = label.Length; text.Lines.Count > lines;) {
-            // The longest beginning that fits with its ellipsis.
-            int middle = (low + high + 1) / 2;
-            int end = middle > 0 && char.IsHighSurrogate(label[middle - 1]) ? middle - 1 : middle;
-            PixelText cut = _chart.WrapBounded(string.Concat(label.AsSpan(0, end).TrimEnd(), "\u2026"), font, width);
-            if (low == high) {
-                text = cut;
-                break;
-            }
-            if (cut.Lines.Count <= lines)
-                low = middle;
-            else
-                high = middle - 1;
-        }
-        _shortened.Add(key, text);
-        return text;
-    }
+    private PixelText FitLabel(string label, LabelFont font, float width, int lines) => _chart.Fit(label, font, width, lines);
 
     private PixelText AxisTitle(string title, float? authored, float width, bool bold) => _xyLook is not null
         ? _chart.WrapBounded(title, AxisTitleFont(authored), width, bold)
@@ -979,9 +995,10 @@ internal sealed partial class ChartView {
     /// <summary>Pieces inside the plot: a line leaves it where it crosses its edge, not at the point beyond.</summary>
     private void StrokeRun(Plotted series) {
         _clipped.Clear();
+        float inset = ThickReach(series);
         for (int i = 1; i < _run.Count; i++) {
             Vector2 a = _run[i - 1], b = _run[i];
-            if (!Clip(ref a, ref b)) {
+            if (!Clip(ref a, ref b, inset)) {
                 Emit(series);
                 continue;
             }
@@ -997,6 +1014,9 @@ internal sealed partial class ChartView {
     private void Emit(Plotted series) {
         if (_clipped.Count > 1) {
             _chart.Scene.StrokePolyline(CollectionsMarshal.AsSpan(_clipped), series.Color, series.Source.LineWidth, series.Source.Dashed);
+            // The point of a thick line's corner would reach far past the plot.
+            if (ThickReach(series) > 0)
+                _chart.Scene.RoundLast();
             if (series.GroupPart >= 0)
                 _chart.Scene.Line(series.GroupPart, [.. _clipped]);
         }
@@ -1027,7 +1047,7 @@ internal sealed partial class ChartView {
         }
         ClipPolygon();
         if (_clipped.Count > 2)
-            _chart.Scene.FillPolygon(CollectionsMarshal.AsSpan(_clipped), _stacked ? series.Style.Fill : new RgbaColor(series.Color, 80));
+            _chart.Scene.FillPolygon(CollectionsMarshal.AsSpan(_clipped), _stacked ? series.Style.Fill : new RgbaColor(series.Color, _xyLook is not null ? (byte)80 : MarkStyle.ReadableAlpha(series.Color, _chart.Options.Theme, 80, 6)));
     }
 
     private void Brackets(Plotted series) {
@@ -1222,8 +1242,8 @@ internal sealed partial class ChartView {
             if ((backed || !within) && _chart.Options.Theme is { } page)
                 _chart.Fill(corner.X - 1, corner.Y, text.Size.X + 2, text.Size.Y, page.XyChartBackground ?? page.Background, radius: 2);
             else if (color is null && fill is { } bar)
-                // The theme's text colour stays from 3:1 on, the least the render checks take for text.
-                captionInk = _chart.Options.Theme is null ? InkOn(bar, null) : PixelChart.ReadableOn(ink, bar, 3);
+                // In a Mermaid chart the theme's text colour stays from 3:1 on, the least the render checks take for text.
+                captionInk = _chart.Options.Theme is null ? InkOn(bar, null) : PixelChart.ReadableOn(ink, bar, _xyLook is null ? 4.5 : 3);
         }
         _chart.Block(text, corner.X + (text.Size.X / 2), corner.Y, GeometryAnchor.Middle, captionInk);
     }
@@ -1290,7 +1310,8 @@ internal sealed partial class ChartView {
                 if (min.X >= bar.Max.X || max.X <= bar.Min.X || min.Y >= bar.Max.Y || max.Y <= bar.Min.Y)
                     continue;
                 whole = min.X >= bar.Min.X && max.X <= bar.Max.X && min.Y >= bar.Min.Y && max.Y <= bar.Max.Y;
-                return series.Kind == ChartKind.Waterfall ? WaterfallStyle(series, i).Ink : series.Color;
+                MarkStyle style = series.Kind == ChartKind.Waterfall ? WaterfallStyle(series, i) : series.Style;
+                return style.Fill.IsOpaque ? style.Fill.Rgb : style.Ink;
             }
         }
         return null;
@@ -1320,6 +1341,20 @@ internal sealed partial class ChartView {
 
     /// <summary>Whether a series' line runs through a rectangle.</summary>
     private bool LineTouches(Plotted series, Vector2 min, Vector2 max) {
+        if (series.Kind is ChartKind.Scatter or ChartKind.Stem or ChartKind.ErrorBars) {
+            // Its points, and the bracket or stem through each.
+            ReadOnlySpan<double> lower = series.Source.Lower.Span, upper = series.Source.Upper.Span;
+            for (int i = 0; i < series.Count; i++) {
+                Vector2 at = Point(series, i);
+                if (Vector2.Clamp(at, min, max) == at)
+                    return true;
+                if (series.Kind == ChartKind.ErrorBars && LineTouchesValue(Place(series.X[i], lower[i]), Place(series.X[i], upper[i]), min, max))
+                    return true;
+                if (series.Kind == ChartKind.Stem && LineTouchesValue(PlaceAt(_x.Fraction(series.X[i]), Baseline), at, min, max))
+                    return true;
+            }
+            return false;
+        }
         if (series.Kind is not (ChartKind.Line or ChartKind.Area or ChartKind.Step))
             return false;
         for (int i = 1; i < series.Count; i++) {
@@ -1368,10 +1403,10 @@ internal sealed partial class ChartView {
     }
 
     /// <summary>The part of a segment in the plot (Liang and Barsky); false when none is.</summary>
-    private bool Clip(ref Vector2 a, ref Vector2 b) {
+    private bool Clip(ref Vector2 a, ref Vector2 b, float inset = 0) {
         Vector2 d = b - a;
         float from = 0, to = 1;
-        if (!Edge(-d.X, a.X - _left) || !Edge(d.X, _right - a.X) || !Edge(-d.Y, a.Y - _top) || !Edge(d.Y, _bottom - a.Y))
+        if (!Edge(-d.X, a.X - _left - inset) || !Edge(d.X, _right - inset - a.X) || !Edge(-d.Y, a.Y - _top - inset) || !Edge(d.Y, _bottom - inset - a.Y))
             return false;
         (a, b) = (from > 0 ? a + (d * from) : a, to < 1 ? a + (d * to) : b);
         return true;

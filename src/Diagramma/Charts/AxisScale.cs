@@ -108,6 +108,9 @@ internal sealed class AxisScale {
             : Inverse(CartesianPlot.Lerp(_low, _high, inner));
     }
 
+    /// <summary>The part of the axis at each end that is kept free of values.</summary>
+    internal double OuterPadding => _outer;
+
     internal void SetOuterPadding(double fraction, bool pointCategories = false) =>
         (_outer, _pointCategories) = (Math.Clamp(fraction, 0, 0.49), pointCategories);
 

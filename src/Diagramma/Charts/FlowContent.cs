@@ -456,7 +456,7 @@ internal sealed class FlowContent : ChartContent {
                 }, 128), multiply: true);
             else
                 // On a light page crossing ribbons darken each other, as Mermaid's do; on a dark one that would hide them.
-                chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), new(Color(flow.From), 100), new(Color(flow.To), 100)), multiply: chart.Options.Theme is { IsDark: not true });
+                chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), Tint(flow.From), Tint(flow.To)), multiply: chart.Options.Theme is { IsDark: not true });
             canvas.Add(points, f, flow.Value);
             if (!HasLook) {
                 outputs[flow.From] += size;
@@ -543,6 +543,8 @@ internal sealed class FlowContent : ChartContent {
             float size = (float)(Total(i) / maximum * scale);
             return MathF.Max(size, named ? texts[i].Size.Y : 0);
         }
+        // Faint enough for a name on it.
+        RgbaColor Tint(int place) => new(Color(place), MarkStyle.ReadableAlpha(Color(place), chart.Options.Theme, 100));
         int Color(int i) => colors is not null ? colors[i]
             : HasLook ? SankeyColors[i % SankeyColors.Length] : chart.Mark(Palette.ChartColors[i % Palette.ChartColors.Length]).Ink;
     }

@@ -163,8 +163,11 @@ internal sealed class ScheduleContent : ChartContent {
             if (latest is null || Items[i].End > latest)
                 latest = Items[i].End;
         }
-        // An empty schedule starts on the host's day (PixelLayoutOptions.Now), else the local clock's.
-        DateTime minimum = Minimum ?? earliest ?? (chart.Options.Now ?? DateTime.Now).Date;
+        // An empty schedule starts on the host's day; without one a gantt takes the local clock's (PixelLayoutOptions.Now), a chart UTC's.
+        DateTime today = chart.Options.Now ?? DateTime.Now;
+        if (!HasLook && today.Kind == DateTimeKind.Local)
+            today = today.ToUniversalTime();
+        DateTime minimum = Minimum ?? earliest ?? today.Date;
         DateTime maximum = Maximum ?? latest ?? minimum.AddDays(1);
         if (minimum > maximum)
             throw new ArgumentException("A schedule's minimum must be before its maximum.");
@@ -265,8 +268,10 @@ internal sealed class ScheduleContent : ChartContent {
             if (HasLook && shown > 0)
                 bands!.Add((bottom, shown, ((band % Metrics.NumberSectionStyles) switch { 0 => chart.Options.Theme?.GanttSection, 2 => chart.Options.Theme?.GanttSection2, < GanttStyledSlots => chart.Options.Theme?.GanttAlternateSection, _ => chart.Options.Theme?.Text }) ?? chart.Color(band)));
             if (sections > 0 && shown > 0) {
-                if (!HasLook)
-                    chart.Fill(margin, bottom, right - margin, shown, chart.Options.Theme is { } page ? (band % 2 == 0 ? page.GanttSection : page.GanttAlternateSection) ?? chart.Color(band) : chart.Color(band), BandAlpha);
+                if (!HasLook) {
+                    int shade = (chart.Options.Theme is { } page ? band % 2 == 0 ? page.GanttSection : page.GanttAlternateSection : null) ?? chart.Color(band);
+                    chart.Fill(margin, bottom, right - margin, shown, shade, MarkStyle.ReadableAlpha(shade, chart.Options.Theme, BandAlpha));
+                }
                 // Mermaid 13 styles section slots 0 to 3; a name in a higher slot takes the text color (render/paint.ts).
                 int sectionColor = (band % Metrics.NumberSectionStyles < GanttStyledSlots ? chart.Options.Theme?.Title : chart.Options.Theme?.Text) ?? PixelScene.Foreground;
                 if (name.Size.Y <= shown + (HasLook && !canvas.HasHeight ? row : 0)) {
@@ -344,7 +349,7 @@ internal sealed class ScheduleContent : ChartContent {
                 float half = dateFont.Measure(text) / 2, middle = MathF.Max(x, margin + half);
                 // In Mermaid 13's frame the last label may reach into the right padding, as Mermaid's does.
                 if (canvas.HasWidth)
-                    middle = MathF.Max(margin + half, MathF.Min(middle, (float.IsNaN(labelEdge) ? right + margin : room.X + (margin * 2)) - half));
+                    middle = MathF.Max(margin + half, MathF.Min(middle, (!HasLook ? canvas.Width - margin : float.IsNaN(labelEdge) ? right + margin : room.X + (margin * 2)) - half));
                 // Ticks of a set interval may be closer than their labels: a label that would overlap the one before is left
                 // out, which in Mermaid 13 is only where Mermaid's labels overlap too.
                 if (middle - half > after && !(canvas.HasWidth && half * 2 > room.X)) {

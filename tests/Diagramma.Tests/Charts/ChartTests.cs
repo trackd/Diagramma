@@ -361,6 +361,8 @@ public sealed class ChartTests {
     private static Vector2 Where(ChartView view, double x, double y) {
         (Vector2 min, Vector2 max) = view.Plot;
         double fx = (x - view.XRange.Minimum) / (view.XRange.Maximum - view.XRange.Minimum);
+        if (view.Model.Look is null)
+            fx = view.XPadding + (fx * (1 - (2 * view.XPadding)));
         double fy = view.Model.YAxis.Scale == ChartScale.Logarithmic
             ? Math.Log(y / view.YRange.Minimum) / Math.Log(view.YRange.Maximum / view.YRange.Minimum)
             : (y - view.YRange.Minimum) / (view.YRange.Maximum - view.YRange.Minimum);

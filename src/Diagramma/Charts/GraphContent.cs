@@ -230,7 +230,11 @@ internal sealed class GraphContent : ChartContent {
             if (Edges[e].From == Edges[e].To)
                 bodies[Edges[e].From].X += ((bodies[Edges[e].From].X == sizes[Edges[e].From].X ? em * 2 : em) + (placed.Labels[e]?.Size.X ?? 0)) * 2;
         }
-        Separate(at, bodies, em);
+        // Far enough apart that an edge's label fits between two of them.
+        float apart = em;
+        foreach (PixelText? label in placed.Labels)
+            apart = MathF.Max(apart, label is null ? 0 : label.Size.Y + (em * 0.5f));
+        Separate(at, bodies, apart);
         // Routes, bent apart where several edges join the same two nodes.
         var pairs = new Dictionary<(int, int), int>();
         for (int edgeIndex = 0; edgeIndex < Edges.Count; edgeIndex++) {
@@ -260,7 +264,34 @@ internal sealed class GraphContent : ChartContent {
             Vector2 middle = ((a + b) / 2) + (side * bend);
             placed.Routes[e] = bend == 0 ? [a, b] : [a, Between.Lerp(a, middle, 0.6f), middle, Between.Lerp(b, middle, 0.6f), b];
             placed.LabelCenters[e] = middle;
+            if (placed.Labels[e] is { } text && bend == 0)
+                placed.LabelCenters[e] = ClearSpot(a, b, text.Size, e);
         }
+
+        // As near to the middle of its edge as the label touches no node and no label before it; the middle where it always does.
+        Vector2 ClearSpot(Vector2 a, Vector2 b, Vector2 size, int edges) {
+            Vector2 along = b - a, aside = along == Vector2.Zero ? Vector2.UnitY : Vector2.Normalize(new Vector2(-along.Y, along.X));
+            for (int step = 0; step < 17 * 9; step++) {
+                // Along the edge first, then the same a little further to either side of it.
+                int lane = step / 17, slot = step % 17;
+                Vector2 spot = Between.Lerp(a, b, 0.5f + ((slot % 2 == 0 ? -1 : 1) * ((slot + 1) / 2) * 0.05f)) + (aside * ((lane % 2 == 0 ? -1 : 1) * ((lane + 1) / 2) * em));
+                bool clear = true;
+                for (int i = 0; i < count && clear; i++) {
+                    Vector2 away = Vector2.Abs(at[i] - spot) - ((sizes[i] + size) / 2);
+                    clear = away.X > 0 || away.Y > 0;
+                }
+                for (int i = 0; i < edges && clear; i++) {
+                    if (placed.Labels[i] is not { } other)
+                        continue;
+                    Vector2 away = Vector2.Abs(placed.LabelCenters[i] - spot) - ((other.Size + size) / 2);
+                    clear = away.X > 0 || away.Y > 0;
+                }
+                if (clear)
+                    return spot;
+            }
+            return (a + b) / 2;
+        }
+
         // Everything moves so that it starts at zero.
         Vector2 low = new(float.PositiveInfinity), high = new(float.NegativeInfinity);
         for (int i = 0; i < count; i++)

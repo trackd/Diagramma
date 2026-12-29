@@ -89,6 +89,9 @@ internal sealed partial class PixelChart {
     /// <summary>A length in multiples of the font size, so charts grow with their text.</summary>
     internal float Em(float count) => count * Options.Font.Size;
 
+    /// <summary>The width a host's chart has for its title, which then takes two lines at most and is shortened after them; unset, a title is as wide as it is.</summary>
+    internal float TitleRoom { get; set; } = float.PositiveInfinity;
+
     /// <summary>Sets the title (the diagram's own, else the front matter's) and returns where the chart may start.</summary>
     internal float Begin(string? title, LabelFont? font = null, bool bold = true, float? center = null, float? middle = null, int? color = null, float? lineHeight = null, float? padding = null, float? emptyHeight = null, bool showTitle = true, float wrapWidth = float.PositiveInfinity, IReadOnlyList<PixelTextLine>? runs = null) {
         title = !showTitle ? null : string.IsNullOrEmpty(title) ? _caption : title;
@@ -102,6 +105,7 @@ internal sealed partial class PixelChart {
         _titleBold = bold;
         (_titleCenter, _titleMiddle, _titleColor) = (center, middle, color);
         _title = runs is not null ? new PixelText(runs, _titleFont, wrapWidth, bold, _titleLineHeight)
+            : float.IsFinite(TitleRoom) ? Fit(title, _titleFont, TitleRoom, 2, bold)
             : float.IsFinite(wrapWidth) ? WrapBounded(title, _titleFont, wrapWidth, bold, _titleLineHeight)
             : font is null && lineHeight is null ? Wrap(title, wrapWidth, bold)
             : Wrap(title, _titleFont, wrapWidth, bold, _titleLineHeight);
@@ -200,6 +204,38 @@ internal sealed partial class PixelChart {
             : float.IsFinite(width) && font.Measure(text, bold) > width
             ? new(text.AsMemory(), font, width, bold, lineHeight, breakLongWords: true)
             : Wrap(text, font, width, bold, lineHeight);
+
+    private Dictionary<(string Text, float Width, int Lines, float Size, bool Bold), PixelText>? _shortened;
+
+    /// <summary>A text in a width and so many lines: wrapped, a long word broken, and what is over cut off with an ellipsis.</summary>
+    internal PixelText Fit(string label, LabelFont font, float width, int lines, bool bold = false) {
+        PixelText text = Wrap(label, font, width, bold, font.LineHeight);
+        if (text.Size.X <= width && text.Lines.Count <= lines)
+            return text;
+        var key = (label, width, lines, font.Size, bold);
+        _shortened ??= [];
+        if (_shortened.TryGetValue(key, out PixelText? known))
+            return known;
+        if (_shortened.Count >= 1000)
+            _shortened.Clear();
+        text = WrapBounded(label, font, width, bold);
+        for (int low = 0, high = label.Length; text.Lines.Count > lines;) {
+            // The longest beginning that fits with its ellipsis.
+            int middle = (low + high + 1) / 2;
+            int end = middle > 0 && char.IsHighSurrogate(label[middle - 1]) ? middle - 1 : middle;
+            PixelText cut = WrapBounded(string.Concat(label.AsSpan(0, end).TrimEnd(), "\u2026"), font, width, bold);
+            if (low == high) {
+                text = cut;
+                break;
+            }
+            if (cut.Lines.Count <= lines)
+                low = middle;
+            else
+                high = middle - 1;
+        }
+        _shortened.Add(key, text);
+        return text;
+    }
 
     internal PixelText Wrap(string text, LabelFont font, float width, bool bold = false, float? lineHeight = null) {
         float line = lineHeight ?? font.LineHeight;

@@ -145,7 +145,7 @@ internal sealed partial class ChartView {
         (_x, _y) = (_ownX, _ownY);
         _x.Reset(_model.XAxis);
         _y.Reset(_model.YAxis);
-        (_radial, _shaped, _nameOf, _barCount, _barHalf, _spokes, First) = (false, false, null, 0, 0, 0, 0);
+        (_radial, _shaped, _nameOf, _barCount, _barHalf, _barShare, _spokes, First) = (false, false, null, 0, 0, 0, 0, 0);
         _shapes.Clear();
         _kagi.Clear();
     }
@@ -158,13 +158,15 @@ internal sealed partial class ChartView {
     public ChartModel Model => _model;
     /// <summary>The plot's corners, in pixels at scale 1.</summary>
     public (Vector2 Min, Vector2 Max) Plot => (new(_left, _top), new(_right, _bottom));
+    /// <summary>The part of the plot kept free at each end of X for marks that reach past their points.</summary>
+    internal double XPadding => _x.OuterPadding;
     /// <summary>The range of the X axis.</summary>
     public (double Minimum, double Maximum) XRange => (_x.Minimum, _x.Maximum);
     /// <summary>The range of the Y axis.</summary>
     public (double Minimum, double Maximum) YRange => (_y.Minimum, _y.Maximum);
 
     internal static ChartView Create(ChartModel model, in ChartOptions options) {
-        var chart = new PixelChart(Canvas(options), null);
+        var chart = new PixelChart(Canvas(options), null) { TitleRoom = TitleRoom(options) };
         var view = new ChartView(model, chart);
         view.Build(options);
         view.Scene = chart.Scene.Build(chart.Size.X, chart.Size.Y, model.Title, null, options.Theme);
@@ -189,6 +191,7 @@ internal sealed partial class ChartView {
         options.Validate();
         try {
             _chart.Reset(Canvas(options));
+            _chart.TitleRoom = TitleRoom(options);
             Build(options);
         }
         catch {
@@ -245,7 +248,9 @@ internal sealed partial class ChartView {
         DrawMarks();
     }
 
-    private static LayoutSettings Canvas(in ChartOptions options) => new() { Font = options.Font, Margin = options.Margin, Theme = options.Theme, Culture = options.Culture };
+    private static LayoutSettings Canvas(in ChartOptions options) => new() { Font = options.Font, Margin = options.Margin, Theme = options.Theme, Culture = options.Culture, Now = options.Now?.DateTime };
+
+    private static float TitleRoom(in ChartOptions options) => options.Width > 0 ? MathF.Max(1, options.Width - (options.Margin * 2)) : float.PositiveInfinity;
 
     /// <summary>Draws on another diagram's canvas, as Mermaid's charts do, at the size the chart needs.</summary>
     internal static ChartView Draw(ChartModel model, PixelChart chart, int width = 0, int height = 0) => Draw(model, chart, width, height, out _);

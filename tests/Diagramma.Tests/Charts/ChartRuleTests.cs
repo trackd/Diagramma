@@ -1,13 +1,17 @@
 using System.Globalization;
 using System.Numerics;
 using Diagramma.Charts;
+using Diagramma.Layout;
 using Diagramma.Layout.Pixels;
+using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Charts;
 
 /// <summary>What holds for every chart, whatever its kind and data.</summary>
 public sealed class ChartRuleTests {
     private const string Long = "Donaudampfschifffahrtsgesellschaft and a few more words";
+
+    private static readonly string[] Contents = ["Treemap", "Flame", "Icicle", "Flow", "Schedule", "Quadrant", "Layered", "Network"];
 
     public static TheoryData<string, bool, bool> Charts() {
         var data = new TheoryData<string, bool, bool>();
@@ -16,6 +20,9 @@ public sealed class ChartRuleTests {
                 foreach (bool hard in new[] { false, true })
                     if (!horizontal || kind is < ChartKind.Pie or ChartKind.Waterfall)
                         data.Add(kind.ToString(), horizontal, hard);
+        foreach (string content in Contents)
+            foreach (bool hard in new[] { false, true })
+                data.Add(content, false, hard);
         return data;
     }
 
@@ -23,7 +30,49 @@ public sealed class ChartRuleTests {
     [MemberData(nameof(Charts))]
     public void Labels_ClearEachOtherAndStayOnTheCanvas(string kind, bool horizontal, bool hard) {
         foreach ((int width, int height) in new[] { (640, 400), (320, 240), (0, 0) })
-            AssertLabels(Model(Enum.Parse<ChartKind>(kind), horizontal, hard).Arrange(new ChartOptions { Width = width, Height = height }), $"{width}x{height}");
+            AssertLabels(Model(kind, horizontal, hard).Arrange(new ChartOptions { Width = width, Height = height }), $"{width}x{height}");
+    }
+
+    [Theory]
+    [MemberData(nameof(Charts))]
+    public void Marks_AreSeenAndStayOnTheCanvas_InEveryTheme(string kind, bool horizontal, bool hard) {
+        ChartModel model = Model(kind, horizontal, hard);
+        foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.ClassicDark, DiagramTheme.Mermaid13, DiagramTheme.Mermaid13Dark })
+            foreach ((int width, int height) in new[] { (640, 400), (0, 0) }) {
+                ChartView view = model.Arrange(new ChartOptions { Width = width, Height = height, Theme = theme });
+                var drawn = new Drawn(theme.Background, view.Texts.Size) {
+                    // The cells of a map are as strong as their values, and the quarters are the ground of a quadrant.
+                    Ground = kind is "Heatmap" or "Quadrant", Frame = kind == "Quadrant" ? theme.QuadrantInternalBorder ?? theme.PrimaryBorder ?? theme.NodeStroke : null,
+                };
+                view.Scene.Draw(new RasterOptions(), ref drawn);
+                Assert.True(drawn.Faults.Count == 0, $"{(theme.IsDark == true ? "dark" : "light")} {width}x{height}: {string.Join("; ", drawn.Faults.Distinct().Take(6))}");
+            }
+    }
+
+    [Theory]
+    [InlineData(nameof(ChartKind.Scatter), 1.8f)]
+    [InlineData(nameof(ChartKind.Stem), 1.8f)]
+    [InlineData(nameof(ChartKind.ErrorBars), 1.8f)]
+    [InlineData(nameof(ChartKind.Bars), 1.8f)]
+    [InlineData(nameof(ChartKind.Line), 64f)]
+    public void MarksAtTheEnds_StayInThePlot(string kind, float width) {
+        foreach (bool horizontal in new[] { false, true }) {
+            var series = new ChartSeries(ChartData.From(new double[] { 3, 8, 5, 9 }), Enum.Parse<ChartKind>(kind)) { Color = 0x0000c0, Lower = new double[] { 2, 7, 4, 8 }, Upper = new double[] { 4, 9, 6, 10 }, LineWidth = width };
+            var model = new ChartModel { Horizontal = horizontal, XAxis = { Minimum = 0, Maximum = 3 }, Series = { series } };
+            ChartView view = model.Arrange(new ChartOptions { Width = 480, Height = 300, Theme = DiagramTheme.Mermaid13 });
+            var drawn = new Drawn(DiagramTheme.Mermaid13.Background, view.Texts.Size);
+            view.Scene.Draw(new RasterOptions(), ref drawn);
+            Vector2 slack = new(5);
+            Assert.All(drawn.Marks.FindAll(m => m.Rgb == 0x0000c0), mark => Assert.True(Vector2.Clamp(mark.Min, view.Plot.Min - slack, view.Plot.Max + slack) == mark.Min && Vector2.Clamp(mark.Max, view.Plot.Min - slack, view.Plot.Max + slack) == mark.Max, $"{mark} leaves {view.Plot}"));
+        }
+    }
+
+    [Fact]
+    public void AnEmptySchedule_ShowsTheHostsDay() {
+        ChartView view = new ChartModel { Content = new ScheduleContent { DateFormat = "yyyy-MM-dd" } }.Arrange(new ChartOptions { Width = 400, Now = new DateTimeOffset(2031, 5, 6, 23, 0, 0, TimeSpan.FromHours(9)) });
+
+        AssertLabels(view, "empty");
+        Assert.Contains(view.Texts.Labels, l => l.Value.Contains("2031-05-06", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -79,6 +128,50 @@ public sealed class ChartRuleTests {
         }
     }
 
+    private static ChartModel Model(string name, bool horizontal, bool hard) =>
+        Enum.TryParse(name, out ChartKind kind) ? Model(kind, horizontal, hard) : new ChartModel { Title = hard ? Long + " in a title that needs more than one line " + Long : "Title", Content = Content(name, hard) };
+
+    private static ChartContent Content(string name, bool hard) {
+        int count = hard ? 40 : 6;
+        string Name(int i) => (hard ? Long : "n") + i.ToString(CultureInfo.InvariantCulture);
+        switch (name) {
+            case "Flow":
+                var flow = new FlowContent();
+                for (int i = 0; i < count; i++)
+                    flow.Places.Add(Name(i));
+                for (int i = 0; i < count / 2; i++)
+                    flow.Flows.Add(new ChartFlow(i, (count / 2) + (i * 7 % (count / 2)), 5 + i));
+                return flow;
+            case "Schedule":
+                var schedule = new ScheduleContent();
+                for (int i = 0; i < count; i++)
+                    schedule.Items.Add(new ScheduleItem(Name(i), new DateTime(2026, 1, 1).AddDays(i), new DateTime(2026, 1, 4).AddDays(i * 2)) {
+                        Section = hard ? Long + (i / 8) : "s" + (i / 3), Status = (ScheduleTaskStatus)(i % Enum.GetValues<ScheduleTaskStatus>().Length), Progress = i % 3 == 0 ? 0.4 : null,
+                    });
+                return schedule;
+            case "Quadrant":
+                var quadrant = new QuadrantContent { XAxis = ("Low " + Name(0), "High " + Name(1)), YAxis = ("Low " + Name(2), "High " + Name(3)) };
+                for (int i = 0; i < 4; i++)
+                    quadrant.Quarters[i] = "Quarter " + Name(i);
+                for (int i = 0; i < count; i++)
+                    quadrant.Items.Add(new QuadrantItem(Name(i), i * 37 % 100 / 100.0, i * 61 % 101 / 100.0));
+                return quadrant;
+            case "Layered" or "Network":
+                var graph = new GraphContent { Style = Enum.Parse<GraphStyle>(name) };
+                for (int i = 0; i < count; i++)
+                    graph.Nodes.Add(new GraphNode(Name(i)));
+                for (int i = 1; i < count; i++)
+                    graph.Edges.Add(new GraphEdge(i / 2, i, i % 2 == 0 ? "e" + i : null));
+                return graph;
+            default:
+                var tree = new TreeContent { Style = Enum.Parse<TreeStyle>(name) };
+                tree.Items.Add(new TreeItem("root", -1, 0));
+                for (int i = 1; i <= count; i++)
+                    tree.Items.Add(new TreeItem(Name(i), i < 4 ? 0 : i % 3 + 1, 3 + (i % 5)));
+                return tree;
+        }
+    }
+
     private static ChartModel Model(ChartKind kind, bool horizontal, bool hard) {
         int count = hard ? 40 : 6;
         double[] values = [.. Enumerable.Range(0, count).Select(i => 40 + (30 * Math.Sin(i * 0.9)))];
@@ -117,6 +210,139 @@ public sealed class ChartRuleTests {
             Assert.True(min.X >= -0.5f && min.Y >= -0.5f && max.X <= size.X + 0.5f && max.Y <= size.Y + 0.5f, $"{what}: '{text}' lies outside the canvas: {min} {max}");
             for (int j = 0; j < i; j++)
                 Assert.False(min.X < boxes[j].Max.X - 0.5f && max.X > boxes[j].Min.X + 0.5f && min.Y < boxes[j].Max.Y - 0.5f && max.Y > boxes[j].Min.Y + 0.5f, $"{what}: '{text}' overlaps '{boxes[j].Text}'");
+        }
+    }
+
+    /// <summary>
+    /// Finds what a drawing has outside its canvas, and what is hard to see: a mark needs 3:1 on the page, a pale fill an outline
+    /// that has it, and a text 4.5:1 on what is behind it.
+    /// </summary>
+    private sealed class Drawn(int page, Vector2 size) : IGeometrySink {
+        private readonly List<(Vector2 Min, Vector2 Max, Func<Vector2, bool> Holds, RgbaColor From, RgbaColor To)> _fills = [];
+        private readonly List<(Vector2 Min, Vector2 Max)> _outlines = [];
+
+        internal List<string> Faults { get; } = [];
+        /// <summary>The boxes of all strong lines, with their width, and of the round fills.</summary>
+        internal List<(Vector2 Min, Vector2 Max, int Rgb)> Marks { get; } = [];
+        internal bool Ground { get; init; }
+        internal int? Frame { get; init; }
+
+        public bool SupportsGradientFills => true;
+
+        private void Inside(Vector2 min, Vector2 max, string what) {
+            if (min.X < -0.5f || min.Y < -0.5f || max.X > size.X + 0.5f || max.Y > size.Y + 0.5f)
+                Faults.Add(FormattableString.Invariant($"{what} {min} {max} leaves {size}"));
+        }
+
+        private void Fill(Vector2 min, Vector2 max, Func<Vector2, bool> holds, RgbaColor from, RgbaColor to) {
+            Inside(min, max, "a fill");
+            _fills.Add((min, max, holds, from, to));
+        }
+
+        private void Stroke(Vector2 min, Vector2 max, in GeometryStroke stroke) {
+            Inside(min - new Vector2(stroke.Width / 2), max + new Vector2(stroke.Width / 2), "a line");
+            // The grid and quiet rules are to be faint.
+            if (stroke.Ink.Alpha <= PixelChart.Quiet.Alpha || stroke.Ink.Rgb == Frame)
+                return;
+            _outlines.Add((min, max));
+            Marks.Add((min - new Vector2(stroke.Width / 2), max + new Vector2(stroke.Width / 2), stroke.Ink.Rgb));
+            Vector2 middle = (min + max) / 2;
+            int ink = stroke.Ink.IsOpaque ? stroke.Ink.Rgb : ThemeVariables.Mix(stroke.Ink.Rgb, page, stroke.Ink.Alpha / 255.0);
+            if (PixelChart.ContrastRatio(ink, page) < 2.95)
+                Faults.Add(FormattableString.Invariant($"a line of #{ink:x6} at {middle} has {PixelChart.ContrastRatio(ink, page):0.0}:1"));
+        }
+
+        private static (Vector2 Min, Vector2 Max) Bounds(ReadOnlySpan<Vector2> points) {
+            Vector2 min = points[0], max = min;
+            foreach (Vector2 point in points)
+                (min, max) = (Vector2.Min(min, point), Vector2.Max(max, point));
+            return (min, max);
+        }
+
+        public void BeginFrame(in GeometryFrame frame) {
+        }
+
+        public void FillRectangle(float left, float top, float right, float bottom, RgbaColor ink) => Fill(new(left, top), new(right, bottom), _ => true, ink, ink);
+        public void FillRoundedRectangle(float left, float top, float right, float bottom, float radius, RgbaColor ink) => FillRectangle(left, top, right, bottom, ink);
+        public void FillPolygon(scoped ReadOnlySpan<Vector2> points, RgbaColor ink) => FillPolygon(points, ink, ink);
+        public void FillGradientPolygon(scoped ReadOnlySpan<Vector2> points, in GeometryGradient gradient) => FillPolygon(points, gradient.From, gradient.To);
+
+        private void FillPolygon(scoped ReadOnlySpan<Vector2> points, RgbaColor from, RgbaColor to) {
+            (Vector2 min, Vector2 max) = Bounds(points);
+            var shape = new ChartShape(min, max, points.ToArray(), 0, 0, 0);
+            Fill(min, max, point => shape.Contains(point), from, to);
+        }
+
+        public void FillEllipse(Vector2 center, Vector2 radii, RgbaColor ink) {
+            Marks.Add((center - radii, center + radii, ink.Rgb));
+            Fill(center - radii, center + radii, point => ((point - center) / radii).LengthSquared() <= 1, ink, ink);
+        }
+
+        public void FillSector(Vector2 center, Vector2 radii, double start, double sweep, RgbaColor ink) {
+            var points = new Vector2[34];
+            points[0] = sweep >= Math.Tau ? center + new Vector2(radii.X, 0) : center;
+            for (int i = 0; i <= 32; i++)
+                points[i + 1] = center + (radii * new Vector2((float)Math.Cos(start + (sweep * i / 32)), (float)Math.Sin(start + (sweep * i / 32))));
+            FillPolygon(points, ink);
+        }
+
+        public void StrokeLine(Vector2 start, Vector2 finish, in GeometryStroke stroke) => Stroke(Vector2.Min(start, finish), Vector2.Max(start, finish), stroke);
+
+        public void StrokePolyline(scoped ReadOnlySpan<Vector2> points, bool closed, in GeometryStroke stroke) {
+            (Vector2 min, Vector2 max) = Bounds(points);
+            Stroke(min, max, stroke);
+        }
+
+        // The curves drawn here bend within their ends' box, or their control points are on the canvas too.
+        public void StrokeBezier(scoped ReadOnlySpan<Vector2> points, in GeometryStroke stroke) => StrokePolyline(points, false, stroke);
+        public void StrokeEllipse(Vector2 center, Vector2 radii, in GeometryStroke stroke) => Stroke(center - radii, center + radii, stroke);
+        public void StrokeRoundedRectangle(float left, float top, float right, float bottom, float radius, in GeometryStroke stroke) => Stroke(new(left, top), new(right, bottom), stroke);
+
+        public void StrokeArc(Vector2 center, Vector2 radii, double start, double sweep, in GeometryStroke stroke) {
+            var points = new Vector2[33];
+            for (int i = 0; i <= 32; i++)
+                points[i] = center + (radii * new Vector2((float)Math.Cos(start + (sweep * i / 32)), (float)Math.Sin(start + (sweep * i / 32))));
+            StrokePolyline(points, false, stroke);
+        }
+
+        public void ClearRectangle(float left, float top, float right, float bottom, int background) {
+        }
+
+        public void DrawText(in GeometryText text) {
+        }
+
+        public void DrawLabel(in GeometryLabel label) {
+            if (string.IsNullOrWhiteSpace(label.Value))
+                return;
+            Vector2 at = new(label.Left + (label.Width / 2), label.Y);
+            int from = page, to = page;
+            foreach (var fill in _fills) {
+                if (Vector2.Clamp(at, fill.Min, fill.Max) == at && fill.Holds(at))
+                    (from, to) = (ThemeVariables.Mix(fill.From.Rgb, from, fill.From.Alpha / 255.0), ThemeVariables.Mix(fill.To.Rgb, to, fill.To.Alpha / 255.0));
+            }
+            double contrast = Math.Min(PixelChart.ContrastRatio(label.Color, from), PixelChart.ContrastRatio(label.Color, to));
+            if (contrast < 4.45)
+                Faults.Add(FormattableString.Invariant($"'{label.Value}' in #{label.Color:x6} on #{from:x6}/#{to:x6} has {contrast:0.0}:1"));
+        }
+
+        // One line around it, or several that reach all its sides, as a slice's two edges and its arc do.
+        private bool Outlined(Vector2 min, Vector2 max) {
+            Vector2 low = max, high = min, slack = new(2.5f);
+            foreach ((Vector2 from, Vector2 to) in _outlines)
+                if (Vector2.Clamp(from, min - slack, max + slack) == from && Vector2.Clamp(to, min - slack, max + slack) == to)
+                    (low, high) = (Vector2.Min(low, from), Vector2.Max(high, to));
+            return Vector2.Distance(low, min) < 4 && Vector2.Distance(high, max) < 4;
+        }
+
+        public void EndFrame() {
+            foreach ((Vector2 min, Vector2 max, _, RgbaColor from, RgbaColor to) in _fills) {
+                // Bands, tracks and backings are to be faint, and a cell of a map is as strong as its value.
+                if (Ground || !from.IsOpaque || !to.IsOpaque || from.Rgb == page)
+                    continue;
+                double contrast = Math.Min(PixelChart.ContrastRatio(from.Rgb, page), PixelChart.ContrastRatio(to.Rgb, page));
+                if (contrast < 2.95 && !Outlined(min, max))
+                    Faults.Add(FormattableString.Invariant($"a fill of #{from.Rgb:x6} at {min} {max} has {contrast:0.0}:1 and no outline"));
+            }
         }
     }
 }

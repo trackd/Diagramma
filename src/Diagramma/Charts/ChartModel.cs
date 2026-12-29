@@ -239,6 +239,8 @@ internal readonly record struct ChartOptions {
     /// the same on every machine.
     /// </summary>
     public CultureInfo? Culture { get; init; }
+    /// <summary>The time that is now for the host, whose date an empty schedule shows; null takes the clock's, in UTC.</summary>
+    internal DateTimeOffset? Now { get; init; }
     /// <summary>An X coordinate to mark with a line across the plot, as where the pointer is.</summary>
     public double? Crosshair { get; init; }
     /// <summary>A point to mark, as what the pointer is on.</summary>
