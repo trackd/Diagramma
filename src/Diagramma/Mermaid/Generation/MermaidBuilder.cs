@@ -120,8 +120,10 @@ public abstract class MermaidBuilder {
     /// </param>
     /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">Raw source is invalid, or the diagram exceeds a layout limit. The message quotes the line of the written source.</exception>
-    public PixelScene Arrange(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null) {
+    public PixelScene Arrange(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        using Layout.WorkWatch.Scope watch = Layout.WorkWatch.Begin(cancellationToken);
         LayoutSettings options = Options(theme, width, layout);
         TextBufferWriter output = Write();
         try {
@@ -139,14 +141,16 @@ public abstract class MermaidBuilder {
     /// <summary>Draws the diagram as an SVG document, within the links and the length that the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <inheritdoc cref="Arrange" path="/param"/>
     /// <inheritdoc cref="Arrange" path="/exception"/>
-    public string ToSvg(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null) =>
-        new ImageRenderer().RenderSvg(Arrange(theme, width, layout), new ImageOptions { Security = layout?.Security });
+    public string ToSvg(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        return new ImageRenderer().RenderSvg(Arrange(theme, width, layout, cancellationToken), new ImageOptions { Security = layout?.Security }, cancellationToken);
+    }
 
     /// <summary>Draws the diagram as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <inheritdoc cref="Arrange" path="/param"/>
     /// <inheritdoc cref="Arrange" path="/exception"/>
-    public byte[] ToPng(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null) =>
-        new ImageRenderer().RenderPng(Arrange(theme, width, layout), new ImageOptions { Security = layout?.Security });
+    public byte[] ToPng(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        return new ImageRenderer().RenderPng(Arrange(theme, width, layout, cancellationToken), new ImageOptions { Security = layout?.Security }, cancellationToken);
+    }
 
     /// <summary>Draws the diagram as text that a terminal shows as an image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <param name="theme">
@@ -156,9 +160,11 @@ public abstract class MermaidBuilder {
     /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="protocol">What the terminal supports: sixel, kitty or iTerm2.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="Arrange" path="/exception"/>
-    public string ToTerminal(DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null) =>
-        new ImageRenderer().RenderToString(Arrange(theme, width, layout), new ImageOptions { Protocol = protocol, Security = layout?.Security });
+    public string ToTerminal(DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        return new ImageRenderer().RenderToString(Arrange(theme, width, layout, cancellationToken), new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
+    }
 
     /// <summary>Draws the diagram as terminal text: box drawing in cells, as Mermaid 13's text output.</summary>
     /// <param name="width">The columns to fit into, at least 8; when null, those of <paramref name="layout"/>, 80 by default.</param>
@@ -166,8 +172,10 @@ public abstract class MermaidBuilder {
     /// The glyphs: Unicode box drawing or ASCII. When null, the diagram's own <c>ascii.charset</c> setting, or else Unicode.
     /// </param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">Raw source is invalid, over a limit, or Diagramma cannot draw it as cells.</exception>
-    public string ToText(int? width = null, CellCharset? charset = null, TextLayoutOptions? layout = null) {
+    public string ToText(int? width = null, CellCharset? charset = null, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        using Layout.WorkWatch.Scope watch = Layout.WorkWatch.Begin(cancellationToken);
         layout ??= TextLayoutOptions.Default;
         int columns = width ?? layout.Width;
         ArgumentOutOfRangeException.ThrowIfLessThan(columns, 8, nameof(width));

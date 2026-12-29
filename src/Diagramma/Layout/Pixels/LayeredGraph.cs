@@ -579,51 +579,55 @@ internal sealed partial class LayeredGraph {
         Span<Segment> segments = CollectionsMarshal.AsSpan(level.Segments);
         // Each box's place among this level's boxes, by item: rented, as only this level's items are written and read.
         int[] index = System.Buffers.ArrayPool<int>.Shared.Rent(_items.Count);
-        int boxes = 0;
-        foreach (int item in level.Items) {
-            if (_items[item].Kind != ItemKind.Port)
-                index[item] = boxes++;
-        }
-        int edges = 0;
-        foreach (Segment segment in segments) {
-            if (segment.Common)
-                edges++;
-        }
-        var connections = new GraphConnection[edges];
-        var segmentOf = new int[edges];
-        edges = 0;
-        for (int s = 0; s < segments.Length; s++) {
-            if (!segments[s].Common)
-                continue;
-            segmentOf[edges] = s;
-            connections[edges++] = new(index[segments[s].From], index[segments[s].To]);
-        }
-
-        // Depth-first from the boxes nothing leads into, in the order of their first edge, then from every box not yet
-        // reached, in order (Mermaid 13's `orient`, layered.ts, D717); an edge back into the open path is turned around.
-        var back = new bool[edges];
-        LayeredLayout.FindBackEdges(boxes, connections, back, [], sourcesFirst: true);
-        for (int e = 0; e < edges; e++) {
-            if (back[e])
-                segments[segmentOf[e]].Flipped = true;
-        }
-        foreach (ref Segment segment in segments) {
-            if (segment.Common)
-                EdgeAt(segment.Edge).Reversed = segment.Flipped;
-        }
-        int[] ranks = RankBoxes(level, CollectionsMarshal.AsSpan(level.Segments), index, boxes);
         int lowest = 0, highest = int.MaxValue;
-        foreach (int rank in ranks)
-            (highest, lowest) = (Math.Min(highest, rank), Math.Max(lowest, rank));
-        if (boxes == 0)
-            highest = 0;
-        // Boxes take even ranks (2, 4, …): 0 and the last are the port rows, and the odd ranks between hold bends and labels.
-        foreach (int item in level.Items) {
-            ref Item box = ref At(item);
-            if (box.Kind != ItemKind.Port)
-                box.Rank = ranks[index[item]] - highest + 2;
+        try {
+            int boxes = 0;
+            foreach (int item in level.Items) {
+                if (_items[item].Kind != ItemKind.Port)
+                    index[item] = boxes++;
+            }
+            int edges = 0;
+            foreach (Segment segment in segments) {
+                if (segment.Common)
+                    edges++;
+            }
+            var connections = new GraphConnection[edges];
+            var segmentOf = new int[edges];
+            edges = 0;
+            for (int s = 0; s < segments.Length; s++) {
+                if (!segments[s].Common)
+                    continue;
+                segmentOf[edges] = s;
+                connections[edges++] = new(index[segments[s].From], index[segments[s].To]);
+            }
+
+            // Depth-first from the boxes nothing leads into, in the order of their first edge, then from every box not yet
+            // reached, in order (Mermaid 13's `orient`, layered.ts, D717); an edge back into the open path is turned around.
+            var back = new bool[edges];
+            LayeredLayout.FindBackEdges(boxes, connections, back, [], sourcesFirst: true);
+            for (int e = 0; e < edges; e++) {
+                if (back[e])
+                    segments[segmentOf[e]].Flipped = true;
+            }
+            foreach (ref Segment segment in segments) {
+                if (segment.Common)
+                    EdgeAt(segment.Edge).Reversed = segment.Flipped;
+            }
+            int[] ranks = RankBoxes(level, CollectionsMarshal.AsSpan(level.Segments), index, boxes);
+            foreach (int rank in ranks)
+                (highest, lowest) = (Math.Min(highest, rank), Math.Max(lowest, rank));
+            if (boxes == 0)
+                highest = 0;
+            // Boxes take even ranks (2, 4, …): 0 and the last are the port rows, and the odd ranks between hold bends and labels.
+            foreach (int item in level.Items) {
+                ref Item box = ref At(item);
+                if (box.Kind != ItemKind.Port)
+                    box.Rank = ranks[index[item]] - highest + 2;
+            }
         }
-        System.Buffers.ArrayPool<int>.Shared.Return(index);
+        finally {
+            System.Buffers.ArrayPool<int>.Shared.Return(index);
+        }
         foreach (int item in level.Items) {
             ref Item port = ref At(item);
             if (port.Kind == ItemKind.Port)
@@ -667,33 +671,37 @@ internal sealed partial class LayeredGraph {
         int arcs = segments.Length;
         int size = (3 * arcs) + nodes + BalanceScratch(nodes, arcs);
         int[] block = System.Buffers.ArrayPool<int>.Shared.Rent(Math.Max(1, size));
-        Span<int> all = block.AsSpan(0, size);
-        all.Clear();
-        Span<int> from = all[..arcs], to = all.Slice(arcs, arcs), length = all.Slice(2 * arcs, arcs), rank = all.Slice(3 * arcs, nodes);
-        for (int s = 0; s < arcs; s++) {
-            Segment segment = segments[s];
-            int upper, lower;
-            if (segment.Common)
-                (upper, lower) = segment.Flipped ? (segment.To, segment.From) : (segment.From, segment.To);
-            else {
-                // A port's edge: an entry port lies above its member, an exit port below.
-                int port = _items[segment.From].Kind == ItemKind.Port ? segment.From : segment.To;
-                int member = port == segment.From ? segment.To : segment.From;
-                (upper, lower) = _items[port].Entry ? (port, member) : (member, port);
+        try {
+            Span<int> all = block.AsSpan(0, size);
+            all.Clear();
+            Span<int> from = all[..arcs], to = all.Slice(arcs, arcs), length = all.Slice(2 * arcs, arcs), rank = all.Slice(3 * arcs, nodes);
+            for (int s = 0; s < arcs; s++) {
+                Segment segment = segments[s];
+                int upper, lower;
+                if (segment.Common)
+                    (upper, lower) = segment.Flipped ? (segment.To, segment.From) : (segment.From, segment.To);
+                else {
+                    // A port's edge: an entry port lies above its member, an exit port below.
+                    int port = _items[segment.From].Kind == ItemKind.Port ? segment.From : segment.To;
+                    int member = port == segment.From ? segment.To : segment.From;
+                    (upper, lower) = _items[port].Entry ? (port, member) : (member, port);
+                }
+                (from[s], to[s]) = (index[upper], index[lower]);
+                length[s] = (segment.Common ? Math.Max(1, _edges[segment.Edge].Length) : 1) * Step;
             }
-            (from[s], to[s]) = (index[upper], index[lower]);
-            length[s] = (segment.Common ? Math.Max(1, _edges[segment.Edge].Length) : 1) * Step;
+            // Entry ports start above every box, so they do not push their members down a rank.
+            foreach (int item in level.Items) {
+                if (_items[item].Kind == ItemKind.Port && _items[item].Entry)
+                    rank[index[item]] = -Step;
+            }
+            Balance(nodes, from, to, length, rank, all[((3 * arcs) + nodes)..]);
+            var ranks = new int[boxes];
+            rank[..boxes].CopyTo(ranks);
+            return ranks;
         }
-        // Entry ports start above every box, so they do not push their members down a rank.
-        foreach (int item in level.Items) {
-            if (_items[item].Kind == ItemKind.Port && _items[item].Entry)
-                rank[index[item]] = -Step;
+        finally {
+            System.Buffers.ArrayPool<int>.Shared.Return(block);
         }
-        Balance(nodes, from, to, length, rank, all[((3 * arcs) + nodes)..]);
-        var ranks = new int[boxes];
-        rank[..boxes].CopyTo(ranks);
-        System.Buffers.ArrayPool<int>.Shared.Return(block);
-        return ranks;
     }
 
     /// <summary>The scratch <see cref="Balance"/> takes for <paramref name="nodes"/> nodes and <paramref name="arcs"/> arcs.</summary>
@@ -749,6 +757,7 @@ internal sealed partial class LayeredGraph {
         }
         // The longest path leaves loosely attached nodes far from their neighbours: each moves toward its side with more arcs.
         for (int pass = 0; pass < BalancePasses; pass++) {
+            WorkWatch.Check();
             bool changed = false;
             for (int q = count - 1; q >= 0; q--) {
                 int v = topo[q];

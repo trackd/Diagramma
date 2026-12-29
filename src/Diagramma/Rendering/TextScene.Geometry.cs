@@ -39,6 +39,7 @@ public sealed partial class TextScene {
             }
         }
         foreach (SceneLabel label in labels) {
+            Layout.WorkWatch.Check();
             sink.DrawText(new GeometryText {
                 Left = label.X * cellWidth,
                 Top = label.Y * cellHeight,
@@ -97,6 +98,7 @@ public sealed partial class TextScene {
         }
 
         foreach (SceneShape shape in Shapes.Span) {
+            Layout.WorkWatch.Check();
             if (shape.Style.Fill.IsDefault || shape.Kind is ShapeKind.Actor or ShapeKind.ForkState or ShapeKind.JoinState or ShapeKind.Text)
                 continue;
             FillOutline(ref sink, shape, points, cellWidth, cellHeight, Ink(shape.Style.Fill));

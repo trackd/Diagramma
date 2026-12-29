@@ -34,6 +34,7 @@ internal sealed partial class PixelText {
     /// <param name="breakInWords">Also break a word where Mermaid 13 does, as after a hyphen, before a bracket or between two characters of Chinese.</param>
     /// <param name="literal">Keep a soft hyphen as a character of the text, as Mermaid 13 does in what is not a label: JSON, YAML, a grammar and a commit's id.</param>
     internal PixelText(ReadOnlyMemory<char> text, in LabelFont font, float wrap, bool bold, float? lineHeight = null, bool breakLongWords = false, bool javascriptWhitespace = false, bool mermaidData = false, bool preserveWhitespace = false, bool breakAtCommas = false, bool breakInWords = true, bool literal = false) {
+        WorkWatch.Check();
         _font = font;
         _lineHeight = lineHeight ?? font.LineHeight;
         // A label on one line that does not wrap, as most are, needs a list of one rather than four; one that breaks or wraps

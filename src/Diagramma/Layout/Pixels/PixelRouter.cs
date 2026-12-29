@@ -96,6 +96,7 @@ internal sealed partial class PixelRouter {
 
     internal bool TryRoute(Vector2 start, Vector2 leave, Vector2 end, Vector2 arrive, float clearance, out List<Vector2> result,
         (Vector2 Min, Vector2 Max)? bounds = null) {
+        WorkWatch.Check();
         Vector2 delta = end - start;
         if (leave == -arrive && Vector2.Dot(delta, leave) > 0 && delta.LengthSquared() < clearance * clearance * 4
             && MathF.Abs(delta.X * leave.Y - delta.Y * leave.X) < 0.01f
@@ -145,7 +146,7 @@ internal sealed partial class PixelRouter {
             long left = Work is null ? long.MaxValue : Work.Left;
             while (left > 0 && open.TryDequeue(out long state, out float priority)) {
                 left--;
-                taken++;
+                WorkWatch.Check(++taken);
                 // A state is never negative, and its cell fits an int where the grid does: no 64-bit division in the loop.
                 long cell = state >> 2;
                 int direction = (int)(state & 3), y, x;
@@ -326,6 +327,7 @@ internal sealed partial class PixelRouter {
     /// </summary>
     internal static void Draw(PixelSceneBuilder scene, List<Vector2> route, EdgeMarker start, EdgeMarker end, int color, float width, bool dotted, EdgeCurve? interpolation = null, List<Vector2>? drawn = null, StrokePattern? pattern = null, float cornerRadius = 6,
         Hops? hops = null, DiagramTheme? heads = null, bool roomyCorners = false, int? headFill = null) {
+        WorkWatch.Check();
         const float Head = 9, Half = 4;
         Vector2[] points;
         // In lanes every step turns halfway.

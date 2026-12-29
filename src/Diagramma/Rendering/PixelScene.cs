@@ -159,8 +159,8 @@ public sealed partial class PixelScene {
     /// Whether the scene rasterizes under <paramref name="options"/>: its size in pixels, and false when that is over
     /// <see cref="MaxRasterPixels"/> or past what an <see cref="int"/> holds, or when its shapes, as those with very wide lines,
     /// would paint over the image too many times, where <see cref="Rasterize"/> and
-    /// <see cref="Imaging.ImageRenderer.RenderPng(PixelScene, Imaging.ImageOptions?)"/> throw. It never throws, so a host
-    /// asks it, or calls <see cref="Imaging.ImageRenderer.TryRenderPng(PixelScene, out byte[], Imaging.ImageOptions?)"/>,
+    /// <see cref="Imaging.ImageRenderer.RenderPng(PixelScene, Imaging.ImageOptions?, CancellationToken)"/> throw. It never throws, so a host
+    /// asks it, or calls <see cref="Imaging.ImageRenderer.TryRenderPng(PixelScene, out byte[], Imaging.ImageOptions?, CancellationToken)"/>,
     /// before it rasterizes a diagram from text it does not trust: 120 bytes of configuration can ask for gigapixels. A size
     /// that is not finite is refused too.
     /// </summary>
@@ -308,6 +308,7 @@ public sealed partial class PixelScene {
         // What a group keeps of its shapes, for a sink that cannot fade them as one.
         byte kept = 255;
         for (int n = 0; n < _count + _markCount; n++) {
+            Layout.WorkWatch.Check();
             bool mark = n >= _marksAt && n < _marksAt + _markCount;
             ref readonly PixelCommand command = ref mark ? ref _marks[n - _marksAt] : ref _commands[n < _marksAt ? n : n - _markCount];
             Vector2[] source = mark ? _markPoints : _points;
@@ -1317,6 +1318,7 @@ internal sealed partial class PixelSceneBuilder {
     /// (its offset, then its lengths).
     /// </summary>
     private void Add(in PixelCommand command, StrokePattern? pattern) {
+        Layout.WorkWatch.Check();
         if (pattern is not { IsSolid: false } given) {
             _commands.Add(command);
             return;

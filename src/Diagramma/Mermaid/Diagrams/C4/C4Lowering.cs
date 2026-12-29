@@ -470,6 +470,7 @@ internal static class C4Lowering {
 
     private static bool Element(MermaidDocument document, int row, List<string> args, List<Node> nodes, Dictionary<int, int> nodeOfRow, bool pixels, ref bool groups,
         ReadOnlySpan<float?> fontSizes, ReadOnlySpan<LabelFont?> fontFamilies, ReadOnlySpan<int?> fontWeights, Span<PixelFontOverride?> fonts, int maxNodes, int maxDepth, bool includeStyles, in C4Structure structure, bool markdown, ref List<PixelRichLabel>? richLabels, ReadOnlySpan<SceneStyle> colors, in Inks inks) {
+        Layout.WorkWatch.Check();
         ref SyntaxRow current = ref document.Row(row);
         ref C4CallData data = ref document.Data<C4CallData>(row);
         bool block = current.Kind == SyntaxKind.C4Boundary;

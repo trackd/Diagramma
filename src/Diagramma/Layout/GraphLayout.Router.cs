@@ -70,6 +70,7 @@ internal static partial class GraphLayout {
     /// <c>boxes</c> holds each box's width and height (at 2 × node and 2 × node + 1).
     /// </summary>
     private static void Ports(List<Node> nodes, List<Edge> edges, RoutedEdge[] routes, ReadOnlySpan<int> boxes, bool horizontal, bool reverse, ReadOnlySpan<int> near = default) {
+        WorkWatch.Check();
         // Sides: 0 top, 1 right, 2 bottom, 3 left.
         int leave = horizontal ? (reverse ? 3 : 1) : (reverse ? 0 : 2);
         int enter = (leave + 2) & 3;
@@ -858,7 +859,8 @@ internal static partial class GraphLayout {
                 (int state, int priority) = Dequeue();
                 if (--_budget < 0)
                     return false;
-                if (++taken == look) {
+                WorkWatch.Check(++taken);
+                if (taken == look) {
                     if (look == first)
                         StartLookBack(edge, goals, left, top, right, bottom);
                     Back back = LookBack(edge, starts, goals, left, top, right, bottom, look);

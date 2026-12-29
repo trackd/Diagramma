@@ -102,6 +102,7 @@ internal sealed partial class GridLayout {
     }
 
     private static List<(double Lo, double Hi)> Merged(List<(double Lo, double Hi)> spans) {
+        WorkWatch.Check();
         spans.Sort((a, b) => a.Lo != b.Lo ? a.Lo.CompareTo(b.Lo) : a.Hi.CompareTo(b.Hi));
         var output = new List<(double, double)>(spans.Count);
         foreach ((double lo, double hi) in spans) {
@@ -334,6 +335,7 @@ internal sealed partial class GridLayout {
 
     /// <summary>The open lines of one direction, or null when they cost more work than is left.</summary>
     private List<Line>? OpenLines(double[] at, List<Track> all, bool upright, (double Lo, double Hi) extent) {
+        WorkWatch.Check();
         var tracks = new List<Track>?[at.Length];
         foreach (Track t in all) {
             int k = t.Upright == upright ? LineOf(at, t.At) : -1;

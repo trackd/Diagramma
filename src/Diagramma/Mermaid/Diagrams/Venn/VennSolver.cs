@@ -98,6 +98,7 @@ internal sealed class VennSolver {
         }
 
         double Loss(double[] from) {
+            Layout.WorkWatch.Check();
             Place(from);
             return this.Loss(circles, all, pairsOnly: false);
         }
@@ -141,6 +142,7 @@ internal sealed class VennSolver {
     }
 
     private Circle[] Greedy(List<Region> areas) {
+        Layout.WorkWatch.Check();
         int count = _ids.Length;
         double[] sizes = Sizes(areas);
         var circles = new Circle[count];
@@ -279,6 +281,7 @@ internal sealed class VennSolver {
     }
 
     private double Loss(Circle[] circles, List<Region> areas, bool pairsOnly) {
+        Layout.WorkWatch.Check();
         double loss = 0;
         foreach (Region area in areas) {
             double overlap;

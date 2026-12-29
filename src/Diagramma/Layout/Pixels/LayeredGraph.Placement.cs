@@ -498,6 +498,7 @@ internal sealed partial class LayeredGraph {
 
     /// <summary>One rank by its barycenters; equal ones keep their order, or with <paramref name="right"/> trade it (Mermaid 13's <c>biasRight</c>).</summary>
     private static void Sweep(Workspace work, int rank, bool down, bool right) {
+        WorkWatch.Check();
         Span<int> layer = work.Layer(rank);
         foreach (int vertex in layer) {
             ReadOnlySpan<int> links = down ? work.LinksAbove(vertex) : work.LinksBelow(vertex);
@@ -589,6 +590,7 @@ internal sealed partial class LayeredGraph {
             for (int rank = 0; rank < work.LayerCount; rank++) {
                 if (work.IsHeld(rank))
                     continue;
+                WorkWatch.Check();
                 Span<int> layer = work.Layer(rank);
                 for (int i = 0; i + 1 < layer.Length; i++) {
                     int left = layer[i], right = layer[i + 1];

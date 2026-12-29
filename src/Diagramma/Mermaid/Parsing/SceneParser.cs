@@ -1,7 +1,7 @@
 namespace Diagramma.Mermaid.Parsing;
 
 /// <summary>
-/// The scene path behind <see cref="MermaidDiagram.ArrangeText(string, Layout.TextLayoutOptions?)"/>: parses with <see cref="MermaidPipeline.Default"/>, reads the
+/// The scene path behind <see cref="MermaidDiagram.ArrangeText(string, Layout.TextLayoutOptions?, CancellationToken)"/>: parses with <see cref="MermaidPipeline.Default"/>, reads the
 /// front matter title and the accessibility statements from the tree, and lowers the tree with the claiming parser's
 /// <see cref="ISceneLowering"/>. Pixel layout also reads theme and selected diagram configuration
 /// (<see cref="ThemeReader"/>); other front matter keys and directives stay in the tree unread.
@@ -65,10 +65,17 @@ internal static partial class SceneParser {
     /// <summary>The same under <paramref name="security"/>, when there is one: its limits hold for text as they do for arrange.</summary>
     internal static bool TryLower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, SecurityProfile? security, out TextScene? scene) {
         bool started = document.StartDraw();
+        int said = document.Diagnostics.Length;
+        CellCanvas.Lease? open = CellCanvas.Begin();
         try {
             return security is null ? TryLower(document, width, culture, now, out scene) : TryLowerSecured(document, width, culture, now, security, out scene);
         }
+        catch (OperationCanceledException) {
+            document.RewindDiagnostics(said);
+            throw;
+        }
         finally {
+            CellCanvas.End(open);
             MermaidDocument.EndDraw(started);
         }
     }
@@ -79,8 +86,15 @@ internal static partial class SceneParser {
         if (RefusedAsParsed(document, security))
             return false;
         bool drawn;
+        int said = document.Diagnostics.Length;
         using (var limits = new ProfileScope(security)) {
-            drawn = TryLower(document, width, culture, now, out scene);
+            try {
+                drawn = TryLower(document, width, culture, now, out scene);
+            }
+            catch (WorkWatch.Late) {
+                document.RewindDiagnostics(said);
+                drawn = false;
+            }
             if (limits.Expired) {
                 document.ErrorOnce(default, DiagnosticCode.DeadlineExceeded);
                 drawn = false;
@@ -131,9 +145,11 @@ internal static partial class SceneParser {
         private readonly bool _ignored = ThemeReader.t_ignoreConfiguration;
         private readonly long _steps = Layout.GraphLayout.Router.t_renderSteps;
         private readonly BidiPolicy _bidi = BidiText.t_cells;
+        private readonly WorkWatch.Scope _watch;
 
         public ProfileScope(SecurityProfile security) {
             _deadline = security.Deadline;
+            _watch = WorkWatch.Begin(security.Deadline);
             ThemeReader.t_ignoreConfiguration = _ignored || !security.HonourDiagramConfig;
             if (security.Deadline is not null)
                 Layout.GraphLayout.Router.t_renderSteps = Layout.GraphLayout.Router.StrictRenderSteps;
@@ -146,6 +162,7 @@ internal static partial class SceneParser {
             ThemeReader.t_ignoreConfiguration = _ignored;
             Layout.GraphLayout.Router.t_renderSteps = _steps;
             BidiText.t_cells = _bidi;
+            _watch.Dispose();
         }
     }
 
@@ -470,10 +487,17 @@ internal static partial class SceneParser {
     /// </summary>
     internal static PixelScene? Arrange(MermaidDocument document, in LayoutSettings options) {
         bool started = document.StartDraw();
+        int said = document.Diagnostics.Length;
+        CellCanvas.Lease? open = CellCanvas.Begin();
         try {
             return options.Security is { } security ? ArrangeSecured(document, options, security) : ArrangeOpen(document, options);
         }
+        catch (OperationCanceledException) {
+            document.RewindDiagnostics(said); // the next drawing of the document says them again
+            throw;
+        }
         finally {
+            CellCanvas.End(open);
             MermaidDocument.EndDraw(started);
         }
     }
@@ -509,8 +533,15 @@ internal static partial class SceneParser {
         if (RefusedAsParsed(document, security))
             return null;
         PixelScene? scene;
+        int said = document.Diagnostics.Length;
         using (var limits = new ProfileScope(security)) {
-            scene = ArrangeOpen(document, SecurityInputs.Narrow(options, security));
+            try {
+                scene = ArrangeOpen(document, SecurityInputs.Narrow(options, security));
+            }
+            catch (WorkWatch.Late) {
+                document.RewindDiagnostics(said);
+                scene = null;
+            }
             if (limits.Expired) {
                 document.ErrorOnce(default, DiagnosticCode.DeadlineExceeded);
                 return null;

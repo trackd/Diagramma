@@ -18,14 +18,55 @@ internal sealed class CellCanvas(int width, int height) {
         internal byte Lines;
     }
 
-    // The one cell buffer, pooled: rented here and returned when TryBuild writes the text, so a drawing allocates no per-cell storage.
-    private CellSlot[] _slots = Rent(width * height);
+    /// <summary>
+    /// What a canvas rents. A drawing that ends before its canvas is written, because it is refused or stopped, gives it back in
+    /// <see cref="End(Lease)"/>: a thread knows all that is open.
+    /// </summary>
+    internal sealed class Lease {
+        [ThreadStatic] internal static Lease? t_open, t_spare;
 
-    private static CellSlot[] Rent(int area) {
-        CellSlot[] slots = ArrayPool<CellSlot>.Shared.Rent(area);
-        slots.AsSpan(0, area).Clear();
-        return slots;
+        internal CellSlot[] Slots = [];
+        internal GraphLayout.Router? Router;
+        internal Lease? Before;
+
+        internal static Lease Take(int area) {
+            Lease lease = t_spare ?? new();
+            (t_spare, t_open, lease.Before) = (null, lease, t_open);
+            lease.Slots = ArrayPool<CellSlot>.Shared.Rent(area);
+            lease.Slots.AsSpan(0, area).Clear();
+            return lease;
+        }
+
+        internal void Free() {
+            Router?.Release();
+            Router = null;
+            if (Slots.Length > 0)
+                ArrayPool<CellSlot>.Shared.Return(Slots);
+            Slots = [];
+        }
+
+        /// <summary>Takes the last lease off, which has given back what it had.</summary>
+        internal static void Close() {
+            Lease last = t_open!;
+            (t_spare, t_open, last.Before) = (last, last.Before, null);
+        }
     }
+
+    /// <summary>What is open where a drawing begins, for <see cref="End(Lease)"/>.</summary>
+    internal static Lease? Begin() => Lease.t_open;
+
+    /// <summary>Gives back what every canvas since <paramref name="before"/> still has.</summary>
+    internal static void End(Lease? before) {
+        while (Lease.t_open is { } lease && lease != before) {
+            lease.Free();
+            Lease.Close();
+        }
+    }
+
+    // The one cell buffer, pooled: rented here and returned when TryBuild writes the text, so a drawing allocates no per-cell storage.
+    private readonly Lease _lease = Lease.Take(width * height);
+    private CellSlot[] _slots = Lease.t_open!.Slots;
+
     private readonly List<SceneLabel> _labels = [];
     private readonly List<SceneStroke> _strokes = [];
     private readonly List<SceneShape> _shapes = [];
@@ -133,6 +174,7 @@ internal sealed class CellCanvas(int width, int height) {
 
     /// <summary>A label whose BiDi controls the policy has been applied to.</summary>
     internal void LabelAsDrawn(int x, int y, string value, SceneStyle style = default) {
+        Layout.WorkWatch.Check();
         if (value.Length == 0)
             return;
         _routerCurrent = false;
@@ -681,8 +723,10 @@ internal sealed class CellCanvas(int width, int height) {
         ReleaseRouter();
         if (_slots.Length == 0)
             return;
-        ArrayPool<CellSlot>.Shared.Return(_slots);
+        _lease.Free();
         _slots = [];
+        if (Lease.t_open == _lease)
+            Lease.Close();
     }
 
     private bool Write(char[] buffer, out string text) {
@@ -1137,7 +1181,8 @@ internal sealed class CellCanvas(int width, int height) {
             return kept;
         }
         _router?.Release();
-        var router = _router = new GraphLayout.Router(width, height, 1);
+        _lease.Router = _router = null;
+        var router = _lease.Router = _router = new GraphLayout.Router(width, height, 1);
         foreach (SceneShape shape in _shapes) {
             if (shape.Kind != ShapeKind.Cluster)
                 router.Box(shape.X, shape.Y, shape.Width, shape.Height);
@@ -1226,7 +1271,7 @@ internal sealed class CellCanvas(int width, int height) {
     /// <summary>Returns the boundary router's arrays to the pool; false, for a route that failed.</summary>
     private bool ReleaseRouter() {
         _router?.Release();
-        _router = null;
+        _lease.Router = _router = null;
         if (_written is { Length: <= MostKept } written && written.Length > (t_written?.Length ?? 0))
             t_written = written;
         _written = null;

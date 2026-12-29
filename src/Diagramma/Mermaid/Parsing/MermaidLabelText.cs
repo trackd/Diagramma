@@ -71,6 +71,7 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
     /// parser-kit/source-view.ts).
     /// </summary>
     internal static MermaidLabelText Read(MermaidDocument document, SourceSpan span, bool markdown, bool warn = true) {
+        Layout.WorkWatch.Check();
         ReadOnlySpan<char> text = LineFeeds(MermaidText.WithoutComments(document.Text(span)).Trim(), dropBlankLines: true);
         if (TakeMarkdownString(ref text, unquote: true, IsQuoted(document, span)))
             markdown = true;
@@ -229,6 +230,7 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
     /// and quotes are drawn unless <paramref name="unquote"/> says that they belong to the syntax.
     /// </summary>
     internal static MermaidLabelText ReadText(MermaidDocument document, SourceSpan span, ReadOnlySpan<char> text, bool markdown, bool unquote = false, bool markdownString = false, bool icons = true) {
+        Layout.WorkWatch.Check();
         markdownString |= TakeMarkdownString(ref text, unquote);
         markdown = markdownString || markdown && !HasMath(text);
         LabelWarnings.Check(document, span, text, markdown, icons);
@@ -317,6 +319,7 @@ internal readonly record struct MermaidLabelText(string Text, List<PixelTextLine
     }
 
     internal static MermaidLabelText ReadDecoded(MermaidDocument document, SourceSpan span, string text, bool markdown) {
+        Layout.WorkWatch.Check();
         text = SyntaxReader.Folded(MermaidText.ReadBreaks(text));
         if (!NeedsMarkup(text, markdown))
             return new(markdown ? Diagrams.Flowchart.AgentflowLabelLines.WithoutBlankLines(text) : text, null);

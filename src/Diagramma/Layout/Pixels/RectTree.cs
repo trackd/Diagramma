@@ -37,6 +37,7 @@ internal sealed class RectTree : IDisposable {
     /// <param name="rects">The rectangles; one with Min past Max is nowhere yet.</param>
     /// <param name="sizes">By rectangle, a size to pass over the small ones by; empty for none.</param>
     internal RectTree(ReadOnlySpan<Vector2> places, ReadOnlySpan<(Vector2 Min, Vector2 Max)> rects, ReadOnlySpan<Vector2> sizes) {
+        WorkWatch.Check();
         _count = rects.Length;
         int total = _count;
         _levels = 1;

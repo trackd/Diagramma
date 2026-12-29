@@ -348,6 +348,7 @@ internal sealed partial class PixelGraph {
         // Not static: it reads notePadding.
         PixelGraph? Candidate(List<GraphLayout.Node> nodes, List<GraphLayout.Edge> edges, List<Note> notes, FlowDirection flow,
             in LayoutSettings candidateOptions, float clusterPadding, bool mindmapEdges, bool c4Grid, int c4ShapesPerRow, int c4BoundariesPerRow, bool classDiagram, bool usecaseDiagram, bool requirementDiagram, bool stateDiagram, C4GridSpacing c4Spacing, float? stateWrappingWidth, IReadOnlyList<PixelRichLabel>? richLabels, IReadOnlyList<int>? noteParents, EdgeRouting routing, HashSet<int>? lowTitles = null) {
+            WorkWatch.Check();
             var candidate = new PixelGraph(candidateOptions, clusterPadding, mindmapEdges, c4Grid, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing) { _direction = flow, _paddingScale = clusterPadding / basePadding, _lowTitles = lowTitles, _notePadding = notePadding, _noteMinWidth = noteMinWidth, _noteWrapWidth = noteWrapWidth, _entityDiagram = entityDiagram };
             candidate.Graph.RoutesOwnEdges = true;
             // The arrow and its gap (diagram-c4/src/beta/prepare.ts), where the other types keep 7.

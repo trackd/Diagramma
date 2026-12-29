@@ -489,12 +489,14 @@ internal sealed class PixelEdges {
 
     /// <summary>Points along the curve <see cref="Sweep"/> draws over a route, close enough for a title to keep clear of it.</summary>
     internal Vector2[] Trace(ReadOnlySpan<Vector2> route, bool down, bool leadStart, bool leadEnd) {
+        WorkWatch.Check();
         Sweep(route, _curve, down, leadStart, leadEnd);
         return Traced();
     }
 
     /// <summary>Points along the curve <see cref="Basis"/> draws over a route.</summary>
     internal Vector2[] TraceBasis(ReadOnlySpan<Vector2> route) {
+        WorkWatch.Check();
         Basis(route, _curve);
         return Traced();
     }
@@ -823,6 +825,7 @@ internal sealed class PixelEdges {
 
     /// <summary>Draws a marker whose tip is at <paramref name="tip"/> and that reaches along <paramref name="back"/>.</summary>
     internal static void Mark(PixelSceneBuilder scene, EdgeMarker marker, Vector2 tip, Vector2 back, int stroke, float width, Vector3 head = default, bool filledCircle = false, float? weight = null, HeadTokens? heads = null) {
+        WorkWatch.Check();
         var side = new Vector2(-back.Y, back.X);
         switch (marker) {
             case EdgeMarker.Arrow when head.Y > 0: {

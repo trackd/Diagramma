@@ -1,6 +1,6 @@
 namespace Diagramma.Imaging;
 
-/// <summary>How a terminal is told to show an image. SVG and PNG files have calls of their own: <see cref="ImageRenderer.WriteSvg(PixelScene, IBufferWriter{byte}, ImageOptions?)"/> and <see cref="ImageRenderer.WritePng(PixelScene, IBufferWriter{byte}, ImageOptions?)"/>.</summary>
+/// <summary>How a terminal is told to show an image. SVG and PNG files have calls of their own: <see cref="ImageRenderer.WriteSvg(PixelScene, IBufferWriter{byte}, ImageOptions?, CancellationToken)"/> and <see cref="ImageRenderer.WritePng(PixelScene, IBufferWriter{byte}, ImageOptions?, CancellationToken)"/>.</summary>
 public enum ImageProtocol : byte {
     /// <summary>DEC sixel (at most 256 colors; high-resolution output is quantized).</summary>
     Sixel,
@@ -67,7 +67,12 @@ public sealed class ImageRenderer {
     /// Writes a drawing for a terminal, in the protocol <see cref="ImageOptions.Protocol"/> names. A drawing with no cells (a
     /// diagram that holds only a title, say) writes nothing: no protocol has an image without pixels.
     /// </summary>
-    public void WriteTerminal(TextScene scene, IBufferWriter<char> output, ImageOptions? options = null) {
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>. An output then holds a part of the drawing: discard it.</param>
+    public void WriteTerminal(TextScene scene, IBufferWriter<char> output, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(output);
         options ??= ImageOptions.Default;
@@ -95,12 +100,17 @@ public sealed class ImageRenderer {
     }
 
     /// <summary>Writes an SVG document (UTF-8): the high-resolution geometry as vector shapes and labels as text.</summary>
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>. An output then holds a part of the drawing: discard it.</param>
     /// <exception cref="InvalidOperationException">
     /// The SVG is longer than the <see cref="SecurityProfile.MaxOutputLength"/> of <see cref="ImageOptions.Security"/> or of the profile
     /// the scene was laid out under. The output then holds a part of the document: discard it.
     /// </exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "A renderer's calls are all instance calls.")]
-    public void WriteSvg(TextScene scene, IBufferWriter<byte> output, ImageOptions? options = null) {
+    public void WriteSvg(TextScene scene, IBufferWriter<byte> output, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(output);
         options ??= ImageOptions.Default;
@@ -108,8 +118,13 @@ public sealed class ImageRenderer {
     }
 
     /// <summary>Writes a PNG file.</summary>
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>. An output then holds a part of the drawing: discard it.</param>
     /// <exception cref="ArgumentOutOfRangeException">The scene has no cells: there is nothing to draw, and a PNG has at least one pixel.</exception>
-    public void WritePng(TextScene scene, IBufferWriter<byte> output, ImageOptions? options = null) {
+    public void WritePng(TextScene scene, IBufferWriter<byte> output, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(output);
         options ??= ImageOptions.Default;
@@ -131,10 +146,13 @@ public sealed class ImageRenderer {
     }
 
     /// <summary>Renders a terminal protocol to a new string.</summary>
-    public string RenderToString(TextScene scene, ImageOptions? options = null) {
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public string RenderToString(TextScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         TextBufferWriter output = TextBufferWriter.Rent();
         try {
-            WriteTerminal(scene, output, options);
+            WriteTerminal(scene, output, options, cancellationToken);
             return output.ToString();
         }
         finally {
@@ -143,17 +161,23 @@ public sealed class ImageRenderer {
     }
 
     /// <summary>Renders a PNG file to a new array.</summary>
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="ArgumentOutOfRangeException">The scene has no cells: there is nothing to draw, and a PNG has at least one pixel.</exception>
-    public byte[] RenderPng(TextScene scene, ImageOptions? options = null) {
+    public byte[] RenderPng(TextScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         var output = new ByteBuffer(4096);
-        WritePng(scene, output, options);
+        WritePng(scene, output, options, cancellationToken);
         return output.ToArray();
     }
 
     /// <summary>Renders an SVG document to a new string.</summary>
-    public string RenderSvg(TextScene scene, ImageOptions? options = null) {
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public string RenderSvg(TextScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         using var output = new Utf8Chunks();
-        WriteSvg(scene, output, options);
+        WriteSvg(scene, output, options, cancellationToken);
         return output.ToString();
     }
 
@@ -161,7 +185,12 @@ public sealed class ImageRenderer {
     /// Writes an arranged diagram for a terminal, in the protocol <see cref="ImageOptions.Protocol"/> names. Pixel layouts are always high resolution with baked labels, and
     /// by default take the columns they cover, keeping their proportions.
     /// </summary>
-    public void WriteTerminal(PixelScene scene, IBufferWriter<char> output, ImageOptions? options = null) {
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>. An output then holds a part of the drawing: discard it.</param>
+    public void WriteTerminal(PixelScene scene, IBufferWriter<char> output, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(output);
         options ??= ImageOptions.Default;
@@ -220,12 +249,17 @@ public sealed class ImageRenderer {
     }
 
     /// <summary>Writes an arranged diagram as an SVG document (UTF-8).</summary>
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>. An output then holds a part of the drawing: discard it.</param>
     /// <exception cref="InvalidOperationException">
     /// The SVG is longer than the <see cref="SecurityProfile.MaxOutputLength"/> of <see cref="ImageOptions.Security"/> or of the profile
     /// the scene was laid out under. The output then holds a part of the document: discard it.
     /// </exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "A renderer's calls are all instance calls.")]
-    public void WriteSvg(PixelScene scene, IBufferWriter<byte> output, ImageOptions? options = null) {
+    public void WriteSvg(PixelScene scene, IBufferWriter<byte> output, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(output);
         options ??= ImageOptions.Default;
@@ -238,8 +272,13 @@ public sealed class ImageRenderer {
     }
 
     /// <summary>Writes an arranged diagram as a PNG file.</summary>
-    /// <inheritdoc cref="RenderPng(PixelScene, ImageOptions?)" path="/exception"/>
-    public void WritePng(PixelScene scene, IBufferWriter<byte> output, ImageOptions? options = null) {
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>. An output then holds a part of the drawing: discard it.</param>
+    /// <inheritdoc cref="RenderPng(PixelScene, ImageOptions?, CancellationToken)" path="/exception"/>
+    public void WritePng(PixelScene scene, IBufferWriter<byte> output, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(output);
         options ??= ImageOptions.Default;
@@ -255,10 +294,13 @@ public sealed class ImageRenderer {
     }
 
     /// <summary>Renders an arranged diagram as a terminal protocol to a new string.</summary>
-    public string RenderToString(PixelScene scene, ImageOptions? options = null) {
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public string RenderToString(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         TextBufferWriter output = TextBufferWriter.Rent();
         try {
-            WriteTerminal(scene, output, options);
+            WriteTerminal(scene, output, options, cancellationToken);
             return output.ToString();
         }
         finally {
@@ -267,14 +309,17 @@ public sealed class ImageRenderer {
     }
 
     /// <summary>Renders an arranged diagram as a PNG file to a new array.</summary>
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="InvalidOperationException">
     /// The raster would exceed <see cref="PixelScene.MaxRasterPixels"/>. A diagram from text a host does not trust can ask for that
     /// (its arrange reports <see cref="Mermaid.Syntax.DiagnosticCode.RasterTooLarge"/>); <see cref="TryRenderPng"/> does not throw.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">A cell layout has nothing to draw, and a PNG has at least one pixel.</exception>
-    public byte[] RenderPng(PixelScene scene, ImageOptions? options = null) {
+    public byte[] RenderPng(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         var output = new ByteBuffer(4096);
-        WritePng(scene, output, options);
+        WritePng(scene, output, options, cancellationToken);
         return output.ToArray();
     }
 
@@ -283,31 +328,45 @@ public sealed class ImageRenderer {
     /// <see cref="PixelScene.MaxRasterPixels"/> (<see cref="PixelScene.CanRasterize(out int, out int, RasterOptions?)"/>), or when a cell layout has nothing to draw: a
     /// PNG has at least one pixel. The SVG of such a diagram is still drawn.
     /// </summary>
-    public bool TryRenderPng(PixelScene scene, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? png, ImageOptions? options = null) {
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="png">The PNG file.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public bool TryRenderPng(PixelScene scene, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? png, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
         options ??= ImageOptions.Default;
         if (scene.Cells is { } cells && (cells.Width == 0 || cells.Height == 0) || !scene.CanRasterize(out int width, out int height, options.Raster) || (long)width * height > SecurityProfile.RasterCap(scene.Security, options.Security)) {
             png = null;
             return false;
         }
-        png = RenderPng(scene, options);
+        png = RenderPng(scene, options, cancellationToken);
         return true;
     }
 
     /// <summary>Renders an arranged diagram as an SVG document to a new string.</summary>
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="InvalidOperationException">
     /// The SVG is longer than <see cref="ImageOptions.Security"/>'s <see cref="SecurityProfile.MaxOutputLength"/>; <see cref="TryRenderSvg"/>
     /// returns false instead.
     /// </exception>
-    public string RenderSvg(PixelScene scene, ImageOptions? options = null) =>
-        TryRenderSvg(scene, out string? svg, options) ? svg : throw new InvalidOperationException(SecurityProfile.SvgTooLong);
+    public string RenderSvg(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+        return TryRenderSvg(scene, out string? svg, options, cancellationToken) ? svg : throw new InvalidOperationException(SecurityProfile.SvgTooLong);
+    }
 
     /// <summary>
     /// Renders an arranged diagram as an SVG document, or returns false with none when it is longer, in UTF-8 bytes, than
     /// <see cref="ImageOptions.Security"/>'s <see cref="SecurityProfile.MaxOutputLength"/>.
     /// </summary>
+    /// <param name="scene">The arranged diagram.</param>
+    /// <param name="svg">The document.</param>
+    /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "A renderer's calls are all instance calls.")]
-    public bool TryRenderSvg(PixelScene scene, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? svg, ImageOptions? options = null) {
+    public bool TryRenderSvg(PixelScene scene, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? svg, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
         options ??= ImageOptions.Default;
         using var output = new Utf8Chunks();

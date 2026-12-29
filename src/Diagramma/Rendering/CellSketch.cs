@@ -128,6 +128,7 @@ internal sealed class CellSketch(bool ascii) {
     /// name). Returns the column after the longest line.
     /// </summary>
     internal int Text(int x, int y, ReadOnlySpan<char> text, Diagramma.Text.TextColor color = default) {
+        Layout.WorkWatch.Check();
         int end = x;
         foreach (Range range in text.Split('\n')) {
             ReadOnlySpan<char> line = text[range];
@@ -228,6 +229,7 @@ internal sealed class CellSketch(bool ascii) {
 
     /// <summary>Rows joined with <c>\n</c>, each without its trailing spaces.</summary>
     internal string Write() {
+        Layout.WorkWatch.Check();
         var builder = new System.Text.StringBuilder(_rows.Count * (_width + 1));
         for (int y = 0; y < _rows.Count; y++) {
             if (y > 0)
@@ -334,6 +336,7 @@ internal sealed class CellSketch(bool ascii) {
     }
 
     private bool Grow(int columns, int rows) {
+        Layout.WorkWatch.Check();
         if (columns <= _width && rows <= _rows.Count)
             return true;
         if ((long)Math.Max(columns, _width) * Math.Max(rows, _rows.Count) > MaxCells) {

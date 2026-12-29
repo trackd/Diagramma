@@ -320,8 +320,12 @@ names; null is `Standard`, which draws exactly what no profile draws.
 - A source over `MaxSourceLength` is `SourceOverSecurityLimit` (MD372), refused before it is copied or read; an arrange or a text call past
   `Deadline` is `DeadlineExceeded` (MD373). Both are limit codes (`LIMIT`). `ArrangeText` throws them; to read the reason without an
   exception, parse with a `MermaidParserContext` and `Render` the document, which has the diagnostic. The
-  deadline interrupts nothing: it is compared once, when the layout has ended, so a layout can run past it and is then refused. The lower
-  step budgets that a `Deadline` sets, and the budgets for hostile input, are what bound the work.
+  layout is stopped where it is: the loops that can get long call `WorkWatch.Check`, which also looks at a caller's `CancellationToken`. The
+  longest stretch without a check takes about 0.1 s, for a diagram at the size limits. The lower step budgets that a `Deadline` sets, and the
+  budgets for hostile input, bound the work as well.
+- A new loop whose length depends on the source calls `WorkWatch.Check()` in each round, or `Check(round)` when a round is cheaper than that.
+  What it rents goes back in a `finally`, and what a thread keeps between drawings is put back there: `CancellationTests` stops drawings at
+  many points and compares the next one.
 - `ImageRenderer.TryRenderSvg` returns false for an SVG over `MaxOutputLength`, and `RenderSvg` and `WriteSvg` throw
   `InvalidOperationException`. `WriteSvg` writes into the host's buffer as it goes, so that may then hold a part of the document, never
   more than the limit. `TryRenderPng` returns false for a raster over the profile's cap, and `RenderPng` throws.

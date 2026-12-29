@@ -210,6 +210,7 @@ internal sealed partial class GridLayout {
 
     /// <summary>Follows the run out of <paramref name="state"/> in direction <paramref name="dir"/> to where the route can end or turn.</summary>
     private void Follow(int state, int dir) {
+        WorkWatch.Check();
         Lattice l = _l!;
         Workspace ws = _ws!;
         bool turn = dir != (state & 3), level = (dir & 1) == 0, forward = dir < 2;
@@ -298,6 +299,7 @@ internal sealed partial class GridLayout {
     /// <see cref="Workspace.Open"/> for the boxes the edge may run through, to <c>Now + 1</c>.
     /// </summary>
     private Found SearchRoute(Query q, List<int> path) {
+        WorkWatch.Check();
         Workspace ws = _ws!;
         Budget budget = _budget;
         ws.Now++;

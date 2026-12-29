@@ -80,7 +80,7 @@ public sealed partial record SecurityProfile {
     /// <summary>
     /// Mermaid 13's <c>strict</c> with resource caps: unchecked links and callbacks are dropped from the scene, BiDi controls are
     /// isolated, sources over 50,000 characters (Mermaid's <c>maxTextSize</c>) and SVG over 10 MB are refused, references
-    /// are checked, and a drawing that took over 2 s is refused (<see cref="Deadline"/>). A cell layout takes at most 4,000,000 steps to route its links.
+    /// are checked, and a layout that takes over 2 s is stopped (<see cref="Deadline"/>). A cell layout takes at most 4,000,000 steps to route its links.
     /// </summary>
     public static SecurityProfile Strict => new() {
         KeepUncheckedLinks = false,
@@ -161,9 +161,9 @@ public sealed partial record SecurityProfile {
     /// </summary>
     public bool HonourDiagramConfig { get; init; } = true;
     /// <summary>
-    /// Input: how long a drawing may take to lay out. It interrupts nothing: it is compared once, after the layout, so a layout can run past
-    /// it and is then refused with <see cref="Mermaid.Syntax.DiagnosticCode.DeadlineExceeded"/>. What bounds the work is the lower step
-    /// budgets that come with it. Null for none. With one, text and every other cell layout
+    /// Input: how long a drawing may take to lay out. A layout that takes longer is stopped, within about a tenth of a second for the largest
+    /// diagrams, and refused with <see cref="Mermaid.Syntax.DiagnosticCode.DeadlineExceeded"/>. It is no limit for the reading before it or
+    /// the writing after it: a <see cref="CancellationToken"/> stops the writing too. Null for none. With one, text and every other cell layout
     /// (<see cref="LayoutMode.Cells"/>) take at most 4,000,000 steps to route their links; a profile of your own without a deadline
     /// gets the normal 13,000,000. A layout that finds no drawing within them is
     /// <see cref="Mermaid.Syntax.DiagnosticCode.DrawingTooLarge"/>.

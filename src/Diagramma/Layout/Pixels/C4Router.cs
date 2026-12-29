@@ -184,6 +184,7 @@ internal sealed class C4Router {
 
     /// <summary>The route between two boxes, moved <paramref name="shift"/> sideways among the others between the same two.</summary>
     internal Path Route(int from, int to, float shift) {
+        WorkWatch.Check();
         ref readonly Box a = ref _boxes[from], b = ref _boxes[to];
         if (Holds(a, b) || Holds(b, a))
             return Within(a, b, shift);
@@ -577,6 +578,7 @@ internal sealed class C4Router {
     private static Sides SideOf(bool upright, bool forward) => upright ? forward ? Sides.Right : Sides.Left : forward ? Sides.Bottom : Sides.Top;
 
     private Way Plan(Box a, Box b, bool upright, (Vector2 From, Vector2 To) line) {
+        WorkWatch.Check();
         Vector2 middleA = a.Center, middleB = b.Center;
         float towards = MathF.Sign(Axis(!upright, middleB) - Axis(!upright, middleA));
         float low = MathF.Min(Axis(!upright, a.Min), Axis(!upright, b.Min)), high = MathF.Max(Axis(!upright, a.Max), Axis(!upright, b.Max));

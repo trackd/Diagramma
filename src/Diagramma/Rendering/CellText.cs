@@ -64,6 +64,7 @@ internal static class CellText {
     /// Mermaid 13 wraps a label in cells (<c>keepWords</c> off); an empty text is one empty line.
     /// </summary>
     internal static bool Wrap(string text, int width, List<string> lines) {
+        Layout.WorkWatch.Check();
         text = Clean(text);
         if (text.Length == 0) {
             lines.Add(string.Empty);

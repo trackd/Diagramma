@@ -93,6 +93,7 @@ internal sealed class C4RelationLabels {
 
     /// <summary>The label's centre; <paramref name="spaced"/> keeps it on a line that has a label's room from the next.</summary>
     internal Vector2 Place(int owner, in C4Router.Path path, Vector2 size, Vector2 offset, bool spaced, Stagger stagger, bool startArrow, bool endArrow) {
+        WorkWatch.Check();
         Scratch grids = _near ??= Index();
         Vector2 from = path.From, to = path.To;
         // A loop's label stands beside its middle, up or down from there at most.

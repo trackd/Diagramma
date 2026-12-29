@@ -144,6 +144,7 @@ internal sealed partial class PixelText {
 
     /// <summary>Measures styled logical lines, preserving style across wrapping and optionally splitting oversized words.</summary>
     internal PixelText(IReadOnlyList<PixelTextLine> lines, in LabelFont font, float wrap, bool bold, float? lineHeight = null, bool breakLongWords = false) {
+        WorkWatch.Check();
         _font = font;
         _baseBold = bold;
         _lineHeight = lineHeight ?? font.LineHeight;

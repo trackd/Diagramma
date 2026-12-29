@@ -44,6 +44,9 @@ File.WriteAllText("cart.svg", flow.ToSvg());
 | Terminal text | `MermaidDiagram.ToText(source, width, charset)` | `ToText(width, charset)` |
 | Mermaid source | | `ToMermaid()`, `WriteTo(writer)` |
 
+`MermaidDiagram.WriteSvg` and `WritePng` write into an `IBufferWriter<byte>` instead, such as an ASP.NET `Response.BodyWriter`. Every call
+that lays out or draws takes a `CancellationToken` last.
+
 `Arrange` returns a `PixelScene` for an `ImageRenderer`, and throws a
 `MermaidException` when the source has errors or cannot be drawn. Its `PixelLayoutOptions` set the theme (`DiagramTheme.Mermaid13` by default,
 `Mermaid13Dark`, `Forest` and the other Mermaid themes), the width to fit,

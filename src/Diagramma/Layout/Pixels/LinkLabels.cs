@@ -49,6 +49,7 @@ internal static partial class LinkLabels {
     /// <param name="places">Where a moved edge's label goes.</param>
     /// <param name="stacked">Whether links on one line part even where their labels then still cover each other in part, for an engine that would stack them all on one spot.</param>
     internal static void Separate(List<List<Vector2>> routes, ReadOnlySpan<(int From, int To)> ends, ReadOnlySpan<Vector2> sizes, ReadOnlySpan<(Vector2 Min, Vector2 Max)> boxes, Vector2?[] places, bool stacked = false) {
+        WorkWatch.Check();
         Dictionary<(int, int), List<int>>? pairs = null;
         (bool Upright, Vector2 From, Vector2 To)?[]? lines = null;
         var first = new Dictionary<(int, int), int>();
@@ -146,6 +147,7 @@ internal static partial class LinkLabels {
     /// straight between them, at most with a jog between two ports of a side; null for any other route.
     /// </summary>
     private static (bool Upright, Vector2 From, Vector2 To)? Line(List<Vector2> route, (Vector2 Min, Vector2 Max) start, (Vector2 Min, Vector2 Max) end) {
+        WorkWatch.Check();
         const float Jog = 24;
         // A swimlane route may start at a side's port and run on under its box.
         int first = 0, last = route.Count - 1;
@@ -251,6 +253,7 @@ internal static partial class LinkLabels {
     /// With <paramref name="labels"/> the place is clear of the other labels too.
     /// </summary>
     private static bool Aside(List<List<Vector2>> routes, Index index, ReadOnlySpan<Vector2> sizes, int e, int run, bool upright, float lane, bool labels, ref int tests) {
+        WorkWatch.Check();
         List<Vector2> route = routes[e];
         int fewest = MostTries;
         float best = 0;
@@ -296,6 +299,7 @@ internal static partial class LinkLabels {
     /// from <paramref name="firstPass"/> 1 on, only whether it fits counts. Null for none.
     /// </summary>
     private static Vector2? Own(List<List<Vector2>> routes, Index index, ReadOnlySpan<Vector2> sizes, int e, bool fromStart, bool labels, ref int tests, int firstPass = 0) {
+        WorkWatch.Check();
         const float Step = 8;
         List<Vector2> route = routes[e];
         for (int pass = firstPass; pass < 2; pass++) {

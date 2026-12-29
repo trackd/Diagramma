@@ -90,6 +90,7 @@ internal static class SixelEncoder {
             int emittedBand = 0, selected = -1;
             bool painted = false;
             for (int top = 0; top < height; top += 6) {
+                Layout.WorkWatch.Check();
                 int bottom = Math.Min(top + 6, height);
                 int bandColorCount = 0;
                 // Visit each source pixel once, rather than once per palette color.

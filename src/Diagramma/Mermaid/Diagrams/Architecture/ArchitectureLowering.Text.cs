@@ -37,6 +37,7 @@ internal static partial class ArchitectureLowering {
     }
 
     private static bool DrawText(MermaidDocument document, int mostColumns, List<Node> nodes, List<Edge> edges, List<CellItem> items, List<(bool Row, List<int> Nodes)> aligned, out TextScene? scene) {
+        Layout.WorkWatch.Check();
         scene = null;
         TextDrops.Accessibility(document);
         foreach (CellItem item in items) {

@@ -101,6 +101,7 @@ internal static class LaneWork {
 
     /// <summary>Takes <paramref name="steps"/> from the budget; throws <see cref="Exhausted"/> when it is spent.</summary>
     internal static void Spend(long steps) {
+        WorkWatch.Check();
         if (!t_armed)
             return;
         t_spent += steps;

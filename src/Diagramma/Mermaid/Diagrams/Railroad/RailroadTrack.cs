@@ -83,6 +83,7 @@ internal static class RailroadTrack {
         return sketch.Lower(document, ascii, out scene);
 
         Laid? Choice(SyntaxChildren<RailroadAlternative> alternatives) {
+            Layout.WorkWatch.Check();
             var items = new List<Laid>();
             foreach (RailroadAlternative alternative in alternatives) {
                 var elements = new List<Laid>();
@@ -160,6 +161,7 @@ internal static class RailroadTrack {
 
     /// <summary>A terminal, nonterminal or special: its text a cell wider, padded on every side.</summary>
     private static Laid Leaf(Kind kind, string text) {
+        Layout.WorkWatch.Check();
         string drawn = CellText(text);
         double width = TerminalCells.Measure(drawn) + TextRoom + (2 * Padding);
         return new Laid { Kind = kind, Text = drawn, Width = width, Up = Padding, Down = Padding };
@@ -368,6 +370,7 @@ internal static class RailroadTrack {
         }
 
         internal void Path(TrackPath path, double ox, double oy) {
+            Layout.WorkWatch.Check();
             double fx = path.X + ox, fy = path.Y + oy;
             foreach (Segment segment in path.Segments) {
                 double tx = segment.X + ox, ty = segment.Y + oy;
@@ -432,6 +435,7 @@ internal static class RailroadTrack {
         return sketch;
 
         void Walk(Laid laid, double ox, double oy) {
+            Layout.WorkWatch.Check();
             if (painter.TooLarge)
                 return;
             if (laid.Text is not null)
@@ -445,6 +449,7 @@ internal static class RailroadTrack {
         }
 
         void Leaf(Laid laid, double ox, double oy) {
+            Layout.WorkWatch.Check();
             (int x0, int y0) = painter.Cell(ox, oy);
             (int x1, int y1) = painter.Cell(ox + laid.Width, oy + laid.Up + laid.Down);
             int width = x1 - x0 + 1, height = y1 - y0 + 1;

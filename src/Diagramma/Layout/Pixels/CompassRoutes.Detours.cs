@@ -14,6 +14,7 @@ internal static partial class CompassRoutes {
     /// Over or under another line with a caption it keeps room for its own <paramref name="caption"/>'s height, where Mermaid leaves a stub.
     /// </summary>
     internal static int RouteApart(Space space, int from, int to, in Port s, in Port e, in Port sFace, in Port eFace, float caption, Span<Vector2> route) {
+        WorkWatch.Check();
         int count = Route(in s, in e, route);
         var onBox = new Blocker(space, from, to, s.At, e.At, false, Stub);
         if (count >= 4)
@@ -98,6 +99,7 @@ internal static partial class CompassRoutes {
     /// and the runs beside it clear (route.ts <c>slid</c>). False when none does, and the route as it was.
     /// </summary>
     private static bool Slid(Span<Vector2> p, int k, in Box box, in Blocker blocker, Passes passes) {
+        WorkWatch.Check();
         bool flat = Flat(p[k], p[k + 1]);
         float at = flat ? p[k].Y : p[k].X;
         Buffer4<float> places = default, shifts = default;

@@ -71,8 +71,9 @@ If you set no profile, you get `Standard`.
   without `..` and without a bare IP address, or a picture written into the diagram itself. `None` never asks.
 - **Reading direction:** such characters can make a text look like something else. `Isolate` keeps their effect inside their own
   label, and `Strip` removes them.
-- **Deadline:** it doesn't stop a layout that is running. The time is checked when the layout is done, and a late drawing is
-  refused. A profile with a deadline also gives the search for good lines less work to spend, which keeps the time short.
+- **Deadline:** a layout that takes longer is stopped, and nothing is drawn. It counts the layout alone, not reading the text
+  before it or writing the image after it. A profile with a deadline also gives the search for good lines less work to spend,
+  which keeps the time short. To stop the writing too, see [Stop a drawing yourself](#stop-a-drawing-yourself).
 
 A diagram can't change its profile. A profile only takes away: it never raises another limit.
 
@@ -152,6 +153,33 @@ LIMIT: The security profile does not allow diagrams of the type Pie (SecurityPro
 - An empty list refuses every diagram.
 - A document that you parsed yourself has been read by then. It is refused when you draw it.
 
+## Stop a drawing yourself
+
+Every call that lays out or draws takes a `CancellationToken` as its last argument. Cancel it, and the call stops where it is,
+within about a tenth of a second for the largest diagrams, and throws an `OperationCanceledException`:
+
+```csharp
+using Diagramma.Mermaid;
+
+using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+try {
+    string svg = MermaidDiagram.ToSvg("flowchart LR\nA --> B", cancellationToken: stop.Token);
+    Console.WriteLine("drawn");
+}
+catch (OperationCanceledException) {
+    Console.WriteLine("stopped");
+}
+```
+
+It prints:
+
+```text
+drawn
+```
+
+In a web server, pass the token of the request, so that nothing is drawn for a visitor who has left. If the call was writing into
+your own buffer, throw that away.
+
 ## How large a diagram may get
 
 Every diagram has limits, with or without a profile. For pictures, these are settings of `PixelLayoutOptions` that you can raise
@@ -182,7 +210,7 @@ For anything larger, make a picture.
 A PNG has at most 16,777,216 pixels, which is 4,096 by 4,096. An SVG has no limit of its own unless you set a profile.
 
 When an SVG is longer than the profile allows, `TryRenderSvg` gives `false`, and `RenderSvg` and `WriteSvg` throw an exception.
-`Render` writes into your own buffer as it goes, so the buffer may then hold the first part of the document: throw it away.
+`WriteSvg` writes into your own buffer as it goes, so the buffer may then hold the first part of the document: throw it away.
 
 A PNG or a terminal image is also refused when it needs too much painting, as with many very wide lines: `TryRenderPng` then gives
 `false`, the other calls for such an image throw an exception, and you can still make an SVG.

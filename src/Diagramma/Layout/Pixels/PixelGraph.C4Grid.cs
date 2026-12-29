@@ -127,6 +127,7 @@ internal sealed partial class PixelGraph {
 
     /// <summary>Routes every relationship; false when the routes pass the vertex limit.</summary>
     private bool C4Route(ref C4GridState state) {
+        WorkWatch.Check();
         C4Router.Path[] paths = state.Paths;
         C4Router router = state.Router;
         // The boxes and the routes' points, as the flat placement counts them.
@@ -161,6 +162,7 @@ internal sealed partial class PixelGraph {
 
     /// <summary>Where each relationship's label stands.</summary>
     private Vector2[] C4Labels(ref C4GridState state) {
+        WorkWatch.Check();
         C4Router.Box[] boxes = state.Boxes;
         C4Router.Path[] paths = state.Paths;
         var placer = new C4RelationLabels();

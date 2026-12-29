@@ -523,6 +523,7 @@ internal sealed partial class LayeredGraph {
         Steps.Grow(ref scratch.Sum, most);
         Steps.Grow(ref scratch.Count, most);
         for (int pass = 0, moved = 1; moved > 0 && pass < 6; pass++) {
+            WorkWatch.Check();
             moved = 0;
             foreach (EndRun run in sides) {
                 ReadOnlySpan<int> links = CollectionsMarshal.AsSpan(sideLinks).Slice(run.Start, run.Count);

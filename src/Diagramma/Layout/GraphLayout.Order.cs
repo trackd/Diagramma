@@ -22,6 +22,7 @@ internal static partial class GraphLayout {
     /// the ranks they pass) it gives back. Returns how many ints it works in.
     /// </summary>
     private static int OrderSize(List<Node> nodes, List<Edge> edges, int ranks, out int step, out int passes, bool placing = false) {
+        WorkWatch.Check();
         step = 1;
         for (int index = 0; index < edges.Count && step == 1; index++) {
             Edge edge = edges[index];
@@ -578,6 +579,7 @@ internal static partial class GraphLayout {
         internal readonly void Sweep(bool down, bool turnTies) {
             Span<int> start = down ? PredStart : SuccStart, list = down ? Pred : Succ, other = down ? From : To;
             for (int step = 1; step <= MaxRank; step++) {
+                WorkWatch.Check();
                 int r = down ? step : MaxRank - step, s = LayerStart[r], e = LayerStart[r + 1], movable = 0;
                 for (int i = s; i < e; i++) {
                     int v = Items[i], sum = 0;
@@ -633,6 +635,7 @@ internal static partial class GraphLayout {
             for (int pass = 0; pass < 8; pass++) {
                 bool improved = false;
                 for (int r = 0; r <= MaxRank; r++) {
+                    WorkWatch.Check();
                     int s = LayerStart[r];
                     for (int i = s; i + 1 < LayerStart[r + 1]; i++) {
                         int a = Items[i], b = Items[i + 1];

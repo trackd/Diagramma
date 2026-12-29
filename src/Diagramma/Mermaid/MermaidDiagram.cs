@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Buffers;
 using Diagramma.Imaging;
+using Diagramma.Layout;
 using Diagramma.Mermaid.Diagrams.C4;
 using Diagramma.Mermaid.Diagrams.Mindmap;
 
@@ -178,7 +180,7 @@ public static class MermaidDiagram {
 
     /// <summary>
     /// Parses supported Mermaid syntax into a retained scene. Sources longer than 50,000 UTF-16 code units fail: cell scenes
-    /// have that limit; <see cref="Arrange(string, PixelLayoutOptions?)"/> draws images and SVG, which have no such limit.
+    /// have that limit; <see cref="Arrange(string, PixelLayoutOptions?, CancellationToken)"/> draws images and SVG, which have no such limit.
     /// </summary>
     /// <exception cref="MermaidException">
     /// The source has an error, breaks a limit, or is valid but cannot be drawn as cells. As Mermaid 13's <c>MermaidError</c>,
@@ -188,7 +190,9 @@ public static class MermaidDiagram {
     /// </exception>
     /// <param name="source">The Mermaid source.</param>
     /// <param name="options">The width to fit into and the rest of the layout; the defaults when null.</param>
-    public static TextScene ArrangeText(string source, TextLayoutOptions? options = null) {
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public static TextScene ArrangeText(string source, TextLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
         options ??= TextLayoutOptions.Default;
         return ArrangeText(source, options.Width, options);
@@ -207,13 +211,15 @@ public static class MermaidDiagram {
     /// <summary>
     /// Parses supported Mermaid syntax into a retained scene; returns false for unsupported input or layout, and for sources
     /// longer than 50,000 UTF-16 code units or than <see cref="TextLayoutOptions.Security"/> allows; no source makes it throw. To learn why one
-    /// failed, call <see cref="ArrangeText(string, TextLayoutOptions?)"/>, whose exception has the diagnostics, or <see cref="ArrangeText(MermaidDocument, TextLayoutOptions?)"/> on a parsed document, which adds
+    /// failed, call <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>, whose exception has the diagnostics, or <see cref="ArrangeText(MermaidDocument, TextLayoutOptions?, CancellationToken)"/> on a parsed document, which adds
     /// them to <see cref="MermaidDocument.Diagnostics"/>.
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
     /// <param name="scene">The scene, when the source can be drawn as cells.</param>
     /// <param name="options">The width to fit into and the rest of the layout; the defaults when null.</param>
-    public static bool TryArrangeText(string source, [NotNullWhen(true)] out TextScene? scene, TextLayoutOptions? options = null) {
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public static bool TryArrangeText(string source, [NotNullWhen(true)] out TextScene? scene, TextLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
         options ??= TextLayoutOptions.Default;
         ArgumentOutOfRangeException.ThrowIfLessThan(options.Width, 8);
@@ -234,9 +240,11 @@ public static class MermaidDiagram {
     /// <param name="document">A document a built-in parser produced.</param>
     /// <param name="options">
     /// The width to fit into and the rest of the layout; the defaults when null. The document has been read by now, so a host that must
-    /// not read a long source checks its length first, or calls <see cref="ArrangeText(string, TextLayoutOptions?)"/>.
+    /// not read a long source checks its length first, or calls <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>.
     /// </param>
-    public static TextScene? ArrangeText(MermaidDocument document, TextLayoutOptions? options = null) {
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public static TextScene? ArrangeText(MermaidDocument document, TextLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(document);
         options ??= TextLayoutOptions.Default;
         ArgumentOutOfRangeException.ThrowIfLessThan(options.Width, 8);
@@ -248,7 +256,11 @@ public static class MermaidDiagram {
     /// spaced in pixels; others, and every type under <see cref="LayoutMode.Cells"/>, use their cell scene. Null when the
     /// document has errors or cannot be drawn; limits are added to <see cref="MermaidDocument.Diagnostics"/> as 3xx codes.
     /// </summary>
-    public static PixelScene? Arrange(MermaidDocument document, PixelLayoutOptions? options = null) {
+    /// <param name="document">A document a built-in parser produced.</param>
+    /// <param name="options">The layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public static PixelScene? Arrange(MermaidDocument document, PixelLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(document);
         return SceneParser.Arrange(document, options);
     }
@@ -256,9 +268,15 @@ public static class MermaidDiagram {
     /// <summary>Parses Mermaid source and arranges it for images and SVG.</summary>
     /// <exception cref="MermaidException">
     /// The source has an error, breaks a limit, or cannot be drawn; the message has the line it is about, as for
-    /// <see cref="ArrangeText(string, TextLayoutOptions?)"/>.
+    /// <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>.
     /// </exception>
-    public static PixelScene Arrange(string source, PixelLayoutOptions? options = null) => ArrangeWith(source, options);
+    /// <param name="source">The Mermaid source.</param>
+    /// <param name="options">The layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public static PixelScene Arrange(string source, PixelLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
+        return ArrangeWith(source, options);
+    }
 
     private static PixelScene ArrangeWith(string source, in LayoutSettings options) {
         ArgumentNullException.ThrowIfNull(source);
@@ -270,9 +288,14 @@ public static class MermaidDiagram {
 
     /// <summary>
     /// Parses Mermaid source and arranges it for images and SVG; returns false for a source with errors, over a limit, or that
-    /// cannot be drawn. <see cref="Arrange(string, PixelLayoutOptions?)"/> throws an exception that says why.
+    /// cannot be drawn. <see cref="Arrange(string, PixelLayoutOptions?, CancellationToken)"/> throws an exception that says why.
     /// </summary>
-    public static bool TryArrange(string source, [NotNullWhen(true)] out PixelScene? scene, PixelLayoutOptions? options = null) {
+    /// <param name="source">The Mermaid source.</param>
+    /// <param name="scene">The scene, when the source can be drawn.</param>
+    /// <param name="options">The layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    public static bool TryArrange(string source, [NotNullWhen(true)] out PixelScene? scene, PixelLayoutOptions? options = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
         scene = SceneParser.Arrange(source, options);
         return scene is not null;
@@ -286,15 +309,47 @@ public static class MermaidDiagram {
     /// </param>
     /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">The source has an error, breaks a limit, or cannot be drawn.</exception>
-    public static string ToSvg(string source, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null) =>
-        new ImageRenderer().RenderSvg(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), new ImageOptions { Security = layout?.Security });
+    public static string ToSvg(string source, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
+        return new ImageRenderer().RenderSvg(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), new ImageOptions { Security = layout?.Security }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Writes the SVG of <see cref="ToSvg"/> as UTF-8 to a buffer, such as an <see cref="ArrayBufferWriter{T}"/> or the pipe of a web response, without a string
+    /// in between. A source that cannot be drawn throws before anything is written.
+    /// </summary>
+    /// <param name="source">The Mermaid source.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="theme">The colours and fonts, as for <see cref="ToSvg"/>.</param>
+    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <inheritdoc cref="ToSvg" path="/exception"/>
+    /// <exception cref="InvalidOperationException">The SVG is longer than the profile allows. The output then holds a part of it, as it does after a cancellation: discard it.</exception>
+    public static void WriteSvg(string source, IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        ArgumentNullException.ThrowIfNull(output);
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
+        new ImageRenderer().WriteSvg(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), output, new ImageOptions { Security = layout?.Security }, cancellationToken);
+    }
 
     /// <summary>Draws Mermaid source as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <inheritdoc cref="ToSvg" path="/param"/>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
-    public static byte[] ToPng(string source, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null) =>
-        new ImageRenderer().RenderPng(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), new ImageOptions { Security = layout?.Security });
+    public static byte[] ToPng(string source, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
+        return new ImageRenderer().RenderPng(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), new ImageOptions { Security = layout?.Security }, cancellationToken);
+    }
+
+    /// <summary>Writes the PNG of <see cref="ToPng"/> to a buffer, as <see cref="WriteSvg"/> writes an SVG.</summary>
+    /// <inheritdoc cref="WriteSvg" path="/param"/>
+    /// <inheritdoc cref="ToSvg" path="/exception"/>
+    public static void WritePng(string source, IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        ArgumentNullException.ThrowIfNull(output);
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
+        new ImageRenderer().WritePng(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), output, new ImageOptions { Security = layout?.Security }, cancellationToken);
+    }
 
     /// <summary>Draws Mermaid source as text that a terminal shows as an image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <param name="source">The Mermaid source.</param>
@@ -302,9 +357,12 @@ public static class MermaidDiagram {
     /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="protocol">What the terminal supports: sixel, kitty or iTerm2.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
-    public static string ToTerminal(string source, DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null) =>
-        new ImageRenderer().RenderToString(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), new ImageOptions { Protocol = protocol, Security = layout?.Security });
+    public static string ToTerminal(string source, DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
+        return new ImageRenderer().RenderToString(ArrangeWith(source, MermaidBuilder.Options(theme, width, layout)), new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
+    }
 
     /// <summary>Draws Mermaid source as terminal text: box drawing in cells, as Mermaid 13's text output.</summary>
     /// <param name="source">The Mermaid source.</param>
@@ -313,8 +371,10 @@ public static class MermaidDiagram {
     /// The glyphs: Unicode box drawing or ASCII. When null, the source's own <c>ascii.charset</c> setting, or else Unicode.
     /// </param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
-    /// <inheritdoc cref="ArrangeText(string, TextLayoutOptions?)" path="/exception"/>
-    public static string ToText(string source, int? width = null, CellCharset? charset = null, TextLayoutOptions? layout = null) {
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <inheritdoc cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)" path="/exception"/>
+    public static string ToText(string source, int? width = null, CellCharset? charset = null, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
         layout ??= TextLayoutOptions.Default;
         TextScene scene = ArrangeText(source, width ?? layout.Width, layout);

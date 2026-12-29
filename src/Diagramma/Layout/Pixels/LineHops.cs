@@ -159,6 +159,7 @@ internal static class LineHops {
     /// each, in another order.
     /// </summary>
     private static (int Groups, int Count) FindSquare(Scratch scratch, IReadOnlyList<List<Vector2>> routes, int[] firstRun, int runs) {
+        WorkWatch.Check();
         float[] at = AtLeast(ref scratch.At, runs), low = AtLeast(ref scratch.Low, runs), high = AtLeast(ref scratch.High, runs);
         (int Route, int Point)[] uprights = AtLeast(ref scratch.Uprights, runs);
         int count = 0, groups = 0, found = 0;
@@ -244,6 +245,7 @@ internal static class LineHops {
 
     // The hops along one run, or null for none; scratch holds at least three numbers per distance.
     private static List<Hop>? Fit(Span<float> distances, float length, Span<float> scratch) {
+        WorkWatch.Check();
         distances.Sort();
         int count = 0;
         Span<float> centers = scratch[..distances.Length], room = scratch.Slice(distances.Length, distances.Length);

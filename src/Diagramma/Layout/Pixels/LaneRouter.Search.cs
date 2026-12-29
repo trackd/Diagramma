@@ -410,6 +410,7 @@ internal sealed partial class LaneRouter {
                 LaneWork.NotePlain();
                 return false;
             }
+            WorkWatch.Check(_open.Count);
             int current = Pop();
             State here = _states[current];
             if (current == goal) {

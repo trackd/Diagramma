@@ -169,6 +169,7 @@ internal static partial class ArchitectureLowering {
         /// </summary>
         internal List<(int X, int Y)>? Search(RouteEdge edge, (int X, int Y) start, int inward, (int X, int Y) goal, int goalOut,
             (int Left, int Top, int Right, int Bottom) window, CellMarks own) {
+            Layout.WorkWatch.Check();
             int columns = window.Right - window.Left + 1, rows = window.Bottom - window.Top + 1;
             int states = columns * rows * 4, target = states;
             if (_stamp.Length < states + 1) {

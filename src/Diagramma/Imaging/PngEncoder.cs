@@ -176,6 +176,7 @@ internal static class PngEncoder {
             previous.Clear();
             using (var zlib = new ZLibStream(new IdatStream(output), level, leaveOpen: false)) {
                 for (int y = 0; y < height; y++) {
+                    Layout.WorkWatch.Check();
                     rows.Fill(y, current);
                     if (adaptive) {
                         Filters.Apply(Filters.Choose(current, previous, bytesPerPixel), current, previous, bytesPerPixel, line);
@@ -214,6 +215,7 @@ internal static class PngEncoder {
         long remaining = total;
         int blockLeft = 0;
         for (int y = 0; y < height; y++) {
+            Layout.WorkWatch.Check();
             // The filter byte, then the row, split across block boundaries as needed.
             for (int part = 0; part < 2; part++) {
                 int count = part == 0 ? 1 : rowBytes;

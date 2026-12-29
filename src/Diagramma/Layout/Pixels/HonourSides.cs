@@ -313,6 +313,7 @@ internal static class HonourSides {
     // `gap` past a box, whichever path costs least. The boxes are the ends', then, if the best path still runs through a
     // wall, those walls' too. Returns how many corners `best` holds.
     private static int Link(Vector2 before, Vector2 a, Vector2 to, Vector2 after, List<Wall> walls, List<int> near, List<Wall> lanes, float gap, Span<Vector2> best, ref long budget) {
+        WorkWatch.Check();
         double low = double.PositiveInfinity;
         long spent = 0;
         Span<Vector2> path = stackalloc Vector2[6];

@@ -451,14 +451,18 @@ internal sealed partial class LayeredGraph {
         ranks.Clear();
         int size = (3 * edges) + BalanceScratch(boxes, edges);
         int[] block = System.Buffers.ArrayPool<int>.Shared.Rent(Math.Max(1, size));
-        Span<int> all = block.AsSpan(0, size);
-        Span<int> from = all[..edges], to = all.Slice(edges, edges), length = all.Slice(2 * edges, edges);
-        for (int f = 0; f < edges; f++) {
-            (from[f], to[f]) = back[f] ? (connections[f].To, connections[f].From) : (connections[f].From, connections[f].To);
-            length[f] = Math.Max(1, _edges[order.Edges[f]].Length) * step;
+        try {
+            Span<int> all = block.AsSpan(0, size);
+            Span<int> from = all[..edges], to = all.Slice(edges, edges), length = all.Slice(2 * edges, edges);
+            for (int f = 0; f < edges; f++) {
+                (from[f], to[f]) = back[f] ? (connections[f].To, connections[f].From) : (connections[f].From, connections[f].To);
+                length[f] = Math.Max(1, _edges[order.Edges[f]].Length) * step;
+            }
+            Balance(boxes, from, to, length, ranks, all[(3 * edges)..]);
         }
-        Balance(boxes, from, to, length, ranks, all[(3 * edges)..]);
-        System.Buffers.ArrayPool<int>.Shared.Return(block);
+        finally {
+            System.Buffers.ArrayPool<int>.Shared.Return(block);
+        }
         int highest = boxes == 0 ? 0 : int.MaxValue;
         foreach (int rank in ranks)
             highest = Math.Min(highest, rank);
@@ -547,6 +551,7 @@ internal sealed partial class LayeredGraph {
 
     /// <summary>One rank of the flat layout by its barycenters, each cluster kept together (Mermaid 13's grouped <c>sweep</c>).</summary>
     private void SweepGroups(Workspace work, int rank, bool down) {
+        WorkWatch.Check();
         Span<int> layer = work.Layer(rank);
         int across = down ? (rank > 0 ? work.Layer(rank - 1).Length : 0) : (rank + 1 < work.LayerCount ? work.Layer(rank + 1).Length : 0);
         for (int i = 0; i < layer.Length; i++) {

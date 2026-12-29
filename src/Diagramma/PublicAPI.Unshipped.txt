@@ -17,6 +17,20 @@ Diagramma.Charts.ChartAxis.Unit.set -> void
 Diagramma.Charts.ChartHit
 Diagramma.Charts.ChartHit.ChartHit() -> void
 Diagramma.Charts.ChartHit.Equals(Diagramma.Charts.ChartHit other) -> bool
+Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
+Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
+Diagramma.Imaging.ImageRenderer.RenderSvg(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Imaging.ImageRenderer.RenderSvg(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Imaging.ImageRenderer.RenderToString(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Imaging.ImageRenderer.RenderToString(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Imaging.ImageRenderer.TryRenderPng(Diagramma.Rendering.PixelScene! scene, out byte[]? png, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+Diagramma.Imaging.ImageRenderer.TryRenderSvg(Diagramma.Rendering.PixelScene! scene, out string? svg, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+Diagramma.Imaging.ImageRenderer.WritePng(Diagramma.Rendering.PixelScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Diagramma.Imaging.ImageRenderer.WritePng(Diagramma.Rendering.TextScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Diagramma.Imaging.ImageRenderer.WriteSvg(Diagramma.Rendering.PixelScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Diagramma.Imaging.ImageRenderer.WriteSvg(Diagramma.Rendering.TextScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Diagramma.Imaging.ImageRenderer.WriteTerminal(Diagramma.Rendering.PixelScene! scene, System.Buffers.IBufferWriter<char>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+Diagramma.Imaging.ImageRenderer.WriteTerminal(Diagramma.Rendering.TextScene! scene, System.Buffers.IBufferWriter<char>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 Diagramma.Mermaid.ClassDiagramBuilder.Type(System.Type! type) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Type<T>() -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types) -> Diagramma.Mermaid.ClassDiagramBuilder!
@@ -289,6 +303,11 @@ Diagramma.Mermaid.KanbanPriority.Medium = 3 -> Diagramma.Mermaid.KanbanPriority
 Diagramma.Mermaid.KanbanPriority.None = 0 -> Diagramma.Mermaid.KanbanPriority
 Diagramma.Mermaid.KanbanPriority.VeryHigh = 5 -> Diagramma.Mermaid.KanbanPriority
 Diagramma.Mermaid.KanbanPriority.VeryLow = 1 -> Diagramma.Mermaid.KanbanPriority
+Diagramma.Mermaid.MermaidBuilder.Arrange(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene!
+Diagramma.Mermaid.MermaidBuilder.ToPng(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
+Diagramma.Mermaid.MermaidBuilder.ToSvg(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Mermaid.MermaidBuilder.ToTerminal(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Imaging.ImageProtocol protocol = Diagramma.Imaging.ImageProtocol.Sixel, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Mermaid.MermaidBuilder.ToText(int? width = null, Diagramma.Rendering.CellCharset? charset = null, Diagramma.Layout.TextLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
 Diagramma.Mermaid.MindmapBuilder
 Diagramma.Mermaid.MindmapBuilder.InTopic(Diagramma.Mermaid.MermaidLabel text, Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape shape = Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Default, string? icon = null) -> Diagramma.Mermaid.MindmapBuilder!
 Diagramma.Mermaid.MindmapBuilder.Topic(Diagramma.Mermaid.MermaidLabel text, Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape shape = Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape.Default, string? icon = null) -> Diagramma.Mermaid.MindmapBuilder!
@@ -562,6 +581,10 @@ static Diagramma.Charts.TimeSeries.ToSeconds(System.DateTimeOffset time) -> doub
 static Diagramma.Charts.TimeSeries.ToTime(double seconds) -> System.DateTimeOffset
 Diagramma.Charts.TimeSeries.Version.get -> long
 Diagramma.Charts.TimeSeries.Window.get -> System.TimeSpan?
+static Diagramma.Mermaid.MermaidDiagram.Arrange(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene?
+static Diagramma.Mermaid.MermaidDiagram.Arrange(string! source, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene!
+static Diagramma.Mermaid.MermaidDiagram.ArrangeText(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.TextScene?
+static Diagramma.Mermaid.MermaidDiagram.ArrangeText(string! source, Diagramma.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.TextScene!
 static Diagramma.Mermaid.MermaidDiagram.EventModeling(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.EventModelingBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Cynefin(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.CynefinBuilder!
 static Diagramma.Mermaid.MermaidDiagram.GitGraph(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, string! mainBranch = "main", Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.GitGraphBuilder!
@@ -584,8 +607,16 @@ static Diagramma.Mermaid.MermaidDiagram.Sankey(Diagramma.Mermaid.MermaidSettings
 static Diagramma.Mermaid.MermaidDiagram.Requirements(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.RequirementBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Swimlane(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.TopToBottom, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.FlowchartBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Timeline(Diagramma.Mermaid.Syntax.DiagramDirection direction = Diagramma.Mermaid.Syntax.DiagramDirection.LeftToRight, Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TimelineBuilder!
+static Diagramma.Mermaid.MermaidDiagram.ToPng(string! source, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
+static Diagramma.Mermaid.MermaidDiagram.ToSvg(string! source, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+static Diagramma.Mermaid.MermaidDiagram.ToTerminal(string! source, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Imaging.ImageProtocol protocol = Diagramma.Imaging.ImageProtocol.Sixel, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+static Diagramma.Mermaid.MermaidDiagram.ToText(string! source, int? width = null, Diagramma.Rendering.CellCharset? charset = null, Diagramma.Layout.TextLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
 static Diagramma.Mermaid.MermaidDiagram.TreeView(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TreeViewBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Treemap(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.TreemapBuilder!
+static Diagramma.Mermaid.MermaidDiagram.TryArrange(string! source, out Diagramma.Rendering.PixelScene? scene, Diagramma.Layout.PixelLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+static Diagramma.Mermaid.MermaidDiagram.TryArrangeText(string! source, out Diagramma.Rendering.TextScene? scene, Diagramma.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+static Diagramma.Mermaid.MermaidDiagram.WritePng(string! source, System.Buffers.IBufferWriter<byte>! output, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+static Diagramma.Mermaid.MermaidDiagram.WriteSvg(string! source, System.Buffers.IBufferWriter<byte>! output, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 static Diagramma.Mermaid.MermaidDiagram.ZenUml(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.ZenUmlBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Venn(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.VennBuilder!
 static Diagramma.Mermaid.MermaidDiagram.Wardley(Diagramma.Mermaid.MermaidSettings? settings = null) -> Diagramma.Mermaid.WardleyBuilder!
@@ -649,20 +680,6 @@ Diagramma.Imaging.ImageProtocol.Kitty = 1 -> Diagramma.Imaging.ImageProtocol
 Diagramma.Imaging.ImageProtocol.Sixel = 0 -> Diagramma.Imaging.ImageProtocol
 Diagramma.Imaging.ImageRenderer
 Diagramma.Imaging.ImageRenderer.ImageRenderer() -> void
-Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null) -> byte[]!
-Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null) -> byte[]!
-Diagramma.Imaging.ImageRenderer.RenderSvg(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null) -> string!
-Diagramma.Imaging.ImageRenderer.RenderSvg(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null) -> string!
-Diagramma.Imaging.ImageRenderer.RenderToString(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null) -> string!
-Diagramma.Imaging.ImageRenderer.RenderToString(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null) -> string!
-Diagramma.Imaging.ImageRenderer.TryRenderPng(Diagramma.Rendering.PixelScene! scene, out byte[]? png, Diagramma.Imaging.ImageOptions? options = null) -> bool
-Diagramma.Imaging.ImageRenderer.TryRenderSvg(Diagramma.Rendering.PixelScene! scene, out string? svg, Diagramma.Imaging.ImageOptions? options = null) -> bool
-Diagramma.Imaging.ImageRenderer.WritePng(Diagramma.Rendering.PixelScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null) -> void
-Diagramma.Imaging.ImageRenderer.WritePng(Diagramma.Rendering.TextScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null) -> void
-Diagramma.Imaging.ImageRenderer.WriteSvg(Diagramma.Rendering.PixelScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null) -> void
-Diagramma.Imaging.ImageRenderer.WriteSvg(Diagramma.Rendering.TextScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null) -> void
-Diagramma.Imaging.ImageRenderer.WriteTerminal(Diagramma.Rendering.PixelScene! scene, System.Buffers.IBufferWriter<char>! output, Diagramma.Imaging.ImageOptions? options = null) -> void
-Diagramma.Imaging.ImageRenderer.WriteTerminal(Diagramma.Rendering.TextScene! scene, System.Buffers.IBufferWriter<char>! output, Diagramma.Imaging.ImageOptions? options = null) -> void
 Diagramma.Imaging.KittyDeleteOptions
 Diagramma.Imaging.KittyDeleteOptions.FreeData = 1 -> Diagramma.Imaging.KittyDeleteOptions
 Diagramma.Imaging.KittyDeleteOptions.None = 0 -> Diagramma.Imaging.KittyDeleteOptions
@@ -3057,12 +3074,8 @@ Diagramma.Mermaid.GanttBuilder.Tasks<T>(System.Collections.Generic.IEnumerable<T
 Diagramma.Mermaid.GanttStart
 Diagramma.Mermaid.GanttStart.GanttStart() -> void
 Diagramma.Mermaid.MermaidBuilder
-Diagramma.Mermaid.MermaidBuilder.Arrange(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null) -> Diagramma.Rendering.PixelScene!
 Diagramma.Mermaid.MermaidBuilder.Clear() -> void
 Diagramma.Mermaid.MermaidBuilder.ToMermaid() -> string!
-Diagramma.Mermaid.MermaidBuilder.ToPng(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null) -> byte[]!
-Diagramma.Mermaid.MermaidBuilder.ToSvg(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null) -> string!
-Diagramma.Mermaid.MermaidBuilder.ToTerminal(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Imaging.ImageProtocol protocol = Diagramma.Imaging.ImageProtocol.Sixel, Diagramma.Layout.PixelLayoutOptions? layout = null) -> string!
 Diagramma.Mermaid.MermaidBuilder.WriteTo(System.Buffers.IBufferWriter<char>! destination) -> void
 Diagramma.Mermaid.MermaidBuilder.WriteTo(System.IO.TextWriter! destination) -> void
 Diagramma.Mermaid.MermaidBuilderExtensions
@@ -4111,7 +4124,6 @@ override Diagramma.Layout.DiagramTheme.ToString() -> string!
 override Diagramma.Layout.PixelLayoutOptions.GetHashCode() -> int
 override Diagramma.Mermaid.FlowchartArrow.GetHashCode() -> int
 override Diagramma.Mermaid.MermaidBuilder.ToString() -> string!
-Diagramma.Mermaid.MermaidBuilder.ToText(int? width = null, Diagramma.Rendering.CellCharset? charset = null, Diagramma.Layout.TextLayoutOptions? layout = null) -> string!
 ~override Diagramma.Mermaid.FlowchartArrow.Equals(object obj) -> bool
 ~override Diagramma.Mermaid.FlowchartArrow.ToString() -> string
 ~override Diagramma.Mermaid.MermaidLabel.Equals(object obj) -> bool
@@ -4396,16 +4408,6 @@ Diagramma.Rendering.TextScene.ToText() -> string!
 Diagramma.Rendering.TextScene.ToText(Diagramma.Rendering.CellCharset charset) -> string!
 Diagramma.Rendering.TextScene.Width.get -> int
 Diagramma.Rendering.TextScene.Rasterize(Diagramma.Rendering.RgbaRaster! target, Diagramma.Rendering.RasterOptions? options = null) -> void
-static Diagramma.Mermaid.MermaidDiagram.ToPng(string! source, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null) -> byte[]!
-static Diagramma.Mermaid.MermaidDiagram.ToSvg(string! source, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null) -> string!
-static Diagramma.Mermaid.MermaidDiagram.ToTerminal(string! source, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Imaging.ImageProtocol protocol = Diagramma.Imaging.ImageProtocol.Sixel, Diagramma.Layout.PixelLayoutOptions? layout = null) -> string!
-static Diagramma.Mermaid.MermaidDiagram.Arrange(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.PixelLayoutOptions? options = null) -> Diagramma.Rendering.PixelScene?
-static Diagramma.Mermaid.MermaidDiagram.Arrange(string! source, Diagramma.Layout.PixelLayoutOptions? options = null) -> Diagramma.Rendering.PixelScene!
-static Diagramma.Mermaid.MermaidDiagram.ArrangeText(Diagramma.Mermaid.Syntax.MermaidDocument! document, Diagramma.Layout.TextLayoutOptions? options = null) -> Diagramma.Rendering.TextScene?
-static Diagramma.Mermaid.MermaidDiagram.ArrangeText(string! source, Diagramma.Layout.TextLayoutOptions? options = null) -> Diagramma.Rendering.TextScene!
-static Diagramma.Mermaid.MermaidDiagram.ToText(string! source, int? width = null, Diagramma.Rendering.CellCharset? charset = null, Diagramma.Layout.TextLayoutOptions? layout = null) -> string!
-static Diagramma.Mermaid.MermaidDiagram.TryArrange(string! source, out Diagramma.Rendering.PixelScene? scene, Diagramma.Layout.PixelLayoutOptions? options = null) -> bool
-static Diagramma.Mermaid.MermaidDiagram.TryArrangeText(string! source, out Diagramma.Rendering.TextScene? scene, Diagramma.Layout.TextLayoutOptions? options = null) -> bool
 Diagramma.Layout.PixelLayoutOptions.Now.get -> System.DateTime?
 Diagramma.Layout.PixelLayoutOptions.Now.init -> void
 Diagramma.Layout.TextLayoutOptions

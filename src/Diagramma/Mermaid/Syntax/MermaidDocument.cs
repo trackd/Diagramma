@@ -180,7 +180,7 @@ public sealed partial class MermaidDocument : IDisposable {
     /// <summary>Offset of the diagram header: the first statement after the front matter, directives, comments and accessibility statements.</summary>
     internal int BodyStart { get; set; }
 
-    /// <summary>The parser that produced this document; its scene lowering is what <see cref="MermaidDiagram.ArrangeText(string, Layout.TextLayoutOptions?)"/> uses.</summary>
+    /// <summary>The parser that produced this document; its scene lowering is what <see cref="MermaidDiagram.ArrangeText(string, Layout.TextLayoutOptions?, CancellationToken)"/> uses.</summary>
     internal IDiagramParser? Parser { get; set; }
 
     /// <summary>

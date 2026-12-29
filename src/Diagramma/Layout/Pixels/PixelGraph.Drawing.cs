@@ -333,6 +333,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
 
     /// <summary>The edges, each with its part, its label's area and its end labels placed.</summary>
     private void DrawEdges(ref DrawState state) {
+        WorkWatch.Check();
         PixelSceneBuilder scene = state.Scene;
         Vector2 shift = state.Shift;
         bool keep = state.Keep;
@@ -870,6 +871,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
 
     /// <summary>Whether no line of the graph runs through a group's title round <paramref name="at"/>, in the graph's own places.</summary>
     private bool HeaderClear(int group, Vector2 at, Vector2 labelSize) {
+        WorkWatch.Check();
         Vector2 reach = (labelSize / 2) + new Vector2(_widestPadding);
         RouteIndex.Found near = Titles.Near(at - reach, at + reach);
         for (int n = 0; n < near.Count; n++) {

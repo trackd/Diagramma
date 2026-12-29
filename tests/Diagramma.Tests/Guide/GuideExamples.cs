@@ -243,6 +243,16 @@ public sealed class GuideExamples : IDisposable {
     }
 
     [Fact]
+    public void WriteIntoABuffer() {
+        // example: WriteIntoABuffer
+        var output = new ArrayBufferWriter<byte>();
+        MermaidDiagram.WriteSvg("flowchart LR\nA --> B", output);
+        Console.WriteLine(output.WrittenCount > 0);
+        // end
+        OnPage("output-formats.md");
+    }
+
+    [Fact]
     public void WriteALargerPng() {
         // example: WriteALargerPng
         PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
@@ -691,6 +701,21 @@ public sealed class GuideExamples : IDisposable {
         }
         catch (MermaidException error) {
             Console.WriteLine($"{error.Code}: {error.ShortMessage}");
+        }
+        // end
+        OnPage("limits-and-security.md");
+    }
+
+    [Fact]
+    public void StopADrawing() {
+        // example: StopADrawing
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        try {
+            string svg = MermaidDiagram.ToSvg("flowchart LR\nA --> B", cancellationToken: stop.Token);
+            Console.WriteLine("drawn");
+        }
+        catch (OperationCanceledException) {
+            Console.WriteLine("stopped");
         }
         // end
         OnPage("limits-and-security.md");

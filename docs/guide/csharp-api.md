@@ -188,4 +188,5 @@ The references come from the diagram's text. If you didn't write that text, chec
 - Several threads may draw one `PixelScene` at the same time, each with its own `ImageRenderer`. Only `MarkPart` and `MarkAt`
   change a scene: call them while no other thread uses it.
 - `MermaidDiagram`'s own methods can be called from any thread.
+- A `CancellationToken`, the last argument of every call that lays out or draws, [stops the call](limits-and-security.md#stop-a-drawing-yourself).
 - The library works with trimming and Native AOT.

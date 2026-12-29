@@ -31,6 +31,27 @@ File.WriteAllText("cart.svg", new ImageRenderer().RenderSvg(scene, options));
 | `DisableInteractions` | leaves out links and tooltips |
 | `RelativeLinksOnly` | keeps only links to the same site |
 
+To write an SVG without a string in between, give `MermaidDiagram.WriteSvg` a buffer of your own. It writes UTF-8, and nothing
+at all when the diagram has a mistake:
+
+```csharp
+using System.Buffers;
+using Diagramma.Mermaid;
+
+var output = new ArrayBufferWriter<byte>();
+MermaidDiagram.WriteSvg("flowchart LR\nA --> B", output);
+Console.WriteLine(output.WrittenCount > 0);
+```
+
+It prints:
+
+```text
+True
+```
+
+`WritePng` does the same for a PNG. The buffer can be a web response too. In ASP.NET, pass `Response.BodyWriter`, and
+`HttpContext.RequestAborted` as the `cancellationToken`.
+
 - The text in an SVG is real text. You can select it, and it is drawn with the fonts of the computer that shows it.
 - An SVG holds no scripts. Links are kept only if they are web, mail or relative addresses.
 

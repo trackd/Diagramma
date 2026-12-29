@@ -506,6 +506,7 @@ internal static partial class GraphLayout {
     /// grid's placement, for a drawing too wide to place by <see cref="Ordering.Place"/>.
     /// </summary>
     private static void Centred(List<Node> nodes, List<Edge> edges, int ranks, ReadOnlySpan<int> sequence, ReadOnlySpan<int> rankStart, Span<int> place, Span<int> near, Span<int> work, out int widest) {
+        WorkWatch.Check();
         int n = nodes.Count, e = edges.Count;
         int lowest = int.MaxValue, highest = int.MinValue;
         near.Fill(int.MinValue);
@@ -717,6 +718,7 @@ internal static partial class GraphLayout {
     /// and 2 × node + 1), and the tallest comes back.
     /// </summary>
     private static bool Sized(List<Node> nodes, List<Edge> edges, int[] degrees, int[] incoming, bool horizontal, bool loops, Span<int> boxes, out int nodeHeight) {
+        WorkWatch.Check();
         Span<int> columnWidths = stackalloc int[TableColumns];
         nodeHeight = 3;
         for (int index = 0; index < nodes.Count; index++) {

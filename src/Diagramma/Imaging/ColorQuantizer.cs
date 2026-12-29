@@ -26,6 +26,7 @@ internal sealed class ColorQuantizer {
     /// alpha below 128 is transparent and the rest is opaque. The result is this quantizer's raster, overwritten next call.
     /// </summary>
     public Raster Quantize(RgbaRaster source, int matte = -1) {
+        Layout.WorkWatch.Check();
         ArgumentNullException.ThrowIfNull(source);
         if (matte is < -1 or > 0xffffff)
             throw new ArgumentOutOfRangeException(nameof(matte));

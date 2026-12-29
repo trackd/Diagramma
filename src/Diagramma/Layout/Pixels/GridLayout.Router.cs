@@ -311,6 +311,7 @@ internal sealed partial class GridLayout {
 
     /// <summary>Routes <paramref name="p"/>, again when it has a route: false when the search ran out of budget.</summary>
     private bool RoutePlan(Plan p) {
+        WorkWatch.Check();
         End source = EndOf(p, true), target = EndOf(p, false);
         switch (Find(p, source, target, _path)) {
             case Found.None:
