@@ -75,12 +75,13 @@ internal sealed partial class ChartView {
     private readonly List<PixelText> _acrossTexts = [], _upTexts = [];
     private PixelText? _above, _below;
     private int _every = 1, _upEvery = 1;
-    private float _titleTop, _footer, _end;
+    private float _titleTop, _footer, _end, _canvasWidth;
     private ChartAxisParts _layoutAcrossHidden, _layoutUpHidden;
     private bool _layoutLegend;
 
     /// <summary>Places the plot. False when a given size leaves it too little room and there is something to give up.</summary>
     private bool Layout(in ChartOptions options, bool axes, bool legend, bool title) {
+        _canvasWidth = options.Width;
         PixelChart chart = _chart;
         if (_xyLook is not null) {
             _x.SetOuterPadding(0);
@@ -131,7 +132,8 @@ internal sealed partial class ChartView {
             up.Ticks(upCount, _upTicks, _chart.Options.Culture);
             across.Ticks(acrossCount, _acrossTicks, _chart.Options.Culture);
         }
-        float wrapUp = (horizontal && categories) || rows > 0 ? chart.Em(10) : float.PositiveInfinity;
+        float widestLabel = _xyLook is not null ? float.PositiveInfinity : options.Width > 0 ? MathF.Min(chart.Em(10), options.Width * 0.4f) : chart.Em(10);
+        float wrapUp = _xyLook is null ? widestLabel : (horizontal && categories) || rows > 0 ? chart.Em(10) : float.PositiveInfinity;
         WrapAll(_upTicks, _upTexts, wrapUp, (upHidden & ChartAxisParts.Labels) == 0, upType.LabelFontSize);
         if (_xyLook is not null && axes && !string.IsNullOrEmpty(upTitle)) {
             LabelFont font = AxisTitleFont(upType.TitleFontSize);
@@ -161,7 +163,7 @@ internal sealed partial class ChartView {
             _left += _above.Size.Y + (2 * (upType.TitlePadding ?? 5));
         float widest = 0;
         foreach ((_, string label) in _acrossTicks)
-            widest = MathF.Max(widest, AxisLabelFont(acrossType.LabelFontSize).Measure(label));
+            widest = MathF.Max(widest, MathF.Min(widestLabel, AxisLabelFont(acrossType.LabelFontSize).Measure(label)));
         _end = _xyLook is not null || !axes || across.IsCategory ? 0 : widest / 2;
         _right = options.Width > 0 ? (_xyLook is not null && axes ? options.Width : MathF.Floor(options.Width - margin - _end))
             : _left + MathF.Ceiling(horizontal || !categories ? chart.Em(36) : Math.Clamp(points * (MathF.Min(widest, chart.Em(8)) + gap), chart.Em(36), chart.Em(150)));
@@ -180,9 +182,23 @@ internal sealed partial class ChartView {
         if (plotWidth < MinimumPlot && options.Width > 0 && (axes || legend || title))
             return false;
         float slot = horizontal || !categories || AcrossRotation != 0 ? float.PositiveInfinity : MathF.Max(chart.Em(1), (plotWidth / points) - 4);
+        if (_xyLook is null) {
+            // A slot too narrow for a word gets it whole, up to eight letters' room, and every second or third label goes.
+            float word = 0;
+            foreach ((_, string label) in _acrossTicks)
+                word = MathF.Max(word, WidestWord(label, chart.Font));
+            slot = MathF.Min(widestLabel, MathF.Max(slot, MathF.Min(word, chart.Em(4))));
+        }
         WrapAll(_acrossTicks, _acrossTexts, slot, (acrossHidden & ChartAxisParts.Labels) == 0, acrossType.LabelFontSize);
         _every = 1;
-        if (_acrossTexts.Count > 1) {
+        if (_xyLook is null) {
+            int every = PickLabels(true);
+            if (every > 1 && across.IsCategory) {
+                WrapAll(_acrossTicks, _acrossTexts, MathF.Min(widestLabel, MathF.Max(slot, (plotWidth / points * every) - gap)), true, null);
+                PickLabels(true);
+            }
+        }
+        else if (_acrossTexts.Count > 1) {
             // Labels that still do not fit are thinned out.
             float most = AcrossLabelSize.X;
             // Turned labels are parallel lines: they clear each other once the step between them, measured across the
@@ -239,7 +255,7 @@ internal sealed partial class ChartView {
         _layoutUpHidden = upHidden;
         float under = (acrossTop ? 0 : acrossSpace) + (_layoutLegend && !side ? legendHeight : 0);
         _bottom = options.Height > 0 ? (_xyLook is not null && axes ? options.Height - under : MathF.Floor(options.Height - margin - under))
-            : _top + MathF.Ceiling(horizontal ? MathF.Max(chart.Em(18), (_x.IsCategory ? _x.Slots : categories ? points : 0) * chart.Line * 1.4f) : rows > 0 ? Math.Clamp(rows * chart.Line * 1.4f, chart.Em(6), chart.Em(60)) : chart.Em(22));
+            : _top + MathF.Ceiling(horizontal ? MathF.Max(chart.Em(18), (_x.IsCategory ? _x.Slots : categories ? points : 0) * RowHeight()) : rows > 0 ? Math.Clamp(rows * RowHeight(), chart.Em(6), chart.Em(60)) : chart.Em(22));
         if (_bottom - _top < MinimumPlot && options.Height > 0 && (axes || legend || title))
             return false;
         _right = MathF.Max(_right, _left + 1);
@@ -269,7 +285,14 @@ internal sealed partial class ChartView {
             _y.SetOuterPadding(yPad / yLength);
         }
         _upEvery = 1;
-        if (_model.ThinTicks && !up.IsCategory) {
+        if (_xyLook is null) {
+            if (up.IsCategory && _upTexts.Count > 0) {
+                // The names of rows keep the lines their row holds.
+                WrapAll(_upTicks, _upTexts, MathF.Max(1, labels), true, null, Math.Clamp((int)((_bottom - _top) / up.Slots / chart.Line), 1, MostLines));
+            }
+            PickLabels(false);
+        }
+        else if (!up.IsCategory) {
             for (int i = 1; i < _upTexts.Count; i++) {
                 float distance = (float)Math.Abs(up.Fraction(_upTicks[i].Value) - up.Fraction(_upTicks[i - 1].Value)) * (_bottom - _top);
                 float needed = (_upTexts[i].Size.Y + _upTexts[i - 1].Size.Y) / 2;
@@ -277,13 +300,85 @@ internal sealed partial class ChartView {
                     _upEvery = Math.Max(_upEvery, (int)MathF.Min(_upTexts.Count, MathF.Ceiling((needed + chart.Em(0.125f)) / distance)));
             }
         }
-        if (_model.ThinTicks && options.Height > 0
+        if (_xyLook is not null && options.Height > 0
             && TickOverlap(false) > 0.01f && (axes || legend || title))
             return false;
         return true;
     }
 
+    private const int MostLines = 3;
+    /// <summary>Whether each tick of the axis has its label, in a chart of the host's.</summary>
+    private readonly List<bool> _acrossShown = [], _upShown = [];
+    private readonly List<(float At, float Half, float Tick, int Index)> _placed = [];
+
+    /// <summary>The height of a row whose name is on the vertical axis.</summary>
+    private float RowHeight() => MathF.Max(_chart.Line * 1.4f, _xyLook is null ? Largest(_upTexts).Y + (_chart.Line * 0.4f) : 0);
+
+    /// <summary>
+    /// Chooses the tick labels that clear each other: every one, every second and so on where the ticks are even, and else
+    /// each that clears the one before it. Returns the step.
+    /// </summary>
+    private int PickLabels(bool across) {
+        (List<bool> shown, List<PixelText> texts) = across ? (_acrossShown, _acrossTexts) : (_upShown, _upTexts);
+        List<(double Value, string Label)> ticks = across ? _acrossTicks : _upTicks;
+        AxisScale scale = across == _horizontal ? _y : _x;
+        float length = across ? _right - _left : _bottom - _top, gap = across ? _chart.Em(0.4f) : 0, largest = 0;
+        shown.Clear();
+        _placed.Clear();
+        bool sorted = true;
+        for (int i = 0; i < texts.Count; i++) {
+            shown.Add(false);
+            double at = scale.Fraction(ticks[i].Value);
+            if (!(at is >= -1e-9 and <= 1 + 1e-9))
+                continue;
+            float half = (across ? texts[i].Size.X : texts[i].Size.Y) / 2;
+            float tick = (float)at * length, place = across ? AcrossMiddle(i, _left + tick) : tick;
+            sorted &= _placed.Count == 0 || place >= _placed[^1].At;
+            largest = MathF.Max(largest, half * 2);
+            _placed.Add((place, half, tick, i));
+        }
+        if (_placed.Count == 0)
+            return 1;
+        if (!sorted)
+            _placed.Sort(static (a, b) => a.At.CompareTo(b.At));
+        int every = 1;
+        if (scale.IsCategory)
+            every = Math.Max(1, (int)MathF.Ceiling(((largest + gap) * scale.Slots / length) - 0.01f));
+        else if (_placed.Count > 2) {
+            float step = (_placed[^1].Tick - _placed[0].Tick) / (_placed.Count - 1);
+            bool even = step > 0;
+            for (int i = 1; even && i < _placed.Count; i++)
+                even = MathF.Abs(_placed[i].Tick - _placed[i - 1].Tick - step) < 1;
+            if (even)
+                every = Math.Max(1, (int)MathF.Ceiling(((largest + gap) / step) - 0.01f));
+        }
+        float end = float.NegativeInfinity;
+        for (int i = 0; i < _placed.Count; i += every) {
+            (float at, float half, _, int index) = _placed[i];
+            if (at - half < end - 0.01f)
+                continue;
+            shown[index] = true;
+            end = at + half + gap;
+        }
+        return every;
+    }
+
+    /// <summary>The middle of a label under the plot: one at an end moves in as far as the canvas asks.</summary>
+    private float AcrossMiddle(int index, float x) {
+        float margin = _chart.Margin, reach = RotatedSize(_acrossTexts[index].Size, AcrossRotation).X / 2;
+        AxisScale across = _horizontal ? _y : _x;
+        // End labels of a numeric axis sit at the plot's corners, inside the drawing.
+        float middle = across.IsCategory ? x : Math.Clamp(x, MathF.Min(_left, margin + reach), _right + margin + _end);
+        if (_xyLook is null)
+            middle = MathF.Max(middle, _left - _chart.Em(0.4f) + reach); // clear of the lowest label beside the plot
+        if (_canvasWidth > 0)
+            middle = MathF.Min(middle, _canvasWidth - reach); // the canvas keeps its size, so a long last label moves in
+        return MathF.Max(middle, reach);
+    }
+
     private bool UpLabelVisible(int index) {
+        if (_xyLook is null)
+            return _upShown[index];
         if (_upEvery == 1 || index == 0 || index == _upTexts.Count - 1)
             return true;
         if (index % _upEvery != 0)
@@ -317,7 +412,7 @@ internal sealed partial class ChartView {
         }
     }
 
-    private void WrapAll(List<(double Value, string Label)> ticks, List<PixelText> texts, float width, bool visible = true, float? fontSize = null) {
+    private void WrapAll(List<(double Value, string Label)> ticks, List<PixelText> texts, float width, bool visible = true, float? fontSize = null, int lines = MostLines) {
         texts.Clear();
         if (!visible)
             return;
@@ -325,8 +420,39 @@ internal sealed partial class ChartView {
         foreach ((_, string label) in ticks) {
             float line = font.LineHeight;
             texts.Add(_xyLook is not null ? _chart.WrapBounded(label, font, width, lineHeight: line)
-                : _chart.Wrap(label, font, width, lineHeight: line));
+                : FitLabel(label, font, width, lines));
         }
+    }
+
+    private readonly Dictionary<(string Text, float Width, int Lines, float Size), PixelText> _shortened = [];
+
+    /// <summary>A label in a width and so many lines: wrapped, a long word broken, and what is over cut off with an ellipsis.</summary>
+    private PixelText FitLabel(string label, LabelFont font, float width, int lines) {
+        PixelText text = _chart.Wrap(label, font, width, lineHeight: font.LineHeight);
+        if (text.Size.X <= width && text.Lines.Count <= lines)
+            return text;
+        var key = (label, width, lines, font.Size);
+        if (_shortened.TryGetValue(key, out PixelText? known))
+            return known;
+        if (_shortened.Count >= 1000)
+            _shortened.Clear();
+        text = _chart.WrapBounded(label, font, width);
+        for (int low = 0, high = label.Length; text.Lines.Count > lines;) {
+            // The longest beginning that fits with its ellipsis.
+            int middle = (low + high + 1) / 2;
+            int end = middle > 0 && char.IsHighSurrogate(label[middle - 1]) ? middle - 1 : middle;
+            PixelText cut = _chart.WrapBounded(string.Concat(label.AsSpan(0, end).TrimEnd(), "\u2026"), font, width);
+            if (low == high) {
+                text = cut;
+                break;
+            }
+            if (cut.Lines.Count <= lines)
+                low = middle;
+            else
+                high = middle - 1;
+        }
+        _shortened.Add(key, text);
+        return text;
     }
 
     private PixelText AxisTitle(string title, float? authored, float width, bool bold) => _xyLook is not null
@@ -420,7 +546,7 @@ internal sealed partial class ChartView {
             if (!series.Shown || string.IsNullOrEmpty(series.Source.Name) || series.Kind == ChartKind.BoxPlot)
                 continue;
             float available = MathF.Max(1, width - (font.Size * 2));
-            PixelText text = _xyLook is not null ? _chart.WrapBounded(series.Source.Name, font, available) : _chart.Wrap(series.Source.Name, font, available);
+            PixelText text = _xyLook is not null ? _chart.WrapBounded(series.Source.Name, font, available) : FitLabel(series.Source.Name, font, available, MostLines);
             float needs = text.Size.X + (font.Size * 1.3f);
             if (!any) {
                 y += padding;
@@ -501,17 +627,15 @@ internal sealed partial class ChartView {
             double at = up.Fraction(_upTicks[i].Value);
             if (!(at is >= -1e-9 and <= 1 + 1e-9))
                 continue;
-            if (!UpLabelVisible(i))
+            bool labelled = (_xyLook is null && _upTexts.Count == 0) || UpLabelVisible(i);
+            if (!labelled && _xyLook is not null)
                 continue;
             float y = horizontal && !ReverseHorizontalX ? Between.Lerp(_top, _bottom, (float)at) : Between.Lerp(_bottom, _top, (float)at);
             if (upTickSpace > 0 && upTickWidth > 0)
                 chart.Scene.StrokeLine(new(_left - upLineSpace - upTickSpace, y), new(_left - upLineSpace, y), upTick, upTickWidth);
             if (_xyLook is null && !horizontal && (upHidden & ChartAxisParts.Ticks) == 0 && upTickWidth > 0)
                 chart.Scene.StrokeLine(new(_left, y), new(_right, y), PixelChart.Quiet, upTickWidth);
-            if ((upHidden & ChartAxisParts.Labels) != 0)
-                continue;
-            // Names of rows lower than a line are thinned out.
-            if (rows > 0 && i % Math.Max(1, (int)MathF.Ceiling(Largest(_upTexts).Y / ((_bottom - _top) / rows) - 0.01f)) != 0)
+            if ((upHidden & ChartAxisParts.Labels) != 0 || !labelled)
                 continue;
             TickText(_upTexts[i], _left - upLineSpace - upTickSpace - (upType.LabelPadding ?? (_xyLook is not null ? 5 : gap)), y - (_upTexts[i].Size.Y / 2), GeometryAnchor.End, upLabel);
         }
@@ -527,21 +651,25 @@ internal sealed partial class ChartView {
             }
             if (_xyLook is null && (horizontal || !categories) && (acrossHidden & ChartAxisParts.Ticks) == 0 && acrossTickWidth > 0)
                 chart.Scene.StrokeLine(new(x, _top), new(x, _bottom), PixelChart.Quiet, acrossTickWidth);
-            if ((acrossHidden & ChartAxisParts.Labels) != 0 || i % _every != 0)
+            if ((acrossHidden & ChartAxisParts.Labels) != 0 || (_xyLook is null ? !_acrossShown[i] : i % _every != 0))
                 continue;
-            float reach = RotatedSize(_acrossTexts[i].Size, AcrossRotation).X / 2;
-            // End labels of a numeric axis sit at the plot's corners, inside the drawing.
-            float middle = across.IsCategory ? x : Math.Clamp(x, MathF.Min(_left, margin + reach), _right + margin + _end);
+            float reach = RotatedSize(_acrossTexts[i].Size, AcrossRotation).X / 2, middle = AcrossMiddle(i, x);
             float labelTop = acrossTop ? _top - acrossLineSpace - acrossTickSpace - (acrossType.LabelPadding ?? 5) - _acrossTexts[i].Size.Y
                 : _bottom + acrossLineSpace + acrossTickSpace + (acrossType.LabelPadding ?? (_xyLook is not null ? 5 : gap / 2));
-            if (_xyLook is not null && options.Width > 0)
-                middle = MathF.Min(middle, options.Width - reach); // the canvas keeps its size, so a long last label moves in
-            TickText(_acrossTexts[i], MathF.Max(middle, reach), labelTop, GeometryAnchor.Middle, acrossLabel, AcrossRotation);
+            TickText(_acrossTexts[i], middle, labelTop, GeometryAnchor.Middle, acrossLabel, AcrossRotation);
             end = MathF.Max(end, middle + reach - _right);
         }
         Series();
-        int valueLabels = BarValueLabels();
-        Notes();
+        // A host's captions are placed first and its values where room is left; Mermaid's points stand clear of its values.
+        int firstLabel = chart.Labels.Count, valueLabels = 0;
+        if (_xyLook is null)
+            Notes();
+        if (_model.ValueLabels != ValueLabels.None)
+            valueLabels = BarValueLabels();
+        else if (_model.ShowValues && !_shaped)
+            valueLabels = SeriesValues(firstLabel);
+        if (_xyLook is not null)
+            Notes();
         chart.Scene.MarksAt = chart.Scene.Count;
         if (axes) {
             if ((upHidden & ChartAxisParts.Line) == 0 && upAxisWidth > 0)
@@ -895,16 +1023,14 @@ internal sealed partial class ChartView {
                 continue;
             Vector2 a = threshold.OnX ? PlaceAt(at, 0) : PlaceAt(0, at), b = threshold.OnX ? PlaceAt(at, 1) : PlaceAt(1, at);
             _chart.Scene.StrokePolyline([a, b], threshold.Color ?? ink, 1.2f, true);
-            if (!string.IsNullOrEmpty(threshold.Label) && _bottom - _top > _chart.Line * 2 && _chart.Width(threshold.Label) + 8 < _right - _left) {
-                bool level = MathF.Abs(a.Y - b.Y) < 0.5f;
-                float width = _chart.Width(threshold.Label);
-                // Above a level line at its end, or beside an upright one at its top; kept inside the plot.
-                float x = level ? _right - width - 4 : a.X + 4 + width > _right ? a.X - 4 - width : a.X + 4;
-                float y = level ? (a.Y - _chart.Line < _top ? a.Y + (_chart.Line / 2) : a.Y - (_chart.Line / 2)) : _top + (_chart.Line / 2);
-                _chart.Text(threshold.Label, MathF.Max(0, x), y, color: threshold.Color ?? ink);
-            }
         }
-        List<(Vector2 Min, Vector2 Max)>? pointLabels = null;
+        _captions.Clear();
+        // The lines are drawn first, so no caption has one through its backing.
+        for (int i = 0; i < _model.Thresholds.Count; i++) {
+            ChartThreshold threshold = _model.Thresholds[i];
+            if (!string.IsNullOrEmpty(threshold.Label) && (threshold.OnX ? _x : _y).Fraction(threshold.Value) is >= 0 and <= 1)
+                ThresholdCaption(threshold, ink);
+        }
         Buffer16<Vector2> placementBuffer = default;
         Span<Vector2> placements = placementBuffer[..16];
         for (int i = 0; i < _model.Annotations.Count; i++) {
@@ -912,101 +1038,135 @@ internal sealed partial class ChartView {
             Vector2 at = Place(note.X, note.Y);
             if (!double.IsFinite(_x.Fraction(note.X)) || !double.IsFinite(_y.Fraction(note.Y)) || !Inside(at))
                 continue;
-            float wrapWidth = _model.PlaceNotes ? MathF.Min(_chart.Em(12), MathF.Max(1, _right - _left - 8)) : _chart.Em(12);
-            // A word longer than a line is broken in a point's label: whole it would find no place, or be wider than the plot.
-            PixelText text = _model.PlaceNotes ? _chart.WrapBounded(note.Text, _chart.Font, wrapWidth) : _chart.Wrap(note.Text, wrapWidth);
+            // A word longer than a line is broken: whole it would find no place, or be wider than the plot.
+            PixelText text = _chart.WrapBounded(note.Text, _chart.Font, MathF.Min(_chart.Em(12), MathF.Max(1, _right - _left - 8)));
             float y = at.Y - text.Size.Y - 2 < _top ? at.Y + 2 : at.Y - text.Size.Y - 2, reach = text.Size.X / 2;
             // One wider than the plot is centred on it.
             float center = reach * 2 > _right - _left ? (_left + _right) / 2 : Math.Clamp(at.X, _left + reach, _right - reach);
-            if (_model.PlaceNotes) {
-                y += y > at.Y ? 2 : -2;
-                placements[0] = new(center - reach, y);
-                placements[1] = new(center - reach, at.Y + 4);
-                placements[2] = new(at.X - text.Size.X - 4, at.Y - text.Size.Y / 2);
-                placements[3] = new(at.X + 4, at.Y - text.Size.Y / 2);
-                float after = Math.Clamp(at.X + 4, _left, MathF.Max(_left, _right - text.Size.X));
-                float before = Math.Clamp(at.X - text.Size.X - 4, _left, MathF.Max(_left, _right - text.Size.X));
-                placements[4] = new(after, at.Y - text.Size.Y - 4);
-                placements[5] = new(before, at.Y - text.Size.Y - 4);
-                placements[6] = new(after, at.Y + 4);
-                placements[7] = new(before, at.Y + 4);
-                int count = 8;
-                if (BarSpan(at, out Vector2 barMin, out Vector2 barMax)) {
-                    // Beside the bars that share the point's place, then past their ends where those are near.
-                    float level = Math.Clamp(at.Y - text.Size.Y / 2, _top, MathF.Max(_top, _bottom - text.Size.Y));
-                    placements[count++] = new(barMax.X + 4, level);
-                    placements[count++] = new(barMin.X - text.Size.X - 4, level);
-                    if (_horizontal) {
-                        placements[count++] = new(at.X + 4, barMax.Y + 2);
-                        placements[count++] = new(at.X + 4, barMin.Y - text.Size.Y - 2);
-                    }
-                    else {
-                        float line = text.Size.Y + 4;
-                        for (int row = 1; row <= 2; row++) {
-                            if (at.Y - barMin.Y <= line * 4)
-                                placements[count++] = new(center - reach, barMin.Y - (row * line));
-                            if (barMax.Y - at.Y <= line * 4)
-                                placements[count++] = new(center - reach, barMax.Y + 4 + ((row - 1) * line));
-                        }
+            y += y > at.Y ? 2 : -2;
+            placements[0] = new(center - reach, y);
+            placements[1] = new(center - reach, at.Y + 4);
+            placements[2] = new(at.X - text.Size.X - 4, at.Y - text.Size.Y / 2);
+            placements[3] = new(at.X + 4, at.Y - text.Size.Y / 2);
+            float after = Math.Clamp(at.X + 4, _left, MathF.Max(_left, _right - text.Size.X));
+            float before = Math.Clamp(at.X - text.Size.X - 4, _left, MathF.Max(_left, _right - text.Size.X));
+            placements[4] = new(after, at.Y - text.Size.Y - 4);
+            placements[5] = new(before, at.Y - text.Size.Y - 4);
+            placements[6] = new(after, at.Y + 4);
+            placements[7] = new(before, at.Y + 4);
+            int count = 8;
+            if (BarSpan(at, out Vector2 barMin, out Vector2 barMax)) {
+                // Beside the bars that share the point's place, then past their ends where those are near.
+                float level = Math.Clamp(at.Y - text.Size.Y / 2, _top, MathF.Max(_top, _bottom - text.Size.Y));
+                placements[count++] = new(barMax.X + 4, level);
+                placements[count++] = new(barMin.X - text.Size.X - 4, level);
+                if (_horizontal) {
+                    placements[count++] = new(at.X + 4, barMax.Y + 2);
+                    placements[count++] = new(at.X + 4, barMin.Y - text.Size.Y - 2);
+                }
+                else {
+                    float line = text.Size.Y + 4;
+                    for (int row = 1; row <= 2; row++) {
+                        if (at.Y - barMin.Y <= line * 4)
+                            placements[count++] = new(center - reach, barMin.Y - (row * line));
+                        if (barMax.Y - at.Y <= line * 4)
+                            placements[count++] = new(center - reach, barMax.Y + 4 + ((row - 1) * line));
                     }
                 }
-                bool placed = false;
-                // First a place clear of the bars, or whole in one; else one by the point on the edge of a bar.
-                for (int pass = 0; pass < 2 && !placed; pass++) {
-                    foreach (Vector2 candidate in placements[..(pass == 0 ? count : 8)]) {
-                        if (!PointCaptionFits(candidate, text.Size, pointLabels) || pass == 0 && CaptionBar(candidate, candidate + text.Size, out bool whole) is not null && !whole)
-                            continue;
-                        center = candidate.X + reach;
-                        y = candidate.Y;
-                        placed = true;
-                        break;
-                    }
-                }
-                for (int row = 2; !placed && row <= 16; row++) {
-                    float offset = row * (text.Size.Y + 4);
-                    if (at.Y - offset < _top && at.Y + offset + text.Size.Y > _bottom)
-                        break;
-                    for (int side = 0; side < 2; side++) {
-                        Vector2 candidate = new(center - reach, at.Y + (side == 0 ? -offset : offset));
-                        if (!PointCaptionFits(candidate, text.Size, pointLabels))
-                            continue;
-                        y = candidate.Y;
-                        placed = true;
-                        break;
-                    }
-                }
-                if (!placed) {
-                    (OmittedNotes ??= []).Add(i);
-                    continue;
-                }
-                (pointLabels ??= []).Add((new(center - reach, y), new(center + reach, y + text.Size.Y)));
             }
+            bool placed = false, backed = false;
+            // First a place clear of the bars, or whole in one; else one by the point on the edge of a bar.
+            for (int pass = 0; pass < 2 && !placed; pass++) {
+                foreach (Vector2 candidate in placements[..(pass == 0 ? count : 8)]) {
+                    if (!PointCaptionFits(candidate, text.Size) || pass == 0 && CaptionBar(candidate, candidate + text.Size, out bool whole) is not null && !whole)
+                        continue;
+                    center = candidate.X + reach;
+                    y = candidate.Y;
+                    placed = true;
+                    break;
+                }
+            }
+            for (int row = 2; !placed && row <= 16; row++) {
+                float offset = row * (text.Size.Y + 4);
+                if (at.Y - offset < _top && at.Y + offset + text.Size.Y > _bottom)
+                    break;
+                for (int side = 0; side < 2; side++) {
+                    Vector2 candidate = new(center - reach, at.Y + (side == 0 ? -offset : offset));
+                    if (!PointCaptionFits(candidate, text.Size))
+                        continue;
+                    y = candidate.Y;
+                    placed = true;
+                    break;
+                }
+            }
+            // A host's note stands on a line rather than nowhere.
+            if (_xyLook is null)
+                foreach (Vector2 candidate in placements[..(placed ? 0 : count)]) {
+                    if (!PointCaptionFits(candidate, text.Size, lines: false))
+                        continue;
+                    (center, y, placed, backed) = (candidate.X + reach, candidate.Y, true, true);
+                    break;
+                }
+            if (!placed) {
+                (OmittedNotes ??= []).Add(i);
+                continue;
+            }
+            _captions.Add((new(center - reach, y), new(center + reach, y + text.Size.Y)));
             Vector2 corner = new(center - reach, y);
-            int captionInk = note.Color ?? ink;
-            if (_model.PlaceNotes && CaptionBar(corner, corner + text.Size, out bool within) is int fill) {
-                // No ink reads on a bar and beside it: there the caption stands on the page's colour.
-                if (!within && _chart.Options.Theme is { } page)
-                    _chart.Fill(corner.X - 1, corner.Y, text.Size.X + 2, text.Size.Y, page.XyChartBackground ?? page.Background, radius: 2);
-                else if (note.Color is null)
-                    // The theme's text colour stays from 3:1 on, the least the render checks take for text.
-                    captionInk = _chart.Options.Theme is null ? InkOn(fill, null) : PixelChart.ReadableOn(ink, fill, 3);
-            }
-            _chart.Block(text, center, y, GeometryAnchor.Middle, captionInk);
+            Caption(text, corner, note.Color, ink, backed);
             if (_model.Parts is { } parts)
                 _chart.Scene.Area(parts.Notes[i], new(center - reach, y), new(center + reach, y + text.Size.Y));
         }
     }
 
-    private bool PointCaptionFits(Vector2 min, Vector2 size, List<(Vector2 Min, Vector2 Max)>? previous) {
+    /// <summary>Where captions stand, those of thresholds before those of points.</summary>
+    private readonly List<(Vector2 Min, Vector2 Max)> _captions = [];
+
+    /// <summary>Writes a caption, on the page's colour where no ink reads on all that is behind it.</summary>
+    private void Caption(PixelText text, Vector2 corner, int? color, int ink, bool backed) {
+        int captionInk = color ?? ink;
+        int? fill = CaptionBar(corner, corner + text.Size, out bool within);
+        if (backed || fill is not null) {
+            if ((backed || !within) && _chart.Options.Theme is { } page)
+                _chart.Fill(corner.X - 1, corner.Y, text.Size.X + 2, text.Size.Y, page.XyChartBackground ?? page.Background, radius: 2);
+            else if (color is null && fill is { } bar)
+                // The theme's text colour stays from 3:1 on, the least the render checks take for text.
+                captionInk = _chart.Options.Theme is null ? InkOn(bar, null) : PixelChart.ReadableOn(ink, bar, 3);
+        }
+        _chart.Block(text, corner.X + (text.Size.X / 2), corner.Y, GeometryAnchor.Middle, captionInk);
+    }
+
+    /// <summary>Above or below a level line, from its end inward, or beside an upright one, from its top down.</summary>
+    private void ThresholdCaption(ChartThreshold threshold, int ink) {
+        double fraction = (threshold.OnX ? _x : _y).Fraction(threshold.Value);
+        Vector2 line = threshold.OnX ? PlaceAt(fraction, 0) : PlaceAt(0, fraction);
+        bool level = threshold.OnX == _horizontal;
+        PixelText text = FitLabel(threshold.Label!, _chart.Font, MathF.Max(1, MathF.Min(_chart.Em(16), _right - _left - 8)), 1);
+        Vector2 size = text.Size, step = level ? new(-MathF.Max(size.X / 2, 8), 0) : new(0, size.Y);
+        // Clear of bars and lines, then of lines, then of other captions alone.
+        for (int pass = 0; pass < 3; pass++) {
+            for (int side = 0; side < 2; side++) {
+                Vector2 corner = level ? new(_right - size.X - 4, side == 0 ? line.Y - size.Y - 1 : line.Y + 2) : new(side == 0 ? line.X + 4 : line.X - size.X - 4, _top);
+                for (int i = 0; i < 64 && corner.X >= _left && corner.Y + size.Y <= _bottom; i++, corner += step) {
+                    if (!PointCaptionFits(corner, size, lines: pass < 2) || (pass == 0 && CaptionBar(corner, corner + size, out _) is not null))
+                        continue;
+                    _captions.Add((corner, corner + size));
+                    Caption(text, corner, threshold.Color, ink, pass == 2);
+                    return;
+                }
+            }
+        }
+    }
+
+    private bool PointCaptionFits(Vector2 min, Vector2 size, bool lines = true) {
         Vector2 max = min + size;
         if (min.X < _left || max.X > _right || min.Y < _top || max.Y > _bottom)
             return false;
-        if (previous is not null)
-            foreach (var occupied in previous)
-                if (min.X < occupied.Max.X + 2 && max.X > occupied.Min.X - 2 &&
-                    min.Y < occupied.Max.Y + 2 && max.Y > occupied.Min.Y - 2)
-                    return false;
-        return !AnnotationMeetsLine(min, max);
+        foreach (var occupied in _captions)
+            if (min.X < occupied.Max.X + 2 && max.X > occupied.Min.X - 2 &&
+                min.Y < occupied.Max.Y + 2 && max.Y > occupied.Min.Y - 2)
+                return false;
+        return !lines || !AnnotationMeetsLine(min, max);
     }
 
     /// <summary>What the bars at a point's place on the category axis cover together; false where there is none.</summary>
@@ -1014,7 +1174,7 @@ internal sealed partial class ChartView {
         (min, max) = (new(float.PositiveInfinity), new(float.NegativeInfinity));
         float along = _horizontal ? at.Y : at.X;
         foreach (Plotted series in _series) {
-            if (!series.Shown || series.Kind != ChartKind.Bars)
+            if (!series.Shown || series.Kind is not (ChartKind.Bars or ChartKind.Waterfall or ChartKind.Histogram))
                 continue;
             for (int i = 0; i < series.Count; i++) {
                 var bar = Bar(series, i);
@@ -1031,52 +1191,55 @@ internal sealed partial class ChartView {
         whole = false;
         for (int s = _series.Length - 1; s >= 0; s--) {
             Plotted series = _series[s];
-            if (!series.Shown || series.Kind != ChartKind.Bars)
+            if (!series.Shown || series.Kind is not (ChartKind.Bars or ChartKind.Waterfall or ChartKind.Histogram))
                 continue;
             for (int i = 0; i < series.Count; i++) {
                 var bar = Bar(series, i);
                 if (min.X >= bar.Max.X || max.X <= bar.Min.X || min.Y >= bar.Max.Y || max.Y <= bar.Min.Y)
                     continue;
                 whole = min.X >= bar.Min.X && max.X <= bar.Max.X && min.Y >= bar.Min.Y && max.Y <= bar.Max.Y;
-                return series.Color;
+                return series.Kind == ChartKind.Waterfall ? WaterfallColor(series, i) : series.Color;
             }
         }
         return null;
     }
 
     private bool AnnotationMeetsLine(Vector2 min, Vector2 max) {
-        foreach (var series in _series) {
-            if (!series.Shown || series.Kind != ChartKind.Line)
+        Vector2 gap = new(2);
+        foreach (Plotted series in _series)
+            if (series.Shown && LineTouches(series, min - gap, max + gap))
+                return true;
+        return ThresholdTouches(min, max);
+    }
+
+    /// <summary>Whether a threshold's line runs through a rectangle; its own caption stands a pixel from it.</summary>
+    private bool ThresholdTouches(Vector2 min, Vector2 max) {
+        for (int i = 0; i < _model.Thresholds.Count; i++) {
+            ChartThreshold threshold = _model.Thresholds[i];
+            double at = (threshold.OnX ? _x : _y).Fraction(threshold.Value);
+            if (!(at is >= 0 and <= 1))
                 continue;
-            for (int i = 1; i < series.Count; i++) {
-                Vector2 a = Place(series.X[i - 1], series.Y[i - 1]);
-                Vector2 b = Place(series.X[i], series.Y[i]);
-                if (!float.IsFinite(a.X) || !float.IsFinite(a.Y) || !float.IsFinite(b.X) || !float.IsFinite(b.Y))
-                    continue;
-                float near = 0;
-                float far = 1;
-                bool meets = true;
-                for (int axis = 0; axis < 2; axis++) {
-                    float origin = axis == 0 ? a.X : a.Y;
-                    float delta = axis == 0 ? b.X - a.X : b.Y - a.Y;
-                    float low = (axis == 0 ? min.X : min.Y) - 2;
-                    float high = (axis == 0 ? max.X : max.Y) + 2;
-                    if (delta == 0) {
-                        if (origin < low || origin > high)
-                            meets = false;
-                    }
-                    else {
-                        float first = (low - origin) / delta;
-                        float last = (high - origin) / delta;
-                        near = MathF.Max(near, MathF.Min(first, last));
-                        far = MathF.Min(far, MathF.Max(first, last));
-                        if (near > far)
-                            meets = false;
-                    }
-                }
-                if (meets)
+            Vector2 line = threshold.OnX ? PlaceAt(at, 0) : PlaceAt(0, at);
+            if (threshold.OnX == _horizontal ? line.Y > min.Y && line.Y < max.Y : line.X > min.X && line.X < max.X)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Whether a series' line runs through a rectangle.</summary>
+    private bool LineTouches(Plotted series, Vector2 min, Vector2 max) {
+        if (series.Kind is not (ChartKind.Line or ChartKind.Area or ChartKind.Step))
+            return false;
+        for (int i = 1; i < series.Count; i++) {
+            Vector2 a = Point(series, i - 1), b = Point(series, i);
+            if (series.Kind == ChartKind.Step) {
+                Vector2 turn = _horizontal ? new(a.X, b.Y) : new(b.X, a.Y);
+                if (LineTouchesValue(a, turn, min, max))
                     return true;
+                a = turn;
             }
+            if (LineTouchesValue(a, b, min, max))
+                return true;
         }
         return false;
     }

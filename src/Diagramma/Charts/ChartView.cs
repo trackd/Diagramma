@@ -103,7 +103,7 @@ internal sealed partial class ChartView {
     private readonly PieLook _pieLook;
     private readonly RadarLook _radarLook;
 
-    /// <summary>The annotations that found no free place, by index, when <see cref="ChartModel.PlaceNotes"/> is set; null when all did.</summary>
+    /// <summary>The annotations that found no free place, by index; null or empty when all did.</summary>
     internal List<int>? OmittedNotes { get; private set; }
 
     private ChartView(ChartModel model, PixelChart chart) {
@@ -139,6 +139,8 @@ internal sealed partial class ChartView {
 
     /// <summary>The drawing, for <c>ImageRenderer</c> and <c>SvgEncoder</c>.</summary>
     public PixelScene Scene { get; private set; } = null!;
+    /// <summary>The texts of the drawing, and its size.</summary>
+    internal (IReadOnlyList<GeometryLabel> Labels, Vector2 Size) Texts => (_chart.Labels, _chart.Size);
     /// <summary>The model it was arranged from.</summary>
     public ChartModel Model => _model;
     /// <summary>The plot's corners, in pixels at scale 1.</summary>

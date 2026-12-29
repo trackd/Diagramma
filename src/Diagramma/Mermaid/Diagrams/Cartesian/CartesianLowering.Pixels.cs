@@ -23,8 +23,6 @@ internal static partial class CartesianLowering {
             },
             Parts = new(),
             ReversibleAxes = true,
-            ThinTicks = true,
-            PlaceNotes = true,
             ValueLabels = visibility.ShowDataLabels is not true ? ValueLabels.None : visibility.OutsideDataLabels is true ? ValueLabels.Outside : ValueLabels.Inside,
             ShowLegend = visibility.ShowLegend ?? true
         };

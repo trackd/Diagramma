@@ -8,8 +8,6 @@ internal sealed partial class ChartView {
     private const float ValueLabelGap = 4;
 
     private int BarValueLabels() {
-        if (_model.ValueLabels == ValueLabels.None)
-            return 0;
         // Mermaid 13's sizing: each bar fits its own size (FittedValueSize); the labels share the smallest of them, leaving
         // out the stubs (under 8 px on a bar thick enough for 8 px) unless every bar is one, capped at the value axis font.
         // A bar whose own size is under the shared one puts its label outside.
@@ -81,6 +79,57 @@ internal sealed partial class ChartView {
         return printed;
     }
 
+    /// <summary>The values of a host's chart beside their bars and points, each where it stands clear; returns how many.</summary>
+    private int SeriesValues(int firstLabel) {
+        LabelFont font = _chart.Font with { Size = MathF.Max(1, MathF.Floor(_chart.Font.Size * 0.86f)) };
+        float height = font.LineHeight, length = _horizontal ? _bottom - _top : _right - _left, away = _chart.Em(0.22f);
+        int printed = 0, text = _chart.Options.Theme?.Text ?? PixelScene.Foreground;
+        Buffer32<char> bufferStorage = default;
+        Span<char> buffer = bufferStorage;
+        for (int s = 0; s < _series.Length; s++) {
+            Plotted series = _series[s];
+            bool bars = series.Kind is ChartKind.Bars or ChartKind.Waterfall or ChartKind.Histogram;
+            // Values closer than half a letter would only be a few by chance.
+            if (!series.Shown || IsBoxes || series.Count * font.Size * 0.5f > length)
+                continue;
+            for (int i = 0; i < series.Count; i++) {
+                double value = series.Y[i];
+                if (!double.IsFinite(value) || !value.TryFormat(buffer, out int written, "G6", DisplayCulture.OrInvariant(_chart.Options.Culture)))
+                    continue;
+                Vector2 at = bars ? default : Point(series, i);
+                if (!float.IsFinite(at.X + at.Y) || (!bars && !Inside(at)))
+                    continue;
+                (Vector2 Min, Vector2 Max) bar = bars ? Bar(series, i) : (at - new Vector2(away), at + new Vector2(away));
+                Vector2 extent = new(font.Measure(buffer[..written]), font.Size); // digits have nothing below their line
+                bool forward = series.Kind == ChartKind.Waterfall ? value >= 0 : _y.Fraction(value) >= Baseline;
+                int fill = series.Kind == ChartKind.Waterfall ? WaterfallColor(series, i) : series.Color;
+                for (int choice = 0; choice < (bars ? 3 : 6); choice++) {
+                    // Bars on each other have their values inside; a point has its value on either side, never on it.
+                    bool inside = bars && (choice == 2 || (choice == 0) == _stacked);
+                    ValuePlacement placement = choice == 2 ? ValuePlacement.Center : inside ? ValuePlacement.InsideTip : ValuePlacement.OutsideTip;
+                    if (bars && _stacked && !inside)
+                        continue;
+                    Vector2 center;
+                    if (bars)
+                        center = ValuePosition(bar, extent, forward, placement);
+                    else {
+                        // Above and below, then both a little to the right and to the left; inside the plot's sides.
+                        float aside = choice < 2 ? 0 : (choice < 4 ? 1 : -1) * ((extent.X / 2) + 2);
+                        center = at + new Vector2(aside, (choice % 2 == 0 ? -1 : 1) * (away + 3 + (extent.Y / 2)));
+                        center.X = Math.Clamp(center.X, _left + (extent.X / 2), MathF.Max(_left + (extent.X / 2), _right - (extent.X / 2)));
+                    }
+                    if (!ValueFits(center, extent, bar, inside, s, firstLabel, i))
+                        continue;
+                    _chart.Put(value == 0 ? "0" : buffer[..written].ToString(), font, center.X, center.Y, extent.X,
+                        inside ? PixelChart.ReadableContrast(fill) : text, anchor: GeometryAnchor.Middle, lineHeight: height);
+                    printed++;
+                    break;
+                }
+            }
+        }
+        return printed;
+    }
+
     private enum ValuePlacement : byte { InsideTip, OutsideTip, Center, AfterSide, BeforeSide }
 
     private bool ValueText(double value, Span<char> buffer, out int length) {
@@ -143,7 +192,7 @@ internal sealed partial class ChartView {
         return center;
     }
 
-    private bool ValueFits(Vector2 center, Vector2 size, (Vector2 Min, Vector2 Max) bar, bool inside, int series, int firstLabel) {
+    private bool ValueFits(Vector2 center, Vector2 size, (Vector2 Min, Vector2 Max) bar, bool inside, int series, int firstLabel, int index = -1) {
         Vector2 min = center - size / 2, max = center + size / 2;
         if (min.X < _left || min.Y < _top || max.X > _right || max.Y > _bottom)
             return false;
@@ -155,23 +204,24 @@ internal sealed partial class ChartView {
             if (Overlaps(min - gap, max + gap, new(label.Left, label.Y - label.LineHeight / 2), new(label.Left + label.Width, label.Y + label.LineHeight / 2)))
                 return false;
         }
-        for (int s = series + 1; s < _series.Length; s++) {
+        // Mermaid's bars of one place cover each other, the last on top; a host's (index >= 0) stand beside each other.
+        for (int s = index >= 0 ? 0 : series + 1; s < _series.Length; s++) {
             Plotted later = _series[s];
-            if (!later.Shown || later.Kind != ChartKind.Bars)
+            if (!later.Shown || later.Kind is not (ChartKind.Bars or ChartKind.Waterfall or ChartKind.Histogram))
                 continue;
             for (int i = 0; i < later.Count; i++) {
+                if (s == series && i == index)
+                    continue;
                 var other = Bar(later, i);
                 if (other.Max.X > other.Min.X && other.Max.Y > other.Min.Y && Overlaps(min, max, other.Min, other.Max))
                     return false;
             }
         }
-        foreach (Plotted line in _series) {
-            if (!line.Shown || line.Kind != ChartKind.Line)
-                continue;
-            for (int i = 1; i < line.Count; i++)
-                if (LineTouchesValue(Point(line, i - 1), Point(line, i), min - gap, max + gap))
-                    return false;
-        }
+        foreach (Plotted line in _series)
+            if (line.Shown && LineTouches(line, min - gap, max + gap))
+                return false;
+        if (ThresholdTouches(min, max))
+            return false;
         return true;
     }
 

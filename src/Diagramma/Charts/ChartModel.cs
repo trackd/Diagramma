@@ -161,10 +161,6 @@ internal sealed class ChartModel {
     internal ChartSourceParts? Parts { get; init; }
     /// <summary>Lets an axis whose minimum is above its maximum run backwards.</summary>
     internal bool ReversibleAxes { get; init; }
-    /// <summary>Leaves out the tick labels that would stand too close to others.</summary>
-    internal bool ThinTicks { get; init; }
-    /// <summary>Looks for a free place for each annotation, and leaves out one that has none (<see cref="ChartView.OmittedNotes"/>).</summary>
-    internal bool PlaceNotes { get; init; }
     /// <summary>Where bars have their values.</summary>
     internal ValueLabels ValueLabels { get; init; }
     /// <summary>The heading.</summary>
@@ -195,7 +191,7 @@ internal sealed class ChartModel {
     public int? Rings { get; set; }
     /// <summary>Draws a radar's rings from spoke to spoke instead of round.</summary>
     public bool PolygonRings { get; set; }
-    /// <summary>Adds the values to the legend of a pie, gauge or radial bars, and to the cells of a heatmap or Marimekko chart.</summary>
+    /// <summary>Adds the values to the legend of a pie, gauge or radial bars, to the cells of a heatmap or Marimekko chart, and beside bars and points where they fit.</summary>
     public bool ShowValues { get; set; }
     /// <summary>Lines across the plot.</summary>
     public IList<ChartThreshold> Thresholds { get; } = [];

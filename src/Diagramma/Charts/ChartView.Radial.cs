@@ -499,6 +499,11 @@ internal sealed partial class ChartView {
     /// <summary>A direction, by how much of a turn it is clockwise from the top.</summary>
     private static Vector2 Turn(double part) => RingOutline.Turn(part);
 
+    private bool SpokeNamesMeet(int a, int b) {
+        Vector2 apart = Vector2.Abs(Label(a, _radius) - Label(b, _radius)), room = (_spokeTexts[a].Size + _spokeTexts[b].Size) / 2;
+        return apart.X < room.X && apart.Y < room.Y;
+    }
+
     /// <summary>Far enough out that the whole label clears the circle.</summary>
     private Vector2 Label(int spoke, float radius) {
         Vector2 direction = Direction(spoke);
@@ -936,6 +941,7 @@ internal sealed partial class ChartView {
                 _chart.Scene.FillPolygon(CollectionsMarshal.AsSpan(_run), ringFill);
             _chart.Scene.StrokePolygon(CollectionsMarshal.AsSpan(_run), _model.Look is RadarLook ? new RgbaColor(graticule) : PixelChart.Quiet, ringWidth);
         }
+        int named = -1;
         for (int i = 0; i < _spokes; i++) {
             Vector2 tip = _center + (Direction(i) * _radius * (_radarLook.AxisScaleFactor ?? 1));
             if (_modernRadar)
@@ -967,6 +973,10 @@ internal sealed partial class ChartView {
                 }
                 continue;
             }
+            // A name that would stand on the one before it, or on the first, is left out.
+            if (named >= 0 && (SpokeNamesMeet(i, named) || SpokeNamesMeet(i, 0)))
+                continue;
+            named = i;
             Vector2 text = _center + Label(i, _radius);
             _chart.Block(_spokeTexts[i], text.X, text.Y - (_spokeTexts[i].Size.Y / 2), GeometryAnchor.Middle);
         }
