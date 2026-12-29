@@ -87,6 +87,18 @@ Describe 'Edit-Diagram' {
         ($sequence | Edit-Diagram -Connect a -To b -Label 'before' -After -1 | Get-DiagramElement -Link).Label | Should -Be @('before', 'one', 'two')
     }
 
+    It 'changes values, by their names in any letters' {
+        $pie = "pie`n'a' : 1`n'b' : 2"
+        (($pie | Edit-Diagram -Element b -Value @{ value = 7.5 } | Get-DiagramElement).Values.Text) | Should -Be @('1', '7.5')
+        $gantt = "gantt`ndateFormat YYYY-MM-DD`nsection S`nBuild :a, 2026-01-05, 3d"
+        $new = $gantt | Edit-Diagram -Element Build -Value @{ Start = [datetime] '2026-02-01'; Length = [timespan] '5.00:00' }
+        $new.Source | Should -Match 'Build :a, 2026-02-01, 5d'
+        ($gantt | Edit-Diagram -Element Build -Value @{ Length = '1w' }).Source | Should -Match '2026-01-05, 1w'
+        Get-ThrownId { $pie | Edit-Diagram -Element a -Value @{ Valu = 7 } -ErrorAction Stop } | Should -Be 'UnknownValueKey'
+        Get-ThrownId { $pie | Edit-Diagram -Element a -Value @{ Value = 'x' } -ErrorAction Stop } | Should -Be 'NotEdited'
+        Get-ThrownId { $flow | Edit-Diagram -Element A -Value @{ Value = 7 } -ErrorAction Stop } | Should -Be 'NoValues'
+    }
+
     It 'adds behind an element and moves it' {
         $pie = "pie`n'a' : 3`n'b' : 1"
         $new = $pie | Edit-Diagram -Add 'new' -Behind a

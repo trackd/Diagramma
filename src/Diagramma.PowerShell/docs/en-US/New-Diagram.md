@@ -4,7 +4,7 @@ external help file: Diagramma.PowerShell.dll-Help.xml
 HelpUri: https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md
 Locale: en-US
 Module Name: Diagramma
-ms.date: 12-29-2026
+ms.date: 12-30-2026
 PlatyPS schema version: 2024-05-01
 title: New-Diagram
 ---
@@ -13,7 +13,7 @@ title: New-Diagram
 
 ## SYNOPSIS
 
-Makes a diagram of objects, files, processes or .NET types.
+Makes a diagram of objects, types, files or processes.
 
 ## SYNTAX
 
@@ -49,9 +49,15 @@ This cmdlet has no aliases.
 
 ## DESCRIPTION
 
-There are three ways. Objects of a known kind need nothing more: files and folders become a tree view, processes a flowchart of which started which, and .NET types a class diagram.
+Without parameters, objects and types become a class diagram of their properties, with lines to what those hold. Files and folders become a tree view, and processes a flowchart of which started which.
 
-For all other objects, say the type and which properties hold the names, links and values. If you name none, properties that are called Name, Label, From, To, Value, Group, Start and Finish are used. This works for the types that are lists of things; the others say that they need -Process.
+With -Type Entity, objects and types become an entity relationship diagram. With -Type TreeView, Mindmap or Json you see the values of the objects.
+
+For a class diagram, an object of your own class is drawn like the class. One of .NET shows the properties that PowerShell shows of it, and -Member * shows all. Objects made in PowerShell, hashtables, imported JSON and CSV, and objects from Import-Clixml or another computer show the types of their values: a ? marks what some of them do not have.
+
+To show values, their properties are read. That runs the code behind a property, also a script property. Methods are never called. A class diagram reads only what the type does not say. In a tree, (circle) marks an object that holds itself, (deeper) what is below -Depth, and (error) a property that could not be read; -Verbose says why.
+
+The other types draw a row for each object. Say which properties hold the names, links and values, or use properties that are called Name, Label, From, To, Value, Group, Start and Finish. If objects say themselves what they belong to, a flowchart has these lines without a parameter: ServicesDependedOn, RequiredModules, and ParentId or ParentProcessId where another object has that Id. -Verbose says which was used. Types that are no list of things say that they need -Process.
 
 With -Process you write to the diagram yourself: $diagram is the builder of the library for that type, and $_ is the object. Without objects from the pipeline, the script block runs once. Variables are shared between -Begin, -Process and -End, and are gone afterwards.
 
@@ -86,7 +92,33 @@ Get-Item -Path . | New-Diagram -Type Treemap -Depth 2 | Export-Diagram -Path ./s
 
 Draws boxes as large as the files are.
 
-### Example 4: Draw .NET types
+### Example 4: See what a command outputs
+
+```powershell
+Get-Service | New-Diagram -Member * | Show-Diagram -As Text
+```
+
+Draws one class for all services, with all properties and their types.
+
+### Example 5: See what is in a JSON file
+
+```powershell
+'{ "shop": "Main street", "orders": [ { "id": 1, "paid": true }, { "id": 2 } ] }' | ConvertFrom-Json | New-Diagram -Type TreeView | Show-Diagram -As Text
+```
+
+Leave -Type out to see the types of the properties in place of the values.
+
+### Example 6: Draw your classes
+
+```powershell
+class Owner { [string] $Name; [Pet[]] $Pets }
+class Pet { [string] $Name; [Owner] $Owner }
+[Owner] | New-Diagram -Type Entity | Show-Diagram -As Text
+```
+
+Owner leads to Pet, so both are drawn, with a line between them.
+
+### Example 7: Draw .NET types
 
 ```powershell
 [System.IO.FileInfo], [System.IO.DirectoryInfo], [System.IO.FileSystemInfo] | New-Diagram -Member *Name*, Exists
@@ -94,7 +126,7 @@ Draws boxes as large as the files are.
 
 Shows how the types belong together, with some of their members.
 
-### Example 5: Write a sequence yourself
+### Example 8: Write a sequence yourself
 
 ```powershell
 New-Diagram -Type Sequence -Process {
@@ -131,7 +163,7 @@ HelpMessage: ''
 
 ### -Depth
 
-How many levels of the folders to read. Without it, a single folder is read 3 levels deep, and of several objects only they are shown.
+How many levels to go down. In folders it is 3 without this parameter, and 0 for several files. In the values of a tree or JSON it is 5. Types lead to the types that they hold, are based on or implement: without -Depth to all but those of .NET, with it as many steps as you say, those of .NET too, and with 0 only the types themselves are drawn.
 
 ```yaml
 Type: System.Int32
@@ -194,7 +226,7 @@ HelpMessage: ''
 
 ### -Finish
 
-When a task ends: a date, or a time span for how long it takes. Give a property's name or a script block in which $_ is the object.
+When a task ends: a date, or a time span for how long it takes. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object
@@ -215,7 +247,7 @@ HelpMessage: ''
 
 ### -First
 
-How many objects to draw at most. Without it, 200 for files, processes and types, and no limit for other objects.
+How many objects to draw at most. Without it, 200 files, processes, classes or objects with their values, and no limit for rows.
 
 ```yaml
 Type: System.Int32
@@ -257,7 +289,7 @@ HelpMessage: ''
 
 ### -From
 
-The element that a link starts at. Without it, that is the object itself, by its name. Give a property's name or a script block in which $_ is the object.
+The element that a link starts at. Without it, that is the object itself, by its name. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object
@@ -278,7 +310,7 @@ HelpMessage: ''
 
 ### -Group
 
-The group, section or column to put it in; in a mindmap and a tree view, the name of the element above. Give a property's name or a script block in which $_ is the object.
+The group, section or column to put it in; in a mindmap and a tree view, the name of the element above. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object
@@ -320,7 +352,7 @@ HelpMessage: ''
 
 ### -Label
 
-The text on an element, or on the link if there is one; in a timeline what happened, in a tree view the description. Give a property's name or a script block in which $_ is the object.
+The text on an element, or on the link if there is one; in a timeline what happened, in a tree view the description. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object
@@ -341,7 +373,7 @@ HelpMessage: ''
 
 ### -Member
 
-The members of .NET types to show, by name. Wildcards are allowed.
+The members or properties to show, by name. Wildcards are allowed, and * shows all.
 
 ```yaml
 Type: System.String[]
@@ -362,7 +394,7 @@ HelpMessage: ''
 
 ### -Name
 
-What an element, slice, task or card is called. Give a property's name or a script block in which $_ is the object.
+What an element, slice, task or card is called. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object
@@ -425,7 +457,7 @@ HelpMessage: ''
 
 ### -Start
 
-When a task starts. Give a property's name or a script block in which $_ is the object.
+When a task starts. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object
@@ -467,7 +499,7 @@ HelpMessage: ''
 
 ### -To
 
-The element that a link ends at; several values make several links. Give a property's name or a script block in which $_ is the object.
+The element that a link ends at; several values make several links. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object
@@ -488,7 +520,7 @@ HelpMessage: ''
 
 ### -Type
 
-The type of diagram, such as Flowchart, Sequence, Pie or Gantt. Files can also be a Treemap of their sizes.
+The type of diagram, such as Flowchart, Sequence, Pie or Gantt. Files can also be a Treemap of their sizes. Without it, the objects decide.
 
 ```yaml
 Type: Diagramma.Mermaid.Syntax.DiagramType
@@ -509,7 +541,7 @@ HelpMessage: ''
 
 ### -Value
 
-The size of a slice, bar, box or flow: a number. Give a property's name or a script block in which $_ is the object.
+The size of a slice, bar, box or flow: a number. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object

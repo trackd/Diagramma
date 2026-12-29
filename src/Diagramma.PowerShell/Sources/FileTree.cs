@@ -4,14 +4,29 @@ namespace Diagramma.PowerShell;
 
 /// <summary>Files and folders as a tree or a treemap: those that were given, and what is in the folders down to a depth.</summary>
 internal sealed class FileTree {
-    private sealed class Entry(FileSystemInfo item, int level) {
-        internal FileSystemInfo Item { get; } = item;
+    /// <summary>A file or folder. One that was deserialized is on another computer or gone, so nothing is read for it.</summary>
+    internal readonly record struct FileItem(string FullName, bool IsFolder, long Length, FileSystemInfo? Live) {
+        internal static FileItem? From(PSObject item) {
+            if (item.BaseObject is FileSystemInfo live)
+                return new(live.FullName, live is DirectoryInfo, 0, live);
+            bool isFolder = ObjectReader.Is(item, "System.IO.DirectoryInfo");
+            if (!isFolder && !ObjectReader.Is(item, "System.IO.FileInfo") || item.Properties["FullName"]?.Value is not { } path || LanguagePrimitives.ConvertTo<string>(path) is not { Length: > 0 } full)
+                return null;
+            // A path of Windows is read elsewhere too.
+            if (!OperatingSystem.IsWindows() && full.Contains('\\', StringComparison.Ordinal) && !full.StartsWith('/'))
+                full = "/" + full.Replace('\\', '/');
+            return new(full, isFolder, item.Properties["Length"]?.Value is { } length && LanguagePrimitives.TryConvertTo(length, out long size) ? size : 0, null);
+        }
+    }
+
+    private sealed class Entry(FileItem item, int level) {
+        internal FileItem Item { get; } = item;
         internal int Level { get; } = level;
         internal List<Entry> Children { get; } = [];
-        internal string Name { get; set; } = item.Name;
-        internal bool IsFolder => Item is DirectoryInfo;
+        internal string Name { get; set; } = Path.GetFileName(PathOf(item)) is { Length: > 0 } name ? name : item.FullName;
+        internal bool IsFolder => Item.IsFolder;
         // A link to a folder is shown and never followed, so there is no way round in a circle.
-        internal bool IsOpen => IsFolder && Item.LinkTarget is null;
+        internal bool IsOpen => Item.Live is DirectoryInfo { LinkTarget: null };
     }
 
     private static readonly StringComparer s_paths = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
@@ -26,12 +41,12 @@ internal sealed class FileTree {
     /// <summary>How many links to folders were not followed.</summary>
     internal int Links { get; private set; }
 
-    internal FileTree(IReadOnlyList<FileSystemInfo> items, int depth, int first, bool isHiddenShown, Action<FileSystemInfo, Exception> fail, CancellationToken stop) {
+    internal FileTree(IReadOnlyList<FileItem> items, int depth, int first, bool isHiddenShown, Action<FileSystemInfo, Exception> fail, CancellationToken stop) {
         _stop = stop;
         _options = new EnumerationOptions { IgnoreInaccessible = false, AttributesToSkip = isHiddenShown ? 0 : FileAttributes.Hidden | FileAttributes.System };
         var known = new Dictionary<string, Entry>(s_paths);
         var queue = new Queue<Entry>();
-        foreach (FileSystemInfo item in items) {
+        foreach (FileItem item in items) {
             string path = PathOf(item);
             if (known.ContainsKey(path))
                 continue;
@@ -58,10 +73,12 @@ internal sealed class FileTree {
             if (!folder.IsFolder || folder.Level >= depth)
                 continue;
             if (!folder.IsOpen) {
-                Links++;
+                if (folder.Item.Live is not null)
+                    Links++;
                 continue;
             }
-            foreach (FileSystemInfo item in Read(folder, fail)) {
+            foreach (FileSystemInfo found in Read(folder, fail)) {
+                var item = new FileItem(found.FullName, found is DirectoryInfo, 0, found);
                 string path = PathOf(item);
                 if (known.ContainsKey(path))
                     continue;
@@ -79,15 +96,15 @@ internal sealed class FileTree {
 
     private FileSystemInfo[] Read(Entry folder, Action<FileSystemInfo, Exception> fail) {
         try {
-            return [.. ((DirectoryInfo)folder.Item).EnumerateFileSystemInfos("*", _options).OrderBy(item => item is FileInfo).ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)];
+            return [.. ((DirectoryInfo)folder.Item.Live!).EnumerateFileSystemInfos("*", _options).OrderBy(item => item is FileInfo).ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)];
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Security.SecurityException) {
-            fail(folder.Item, exception);
+            fail(folder.Item.Live!, exception);
             return [];
         }
     }
 
-    private static string PathOf(FileSystemInfo item) => Path.TrimEndingDirectorySeparator(item.FullName);
+    private static string PathOf(FileItem item) => Path.TrimEndingDirectorySeparator(item.FullName);
 
     private static string Relative(string folder, string path) => Path.GetRelativePath(folder, path).Replace('\\', '/');
 
@@ -143,7 +160,7 @@ internal sealed class FileTree {
 
         void Draw(TreemapBuilder into, Entry entry) {
             if (entry.Children.Count == 0) {
-                into.Leaf(entry.Name, entry.Item is FileInfo file ? Length(file) : entry.IsOpen ? Total((DirectoryInfo)entry.Item) : 0);
+                into.Leaf(entry.Name, entry.Item.Live is FileInfo file ? Length(file) : entry.IsOpen ? Total((DirectoryInfo)entry.Item.Live!) : entry.Item.Length);
                 return;
             }
             TreemapBuilder folder = into.InGroup(entry.Name);

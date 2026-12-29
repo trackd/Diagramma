@@ -32,6 +32,227 @@ Describe 'New-Diagram of .NET types' {
     }
 }
 
+Describe 'New-Diagram of types and what they lead to' {
+    BeforeAll {
+        class Being { [int] $Id }
+        class Toy { [string] $Name; hidden [string] $Secret }
+        class Pet : Being { [string] $Name; [Owner] $Owner; [string] Speak() { return '' } }
+        class Owner { [string] $Name; [Pet[]] $Pets; [System.Collections.Generic.Dictionary[string, Toy]] $Toys; $Anything }
+    }
+
+    It 'follows lists, tables and base classes, but not into .NET' {
+        $made = [Owner] | New-Diagram
+        ($made | Get-DiagramElement).Id | Should -Be @('Owner', 'Pet', 'Toy', 'Being')
+        $made.Source | Should -Match 'Owner --> "#42;" Pet'
+        $made.Source | Should -Match 'Owner --> "#42;" Toy'
+        $made.Source | Should -Match 'Being <\|-- Pet'
+    }
+
+    It 'goes as far as -Depth says, into .NET too' {
+        ([Owner] | New-Diagram -Depth 0 | Get-DiagramElement).Id | Should -Be 'Owner'
+        ([Owner] | New-Diagram -Depth 1 | Get-DiagramElement).Id | Should -Be @('Owner', 'Pet', 'Toy')
+        ([System.IO.FileInfo] | New-Diagram | Get-DiagramElement) | Should -HaveCount 1
+        ([System.IO.FileInfo] | New-Diagram -Depth 1 | Get-DiagramElement).Id | Should -Contain 'DirectoryInfo'
+    }
+
+    It 'keeps the order of a class, and hides what is hidden' {
+        ([Owner] | New-Diagram).Source | Should -Match '(?s)\+Name.*\+Pets.*\+Toys.*\+Anything'
+        ([Toy] | New-Diagram).Source | Should -Not -Match 'Secret'
+        ([Toy] | New-Diagram -Force).Source | Should -Match 'Secret'
+    }
+
+    It 'makes tables with -Type Entity' {
+        $made = [Owner] | New-Diagram -Type Entity
+        $made.Source | Should -Match '"Owner" \|\|--o\{ "Pet" : "Pets"'
+        $made.Source | Should -Match '"Pet" \|o--\|\| "Being" : "is a"'
+        $made.Source | Should -Match 'int Id PK'
+        $made | Test-Diagram -Strict | Should -BeTrue
+    }
+
+    It 'draws an object as its class, with <Setting>' -ForEach @(
+        @{ Setting = @{} }, @{ Setting = @{ Type = 'Entity' } }, @{ Setting = @{ Depth = 0 } }, @{ Setting = @{ Depth = 1 } }, @{ Setting = @{ Force = $true } }
+        @{ Setting = @{ Member = 'N*', 'Pets' } }, @{ Setting = @{ Type = 'Entity'; Member = 'N*', 'Pets' } }
+    ) {
+        ([Owner]::new() | New-Diagram @Setting).Source | Should -BeExactly ([Owner] | New-Diagram @Setting).Source
+    }
+
+    It 'reads what a class declares without a type' {
+        $made = [Owner] @{ Anything = [Toy] @{ Name = 'ball' } }, [Owner] @{ Anything = 5 } | New-Diagram
+        $made.Source | Should -Match '\+Anything : Toy \| int'
+        ([Owner] @{ Anything = 5 } | New-Diagram).Source | Should -Match '\+Anything : int'
+    }
+
+    It 'says how many classes are left out' {
+        $said = @()
+        [Owner] | New-Diagram -First 2 -WarningVariable said -WarningAction SilentlyContinue | Get-DiagramElement | Should -HaveCount 2
+        "$said" | Should -Match '^2 more'
+        [Owner]::new() | New-Diagram -First 2 -WarningVariable said -WarningAction SilentlyContinue | Get-DiagramElement | Should -HaveCount 2
+        "$said" | Should -Match '^\d+ more'
+    }
+}
+
+Describe 'New-Diagram of how objects look' {
+    BeforeAll {
+        function Copy-Object {
+            param([Parameter(ValueFromPipeline)] $InputObject)
+            process { [System.Management.Automation.PSSerializer]::Deserialize([System.Management.Automation.PSSerializer]::Serialize($InputObject, 3)) }
+        }
+        $order = [pscustomobject] @{ Id = 7; Customer = @{ Name = 'Ann' }; Lines = @([pscustomobject] @{ Text = 'pen'; Price = 1.5 }, [pscustomobject] @{ Text = 'ink'; Price = 3; Note = 'blue' }); Tags = 'a', 'b'; Paid = $null }
+    }
+
+    It 'has a class for each thing that an object holds' {
+        $made = $order, [pscustomobject] @{ Id = 'x'; Paid = [datetime] '2026-01-02' } | New-Diagram
+        $made.Type | Should -Be 'Class'
+        ($made | Get-DiagramElement).Id | Should -Be @('Object', 'Customer', 'Lines')
+        foreach ($line in 'Id : int | string', 'Customer : Customer?', 'Lines : Lines[]?', 'Tags : string[]?', 'Paid : DateTime?', 'Price : double | int', 'Note : string?') {
+            $made.Source | Should -BeLike "*+$([WildcardPattern]::Escape($line))`n*"
+        }
+        $made.Source | Should -Match 'Object --> "#42;" Lines'
+        $made | Test-Diagram -Strict | Should -BeTrue
+    }
+
+    It 'takes a hashtable, JSON and CSV alike' {
+        $table = (@{ B = 1; a = 'x' } | New-Diagram).Source
+        $table | Should -Match '(?s)\+a : string.*\+B : int'
+        ([ordered] @{ a = 'x'; B = 1 } | New-Diagram).Source | Should -BeExactly $table
+        ([pscustomobject] @{ a = 'x'; B = 1 } | New-Diagram).Source | Should -BeExactly $table
+        ('{ "a": "x", "B": 1 }' | ConvertFrom-Json | New-Diagram).Source | Should -Be ($table -replace ': int', ': long')
+        ("a,B`nx,1" | ConvertFrom-Csv | New-Diagram).Source | Should -Be ($table -replace ': int', ': string')
+    }
+
+    It 'puts children in children into one class' {
+        $made = '[{"name":"a","children":[{"name":"b","children":[{"name":"c"}]}]}]' | ConvertFrom-Json | New-Diagram
+        $made | Get-DiagramElement | Should -HaveCount 2
+        $made.Source | Should -Match 'children --> "#42;" children'
+    }
+
+    It 'names a class by PSTypeName, and two of one name apart' {
+        $made = [pscustomobject] @{ PSTypeName = 'My.Lion'; Age = 4 }, [pscustomobject] @{ PSTypeName = 'Your.Lion'; Mane = $true } | New-Diagram
+        ($made | Get-DiagramElement).Label | Should -Be @('Lion', 'Your.Lion')
+    }
+
+    It 'shows of .NET objects what PowerShell shows, and all with -Member *' {
+        $made = Get-Command -Name Get-Item | New-Diagram
+        $made.Source | Should -Match '(?s)CmdletInfo.*\+CommandType : CommandTypes.*\+Name : string'
+        $made.Source | Should -Not -Match 'HelpFile'
+        (Get-Command -Name Get-Item | New-Diagram -Member *).Source | Should -Match 'HelpFile'
+    }
+
+    It 'draws deserialized objects as live ones' {
+        $process = Get-Process -Id $PID | Copy-Object
+        ($process | New-Diagram).Source | Should -Match "p$PID"
+        ($process | New-Diagram -Type Class).Source | Should -Match '(?s)class Process.*\+Id : int'
+        $files = Get-Item -LiteralPath $PSHOME, (Join-Path $PSHOME 'pwsh.dll') | Copy-Object | New-Diagram
+        $files.Type | Should -Be 'TreeView'
+        $files.Source | Should -Match '(?m)^  "pwsh\.dll"$'
+        ($order | Copy-Object | New-Diagram).Source | Should -BeExactly ($order | New-Diagram).Source
+    }
+
+    It 'reads nothing of a typed object, and calls no method' {
+        $script:read = 0
+        $thing = [System.Text.StringBuilder]::new() | Add-Member -MemberType ScriptProperty -Name Loud -Value { $script:read++; 1 } -PassThru |
+            Add-Member -MemberType ScriptMethod -Name Boom -Value { $script:read++ } -PassThru
+        ($thing | New-Diagram).Source | Should -Match '\+Loud : object'
+        $script:read | Should -Be 0
+    }
+
+    It 'ends with an object that holds itself, and with very many' {
+        $loop = [pscustomobject] @{ Name = 'a'; Next = $null }
+        $loop.Next = $loop
+        ($loop | New-Diagram).Source | Should -Match 'Next : (Object|Next)'
+        $deep = $null
+        foreach ($i in 1..300) { $deep = [pscustomobject] @{ "p$i" = $deep } }
+        $deep | New-Diagram -WarningAction SilentlyContinue | Test-Diagram | Should -BeTrue
+        1..5000 | ForEach-Object { [pscustomobject] @{ Id = $_ } } | New-Diagram | Get-DiagramElement | Should -HaveCount 1
+    }
+
+    It 'keeps names from anywhere as they are' {
+        $table = [ordered] @{}
+        foreach ($name in $hostileNames) { $table[$name] = [pscustomobject] @{ $name = $name } }
+        foreach ($type in 'Class', 'Entity', 'TreeView', 'Mindmap') {
+            $made = [pscustomobject] $table | New-Diagram -Type $type -Title 'T'
+            $made | Test-Diagram -Strict | Should -BeTrue
+            $svg = $made | Convert-Diagram Svg
+            $svg | Should -Not -Match '<script'
+            $svg | Should -Not -Match 'href='
+            $null = [xml] $svg
+        }
+    }
+
+    It 'says what to do with a text' {
+        $written = Get-WrittenError { [CmdletBinding()]param() 'a' | New-Diagram }
+        $written | Get-ErrorId | Should -Be 'NoType'
+        "$written" | Should -Match '-Type Flowchart'
+    }
+}
+
+Describe 'New-Diagram of values' {
+    It 'draws a tree, and a mindmap around the one object' {
+        $data = [pscustomobject] @{ Name = 'shop'; Open = $true; Day = [datetime] '2026-01-02'; Tags = 'a', 'b'; Empty = @(); Owner = [pscustomobject] @{ Name = 'Ann'; Age = 40 }; None = $null }
+        ($data | New-Diagram -Type TreeView).Source.Trim() -split "`n" | Should -Be @(
+            'treeView-beta', '"shop"', '  "Open: True"', '  "Day: 2026-01-02"', '  "Tags"', '    "a"', '    "b"', '  "Empty: (empty)"', '  "Owner"', '    "Name: Ann"', '    "Age: 40"', '  "None: null"')
+        ($data | New-Diagram -Type Mindmap).Source | Should -Match '(?m)^mindmap\nshop\n  Open: True'
+    }
+
+    It 'marks a circle, a depth and a property that throws, and goes on' {
+        $loop = [pscustomobject] @{ Name = 'a'; Next = $null; Far = [pscustomobject] @{ x = [pscustomobject] @{ y = 1 } } }
+        $loop.Next = $loop
+        $loop | Add-Member -MemberType ScriptProperty -Name Bad -Value { throw 'no' }
+        $made = $loop | New-Diagram -Type TreeView -Depth 2 -ErrorAction Stop
+        $made.Source | Should -Match 'Next: \(circle\)'
+        $made.Source | Should -Match '\(deeper\)'
+        $made.Source | Should -Match 'Bad: \(error\)'
+    }
+
+    It 'shows a part of a long list' {
+        ([pscustomobject] @{ L = 1..150 } | New-Diagram -Type TreeView).Source | Should -Match '\(50 more\)'
+        $many = foreach ($i in 1..300) { [pscustomobject] @{ Name = $i; L = 1..100 } }
+        ($many | New-Diagram -Type TreeView -First 300 -WarningAction SilentlyContinue).Source.Split("`n").Count | Should -BeLessThan 5010
+    }
+
+    It 'keeps rows if a parameter asks for them' {
+        ([pscustomobject] @{ N = 'a'; V = 1 } | New-Diagram -Type TreeView -Name N).Source.Trim() | Should -Be "treeView-beta`n`"a`""
+    }
+}
+
+Describe 'New-Diagram of what belongs together' {
+    It 'links Id and ParentId, also as texts, and says so' {
+        $rows = [pscustomobject] @{ Id = 1; Name = 'Root' }, [pscustomobject] @{ Id = 2; ParentId = '1'; Name = 'Left' }, [pscustomobject] @{ Id = 3; ParentId = 9; Name = 'Lost' }
+        $said = $rows | New-Diagram -Type Flowchart -Verbose 4>&1
+        "$($said | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] })" | Should -Match 'ParentId'
+        $made = $said | Where-Object { $_ -is [Diagramma.PowerShell.Diagram] }
+        ($made | Get-DiagramElement).Label | Should -Be @('Root', 'Left', 'Lost')
+        $made | Get-DiagramElement -Link | Should -HaveCount 1
+    }
+
+    It 'links what is required, by name' {
+        $made = [pscustomobject] @{ Name = 'A'; RequiredModules = 'B', @{ ModuleName = 'c'; ModuleVersion = '1.0' } }, [pscustomobject] @{ Name = 'C'; RequiredModules = @() } | New-Diagram -Type Flowchart
+        ($made | Get-DiagramElement -Link).To | Should -Be @('B', 'C')
+        $made | Get-DiagramElement | Should -HaveCount 3
+    }
+
+    It 'leaves it to -To if that is there' {
+        $made = [pscustomobject] @{ Id = 1; Name = 'a'; Other = 'b' }, [pscustomobject] @{ Id = 2; ParentId = 1; Name = 'b' } | New-Diagram -Type Flowchart -To Other
+        ($made | Get-DiagramElement -Link).To | Should -Be 'b'
+    }
+}
+
+Describe 'Calculated properties' {
+    It 'are taken with <_>' -ForEach @(
+        @{ Name = 'x'; Expression = { $_.V } }, @{ N = 'x'; E = 'V' }, @{ Label = 'x'; Expression = 'V' }, @{ L = 'x'; E = { $_.V } }
+    ) {
+        ([pscustomobject] @{ V = 'a'; Value = 1 } | New-Diagram -Type Pie -Name $_).Source | Should -Match '"a" : 1'
+    }
+
+    It 'name the series of a chart' {
+        ([pscustomobject] @{ Name = 'a'; V = 4 } | New-DiagramChart -Y @{ N = 'half'; E = { $_.V / 2 } }, V).Series.Name | Should -Be @('half', 'V')
+    }
+
+    It 'say which key is wrong' {
+        Get-ThrownId { 1 | New-Diagram -Type Pie -Name @{ N = 'x'; F = 'N2' } } | Should -Be 'InvalidProperty'
+    }
+}
+
 Describe 'New-Diagram of files' {
     BeforeAll {
         $root = Join-Path $TestDrive 'root'
@@ -309,6 +530,13 @@ Describe 'New-DiagramChart' {
         $timed = 0..3 | ForEach-Object { [pscustomobject] @{ T = ([datetime] '2026-01-01').AddDays($_); V = $_ } } | New-DiagramChart -X T -Y V
         $timed.Series[0].Kind | Should -Be 'Line'
         $timed | Convert-Diagram Svg | Should -BeLike '<svg*'
+    }
+
+    It 'finds the values itself, and says which' {
+        "$(Get-Item -LiteralPath (Join-Path $PSHOME 'pwsh.dll') | New-DiagramChart -Verbose 4>&1)" | Should -Match 'from Length'
+        "$(Get-Process -Id $PID | New-DiagramChart -Verbose 4>&1)" | Should -Match 'from WorkingSet64'
+        $said = [pscustomobject] @{ Name = 'a'; Id = 4; OrderId = 3; Size = 5 } | New-DiagramChart -Verbose 4>&1
+        "$said" | Should -Match 'from Size'
     }
 
     It 'makes a series of each -Y and of each group' {

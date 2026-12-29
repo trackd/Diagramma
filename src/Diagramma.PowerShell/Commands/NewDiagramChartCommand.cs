@@ -120,10 +120,37 @@ public sealed class NewDiagramChartCommand : DiagramCommand {
             Take(InputObject);
     }
 
+    /// <summary>The property to draw when nobody named one: what a process takes of the memory, or else the first number that is no key.</summary>
+    private string? Numeric(PSObject item) {
+        if (item.BaseObject is System.Diagnostics.Process || ObjectReader.Is(item, "System.Diagnostics.Process"))
+            return "WorkingSet64";
+        var reader = new ObjectReader((script, argument) => SessionState.InvokeCommand.InvokeScript(SessionState, ScriptBlock.Create(script), argument), null, isAll: false);
+        var every = new ObjectReader((_, _) => [], null, isAll: false);
+        foreach (ObjectMember member in reader.Members(item).Concat(every.Members(item))) {
+            string name = member.Name;
+            bool isKey = name.Equals("Id", StringComparison.OrdinalIgnoreCase) || name.EndsWith("Id", StringComparison.Ordinal) || name.EndsWith("ID", StringComparison.Ordinal);
+            if (!isKey && !name.Equals(_x.Asked, StringComparison.OrdinalIgnoreCase) && !name.Equals(_group.Asked, StringComparison.OrdinalIgnoreCase) && IsNumber(member))
+                return name;
+        }
+        return null;
+    }
+
+    private static bool IsNumber(ObjectMember member) {
+        Type? type = member.Property is null ? member.Read(out _) is { } value ? Records.Unwrap(value).GetType() : null
+            : LanguagePrimitives.TryConvertTo(member.Property.TypeNameOfValue, out Type said) ? said : null;
+        type = type is null ? null : Nullable.GetUnderlyingType(type) ?? type;
+        return type is { IsEnum: false } && System.Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.Decimal;
+    }
+
     private void Take(PSObject item) {
         if (_taken == First) {
             _leftOut++;
             return;
+        }
+        // The first object decides for all.
+        if (_taken == 0 && Y is null && !ObjectReader.IsPlain(item) && _y[0].Of(item) is null && !_y[0].IsFound && Numeric(item) is { } number) {
+            _y = [Selector.From(nameof(Y), number)];
+            WriteVerbose($"The values are from {number}. -Y takes another property.");
         }
         _taken++;
         try {
@@ -147,7 +174,7 @@ public sealed class NewDiagramChartCommand : DiagramCommand {
     // Nothing where a value should be is a gap, unless the object cannot have one.
     private static double ValueOf(Selector y, PSObject item) => y.Of(item) is null && y.IsFound ? double.NaN : y.Number(item);
 
-    private string NameOf(int i) => _y[i].Asked.Length > 0 ? _y[i].Asked : string.Create(CultureInfo.InvariantCulture, $"{i + 1}");
+    private string NameOf(int i) => _y[i].Caption.Length > 0 ? _y[i].Caption : _y[i].Asked.Length > 0 ? _y[i].Asked : string.Create(CultureInfo.InvariantCulture, $"{i + 1}");
 
     /// <inheritdoc/>
     protected override void EndProcessing() {

@@ -9,10 +9,10 @@ namespace Diagramma.PowerShell;
 [OutputType(typeof(Diagram))]
 public sealed class NewDiagramCommand : DiagramCommand {
     private const string AutoSet = "Auto", ScriptSet = "Script", MapSet = "Map";
-    private const int DefaultFirst = 200, DefaultDepth = 3;
+    private const int DefaultFirst = 200, DefaultDepth = 3, DefaultValueDepth = 5;
     private static readonly string[] s_map = [nameof(Name), nameof(Label), nameof(From), nameof(To), nameof(Value), nameof(Group), nameof(Start), nameof(Finish)];
 
-    private enum Kind { Rows, Types, Files, Processes }
+    private enum Kind { Rows, Types, Files, Processes, Shape, Values }
 
     private readonly List<PSObject?> _items = [];
     private MermaidSettings? _settings;
@@ -97,7 +97,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
     [ValidateNotNull]
     public object? Setting { get; set; }
 
-    /// <summary>How many levels of the folders to read.</summary>
+    /// <summary>How many levels to go down: in folders, in the values of objects, or from type to type.</summary>
     [Parameter]
     [ValidateRange(0, 100)]
     public int Depth { get; set; }
@@ -107,7 +107,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
     [ValidateRange(1, int.MaxValue)]
     public int First { get; set; }
 
-    /// <summary>The members of .NET types to show; wildcards are allowed.</summary>
+    /// <summary>The members or properties to show; wildcards are allowed.</summary>
     [Parameter]
     [SupportsWildcards]
     [ValidateNotNullOrEmpty]
@@ -158,17 +158,20 @@ public sealed class NewDiagramCommand : DiagramCommand {
         if (ParameterSetName == AutoSet) {
             Kind kind = KindOf(item!);
             if (_kind is null && kind == Kind.Rows && !Has(nameof(Type))) {
-                Fail("NoType", ErrorCategory.InvalidType, $"Say with -Type which diagram to make of {Names.Clean(item!.BaseObject.GetType().ToString())}, for example -Type Pie. Only .NET types, files and processes have one of their own.", item);
+                Fail("NoType", ErrorCategory.InvalidType, $"A {TypeNames.Of(item!.BaseObject.GetType())} has no diagram of its own. Say with -Type which one to make, for example 'a', 'b' | New-Diagram -Type Flowchart, or count them first with Group-Object for -Type Pie.", item);
                 return;
             }
+            // Texts among objects are entries of the same tree.
+            if (kind != _kind && IsTree && kind is Kind.Rows or Kind.Values && _kind is Kind.Rows or Kind.Values)
+                _kind = kind = Kind.Values;
             _kind ??= kind;
             if (_kind != kind) {
-                Fail("OtherKind", ErrorCategory.InvalidType, $"This is {Names.Clean(item!.BaseObject.GetType().ToString())}, and the diagram is of {_kind switch { Kind.Types => "types", Kind.Files => "files", Kind.Processes => "processes", _ => "other objects" }}, as its first object.", item);
+                Fail("OtherKind", ErrorCategory.InvalidType, $"This is {Names.Clean(item!.BaseObject.GetType().ToString())}, and the diagram is of {_kind switch { Kind.Types => "types", Kind.Files => "files", Kind.Processes => "processes", Kind.Shape => "how objects look", _ => "other objects" }}, as its first object.", item);
                 return;
             }
         }
-        // Files count what is in the folders too, and do it themselves.
-        if (_kind != Kind.Files && _items.Count >= Limit) {
+        // Files count what is in the folders too, types what they lead to and shapes the kinds of object, and do it themselves.
+        if (_kind is not (Kind.Files or Kind.Types or Kind.Shape) && _items.Count >= Limit) {
             _leftOut++;
             return;
         }
@@ -177,13 +180,20 @@ public sealed class NewDiagramCommand : DiagramCommand {
 
     private int Limit => Has(nameof(First)) ? First : ParameterSetName == AutoSet && _kind is not Kind.Rows ? DefaultFirst : int.MaxValue;
 
+    private bool IsTree => Has(nameof(Type)) && Type is DiagramType.TreeView or DiagramType.Mindmap;
+
     /// <summary>What an object is on its own, if the type that was asked for can show that.</summary>
     private Kind KindOf(PSObject item) {
-        bool isFree = !Has(nameof(Type));
+        bool isFree = !Has(nameof(Type)), isShape = isFree || Type is DiagramType.Class or DiagramType.Entity;
         return item.BaseObject switch {
-            System.Type when isFree || Type == DiagramType.Class => Kind.Types,
+            System.Type when isShape => Kind.Types,
             FileSystemInfo when isFree || Type is DiagramType.TreeView or DiagramType.Treemap => Kind.Files,
             System.Diagnostics.Process when isFree || Type is DiagramType.Flowchart => Kind.Processes,
+            _ when (isFree || Type is DiagramType.TreeView or DiagramType.Treemap) && FileTree.FileItem.From(item) is not null => Kind.Files,
+            _ when (isFree || Type is DiagramType.Flowchart) && ObjectReader.Is(item, "System.Diagnostics.Process") => Kind.Processes,
+            not PSCustomObject when ObjectReader.IsPlain(item.BaseObject) => Kind.Rows,
+            _ when isShape => Kind.Shape,
+            _ when IsTree => Kind.Values,
             _ => Kind.Rows,
         };
     }
@@ -235,6 +245,10 @@ public sealed class NewDiagramCommand : DiagramCommand {
                 var processes = (FlowchartBuilder)Builders.Create(DiagramType.Flowchart, Flow ?? DiagramDirection.LeftToRight, Title, _settings);
                 ProcessTree.Draw(processes, items, Stopped);
                 return processes;
+            case Kind.Shape:
+                return Shape(items);
+            case Kind.Values:
+                return Values(items);
         }
         if (Type == DiagramType.Json)
             return Builders.Create(Type, Flow, Title, _settings, Json(items));
@@ -251,7 +265,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
                 WriteError(new ErrorRecord(exception.ErrorRecord, exception));
                 failed.Add(item);
             }
-        });
+        }, WriteVerbose);
         MermaidBuilder builder = Builders.Create(Type, Flow, Title, _settings);
         rows.Fill(builder, Type, items);
         foreach (string missing in rows.NotFound)
@@ -270,19 +284,60 @@ public sealed class NewDiagramCommand : DiagramCommand {
         return LanguagePrimitives.ConvertTo<string>(SessionState.InvokeCommand.InvokeScript(SessionState, convert, value, Has(nameof(Depth)) ? Depth : 5)[0]);
     }
 
-    private ClassDiagramBuilder Classes(PSObject[] items) {
-        WildcardPattern[]? members = Member is null ? null : Array.ConvertAll(Member, member => WildcardPattern.Get(member, WildcardOptions.IgnoreCase | WildcardOptions.CultureInvariant));
-        var builder = MermaidDiagram.ClassDiagram(Flow ?? DiagramDirection.TopToBottom);
-        Builders.Finish(builder, Title, _settings, DiagramType.Class);
-        foreach (System.Type type in items.Select(item => (System.Type)item.BaseObject).Distinct())
-            Try(type, () => builder.Type(type, members is null ? null : member => Array.Exists(members, wanted => wanted.IsMatch(member.Name)), Force));
+    private WildcardPattern[]? Members => Member is null ? null : Array.ConvertAll(Member, member => WildcardPattern.Get(member, WildcardOptions.IgnoreCase | WildcardOptions.CultureInvariant));
+
+    private ObjectReader Reader => new((script, argument) => SessionState.InvokeCommand.InvokeScript(SessionState, ScriptBlock.Create(script), argument), Members, Force);
+
+    private int? Steps => Has(nameof(Depth)) ? Depth : null;
+
+    private MermaidBuilder Classes(PSObject[] items) {
+        (Func<System.Reflection.MemberInfo, bool>? shows, bool isAll) = Reader.Choice;
+        MermaidBuilder builder = Builders.Create(Has(nameof(Type)) ? Type : DiagramType.Class, Flow, Title, _settings);
+        IEnumerable<System.Type> all = TypeGraph.From(items.Select(item => (System.Type)item.BaseObject), Steps, shows, isAll);
+        var types = new List<System.Type>();
+        foreach (System.Type type in all) {
+            Stopped.ThrowIfCancellationRequested();
+            if (types.Count < Limit)
+                types.Add(type);
+            // Enough to say that there are many.
+            else if (++_leftOut == 10_000)
+                break;
+        }
+        if (builder is EntityDiagramBuilder entities)
+            entities.Types(types, shows, isAll);
+        else
+            ((ClassDiagramBuilder)builder).Types(types, shows, isAll);
+        return builder;
+    }
+
+    private MermaidBuilder Shape(PSObject[] items) {
+        MermaidBuilder builder = Builders.Create(Has(nameof(Type)) ? Type : DiagramType.Class, Flow, Title, _settings);
+        var shapes = new Shapes(Reader, builder is EntityDiagramBuilder, Steps, Limit, Stopped);
+        shapes.Add(items);
+        _leftOut = shapes.LeftOut;
+        if (builder is EntityDiagramBuilder entities)
+            shapes.Draw(entities);
+        else
+            shapes.Draw((ClassDiagramBuilder)builder);
+        return builder;
+    }
+
+    private MermaidBuilder Values(PSObject[] items) {
+        var tree = new ValueTree(Reader, Has(nameof(Depth)) ? Depth : DefaultValueDepth, WriteVerbose, Stopped);
+        tree.Fill(items);
+        _leftOut += tree.LeftOut;
+        MermaidBuilder builder = Builders.Create(Type, Flow, Title ?? (Type == DiagramType.Mindmap ? tree.TakeRoot() : null), _settings);
+        if (builder is MindmapBuilder mindmap)
+            tree.Draw(mindmap);
+        else
+            tree.Draw((TreeViewBuilder)builder);
         return builder;
     }
 
     private MermaidBuilder Files(PSObject[] items) {
         // One folder is read; several objects are what somebody chose, and drawn as they are.
         int depth = Has(nameof(Depth)) ? Depth : items is [{ BaseObject: DirectoryInfo }] ? DefaultDepth : 0;
-        var tree = new FileTree([.. items.Select(item => (FileSystemInfo)item.BaseObject)], depth, Has(nameof(First)) ? First : DefaultFirst, Force,
+        var tree = new FileTree([.. items.Select(item => FileTree.FileItem.From(item)!.Value)], depth, Has(nameof(First)) ? First : DefaultFirst, Force,
             (folder, exception) => WriteError(new ErrorRecord(exception, "NotRead", exception is UnauthorizedAccessException ? ErrorCategory.PermissionDenied : ErrorCategory.ReadError, folder)), Stopped);
         _leftOut = tree.LeftOut;
         if (tree.Links > 0)

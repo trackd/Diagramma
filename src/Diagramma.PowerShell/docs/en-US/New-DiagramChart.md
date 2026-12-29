@@ -4,7 +4,7 @@ external help file: Diagramma.PowerShell.dll-Help.xml
 HelpUri: https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md
 Locale: en-US
 Module Name: Diagramma
-ms.date: 12-29-2026
+ms.date: 12-30-2026
 PlatyPS schema version: 2024-05-01
 title: New-DiagramChart
 ---
@@ -48,10 +48,10 @@ Numbers alone make a line.
 ### Example 2: Compare the size of files
 
 ```powershell
-Get-ChildItem -Path . -File | New-DiagramChart -Kind Bars -X Name -Y { $_.Length / 1KB } -Unit KB -Horizontal | Export-Diagram -Path ./files.png
+Get-ChildItem -Path . -File | New-DiagramChart -Kind Bars -X Name -Y @{ Name = 'Size'; Expression = { $_.Length / 1KB } } -Unit KB -Horizontal | Export-Diagram -Path ./files.png
 ```
 
-The values come from a script block.
+The values are the sizes in KB, which a calculated property works out.
 
 ### Example 3: Draw a series for each group
 
@@ -91,7 +91,7 @@ HelpMessage: ''
 
 ### -Group
 
-What tells the series apart. Give a property's name or a script block in which $_ is the object.
+What tells the series apart. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object
@@ -259,7 +259,7 @@ HelpMessage: ''
 
 ### -X
 
-What stands along the chart: names, numbers or times. Give a property's name or a script block in which $_ is the object.
+What stands along the chart: names, numbers or times. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
 
 ```yaml
 Type: System.Object
@@ -280,7 +280,7 @@ HelpMessage: ''
 
 ### -Y
 
-The values. Give a property's name or a script block in which $_ is the object. Several make a series each.
+The values. Give a property's name, a script block in which $_ is the object, or a calculated property as Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }. Several make a series each. Without it, that is the property Value or Count, or else the first property that is a number and no Id; for processes it is WorkingSet64. -Verbose says which.
 
 ```yaml
 Type: System.Object[]

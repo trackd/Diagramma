@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Collections;
 using Diagramma.Editor;
 using Diagramma.Mermaid;
@@ -87,6 +88,11 @@ public sealed class EditDiagramCommand : DiagramCommand {
     /// <summary>Changes places with the element before or behind it, in a type without links.</summary>
     [Parameter(ParameterSetName = ElementSet)]
     public DiagramMove Move { get; set; }
+
+    /// <summary>The numbers, dates and durations to change, by the names that Get-DiagramElement shows in Values.</summary>
+    [Parameter(ParameterSetName = ElementSet)]
+    [ValidateNotNullOrEmpty]
+    public IDictionary? Value { get; set; }
 
     /// <summary>The element that a new link starts at.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ConnectSet)]
@@ -178,7 +184,7 @@ public sealed class EditDiagramCommand : DiagramCommand {
     protected override void BeginProcessing() => Prepare(() => {
         bool hasEdit = ParameterSetName switch {
             DiagramSet => Has(nameof(Direction)) || Has(nameof(Theme)) || Config is { Count: > 0 },
-            ElementSet => Label is not null || Kind is not null || Group is not null || HasColors || Has(nameof(Move)),
+            ElementSet => Label is not null || Kind is not null || Group is not null || HasColors || Value is not null || Has(nameof(Move)),
             LinkSet => Label is not null || Kind is not null || Reverse,
             RemoveElementSet or RemoveLinkSet => Remove,
             _ => true,
@@ -275,8 +281,30 @@ public sealed class EditDiagramCommand : DiagramCommand {
                 : GroupId(source, Group) is { } known ? DiagramEdit.MoveToGroup(id, known) : DiagramEdit.MoveToGroup(id, Group, Group));
         if (HasColors)
             source = Apply(source, DiagramEdit.SetColors(id, Fill, Stroke, TextColor));
+        if (Value is not null)
+            source = Apply(source, DiagramEdit.SetValues(id, Values(source, id, Value)));
         // The last one: an element without a name of its own can have another id behind it.
         return !Has(nameof(Move)) ? source : Apply(source, Move == DiagramMove.Up ? DiagramEdit.MoveUp(id) : DiagramEdit.MoveDown(id));
+    }
+
+    /// <summary>The values as the source writes them, with their names as the element has them.</summary>
+    private Dictionary<string, string> Values(string source, string id, IDictionary table) {
+        string[] names = [.. _editor.Read(source).FindElement(id)?.Values.Select(static value => value.Name) ?? []];
+        if (names.Length == 0)
+            throw new SettingException("NoValues", $"The element '{Names.Clean(id)}' has no values to change.");
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (DictionaryEntry entry in table) {
+            string asked = LanguagePrimitives.ConvertTo<string>(entry.Key);
+            string name = Array.Find(names, known => known.Equals(asked, StringComparison.OrdinalIgnoreCase))
+                ?? throw new SettingException("UnknownValueKey", Names.Unknown("-Value", asked, names), entry.Key);
+            values[name] = (entry.Value is null ? null : Records.Unwrap(entry.Value)) switch {
+                DateTime { TimeOfDay.Ticks: 0 } day => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                DateTime time => time.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
+                TimeSpan span => string.Create(CultureInfo.InvariantCulture, $"{(long)span.TotalSeconds}s"),
+                var other => Records.Text(other) ?? "",
+            };
+        }
+        return values;
     }
 
     private string ChangeLink(string source, int index) {

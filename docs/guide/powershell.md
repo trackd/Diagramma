@@ -23,7 +23,7 @@ Import-Module ./output/Diagramma/Diagramma.psd1
 | `Export-Diagram` | writes diagrams to files |
 | `Convert-Diagram` | gives you SVG, PNG, text, Mermaid text or C# |
 | `Import-Diagram` | reads diagrams from Mermaid and Markdown files |
-| `New-Diagram` | makes a diagram of objects, files, processes or .NET types |
+| `New-Diagram` | makes a diagram of objects, types, files or processes |
 | `New-DiagramChart` | makes a chart of numbers |
 | `Get-DiagramElement` | lists the boxes and links of a diagram |
 | `Edit-Diagram` | outputs a changed copy of a diagram |
@@ -65,6 +65,112 @@ Get-ChildItem -Path . -Filter *.md | Import-Diagram | Export-Diagram -Path ./pic
 
 `-Force` makes the folder. Try it with `-WhatIf` first: that names the files and writes none.
 
+## See what an object looks like
+
+Pipe any objects to `New-Diagram`. You get a class for each kind of object, with its properties, their types and what they hold:
+
+```powershell
+$order = [pscustomobject] @{
+    Id       = 7
+    Customer = [pscustomobject] @{ Name = 'Ann'; City = 'Oslo' }
+    Lines    = [pscustomobject] @{ Text = 'pen'; Price = 1.5 }, [pscustomobject] @{ Text = 'ink'; Price = 3.5; Note = 'blue' }
+}
+$order | New-Diagram | Show-Diagram -As Text
+```
+
+It prints:
+
+```text
+       ┌──────────────────────┐
+       │        Object        │
+       ├──────────────────────┤
+       │ +Id : int            │
+       │ +Customer : Customer │
+       │ +Lines : Lines[]     │
+       ├──────────────────────┤
+       │                      │
+       └─────────┬─┬──────────┘
+                 │ │
+                 │ │
+         ┌───────┘ └─────────┐ *
+         ▼                   ▼
+┌────────┴───────┐  ┌────────┴────────┐
+│    Customer    │  │      Lines      │
+├────────────────┤  ├─────────────────┤
+│ +Name : string │  │ +Text : string  │
+│ +City : string │  │ +Price : double │
+├────────────────┤  │ +Note : string? │
+│                │  ├─────────────────┤
+└────────────────┘  │                 │
+                    └─────────────────┘
+
+─► association
+```
+
+`Note` has a `?` since only one of the lines has it. The same works for hashtables, for what `ConvertFrom-Json` and `Import-Csv` give
+you, for objects from `Import-Clixml` or another computer, and for the output of a command, such as `Get-Service | New-Diagram`. Of
+.NET objects you see the properties that PowerShell shows. `-Member *` shows all.
+
+To see the values, ask for a tree:
+
+```powershell
+'{ "shop": "Main street", "orders": [ { "id": 1, "paid": true }, { "id": 2 } ] }' |
+    ConvertFrom-Json |
+    New-Diagram -Type TreeView |
+    Show-Diagram -As Text
+```
+
+It prints:
+
+```text
+shop: Main street
+orders
+├── id: 1
+│   └── paid: True
+└── id: 2
+```
+
+`-Type Mindmap` and `-Type Json` show the values too. For these the properties are read, which runs the code of a script property.
+Methods are never called.
+
+## Draw classes
+
+A type leads to the types that it holds and those it is based on:
+
+```powershell
+class Being { [int] $Id }
+class Pet : Being { [string] $Name; [Owner] $Owner }
+class Owner { [string] $Name; [Pet[]] $Pets }
+[Owner] | New-Diagram | Convert-Diagram -To Mermaid
+```
+
+It prints:
+
+```text
+classDiagram
+direction TB
+class Owner {
+  +Name : string
+  +Pets : Pet[]
+}
+class Pet {
+  +Name : string
+  +Owner : Owner
+}
+class Being {
+  +Id : int
+}
+Pet --> Owner
+Owner --> "#42;" Pet
+Being <|-- Pet
+```
+
+An object of such a class gives the same diagram. `-Type Entity` makes an entity relationship diagram of it. `hidden` members are shown
+with `-Force`.
+
+Types of .NET are drawn if you name them, as in `[System.IO.FileInfo] | New-Diagram`, or with `-Depth 1`, which goes one step from your
+types, into .NET too. `-Depth 0` draws only what you name.
+
 ## Make a diagram of your data
 
 ```powershell
@@ -88,8 +194,8 @@ Publish --> Build
 Publish --> Test
 ```
 
-`-Name`, `-To`, `-Value` and the others take the name of a property or a script block. Where the property has the name that the
-diagram needs, you can leave the parameter out, as for the groups here:
+`-Name`, `-To`, `-Value` and the others take the name of a property, a script block, or a calculated property as
+`Select-Object` does. Where the property has the name that the diagram needs, you can leave the parameter out, as for the groups here:
 
 ```powershell
 'open', 'open', 'paid' | Group-Object | New-Diagram -Type Pie -Title Orders | Convert-Diagram -To Mermaid
@@ -106,15 +212,41 @@ pie
 "paid" : 1
 ```
 
-Files, processes and .NET types need no parameters at all:
+Services, modules and objects with an `Id` and a `ParentId` say themselves where the lines go. `-Verbose` tells you what was used:
+
+```powershell
+$staff = @(
+    [pscustomobject] @{ Id = 1; Name = 'Ann' }
+    [pscustomobject] @{ Id = 2; Name = 'Bo'; ParentId = 1 }
+    [pscustomobject] @{ Id = 3; Name = 'Cy'; ParentId = 1 }
+)
+$staff | New-Diagram -Type Flowchart | Show-Diagram -As Text
+```
+
+It prints:
+
+```text
+    ┌─────┐
+    │ Ann │
+    └─────┘
+      │ │
+      │ │
+   ┌──┘ └──┐
+   ▼       ▼
+┌────┐  ┌────┐
+│ Bo │  │ Cy │
+└────┘  └────┘
+```
+
+Files and processes need no parameters at all:
 
 ```powershell
 Get-Item -Path . | New-Diagram -Depth 1 | Export-Diagram -Path ./folder.svg
 Get-ChildItem -Path . -File | New-Diagram -Type Treemap | Export-Diagram -Path ./sizes.svg
-[System.IO.FileInfo], [System.IO.FileSystemInfo] | New-Diagram -Member *Name* | Export-Diagram -Path ./types.svg
+Get-Process -Id $PID | New-Diagram | Export-Diagram -Path ./processes.svg
 ```
 
-`New-Diagram` takes the first 200 files, processes or types and warns if there are more. `-First` changes the number.
+`New-Diagram` takes the first 200 files, processes or classes and warns if there are more. `-First` changes the number.
 
 To write the diagram yourself, use `-Process`. `$diagram` is the library's [builder](builders.md) for that type, and `$_` is the object
 from the pipeline:
@@ -145,6 +277,8 @@ Get-ChildItem -Path . -File |
     Export-Diagram -Path ./files.png
 ```
 
+Without `-Y`, the first property that is a number is drawn, and for processes the memory that they use.
+
 A chart is a picture, SVG or PNG, and has no text form. [Charts](charts.md) shows what the library can do beyond this.
 
 ## Change a diagram
@@ -166,6 +300,20 @@ B -->|"paid"| bill
 
 In types without links, such as a pie or a timeline, `-Behind` says where the new one goes, and `-Move Up` or `-Move Down` moves one:
 `Edit-Diagram -Add 'Late' -Behind 'Paid'`. An element is found by its id, or by its text.
+
+`-Value` changes numbers, dates and durations. `Get-DiagramElement` shows their names in `Values`:
+
+```powershell
+"pie`n'Paid' : 3`n'Open' : 1" | Edit-Diagram -Element Open -Value @{ Value = 2 } | Convert-Diagram -To Mermaid
+```
+
+It prints:
+
+```text
+pie
+'Paid' : 3
+'Open' : 2
+```
 
 `Edit-Diagram` outputs a new diagram. The old one stays as it is, and so does the file it came from: write it back with
 `Export-Diagram`.

@@ -24,12 +24,15 @@ internal sealed class Rows {
     };
 
     private readonly Action<PSObject, Action> _each;
+    private readonly Action<string> _say;
     private readonly Selector _name, _label, _from, _to, _value, _group, _start, _finish;
 
     /// <param name="given">What was given for each parameter.</param>
     /// <param name="each">Runs the work for one object and reports what is wrong with it.</param>
-    internal Rows(IReadOnlyDictionary<string, object?> given, Action<PSObject, Action> each) {
+    /// <param name="say">Tells what was used that nobody asked for.</param>
+    internal Rows(IReadOnlyDictionary<string, object?> given, Action<PSObject, Action> each, Action<string> say) {
         _each = each;
+        _say = say;
         _name = Selector.From("Name", given.GetValueOrDefault("Name"), "Name");
         _label = Selector.From("Label", given.GetValueOrDefault("Label"), "Label");
         _from = Selector.From("From", given.GetValueOrDefault("From"), "From");
@@ -130,10 +133,20 @@ internal sealed class Rows {
         var known = new Dictionary<string, (string? Label, string? Group)>(StringComparer.Ordinal);
         var order = new List<string>();
         var links = new List<(PSObject Item, string From, string To, string? Label)>();
+        Relations? relations = _from.IsGiven || _to.IsGiven || _group.IsGiven ? null : Relations.Of(items);
+        if (relations is not null)
+            _say(relations.Said);
         foreach (PSObject item in items) {
             _each(item, () => {
                 string? name = TryName(item), from = _from.Text(item), label = _label.Text(item), group = _group.Text(item);
-                string[] to = [.. _to.Texts(item)];
+                string[] to = relations?.To is { } needed ? [.. needed(item)] : [.. _to.Texts(item)];
+                if (relations?.Key?.Invoke(item) is { } key) {
+                    // Two can have one name, but not one number.
+                    Add(key, string.IsNullOrEmpty(label) ? name : label, null);
+                    if (relations.From!(item) is { } above)
+                        links.Add((item, above, key, null));
+                    return;
+                }
                 from = string.IsNullOrEmpty(from) ? name : from;
                 if (name is null && (from is null || to.Length == 0))
                     throw from is null ? _name.Missing() : _to.Missing();

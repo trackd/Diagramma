@@ -55,7 +55,6 @@ Describe 'The library' {
             'Rendering.PixelScene'            = 'hit testing and drawing into buffers of a program with a window'
             'Rendering.SceneLink'             = 'links of a program with a window'
             'Rendering.TextScene'             = 'buffers; Convert-Diagram -To Text gives the string'
-            'Mermaid.ClassBuilder'            = 'used from New-Diagram -Process'
             'Mermaid.EntityBuilder'           = 'used from New-Diagram -Process'
             'Mermaid.GanttStart'              = 'used from New-Diagram -Process'
             'Mermaid.RailroadPartBuilder'     = 'used from New-Diagram -Process'
@@ -73,7 +72,6 @@ Describe 'The library' {
             'Charts.ChartSeries'              = 'changes a chart that is on the screen'
             'Charts.ChartView'                = 'hit testing and updates of a program with a window'
             'Editor.DiagramModel'             = 'finds what is at a place on the screen'
-            'Editor.DiagramEdit.SetValues'    = 'numbers and dates by dragging, in an editor'
             'Editor.DiagramEdit.AddConfig'    = 'settings from outside a diagram, for a tool; -Config changes its own'
         }
         $reader = [System.Reflection.PortableExecutable.PEReader]::new([System.IO.File]::OpenRead([Diagramma.PowerShell.Diagram].Assembly.Location))

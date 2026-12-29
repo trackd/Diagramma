@@ -31,8 +31,38 @@ internal sealed class Selector {
     internal static Selector From(string parameter, object? argument, params string[] otherwise) => (argument is null ? null : Records.Unwrap(argument)) switch {
         null => new(parameter, null, otherwise, false),
         ScriptBlock script => new(parameter, script, [], true),
+        IDictionary table => Calculated(parameter, table),
         var name => new(parameter, null, [LanguagePrimitives.ConvertTo<string>(name)], true),
     };
+
+    /// <summary>What a calculated property calls its value, or the property's name; empty for a script block alone.</summary>
+    internal string Caption { get; private init; } = "";
+
+    // As Select-Object takes it: @{ Name = 'KB'; Expression = { $_.Length / 1KB } }.
+    private static Selector Calculated(string parameter, IDictionary table) {
+        object? name = null, expression = null;
+        foreach (DictionaryEntry entry in table) {
+            string key = entry.Key.ToString() ?? "";
+            bool isName = Means(key, "Name") || Means(key, "Label");
+            if (!isName && !Means(key, "Expression"))
+                throw new SettingException("InvalidProperty", $"-{parameter} does not know '{Names.Clean(key)}'. A calculated property has Name or Label, and Expression.", table);
+            if ((isName ? name : expression) is not null)
+                throw new SettingException("InvalidProperty", $"-{parameter}: the calculated property has {(isName ? "a name" : "Expression")} twice.", table);
+            object value = entry.Value is null ? "" : Records.Unwrap(entry.Value);
+            if (isName)
+                name = value;
+            else
+                expression = value;
+        }
+        string caption = name is null ? "" : LanguagePrimitives.ConvertTo<string>(name);
+        return expression switch {
+            ScriptBlock script => new(parameter, script, [], true) { Caption = caption },
+            string { Length: > 0 } property => new(parameter, null, [property], true) { Caption = caption.Length > 0 ? caption : property },
+            _ => throw new SettingException("InvalidProperty", $"-{parameter}: a calculated property needs an Expression, which is a script block or a property's name.", table),
+        };
+
+        static bool Means(string key, string whole) => key.Length > 0 && whole.StartsWith(key, StringComparison.OrdinalIgnoreCase);
+    }
 
     internal object? Of(PSObject item) {
         _isRead = true;

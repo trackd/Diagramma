@@ -11,7 +11,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - Output as SVG, PNG, terminal images (sixel, kitty, iTerm2) and terminal text (Unicode or ASCII).
   In an SVG, a run of shapes or labels with the same paint or font has it from the `<g>` around them, so read inherited (computed) values, not an element's own attributes.
 - Mermaid 13's themes and layouts (layered, swimlane, compass, tidy-tree and grid), its configuration, and its front matter and directives.
-- Builders that make flowchart, sequence, class, state, entity relationship, Gantt, pie and XY diagrams from C#.
+- Builders that make flowchart, sequence, class, state, entity relationship, Gantt, pie and XY diagrams from C#. `TypesFrom` draws a C# type
+  with all types that it leads to, as classes or as tables.
 - Charts of your own data without Mermaid: lines, areas, bars, steps, points, histograms and pies, with updates, live histories and hit testing
   ([Charts from data](docs/guide/charts.md)).
 - A syntax tree with source positions, and a message with a code and a place for every mistake and limit.
@@ -30,8 +31,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - A command line, the .NET tool `Diagramma.Cli`: `diagramma` takes the options of Mermaid's `mmdc`. `diagramma docs` keeps the pictures of Markdown files
   up to date and checks them in a build, `diagramma projects` draws a solution, and `diagramma mcp` serves AI assistants.
   [The command line](docs/guide/command-line.md)
-- A PowerShell module, `Diagramma`: nine commands that draw diagrams in the terminal and to files, make them from objects, files, processes and .NET
-  types, and read, check and change them. [PowerShell](docs/guide/powershell.md)
+- A PowerShell module, `Diagramma`: nine commands that draw diagrams in the terminal and to files, make them from any objects, types, files and
+  processes, and read, check and change them. [PowerShell](docs/guide/powershell.md)
 
 ### Not in this version
 

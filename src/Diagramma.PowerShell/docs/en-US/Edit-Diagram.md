@@ -4,7 +4,7 @@ external help file: Diagramma.PowerShell.dll-Help.xml
 HelpUri: https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md
 Locale: en-US
 Module Name: Diagramma
-ms.date: 12-29-2026
+ms.date: 12-30-2026
 PlatyPS schema version: 2024-05-01
 title: Edit-Diagram
 ---
@@ -35,9 +35,9 @@ Edit-Diagram -InputObject <psobject> -Add <string> [-Behind <string>] [-Id <stri
 ### Element
 
 ```
-Edit-Diagram -InputObject <psobject> -Element <string[]> [-Move <DiagramMove>] [-Label <string>]
- [-Kind <string>] [-Group <string>] [-Fill <string>] [-Stroke <string>] [-TextColor <string>]
- [<CommonParameters>]
+Edit-Diagram -InputObject <psobject> -Element <string[]> [-Move <DiagramMove>]
+ [-Value <IDictionary>] [-Label <string>] [-Kind <string>] [-Group <string>] [-Fill <string>]
+ [-Stroke <string>] [-TextColor <string>] [<CommonParameters>]
 ```
 
 ### RemoveElement
@@ -118,6 +118,14 @@ Both go into the text, so other programs draw it so too.
 ```
 
 The new slice gets a value like the one before it.
+
+### Example 6: Change a value
+
+```powershell
+"pie`n'Paid' : 3`n'Open' : 1" | Edit-Diagram -Element Open -Value @{ Value = 2 } | Convert-Diagram -To Mermaid
+```
+
+The other slices stay as they are.
 
 ## PARAMETERS
 
@@ -632,6 +640,27 @@ ParameterSets:
 - Name: Connect
   Position: Named
   IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Value
+
+Numbers, dates and durations to change, as a hashtable with the names that Get-DiagramElement shows in Values, such as @{ Value = 7 } for a slice of a pie or @{ Length = '5d' } for a task. Dates and time spans work too.
+
+```yaml
+Type: System.Collections.IDictionary
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: Element
+  Position: Named
+  IsRequired: false
   ValueFromPipeline: false
   ValueFromPipelineByPropertyName: false
   ValueFromRemainingArguments: false
