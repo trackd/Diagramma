@@ -508,8 +508,16 @@ internal sealed partial class LayeredGraph(bool pooled = false) : IDisposable {
             foreach (int item in _levels[l].Items)
                 seq[_levels[l].Cluster] = Math.Min(seq[_levels[l].Cluster], seq[item]);
         }
-        foreach (Level level in _levels)
-            CollectionsMarshal.AsSpan(level.Items).Sort(new BySeq(seq));
+        foreach (Level level in _levels) {
+            Span<int> items = CollectionsMarshal.AsSpan(level.Items);
+            // Only clusters and items that go last can be out of order.
+            for (int i = 1; i < items.Length; i++) {
+                if (seq[items[i - 1]] > seq[items[i]]) {
+                    items.Sort(new BySeq(seq));
+                    break;
+                }
+            }
+        }
 
         FitPorts(depth);
         for (int e = 0; e < _edges.Count; e++) {
