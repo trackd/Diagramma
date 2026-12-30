@@ -22,7 +22,7 @@ public sealed class StateCycleTests {
             """;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        PixelGraph graph = Assert.IsType<PixelGraph>(StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelGraph graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         float Y(string id) => graph.Graph.Items[IndexOf(graph, id)].Center.Y;
         // Mermaid 13: [*], then Idle, then the choice, then Done; the transition back to Idle runs against the ranks.
         Assert.True(Y("Idle") < Y("check"));

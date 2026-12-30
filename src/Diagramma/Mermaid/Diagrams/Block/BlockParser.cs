@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Block;
 
 /// <summary>Pipeline entry for <c>block-beta</c> and <c>block</c>.</summary>
-internal sealed class BlockParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class BlockParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static BlockParser Instance { get; } = new();
 
     private BlockParser() { }
@@ -39,8 +39,8 @@ internal sealed class BlockParser : IDiagramParser, IConfiguredDiagram, ISceneLo
         document.SortDiagnostics(from);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => BlockLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => BlockLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        BlockLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        BlockLayout.Arrange(document, options, caption, out scene, out size);
 }

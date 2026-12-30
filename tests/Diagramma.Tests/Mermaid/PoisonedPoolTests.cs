@@ -4,7 +4,7 @@ using Diagramma.Imaging;
 
 namespace Diagramma.Tests.Mermaid;
 
-/// <summary>A lowering's row maps are rented and not cleared: an entry read before it is written holds what an earlier user left.</summary>
+/// <summary>A layout's row maps are rented and not cleared: an entry read before it is written holds what an earlier user left.</summary>
 public sealed class PoisonedPoolTests {
     [Theory]
     [InlineData("stateDiagram-v2\nstate X {\n direction LR\n a --> c\n --\n b --> d\n}")]

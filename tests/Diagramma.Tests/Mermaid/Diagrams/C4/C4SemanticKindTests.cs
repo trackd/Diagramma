@@ -137,6 +137,6 @@ public sealed class C4SemanticKindTests {
 
     private static PixelGraph Arrange(MermaidDocument document, bool modern) {
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
+        return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
     }
 }

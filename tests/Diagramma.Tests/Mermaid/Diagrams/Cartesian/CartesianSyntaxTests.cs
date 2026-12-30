@@ -80,11 +80,11 @@ public sealed class CartesianSyntaxTests {
     // Mermaid draws plots of unequal length, and a plot shorter than its categories: the text does too, with no error.
     [InlineData("xychart\nx-axis [a, b, c]\nbar [1, 2]", 2)]
     [InlineData("xychart\nbar [1, 2]\nline [1]", 2)]
-    public void Lowering_DrawsUnequalPlots(string source, int marked) {
+    public void Layout_DrawsUnequalPlots(string source, int marked) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, CartesianParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(CartesianLowering.Lower(document, 80, null, out TextScene? scene));
+        Assert.True(CartesianLayout.Arrange(document, 80, null, out TextScene? scene));
         Assert.False(document.HasErrors);
         // Each bar reaches the axis row above the corner; a line's single point shares the first bar's cell.
         string[] rows = scene!.ToText().Split('\n');
@@ -125,25 +125,25 @@ public sealed class CartesianSyntaxTests {
     }
 
     [Fact]
-    public void Lowering_CapsSeriesAndPoints() {
+    public void Layout_CapsSeriesAndPoints() {
         using var context = new MermaidParserContext();
         // A narrow width is no error: Mermaid's plot is never under three columns.
         MermaidDocument narrow = context.Parse("xychart\nbar [1, 2]", CartesianParser.Instance);
-        Assert.True(CartesianLowering.Lower(narrow, 4, null, out TextScene? small));
+        Assert.True(CartesianLayout.Arrange(narrow, 4, null, out TextScene? small));
         Assert.Contains("    └───", small!.ToText().Split('\n'));
         // Eight plots and 64 points or categories are drawn; one more of either is refused.
         MermaidDocument most = context.Parse("xychart\n" + string.Concat(Enumerable.Range(0, 8).Select(i => $"bar [{i}]\n")), CartesianParser.Instance);
-        Assert.True(CartesianLowering.Lower(most, 80, null, out _));
+        Assert.True(CartesianLayout.Arrange(most, 80, null, out _));
         most = context.Parse("xychart\nline [" + string.Join(", ", Enumerable.Range(0, 64)) + "]", CartesianParser.Instance);
-        Assert.True(CartesianLowering.Lower(most, 80, null, out _));
+        Assert.True(CartesianLayout.Arrange(most, 80, null, out _));
         MermaidDocument document = context.Parse("xychart\n" + string.Concat(Enumerable.Range(0, 9).Select(i => $"bar [{i}]\n")), CartesianParser.Instance);
-        Assert.False(CartesianLowering.Lower(document, 80, null, out _));
+        Assert.False(CartesianLayout.Arrange(document, 80, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
         document = context.Parse("xychart\nbar [" + string.Join(", ", Enumerable.Range(0, 65)) + "]", CartesianParser.Instance);
-        Assert.False(CartesianLowering.Lower(document, 240, null, out _));
+        Assert.False(CartesianLayout.Arrange(document, 240, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
         document = context.Parse("xychart\nx-axis [" + string.Join(", ", Enumerable.Range(0, 65).Select(static i => $"c{i}")) + "]\nbar [1]", CartesianParser.Instance);
-        Assert.False(CartesianLowering.Lower(document, 240, null, out _));
+        Assert.False(CartesianLayout.Arrange(document, 240, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
 

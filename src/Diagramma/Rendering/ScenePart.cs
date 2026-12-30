@@ -354,7 +354,7 @@ internal sealed partial class PixelSceneBuilder {
     internal RecordBuffer<(int Area, int First, int Count)> CurveAreas => _curves;
     internal SourceSpan? SourceSpanOf(int part) => _facts.Count > 0 ? _facts[part].SourceSpan : _parts[part].SourceSpan;
 
-    /// <summary>Names a part. Generated dollar-prefixed ids are hidden unless the lowering identifies them as authored.</summary>
+    /// <summary>Names a part. Generated dollar-prefixed ids are hidden unless the layout identifies them as authored.</summary>
     internal int Part(ScenePartKind kind, string id, string text, int from = -1, int to = -1, bool directed = false, SourceSpan? sourceSpan = null, bool authoredId = false,
         AstName? ast = null, bool astReversed = false) {
         if (!authoredId && id.StartsWith('$'))

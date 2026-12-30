@@ -78,7 +78,7 @@ internal struct C4Structure : IDisposable {
                 int owner = alias.Start == 0 ? -1 : Find(document, document.Text(alias), boundary);
                 if (owner < 0) {
                     if (_entries.Count >= maximum) {
-                        return Error(document, document.Row(row).Span, DiagnosticCode.TooManyNodes, Cap.Nodes(maximum, "elements", maximum < C4Lowering.MaxElements));
+                        return Error(document, document.Row(row).Span, DiagnosticCode.TooManyNodes, Cap.Nodes(maximum, "elements", maximum < C4Layout.MaxElements));
                     }
                     owner = _entries.Add(new Entry { First = row, Boundary = boundary, Bound = alias.Start > 0 });
                 }

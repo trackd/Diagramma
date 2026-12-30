@@ -62,8 +62,8 @@ public sealed class CartesianAxisVisibilityTests {
     [InlineData(true, "yAxis", "showAxisLine", 1)]
     public void HiddenTicksAndLines_RemoveTheExpectedGeometryAndRetainTheSeries(bool horizontal, string axis, string option, int removed) {
         using var context = new MermaidParserContext();
-        var baseline = Lower(context, Source("", horizontal));
-        var actual = Lower(context, Source("'" + axis + "':{'" + option + "':false}", horizontal));
+        var baseline = Arrange(context, Source("", horizontal));
+        var actual = Arrange(context, Source("'" + axis + "':{'" + option + "':false}", horizontal));
         Assert.Equal(removed, baseline.Commands.Count(command => command.Kind == PixelCommandKind.StrokeLine) - actual.Commands.Count(command => command.Kind == PixelCommandKind.StrokeLine));
         Assert.Equal(3, actual.Commands.Count(command => command.Kind == PixelCommandKind.FillRectangle && command.B.X - command.A.X > 20 && command.B.Y - command.A.Y > 20));
         Assert.Single(actual.Commands, command => command.Kind == PixelCommandKind.StrokePolyline);
@@ -80,7 +80,7 @@ public sealed class CartesianAxisVisibilityTests {
         var scene = Render(context, source, true);
         Assert.Equal(new[] { "Axis probe", "Sales", "Trend" }, Labels(scene).Order());
         Assert.Equal(0, scene.Chart!.Plot.Min.X);
-        var geometry = Lower(context, source);
+        var geometry = Arrange(context, source);
         // Mermaid 13 keeps the legend right of the plot with every axis part hidden: the plot ends where the legend's box starts,
         // legendPadding, the marker and its gap left of the names, and the box's right padding meets the canvas edge.
         GeometryLabel trend = Assert.Single(geometry.Labels, label => label.Value == "Trend");
@@ -217,9 +217,9 @@ public sealed class CartesianAxisVisibilityTests {
     }
     private static PixelScene Arrange(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static string[] Labels(PixelScene scene) => XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants().Where(element => element.Name.LocalName == "text").Select(element => element.Value).ToArray();
-    private static PixelSceneBuilder Lower(MermaidParserContext context, string source) {
+    private static PixelSceneBuilder Arrange(MermaidParserContext context, string source) {
         var document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder builder, out Vector2 _));
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder builder, out Vector2 _));
         Assert.Empty(document.Diagnostics.ToArray());
         return builder;
     }

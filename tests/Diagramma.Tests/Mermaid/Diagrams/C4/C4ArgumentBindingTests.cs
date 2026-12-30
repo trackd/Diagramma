@@ -79,7 +79,7 @@ public sealed class C4ArgumentBindingTests {
             var document = context.Parse("C4Context\n" + call);
             var options = new PixelLayoutOptions { DefaultTheme = theme };
             string? caption = null;
-            var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, options, ref caption));
+            var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref caption));
             var box = Assert.Single(graph.Boxes);
             ShapeKind kind = expected switch {
                 "queue" => PixelShapes.C4Queue,

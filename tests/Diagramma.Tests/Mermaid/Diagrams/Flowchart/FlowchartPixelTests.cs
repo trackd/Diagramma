@@ -158,9 +158,9 @@ public sealed class FlowchartPixelTests {
         const string Group = "flowchart BT\nsubgraph G [Group]\nn0\nn1\nn2\nn3\nn4\nn5\nn0 --> n1\nn0 --> n2\nn2 --> n3\nn1 --> n4\nn2 --> n5\nend\nG --> n1\nG --> p";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Group);
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var lowering));
-        int box = lowering.Boxes.ToList().FindIndex(item => item.Label == "n3");
-        Assert.Equal(lowering.Graph.Items[box].X, lowering.Drawn[2].Route[^1].X, 0.1f);
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        int box = layout.Boxes.ToList().FindIndex(item => item.Label == "n3");
+        Assert.Equal(layout.Graph.Items[box].X, layout.Drawn[2].Route[^1].X, 0.1f);
     }
 
     [Theory]
@@ -169,13 +169,13 @@ public sealed class FlowchartPixelTests {
         // Mermaid 13 draws every curve over the routed points (shared/src/svg/route.ts), whatever the other links have.
         using var context = new MermaidParserContext();
         string source = $"flowchart {direction}\nA e1@--> B\nA e2@--> C\nA e3@--> D\nlinkStyle default interpolate {chart}\ne1@{{ curve: {curve} }}\ne3@{{ curve: {curve} }}";
-        Assert.True(FlowchartPixelLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var lowering));
+        Assert.True(FlowchartPixelLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
         bool down = direction is "TB" or "BT";
         float way = direction is "TB" or "LR" ? 1 : -1;
-        LayeredGraph.Item[] items = lowering.Graph.Items.ToArray();
+        LayeredGraph.Item[] items = layout.Graph.Items.ToArray();
         for (int e = 0; e < 3; e++) {
-            Vector2[] route = lowering.Drawn[e].Route;
-            LayeredGraph.Edge edge = lowering.Graph.Edges[e];
+            Vector2[] route = layout.Drawn[e].Route;
+            LayeredGraph.Edge edge = layout.Graph.Edges[e];
             float gap = down ? route[^1].Y - route[0].Y : route[^1].X - route[0].X;
             (LayeredGraph.Item from, LayeredGraph.Item to) = (items[edge.From], items[edge.To]);
             float between = down ? MathF.Abs(to.Center.Y - from.Center.Y) - ((from.Height + to.Height) / 2) : MathF.Abs(to.Center.X - from.Center.X) - ((from.Width + to.Width) / 2);
@@ -195,24 +195,24 @@ public sealed class FlowchartPixelTests {
     [InlineData("stepAfter")]
     public void AStepNearAnEnd_MovesOnlyBetweenNeighbouringRanks(string curve) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLowering.Lower(context.Parse($"flowchart TB\nA --> B\nB --> C\nC --> D\nA --> D\nA --> E\nlinkStyle default interpolate {curve}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var lowering));
-        LayeredGraph.Item[] items = lowering.Graph.Items.ToArray();
+        Assert.True(FlowchartPixelLayout.Arrange(context.Parse($"flowchart TB\nA --> B\nB --> C\nC --> D\nA --> D\nA --> E\nlinkStyle default interpolate {curve}"), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        LayeredGraph.Item[] items = layout.Graph.Items.ToArray();
         for (int e = 0; e < 5; e++) {
-            Vector2[] route = lowering.Drawn[e].Route;
-            LayeredGraph.Edge edge = lowering.Graph.Edges[e];
+            Vector2[] route = layout.Drawn[e].Route;
+            LayeredGraph.Edge edge = layout.Graph.Edges[e];
             for (int k = 1; k < route.Length; k++) {
                 for (int i = 0; i < items.Length; i++) {
                     if (i != edge.From && i != edge.To)
-                        Assert.False(PixelRoutes.Crosses(route[k - 1] - ShiftOf(lowering), route[k] - ShiftOf(lowering), new(items[i].Left, items[i].Top), new(items[i].Right, items[i].Bottom)), $"{curve} {e} {i}");
+                        Assert.False(PixelRoutes.Crosses(route[k - 1] - ShiftOf(layout), route[k] - ShiftOf(layout), new(items[i].Left, items[i].Top), new(items[i].Right, items[i].Bottom)), $"{curve} {e} {i}");
                 }
             }
         }
-        Vector2[] near = lowering.Drawn[4].Route;
+        Vector2[] near = layout.Drawn[4].Route;
         Assert.Equal(4, near.Length);
         bool before = curve == "stepBefore";
         Assert.True(before == MathF.Abs(near[1].Y - near[0].Y) < MathF.Abs(near[3].Y - near[2].Y));
 
-        static Vector2 ShiftOf(FlowchartPixelLowering lowering) => lowering.DrawnLabel(0) - lowering.Graph.Edges[0].Label;
+        static Vector2 ShiftOf(FlowchartPixelLayout layout) => layout.DrawnLabel(0) - layout.Graph.Edges[0].Label;
     }
 
     [Fact]
@@ -234,8 +234,8 @@ public sealed class FlowchartPixelTests {
 
     private static LayeredGraph Laid(string source) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var lowering));
-        return lowering.Graph;
+        Assert.True(FlowchartPixelLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        return layout.Graph;
     }
 
     [Theory]
@@ -243,7 +243,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("A@{ icon: \"fa:user\", form: \"square\", label: \"User Icon\", pos: \"t\", h: 60 }", 84, 108)]
     public void EllipsesAndIcons_HaveMermaid13sSize(string node, int width, int height) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLowering.Lower(context.Parse("flowchart TD\n" + node), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, false, out _, out var size, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(context.Parse("flowchart TD\n" + node), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, false, out _, out var size, out _));
         Assert.Equal(width, MathF.Ceiling(size.X));
         Assert.Equal(height, MathF.Ceiling(size.Y));
     }
@@ -263,7 +263,7 @@ public sealed class FlowchartPixelTests {
               A -- a rather long label between them --> B
             """;
         foreach (DiagramTheme theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            Lower(Source, out PixelScene scene, new PixelLayoutOptions { DefaultTheme = theme });
+            Arrange(Source, out PixelScene scene, new PixelLayoutOptions { DefaultTheme = theme });
             int edge = Enumerable.Range(0, scene.Parts.Count).Single(i => scene.Parts[i].Kind == ScenePartKind.Edge);
             SceneArea label = scene.PartAreas.ToArray().Single(area => area.Part == edge && !area.Line);
             SceneArea[] nodes = [.. scene.PartAreas.ToArray().Where(area => scene.Parts[area.Part].Kind == ScenePartKind.Node)];
@@ -312,7 +312,7 @@ public sealed class FlowchartPixelTests {
               C -->|Disagree| exit
               D -->|Disagree| exit
             """;
-        Lower(Source, out PixelScene scene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        Arrange(Source, out PixelScene scene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Vector2[][] routes = [.. scene.PartAreas.ToArray().Where(static area => area.Line).Select(static area => area.Points!)];
         Assert.Equal(13, routes.Length);
         Assert.Equal(0, Crossings(routes));
@@ -681,13 +681,13 @@ public sealed class FlowchartPixelTests {
 
         """;
 
-    private static FlowchartPixelLowering Lower(string source, out PixelScene scene, PixelLayoutOptions? options = null) {
+    private static FlowchartPixelLayout Arrange(string source, out PixelScene scene, PixelLayoutOptions? options = null) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        bool ok = FlowchartPixelLowering.Lower(document, options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, true, out PixelSceneBuilder builder, out Vector2 size, out FlowchartPixelLowering lowering);
+        bool ok = FlowchartPixelLayout.Arrange(document, options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, true, out PixelSceneBuilder builder, out Vector2 size, out FlowchartPixelLayout layout);
         Assert.True(ok, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         scene = builder.Build(size.X, size.Y);
-        return lowering;
+        return layout;
     }
 
     [Theory]
@@ -699,7 +699,7 @@ public sealed class FlowchartPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out PixelSceneBuilder builder, out _, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out PixelSceneBuilder builder, out _, out _));
         GeometryLabel[] badges = [.. builder.Labels.Where(label => label.Value is "1" or "12")];
         Diagnostic[] notRendered = [.. document.Diagnostics.ToArray().Where(diagnostic => diagnostic.Code == DiagnosticCode.NotRendered)];
         if (!numbers) {
@@ -720,7 +720,7 @@ public sealed class FlowchartPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("flowchart LR\nA -.->|ready| B");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        Assert.True(FlowchartPixelLowering.Lower(document, options, null, false,
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false,
             out PixelSceneBuilder builder, out Vector2 size, out _));
         GeometryLabel label = Assert.Single(builder.Labels, item => item.Value == "ready");
         PixelCommand[] tracks = [.. builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeBezier)];
@@ -741,7 +741,7 @@ public sealed class FlowchartPixelTests {
     [InlineData(false, 180f, 48.4f, 16f)]
     public void Mermaid13_RectanglesUseReferenceMinimumWidthAndThemeTypography(bool redux, float width, float height, float fontSize) {
         var theme = DiagramTheme.Default with { ReduxColorSlots = redux, Tokens = redux ? ThemeTokens.Indigo : ThemeTokens.Classic };
-        FlowchartPixelLowering chart = Lower("flowchart TD\nA[Start]", out _, new PixelLayoutOptions { DefaultTheme = theme });
+        FlowchartPixelLayout chart = Arrange("flowchart TD\nA[Start]", out _, new PixelLayoutOptions { DefaultTheme = theme });
         Assert.Equal(width, chart.Graph.Items[0].Width, 2);
         Assert.Equal(height, chart.Graph.Items[0].Height, 2);
         Assert.Equal(fontSize * 1.15f, chart.Boxes[0].Text.Size.Y, 2);
@@ -781,7 +781,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("flowchart TD\nA[Start]")]
     [InlineData("swimlane-beta LR\nsubgraph Lane\nA[Start]\nend")]
     public void Mermaid13_DefaultNodesHaveDropShadowsButLanesDoNot(string source) {
-        FlowchartPixelLowering chart = Lower(source, out PixelScene scene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        FlowchartPixelLayout chart = Arrange(source, out PixelScene scene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         // SVG: Mermaid 13's filter on the node's one filled and outlined shape, and no drawn shadow.
@@ -799,11 +799,11 @@ public sealed class FlowchartPixelTests {
         Vector2 first = Assert.Single(shadows)[0];
         Assert.Equal(nodeCorner.X + 3, first.X, 2);
         Assert.Equal(nodeCorner.Y + 3, first.Y, 2);
-        Assert.DoesNotContain("filter=", FlatSvg.EncodeToString(LowerScene(DiagramTheme.Classic), new RasterOptions()));
-        Assert.DoesNotContain("filter=", FlatSvg.EncodeToString(LowerScene(DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic }), new RasterOptions()));
+        Assert.DoesNotContain("filter=", FlatSvg.EncodeToString(ArrangeScene(DiagramTheme.Classic), new RasterOptions()));
+        Assert.DoesNotContain("filter=", FlatSvg.EncodeToString(ArrangeScene(DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic }), new RasterOptions()));
 
-        PixelScene LowerScene(DiagramTheme theme) {
-            Lower(source, out PixelScene result, new PixelLayoutOptions { DefaultTheme = theme });
+        PixelScene ArrangeScene(DiagramTheme theme) {
+            Arrange(source, out PixelScene result, new PixelLayoutOptions { DefaultTheme = theme });
             return result;
         }
     }
@@ -862,7 +862,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("lin-doc", 386, 67, "8,8 168,8 168,48.1", "16,8,16,50.26")]
     public void Mermaid13_DocumentShapesAreDrawnAsMermaid13DrawsThem(string shape, int width, int height, string layers, string? line) {
         string source = "flowchart LR\n  A@{ shape: " + shape + ", label: \"Document text\" } --> B@{ shape: " + shape + ", label: \"B\" }";
-        Lower(source, out PixelScene scene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        Arrange(source, out PixelScene scene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
         Assert.Equal(width.ToString(CultureInfo.InvariantCulture), (string?)root.Attribute("width"));
         Assert.Equal(height.ToString(CultureInfo.InvariantCulture), (string?)root.Attribute("height"));
@@ -884,7 +884,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("A[Text]@{ label: '' }", "Text")]
     [InlineData("A[Text]@{ label: \" \" }", "")]
     public void Mermaid13_AnEmptyMetadataLabel_KeepsTheText(string node, string label) {
-        FlowchartPixelLowering chart = Lower("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        FlowchartPixelLayout chart = Arrange("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(label, Assert.Single(chart.Boxes.Where(static box => !box.IsCluster)).Label);
     }
 
@@ -895,7 +895,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("A(((\" \")))", 56)]
     [InlineData("A@{ shape: cloud, label: \" \" }", 22.21f)]
     public void Mermaid13_LabelWithoutText_HasNoHeight(string node, float height) {
-        FlowchartPixelLowering chart = Lower("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        FlowchartPixelLayout chart = Arrange("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var box = Assert.Single(chart.Boxes.Where(static box => !box.IsCluster));
         Assert.Equal(height, box.Outline.Max(static p => p.Y) - box.Outline.Min(static p => p.Y), 0.05f);
     }
@@ -905,7 +905,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("A[\"#nbsp;\"]", 44, 40.1f)]
     [InlineData("A[\"#8203;\"]", 44, 40.1f)]
     public void Mermaid13_InvisibleLabel_TakesNoMinimumWidth(string node, float width, float height) {
-        FlowchartPixelLowering chart = Lower("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        FlowchartPixelLayout chart = Arrange("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var box = Assert.Single(chart.Boxes.Where(static box => !box.IsCluster));
         Assert.Equal(width, box.Outline.Max(static p => p.X) - box.Outline.Min(static p => p.X), 0.05f);
         Assert.Equal(height, box.Outline.Max(static p => p.Y) - box.Outline.Min(static p => p.Y), 0.05f);
@@ -920,14 +920,14 @@ public sealed class FlowchartPixelTests {
     [InlineData("A[\"one\n\n  \ntwo\n\n\"]", 56.2f)]
     [InlineData("A[\"<b>x</b><br><br>\"]", 40.1f)]
     public void Mermaid13_LabelLines_DropBlankLinesAndEndBreaks(string node, float height) {
-        FlowchartPixelLowering chart = Lower("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        FlowchartPixelLayout chart = Arrange("flowchart LR\n  " + node, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         var box = Assert.Single(chart.Boxes.Where(static box => !box.IsCluster));
         Assert.Equal(height, box.Outline.Max(static p => p.Y) - box.Outline.Min(static p => p.Y), 0.05f);
     }
 
     [Fact]
     public void Mermaid13_EdgeLabelLines_DropBlankLines() {
-        FlowchartPixelLowering chart = Lower("flowchart TB\n  A -- \"x\n\ny\" --> B", out PixelScene scene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        FlowchartPixelLayout chart = Arrange("flowchart TB\n  A -- \"x\n\ny\" --> B", out PixelScene scene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         // 13.0.0 draws it as "x\ny": 168 x 187 both.
         Assert.Equal((168, 187), scene.GetSize());
         Assert.NotNull(chart);
@@ -995,15 +995,15 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void Mermaid13_NodeTextWrapsAtReferenceWidthAndRespectsHostLimit() {
         const string source = "flowchart TD\nA[Read a record from the external archive]";
-        FlowchartPixelLowering normal = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic } });
-        FlowchartPixelLowering narrow = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, WrapWidth = 45 });
+        FlowchartPixelLayout normal = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic } });
+        FlowchartPixelLayout narrow = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, WrapWidth = 45 });
         Assert.Equal(["Read a record", "from the", "external archive"], normal.Boxes[0].Text.Lines.ToArray().Select(line => line.Text));
         Assert.True(narrow.Boxes[0].Text.Lines.Count > normal.Boxes[0].Text.Lines.Count);
     }
 
     [Fact]
     public void Mermaid13_EdgeLabelsUseOutlinedBoxesAndLinkColor() {
-        Lower("flowchart LR\nA -->|ready| B\nlinkStyle 0 stroke:#3a86ff", out PixelScene scene,
+        Arrange("flowchart LR\nA -->|ready| B\nlinkStyle 0 stroke:#3a86ff", out PixelScene scene,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         XNamespace ns = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
@@ -1017,18 +1017,18 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void Mermaid13_ExplicitFillsChooseContrastingTextUnlessOverridden() {
         const string source = "flowchart TD\nA[Light]\nB[Dark]\nC[Explicit]\nstyle A fill:#d8f3dc\nstyle B fill:#123456\nstyle C fill:#d8f3dc,color:#abcdef";
-        FlowchartPixelLowering chart = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        FlowchartPixelLayout chart = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         // theme.ink (core/src/theme/theme.ts): the node text where it meets AA on the fill, else black or white.
         Assert.Equal([DiagramTheme.Default.NodeText, 0xffffff, 0xabcdef], chart.Boxes.Select(box => box.Color));
         // The contrast rule is Mermaid 13's in every theme.
-        FlowchartPixelLowering classic = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
+        FlowchartPixelLayout classic = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic });
         Assert.Equal([DiagramTheme.Classic.NodeText, 0xffffff, 0xabcdef], classic.Boxes.Select(box => box.Color));
     }
 
     [Fact]
     public void Mermaid13_DecisionAndDocumentUseReferenceDimensions() {
         const string source = "flowchart TD\nA{Ready?}\nB@{shape: doc, label: \"Read a record from the external archive\"}";
-        FlowchartPixelLowering chart = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic } });
+        FlowchartPixelLayout chart = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic } });
         // The label's box fits inside the rhombus (w/W + h/H <= 1), and the rhombus is a square.
         Vector2 text = chart.Boxes[0].Text.Size;
         LayeredGraph.Item diamond = chart.Graph.Items[0];
@@ -1047,9 +1047,9 @@ public sealed class FlowchartPixelTests {
     [InlineData("flowchart TD")]
     [InlineData("swimlane-beta TD")]
     public void Mermaid13_DocumentUsesReferenceTwoPartWave(string header) {
-        FlowchartPixelLowering chart = Lower($"{header}\nA@{{shape: doc, label: \"Document\"}}", out _,
+        FlowchartPixelLayout chart = Arrange($"{header}\nA@{{shape: doc, label: \"Document\"}}", out _,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        FlowchartPixelLowering.Box box = Assert.Single(chart.Boxes);
+        FlowchartPixelLayout.Box box = Assert.Single(chart.Boxes);
         Vector2[] outline = box.Outline;
         float bottom = outline[2].Y + 10;
         Assert.Equal(PixelShapes.Mermaid13Document, box.Shape);
@@ -1062,7 +1062,7 @@ public sealed class FlowchartPixelTests {
 
     [Fact]
     public void Mermaid13_RoundedNodesUseDiagramPaddingRatherThanThemePadding() {
-        FlowchartPixelLowering chart = Lower("flowchart TD\nA(Start)", out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        FlowchartPixelLayout chart = Arrange("flowchart TD\nA(Start)", out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.Equal(150, chart.Graph.Items[0].Width, 2);
         // Mermaid's flowchart `padding` (15) above and below the label.
         Assert.Equal(chart.Boxes[0].Text.Size.Y + (2 * 15), chart.Graph.Items[0].Height, 2);
@@ -1072,9 +1072,9 @@ public sealed class FlowchartPixelTests {
     [InlineData(true)]
     [InlineData(false)]
     public void Mermaid13_StadiumAndHexagonUseThemeSpecificDimensions(bool redux) {
-        FlowchartPixelLowering Draw(bool reduxSlots) => Lower("flowchart TD\nA([Start])\nB{{Review}}", out _,
+        FlowchartPixelLayout Draw(bool reduxSlots) => Arrange("flowchart TD\nA([Start])\nB{{Review}}", out _,
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default with { ReduxColorSlots = reduxSlots, Tokens = reduxSlots ? ThemeTokens.Indigo : ThemeTokens.Classic } });
-        FlowchartPixelLowering chart = Draw(redux), other = Draw(!redux);
+        FlowchartPixelLayout chart = Draw(redux), other = Draw(!redux);
         // Both shapes hold their padded label; the redux theme pads both more than the classic one.
         for (int i = 0; i < 2; i++) {
             Vector2 text = chart.Boxes[i].Text.Size;
@@ -1094,12 +1094,12 @@ public sealed class FlowchartPixelTests {
             + "%%{init: {'flowchart': {'wrappingWidth': 200, 'minNodeWidth': 80, 'padding': 20}}}%%\n"
             + "flowchart TD\nA[Start]\nB[Read a record from the external archive]";
         var theme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic };
-        FlowchartPixelLowering chart = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = theme, WrapWidth = 500 });
+        FlowchartPixelLayout chart = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = theme, WrapWidth = 500 });
         Assert.Equal(160, chart.Graph.Items[0].Width, 2);
         // The directive's padding (20) wins over the front matter's (10), above and below the label.
         Assert.Equal(chart.Boxes[0].Text.Size.Y + (2 * 20), chart.Graph.Items[0].Height, 2);
         Assert.Equal(2, chart.Boxes[1].Text.Lines.Count);
-        FlowchartPixelLowering limited = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = theme, WrapWidth = 45 });
+        FlowchartPixelLayout limited = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = theme, WrapWidth = 45 });
         Assert.True(limited.Boxes[1].Text.Lines.Count > chart.Boxes[1].Text.Lines.Count);
     }
 
@@ -1107,8 +1107,8 @@ public sealed class FlowchartPixelTests {
     public void Mermaid13_InvalidSourceGeometryReportsWarningAndUsesDefaults() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'flowchart': {'wrappingWidth': -1, 'minNodeWidth': 'wide', 'padding': false}}}%%\nflowchart TD\nA[Start]");
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true,
-            out _, out _, out FlowchartPixelLowering chart));
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true,
+            out _, out _, out FlowchartPixelLayout chart));
         Assert.Equal(152, chart.Graph.Items[0].Width, 2);
         Assert.Equal(3, document.Diagnostics.ToArray().Count(d => d.Code == DiagnosticCode.NotRendered));
     }
@@ -1116,7 +1116,7 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void Mermaid13_ZeroSourceWrapWidthUsesReferenceFallback() {
         const string source = "%%{init: {'flowchart': {'wrappingWidth': 0}}}%%\nflowchart TD\nA[Read a record from the external archive]";
-        FlowchartPixelLowering chart = Lower(source, out _, new PixelLayoutOptions {
+        FlowchartPixelLayout chart = Arrange(source, out _, new PixelLayoutOptions {
             DefaultTheme = DiagramTheme.Default with { ReduxColorSlots = false, Tokens = ThemeTokens.Classic }, WrapWidth = 500
         });
         Assert.Equal(2, chart.Boxes[0].Text.Lines.Count);
@@ -1127,17 +1127,17 @@ public sealed class FlowchartPixelTests {
     [InlineData("RL")]
     public void Width_TightensThenTurnsOnlyBelowBreakpoint(string direction) {
         string source = $"flowchart {direction}\nA[First] --> B[Second] --> C[Third] --> D[Fourth] --> E[Fifth] --> F[Sixth] --> G[Seventh] --> H[Eighth]";
-        FlowchartPixelLowering baseline = Lower(source, out PixelScene normal);
-        FlowchartPixelLowering wide = Lower(source, out PixelScene wideScene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 10_000 });
+        FlowchartPixelLayout baseline = Arrange(source, out PixelScene normal);
+        FlowchartPixelLayout wide = Arrange(source, out PixelScene wideScene, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 10_000 });
         Assert.Equal(FlatSvg.EncodeToString(normal, new RasterOptions()), FlatSvg.EncodeToString(wideScene, new RasterOptions()));
         Assert.Equal(baseline.Graph.Width, wide.Graph.Width);
 
-        FlowchartPixelLowering atBreakpoint = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 640 });
+        FlowchartPixelLayout atBreakpoint = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 640 });
         Assert.True(atBreakpoint.Graph.Width < baseline.Graph.Width);
         Vector2 across = atBreakpoint.Graph.Items[7].Center - atBreakpoint.Graph.Items[0].Center;
         Assert.True(MathF.Abs(across.X) > MathF.Abs(across.Y));
 
-        FlowchartPixelLowering narrow = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 200 });
+        FlowchartPixelLayout narrow = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 200 });
         Vector2 down = narrow.Graph.Items[7].Center - narrow.Graph.Items[0].Center;
         Assert.True(down.Y > MathF.Abs(down.X));
         Assert.True(narrow.Graph.Width < atBreakpoint.Graph.Width);
@@ -1148,9 +1148,9 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void Width_KeepsHorizontalLayoutWhenItFits() {
         const string source = "flowchart LR\nA --> B";
-        FlowchartPixelLowering baseline = Lower(source, out PixelScene normal);
+        FlowchartPixelLayout baseline = Arrange(source, out PixelScene normal);
         float width = baseline.Graph.Width;
-        FlowchartPixelLowering fitting = Lower(source, out PixelScene adaptive, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = width });
+        FlowchartPixelLayout fitting = Arrange(source, out PixelScene adaptive, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = width });
         Assert.Equal(FlatSvg.EncodeToString(normal, new RasterOptions()), FlatSvg.EncodeToString(adaptive, new RasterOptions()));
         Assert.True(fitting.Graph.Items[1].X > fitting.Graph.Items[0].X);
     }
@@ -1158,18 +1158,18 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void Width_DoesNotTurnIfTightLayoutFits() {
         const string source = "flowchart LR\nA[First] --> B[Second]";
-        FlowchartPixelLowering loose = Lower(source, out _);
-        FlowchartPixelLowering tightReference = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, NodeSpacing = 25, RankSpacing = 37.5f });
+        FlowchartPixelLayout loose = Arrange(source, out _);
+        FlowchartPixelLayout tightReference = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, NodeSpacing = 25, RankSpacing = 37.5f });
         float budget = (loose.Graph.Width + tightReference.Graph.Width) / 2;
         Assert.True(budget < 640 && tightReference.Graph.Width < budget);
-        FlowchartPixelLowering adaptive = Lower(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = budget });
+        FlowchartPixelLayout adaptive = Arrange(source, out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = budget });
         Assert.Equal(tightReference.Graph.Width, adaptive.Graph.Width, 3);
         Assert.True(adaptive.Graph.Items[1].X > adaptive.Graph.Items[0].X);
     }
 
     [Fact]
     public void Width_ProducesValidNestedRoutes() {
-        FlowchartPixelLowering adaptive = Lower(WithDirection("clusters", "LR"), out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 160 });
+        FlowchartPixelLayout adaptive = Arrange(WithDirection("clusters", "LR"), out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 160 });
         LayeredGraphTests.CheckBoxes(adaptive.Graph);
         LayeredGraphTests.CheckRoutes(adaptive.Graph);
         Assert.All(adaptive.Drawn.Where(static edge => edge.Route.Length > 0),
@@ -1185,12 +1185,12 @@ public sealed class FlowchartPixelTests {
     [Theory]
     [MemberData(nameof(NamesAndDirections))]
     public void EverySample_KeepsTheGeometryInvariants(string name, string direction) {
-        FlowchartPixelLowering chart = Lower(WithDirection(name, direction), out _);
+        FlowchartPixelLayout chart = Arrange(WithDirection(name, direction), out _);
         LayeredGraphTests.CheckBoxes(chart.Graph);
         LayeredGraphTests.CheckRoutes(chart.Graph);
         ReadOnlySpan<LayeredGraph.Item> items = chart.Graph.Items;
         for (int i = 0; i < chart.Boxes.Count; i++) {
-            FlowchartPixelLowering.Box box = chart.Boxes[i];
+            FlowchartPixelLayout.Box box = chart.Boxes[i];
             Vector2 half = box.Text.Size / 2, center = box.LabelCenter;
             Vector2 offset = chart.LabelOffset(box, new(items[i].Width, items[i].Height));
             // A title a route runs through moves along its band, as in Mermaid 13 (titles.ts clearTitles; GroupTitleCorpusTests).
@@ -1356,8 +1356,8 @@ public sealed class FlowchartPixelTests {
     [InlineData(10)]
     public void Delay_MultilineLabelFitsOutline(float padding) {
         string text = string.Join("<br/>", Enumerable.Repeat("W", 6));
-        FlowchartPixelLowering chart = Lower($"flowchart TD\nA@{{ shape: delay, label: \"{text}\" }}", out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Padding = padding });
-        FlowchartPixelLowering.Box box = Assert.Single(chart.Boxes);
+        FlowchartPixelLayout chart = Arrange($"flowchart TD\nA@{{ shape: delay, label: \"{text}\" }}", out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Padding = padding });
+        FlowchartPixelLayout.Box box = Assert.Single(chart.Boxes);
         Vector2 half = box.Text.Size / 2;
         // Mermaid 13 grows a delay by a quarter of its height for the half circle (shared/src/shapes/extended.ts delay), so a
         // tall label's right corners reach into the arc; its left corners and its width stay inside the shape.
@@ -1371,8 +1371,8 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void LinkInterpolation_UsesDefaultsAndPerEdgeOverrides() {
         const string body = "flowchart TD\nA --> B\nA --> C\nB --> D\nC --> D\nD --> A\n";
-        FlowchartPixelLowering basis = Lower(body + "linkStyle default interpolate basis\n", out _);
-        FlowchartPixelLowering styled = Lower(body + "linkStyle default interpolate linear\nlinkStyle 2 interpolate basis\nlinkStyle 0 stroke:#123456", out PixelScene scene);
+        FlowchartPixelLayout basis = Arrange(body + "linkStyle default interpolate basis\n", out _);
+        FlowchartPixelLayout styled = Arrange(body + "linkStyle default interpolate linear\nlinkStyle 2 interpolate basis\nlinkStyle 0 stroke:#123456", out PixelScene scene);
         Assert.All(styled.Drawn.Where((_, index) => index != 2), static edge => Assert.True(IsLinear(edge.Curve)));
         // Mermaid 13 draws a d3 curve name as its `curved` S on whatever route the diagram's curve gives the edge.
         Assert.False(IsLinear(styled.Drawn[2].Curve));
@@ -1407,7 +1407,7 @@ public sealed class FlowchartPixelTests {
     public void D3Curves_AreMermaidsOneCurvedSweep(string name) {
         const string body = "flowchart TD\nA[Start] --> B{Is it?}\nB -->|Yes| C[OK]\nB -->|No| D[Not OK]\nC --> E[End]\nD --> E\nA --> E\n";
         static string Config(string curve) => "---\nconfig:\n  flowchart:\n    curve: " + curve + "\n---\n";
-        FlowchartPixelLowering basis = Lower(Config("basis") + body, out _), named = Lower(Config(name) + body, out _);
+        FlowchartPixelLayout basis = Arrange(Config("basis") + body, out _), named = Arrange(Config(name) + body, out _);
         Assert.Equal(basis.Drawn.Count, named.Drawn.Count);
         for (int e = 0; e < basis.Drawn.Count; e++)
             Assert.Equal(basis.Drawn[e].Curve, named.Drawn[e].Curve);
@@ -1428,16 +1428,16 @@ public sealed class FlowchartPixelTests {
         // Mermaid 13's default `rounded` curve routes stepped (shared/src/svg/route.ts `curveRouting`): every leg runs along
         // or across the flow, a fan-out leaves its box from ends of its own and turns on tracks, and an edge between boxes
         // in line runs straight.
-        FlowchartPixelLowering lowering = Lower(header + "\nA --> B & C & D\nB --> E\nC --> E\nD --> E\nE --> F\n", out _);
-        foreach ((Vector2[] route, _) in lowering.Drawn) {
+        FlowchartPixelLayout layout = Arrange(header + "\nA --> B & C & D\nB --> E\nC --> E\nD --> E\nE --> F\n", out _);
+        foreach ((Vector2[] route, _) in layout.Drawn) {
             for (int i = 1; i < route.Length; i++)
                 Assert.True(MathF.Abs(route[i].X - route[i - 1].X) < 0.6f || MathF.Abs(route[i].Y - route[i - 1].Y) < 0.6f, $"{route[i - 1]} to {route[i]}");
         }
-        Assert.Equal(2, lowering.Drawn[^1].Route.Length);
-        Vector2 start = lowering.Drawn[0].Route[0], second = lowering.Drawn[1].Route[0], third = lowering.Drawn[2].Route[0];
+        Assert.Equal(2, layout.Drawn[^1].Route.Length);
+        Vector2 start = layout.Drawn[0].Route[0], second = layout.Drawn[1].Route[0], third = layout.Drawn[2].Route[0];
         Assert.Equal(3, new[] { start, second, third }.Distinct().Count());
         // With the diagram's curve set to basis, routes cut across as before.
-        FlowchartPixelLowering basis = Lower(header + "\nA --> B & C & D\nlinkStyle default interpolate basis\n", out _);
+        FlowchartPixelLayout basis = Arrange(header + "\nA --> B & C & D\nlinkStyle default interpolate basis\n", out _);
         Assert.Contains(basis.Drawn, edge => edge.Route.Zip(edge.Route.Skip(1)).Any(pair => MathF.Abs(pair.First.X - pair.Second.X) > 1 && MathF.Abs(pair.First.Y - pair.Second.Y) > 1));
     }
 
@@ -1468,7 +1468,7 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void StepInterpolation_ClipsEdgesAndMarkersToNodeOutlines() {
         const string source = "flowchart LR\nA[Start] --> B[First]\nA --> C[Second]\nB --> D[Finish]\nC --> D\nlinkStyle default interpolate step";
-        FlowchartPixelLowering chart = Lower(source, out _);
+        FlowchartPixelLayout chart = Arrange(source, out _);
         for (int i = 0; i < chart.Drawn.Count; i++) {
             LayeredGraph.Edge edge = chart.Graph.Edges[i];
             Vector2[] route = chart.Drawn[i].Route;
@@ -1556,8 +1556,8 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void EdgeCurve_GroupedEdgeIdTargetsFirstEdgeAndOverridesLaterLinkStyle() {
         const string source = "flowchart TD\nA & B e@--> C & D\n";
-        FlowchartPixelLowering actual = Lower(source + "e@{ curve: linear }\nlinkStyle default interpolate basis", out _);
-        FlowchartPixelLowering expected = Lower(source + "linkStyle default interpolate basis\nlinkStyle 0 interpolate linear", out _);
+        FlowchartPixelLayout actual = Arrange(source + "e@{ curve: linear }\nlinkStyle default interpolate basis", out _);
+        FlowchartPixelLayout expected = Arrange(source + "linkStyle default interpolate basis\nlinkStyle 0 interpolate linear", out _);
         Assert.Equal(4, actual.Drawn.Count);
         for (int i = 0; i < actual.Drawn.Count; i++)
             Assert.Equal(expected.Drawn[i].Curve, actual.Drawn[i].Curve);
@@ -1649,7 +1649,7 @@ public sealed class FlowchartPixelTests {
     }
 
     /// <summary>The drawn curve, sampled, enters no box it does not belong to, and passes under its own label.</summary>
-    private static void CheckCurve(FlowchartPixelLowering chart, int index, Vector2[] curve) {
+    private static void CheckCurve(FlowchartPixelLayout chart, int index, Vector2[] curve) {
         LayeredGraph.Edge edge = chart.Graph.Edges[index];
         float nearest = float.PositiveInfinity;
         for (int i = 1; i < curve.Length; i += 3) {
@@ -1700,7 +1700,7 @@ public sealed class FlowchartPixelTests {
     [InlineData("RL", -1, 0)]
     public void AcyclicRanks_AreMonotonic(string direction, int x, int y) {
         foreach (string name in (string[])["fixture", "imaging", "shapes", "styles", "long", "large"]) {
-            FlowchartPixelLowering chart = Lower(WithDirection(name, direction), out _);
+            FlowchartPixelLayout chart = Arrange(WithDirection(name, direction), out _);
             foreach (LayeredGraph.Edge edge in chart.Graph.Edges) {
                 Assert.False(edge.Reversed);
                 Vector2 step = chart.Graph.Items[edge.To].Center - chart.Graph.Items[edge.From].Center;
@@ -1711,7 +1711,7 @@ public sealed class FlowchartPixelTests {
 
     [Fact]
     public void Chains_AreStraight() {
-        FlowchartPixelLowering chart = Lower(s_samples["shapes"], out _);
+        FlowchartPixelLayout chart = Arrange(s_samples["shapes"], out _);
         foreach ((int a, int b) in ((int, int)[])[(1, 2), (2, 3), (4, 5), (5, 6), (8, 9), (10, 11), (11, 12)])
             Assert.Equal(chart.Graph.Items[a].X, chart.Graph.Items[b].X, 1);
     }
@@ -1719,7 +1719,7 @@ public sealed class FlowchartPixelTests {
     [Fact]
     public void Crossings_StayAtTheRecordedNumbers() {
         foreach ((string name, int recorded) in ((string, int)[])[("fixture", 0), ("imaging", 0), ("shapes", 0), ("workflow", 1), ("long", 0), ("large", 0), ("cycle", 1)]) {
-            int crossings = Lower(s_samples[name], out _).Graph.Crossings;
+            int crossings = Arrange(s_samples[name], out _).Graph.Crossings;
             Assert.True(crossings <= recorded, $"{name}: {crossings} crossings, recorded {recorded}");
         }
     }

@@ -5,7 +5,7 @@ namespace Diagramma.Mermaid.Diagrams.Radar;
 /// so statements may share a line (<c>radar-beta title Hi</c>, <c>axis A curve c{1}</c>) and a curve's values may span lines. A
 /// statement is checked whole before any of its rows is added, so a malformed one reports one diagnostic, leaves nothing behind
 /// and parsing resumes on the next line (past the <c>}</c> of a curve it was in). Curve keys are resolved against the axes in
-/// lowering, because axes may come later. Allocation-free once the document's tables are warm.
+/// layout, because axes may come later. Allocation-free once the document's tables are warm.
 /// </summary>
 internal ref struct RadarSyntaxParser {
     private enum Kind : byte {

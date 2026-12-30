@@ -21,7 +21,7 @@ public sealed class CartesianTextBudgetTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxLabelLength = 600 };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(CartesianLowering.Lower(context.Parse(source), options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(source), options, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.Value.Contains('A')).ToArray();
         if (role == "series") {
             // Mermaid 13, in every theme, drops a legend too wide for the room beside the plot whole; the plot keeps its name.
@@ -83,7 +83,7 @@ public sealed class CartesianTextBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("title", new string('A', 600)));
         Assert.NotNull(MermaidDiagram.Arrange(document));
-        Assert.False(CartesianLowering.Lower(context.Parse(document.SourceText), 160, null, out _));
+        Assert.False(CartesianLayout.Arrange(context.Parse(document.SourceText), 160, null, out _));
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public sealed class CartesianTextBudgetTests {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(CartesianLowering.Lower(context.Parse(source), options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(source), options, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.FontSize == 20).ToArray();
         Assert.True(labels.Length > 1);
         Assert.Equal(text, string.Concat(labels.Select(label => label.Value)));

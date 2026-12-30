@@ -21,7 +21,7 @@ public sealed class TimelinePreparationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxLabelLength = value.Length };
-        Assert.True(TimelineLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(TimelineLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = builder.Build(size.X, size.Y);
         if (kind != "title") {
@@ -31,7 +31,7 @@ public sealed class TimelinePreparationTests {
         }
         var constrained = options with { MaxLabelLength = value.Length - 1 };
         for (int attempt = 0; attempt < 3; attempt++)
-            Assert.False(TimelineLowering.Lower(document, constrained, null, out _, out _));
+            Assert.False(TimelineLayout.Arrange(document, constrained, null, out _, out _));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, diagnostic.Code);
         Assert.Equal(value, source.Substring(diagnostic.Span.Start, diagnostic.Span.Length));
@@ -48,17 +48,17 @@ public sealed class TimelinePreparationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, MaxNodes = 9, MaxEdges = 2 };
-        Assert.True(TimelineLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(TimelineLayout.Arrange(document, options, null, out var builder, out var size));
         var scene = builder.Build(size.X, size.Y);
         Assert.Equal(9, scene.Parts.Count);
         if (edgeBudget) {
-            Assert.True(TimelineLowering.Lower(document, options with { MaxEdges = 0 }, null, out _, out _));
+            Assert.True(TimelineLayout.Arrange(document, options with { MaxEdges = 0 }, null, out _, out _));
             Assert.Empty(document.Diagnostics.ToArray());
             return;
         }
         var constrained = options with { MaxNodes = 8 };
         for (int attempt = 0; attempt < 3; attempt++)
-            Assert.False(TimelineLowering.Lower(document, constrained, null, out _, out _));
+            Assert.False(TimelineLayout.Arrange(document, constrained, null, out _, out _));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, diagnostic.Code);
         Assert.Equal(": Ship", source.Substring(diagnostic.Span.Start, diagnostic.Span.Length));

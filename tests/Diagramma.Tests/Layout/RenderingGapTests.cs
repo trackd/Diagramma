@@ -15,7 +15,7 @@ public sealed class RenderingGapTests {
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         int before = document.Diagnostics.Length;
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out Vector2 _),
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out Vector2 _),
             string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         Assert.False(document.HasErrors);
         Assert.Equal(reported, document.Diagnostics.Length - before);
@@ -37,7 +37,7 @@ public sealed class RenderingGapTests {
     private static PixelGraph Class(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        return ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!;
+        return ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal })!;
     }
 
     [Theory]

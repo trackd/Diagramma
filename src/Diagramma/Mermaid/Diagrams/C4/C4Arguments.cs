@@ -214,8 +214,8 @@ internal static class C4Arguments {
         for (int child = document.Row(row).FirstChild; child >= 0; child = document.Row(child).NextSibling) {
             if (document.Row(child).Kind != SyntaxKind.C4Argument)
                 continue;
-            if (ordinal == C4Lowering.MaxArguments) {
-                document.Error(document.Row(row).Span, DiagnosticCode.TooManyArguments, new Cap(C4Lowering.MaxArguments, "arguments"));
+            if (ordinal == C4Layout.MaxArguments) {
+                document.Error(document.Row(row).Span, DiagnosticCode.TooManyArguments, new Cap(C4Layout.MaxArguments, "arguments"));
                 return false;
             }
             ref C4ArgumentData argument = ref document.Table<C4ArgumentData>().Items[document.Row(child).Payload];

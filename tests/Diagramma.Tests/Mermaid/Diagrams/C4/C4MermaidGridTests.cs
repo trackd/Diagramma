@@ -139,7 +139,7 @@ public sealed class C4MermaidGridTests {
         var document = context.Parse(source);
         string? title = null;
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, options, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref title));
         graph.Draw(new PixelSceneBuilder(), title, keep: true);
         Assert.Empty(document.Diagnostics.ToArray());
         return graph;

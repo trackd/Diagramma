@@ -101,7 +101,7 @@ public sealed class SharedLimitsTests : IDisposable {
 
     [Fact]
     public void BlockPastItsOwnCap_ReportsTheCapAndWhy() {
-        MermaidDocument document = Parse(Lines("block-beta\ncolumns 8", BlockLowering.MaxNodes + 1, i => string.Create(CultureInfo.InvariantCulture, $"b{i}")));
+        MermaidDocument document = Parse(Lines("block-beta\ncolumns 8", BlockLayout.MaxNodes + 1, i => string.Create(CultureInfo.InvariantCulture, $"b{i}")));
         Assert.Null(OrNull.Arrange(document, new PixelLayoutOptions { MaxNodes = MermaidLimits.MaxNodes }));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);

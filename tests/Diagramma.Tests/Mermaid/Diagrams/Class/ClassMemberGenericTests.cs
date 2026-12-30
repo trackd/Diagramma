@@ -30,7 +30,7 @@ public sealed class ClassMemberGenericTests {
         Assert.False(document.HasErrors);
         foreach (bool modern in new[] { false, true }) {
             // Keep this formatting check independent of the narrow-width wrapping policy.
-            Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 1024 }, null, out var builder, out var size));
+            Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 1024 }, null, out var builder, out var size));
             Assert.Equal("A\n" + expected, Assert.Single(builder.Build(size.X, size.Y).Parts).Text);
             Assert.Contains(builder.Labels, label => label.Value == expected);
         }
@@ -78,7 +78,7 @@ public sealed class ClassMemberGenericTests {
         string expectedParameters = string.Join(',', Enumerable.Repeat("List<List<T>> value", 120));
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("+get(" + parameters + ")$ List~T~"));
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out var size));
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out var size));
         Assert.Equal("A\n+get(" + expectedParameters + ") : List<T>", Assert.Single(builder.Build(size.X, size.Y).Parts).Text);
         Assert.All(builder.Labels.Where(label => label.Value != "A"), label => Assert.True((label.Decoration & LabelDecoration.Underline) != 0));
         Assert.Empty(document.Diagnostics.ToArray());

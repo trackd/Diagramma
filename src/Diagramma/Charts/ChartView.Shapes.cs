@@ -10,7 +10,7 @@ namespace Diagramma.Charts;
 public sealed partial class ChartView {
     private const int Rise = 0x54a24b, Fall = 0xe45756;
     private readonly List<ChartShape> _shapes = [];
-    /// <summary>The already-arranged hit geometry, for source-owning Mermaid lowerings.</summary>
+    /// <summary>The already-arranged hit geometry, for source-owning Mermaid layouts.</summary>
     internal ReadOnlySpan<ChartShape> ContentShapes => System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_shapes);
     private Func<int, int, string>? _nameOf;
     private bool _shaped;

@@ -14,7 +14,7 @@ public sealed class CartesianHeightTests {
         string source = "%%{init:{'xyChart':{'height':180}}}%%\n" + Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var drawing, out var size));
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var drawing, out var size));
         var categories = drawing.Labels.Where(label => label.Value is "Jan" or "Feb" or "Mar").OrderBy(label => label.Y).ToArray();
         Assert.Equal(3, categories.Length);
         for (int i = 1; i < categories.Length; i++)
@@ -30,7 +30,7 @@ public sealed class CartesianHeightTests {
     public void ShortNumericTickMarks_FollowTheReadableLabelDensity() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{'xyChart':{'height':180}}}%%\n" + Body);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out _));
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out _));
         int labels = drawing.Labels.Count(label => double.TryParse(label.Value, CultureInfo.InvariantCulture, out _));
         int marks = drawing.Commands.Count(command => command.Kind == PixelCommandKind.StrokeLine && command.A.Y == command.B.Y && command.B.X < drawing.Chart!.Plot.Min.X);
         Assert.InRange(labels, 2, 10);
@@ -44,18 +44,18 @@ public sealed class CartesianHeightTests {
     public void NormalHeight_KeepsEveryNumericTickAndHiddenLabelsStayHidden(bool modern) {
         using var context = new MermaidParserContext();
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        Assert.True(CartesianLowering.Lower(context.Parse(Body), options, null, out var natural, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(Body), options, null, out var natural, out _));
         var labels = natural.Labels.Where(label => double.TryParse(label.Value, CultureInfo.InvariantCulture, out _)).ToArray();
         Assert.Equal(11, labels.Length);
         string hidden = "%%{init:{'xyChart':{'yAxis':{'showLabel':false}}}}%%\n" + Body;
-        Assert.True(CartesianLowering.Lower(context.Parse(hidden), options, null, out var withoutLabels, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(hidden), options, null, out var withoutLabels, out _));
         Assert.DoesNotContain(withoutLabels.Labels, label => double.TryParse(label.Value, CultureInfo.InvariantCulture, out _));
     }
 
     [Fact]
     public void ModernNumericTicks_ExportTheirMeasuredLineHeight() {
         using var context = new MermaidParserContext();
-        Assert.True(CartesianLowering.Lower(context.Parse(Body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(Body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out _));
         var labels = drawing.Labels.Where(label => double.TryParse(label.Value, CultureInfo.InvariantCulture, out _)).ToArray();
         Assert.NotEmpty(labels);
         Assert.All(labels, label => Assert.Equal(label.FontSize * 1.15f, label.LineHeight));
@@ -69,7 +69,7 @@ public sealed class CartesianHeightTests {
     public void AuthoredNumericFont_ControlsMeasuredDensityWithoutShrinking(bool modern, int height) {
         string source = "%%{init:{'xyChart':{'height':" + height + ",'yAxis':{'labelFontSize':28}}}}%%\n" + Body;
         using var context = new MermaidParserContext();
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var drawing, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var drawing, out _));
         var labels = drawing.Labels.Where(label => double.TryParse(label.Value, CultureInfo.InvariantCulture, out _)).OrderBy(label => label.Y).ToArray();
         Assert.Contains(labels, label => label.Value == "0");
         Assert.Contains(labels, label => label.Value == "100");
@@ -111,7 +111,7 @@ public sealed class CartesianHeightTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-        Assert.True(CartesianLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(CartesianLayout.Arrange(document, options, null, out var drawing, out var size));
         var labels = drawing.Labels.Where(label => double.TryParse(label.Value, CultureInfo.InvariantCulture, out _)).OrderBy(label => label.Y).ToArray();
         Assert.Contains(labels, label => label.Value == "0");
         Assert.Contains(labels, label => label.Value == "100");

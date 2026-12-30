@@ -6,22 +6,22 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Radar;
 public sealed class RadarNestedThemeTests {
     private const string Body = "radar-beta\naxis A,B,C\ncurve a{1,2,3}";
 
-    private static PixelSceneBuilder Lower(string source) {
+    private static PixelSceneBuilder Arrange(string source) {
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(RadarLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RadarLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
 
     [Fact]
     public void NestedCurveOpacityZero_DrawsOutlinesOnly() {
-        PixelSceneBuilder scene = Lower("---\nconfig:\n  themeVariables:\n    radar:\n      curveOpacity: 0\n---\n" + Body);
+        PixelSceneBuilder scene = Arrange("---\nconfig:\n  themeVariables:\n    radar:\n      curveOpacity: 0\n---\n" + Body);
         Assert.DoesNotContain(scene.Commands, static command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0xf4a8ff && command.Ink.Alpha > 0);
     }
 
     [Fact]
     public void FlatVariable_WinsOverTheNestedOne() {
-        PixelSceneBuilder scene = Lower("%%{init: {'themeVariables': {'radarCurveOpacity': 1, 'radar': {'curveOpacity': 0}}}}%%\n" + Body);
+        PixelSceneBuilder scene = Arrange("%%{init: {'themeVariables': {'radarCurveOpacity': 1, 'radar': {'curveOpacity': 0}}}}%%\n" + Body);
         Assert.Contains(scene.Commands, static command => command.Kind == PixelCommandKind.FillPolygon && command.Ink.Rgb == 0xf4a8ff && command.Ink.Alpha == 255);
     }
 

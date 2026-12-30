@@ -34,7 +34,7 @@ public sealed class C4RelationshipStructureTests {
         Assert.Equal("c", scene.Parts[edge.To].Id);
         Assert.Equal("Updated", edge.Text);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, Options(modern), ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, Options(modern), ref title));
         Assert.Equal(0xff0000, Assert.Single(graph.Lines).Stroke);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -153,8 +153,8 @@ public sealed class C4RelationshipStructureTests {
         using var expectedContext = new MermaidParserContext();
         var document = actualContext.Parse(source);
         string? title = null;
-        var actual = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, Options(modern), ref title));
-        var expected = Assert.IsType<PixelGraph>(C4Lowering.Arrange(expectedContext.Parse(Body + macro + "(a,b,\"Kind\")"), Options(modern), ref title));
+        var actual = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, Options(modern), ref title));
+        var expected = Assert.IsType<PixelGraph>(C4Layout.Arrange(expectedContext.Parse(Body + macro + "(a,b,\"Kind\")"), Options(modern), ref title));
         var line = Assert.Single(actual.Lines);
         Assert.Equal(startArrow ? 2 : 1, (line.Start == EdgeMarker.Arrow ? 1 : 0) + (line.End == EdgeMarker.Arrow ? 1 : 0));
         Assert.Equal(expected.Lines[0].Start, line.Start);

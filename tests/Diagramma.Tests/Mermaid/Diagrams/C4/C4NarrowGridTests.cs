@@ -238,7 +238,7 @@ public sealed class C4NarrowGridTests {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width,
         });
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, options, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref title));
         var builder = new PixelSceneBuilder();
         Vector2 size = graph.Draw(builder, title, keep: true);
         var scene = builder.Build(size.X, size.Y, theme: options.Theme);

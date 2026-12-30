@@ -9,7 +9,7 @@ namespace Diagramma.Mermaid.Parsing;
 /// written. Each reader calls <see cref="Check"/> with the label as written, after its quotes and markdown backticks are taken off.
 /// </summary>
 internal static class LabelWarnings {
-    /// <summary>Set while a document is lowered for text output, which shows tags as written without a warning (<c>inline.link.ascii</c>).</summary>
+    /// <summary>Set while a document is arranged for text output, which shows tags as written without a warning (<c>inline.link.ascii</c>).</summary>
     [ThreadStatic] internal static bool t_text;
     /// <summary>Set while a document is arranged with <see cref="PixelLayoutOptions.ImageLabels"/> on.</summary>
     [ThreadStatic] internal static bool t_imageLabels;

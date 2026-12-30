@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Kanban;
 
 /// <summary>Pipeline entry for <c>kanban</c>.</summary>
-internal sealed class KanbanParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class KanbanParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static KanbanParser Instance { get; } = new();
 
     private KanbanParser() { }
@@ -30,8 +30,8 @@ internal sealed class KanbanParser : IDiagramParser, IConfiguredDiagram, ISceneL
         KanbanSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => KanbanLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => KanbanLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        KanbanLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        KanbanLayout.Arrange(document, options, caption, out scene, out size);
 }

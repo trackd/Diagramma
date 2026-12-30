@@ -35,7 +35,7 @@ public sealed class C4BetaWidthTests {
         var font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 };
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, Font = font };
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
         var text = Assert.Single(graph.Boxes).Text;
         Assert.Equal(font.Family, text.Font.Family);
         Assert.Equal(17.5f, text.Font.Size);
@@ -65,7 +65,7 @@ public sealed class C4BetaWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-        Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.InRange(size.X, 160, 301);
         Assert.Contains(word, Assert.Single(drawing.Build(size.X, size.Y).Parts).Text);
         var runs = drawing.Labels.Where(label => word.Contains(label.Value, StringComparison.Ordinal) && label.Value.Length > 0).ToArray();
@@ -89,7 +89,7 @@ public sealed class C4BetaWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions {
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, ref title));
         var from = graph.Graph.Items[0].Center;
@@ -114,13 +114,13 @@ public sealed class C4BetaWidthTests {
             var document = context.Parse(source);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-            Assert.True(C4BetaLowering.Lower(document, options, null, out _, out var size));
+            Assert.True(C4BetaLayout.Arrange(document, options, null, out _, out var size));
             Assert.True(size.X <= 301, $"The implicit card should fit 300px, actual {size.X}.");
             var item = Assert.Single(scene.Parts, part => part.Id == "a");
             Assert.Equal(name + "\n[Container]", item.Text);
             Assert.Equal("container a \"" + name + "\"", source.Substring(item.SourceSpan!.Value.Start, item.SourceSpan.Value.Length));
             string? title = null;
-            var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref title));
+            var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
             Assert.Equal(14, graph.Boxes[nested ? 1 : 0].Text.Font.Size);
             Assert.True(graph.Boxes[nested ? 1 : 0].Text.Lines.Count > 1);
             Assert.Empty(document.Diagnostics.ToArray());

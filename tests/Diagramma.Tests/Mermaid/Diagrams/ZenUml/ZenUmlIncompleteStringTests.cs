@@ -9,13 +9,13 @@ public sealed class ZenUmlIncompleteStringTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.True(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { MaxLabelLength = 2 }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 2 }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var node = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
         Assert.Equal("p", node.Id);
         Assert.Equal("\\p", node.Text);
         document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.False(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { MaxLabelLength = 1 }, null, out _, out _));
+        Assert.False(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 1 }, null, out _, out _));
         var diagnostic = Assert.Single(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.TextTooLong);
         Assert.Equal(new SourceSpan(source.LastIndexOf('"') + 1, 2), diagnostic.Span);
     }

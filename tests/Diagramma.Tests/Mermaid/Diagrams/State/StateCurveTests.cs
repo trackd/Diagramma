@@ -190,7 +190,7 @@ public sealed class StateCurveTests {
     }
 
     private static string Init(string settings, string body = Body) => "%%{init:{" + settings + "}}%%\n" + body;
-    private static PixelGraph Graph(MermaidDocument document, bool modern) => Assert.IsType<PixelGraph>(StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+    private static PixelGraph Graph(MermaidDocument document, bool modern) => Assert.IsType<PixelGraph>(StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
     private static PixelScene Draw(PixelGraph graph) {
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);

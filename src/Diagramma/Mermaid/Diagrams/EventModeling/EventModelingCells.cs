@@ -10,7 +10,7 @@ namespace Diagramma.Mermaid.Diagrams.EventModeling;
 internal static class EventModelingCells {
     private readonly record struct Relation(int Source, int Target, bool Inferred);
 
-    internal static bool Lower(MermaidDocument document, out TextScene? scene) {
+    internal static bool Arrange(MermaidDocument document, out TextScene? scene) {
         scene = null;
         if (document.HasErrors)
             return false;

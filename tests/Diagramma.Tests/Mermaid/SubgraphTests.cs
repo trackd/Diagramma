@@ -102,7 +102,7 @@ public sealed class SubgraphTests {
             string supported = string.Concat(Enumerable.Range(0, depth).Select(i => "subgraph g" + i + "\n")) + "A\n" + string.Concat(Enumerable.Repeat("end\n", depth));
             Assert.NotNull(MermaidDiagram.ArrangeText("flowchart TD\n" + supported, new TextLayoutOptions { Width = 100 }));
         }
-        const int Deep = FlowchartLowering.MaxSubgraphDepth + 1;
+        const int Deep = FlowchartTextLayout.MaxSubgraphDepth + 1;
         string nested = string.Concat(Enumerable.Range(0, Deep).Select(i => "subgraph g" + i + "\n")) + "A\n" + string.Concat(Enumerable.Repeat("end\n", Deep));
         Assert.False(MermaidDiagram.TryArrangeText("flowchart TD\n" + nested, out _, new TextLayoutOptions { Width = 100 }));
         // Too wide for 8 columns: drawn anyway, as Mermaid 13 does (CellsTooWide).

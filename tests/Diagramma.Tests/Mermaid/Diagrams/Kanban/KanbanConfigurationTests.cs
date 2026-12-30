@@ -14,11 +14,11 @@ public sealed class KanbanConfigurationTests {
     private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"kanban\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "kanban-geometry.json")));
-    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, DiagramTheme theme) {
+    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
-        Assert.True(KanbanLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(KanbanLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         return (builder.Build(size.X, size.Y), builder, size);
     }
@@ -64,8 +64,8 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void SectionWidth_ChangesActualColumnsAndCardsInBothAppearances() {
         foreach (var theme in Themes) {
-            var small = Lower(Init("\"sectionWidth\":120"), theme);
-            var large = Lower(Init("\"sectionWidth\":320"), theme);
+            var small = Arrange(Init("\"sectionWidth\":120"), theme);
+            var large = Arrange(Init("\"sectionWidth\":320"), theme);
             var a = small.Builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
             var b = large.Builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
             Assert.Equal(a.Length, b.Length);
@@ -77,8 +77,8 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void OuterPadding_TranslatesContentWithoutChangingColumnOrCardSizes() {
         foreach (var theme in Themes) {
-            var a = Lower(Init("\"padding\":0"), theme);
-            var b = Lower(Init("\"padding\":32"), theme);
+            var a = Arrange(Init("\"padding\":0"), theme);
+            var b = Arrange(Init("\"padding\":32"), theme);
             Assert.InRange(Vector2.Distance(b.Size - a.Size, new Vector2(64)), 0, 0.002f);
             Assert.Equal(a.Builder.Commands.Count, b.Builder.Commands.Count);
             for (int i = 0; i < a.Builder.Commands.Count; i++) {
@@ -132,7 +132,7 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void NarrowColumns_ExpandForReadableTitlesAndStackMetadata() {
         const string board = "kanban\n  todo[Todo]\n    card[Card]@{assigned: 'VeryLongAssigneeName', ticket: VERYLONGTICKETNUMBER}";
-        var actual = Lower(Init("\"sectionWidth\":26,\"padding\":0", board), DiagramTheme.Default);
+        var actual = Arrange(Init("\"sectionWidth\":26,\"padding\":0", board), DiagramTheme.Default);
         var ticket = Assert.Single(actual.Builder.Labels, label => label.Value == "VERYLONGTICKETNUMBER");
         var assigned = Assert.Single(actual.Builder.Labels, label => label.Value == "VeryLongAssigneeName");
         // The column widens for the longest word, and the two that one row does not hold are stacked (Mermaid 13 D647).
@@ -154,7 +154,7 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void ConfiguredExports_KeepCardsSourcePartsAndCpuInk() {
         foreach (var theme in Themes) {
-            var actual = Lower(Init("\"sectionWidth\":320,\"padding\":24"), theme);
+            var actual = Arrange(Init("\"sectionWidth\":320,\"padding\":24"), theme);
             string svg = SvgEncoder.EncodeToString(actual.Scene, new RasterOptions());
             _ = XDocument.Parse(svg);
             foreach (string word in new[] { "Design", "Build", "Ship", "Done" })
@@ -177,7 +177,7 @@ public sealed class KanbanConfigurationTests {
     [Fact]
     public void ColumnWithoutCards_IsFiftyPixelsTall() {
         // Mermaid 13.0.0 diagram-kanban layout/metrics.ts stackMin, its 1.5 px outline and 8 px of padding round it.
-        var actual = Lower("kanban\n  todo[To do]", DiagramTheme.Default);
+        var actual = Arrange("kanban\n  todo[To do]", DiagramTheme.Default);
         Assert.Equal(50 + 17.5f, actual.Size.Y, 0.01f);
     }
 
@@ -190,6 +190,6 @@ public sealed class KanbanConfigurationTests {
     public void Boards_HaveTheReferenceHeight(string source, int height) {
         // Measured from 13.0.0: a title keeps the room under its lines, a ticket and a person add half their row or, stacked, all of
         // it, a blank line in a label goes and a lone CR breaks a line.
-        Assert.Equal(height, MathF.Ceiling(Lower(source, DiagramTheme.Default).Size.Y));
+        Assert.Equal(height, MathF.Ceiling(Arrange(source, DiagramTheme.Default).Size.Y));
     }
 }

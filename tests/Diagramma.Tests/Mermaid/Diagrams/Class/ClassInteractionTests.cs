@@ -121,7 +121,7 @@ public sealed class ClassInteractionTests {
         using var context = new MermaidParserContext();
         Assert.Equal(0, Allocations.Measure(() => context.Parse(source)));
         var document = context.Parse("classDiagram\n" + body);
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions())!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions())!;
         var builder = new PixelSceneBuilder();
         Assert.Equal(0, Allocations.Measure(() => ClassInteractions.Attach(document, graph, builder)));
     }

@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Usecase;
 
 /// <summary>Pipeline entry for <c>usecase-beta</c>, drawn in pixels and as Mermaid 13's text output.</summary>
-internal sealed class UsecaseParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class UsecaseParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static UsecaseParser Instance { get; } = new();
 
     private UsecaseParser() { }
@@ -33,8 +33,8 @@ internal sealed class UsecaseParser : IDiagramParser, IConfiguredDiagram, IScene
         UsecaseSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => UsecaseLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => UsecaseLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        UsecaseLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        UsecaseLayout.Arrange(document, options, caption, out scene, out size);
 }

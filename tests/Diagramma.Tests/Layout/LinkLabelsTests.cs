@@ -194,7 +194,7 @@ public sealed class LinkLabelsTests {
     [InlineData("direction LR\nstate Active {\nOff --> On: EvNewValue\nOn --> Off: EvNewValueRejected\nOn --> Off: EvNewValueSaved\n}\n")]
     public void CompassLinksBack_StayInsideTheirState(string body) {
         using var context = new MermaidParserContext();
-        PixelGraph drawing = Assert.IsType<PixelGraph>(StateLowering.Arrange(context.Parse("---\nconfig:\n  layout: compass\n---\nstateDiagram-v2\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        PixelGraph drawing = Assert.IsType<PixelGraph>(StateLayout.Arrange(context.Parse("---\nconfig:\n  layout: compass\n---\nstateDiagram-v2\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         LayeredGraph graph = drawing.Graph;
         LayeredGraph.Item frame = graph.Items[drawing.Boxes.ToList().FindIndex(static box => box.Id == "Active")];
         var labels = new List<(Vector2 Min, Vector2 Max)>();

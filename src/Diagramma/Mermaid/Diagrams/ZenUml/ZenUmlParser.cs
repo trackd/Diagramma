@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.ZenUml;
 
 /// <summary>Parser for ZenUML's source-spanned invocation language.</summary>
-internal sealed class ZenUmlParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class ZenUmlParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     internal static ZenUmlParser Instance { get; } = new();
     private ZenUmlParser() { }
 
@@ -24,8 +24,8 @@ internal sealed class ZenUmlParser : IDiagramParser, IConfiguredDiagram, ISceneL
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("zenuml", StringComparison.Ordinal)
         && (header.Length == 6 || !char.IsLetterOrDigit(header[6]) && header[6] is not ('_' or '-'));
     void IDiagramParser.Parse(MermaidDocument document) => ZenUmlSyntaxParser.Parse(document);
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => ZenUmlLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => ZenUmlTextLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        ZenUmlPixelLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        ZenUmlPixelLayout.Arrange(document, options, caption, out scene, out size);
 }

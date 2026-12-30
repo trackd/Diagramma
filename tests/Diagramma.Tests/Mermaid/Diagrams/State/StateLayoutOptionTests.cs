@@ -44,7 +44,7 @@ public sealed class StateLayoutOptionTests {
         Assert.True(document.TryGetFrontMatter(out var matter));
         string rawFrontMatter = matter.Content.ToString();
         int nodes = document.NodeCount;
-        var graph = StateLowering.Arrange(document, Options(true));
+        var graph = StateLayout.Arrange(document, Options(true));
         Assert.NotNull(graph);
         Assert.Equal(336, graph.Graph.Items[0].Width, 3);
         Assert.Equal(nodes, document.NodeCount);
@@ -61,8 +61,8 @@ public sealed class StateLayoutOptionTests {
     public void ReusedDocument_KeepsHostFontDependentSizingPerRender() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("'wrappingWidth':60,'minNodeWidth':320"));
-        var small = StateLowering.Arrange(document, Options(true));
-        var large = StateLowering.Arrange(document, Options(true) with { Font = new LabelFont { Size = 32 } });
+        var small = StateLayout.Arrange(document, Options(true));
+        var large = StateLayout.Arrange(document, Options(true) with { Font = new LabelFont { Size = 32 } });
         Assert.NotNull(small);
         Assert.NotNull(large);
         Assert.Equal(336, small.Graph.Items[0].Width, 3);
@@ -110,7 +110,7 @@ public sealed class StateLayoutOptionTests {
         var document = context.Parse(Init("'wrappingWidth':600,'minNodeWidth':320"));
         var options = Options(true) with { WrapWidth = 30, Theme = useSourceTheme ? null : DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        var graph = StateLowering.Arrange(document, options);
+        var graph = StateLayout.Arrange(document, options);
         Assert.NotNull(graph);
         Assert.Single(Assert.Single(graph.Boxes, box => box.Id == "Active").Text.Lines.ToArray());
         Assert.True(Assert.Single(graph.Boxes, box => box.IsNote).Text.Lines.Count > 1);
@@ -148,7 +148,7 @@ public sealed class StateLayoutOptionTests {
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Padding = 8, WrapWidth = 200 };
     private static PixelGraph Graph(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
-        var graph = StateLowering.Arrange(document, Options(modern));
+        var graph = StateLayout.Arrange(document, Options(modern));
         Assert.NotNull(graph);
         Assert.Empty(document.Diagnostics.ToArray());
         return graph;
@@ -243,7 +243,7 @@ public sealed class StateLayoutOptionTests {
         using var context = new MermaidParserContext();
         string source = preamble + "\n" + Body;
         var document = context.Parse(source);
-        var graph = StateLowering.Arrange(document, Options(true));
+        var graph = StateLayout.Arrange(document, Options(true));
         Assert.NotNull(graph);
         Assert.Equal(336, graph.Graph.Items[0].Width, 3);
         Assert.True(graph.Boxes[0].Text.Lines.Count > 1);
@@ -309,11 +309,11 @@ public sealed class StateLayoutOptionTests {
     public void UnsetWrappingWidth_WrapsAt120UnlessTheHostSetsItsOwn(bool modern) {
         const string source = "stateDiagram-v2\nstate \"a long state name that should wrap here\" as C\nC --> D";
         using var context = new MermaidParserContext();
-        PixelGraph unset = Assert.IsType<PixelGraph>(StateLowering.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
+        PixelGraph unset = Assert.IsType<PixelGraph>(StateLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }));
         PixelText text = Assert.Single(unset.Boxes, static box => box.Id == "C").Text;
         Assert.Equal(modern ? 3 : 4, text.Lines.Count);
         Assert.InRange(text.Size.X, 1, 120);
-        PixelGraph host = Assert.IsType<PixelGraph>(StateLowering.Arrange(context.Parse(source), Options(modern) with { WrapWidth = 400 }));
+        PixelGraph host = Assert.IsType<PixelGraph>(StateLayout.Arrange(context.Parse(source), Options(modern) with { WrapWidth = 400 }));
         Assert.Single(Assert.Single(host.Boxes, static box => box.Id == "C").Text.Lines.ToArray());
     }
 }

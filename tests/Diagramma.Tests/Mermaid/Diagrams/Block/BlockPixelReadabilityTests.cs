@@ -6,10 +6,10 @@ using Diagramma.Layout.Pixels;
 namespace Diagramma.Tests.Mermaid.Diagrams.Block;
 
 public sealed class BlockPixelReadabilityTests {
-    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, bool modern) {
+    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(BlockLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out var size));
+        Assert.True(BlockLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder, size);
     }
@@ -19,7 +19,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData(false)]
     [InlineData(true)]
     public void SpacedCycleCaption_UsesTheFreeSegmentBetweenItsEndpointsBeforeAnOutsideDetour(bool modern) {
-        var actual = Lower("block-beta\ncolumns 3\nDraft space Review\nspace:3\nPublish:3\nDraft -- \"Submit\" --> Review\nReview -- \"Approve\" --> Publish\nPublish -. \"Revise\" .-> Draft", modern);
+        var actual = Arrange("block-beta\ncolumns 3\nDraft space Review\nspace:3\nPublish:3\nDraft -- \"Submit\" --> Review\nReview -- \"Approve\" --> Publish\nPublish -. \"Revise\" .-> Draft", modern);
         var review = actual.Scene.PartBounds(Find(actual.Scene, "Review"));
         var publish = actual.Scene.PartBounds(Find(actual.Scene, "Publish"));
         var label = Assert.Single(actual.Builder.Labels, label => label.Value == "Approve");
@@ -36,7 +36,7 @@ public sealed class BlockPixelReadabilityTests {
     public void LongCaption_StaysOnOneLineWithoutCoveringBlocks(bool modern) {
         // Mermaid 13 never wraps a block edge label (diagram-block layout/layout.ts).
         const string caption = "Validate the submitted record before continuing";
-        var actual = Lower("block-beta\ncolumns 2\nA-- \"" + caption + "\" -->B", modern);
+        var actual = Arrange("block-beta\ncolumns 2\nA-- \"" + caption + "\" -->B", modern);
         var labels = actual.Builder.Labels.Where(label => label.Value is not "A" and not "B").ToArray();
         Assert.Equal(caption, Assert.Single(labels).Value);
         foreach (var label in labels) {
@@ -60,7 +60,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData(true)]
     public void LongBlockLabel_IsNotWrapped(bool modern) {
         const string label = "a label longer than two hundred pixels of text for sure, really";
-        var actual = Lower("block-beta\ncolumns 1\na[\"" + label + "\"]", modern);
+        var actual = Arrange("block-beta\ncolumns 1\na[\"" + label + "\"]", modern);
         Assert.Equal(label, Assert.Single(actual.Builder.Labels).Value);
     }
 
@@ -68,7 +68,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData(false)]
     [InlineData(true)]
     public void MultipleLinks_KeepDistinctCaptionsAndCorrectEndpoints(bool modern) {
-        var actual = Lower("block-beta\ncolumns 2\nA-- \"Go\" -->B\nB-- \"Return\" -->A", modern);
+        var actual = Arrange("block-beta\ncolumns 2\nA-- \"Go\" -->B\nB-- \"Return\" -->A", modern);
         var go = Assert.Single(actual.Builder.Labels, label => label.Value == "Go");
         var back = Assert.Single(actual.Builder.Labels, label => label.Value == "Return");
         static (Vector2 Min, Vector2 Max) Bounds(GeometryLabel label) => (new(label.Left - 3, label.Y - label.LineHeight / 2), new(label.Left + label.Width + 3, label.Y + label.LineHeight / 2));
@@ -91,7 +91,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData(false)]
     [InlineData(true)]
     public void SelfLinkCaption_StaysOutsideItsNodeAndOnTheLoop(bool modern) {
-        var actual = Lower("block-beta\nA-- \"Next\" -->A", modern);
+        var actual = Arrange("block-beta\nA-- \"Next\" -->A", modern);
         var node = actual.Scene.PartBounds(Find(actual.Scene, "A"));
         var label = Assert.Single(actual.Builder.Labels, label => label.Value == "Next");
         Vector2 min = new(label.Left - 3, label.Y - label.LineHeight / 2), max = new(label.Left + label.Width + 3, label.Y + label.LineHeight / 2);
@@ -110,8 +110,8 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData(true)]
     public void PlainEdges_KeepMermaidsGutters(bool modern) {
         const string grid = "block-beta\ncolumns 3\na[\"A\"] b[\"B\"] c[\"C\"]\nd[\"Wide D\"]:2 e[\"E\"]";
-        var plain = Lower(grid, modern);
-        var routed = Lower(grid + "\na --> e", modern);
+        var plain = Arrange(grid, modern);
+        var routed = Arrange(grid + "\na --> e", modern);
         Assert.Equal(plain.Size.X, routed.Size.X, 0.5f);
         Assert.Equal(plain.Size.Y, routed.Size.Y, 0.5f);
         var edge = Assert.Single(routed.Scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Kind == ScenePartKind.Edge);
@@ -131,7 +131,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData(false)]
     [InlineData(true)]
     public void ReverseRoute_AvoidsTheInterveningBlock(bool modern) {
-        var actual = Lower("block-beta\ncolumns 3\nA B C\nC --> A", modern);
+        var actual = Arrange("block-beta\ncolumns 3\nA B C\nC --> A", modern);
         var scene = actual.Scene;
         var edge = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Kind == ScenePartKind.Edge);
         Assert.Equal("C", scene.Parts[edge.Part.From].Id);
@@ -162,7 +162,7 @@ public sealed class BlockPixelReadabilityTests {
             "nested" => "block-beta\ncolumns 2\nblock:G\ncolumns 2\nA[\"First\"] B[\"Second\"]\nend\nC[\"Outside\"]\nA-- \"Next\" -->B",
             _ => "block-beta\ncolumns 2\nH[\"Header\"]:2\nA-- \"Next\" -->B",
         };
-        var actual = Lower(source, modern);
+        var actual = Arrange(source, modern);
         var label = Assert.Single(actual.Builder.Labels, label => label.Value == "Next");
         Vector2 min = new(label.Left - 3, label.Y - label.LineHeight / 2), max = new(label.Left + label.Width + 3, label.Y + label.LineHeight / 2);
         foreach (var item in actual.Scene.Parts.Select((part, index) => (Part: part, Index: index)).Where(item => item.Part.Kind == ScenePartKind.Node)) {
@@ -210,7 +210,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData("columns 3\na b c\na --> c\na --> c\nc --> a\na -- \"one\" --> c\nc -- \"two\" --> a", 5)]
     [InlineData("columns 2\na b\na --> a\na --> a\na --> a\na --> a", 4)]
     public void LinksOfTheSameTwoBlocks_HaveATrackEach(string body, int links) {
-        var scene = Lower("block-beta\n" + body, true).Scene;
+        var scene = Arrange("block-beta\n" + body, true).Scene;
         Vector2[][] lines = [.. scene.PartAreas.ToArray().Where(area => area.Line).Select(area => area.Points!)];
         Assert.Equal(links, lines.Length);
         for (int i = 0; i < lines.Length; i++)
@@ -265,7 +265,7 @@ public sealed class BlockPixelReadabilityTests {
     [InlineData("columns 3\na{{\"lean\"}} b c", 1, 8f)]
     [InlineData("columns 3\na{{\"lean\"}} b c", 3, 8f)]
     public void LinksOfABlockToItself_HaveRoomForTheirHeads(string blocks, int loops, float last) {
-        var scene = Lower($"block-beta\n{blocks}\n" + string.Concat(Enumerable.Repeat("a --> a\n", loops)), true).Scene;
+        var scene = Arrange($"block-beta\n{blocks}\n" + string.Concat(Enumerable.Repeat("a --> a\n", loops)), true).Scene;
         Vector2[][] lines = [.. scene.PartAreas.ToArray().Where(area => area.Line).Select(area => area.Points!)];
         Assert.Equal(loops, lines.Length);
         foreach (Vector2[] line in lines) {

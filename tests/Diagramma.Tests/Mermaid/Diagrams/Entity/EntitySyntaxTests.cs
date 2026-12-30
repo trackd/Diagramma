@@ -216,11 +216,11 @@ public sealed class EntitySyntaxTests {
     }
 
     [Fact]
-    public void Lowering_DropsAStyleItCannotRead() {
+    public void Layout_DropsAStyleItCannotRead() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("erDiagram\nA ||--o{ B : x\nclassDef bad fill:nope");
         Assert.False(document.HasErrors);
-        Assert.True(EntityLowering.Lower(document, 80, out _));
+        Assert.True(EntityLayout.Arrange(document, 80, out _));
         Assert.Equal([DiagnosticCode.AsciiDropped], Codes(document).Where(static found => found != DiagnosticCode.StyleValueDropped));
     }
 
@@ -228,7 +228,7 @@ public sealed class EntitySyntaxTests {
     public void LoweringLimits_Attributes() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("erDiagram\nA {\n" + string.Join('\n', Enumerable.Range(0, 129).Select(i => $"int f{i}")) + "\n}");
-        Assert.False(EntityLowering.Lower(document, 240, out _));
+        Assert.False(EntityLayout.Arrange(document, 240, out _));
         Assert.Equal([DiagnosticCode.TooManyStatements], Codes(document));
     }
 

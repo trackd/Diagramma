@@ -27,7 +27,7 @@ public sealed class PacketWidthExportTests {
             Assert.Contains(value, labels);
         var shapes = new RgbaRaster();
         var glyphs = new RgbaRaster();
-        Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         // Pixel scenes always bake labels; the control keeps the exact shapes but omits their text commands.
         var withoutText = new PixelScene(builder.Commands.Where(command => command.Kind != PixelCommandKind.Label).ToArray(),
             builder.Points.ToArray(), [], size.X, size.Y);

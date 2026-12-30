@@ -1,11 +1,11 @@
 # Flowchart AST vs baseline
 
-Baseline: `bench/baseline.md` (eef1bc4, parser wrote scenes directly). After: branch `ast-pilot`, where flowcharts go source → `MermaidDocument` rows → lowering → existing layout. Both runs use the same machine and BenchmarkDotNet ShortRun (3 iterations), so error bars are wide: treat differences under about 10% as noise.
+Baseline: `bench/baseline.md` (eef1bc4, parser wrote scenes directly). After: branch `ast-pilot`, where flowcharts go source → `MermaidDocument` rows → layout → existing layout. Both runs use the same machine and BenchmarkDotNet ShortRun (3 iterations), so error bars are wide: treat differences under about 10% as noise.
 
 Flowchart rows come from the final design (generic rows plus handles). Other families come from a full rerun on this branch; their code did not change.
 
 ## Syntax tree only (new)
-`MermaidParserContext.Parse` on a reused context, with no lowering or layout.
+`MermaidParserContext.Parse` on a reused context, with no layout.
 
 | Family | Nodes / edges | Mean | Allocated |
 |---|---|---:|---:|
@@ -13,7 +13,7 @@ Flowchart rows come from the final design (generic rows plus handles). Other fam
 | flowchart-50 | 50 / 45 | 13.95 μs | 0 B |
 | flowchart-200 | 200 / 196 | 69.88 μs | 0 B |
 
-The tree parse costs about 8% of `MermaidDiagram.Parse` for the fixture and 27–33% for the synthetic graphs. Lowering and layout make up the rest, including all of the remaining allocations.
+The tree parse costs about 8% of `MermaidDiagram.Parse` for the fixture and 27–33% for the synthetic graphs. Layout and layout make up the rest, including all of the remaining allocations.
 
 ## Flowchart scene path
 | Family | Method | Baseline | AST | Baseline alloc | AST alloc |

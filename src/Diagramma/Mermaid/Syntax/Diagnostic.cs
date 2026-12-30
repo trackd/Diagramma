@@ -211,9 +211,9 @@ public enum DiagnosticCode : ushort {
     EmbeddedConfigurationIgnored = 294,
     /// <summary>The source embeds more diagrams, or more of them under a long configuration, than are read.</summary>
     TooManyEmbeddedDiagrams = 295,
-    // 3xx: Diagramma renderer limits. These describe what Diagramma's own lowering, layout and cell renderer can draw, not
+    // 3xx: Diagramma renderer limits. These describe what Diagramma's own layout and cell renderer can draw, not
     // Mermaid syntax: the tree is complete when only 3xx codes are reported, and a host that draws the tree itself can
-    // ignore them. Lowering reports them on the document it lowers.
+    // ignore them. Layout reports them on the document it arranges.
     /// <summary>An attribute that Diagramma does not draw.</summary>
     UnsupportedAttribute = 300,
     /// <summary>A label has characters that are not allowed.</summary>

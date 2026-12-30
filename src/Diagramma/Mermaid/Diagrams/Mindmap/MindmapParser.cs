@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Mindmap;
 
 /// <summary>Pipeline entry for <c>mindmap</c>.</summary>
-internal sealed class MindmapParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, ICaptionedSceneLowering, IPixelLowering {
+internal sealed class MindmapParser : IDiagramParser, IConfiguredDiagram, ITextLayout, ICaptionedTextLayout, IPixelLayout {
     public static MindmapParser Instance { get; } = new();
 
     private MindmapParser() { }
@@ -30,10 +30,10 @@ internal sealed class MindmapParser : IDiagramParser, IConfiguredDiagram, IScene
         MindmapSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => MindmapLowering.Lower(document, width, null, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => MindmapLayout.Arrange(document, width, null, out scene);
 
-    bool ICaptionedSceneLowering.Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => MindmapLowering.Lower(document, width, caption, out scene);
+    bool ICaptionedTextLayout.Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => MindmapLayout.Arrange(document, width, caption, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        MindmapLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        MindmapLayout.Arrange(document, options, caption, out scene, out size);
 }

@@ -29,7 +29,7 @@ public sealed class ZenUmlRichLabelTests {
         const string source = "%%{init:{\"zenuml\":{\"showSequenceNumbers\":true}}}%%\nzenuml\nClient->Api: **Read** <b>value</b>";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         Assert.Equal("**Read** value", Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge).Text);
         Assert.Contains(drawing.Labels, label => label.Value.Contains("value", StringComparison.Ordinal) && (label.Decoration & LabelDecoration.Bold) != 0);

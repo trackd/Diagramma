@@ -46,7 +46,7 @@ public sealed partial class LabelRuleTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { Width = 900 }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { Width = 900 }, null, out PixelSceneBuilder scene, out _));
         return [.. scene.Labels];
     }
 

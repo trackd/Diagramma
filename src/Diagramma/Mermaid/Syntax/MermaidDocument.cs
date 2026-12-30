@@ -185,7 +185,7 @@ public sealed partial class MermaidDocument : IDisposable {
     /// <summary>Offset of the diagram header: the first statement after the front matter, directives, comments and accessibility statements.</summary>
     internal int BodyStart { get; set; }
 
-    /// <summary>The parser that produced this document; its scene lowering is what <see cref="MermaidDiagram.ArrangeText(string, Layout.TextLayoutOptions?, CancellationToken)"/> uses.</summary>
+    /// <summary>The parser that produced this document; its scene layout is what <see cref="MermaidDiagram.ArrangeText(string, Layout.TextLayoutOptions?, CancellationToken)"/> uses.</summary>
     internal IDiagramParser? Parser { get; set; }
 
     /// <summary>
@@ -522,7 +522,7 @@ public sealed partial class MermaidDocument : IDisposable {
         Error(span, code, cap);
     }
 
-    /// <summary>Reports an error and returns false, for a lowering that stops at it.</summary>
+    /// <summary>Reports an error and returns false, for a layout that stops at it.</summary>
     internal bool Fail(SourceSpan span, DiagnosticCode code, in Diagrams.Cap cap = default) {
         Error(span, code, cap);
         return false;

@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Json;
 
 /// <summary>Pipeline entry for JSON and YAML data diagrams.</summary>
-internal sealed class JsonParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class JsonParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     internal static JsonParser Instance { get; } = new();
     private JsonParser() { }
 
@@ -58,8 +58,8 @@ internal sealed class JsonParser : IDiagramParser, IConfiguredDiagram, ISceneLow
             JsonSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => JsonLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => JsonLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        JsonLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        JsonLayout.Arrange(document, options, caption, out scene, out size);
 }

@@ -38,7 +38,7 @@ public sealed class HandWrittenPatternTests {
 
     [Fact]
     public void CloseBreaks() =>
-        Same("</bBrR> \n\u00a0a", 12, text => Read(text, @"</br\s*/?>", "<br>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), text => GanttLowering.OpenBreaks(text), "</br", "</BR", "/>");
+        Same("</bBrR> \n\u00a0a", 12, text => Read(text, @"</br\s*/?>", "<br>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), text => GanttLayout.OpenBreaks(text), "</br", "</BR", "/>");
 
     [Fact]
     public void QuotedLines() {

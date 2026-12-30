@@ -62,7 +62,7 @@ internal struct C4BetaThemeColors {
     /// the theme's box (<c>mainBkg</c> inside <c>nodeBorder</c>), an external one a neutral grey, each group a nuance of that fill
     /// (the person 24 % of the border, the system 12 %, the container none, the component half way to the page); the text the
     /// page's ink, and the page's background on a chosen fill the ink does not read on. Boundaries are a muted ink. The other
-    /// families keep v12's palette, which the lowering draws when a slot is unset.
+    /// families keep v12's palette, which the layout draws when a slot is unset.
     /// </summary>
     private void SetIndigo(DiagramTheme theme, bool dark) {
         (int fill, int border) external = dark ? (0x1d1e2b, 0x7d7f92) : (0xf5f5f7, 0x8b8d9c);

@@ -150,7 +150,7 @@ public sealed class MindmapNarrowLayoutTests {
             ClassResolver = assets, IconResolver = assets,
         });
         string? caption = null;
-        var graph = Assert.IsType<PixelGraph>(MindmapLowering.Arrange(document, options, ref caption));
+        var graph = Assert.IsType<PixelGraph>(MindmapLayout.Arrange(document, options, ref caption));
         var builder = new PixelSceneBuilder();
         Vector2 size = graph.Draw(builder, caption, keep: true);
         var scene = builder.Build(size.X, size.Y, theme: options.Theme);

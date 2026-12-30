@@ -99,7 +99,7 @@ public sealed class HostileTypeTests {
     }
 
     /// <summary>
-    /// Sources that once threw from a parser or a lowering (security audit 2026-12-22 and its fuzzing). Each goes through every
+    /// Sources that once threw from a parser or a layout (security audit 2026-12-22 and its fuzzing). Each goes through every
     /// stage a host runs: parse, cells, arrange, SVG and a raster. An error the source deserves sits where Mermaid 13 reports it,
     /// as <c>-1</c> for none, <c>int.MaxValue</c> for the end of the text.
     /// </summary>
@@ -197,7 +197,7 @@ public sealed class HostileTypeTests {
     /// <summary>
     /// The cell layout's grid takes the largest edge count of its nodes with <c>degrees.Max()</c> and indexes its first rank, which
     /// throw on a graph with no node. The fuzz campaigns (over 11 million cases) never reached it with none, and an empty group is
-    /// drawn by the compound layout, but no lowering checks, so the entry is guarded: an empty graph is an empty scene, in every direction
+    /// drawn by the compound layout, but no layout checks, so the entry is guarded: an empty graph is an empty scene, in every direction
     /// and at every width the turn to TB tries.
     /// </summary>
     [Theory]

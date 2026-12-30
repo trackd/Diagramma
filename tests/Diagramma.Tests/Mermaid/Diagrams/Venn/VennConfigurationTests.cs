@@ -15,11 +15,11 @@ public sealed class VennConfigurationTests {
     private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"venn\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "venn-canvas.json")));
-    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, PixelCommand[] Circles) Lower(string source, DiagramTheme theme, string? caption = null) {
+    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, PixelCommand[] Circles) Arrange(string source, DiagramTheme theme, string? caption = null) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
-        Assert.True(VennLowering.Lower(document, options, caption, out var builder, out var size));
+        Assert.True(VennLayout.Arrange(document, options, caption, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder, size, builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse).ToArray());
     }
@@ -77,7 +77,7 @@ public sealed class VennConfigurationTests {
     [InlineData(300, 600, 135)]
     public void CanvasDimensions_FitTheActualCircleInsideThePaddedFrame(int width, int height, int radius) {
         foreach (var theme in Themes) {
-            var actual = Lower(Init($"\"width\":{width},\"height\":{height}", Single), theme);
+            var actual = Arrange(Init($"\"width\":{width},\"height\":{height}", Single), theme);
             var circle = Assert.Single(actual.Circles);
             Assert.Equal(new Vector2(width / 2f, height / 2f), circle.A);
             Assert.Equal(new Vector2(radius), circle.B);
@@ -100,7 +100,7 @@ public sealed class VennConfigurationTests {
     public void TitleOnAnAuthoredCanvas_KeepsItsSizeAndReservesItsRow(int width, int height, string title, float drawnWidth, float drawnHeight,
         float x, float y, float radius) {
         foreach (var theme in Themes) {
-            var actual = Lower(Init($"\"width\":{width},\"height\":{height}", Body.Replace("venn-beta", "venn-beta\ntitle " + title)), theme);
+            var actual = Arrange(Init($"\"width\":{width},\"height\":{height}", Body.Replace("venn-beta", "venn-beta\ntitle " + title)), theme);
             Assert.Equal(drawnWidth, actual.Size.X, 0.6f);
             Assert.Equal(drawnHeight, actual.Size.Y, 0.6f);
             Assert.Equal(x, actual.Circles[0].A.X, 0.05f);
@@ -111,8 +111,8 @@ public sealed class VennConfigurationTests {
     [Fact]
     public void Padding_ShrinksCirclesWithoutChangingTheCanvasOrTheirCenters() {
         foreach (var theme in Themes) {
-            var first = Lower(Init("\"width\":400,\"height\":300,\"padding\":20", Single), theme);
-            var second = Lower(Init("\"width\":400,\"height\":300,\"padding\":50", Single), theme);
+            var first = Arrange(Init("\"width\":400,\"height\":300,\"padding\":20", Single), theme);
+            var second = Arrange(Init("\"width\":400,\"height\":300,\"padding\":50", Single), theme);
             Assert.Equal(first.Size, second.Size);
             Assert.Equal(first.Circles[0].A, second.Circles[0].A);
             Assert.Equal(new Vector2(30), first.Circles[0].B - second.Circles[0].B);
@@ -122,7 +122,7 @@ public sealed class VennConfigurationTests {
     [Fact]
     public void ExcessivePadding_UsesTheSameFitAsZeroInsteadOfInvertingCircles() {
         foreach (var theme in Themes) {
-            string Render(int padding) => SvgEncoder.EncodeToString(Lower(Init($"\"width\":400,\"height\":300,\"padding\":{padding}"), theme).Scene, new RasterOptions());
+            string Render(int padding) => SvgEncoder.EncodeToString(Arrange(Init($"\"width\":400,\"height\":300,\"padding\":{padding}"), theme).Scene, new RasterOptions());
             Assert.Equal(Render(0), Render(400));
             Assert.Equal(Render(0), Render(10000));
         }
@@ -130,8 +130,8 @@ public sealed class VennConfigurationTests {
     [Fact]
     public void Resizing_PreservesSetAreaRatiosAndNormalizedOverlap() {
         foreach (var theme in Themes) {
-            var small = Lower(Init("\"width\":400,\"height\":300"), theme);
-            var large = Lower(Init("\"width\":800,\"height\":600"), theme);
+            var small = Arrange(Init("\"width\":400,\"height\":300"), theme);
+            var large = Arrange(Init("\"width\":800,\"height\":600"), theme);
             Assert.Equal(2, small.Circles.Length);
             Assert.Equal(2, large.Circles.Length);
             Assert.InRange(MathF.Abs(small.Circles[0].B.X / small.Circles[1].B.X - MathF.Sqrt(10f / 8)), 0, 0.001f);
@@ -148,16 +148,16 @@ public sealed class VennConfigurationTests {
         // the three circles overlap in pairs and the canvas stays near its 800 x 450 instead of growing around a sliver.
         const string source = "venn\n  set Desirable\n  set Feasible\n  set Viable\n  union Desirable,Feasible,Viable[\"Innovation\"]";
         foreach (var theme in Themes) {
-            var lowered = Lower(source, theme);
-            Assert.Equal(3, lowered.Circles.Length);
+            var arranged = Arrange(source, theme);
+            Assert.Equal(3, arranged.Circles.Length);
             for (int a = 0; a < 3; a++)
                 for (int b = a + 1; b < 3; b++)
-                    Assert.True(Vector2.Distance(lowered.Circles[a].A, lowered.Circles[b].A) < (lowered.Circles[a].B.X + lowered.Circles[b].B.X) * 0.8f);
-            Assert.InRange(lowered.Size.X, 0, 1000);
-            Assert.InRange(lowered.Size.Y, 0, 1000);
+                    Assert.True(Vector2.Distance(arranged.Circles[a].A, arranged.Circles[b].A) < (arranged.Circles[a].B.X + arranged.Circles[b].B.X) * 0.8f);
+            Assert.InRange(arranged.Size.X, 0, 1000);
+            Assert.InRange(arranged.Size.Y, 0, 1000);
             // The added pairs lay out only: no part, no label.
             Assert.Equal(["Desirable", "Feasible", "Viable", "Desirable,Feasible,Viable"],
-                lowered.Scene.Parts.Where(part => part.Kind == ScenePartKind.Group).Select(part => part.Id));
+                arranged.Scene.Parts.Where(part => part.Kind == ScenePartKind.Group).Select(part => part.Id));
         }
     }
     [Theory]
@@ -171,7 +171,7 @@ public sealed class VennConfigurationTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
-            Assert.True(VennLowering.Lower(document, options, null, out var builder, out var size));
+            Assert.True(VennLayout.Arrange(document, options, null, out var builder, out var size));
             Assert.True(float.IsFinite(size.X) && float.IsFinite(size.Y) && size.X < 2000 && size.Y < 2000);
             var drawn = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse).ToArray();
             Assert.Equal(circles, drawn.Length);
@@ -239,7 +239,7 @@ public sealed class VennConfigurationTests {
         float ratio = radius / expected[1].GetProperty("radius").GetSingle();
         float distance = Vector2.Distance(Center(expected[0]), Center(expected[1])) / radius;
         foreach (var theme in Themes) {
-            var actual = Lower(entry.GetProperty("source").GetString()!, theme);
+            var actual = Arrange(entry.GetProperty("source").GetString()!, theme);
             Assert.InRange(MathF.Abs(actual.Circles[0].B.X / actual.Circles[1].B.X - ratio), 0, 0.003f);
             Assert.InRange(MathF.Abs(Vector2.Distance(actual.Circles[0].A, actual.Circles[1].A) / actual.Circles[0].B.X - distance), 0, 0.003f);
         }
@@ -291,7 +291,7 @@ public sealed class VennConfigurationTests {
             membership["ABC"] = [0, 1, 2];
         }
         foreach (var theme in Themes) {
-            var actual = Lower(configured ? Init("\"width\":160,\"height\":120", body) : body, theme);
+            var actual = Arrange(configured ? Init("\"width\":160,\"height\":120", body) : body, theme);
             Assert.Equal(count, actual.Circles.Length);
             foreach (var pair in membership) {
                 var label = Assert.Single(actual.Builder.Labels, label => label.Value == pair.Key);
@@ -340,7 +340,7 @@ public sealed class VennConfigurationTests {
     [InlineData("set A[Alpha]: 20\nset B[Beta]: 12\nunion A,B[AB]: 3", "294.2,225 210; 553.1,225 162.7")]
     [InlineData("set A\nset B:20\nset C:3", "291.5,164.2 149.2; 291.5,377.2 57.8; 552.2,164.2 105.5")]
     public void Circles_StandWhereTheReferenceSolverPutsThem(string body, string expected) {
-        var circles = Lower("venn-beta\n" + body, DiagramTheme.Default).Circles.OrderBy(circle => MathF.Round(circle.A.X)).ThenBy(circle => circle.A.Y)
+        var circles = Arrange("venn-beta\n" + body, DiagramTheme.Default).Circles.OrderBy(circle => MathF.Round(circle.A.X)).ThenBy(circle => circle.A.Y)
             .Select(circle => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{MathF.Round(circle.A.X, 1)},{MathF.Round(circle.A.Y, 1)} {MathF.Round(circle.B.X, 1)}"));
         Assert.Equal(expected, string.Join("; ", circles));
     }
@@ -358,28 +358,28 @@ public sealed class VennConfigurationTests {
     [Fact]
     public void UseDebugLayout_DrawsTheInnerCirclesAndCells() {
         const string body = "venn-beta\nset A[Alpha]: 20\n  text A1[React]\n  text A2[Design]\n  text A3[More]\nset B: 12\nunion A,B[AB]: 3";
-        int Dashed(string source) => Lower(source, DiagramTheme.Default).Builder.Commands.Count(command => command.Pattern is not null);
+        int Dashed(string source) => Arrange(source, DiagramTheme.Default).Builder.Commands.Count(command => command.Pattern is not null);
         Assert.Equal(0, Dashed(body));
         Assert.Equal(4, Dashed(Init("\"useDebugLayout\":true", body)));
         Assert.Equal(0, Dashed(Init("\"useDebugLayout\":\"true\"", body)));
     }
     [Fact]
     public void Style_ColorsATextNodeByItsId() {
-        var labels = Lower("venn-beta\nset A\n  text a1[Node]\nstyle a1 color:red", DiagramTheme.Default).Builder.Labels;
+        var labels = Arrange("venn-beta\nset A\n  text a1[Node]\nstyle a1 color:red", DiagramTheme.Default).Builder.Labels;
         Assert.Equal(0xff0000, labels.Single(label => label.Value == "Node").Color);
         Assert.NotEqual(0xff0000, labels.Single(label => label.Value == "A").Color);
     }
     [Fact]
     public void Style_KeepsAColorsAlpha() {
-        var lowered = Lower("venn-beta\nset A\nstyle A fill:rgba(255, 0, 128, 0.5)", DiagramTheme.Default);
-        Assert.Contains(lowered.Builder.Commands, command => command is { Kind: PixelCommandKind.FillPolygon, Ink: { Rgb: 0xff0080, Alpha: 13 } });
-        Assert.Equal((byte)128, lowered.Builder.Labels.Single().Alpha);
+        var arranged = Arrange("venn-beta\nset A\nstyle A fill:rgba(255, 0, 128, 0.5)", DiagramTheme.Default);
+        Assert.Contains(arranged.Builder.Commands, command => command is { Kind: PixelCommandKind.FillPolygon, Ink: { Rgb: 0xff0080, Alpha: 13 } });
+        Assert.Equal((byte)128, arranged.Builder.Labels.Single().Alpha);
     }
     [Fact]
     public void TinyCanvasAndLongText_KeepAllLinesInsideAndSeparate() {
         const string body = "venn-beta\nset A[Alpha team with extensive context]: 10\n  text \"Research and learning\"\nset B[Beta team with equally long detail]: 8\n  text \"Practice and delivery\"\nunion A,B: 3\ntext A,B \"Common interests of both groups\"";
         foreach (var theme in Themes) {
-            var actual = Lower(Init("\"width\":1,\"height\":1", body), theme, "Shared interests\nAcross multiple teams");
+            var actual = Arrange(Init("\"width\":1,\"height\":1", body), theme, "Shared interests\nAcross multiple teams");
             Assert.True(actual.Size.X >= 128);
             Assert.True(actual.Size.Y >= 128);
             foreach (string word in new[] { "Alpha", "Beta", "Research", "Practice", "Common", "Across" })
@@ -406,7 +406,7 @@ public sealed class VennConfigurationTests {
     [InlineData(300, 400)]
     public void ZeroPadding_ContainsStyledStrokeInk(int width, int height) {
         foreach (var theme in Themes) {
-            var actual = Lower(Init($"\"width\":{width},\"height\":{height},\"padding\":0", Single + "\nstyle A stroke-width:20"), theme);
+            var actual = Arrange(Init($"\"width\":{width},\"height\":{height},\"padding\":0", Single + "\nstyle A stroke-width:20"), theme);
             var circle = Assert.Single(actual.Circles);
             float stroke = circle.Width / PixelScene.LinePixel;
             Assert.Equal(20, stroke, 0.01f);

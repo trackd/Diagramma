@@ -50,7 +50,7 @@ public sealed class PieTests {
     [Fact]
     public void PixelPie_UsesMermaidSliceOpacity() {
         using MermaidDocument document = SceneParser.Parse("pie\n\"A\": 1\n\"B\": 2");
-        Assert.True(PieLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(PieLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] slices = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillSector)];
         Assert.Equal(2, slices.Length);
         Assert.All(slices, slice => Assert.Equal(179, slice.Ink.Alpha));
@@ -64,7 +64,7 @@ public sealed class PieTests {
         // their radius and pieOpacity (0.7 in the classic look).
         using MermaidDocument document = SceneParser.Parse("---\nconfig:\n  theme: neutral\n  pie:\n    highlightSlice: B\n---\npie\n\"A\": 1\n\"B\": 2\n\"C\": 3");
         LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
-        Assert.True(PieLowering.Lower(document, options, null, out PixelSceneBuilder scene, out _));
+        Assert.True(PieLayout.Arrange(document, options, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] slices = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillSector)];
         Assert.Equal(3, slices.Length);
         Assert.Equal(slices[0].B.X * 1.05f, slices[1].B.X, 3);

@@ -307,7 +307,7 @@ public sealed class QuadrantSyntaxTests {
         Assert.Equal(("A", 0.1), (points[0].Name.ToString(), points[0].X));
         Assert.Equal([("color", "#ff0000"), ("radius", "6"), ("radius", "12"), ("stroke-width", "5px")], All<StyleDeclaration>(document).Select(style => (style.Property.ToString(), style.Value.ToString())));
         // Mermaid 13's text draws the points and drops the radius and stroke it cannot draw, with a warning (ascii.ts droppedStyle).
-        Assert.True(QuadrantLowering.Lower(document, 80, null, null, out _));
+        Assert.True(QuadrantLayout.Arrange(document, 80, null, null, out _));
         Assert.Equal(DiagnosticCode.AsciiDropped, Assert.Single(Codes(document)));
         Assert.True(MermaidDiagram.TryArrangeText(source, out _));
     }
@@ -361,11 +361,11 @@ public sealed class QuadrantSyntaxTests {
 
     [Theory]
     [InlineData("quadrantChart", 19, DiagnosticCode.LayoutFailed)]
-    public void Lowering_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, QuadrantParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(QuadrantLowering.Lower(document, width, null, null, out _));
+        Assert.False(QuadrantLayout.Arrange(document, width, null, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 
@@ -409,20 +409,20 @@ public sealed class QuadrantSyntaxTests {
         for (int i = 0; i < 10_000; i++)
             source.Append('p').Append(i).Append(": [").Append(((i % 100) / 100.0).ToString(CultureInfo.InvariantCulture)).Append(", 0.5]\n");
         using (MermaidDocument document = SceneParser.Parse(source.ToString())) {
-            Assert.True(QuadrantLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000 }, null, out PixelSceneBuilder scene, out _));
+            Assert.True(QuadrantLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000 }, null, out PixelSceneBuilder scene, out _));
             Assert.False(document.HasErrors);
             Assert.Equal(10_000, scene.Labels.Count(label => label.Value.StartsWith('p')));
         }
         source.Append("over: [0.5, 0.5]\n");
         using (MermaidDocument over = SceneParser.Parse(source.ToString())) {
-            Assert.False(QuadrantLowering.Lower(over, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000 }, null, out _, out _));
+            Assert.False(QuadrantLayout.Arrange(over, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000 }, null, out _, out _));
             Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(over.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).Code);
         }
         var text = new StringBuilder("quadrantChart\n");
         for (int i = 0; i < 100; i++)
             text.Append('p').Append(i).Append(": [0.5, 0.5]\n");
         using (MermaidDocument document = SceneParser.Parse(text.ToString()))
-            Assert.True(QuadrantLowering.Lower(document, 80, null, CultureInfo.InvariantCulture, out _));
+            Assert.True(QuadrantLayout.Arrange(document, 80, null, CultureInfo.InvariantCulture, out _));
     }
 
     [Fact]

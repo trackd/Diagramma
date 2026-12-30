@@ -249,7 +249,7 @@ public sealed class CartesianAxisSemanticsTests {
         return scene;
     }
     private static PixelCommand[] Bars(MermaidParserContext context, string source, bool modern) {
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
         return builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
     }
 }

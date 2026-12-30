@@ -155,7 +155,7 @@ public sealed class C4RelationshipOffsetTests {
     private static (PixelGraph Graph, PixelSceneBuilder Builder, MermaidDocument Document) Draw(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title, keep: true);
         return (graph, builder, document);

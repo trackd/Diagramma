@@ -18,7 +18,7 @@ internal enum GraphEngine : byte {
     Compass,
 }
 
-/// <summary>The seam where a lowering lays its <see cref="LayeredGraph"/> out with the engine its options name.</summary>
+/// <summary>The seam where a layout lays its <see cref="LayeredGraph"/> out with the engine its options name.</summary>
 internal static partial class GraphEngines {
     /// <summary>
     /// Places <paramref name="graph"/> with <paramref name="options"/>' engine: tidy-tree or grid when asked for and the graph

@@ -17,11 +17,11 @@ public sealed class PacketConfigurationTests {
     private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"packet\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "packet-configuration.json")));
-    private static (PixelScene Scene, PixelCommand[] Boxes, GeometryLabel[] Labels) Lower(string source, DiagramTheme theme) {
+    private static (PixelScene Scene, PixelCommand[] Boxes, GeometryLabel[] Labels) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
-        Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle).ToArray(), builder.Labels.ToArray());
     }
@@ -56,7 +56,7 @@ public sealed class PacketConfigurationTests {
                 Assert.Equal(expected.TryGetProperty(pair.Key, out var number) ? number.GetSingle() : (float?)null, pair.Value);
             Assert.Equal(expected.TryGetProperty("showBits", out var show) ? show.GetBoolean() : (bool?)null, settings.ShowBits);
             Assert.Equal(expected.TryGetProperty("bitOrder", out var order) ? order.GetBoolean() : (bool?)null, settings.Descending);
-            var (scene, boxes, labels) = Lower(source, theme);
+            var (scene, boxes, labels) = Arrange(source, theme);
             _ = OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme });
             Assert.Equal(before, Snapshot(document));
             Assert.Empty(document.Diagnostics.ToArray());
@@ -76,7 +76,7 @@ public sealed class PacketConfigurationTests {
     [Fact]
     public void ExplicitGeometry_ChangesActualPieceSizesAndRowPitch() {
         foreach (var theme in Themes) {
-            var (_, boxes, _) = Lower(Init(Geometry), theme);
+            var (_, boxes, _) = Arrange(Init(Geometry), theme);
             Assert.Equal(3, boxes.Length);
             Assert.Equal([154f, 154f, 314f], boxes.Select(box => box.B.X - box.A.X));
             Assert.All(boxes, box => Assert.Equal(48, box.B.Y - box.A.Y, 2));
@@ -89,8 +89,8 @@ public sealed class PacketConfigurationTests {
     [Fact]
     public void DescendingOrder_MirrorsPiecesAndReversesTheirBitNumbers() {
         foreach (var theme in Themes) {
-            var ascending = Lower(Init(Geometry), theme);
-            var descending = Lower(Init(Geometry + ",\"bitOrder\":\"descending\""), theme);
+            var ascending = Arrange(Init(Geometry), theme);
+            var descending = Arrange(Init(Geometry + ",\"bitOrder\":\"descending\""), theme);
             Assert.Equal(ascending.Scene.GetSize(), descending.Scene.GetSize());
             Assert.Equal(160, descending.Boxes[0].A.X - ascending.Boxes[0].A.X, 2);
             Assert.Equal(-160, descending.Boxes[1].A.X - ascending.Boxes[1].A.X, 2);
@@ -102,8 +102,8 @@ public sealed class PacketConfigurationTests {
     [Fact]
     public void PaddingAndVisibility_ChangeOnlyTheirOwnGapsAndBands() {
         foreach (var theme in Themes) {
-            var small = Lower(Init("\"bitsPerRow\":8,\"bitWidth\":40,\"rowHeight\":48,\"paddingX\":0,\"paddingY\":4"), theme);
-            var large = Lower(Init("\"bitsPerRow\":8,\"bitWidth\":40,\"rowHeight\":48,\"paddingX\":12,\"paddingY\":20"), theme);
+            var small = Arrange(Init("\"bitsPerRow\":8,\"bitWidth\":40,\"rowHeight\":48,\"paddingX\":0,\"paddingY\":4"), theme);
+            var large = Arrange(Init("\"bitsPerRow\":8,\"bitWidth\":40,\"rowHeight\":48,\"paddingX\":12,\"paddingY\":20"), theme);
             for (int i = 0; i < small.Boxes.Length; i++) {
                 Assert.Equal(small.Boxes[i].A.X, large.Boxes[i].A.X, 2);
                 Assert.Equal(12, small.Boxes[i].B.X - large.Boxes[i].B.X, 2);
@@ -111,8 +111,8 @@ public sealed class PacketConfigurationTests {
             }
             // paddingY falls before each row and after the last (13.0.0 layout invariants), three gaps for two rows.
             Assert.Equal(48, large.Scene.GetSize().Height - small.Scene.GetSize().Height);
-            var visible = Lower(Init(Geometry + ",\"showBits\":true"), theme);
-            var hidden = Lower(Init(Geometry + ",\"showBits\":false"), theme);
+            var visible = Arrange(Init(Geometry + ",\"showBits\":true"), theme);
+            var hidden = Arrange(Init(Geometry + ",\"showBits\":false"), theme);
             Assert.DoesNotContain(hidden.Labels, label => label.Value.All(char.IsDigit));
             Assert.Equal(6, visible.Labels.Count(label => label.Value.All(char.IsDigit)));
             Assert.Equal(visible.Boxes.Select(box => box.B - box.A), hidden.Boxes.Select(box => box.B - box.A));
@@ -166,7 +166,7 @@ public sealed class PacketConfigurationTests {
     [Fact]
     public void TinyFields_KeepVisibleBoxesAndReadableFullLabelLegends() {
         foreach (var theme in Themes) {
-            var (scene, boxes, labels) = Lower(Init("\"bitsPerRow\":8,\"bitWidth\":1,\"rowHeight\":1,\"paddingX\":100,\"paddingY\":0"), theme);
+            var (scene, boxes, labels) = Arrange(Init("\"bitsPerRow\":8,\"bitWidth\":1,\"rowHeight\":1,\"paddingX\":100,\"paddingY\":0"), theme);
             Assert.All(boxes, box => {
                 Assert.Equal(1, box.B.X - box.A.X, 2);
                 Assert.True(box.B.Y - box.A.Y >= 13.7f); // one 12 px label line of 1.15 em
@@ -190,7 +190,7 @@ public sealed class PacketConfigurationTests {
         foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
             foreach (var theme in Themes) {
                 string source = entry.GetProperty("source").GetString()!;
-                var (scene, _, labels) = Lower(source, theme);
+                var (scene, _, labels) = Arrange(source, theme);
                 string text = string.Join(' ', labels.Select(label => label.Value));
                 Assert.Contains("Header", text);
                 Assert.Contains("Payload", text);

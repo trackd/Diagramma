@@ -298,7 +298,7 @@ public sealed class AgentflowTests {
         MermaidDocument document = context.Parse("agentflow-beta\nA --> B");
         Assert.Single(All<AgentflowDiagram>(document));
         Assert.NotNull(MermaidDiagram.Arrange(document));
-        // Agentflow draws its own model as text (Mermaid 13's diagram-agentflow ascii.ts), through the flowchart cell lowering.
+        // Agentflow draws its own model as text (Mermaid 13's diagram-agentflow ascii.ts), through the flowchart cell layout.
         Assert.NotNull(MermaidDiagram.ArrangeText(document));
         Assert.True(context.Parse("flowchart LR\nA --> B").HasErrors);
     }

@@ -1,6 +1,6 @@
 namespace Diagramma.Mermaid.Diagrams.Cartesian;
 
-internal static partial class CartesianLowering {
+internal static partial class CartesianLayout {
     private readonly record struct AxisSnapshot(string[]? Categories, double Minimum, double Maximum) {
         internal static AxisSnapshot Of(MermaidAxis axis) => new(axis.Categories, axis.Minimum ?? 1, axis.Maximum ?? 1);
 

@@ -702,7 +702,7 @@ internal ref struct BlockSyntaxParser {
 
     private NodePart _compositeHeader;
 
-    /// <summary>A label's string with its quotes (and a markdown string's backticks), as lowering decodes it.</summary>
+    /// <summary>A label's string with its quotes (and a markdown string's backticks), as layout decodes it.</summary>
     private readonly SourceSpan Quoted(Token token, bool markdown) {
         int open = markdown ? 2 : 1;
         int close = At(token.End) == (markdown ? '`' : '"') ? open : 0;

@@ -83,11 +83,11 @@ public sealed class SankeySyntaxTests {
 
     [Theory]
     [InlineData("sankey-beta\na,b,1", 19, DiagnosticCode.LayoutFailed)]
-    public void Lowering_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, SankeyParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(SankeyLowering.Lower(document, width, null, out _));
+        Assert.False(SankeyLayout.Arrange(document, width, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 

@@ -140,23 +140,23 @@ public sealed class MindmapSyntaxTests {
 
     [Theory]
     [InlineData("mindmap\n", 80, DiagnosticCode.EmptyDiagram)]
-    public void Lowering_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, MindmapParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(MindmapLowering.Lower(document, width, null, out _));
+        Assert.False(MindmapLayout.Arrange(document, width, null, out _));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(code, diagnostic.Code);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
     }
 
     [Fact]
-    public void Lowering_LimitsBranchesToTheSharedEdgeLimit() {
+    public void Layout_LimitsBranchesToTheSharedEdgeLimit() {
         // Each child is an edge from its parent; the edge limit is the lower of the two.
         string source = "mindmap\n  r\n" + string.Concat(Enumerable.Range(0, MermaidLimits.MaxEdges + 1).Select(i => $"    n{i}\n"));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, MindmapParser.Instance);
-        Assert.False(MindmapLowering.Lower(document, 240, null, out _));
+        Assert.False(MindmapLayout.Arrange(document, 240, null, out _));
         Assert.Equal(DiagnosticCode.TooManyEdges, Assert.Single(Codes(document)));
     }
 

@@ -13,12 +13,12 @@ public sealed class SequenceAlignmentConfigurationTests {
     private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"sequence\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "sequence-alignment.json")));
-    private static (SequencePixelLowering Chart, PixelScene Scene, GeometryLabel[] Labels) Lower(string source, DiagramTheme theme) {
+    private static (SequencePixelLayout Chart, PixelScene Scene, GeometryLabel[] Labels) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var lowering));
+        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var layout));
         Assert.Empty(document.Diagnostics.ToArray());
-        return (lowering, builder.Build(size.X, size.Y), builder.Labels.ToArray());
+        return (layout, builder.Build(size.X, size.Y), builder.Labels.ToArray());
     }
     public static TheoryData<string, bool> ReferenceCases {
         get {
@@ -66,8 +66,8 @@ public sealed class SequenceAlignmentConfigurationTests {
     [InlineData("right")]
     public void MessageAlignment_UsesActualEndpointsIncludingReverseAndSelf(string align) {
         foreach (var theme in Themes) {
-            var (chart, scene, labels) = Lower(Init($"\"messageAlign\":\"{align}\",\"activationWidth\":30,\"wrapPadding\":15"), theme);
-            foreach (var item in chart.Items.Where(item => item.Kind == SequencePixelLowering.ItemKind.Message)) {
+            var (chart, scene, labels) = Arrange(Init($"\"messageAlign\":\"{align}\",\"activationWidth\":30,\"wrapPadding\":15"), theme);
+            foreach (var item in chart.Items.Where(item => item.Kind == SequencePixelLayout.ItemKind.Message)) {
                 var (from, to) = chart.Ends(item);
                 var label = Assert.Single(labels.Where(label => label.Value == item.Text!.Whole));
                 float left = MathF.Min(from.X, to.X), right = MathF.Max(from.X, to.X);
@@ -88,10 +88,10 @@ public sealed class SequenceAlignmentConfigurationTests {
     [InlineData("right")]
     public void NoteAlignment_MovesTextWithinTheSameNoteRectangle(string align) {
         foreach (var theme in Themes) {
-            var baseline = Lower(Init("\"noteMargin\":20"), theme);
-            var (chart, scene, labels) = Lower(Init($"\"noteAlign\":\"{align}\",\"noteMargin\":20"), theme);
-            var note = chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Note);
-            var original = baseline.Chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Note);
+            var baseline = Arrange(Init("\"noteMargin\":20"), theme);
+            var (chart, scene, labels) = Arrange(Init($"\"noteAlign\":\"{align}\",\"noteMargin\":20"), theme);
+            var note = chart.Items.Single(item => item.Kind == SequencePixelLayout.ItemKind.Note);
+            var original = baseline.Chart.Items.Single(item => item.Kind == SequencePixelLayout.ItemKind.Note);
             Assert.Equal(original.Min, note.Min);
             Assert.Equal(original.Max, note.Max);
             Assert.Equal(baseline.Scene.GetSize(), scene.GetSize());
@@ -106,7 +106,7 @@ public sealed class SequenceAlignmentConfigurationTests {
     public void CreatingMessages_AlignInsideTheArrowSpanBeforeTheNewParticipant() {
         const string body = "sequenceDiagram\nparticipant A\ncreate participant B\nA->>B: Created";
         foreach (var theme in Themes) {
-            var (chart, _, labels) = Lower(Init("\"messageAlign\":\"right\",\"wrapPadding\":12", body), theme);
+            var (chart, _, labels) = Arrange(Init("\"messageAlign\":\"right\",\"wrapPadding\":12", body), theme);
             var item = Assert.Single(chart.Items);
             var (_, to) = chart.Ends(item);
             var label = Assert.Single(labels.Where(label => label.Value == "Created"));
@@ -123,7 +123,7 @@ public sealed class SequenceAlignmentConfigurationTests {
         string body = "sequenceDiagram\nparticipant A\nparticipant B\nNote " + placement + ": wrap: Several readable words in this note";
         foreach (var theme in Themes) {
             foreach (string align in new[] { "left", "center", "right" }) {
-                var (chart, _, labels) = Lower(Init($"\"noteAlign\":\"{align}\",\"width\":100,\"wrapPadding\":15", body), theme);
+                var (chart, _, labels) = Arrange(Init($"\"noteAlign\":\"{align}\",\"width\":100,\"wrapPadding\":15", body), theme);
                 var note = Assert.Single(chart.Items);
                 foreach (var label in labels.Where(label => !new[] { "A", "B" }.Contains(label.Value))) {
                     Assert.True(label.Left >= note.Min.X + 10 - 0.01f);

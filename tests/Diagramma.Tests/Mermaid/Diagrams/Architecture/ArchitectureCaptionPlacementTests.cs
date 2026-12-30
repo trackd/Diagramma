@@ -29,7 +29,7 @@ public sealed class ArchitectureCaptionPlacementTests {
         const string source = "architecture-beta\ngroup g(cloud)[Root]\nservice a(server)[Alpha] in g\nservice b(database)[Beta] in g\na:L -[Flow]- L:b";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
+        Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
         var heading = Assert.Single(builder.Labels, label => label.Value == "Root");
         PixelScene scene = builder.Build(size.X, size.Y);
         var group = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == "g");
@@ -59,7 +59,7 @@ public sealed class ArchitectureCaptionPlacementTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
+            Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             for (int i = 0; i < builder.Labels.Count; i++) {
                 GeometryLabel label = builder.Labels[i];
                 Vector2 min = new(label.Left, label.Y - label.FontSize / 2);

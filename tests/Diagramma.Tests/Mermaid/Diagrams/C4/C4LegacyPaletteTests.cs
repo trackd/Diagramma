@@ -80,7 +80,7 @@ public sealed class C4LegacyPaletteTests {
         var document = context.Parse("C4Context\nSystem(s,\"S\")\nContainer_Ext(cx,\"CX\")\nBoundary(g,\"G\") {\nSystem(t,\"T\")\n}");
         string? title = null;
         DiagramTheme theme = DiagramTheme.Dark;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref title));
         var cards = graph.Boxes.Where(box => box.Shape != ShapeKind.Cluster).ToArray();
         Assert.Equal(ThemeVariablesMix(theme.NodeStroke, theme.NodeFill, 0.12), cards[0].Fill);
         Assert.Equal((0x1d1e2b, 0x7d7f92), (cards[1].Fill ?? -1, cards[1].Stroke));
@@ -116,6 +116,6 @@ public sealed class C4LegacyPaletteTests {
         var context = new MermaidParserContext();
         document = context.Parse(source);
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
+        return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
     }
 }

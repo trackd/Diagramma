@@ -79,12 +79,12 @@ public sealed class GitSyntaxTests {
     [Theory]
     [InlineData("gitGraph", 80, "main")]
     [InlineData("gitGraph\ncommit", 15, "       1\n\nmain   ●\n\n1  0-9e3779b")]
-    public void Lowering_DrawsWithNoCommitAndAtAnyWidth(string source, int width, string cells) {
+    public void Layout_DrawsWithNoCommitAndAtAnyWidth(string source, int width, string cells) {
         // Mermaid 13's text drawing names the branches of a graph with no commit, and does not narrow to the width asked for.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, GitParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(GitLowering.Lower(document, width, out TextScene? scene));
+        Assert.True(GitLayout.Arrange(document, width, out TextScene? scene));
         Assert.Empty(Codes(document));
         Assert.Equal(cells, scene!.ToText());
     }
@@ -176,12 +176,12 @@ public sealed class GitSyntaxTests {
     }
 
     [Fact]
-    public void Lowering_LimitsBranchesAndCommitsToTheSharedNodeLimit() {
+    public void Layout_LimitsBranchesAndCommitsToTheSharedNodeLimit() {
         // The main branch, then a branch and a commit each: the last commit is one past the limit.
         string source = "gitGraph\n" + string.Concat(Enumerable.Range(0, MermaidLimits.MaxNodes / 2).Select(i => $"branch b{i}\ncommit\n"));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, GitParser.Instance);
-        Assert.False(GitLowering.Lower(document, 240, out _));
+        Assert.False(GitLayout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
 

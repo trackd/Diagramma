@@ -29,7 +29,7 @@ public sealed class ClassHeaderLifecycleTests {
     public void FirstMentionType_CanComeFromDeclarationsMembersOrRelationships(string first) {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\n" + first + "\nclass A~U~[\"Custom\"]");
-        var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(false)));
+        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(false)));
         Assert.Equal("Custom<T>", Assert.Single(graph.Boxes, box => box.Id == "A").Text.Whole);
         Assert.Empty(document.Diagnostics.ToArray());
     }

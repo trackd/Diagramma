@@ -152,7 +152,7 @@ public sealed class C4NamedAliasSlotTests {
         var document = context.Parse("C4Context\nSystem($alias=\"a\",$label=\"A\")");
         Assert.False(document.HasErrors);
         // Mermaid 13's text draws the element by its named label; the text refused named slots (NotRendered).
-        Assert.True(C4Lowering.Lower(document, 80, out var cells));
+        Assert.True(C4Layout.Arrange(document, 80, out var cells));
         Assert.Contains("A", Assert.IsType<TextScene>(cells).ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = Scene(document, true);
@@ -177,7 +177,7 @@ public sealed class C4NamedAliasSlotTests {
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
     private static PixelGraph Arrange(MermaidDocument document, bool modern) {
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, Options(modern), ref title));
+        return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, Options(modern), ref title));
     }
 
     [Fact]
@@ -186,12 +186,12 @@ public sealed class C4NamedAliasSlotTests {
         // the text refused any structural update (NotRendered).
         using var context = new MermaidParserContext();
         var aliased = context.Parse("C4Context\nPerson(a, \"A\", $alias=\"q\")\nPerson(b, \"B\")\nRel(q, b, \"x\")");
-        Assert.True(C4Lowering.Lower(aliased, 80, out var drawn));
+        Assert.True(C4Layout.Arrange(aliased, 80, out var drawn));
         string text = Assert.IsType<TextScene>(drawn).ToText(CellCharset.Unicode);
         Assert.Contains("x", text, StringComparison.Ordinal);
         Assert.Contains("▼", text, StringComparison.Ordinal);
         var moved = context.Parse("C4Context\nBoundary(b, \"B\") {\nPerson(a, \"A\")\n}\nPerson(c, \"C\")\nUpdateElementStyle(c, $parentBoundary=\"b\")");
-        Assert.True(C4Lowering.Lower(moved, 80, out drawn));
+        Assert.True(C4Layout.Arrange(moved, 80, out drawn));
         string[] lines = Assert.IsType<TextScene>(drawn).ToText(CellCharset.Unicode).Split('\n');
         // C sits inside B's frame, on A's row.
         string row = Assert.Single(lines, line => line.Contains("👤 C", StringComparison.Ordinal));

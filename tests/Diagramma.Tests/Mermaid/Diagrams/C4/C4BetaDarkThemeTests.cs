@@ -15,7 +15,7 @@ public sealed class C4BetaDarkThemeTests {
         var dark = light with { Theme = DiagramTheme.Default with { Background = 0x101418, NodeStroke = 0xaabbcc } };
         foreach (var options in new[] { light, dark, light }) {
             string? title = null;
-            var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref title));
+            var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
             var box = Assert.Single(graph.Boxes);
             // Mermaid 13 (beta/paint.ts) fills a card with the page's background.
             Assert.Equal(options == dark ? 0x101418 : DiagramTheme.Default.Background, box.Fill);
@@ -58,13 +58,13 @@ public sealed class C4BetaDarkThemeTests {
             var document = context.Parse(source);
             var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
             string? caption = null;
-            var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref caption));
+            var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref caption));
             var box = Assert.Single(graph.Boxes);
             Assert.Equal(options.Theme!.Background, box.Fill);
             Assert.Equal(text, box.Style.Color.Rgb);
             Assert.Equal(border, box.Stroke);
             Assert.True(Contrast(text, Assert.IsType<int>(box.Fill)) > 3, "Default kind text must remain readable on its actual dark surface.");
-            Assert.True(C4BetaLowering.Lower(document, options, null, out var builder, out var size));
+            Assert.True(C4BetaLayout.Arrange(document, options, null, out var builder, out var size));
             Assert.Contains(builder.Labels, label => label.Value == "Item" && label.Color == text);
             var scene = builder.Build(size.X, size.Y);
             Assert.Contains("#" + text.ToString("x6", CultureInfo.InvariantCulture), SvgEncoder.EncodeToString(scene, new RasterOptions()));
@@ -82,7 +82,7 @@ public sealed class C4BetaDarkThemeTests {
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
         Assert.Equal(0x123456, graph.Boxes[0].Style.Color.Rgb);
         Assert.Equal(0x654321, graph.Boxes[0].Stroke);
         Assert.Equal(0xfff0d0, graph.Boxes[1].Fill);
@@ -108,7 +108,7 @@ public sealed class C4BetaDarkThemeTests {
         int ink = colors[C4BetaThemeColors.Role.EdgeLabel].Rgb;
         Assert.True(ink == theme.Text || ink is 0x000000 or 0xffffff);
         Assert.True(Contrast(ink, tag) >= Math.Min(4.5, Contrast(theme.Text, tag)), "The tag's ink must read on the tag.");
-        Assert.True(C4BetaLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Contains(builder.Labels, label => label.Value == "Uses" && label.Color == ink);
         string svg = SvgEncoder.EncodeToString(builder.Build(size.X, size.Y), new RasterOptions());
         Assert.Contains("stroke=\"#" + theme.Text.ToString("x6", CultureInfo.InvariantCulture) + "\"", svg);

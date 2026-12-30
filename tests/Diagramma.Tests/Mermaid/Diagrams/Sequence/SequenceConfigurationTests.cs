@@ -19,13 +19,13 @@ public sealed class SequenceConfigurationTests {
             result.Add((node.Kind, node.Span, Parent: node.Parent.Index, Text: node.Text.ToString()));
         return result.ToArray();
     }
-    private static SequencePixelLowering Lower(string source, DiagramTheme theme, out PixelScene scene) {
+    private static SequencePixelLayout Arrange(string source, DiagramTheme theme, out PixelScene scene) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var lowering));
+        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var layout));
         Assert.Empty(document.Diagnostics.ToArray());
         scene = builder.Build(size.X, size.Y);
-        return lowering;
+        return layout;
     }
     public static TheoryData<string, bool> ReferenceCases {
         get {
@@ -83,10 +83,10 @@ public sealed class SequenceConfigurationTests {
     [Fact]
     public void ParticipantDimensionsAndSpacing_WorkInBothAppearances() {
         foreach (var theme in Themes) {
-            var chart = Lower(Init("\"width\": 220, \"height\": 85, \"actorMargin\": 90, \"wrapPadding\": 20"), theme, out _);
+            var chart = Arrange(Init("\"width\": 220, \"height\": 85, \"actorMargin\": 90, \"wrapPadding\": 20"), theme, out _);
             Assert.All(chart.Columns, column => Assert.Equal(new Vector2(220, 85), column.Size));
             Assert.Equal(310, chart.Columns[1].X - chart.Columns[0].X, 2);
-            var wrapped = Lower(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true", "sequenceDiagram\nparticipant A as one two three four five\nA->>A: hi"), theme, out _);
+            var wrapped = Arrange(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true", "sequenceDiagram\nparticipant A as one two three four five\nA->>A: hi"), theme, out _);
             Assert.True(wrapped.Columns[0].Text.Lines.Count > 1);
             Assert.All(wrapped.Columns[0].Text.Lines.ToArray(), line => Assert.InRange(line.Width, 0, 60));
         }
@@ -94,8 +94,8 @@ public sealed class SequenceConfigurationTests {
     [Fact]
     public void SourceMargins_MoveContentAndExpandCanvas() {
         foreach (var theme in Themes) {
-            var small = Lower(Init("\"diagramMarginX\": 10, \"diagramMarginY\": 10, \"bottomMarginAdj\": 0"), theme, out var smallScene);
-            var large = Lower(Init("\"diagramMarginX\": 40, \"diagramMarginY\": 30, \"bottomMarginAdj\": 17"), theme, out var largeScene);
+            var small = Arrange(Init("\"diagramMarginX\": 10, \"diagramMarginY\": 10, \"bottomMarginAdj\": 0"), theme, out var smallScene);
+            var large = Arrange(Init("\"diagramMarginX\": 40, \"diagramMarginY\": 30, \"bottomMarginAdj\": 17"), theme, out var largeScene);
             Assert.Equal(30, large.Columns[0].X - small.Columns[0].X, 2);
             Assert.Equal(20, large.Columns[0].HeadY - small.Columns[0].HeadY, 2);
             Assert.Equal(60, largeScene.GetSize().Width - smallScene.GetSize().Width);
@@ -106,8 +106,8 @@ public sealed class SequenceConfigurationTests {
     public void BooleanConfiguration_ControlsMirroringNumberingAndWrap() {
         const string body = "sequenceDiagram\nparticipant A as one two three four five\nparticipant B\nA->>B: a long message that wraps across multiple lines\nB-->>A: reply";
         foreach (var theme in Themes) {
-            var disabled = Lower(Init("\"wrap\": false, \"mirrorActors\": false, \"showSequenceNumbers\": false", body), theme, out var one);
-            var enabled = Lower(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true, \"mirrorActors\": true, \"showSequenceNumbers\": true", body), theme, out var two);
+            var disabled = Arrange(Init("\"wrap\": false, \"mirrorActors\": false, \"showSequenceNumbers\": false", body), theme, out var one);
+            var enabled = Arrange(Init("\"width\": 100, \"wrapPadding\": 20, \"wrap\": true, \"mirrorActors\": true, \"showSequenceNumbers\": true", body), theme, out var two);
             Assert.Single(disabled.Columns[0].Text.Lines.ToArray());
             Assert.True(enabled.Columns[0].Text.Lines.Count > 1);
             Assert.All(disabled.Items, item => Assert.Null(item.Number));
@@ -218,7 +218,7 @@ public sealed class SequenceConfigurationTests {
     public void ZeroMinimumWidth_DoesNotForceOneWordWrapping() {
         const string body = "sequenceDiagram\nparticipant A as Request client\nparticipant B as Processing service\nA->>B: Read the requested record from storage";
         foreach (var theme in Themes) {
-            var chart = Lower(Init("\"width\": 0, \"wrapPadding\": 0, \"actorMargin\": 0", body), theme, out _);
+            var chart = Arrange(Init("\"width\": 0, \"wrapPadding\": 0, \"actorMargin\": 0", body), theme, out _);
             Assert.All(chart.Columns, column => Assert.Single(column.Text.Lines.ToArray()));
             Assert.InRange(chart.Items[0].Text!.Lines.Count, 1, 2);
         }

@@ -92,19 +92,19 @@ public sealed class SequenceThemeVariableTests {
         Assert.InRange(grown, (classic ? 80 : 50) - 2, (classic ? 80 : 50) + 2);
         XElement svg = XDocument.Parse(FlatSvg.EncodeToString(authored, new RasterOptions())).Root!;
         Assert.Contains(svg.Descendants(Svg + "rect"), static e => (string?)e.Attribute("rx") == "20");
-        // The lowering takes the derived theme's slots, as themeVariables set them.
+        // The layout takes the derived theme's slots, as themeVariables set them.
         DiagramTheme lengthened = theme with { SequenceMessageEndGap = 12, SequenceLabelBoxExtraHeight = 30 };
         Assert.Equal(12, End(theme) - End(lengthened), 1);
-        Assert.True(Lower(lengthened).Frames[0].TagHeight >= 50, "the tab takes labelBoxHeight 20 and labelBoxExtraHeight 30");
+        Assert.True(Arrange(lengthened).Frames[0].TagHeight >= 50, "the tab takes labelBoxHeight 20 and labelBoxExtraHeight 30");
 
         float End(DiagramTheme drawn) {
-            SequencePixelLowering chart = Lower(drawn);
-            return chart.Ends(chart.Items.First(i => i.Kind == SequencePixelLowering.ItemKind.Message)).To.X;
+            SequencePixelLayout chart = Arrange(drawn);
+            return chart.Ends(chart.Items.First(i => i.Kind == SequencePixelLayout.ItemKind.Message)).To.X;
         }
-        SequencePixelLowering Lower(DiagramTheme drawn) {
+        SequencePixelLayout Arrange(DiagramTheme drawn) {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(body);
-            Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = drawn }, null, out _, out _, out SequencePixelLowering chart));
+            Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = drawn }, null, out _, out _, out SequencePixelLayout chart));
             return chart;
         }
     }

@@ -44,7 +44,7 @@ public sealed class ZenUmlEmptyFrameBoundsTests {
         var document = parser.Parse(source, ZenUmlParser.Instance);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             foreach (int width in new[] { 300, 600 }) {
-                Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }, null, out var drawing, out var size));
+                Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = width }, null, out var drawing, out var size));
                 var scene = drawing.Build(size.X, size.Y);
                 int outer = Find(scene, part => part.Kind == ScenePartKind.Group && part.Text == "alt [if outer]");
                 var (min, max) = scene.PartBounds(outer);

@@ -15,11 +15,11 @@ public sealed class CynefinConfigurationTests {
     private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string value, string body = Body) => "%%{init: {\"cynefin\": {\"showDomainDescriptions\":" + value + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "cynefin-descriptions.json")));
-    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, DiagramTheme theme) {
+    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
-        Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(CynefinLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray().WithoutConfigKeys());
         return (builder.Build(size.X, size.Y), builder, size);
     }
@@ -47,7 +47,7 @@ public sealed class CynefinConfigurationTests {
             var before = Snapshot(document);
             var expected = entry.GetProperty("expected");
             Assert.Equal(expected.ValueKind == JsonValueKind.Null ? (bool?)null : expected.GetBoolean(), CynefinConfiguration.CynefinDescriptions(document));
-            var actual = Lower(source, theme);
+            var actual = Arrange(source, theme);
             Assert.Equal(entry.GetProperty("subtitles").GetInt32(), actual.Builder.Labels.Count(label => Descriptions.Contains(label.Value)));
             Assert.Equal(5, actual.Builder.Labels.Count(label => new[] { "Complex", "Complicated", "Clear", "Chaotic", "Confusion" }.Contains(label.Value)));
             Assert.IsType<PixelScene>(OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }));
@@ -63,8 +63,8 @@ public sealed class CynefinConfigurationTests {
     }
     [Fact]
     public void HiddenDescriptions_RecenterDomainNamesAndMoveBadgesIntoTheFreedSpace() {
-        var shown = Lower(Init("true"), DiagramTheme.Default);
-        var hidden = Lower(Init("false"), DiagramTheme.Default);
+        var shown = Arrange(Init("true"), DiagramTheme.Default);
+        var hidden = Arrange(Init("false"), DiagramTheme.Default);
         Assert.Equal(shown.Size, hidden.Size);
         foreach ((string text, float delta) in new[] { ("Complex", 30f), ("Confusion", 10f), ("Experiment", -10f), ("Investigate", -8f) }) {
             var first = Assert.Single(shown.Builder.Labels, label => label.Value == text);
@@ -79,8 +79,8 @@ public sealed class CynefinConfigurationTests {
         string overflow = Body.Replace("confusion \"Investigate\"", "confusion \"Investigate\" \"Second\" \"Third\" \"Fourth\"", StringComparison.Ordinal);
         foreach (var theme in Themes)
             foreach (string body in new[] { Body, overflow }) {
-                var shown = Lower(Init("true", body), theme);
-                var hidden = Lower(Init("false", body), theme);
+                var shown = Arrange(Init("true", body), theme);
+                var hidden = Arrange(Init("false", body), theme);
                 Assert.DoesNotContain(hidden.Builder.Labels, label => Descriptions.Contains(label.Value));
                 foreach (string word in new[] { "Routine", "Analyze", "Experiment", "Act", "Investigate", "Learn", "Decisions" })
                     Assert.Contains(hidden.Builder.Labels, label => label.Value == word);
@@ -119,7 +119,7 @@ public sealed class CynefinConfigurationTests {
     public void ConfusionOverflow_MatchesNativeSummaryAndRetainsOmittedItems(int count) {
         string source = "cynefin-beta\nconfusion " + string.Join(' ', Enumerable.Range(1, count).Select(i => $"\"Item {i}\""));
         foreach (var theme in Themes) {
-            var actual = Lower(source, theme);
+            var actual = Arrange(source, theme);
             var nodes = actual.Scene.Parts.Where(part => part.Kind == ScenePartKind.Node).ToArray();
             Assert.Equal(Math.Min(count, 3) + (count > 3 ? 1 : 0), nodes.Length);
             for (int i = 1; i <= 3; i++)
@@ -140,17 +140,17 @@ public sealed class CynefinConfigurationTests {
     [Fact]
     public void ExplicitTrue_RetainsTheDefaultAppearanceAndOtherSectionsDoNotOverrideIt() {
         foreach (var theme in Themes) {
-            string baseline = SvgEncoder.EncodeToString(Lower(Body, theme).Scene, new RasterOptions());
-            Assert.Equal(baseline, SvgEncoder.EncodeToString(Lower(Init("true"), theme).Scene, new RasterOptions()));
+            string baseline = SvgEncoder.EncodeToString(Arrange(Body, theme).Scene, new RasterOptions());
+            Assert.Equal(baseline, SvgEncoder.EncodeToString(Arrange(Init("true"), theme).Scene, new RasterOptions()));
             string unrelated = "%%{init: {\"sequence\": {\"showDomainDescriptions\": false}}}%%\n" + Body;
-            Assert.Equal(baseline, SvgEncoder.EncodeToString(Lower(unrelated, theme).Scene, new RasterOptions()));
+            Assert.Equal(baseline, SvgEncoder.EncodeToString(Arrange(unrelated, theme).Scene, new RasterOptions()));
         }
     }
     [Fact]
     public void ConfiguredExports_KeepVisibleLabelsTransitionsAndCpuInk() {
         foreach (var theme in Themes)
             foreach (bool visible in new[] { false, true }) {
-                var actual = Lower(Init(visible ? "true" : "false"), theme);
+                var actual = Arrange(Init(visible ? "true" : "false"), theme);
                 string svg = SvgEncoder.EncodeToString(actual.Scene, new RasterOptions());
                 _ = XDocument.Parse(svg);
                 Assert.Contains("Experiment", svg);

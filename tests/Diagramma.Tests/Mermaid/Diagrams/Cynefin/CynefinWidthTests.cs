@@ -14,7 +14,7 @@ public sealed class CynefinWidthTests {
         const string source = "cynefin-beta\ncomplex \"A\"\ncomplicated \"B\"\nclear \"C\"\nchaotic \"D\"\ncomplex --> complicated: \"Learn\"\ncomplicated --> clear: \"Codify\"\nclear --> chaotic: \"Complacency\"\nchaotic --> complex: \"Stabilize\"\nconfusion --> clear: \"Classify\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(CynefinLowering.Lower(document, new PixelLayoutOptions { Width = width }, null, out var builder, out var size));
+        Assert.True(CynefinLayout.Arrange(document, new PixelLayoutOptions { Width = width }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = builder.Build(size.X, size.Y);
         Assert.Equal(5, scene.Parts.Count(part => part.Kind == ScenePartKind.Edge));
@@ -40,7 +40,7 @@ public sealed class CynefinWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Body);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width };
-        Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(CynefinLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, width / 2f, width + 0.1f);
         Assert.True(builder.Labels.Min(label => label.FontSize) >= 10);
@@ -82,7 +82,7 @@ public sealed class CynefinWidthTests {
             : "cynefin-beta\ncomplex \"A\"\ncomplicated \"B\"\nclear \"C\"\nchaotic \"D\"\ncomplex --> complicated: \"Learn\"\ncomplicated --> clear: \"Codify\"\nclear --> chaotic: \"Complacency\"\nchaotic --> complex: \"Stabilize\"\nconfusion --> clear: \"Classify\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(CynefinLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, null, out var builder, out var size));
+        Assert.True(CynefinLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, width / 2f, width + 0.1f);
         var scene = builder.Build(size.X, size.Y);
@@ -108,7 +108,7 @@ public sealed class CynefinWidthTests {
         string source = "cynefin-beta\nconfusion\n" + string.Join('\n', Enumerable.Range(0, 7).Select(i => "\"Unknown " + i + "\""));
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(CynefinLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, null, out var builder, out var size));
+        Assert.True(CynefinLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var ellipse = Assert.Single(builder.Commands, command => command.Kind == PixelCommandKind.StrokeEllipse);
         var scene = builder.Build(size.X, size.Y);
@@ -135,7 +135,7 @@ public sealed class CynefinWidthTests {
         var document = context.Parse(source);
         var font = new LabelFont { Kind = monospace ? LabelFontKind.Monospace : LabelFontKind.Sans, Size = monospace ? 20 : 16 };
         var options = Diagramma.Mermaid.Parsing.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = font, Width = 300 });
-        Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(CynefinLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, 250, monospace ? 450 : 300.1f);
         Assert.Equal(descriptions, builder.Labels.Any(label => label.Value.Contains("Respond", StringComparison.Ordinal)));
@@ -160,7 +160,7 @@ public sealed class CynefinWidthTests {
         string source = "cynefin-beta\ncomplex \"" + value + "\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(CynefinLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, null, out var builder, out var size));
+        Assert.True(CynefinLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = builder.Build(size.X, size.Y);
         var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Node);
@@ -177,7 +177,7 @@ public sealed class CynefinWidthTests {
     [InlineData("confusion --> chaotic : \"x\"\ncomplex --> clear : \"diagonal\"", "diagonal")]
     public void NarrowCaptions_StayOffTheOutlineOfConfusion(string body, string caption) {
         using var context = new MermaidParserContext();
-        Assert.True(CynefinLowering.Lower(context.Parse("cynefin-beta\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var builder, out _));
+        Assert.True(CynefinLayout.Arrange(context.Parse("cynefin-beta\n" + body), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var builder, out _));
         var label = Assert.Single(builder.Labels, label => label.Value == caption);
         var outline = Assert.Single(builder.Commands, command => command.Kind == PixelCommandKind.StrokeEllipse);
         var near = System.Numerics.Vector2.Abs(new System.Numerics.Vector2(label.Left + label.Width / 2, label.Y) - outline.A);

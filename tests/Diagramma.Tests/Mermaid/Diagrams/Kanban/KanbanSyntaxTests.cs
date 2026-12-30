@@ -82,7 +82,7 @@ public sealed class KanbanSyntaxTests {
         const string source = "kanban\n  todo[Todo]\n    card[Card]@{assigned: 'VeryLongAssigneeName', ticket: VERYLONGTICKETNUMBER}";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(KanbanLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(KanbanLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         GeometryLabel ticket = Assert.Single(scene.Labels, label => label.Value == "VERYLONGTICKETNUMBER");
         GeometryLabel assignee = Assert.Single(scene.Labels, label => label.Value == "VeryLongAssigneeName");
         // One row does not hold the two: the person is on the row under the ticket (Mermaid 13 D647), at the card's right side.
@@ -200,20 +200,20 @@ public sealed class KanbanSyntaxTests {
     [InlineData("kanban\n", 80, DiagnosticCode.EmptyDiagram)]
     [InlineData("kanban\n  todo[&#7;]", 80, DiagnosticCode.InvalidLabelText)]
     [InlineData("kanban\n  todo[Todo]", 11, DiagnosticCode.LayoutFailed)]
-    public void Lowering_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, KanbanParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(KanbanLowering.Lower(document, width, out _));
+        Assert.False(KanbanLayout.Arrange(document, width, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 
     [Fact]
-    public void Lowering_LimitsItemsToTheSharedLimit() {
+    public void Layout_LimitsItemsToTheSharedLimit() {
         string source = "kanban\n  t[T]\n" + string.Concat(Enumerable.Range(0, MermaidLimits.MaxNodes).Select(i => $"    k{i}[K{i}]\n"));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, KanbanParser.Instance);
-        Assert.False(KanbanLowering.Lower(document, 240, out _));
+        Assert.False(KanbanLayout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
 

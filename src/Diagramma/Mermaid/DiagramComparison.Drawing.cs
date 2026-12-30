@@ -96,7 +96,7 @@ public sealed partial class DiagramComparison {
             string source = SourceOf(attempt, signLinks: true, out UnionSource.Written? union);
             MermaidDocument document = SceneParser.ParseCached(source, security);
             document.MemberNotes = union?.Notes;
-            if ((attempt == 2 || !HasErrors(document)) && SceneParser.TryLower(document, columns, layout.Culture, layout.Now, Unmeasured(security), out scene)) {
+            if ((attempt == 2 || !HasErrors(document)) && SceneParser.TryArrange(document, columns, layout.Culture, layout.Now, Unmeasured(security), out scene)) {
                 scene!.Security = security;
                 break;
             }

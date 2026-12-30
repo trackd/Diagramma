@@ -33,7 +33,7 @@ internal static class WardleyKey {
 
     private readonly record struct Link(string Source, string Target, bool Dashed, WardleyFlow Flow, string[]? Label);
 
-    internal static bool Lower(MermaidDocument document, int width, string? caption, out TextScene? scene) {
+    internal static bool Arrange(MermaidDocument document, int width, string? caption, out TextScene? scene) {
         scene = null;
         if (document.HasErrors)
             return false;
@@ -60,7 +60,7 @@ internal static class WardleyKey {
                     break;
                 case SyntaxKind.WardleyStage: {
                     var stage = new WardleyStage(node);
-                    string written = WardleyLowering.StageLabel(document, stage, out bool quoted);
+                    string written = WardleyLayout.StageLabel(document, stage, out bool quoted);
                     labels.Check(stage.NameSpan, written, quoted);
                     stages.Add((LabelMarkup.Decode(document, null, written, quoted: quoted), stage.Boundary));
                     break;
@@ -111,9 +111,9 @@ internal static class WardleyKey {
             else
                 lists[at] = (parent, children);
             foreach (WardleyComponent component in pipeline.Components) {
-                string label = WardleyLowering.Text(component.Name, fold: false);
+                string label = WardleyLayout.Text(component.Name, fold: false);
                 labels.Check(component.NameSpan, component.Name, component.NameForm == TextForm.Quoted);
-                var child = new Item(string.Concat(parent, "_", label), Lines(WardleyLowering.Shown(document, null, component.Name, component.NameForm)), component.Evolution, owner.Y, "pipeline-component") {
+                var child = new Item(string.Concat(parent, "_", label), Lines(WardleyLayout.Shown(document, null, component.Name, component.NameForm)), component.Evolution, owner.Y, "pipeline-component") {
                     Name = string.Join('\n', Lines(label)),
                     Offset = component.LabelOffset.HasValue,
                     Span = component.Node.Span,
@@ -126,7 +126,7 @@ internal static class WardleyKey {
             foreach (string child in children)
                 parents.TryAdd(child, parent);
         }
-        if (!WardleyLowering.WithinLimits(document, MermaidLimits.MaxNodes, int.MaxValue, host: false))
+        if (!WardleyLayout.WithinLimits(document, MermaidLimits.MaxNodes, int.MaxValue, host: false))
             return false;
 
         // The marks: the nodes, each evolution's destination, the annotations, the notes, the accelerators and deaccelerators.
@@ -156,7 +156,7 @@ internal static class WardleyKey {
                     _ => "deaccelerator",
                 };
                 labels.Check(mark.TextSpan, mark.Text, mark.TextForm == TextForm.Quoted);
-                items.Add(new Item(string.Empty, Lines(WardleyLowering.Shown(document, null, mark.Text, mark.TextForm)), mark.Evolution, mark.Visibility, name));
+                items.Add(new Item(string.Empty, Lines(WardleyLayout.Shown(document, null, mark.Text, mark.TextForm)), mark.Evolution, mark.Visibility, name));
             }
         }
 
@@ -197,12 +197,12 @@ internal static class WardleyKey {
         var groups = GroupMarks(items, columns, (heading?.Length ?? 0) + 1);
         var plot = new Plot(heading, stages, groups, byId, trends, drawn, lists, columns);
         string ascii = plot.Draw(ascii: true).Write();
-        return plot.Draw(ascii: false).Lower(document, ascii, out scene);
+        return plot.Draw(ascii: false).Arrange(document, ascii, out scene);
 
         Item Component(WardleyComponent component, string kind) {
-            string text = WardleyLowering.Text(component.Name, fold: false);
+            string text = WardleyLayout.Text(component.Name, fold: false);
             labels.Check(component.NameSpan, component.Name, component.NameForm == TextForm.Quoted);
-            string id = component.Name.Contains("<br", StringComparison.OrdinalIgnoreCase) ? WardleyLowering.Id(component.Name) : text;
+            string id = component.Name.Contains("<br", StringComparison.OrdinalIgnoreCase) ? WardleyLayout.Id(component.Name) : text;
             string strategy = component.Strategy switch {
                 WardleyStrategy.Build => ", build",
                 WardleyStrategy.Buy => ", buy",
@@ -210,7 +210,7 @@ internal static class WardleyKey {
                 WardleyStrategy.Market => ", market",
                 _ => string.Empty,
             };
-            return new Item(id, Lines(WardleyLowering.Shown(document, null, component.Name, component.NameForm)), component.Evolution, component.Visibility, string.Concat(kind, strategy, component.HasInertia ? ", inertia" : string.Empty)) {
+            return new Item(id, Lines(WardleyLayout.Shown(document, null, component.Name, component.NameForm)), component.Evolution, component.Visibility, string.Concat(kind, strategy, component.HasInertia ? ", inertia" : string.Empty)) {
                 Name = string.Join('\n', Lines(text)),
                 Offset = component.LabelOffset.HasValue,
                 Span = component.Node.Span,
@@ -241,13 +241,13 @@ internal static class WardleyKey {
         }
     }
 
-    /// <summary>A name as written in a link, an evolve or a pipeline, as the pixel lowering reads it (its escapes, references and breaks).</summary>
+    /// <summary>A name as written in a link, an evolve or a pipeline, as the pixel layout reads it (its escapes, references and breaks).</summary>
     private static string Name(ReadOnlySpan<char> written) {
         written = written.Trim();
         if (written.Contains("<br", StringComparison.OrdinalIgnoreCase))
-            return WardleyLowering.Id(written);
+            return WardleyLayout.Id(written);
         if (written.IndexOfAny('&', '#', '<') >= 0 || written.IndexOf('\\') >= 0 || (written.Length >= 2 && written[0] is '"' or '`') || written.StartsWith("fa:fa-"))
-            return WardleyLowering.Text(written, fold: false);
+            return WardleyLayout.Text(written, fold: false);
         return written.ToString();
     }
 

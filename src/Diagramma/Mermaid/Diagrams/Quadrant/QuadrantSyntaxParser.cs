@@ -557,7 +557,7 @@ internal ref struct QuadrantSyntaxParser {
         if (!Expect(Kind.PointY, value ? DiagnosticCode.InvalidValue : DiagnosticCode.InvalidPoint, out Token y))
             return;
         (data.XText, data.YText) = (Span(x), Span(y));
-        // The values as Mermaid reads them: `0x5` is 5 and `0a5` NaN; lowering leaves out a point outside the chart.
+        // The values as Mermaid reads them: `0x5` is 5 and `0a5` NaN; layout leaves out a point outside the chart.
         (data.X, data.Y) = (Coordinate(x), Coordinate(y));
         int styles = -1;
         if (IsStylePart(Peek())) {

@@ -135,9 +135,9 @@ public sealed class DefaultMarkdownTests {
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelSceneBuilder scene;
         Assert.True(source[0] switch {
-            's' => StateLowering.Lower(document, options, null, out scene, out _),
-            'k' => KanbanLowering.Lower(document, options, null, out scene, out _),
-            _ => MindmapLowering.Lower(document, options, null, out scene, out _),
+            's' => StateLayout.Arrange(document, options, null, out scene, out _),
+            'k' => KanbanLayout.Arrange(document, options, null, out scene, out _),
+            _ => MindmapLayout.Arrange(document, options, null, out scene, out _),
         });
         return [.. scene.Labels];
     }

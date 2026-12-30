@@ -80,7 +80,7 @@ internal struct RequirementDefinitionData {
 
 internal struct RequirementFieldData {
     public SourceSpan Key;
-    /// <summary>Everything after the colon, trimmed (quotes kept; lowering decodes).</summary>
+    /// <summary>Everything after the colon, trimmed (quotes kept; layout decodes).</summary>
     public SourceSpan Value;
     public RequirementFieldKind Kind;
     public bool IsDuplicate;

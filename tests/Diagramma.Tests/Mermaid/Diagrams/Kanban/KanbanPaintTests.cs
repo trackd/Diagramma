@@ -6,7 +6,7 @@ public sealed class KanbanPaintTests {
     private static PixelSceneBuilder Painted(string source, DiagramTheme? theme = null) {
         using MermaidDocument document = SceneParser.Parse(source);
         LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = theme ?? DiagramTheme.Default });
-        Assert.True(KanbanLowering.Lower(document, options, null, out PixelSceneBuilder scene, out _));
+        Assert.True(KanbanLayout.Arrange(document, options, null, out PixelSceneBuilder scene, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
@@ -139,7 +139,7 @@ public sealed class KanbanPaintTests {
         // reference is no icon.
         using MermaidDocument document = SceneParser.Parse("kanban\n  Todo\n    ::icon(fa fa-list)\n    a[Write docs]\n    ::icon(fa fa-book)\n    b[Plain]\n    ::icon( )\n");
         PixelLayoutOptions options = new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        Assert.True(KanbanLowering.Lower(document, options, null, out PixelSceneBuilder built, out _));
+        Assert.True(KanbanLayout.Arrange(document, options, null, out PixelSceneBuilder built, out _));
         float line = (modern ? 14 : 16) * 1.15f;
         var squares = built.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == 0x087ebf).ToArray();
         Assert.Equal(2, squares.Length);

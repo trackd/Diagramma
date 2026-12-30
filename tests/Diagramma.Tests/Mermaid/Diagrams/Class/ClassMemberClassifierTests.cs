@@ -32,7 +32,7 @@ public sealed class ClassMemberClassifierTests {
         }
         Assert.Equal(1, members);
         foreach (bool modern in new[] { false, true }) {
-            Assert.True(ClassLowering.Lower(document, Options(modern), null, out var builder, out var size));
+            Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out var size));
             var label = Assert.Single(builder.Labels, label => label.Value == expected);
             Assert.Equal(decoration, label.Decoration & (LabelDecoration.Underline | LabelDecoration.Italic));
             var scene = builder.Build(size.X, size.Y);
@@ -51,7 +51,7 @@ public sealed class ClassMemberClassifierTests {
     public void DuplicateVisibleRows_RetainIndependentStylesAndSourceOrder(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("count\ncount$\ncount*\ncount"));
-        Assert.True(ClassLowering.Lower(document, Options(modern), null, out var builder, out _));
+        Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.Value == "count").ToArray();
         Assert.Equal(new[] { LabelDecoration.None, LabelDecoration.Underline, LabelDecoration.Italic, LabelDecoration.None }, labels.Select(label => label.Decoration & (LabelDecoration.Underline | LabelDecoration.Italic)));
         Assert.True(labels.Zip(labels.Skip(1), (first, second) => first.Y < second.Y).All(value => value));
@@ -64,7 +64,7 @@ public sealed class ClassMemberClassifierTests {
     public void OperationSorting_KeepsStylesOnTheirOriginalRows(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("+run()$\nfield\n+abstract()*\nlast$"));
-        Assert.True(ClassLowering.Lower(document, Options(modern), null, out var builder, out _));
+        Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out _));
         var rows = builder.Labels.Where(label => label.Value != "A").ToArray();
         Assert.Equal(new[] { "field", "last", "+run()", "+abstract()" }, rows.Select(label => label.Value));
         Assert.Equal(new[] { LabelDecoration.None, LabelDecoration.Underline, LabelDecoration.Underline, LabelDecoration.Italic }, rows.Select(label => label.Decoration & (LabelDecoration.Underline | LabelDecoration.Italic)));
@@ -93,7 +93,7 @@ public sealed class ClassMemberClassifierTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("+run(" + parameters + ")$ Result"));
         var options = Options(modern) with { Width = 160 };
-        Assert.True(ClassLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(ClassLayout.Arrange(document, options, null, out var builder, out var size));
         var rows = builder.Labels.Where(label => label.Value != "A").ToArray();
         Assert.True(rows.Length > 2);
         Assert.All(rows, label => {
@@ -108,7 +108,7 @@ public sealed class ClassMemberClassifierTests {
     public void ClassifierDecorations_MergeWithTheClassStyle() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("count$\nplain") + "\nstyle A font-weight:bold,font-style:italic");
-        Assert.True(ClassLowering.Lower(document, Options(false), null, out var builder, out _));
+        Assert.True(ClassLayout.Arrange(document, Options(false), null, out var builder, out _));
         Assert.Equal(LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline, Assert.Single(builder.Labels, label => label.Value == "count").Decoration);
         Assert.Equal(LabelDecoration.Bold | LabelDecoration.Italic, Assert.Single(builder.Labels, label => label.Value == "plain").Decoration);
     }

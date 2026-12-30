@@ -38,7 +38,7 @@ public sealed class ArchitectureDenseEdgeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
+            Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);
             SceneArea route = Assert.Single(scene.PartAreas.ToArray(), area => area.Line);
             float length = 0;
@@ -75,7 +75,7 @@ public sealed class ArchitectureDenseEdgeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
+            Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);
             SceneArea[] routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
             Assert.Equal(reverse ? 2 : 3, routes.Length);

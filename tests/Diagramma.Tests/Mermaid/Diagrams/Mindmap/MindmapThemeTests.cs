@@ -13,7 +13,7 @@ public sealed class MindmapThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        return MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default }, ref caption)!;
+        return MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Default }, ref caption)!;
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class MindmapThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {theme}\n---\nmindmap\n  root((Center))\n    A\n    B\n    C\n");
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, Diagramma.Mermaid.Parsing.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, Diagramma.Mermaid.Parsing.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), ref caption)!;
         Assert.Equal((root, ring, first, third, rule, link), (graph.Boxes[0].Color, graph.Boxes[0].Stroke, graph.Boxes[1].Color, graph.Boxes[3].Color, graph.Boxes[1].Stroke, graph.Lines[0].Stroke));
     }
 
@@ -151,7 +151,7 @@ public sealed class MindmapThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         Assert.InRange(graph.Boxes[1].Text.Size.X, width * 0.75f, width);
     }
 
@@ -162,7 +162,7 @@ public sealed class MindmapThemeTests {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse($"---\nconfig:\n  mindmap:\n    padding: {padding}\n---\n{tree}");
             string? caption = null;
-            return MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption)!;
+            return MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption)!;
         }
         PixelGraph narrow = Padded(10, DiagramTheme.Default), wide = Padded(30, DiagramTheme.Default);
         Assert.Equal(narrow.Boxes[1].Size, wide.Boxes[1].Size);

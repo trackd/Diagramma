@@ -12,7 +12,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         Vector2 size = graph.Draw(drawing, null);
         Assert.InRange(size.X, 665.5, 666.5);
@@ -34,7 +34,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, ThemeReader.Apply(document, options), ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, ThemeReader.Apply(document, options), ref caption)!;
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null);
         Assert.All(drawing.Labels, label => Assert.Equal(20, label.FontSize));
@@ -49,7 +49,7 @@ public sealed class MindmapPixelTests {
         MermaidDocument document = context.Parse(source);
         LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Default });
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, options, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, options, ref caption)!;
         var drawing = new PixelSceneBuilder();
         Vector2 size = graph.Draw(drawing, null);
         Assert.InRange(size.X, 642, 643);
@@ -74,7 +74,7 @@ public sealed class MindmapPixelTests {
         MermaidDocument document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Padding = padding };
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, options, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, options, ref caption)!;
         PixelGraph.Box circle = graph.Boxes[0], rounded = graph.Boxes[1], hex = graph.Boxes[2];
         // Mermaid 13 pads its theme shapes by fixed px (layout/metrics.ts), whatever the padding.
         Assert.Equal(circle.Text.Size.Length() + 32, circle.Size.X, 3);
@@ -126,7 +126,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"mindmap\n  root((Root))\n    ))Bang(({icon}\n    )Cloud({icon}");
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         Vector2 page = graph.Draw(drawing, null, keep: true);
         drawing.Build(page.X, page.Y);
@@ -151,7 +151,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var items = graph.Graph.Items;
         float root = items[0].X;
         Assert.True(items[1].X > root && items[2].X > items[1].X);
@@ -180,7 +180,7 @@ public sealed class MindmapPixelTests {
         }
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(MindmapLowering.Arrange(context.Parse(source.ToString()), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title, out _));
+        var graph = Assert.IsType<PixelGraph>(MindmapLayout.Arrange(context.Parse(source.ToString()), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title, out _));
         float root = graph.Graph.Items[0].Center.X;
         Assert.Equal(right, Enumerable.Range(0, branches).Count(branch => graph.Graph.Items[1 + (branch * (leaves + 1))].Center.X > root));
     }
@@ -191,7 +191,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         var items = graph.Graph.Items;
         Assert.True(items[1].X > items[0].X);
         Assert.True(items[5].X < items[0].X && items[6].X < items[0].X && items[7].X < items[0].X);
@@ -209,7 +209,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         Assert.Equal([8, 4], graph.Lines.Select(line => (int)line.Style.StrokeWidth!.Value));
     }
 
@@ -219,7 +219,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         Vector2 size = graph.Draw(drawing, null, keep: true);
         PixelScene scene = drawing.Build(size.X, size.Y);
@@ -245,7 +245,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, NodeSpacing = 24, RankSpacing = 40 }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, NodeSpacing = 24, RankSpacing = 40 }, ref caption)!;
         var items = graph.Graph.Items;
         Assert.Equal(items[2].Left, items[3].Left, 3);
         Assert.Equal(items[6].Right, items[9].Right, 3);
@@ -270,7 +270,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions {
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = DiagramTheme.Default, WrapWidth = 75, NodeSpacing = 10, RankSpacing = 30,
         }, ref caption)!;
         var items = graph.Graph.Items;
@@ -291,7 +291,7 @@ public sealed class MindmapPixelTests {
         MermaidDocument document = context.Parse(Source);
         string? caption = null;
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic };
-        PixelGraph graph = MindmapLowering.Arrange(document, options, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, options, ref caption)!;
 
         // The classic family's shapes, with its own padding (core/src/theme/specs/classic-geometry.ts).
         Assert.Equal(PixelShapes.MindmapClassicCircle, graph.Boxes[0].Shape);
@@ -319,7 +319,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, options, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, options, ref caption)!;
 
         Assert.Equal(0x345678, graph.Boxes[0].Fill);
         for (int i = 0; i < 12; i++) {
@@ -336,10 +336,10 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         // Without a theme a mindmap is drawn as in the default theme.
         string? themedCaption = null;
-        PixelGraph themed = MindmapLowering.Arrange(context.Parse(Source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, ref themedCaption)!;
+        PixelGraph themed = MindmapLayout.Arrange(context.Parse(Source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, ref themedCaption)!;
         Assert.Equal(themed.Boxes.Select(box => (box.Shape, box.Fill)), graph.Boxes.Select(box => (box.Shape, box.Fill)));
         Assert.Equal(themed.Lines.Select(line => line.Stroke), graph.Lines.Select(line => line.Stroke));
         Assert.NotNull(MermaidDiagram.ArrangeText(Source));
@@ -385,7 +385,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("mindmap\n  Root\n    Branch");
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption)!;
         Assert.Equal(theme.Git[0], graph.Boxes[0].Fill);
         Assert.Equal(theme.Scale[1], graph.Boxes[1].Fill);
         Assert.Equal(theme.Scale[1], graph.Lines[0].Stroke);
@@ -398,7 +398,7 @@ public sealed class MindmapPixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, options, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, options, ref caption)!;
         Assert.Equal(0x345678, graph.Boxes[0].Fill);
         Assert.All(graph.Boxes.Skip(1), box => Assert.Equal(0x123456, box.Fill));
         Assert.All(graph.Lines, line => Assert.True(line.Style.StrokeWidth >= 1));

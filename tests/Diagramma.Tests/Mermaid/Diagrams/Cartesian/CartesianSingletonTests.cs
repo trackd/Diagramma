@@ -13,7 +13,7 @@ public sealed class CartesianSingletonTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(CartesianLowering.Lower(context.Parse(source), options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(source), options, null, out var builder, out _));
         var marker = Assert.Single(builder.Commands, command => command.Kind == PixelCommandKind.FillEllipse);
         var chart = scene.Chart!;
         var points = new Diagramma.Charts.ChartHit[1];
@@ -38,7 +38,7 @@ public sealed class CartesianSingletonTests {
         using var context = new MermaidParserContext();
         const string source = "xychart\nx-axis 10 --> 20\ny-axis 0 --> 10\nline [2,8]\nline [4]";
         var document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.Single(builder.Commands, command => command.Kind == PixelCommandKind.FillEllipse);
         Assert.Single(builder.Commands, command => command.Kind == PixelCommandKind.StrokePolyline);
     }
@@ -49,7 +49,7 @@ public sealed class CartesianSingletonTests {
         var document = context.Parse("xychart\nline [4]");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(CartesianLowering.Lower(context.Parse(document.SourceText), options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(document.SourceText), options, null, out var builder, out _));
         var marker = Assert.Single(builder.Commands, command => command.Kind == PixelCommandKind.FillEllipse);
         var chart = scene.Chart!;
         Assert.Equal((chart.Plot.Min + chart.Plot.Max) / 2, marker.A);
@@ -68,7 +68,7 @@ public sealed class CartesianSingletonTests {
     public void EffectiveSingletonClipping_RespectsTheViewportAndOtherSeriesKinds(string body, int markers) {
         using var context = new MermaidParserContext();
         var document = context.Parse("xychart\n" + body);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.Equal(markers, builder.Commands.Count(command => command.Kind == PixelCommandKind.FillEllipse));
         Assert.Empty(document.Diagnostics.ToArray());
     }

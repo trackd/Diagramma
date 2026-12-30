@@ -24,7 +24,7 @@ public sealed class FlowchartGrammarTests {
     private static List<string> Labels(string body) {
         using var context = new MermaidParserContext();
         MermaidDocument document = Parse(context, body);
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out _));
         return [.. scene.Labels.Select(static label => label.Value)];
     }
 
@@ -378,10 +378,10 @@ public sealed class FlowchartGrammarTests {
     [Fact]
     public void StateShapes_ShowNoText() => Assert.Equal(["B"], Labels("A@{ shape: start } --> B --> C@{ shape: stop }\nB --> D@{ shape: fork }"));
 
-    private static LayeredGraph Graph(string body, out FlowchartPixelLowering lowering) {
+    private static LayeredGraph Graph(string body, out FlowchartPixelLayout layout) {
         using var context = new MermaidParserContext();
-        Assert.True(FlowchartPixelLowering.Lower(Parse(context, body), new PixelLayoutOptions(), null, true, out _, out Vector2 _, out lowering));
-        return lowering.Graph;
+        Assert.True(FlowchartPixelLayout.Arrange(Parse(context, body), new PixelLayoutOptions(), null, true, out _, out Vector2 _, out layout));
+        return layout.Graph;
     }
 
     [Fact]
@@ -394,16 +394,16 @@ public sealed class FlowchartGrammarTests {
 
     [Fact]
     public void InvisibleLinks_PlaceButAreNotDrawn() {
-        LayeredGraph graph = Graph("A ~~~ B", out FlowchartPixelLowering lowering);
+        LayeredGraph graph = Graph("A ~~~ B", out FlowchartPixelLayout layout);
         Assert.True(graph.Items[1].Y > graph.Items[0].Y);
-        Assert.Empty(lowering.Drawn[0].Curve);
+        Assert.Empty(layout.Drawn[0].Curve);
         Assert.DoesNotContain("<path", SvgEncoder.EncodeToString(MermaidDiagram.Arrange("flowchart TD\nA ~~~ B"), new RasterOptions()), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Heads_AreDrawnAtTheirEnds() {
-        Graph("A <--> B\nA --o C\nx1 x--x D", out FlowchartPixelLowering lowering);
-        Assert.Equal([(EdgeMarker.Arrow, EdgeMarker.Arrow), (EdgeMarker.None, EdgeMarker.Circle), (EdgeMarker.Cross, EdgeMarker.Cross)], lowering.Lines.Select(static line => (line.Start, line.End)));
+        Graph("A <--> B\nA --o C\nx1 x--x D", out FlowchartPixelLayout layout);
+        Assert.Equal([(EdgeMarker.Arrow, EdgeMarker.Arrow), (EdgeMarker.None, EdgeMarker.Circle), (EdgeMarker.Cross, EdgeMarker.Cross)], layout.Lines.Select(static line => (line.Start, line.End)));
     }
 
     [Fact]

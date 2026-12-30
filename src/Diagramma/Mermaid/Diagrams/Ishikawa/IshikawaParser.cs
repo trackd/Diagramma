@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Ishikawa;
 
 /// <summary>Pipeline entry for <c>ishikawa</c> and <c>ishikawa-beta</c>: a fishbone in pixels, an outline as text.</summary>
-internal sealed class IshikawaParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, ICaptionedSceneLowering, IPixelLowering {
+internal sealed class IshikawaParser : IDiagramParser, IConfiguredDiagram, ITextLayout, ICaptionedTextLayout, IPixelLayout {
     public static IshikawaParser Instance { get; } = new();
 
     private IshikawaParser() { }
@@ -27,10 +27,10 @@ internal sealed class IshikawaParser : IDiagramParser, IConfiguredDiagram, IScen
         IshikawaSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => IshikawaOutline.Lower(document, null, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => IshikawaOutline.Arrange(document, null, out scene);
 
-    bool ICaptionedSceneLowering.Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => IshikawaOutline.Lower(document, caption, out scene);
+    bool ICaptionedTextLayout.Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => IshikawaOutline.Arrange(document, caption, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        IshikawaLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        IshikawaLayout.Arrange(document, options, caption, out scene, out size);
 }

@@ -97,7 +97,7 @@ public sealed class EventModelingDataWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
-        Assert.True(EventModelingLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(EventModelingLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (drawing, drawing.Build(size.X, size.Y, theme: options.Theme), size);
     }

@@ -384,7 +384,7 @@ public sealed class NewTypeTests {
     [Fact]
     public void Mermaid13_TreeViewUsesReferenceIndentAndConnectors() {
         using MermaidDocument document = Parse("treeView-beta\nsrc\n  index.js\ndocs");
-        Assert.True(TreeViewLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(TreeViewLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
         GeometryLabel root = Assert.Single(scene.Labels, label => label.Value == "/");
         GeometryLabel source = Assert.Single(scene.Labels, label => label.Value == "src");
         GeometryLabel file = Assert.Single(scene.Labels, label => label.Value == "index.js");
@@ -409,8 +409,8 @@ public sealed class NewTypeTests {
         var theme = DiagramTheme.Default with { Background = 0x111111, Text = 0xeeeeee, Line = 0xaaaaaa };
         using MermaidDocument titled = Parse("treeView-beta\ntitle Project\nsrc");
         using MermaidDocument untitled = Parse("treeView-beta\nsrc");
-        Assert.True(TreeViewLowering.Lower(titled, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out Vector2 size));
-        Assert.True(TreeViewLowering.Lower(untitled, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder withoutTitle, out Vector2 untitledSize));
+        Assert.True(TreeViewLayout.Arrange(titled, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(TreeViewLayout.Arrange(untitled, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder withoutTitle, out Vector2 untitledSize));
         // Mermaid 13 draws no tree view title (D484): the written one changes nothing drawn and stays the heading.
         Assert.DoesNotContain(scene.Labels, label => label.Value == "Project");
         Assert.Equal("Project", scene.Heading);
@@ -463,7 +463,7 @@ public sealed class NewTypeTests {
     public void Venns_DefaultSetOpacityAndExplicitOverrides(string opacity, byte expected) {
         string source = $"venn-beta\nset A\nset B\nunion A,B\nstyle A fill-opacity:{opacity}";
         using MermaidDocument document = Parse(source);
-        Assert.True(VennLowering.Lower(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out _));
+        Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out _));
         PixelCommand[] fills = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon)];
         Assert.Equal(2, fills.Length);
         Assert.Equal(expected, fills[0].Ink.Alpha);
@@ -476,7 +476,7 @@ public sealed class NewTypeTests {
     public void Mermaid13_VennFitsCirclesAndUsesReferenceTypography(bool titled, float expectedHeight) {
         string source = $"venn-beta\n{(titled ? "title Example\n" : "")}set A[\"First\"]\nset B[\"Second\"]\nunion A,B[\"Shared\"]\ntext A node[\"Detail\"]";
         using MermaidDocument document = Parse(source);
-        Assert.True(VennLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
+        Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out Vector2 size));
 
         Assert.Equal(800, size.X);
         Assert.Equal(expectedHeight, size.Y, 1);
@@ -503,7 +503,7 @@ public sealed class NewTypeTests {
     [Fact]
     public void Mermaid13_VennSetStyleColorDoesNotColorTextNodes() {
         using MermaidDocument document = Parse("venn-beta\nset A[\"Label\"]\ntext A item[\"Detail\"]\nstyle A fill:#123456,color:#abcdef");
-        Assert.True(VennLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         Assert.Equal(0xabcdef, Assert.Single(scene.Labels, label => label.Value == "Label").Color);
         Assert.Equal(PixelScene.Foreground, Assert.Single(scene.Labels, label => label.Value == "Detail").Color);
     }
@@ -513,16 +513,16 @@ public sealed class NewTypeTests {
         string source = "venn-beta\n" + string.Join('\n', Enumerable.Range(0, 9).Select(i => $"set S{i}"));
         using MermaidDocument document = Parse(source);
         var theme = DiagramTheme.Classic with { Venn = [0x123456, 0xabcdef], Scale = [0x556677] };
-        Assert.True(VennLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] fills = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon)];
         Assert.Equal(9, fills.Length);
         Assert.Equal(0x123456, fills[0].Ink.Rgb);
         Assert.Equal(0xabcdef, fills[1].Ink.Rgb);
         Assert.Equal(0x123456, fills[8].Ink.Rgb);
-        Assert.True(VennLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out scene, out _));
+        Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out scene, out _));
         fills = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon)];
         Assert.Equal(DiagramTheme.Classic.Venn![0], fills[8].Ink.Rgb);
-        Assert.True(VennLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme with { Venn = null } }, null, out scene, out _));
+        Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme with { Venn = null } }, null, out scene, out _));
         Assert.All(scene.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon), command => Assert.Equal(0x556677, command.Ink.Rgb));
     }
 
@@ -530,7 +530,7 @@ public sealed class NewTypeTests {
     public void Venns_StyledIntersectionIsOpaqueAndAboveSetStrokes() {
         const string source = "venn-beta\nset A\nset B\nunion A,B[\"Shared\"]\ntext A,B node[\"Detail\"]\nstyle A fill:#123456,stroke:#abcdef,fill-opacity:0.2\nstyle B,A fill:#ff0000,color:#00aa00";
         using MermaidDocument document = Parse(source);
-        Assert.True(VennLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] commands = [.. scene.Commands];
         PixelCommand[] fills = [.. commands.Where(command => command.Kind == PixelCommandKind.FillPolygon)];
         Assert.Equal(3, fills.Length);
@@ -550,7 +550,7 @@ public sealed class NewTypeTests {
     public void Venns_IntersectionIgnoresUnsupportedOutlineAndOpacity(string style, int diagnostics) {
         string source = $"venn-beta\nset A\nset B\nunion A,B\nstyle A,B {style}";
         using MermaidDocument document = Parse(source);
-        Assert.True(VennLowering.Lower(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out _));
+        Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out _));
         Assert.Equal(2, scene.Commands.Count(command => command.Kind == PixelCommandKind.FillPolygon));
         Assert.DoesNotContain(scene.Commands, command => command.Kind == PixelCommandKind.StrokePolygon);
         Assert.Equal(Enumerable.Repeat(DiagnosticCode.NotRendered, diagnostics), Codes(document));
@@ -560,7 +560,7 @@ public sealed class NewTypeTests {
     public void Venns_IntersectionFillIsOpaqueDespiteUnsupportedOpacity() {
         const string source = "venn-beta\nset A\nset B\nunion A,B\nstyle A,B fill:#ff0000,fill-opacity:0.2";
         using MermaidDocument document = Parse(source);
-        Assert.True(VennLowering.Lower(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out _));
+        Assert.True(VennLayout.Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out _));
         PixelCommand fill = scene.Commands.Last(command => command.Kind == PixelCommandKind.FillPolygon);
         Assert.Equal(new RgbaColor(0xff0000), fill.Ink);
         Assert.Equal([DiagnosticCode.NotRendered], Codes(document));
@@ -673,8 +673,8 @@ public sealed class NewTypeTests {
     public void Mermaid13_CynefinUsesDeterministicDashedWavyBoundaries() {
         using MermaidDocument document = Parse("cynefin-beta\ncomplex");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(CynefinLowering.Lower(document, options, null, out PixelSceneBuilder first, out _));
-        Assert.True(CynefinLowering.Lower(document, options, null, out PixelSceneBuilder second, out _));
+        Assert.True(CynefinLayout.Arrange(document, options, null, out PixelSceneBuilder first, out _));
+        Assert.True(CynefinLayout.Arrange(document, options, null, out PixelSceneBuilder second, out _));
         PixelCommand[] boundaries = [.. first.Commands.Where(command => command.Kind == PixelCommandKind.StrokeBezier && command.Pattern is not null)];
         Assert.True(boundaries.Length >= 2);
         Assert.All(boundaries, boundary => {
@@ -719,7 +719,7 @@ public sealed class NewTypeTests {
     [Fact]
     public void Mermaid13_CynefinCurvesAvoidDomainAndTransitionText() {
         using MermaidDocument document = Parse("cynefin-beta\ncomplex --> complicated : \"learn\"");
-        Assert.True(CynefinLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(CynefinLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         string[] names = ["Emergent Practices", "Good Practices", "Confusion", "Disorder", "learn"];
         GeometryLabel[] labels = [.. scene.Labels.Where(label => names.Contains(label.Value))];
         Assert.Equal(names.Length, labels.Length);

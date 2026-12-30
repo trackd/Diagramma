@@ -19,7 +19,7 @@ public sealed class PacketWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
-        Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, width / 2f, width + 0.1f);
         var scene = builder.Build(size.X, size.Y);
@@ -54,7 +54,7 @@ public sealed class PacketWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
-        Assert.True(PacketLowering.Lower(document, options, null, out var builder, out _));
+        Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         foreach (var row in builder.Labels.Where(IsNumber).GroupBy(label => label.Y)) {
             var labels = row.OrderBy(label => label.Left).ToArray();
@@ -77,7 +77,7 @@ public sealed class PacketWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-        Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(258, builder.Labels.Count(IsNumber));
         Assert.Contains(builder.Labels, label => label.Value == "4092");
@@ -94,7 +94,7 @@ public sealed class PacketWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600 };
-        Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(18, builder.Labels.Count(IsNumber));
         Assert.True(builder.Labels.Min(label => label.FontSize) * MathF.Min(1, 600 / size.X) >= 8);
@@ -126,7 +126,7 @@ public sealed class PacketWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 160 });
-        Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var numbers = builder.Labels.Where(IsNumber).ToArray();
         Assert.Equal(Enumerable.Range(0, 32).Select(bit => bit.ToString(System.Globalization.CultureInfo.InvariantCulture)), numbers.Select(label => label.Value));
@@ -153,7 +153,7 @@ public sealed class PacketWidthTests {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 }, Width = 400,
         });
-        Assert.True(PacketLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(PacketLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, 200, 400.1f);
         Assert.Equal(showBits ? 6 : 0, builder.Labels.Count(IsNumber));

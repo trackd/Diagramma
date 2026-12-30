@@ -199,7 +199,7 @@ public sealed class CartesianDataLabelTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Default with { XyChartDataLabel = 0x456789 } };
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
-        Assert.True(CartesianLowering.Lower(document, options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
         var labels = ValueLabels(scene, builder);
         Assert.Equal(3, labels.Length);
         Assert.All(labels, label => Assert.Equal(0x456789, label.Color));
@@ -249,7 +249,7 @@ public sealed class CartesianDataLabelTests {
         var document = context.Parse(Source("'showDataLabel':true,'showDataLabelOutsideBar':0"));
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
-        Assert.True(CartesianLowering.Lower(document, options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
         Assert.Equal(3, ValueLabels(scene, builder).Length);
         var diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal("0", document.Text(diagnostic.Span).ToString());
@@ -293,7 +293,7 @@ public sealed class CartesianDataLabelTests {
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         var scene = Assert.IsType<PixelScene>(SceneParser.Arrange(document, options));
-        Assert.True(CartesianLowering.Lower(document, options, null, out var builder, out Vector2 _));
+        Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out Vector2 _));
         Assert.Empty(document.Diagnostics.ToArray());
         return (scene, builder);
     }

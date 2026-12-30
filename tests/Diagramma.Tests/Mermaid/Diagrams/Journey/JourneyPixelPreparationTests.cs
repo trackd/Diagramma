@@ -39,7 +39,7 @@ public sealed class JourneyPixelPreparationTests {
         var document = context.Parse("journey\ntitle Only\nsection Empty");
         Assert.False(document.HasErrors);
         // Mermaid 13 draws a journey with no task as its title and the activity line.
-        Assert.True(JourneyLowering.Lower(document, Options(true), null, out var builder, out _));
+        Assert.True(JourneyLayout.Arrange(document, Options(true), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("Only", builder.Heading);
     }

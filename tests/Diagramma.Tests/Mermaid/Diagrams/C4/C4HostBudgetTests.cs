@@ -126,7 +126,7 @@ public sealed class C4HostBudgetTests {
 
     [Fact]
     public void DefaultPixels_RenderRelationshipsUpToTheCap() {
-        const int Count = C4Lowering.MaxRelationships;
+        const int Count = C4Layout.MaxRelationships;
         using var context = new MermaidParserContext();
         string source = Nodes(2) + "\n" + string.Join('\n', Enumerable.Range(0, Count).Select(i => $"Rel(n0, n1, \"Link {i}\")"));
         var document = context.Parse(source);
@@ -146,15 +146,15 @@ public sealed class C4HostBudgetTests {
 
     [Fact]
     public void Elements_ReachMermaidsNodeLimit() {
-        Assert.Equal(MermaidLimits.MaxNodes, C4Lowering.MaxElements);
+        Assert.Equal(MermaidLimits.MaxNodes, C4Layout.MaxElements);
         using var context = new MermaidParserContext();
         var options = Options(true) with { MaxNodes = 2 * MermaidLimits.MaxNodes };
-        var document = context.Parse(Nodes(C4Lowering.MaxElements + 1));
+        var document = context.Parse(Nodes(C4Layout.MaxElements + 1));
         Assert.Null(OrNull.Arrange(document, options));
         Diagnostic error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TooManyNodes, error.Code);
         Assert.Contains("At most 10,000 elements", error.Message, StringComparison.Ordinal);
-        Assert.Equal($"System(n{C4Lowering.MaxElements}, \"System {C4Lowering.MaxElements}\")", document.Text(error.Span).ToString());
+        Assert.Equal($"System(n{C4Layout.MaxElements}, \"System {C4Layout.MaxElements}\")", document.Text(error.Span).ToString());
     }
 
     [Fact]
@@ -193,7 +193,7 @@ public sealed class C4HostBudgetTests {
 
     [Fact]
     public void PixelBudgets_DoNotChangeLegacyCellLimits() {
-        Assert.False(MermaidDiagram.TryArrangeText(Nodes(C4Lowering.MaxElements + 1), out _, new TextLayoutOptions { Width = 120 }));
+        Assert.False(MermaidDiagram.TryArrangeText(Nodes(C4Layout.MaxElements + 1), out _, new TextLayoutOptions { Width = 120 }));
         Assert.False(MermaidDiagram.TryArrangeText(Nested(MermaidLimits.MaxDepth + 1), out _, new TextLayoutOptions { Width = 120 }));
         Assert.False(MermaidDiagram.TryArrangeText(Nodes(1) + "\n%% " + new string('x', Diagramma.Mermaid.Parsing.SceneParser.MaxCellSourceLength), out _, new TextLayoutOptions { Width = 120 }));
     }
@@ -210,7 +210,7 @@ public sealed class C4HostBudgetTests {
             : Nodes(65) + "\nUpdateLayoutConfig($c4ShapeInRow=\"" + rows + "\")";
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, Options(true), ref title);
+        var graph = C4Layout.Arrange(document, Options(true), ref title);
         Assert.NotNull(graph);
         Assert.Equal(65, graph.Boxes.Count);
         float top = graph.Graph.Items[0].Top;
@@ -230,7 +230,7 @@ public sealed class C4HostBudgetTests {
             : "%%{init:{\"c4\":{\"c4BoundaryInRow\":65}}}%%\n" + body;
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, Options(true), ref title);
+        var graph = C4Layout.Arrange(document, Options(true), ref title);
         Assert.NotNull(graph);
         Assert.Equal(130, graph.Boxes.Count);
         float top = graph.Graph.Items[0].Top;

@@ -2,7 +2,7 @@ namespace Diagramma.Rendering;
 
 // Fixed-size scratch as ordinary locals, in place of stackalloc in methods that loop. Such a method cannot be quick-jitted
 // with on-stack replacement while it has a stackalloc, so the runtime compiles it fully optimised on its first call; for a
-// large lowering that is milliseconds of a cold start. A buffer here is zeroed as a stackalloc is, and sliced to the
+// large layout that is milliseconds of a cold start. A buffer here is zeroed as a stackalloc is, and sliced to the
 // length the stackalloc had.
 
 [InlineArray(16)]

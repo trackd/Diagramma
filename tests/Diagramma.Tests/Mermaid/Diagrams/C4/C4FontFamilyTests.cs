@@ -15,7 +15,7 @@ public sealed class C4FontFamilyTests {
         ILabelFontResolver? resolver = null, LabelFont? font = null) {
         var document = context.Parse(source);
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
+        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
             FontResolver = resolver, Font = font ?? new LabelFont() }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();

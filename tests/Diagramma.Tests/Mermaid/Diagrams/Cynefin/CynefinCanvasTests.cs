@@ -12,11 +12,11 @@ public sealed class CynefinCanvasTests {
     private const string Body = "cynefin-beta\ntitle Decisions\ncomplex \"Experiment\"\ncomplicated \"Analyze\"\nclear \"Routine\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"";
     private static string Init(string settings, string body = Empty) => "%%{init: {\"cynefin\": {" + settings + "}}}%%\n" + body;
     private static DiagramTheme Theme(bool modern) => modern ? DiagramTheme.Default : DiagramTheme.Classic;
-    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, bool modern) {
+    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = Theme(modern) });
-        Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(CynefinLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder, size);
     }
@@ -114,8 +114,8 @@ public sealed class CynefinCanvasTests {
     [InlineData(false)]
     [InlineData(true)]
     public void CanvasDimensions_ExpandDomainExtentsWithoutScalingTheirText(bool modern) {
-        var small = Lower(Init("\"width\":800,\"height\":600,\"padding\":20"), modern);
-        var large = Lower(Init("\"width\":1200,\"height\":900,\"padding\":20"), modern);
+        var small = Arrange(Init("\"width\":800,\"height\":600,\"padding\":20"), modern);
+        var large = Arrange(Init("\"width\":1200,\"height\":900,\"padding\":20"), modern);
         Assert.True(large.Size.X > small.Size.X && large.Size.Y > small.Size.Y);
         foreach (string id in new[] { "complex", "complicated", "clear", "chaotic" }) {
             var before = Domain(small.Scene, id);
@@ -134,8 +134,8 @@ public sealed class CynefinCanvasTests {
     [InlineData(true, false)]
     [InlineData(true, true)]
     public void Padding_TranslatesDomainsAndAddsEqualMarginsWithoutChangingTheirSize(bool modern, bool titled) {
-        var small = Lower(Init("\"width\":1200,\"height\":900,\"padding\":24", titled ? Body : Empty), modern);
-        var large = Lower(Init("\"width\":1200,\"height\":900,\"padding\":64", titled ? Body : Empty), modern);
+        var small = Arrange(Init("\"width\":1200,\"height\":900,\"padding\":24", titled ? Body : Empty), modern);
+        var large = Arrange(Init("\"width\":1200,\"height\":900,\"padding\":64", titled ? Body : Empty), modern);
         Assert.Equal(80, (large.Size - small.Size).X, 3);
         Assert.Equal(80, (large.Size - small.Size).Y, 3);
         foreach (string id in new[] { "complex", "complicated", "clear", "chaotic", "confusion" }) {
@@ -161,7 +161,7 @@ public sealed class CynefinCanvasTests {
     [InlineData("\"width\":1000,\"height\":700,\"padding\":60", "title T", 1120, 820, 30, 60)]
     [InlineData("\"padding\":30", "title One<br/>Two<br/>Three", 860, 696.75f, 51.75f, 66.75f)]
     public void ConfiguredCanvas_IsThePaddedBoxWithTheTitleHalfThePaddingAboveIt(string settings, string title, float width, float height, float lastLine, float top) {
-        var actual = Lower(Init(settings, "cynefin-beta\n" + title + "\ncomplex \"Probe\""), true);
+        var actual = Arrange(Init(settings, "cynefin-beta\n" + title + "\ncomplex \"Probe\""), true);
         Assert.Equal(width, actual.Size.X, 2);
         Assert.Equal(height, actual.Size.Y, 2);
         var last = actual.Builder.Labels.Last(label => label.FontSize == 18);
@@ -176,7 +176,7 @@ public sealed class CynefinCanvasTests {
     [InlineData(true, true)]
     public void TinyCanvas_KeepsLabelsItemsAndConfusionSummaryInsideTheExport(bool modern, bool descriptions) {
         string body = "cynefin-beta\ntitle Decisions that require care\ncomplex \"A readable experiment\"\ncomplicated \"Analyze carefully\"\nclear \"Routine work\"\nchaotic \"Act now\"\nconfusion\n  \"Investigate\"\n  \"Discuss\"\n  \"Review\"\n  \"Keep this hidden item\"\n  \"And this hidden item\"\ncomplex --> complicated: \"Learn\"";
-        var actual = Lower(Init("\"width\":80,\"height\":60,\"padding\":0,\"showDomainDescriptions\":" + (descriptions ? "true" : "false"), body), modern);
+        var actual = Arrange(Init("\"width\":80,\"height\":60,\"padding\":0,\"showDomainDescriptions\":" + (descriptions ? "true" : "false"), body), modern);
         Assert.True(actual.Size.X > 80 && actual.Size.Y > 60);
         Assert.Contains(actual.Builder.Labels, label => label.Value == "+2 more");
         Assert.Contains(actual.Scene.Parts, part => part.Text.Contains("Keep this hidden item", StringComparison.Ordinal) && part.Text.Contains("And this hidden item", StringComparison.Ordinal));
@@ -204,7 +204,7 @@ public sealed class CynefinCanvasTests {
     [InlineData(false)]
     [InlineData(true)]
     public void ConfiguredExports_PreserveSourceDataAndProduceSvgAndCpuInk(bool modern) {
-        var actual = Lower(Init("\"width\":1000,\"height\":700,\"padding\":24", Body), modern);
+        var actual = Arrange(Init("\"width\":1000,\"height\":700,\"padding\":24", Body), modern);
         string svg = SvgEncoder.EncodeToString(actual.Scene, new RasterOptions());
         _ = System.Xml.Linq.XDocument.Parse(svg);
         foreach (string text in new[] { "Decisions", "Experiment", "Analyze", "Routine", "Act", "Investigate", "Learn" })
@@ -225,7 +225,7 @@ public sealed class CynefinCanvasTests {
     [InlineData(true)]
     public void LongTitles_ExpandTheFrameworkAndStayClearOfDomainLabels(bool modern) {
         const string title = "Decisions about unfamiliar situations that require careful experimentation and observation before choosing the next action";
-        var actual = Lower(Init("\"width\":600,\"height\":400,\"padding\":0", Body.Replace("title Decisions", "title " + title, StringComparison.Ordinal)), modern);
+        var actual = Arrange(Init("\"width\":600,\"height\":400,\"padding\":0", Body.Replace("title Decisions", "title " + title, StringComparison.Ordinal)), modern);
         var label = Assert.Single(actual.Builder.Labels, label => label.Value == title);
         Assert.Equal(18, label.FontSize);
         var complex = Domain(actual.Scene, "complex");
@@ -238,7 +238,7 @@ public sealed class CynefinCanvasTests {
     /// <summary>Texts of the domains and of the middle share no row in a 600 px high canvas, so 480 px stays 480, as Mermaid 13 draws it.</summary>
     [Fact]
     public void NarrowCanvas_KeepsItsWidthWhereTheMiddleStandsClear() {
-        var actual = Lower(Init("\"width\":480", "cynefin-beta\ntitle T\ncomplex\n \"Item one\"\nclear\n \"Item two\""), true);
+        var actual = Arrange(Init("\"width\":480", "cynefin-beta\ntitle T\ncomplex\n \"Item one\"\nclear\n \"Item two\""), true);
         Assert.Equal(560, actual.Size.X, 0.01f);
         Assert.Equal(480, Domain(actual.Scene, "complicated").Max.X - Domain(actual.Scene, "complex").Min.X, 0.01f);
     }
@@ -247,7 +247,7 @@ public sealed class CynefinCanvasTests {
     [InlineData(false)]
     [InlineData(true)]
     public void MultilineTitles_ReserveRoomAboveTheFrameworkInTheRequestedAppearance(bool modern) {
-        var actual = Lower(Init("\"width\":600,\"height\":400,\"padding\":0", Body.Replace("title Decisions", "title Decisions<br/>under uncertainty", StringComparison.Ordinal)), modern);
+        var actual = Arrange(Init("\"width\":600,\"height\":400,\"padding\":0", Body.Replace("title Decisions", "title Decisions<br/>under uncertainty", StringComparison.Ordinal)), modern);
         var first = Assert.Single(actual.Builder.Labels, label => label.Value == "Decisions");
         var second = Assert.Single(actual.Builder.Labels, label => label.Value == "under uncertainty");
         Assert.Equal(18, first.FontSize);
@@ -276,7 +276,7 @@ public sealed class CynefinCanvasTests {
     public void Transition_StartsAndEndsBesideItsDomains(string from, string to) {
         string source = "cynefin-beta\n  complex\n    \"Market research\"\n  complicated\n    \"Competitive analysis\"\n  clear\n    \"Standard pricing\"\n"
             + "  chaotic\n    \"Crisis management\"\n  " + from + " --> " + to + "\n";
-        var actual = Lower(source, true);
+        var actual = Arrange(source, true);
         SceneArea[] areas = actual.Scene.PartAreas.ToArray();
         // In one piece: no word stops it on its way.
         SceneArea line = Assert.Single(areas, area => actual.Scene.Parts[area.Part].Kind == ScenePartKind.Edge);

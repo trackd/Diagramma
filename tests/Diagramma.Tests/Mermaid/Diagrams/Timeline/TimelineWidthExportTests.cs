@@ -21,7 +21,7 @@ public sealed class TimelineWidthExportTests {
         string[] labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(ns + "text").Select(label => label.Value).ToArray();
         foreach (string value in new[] { "Release", "Delivery", "2025", "2026", "Design", "Build", "Ship" })
             Assert.Contains(value, labels);
-        Assert.True(TimelineLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(TimelineLayout.Arrange(document, options, null, out var builder, out var size));
         var withoutText = new PixelScene(builder.Commands.Where(command => command.Kind != PixelCommandKind.Label).ToArray(),
             builder.Points.ToArray(), [], size.X, size.Y);
         var shapes = new RgbaRaster();

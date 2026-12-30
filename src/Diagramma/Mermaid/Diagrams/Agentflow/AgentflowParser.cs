@@ -5,7 +5,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Agentflow;
 
 /// <summary>Agentflow's initial pixel path, using the shared flow-family syntax and layout.</summary>
-internal sealed class AgentflowParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class AgentflowParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     internal static AgentflowParser Instance { get; } = new();
     private AgentflowParser() { }
 
@@ -91,10 +91,10 @@ internal sealed class AgentflowParser : IDiagramParser, IConfiguredDiagram, ISce
 
     /// <summary>
     /// Mermaid 13's text output (diagram-agentflow's ascii.ts) lays the flow out in cells with the flowchart's engine and draws each
-    /// shape through the shared text forms: here the flowchart's cell lowering, which agentflow's rows already are.
+    /// shape through the shared text forms: here the flowchart's cell layout, which agentflow's rows already are.
     /// </summary>
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => Flowchart.FlowchartLowering.Lower(document, width, culture, now, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => Flowchart.FlowchartTextLayout.Arrange(document, width, culture, now, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption,
-        out PixelSceneBuilder scene, out Vector2 size) => FlowchartPixelLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption,
+        out PixelSceneBuilder scene, out Vector2 size) => FlowchartPixelLayout.Arrange(document, options, caption, out scene, out size);
 }

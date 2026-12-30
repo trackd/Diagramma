@@ -18,7 +18,7 @@ public sealed class RailroadThemeTests {
     private static PixelCommand[] Stations(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RailroadLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
         return [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle)];
     }
 
@@ -26,7 +26,7 @@ public sealed class RailroadThemeTests {
     public void Mermaid13_DrawsASpecialInTertiaryColor() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Source);
-        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RailroadLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] stations = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle)];
         Assert.Equal([0xffffde, 0xf0f1fe, 0xffffff], stations.Select(station => station.Ink.Rgb));
         // Its border is dashed, in tertiaryBorderColor (#ffffff mixed 15% toward black), and its text the nonterminal's.
@@ -58,7 +58,7 @@ public sealed class RailroadThemeTests {
         DiagramTheme theme = DiagramTheme.FromMermaid(name)!;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Source);
-        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RailroadLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
         Assert.Equal(stroke, scene.Commands.First(command => command.Kind == PixelCommandKind.StrokeRectangle).Ink.Rgb);
         Assert.Equal(terminalText, Assert.Single(scene.Labels, label => label.Value == "a").Color);
         Assert.Equal(nonterminalText, Assert.Single(scene.Labels, label => label.Value == "name").Color);
@@ -69,7 +69,7 @@ public sealed class RailroadThemeTests {
         DiagramTheme theme = DiagramTheme.FromMermaid("classic", new Dictionary<string, string> { ["secondaryBorderColor"] = "#123456", ["secondaryTextColor"] = "#654321" })!;
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Source);
-        Assert.True(RailroadLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RailroadLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out PixelSceneBuilder scene, out _));
         Assert.Equal(0x123456, scene.Commands.First(command => command.Kind == PixelCommandKind.StrokeRectangle).Ink.Rgb);
         Assert.Equal(0x654321, Assert.Single(scene.Labels, label => label.Value == "a").Color);
     }
@@ -117,7 +117,7 @@ public sealed class RailroadThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Default });
-        Assert.True(RailroadLowering.Lower(document, options, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RailroadLayout.Arrange(document, options, null, out PixelSceneBuilder scene, out _));
         Assert.Equal(0xffffde, scene.Commands.First(command => command.Kind == PixelCommandKind.FillRectangle).Ink.Rgb);
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Warning);
     }
@@ -182,7 +182,7 @@ public sealed class RailroadThemeTests {
         MermaidDocument document = context.Parse(source);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = DiagramTheme.Default });
-        Assert.True(RailroadLowering.Lower(document, options, null, out PixelSceneBuilder scene, out _));
+        Assert.True(RailroadLayout.Arrange(document, options, null, out PixelSceneBuilder scene, out _));
         return scene;
     }
 }

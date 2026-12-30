@@ -120,7 +120,7 @@ public sealed class StateMarkdownTests {
     public void MarkdownBudgets_ValidateVisibleTextAndKeepTheAuthoredValueSpan(int limit, bool accepted) {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nstate \"`**Wide**`\" as A");
-        var graph = StateLowering.Arrange(document, Options(true) with { MaxLabelLength = limit });
+        var graph = StateLayout.Arrange(document, Options(true) with { MaxLabelLength = limit });
         if (accepted) {
             Assert.NotNull(graph);
             Assert.Equal("Wide", graph.Boxes[0].Label);
@@ -179,7 +179,7 @@ public sealed class StateMarkdownTests {
     public void MarkedControls_AreDroppedAsMermaidDrawsThem() {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nstate \"`**Bad&#7;**`\" as A");
-        Assert.NotNull(StateLowering.Arrange(document, Options(true)));
+        Assert.NotNull(StateLayout.Arrange(document, Options(true)));
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -234,7 +234,7 @@ public sealed class StateMarkdownTests {
     public void JoinedMarkdownBudgets_CountDecodedTextAndTheParagraphSeparator(int limit, bool accepted) {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nstate \"`**Wide**`\" as A\nstate \"`*Body*`\" as A");
-        var graph = StateLowering.Arrange(document, Options(true) with { MaxLabelLength = limit });
+        var graph = StateLayout.Arrange(document, Options(true) with { MaxLabelLength = limit });
         if (accepted) {
             Assert.NotNull(graph);
             Assert.Equal("Wide\nBody", graph.Boxes[0].Label);
@@ -313,7 +313,7 @@ public sealed class StateMarkdownTests {
     // The host's 200 px wrap, which these tests were written for: unset, a state wraps at Mermaid 13's 120.
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 200 };
     private static (PixelGraph Graph, PixelSceneBuilder Builder, PixelScene Scene) Render(MermaidDocument document, PixelLayoutOptions options) {
-        var graph = Assert.IsType<PixelGraph>(StateLowering.Arrange(document, options));
+        var graph = Assert.IsType<PixelGraph>(StateLayout.Arrange(document, options));
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null);
         return (graph, builder, builder.Build(size.X, size.Y, theme: options.DefaultTheme));

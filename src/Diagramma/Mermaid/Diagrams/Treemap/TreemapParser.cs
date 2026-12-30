@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Treemap;
 
 /// <summary>Pipeline entry for <c>treemap-beta</c> and <c>treemap</c>.</summary>
-internal sealed class TreemapParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class TreemapParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static TreemapParser Instance { get; } = new();
 
     private TreemapParser() { }
@@ -29,8 +29,8 @@ internal sealed class TreemapParser : IDiagramParser, IConfiguredDiagram, IScene
         TreemapSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => TreemapLowering.Lower(document, width, culture, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => TreemapLayout.Arrange(document, width, culture, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        TreemapLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        TreemapLayout.Arrange(document, options, caption, out scene, out size);
 }

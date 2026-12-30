@@ -64,7 +64,7 @@ public sealed class JsonConfigurationTests {
     public void FoldedContent_DoesNotConsumeVisibleGraphBudgets() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Config("collapseDepth", "0") + "json\n{\"a\":{\"nested\":{\"long\":\"A long hidden string below the folded branch\"}}}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { MaxNodes = 2, MaxEdges = 0, MaxDepth = 0, MaxLabelLength = 20 }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { MaxNodes = 2, MaxEdges = 0, MaxDepth = 0, MaxLabelLength = 20 }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeRectangle));
         Assert.Contains(builder.Labels, l => l.Value == "{1 key}");
@@ -108,7 +108,7 @@ public sealed class JsonConfigurationTests {
     public void AutomaticallyFoldedCollections_UseTheirAuthoredSummaryBandStyle() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Config("collapseDepth", "0") + "json\n{\"a\":{\"b\":1}}\nstyle a fill:#abcdef");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.FillPolygon && c.Ink.Rgb == 0xabcdef);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -121,7 +121,7 @@ public sealed class JsonConfigurationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("json\n{\"A key long enough that it has to wrap somewhere, or run past the box it was written for\": 1}");
         PixelLayoutOptions options = hostWidth is { } width ? new() { WrapWidth = width } : new();
-        Assert.True(JsonLowering.Lower(document, options, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, options, null, out var builder, out _));
         var drawn = builder.Labels.Where(l => l.Value != "1").ToArray();
         Assert.Equal(lines, drawn.Length);
         Assert.All(drawn, line => Assert.Equal((GeometryAnchor.Start, drawn[0].X), (line.Anchor, line.X)));
@@ -134,7 +134,7 @@ public sealed class JsonConfigurationTests {
         using var context = new MermaidParserContext();
         string value = new('W', 80);
         var document = context.Parse(Config("maxValueWidth", sourceWidth.ToString(CultureInfo.InvariantCulture)) + "json\n{\"LongTableHeader\":{\"KeyThatStaysWhole\":\"" + value + "\"}}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { WrapWidth = hostWidth }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { WrapWidth = hostWidth }, null, out var builder, out _));
         var lines = builder.Labels.Where(l => l.Value.Length > 0 && l.Value.All(c => c == 'W')).ToArray();
         Assert.True(lines.Length > 1);
         Assert.All(lines, line => Assert.InRange(line.Width, 0, maximum + 0.01f));
@@ -156,7 +156,7 @@ public sealed class JsonConfigurationTests {
         using var context = new MermaidParserContext();
         string value = new('W', 80);
         var document = context.Parse("json\n\"" + value + "\"");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { WrapWidth = 1000 }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { WrapWidth = 1000 }, null, out var builder, out _));
         Assert.True(builder.Labels.Count > 1);
         Assert.All(builder.Labels, l => Assert.InRange(l.Width, 0, 300.01f));
         Assert.Equal(value, string.Concat(builder.Labels.Select(l => l.Value)));

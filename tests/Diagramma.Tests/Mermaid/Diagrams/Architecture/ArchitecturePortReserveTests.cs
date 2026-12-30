@@ -13,7 +13,7 @@ public sealed class ArchitecturePortReserveTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         var theme = DiagramTheme.Default with { NodeFill = 0x101010, NodeText = 0xffffff, Text = 0x112233 };
-        Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { Theme = theme }, null, out var builder, out _));
+        Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { Theme = theme }, null, out var builder, out _));
         var captions = builder.Labels.Where(label => label.Value is "Alpha" or "Beta").ToArray();
         Assert.Equal(2, captions.Length);
         Assert.All(captions, label => Assert.Equal(0xffffff, label.Color));
@@ -41,7 +41,7 @@ public sealed class ArchitecturePortReserveTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(text);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }, null, out var builder, out var size));
+            Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }, null, out var builder, out var size));
             Assert.All(builder.Labels, label => Assert.Equal(theme == DiagramTheme.Default ? 14 : 16, label.FontSize));
             for (int i = 0; i < builder.Labels.Count; i++) {
                 (Vector2 low, Vector2 high) = Box(builder.Labels[i]);

@@ -81,11 +81,11 @@ public sealed class RadarSyntaxTests {
 
     [Theory]
     [InlineData("radar-beta\ntitle no axes", DiagnosticCode.EmptyDiagram)]
-    public void Lowering_ReportsRendererLimits(string source, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, RadarParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(RadarLowering.Lower(document, 80, null, null, out _));
+        Assert.False(RadarLayout.Arrange(document, 80, null, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 

@@ -34,7 +34,7 @@ public sealed class EntityWidthTests {
         var document = context.Parse(source);
         var font = new LabelFont { Kind = monospace ? LabelFontKind.Monospace : LabelFontKind.Sans, Size = 20 };
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = font, Width = 300 });
-        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, options));
+        var graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, options));
         float expectedSize = options.Theme!.ReduxColorSlots ? font.Size * 14 / 16 : font.Size;
         Assert.All(graph.Boxes, box => {
             Assert.Equal(font.Family, box.Text.Font.Family);
@@ -53,8 +53,8 @@ public sealed class EntityWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var natural = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, NodeSpacing = spacing };
-        var first = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural));
-        var second = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural with { Width = 300 }));
+        var first = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, natural));
+        var second = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, natural with { Width = 300 }));
         Assert.True(second.Graph.Width < first.Graph.Width, $"{second.Graph.Width} is not less than {first.Graph.Width}.");
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -93,8 +93,8 @@ public sealed class EntityWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"er\":{\"nodeSpacing\":140}}}%%\n" + Source);
         var natural = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var first = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural));
-        var second = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, natural with { Width = 300 }));
+        var first = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, natural));
+        var second = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, natural with { Width = 300 }));
         Assert.Equal(first.Graph.Width - (2 * 140 / 2), second.Graph.Width, 1f);
         Assert.Empty(document.Diagnostics.ToArray());
     }
@@ -106,7 +106,7 @@ public sealed class EntityWidthTests {
         string source = Source.Replace("erDiagram\n", "erDiagram\ndirection " + direction + "\n", StringComparison.Ordinal);
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
+        var graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         Assert.True(graph.Graph.Width <= 450, $"The implicit modern spacing should leave readable text; actual {graph.Graph.Width}.");
         Assert.All(graph.Boxes, box => Assert.Equal(14, box.Text.Font.Size));
         Assert.Equal(new[] { "A", "B", "C", "D" }, graph.Boxes.Select(box => box.Id));
@@ -130,7 +130,7 @@ public sealed class EntityWidthTests {
     public void RelationsThatEachNeedToGoOverTheNext_DoNotShareALine() {
         using var context = new MermaidParserContext();
         var document = context.Parse("erDiagram\ndirection LR\nN6[\"Queue\"]\nN8[\"Search index\"]\nN9[\"Audit\"]\nN11[\"Login\"]\nN17[\"Export\"]\nsubgraph G0 [\"Group 0\"]\nN0[\"Orders\"]\nN1[\"Users\"]\nN2[\"Cache\"]\nN3[\"Billing\"]\nN4[\"API gateway\"]\nN5[\"SQL\"]\nsubgraph G1 [\"Group 1\"]\nN7[\"Mail\"]\nN10[\"Report\"]\nend\nend\nsubgraph G2 [\"Group 2\"]\nN12[\"Stock\"]\nN13[\"Web\"]\nN14[\"Payment provider\"]\nN15[\"Log\"]\nN16[\"Sync\"]\nend\nN0 }o--|| N1 : \"\"\nN0 ||--|| N2 : \"sends to\"\nN2 }o--|| N3 : \"\"\nN3 }|..|{ N4 : \"no\"\nN5 }|..|{ N6 : \"\"\nN4 }|..|{ N7 : \"\"\nN6 ||--|| N8 : \"no\"\nN7 ||--o{ N9 : \"sends to\"\nN8 ||--|| N10 : \"\"\nN10 }o--|| N11 : \"yes\"\nN8 ||--o{ N12 : \"\"\nN11 }o--|| N14 : \"\"\nN14 }o--|| N15 : \"\"\nN13 }o--|| N16 : \"\"\nN15 ||--o{ N17 : \"\"\nN5 }o--|| N16 : \"yes\"\nN5 ||--o{ N15 : \"\"\nN1 ||--|| N17 : \"\"\nN7 ||--o{ N13 : \"\"\n");
-        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).Graph;
+        var graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })).Graph;
         for (int a = 0; a < graph.Edges.Length; a++)
             for (int b = a + 1; b < graph.Edges.Length; b++)
                 Assert.True(Shared(graph.Route(a), graph.Route(b)) < 1, $"{a} and {b}");

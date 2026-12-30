@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Packet;
 
 /// <summary>Pipeline entry for <c>packet</c> and <c>packet-beta</c>.</summary>
-internal sealed class PacketParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class PacketParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static PacketParser Instance { get; } = new();
 
     private PacketParser() { }
@@ -28,8 +28,8 @@ internal sealed class PacketParser : IDiagramParser, IConfiguredDiagram, ISceneL
         PacketSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => PacketLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => PacketLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        PacketLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        PacketLayout.Arrange(document, options, caption, out scene, out size);
 }

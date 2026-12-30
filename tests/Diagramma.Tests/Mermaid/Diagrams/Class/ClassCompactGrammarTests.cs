@@ -154,7 +154,7 @@ public sealed class ClassCompactGrammarTests {
         string name = new('A', 513);
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nnamespace " + name + " { class X }");
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 160 }, null, out var builder, out var size));
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 160 }, null, out var builder, out var size));
         var lines = builder.Labels.Where(label => label.Value != "X").ToArray();
         Assert.True(lines.Length > 2);
         Assert.Equal(name, string.Concat(lines.Select(label => label.Value)));

@@ -17,7 +17,7 @@ public sealed class C4BetaMarkdownConfigurationTests {
         string source = "%%{init:{" + settings + "}}%%\nc4-beta\nlegend off\nperson user \"*User*\"\nsoftwareSystem app \"App\" \"**Description**\"\nuser --> app : \"**Uses**\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(C4BetaLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         Assert.Contains(scene.Parts, part => part.Id == "user" && part.Text == (markdown ? "User\n[Person]" : "*User*\n[Person]"));
         Assert.Contains(scene.Parts, part => part.Kind == ScenePartKind.Edge && part.Text == (markdown ? "Uses" : "**Uses**"));
@@ -52,7 +52,7 @@ public sealed class C4BetaMarkdownConfigurationTests {
     public void AuthoredTitle_MeasuresAndPaintsMarkdownWithoutChangingItsRawText() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init:{\"markdownAlwaysOn\":true}}%%\nc4-beta\nlegend off\ntitle *Heading*\nperson user \"User\"");
-        Assert.True(C4BetaLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         Assert.Contains(drawing.Labels, label => label.Value == "Heading" && (label.Decoration & LabelDecoration.Italic) != 0);
         foreach (var title in document.Descendants<Title>())
             Assert.Equal("*Heading*", title.Text.ToString());

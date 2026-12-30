@@ -16,8 +16,8 @@ public sealed class CynefinWidthAllocationTests {
         var document = context.Parse("cynefin-beta\ntitle Work\ncomplex \"Discovery\"\ncomplicated \"Tuning\"\ncomplex --> complicated: \"Learn\"");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = 1200 };
-        long baseline = Allocations.Measure(() => CynefinLowering.Lower(document, options, null, out _, out _), warmup: 256);
-        long wide = Allocations.Measure(() => CynefinLowering.Lower(document, hinted, null, out _, out _), warmup: 256);
+        long baseline = Allocations.Measure(() => CynefinLayout.Arrange(document, options, null, out _, out _), warmup: 256);
+        long wide = Allocations.Measure(() => CynefinLayout.Arrange(document, hinted, null, out _, out _), warmup: 256);
         _output.WriteLine($"Natural: {baseline / 32} bytes/render; hinted: {wide / 32} bytes/render.");
         Assert.Equal(baseline, wide);
         Assert.True(baseline > 0);

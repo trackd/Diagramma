@@ -14,7 +14,7 @@ public sealed class JsonChainAlignmentTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document));
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         var routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
         Assert.NotEmpty(routes);
         foreach (var route in routes) {
@@ -41,7 +41,7 @@ public sealed class JsonChainAlignmentTests {
         var scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source));
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         var size = scene.GetSize();
         foreach (var area in scene.PartAreas) {
             Assert.InRange(area.Min.X, 0, size.Width);

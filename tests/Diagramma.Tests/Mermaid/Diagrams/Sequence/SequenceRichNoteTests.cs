@@ -26,7 +26,7 @@ public sealed class SequenceRichNoteTests {
             string statement = "Note over A,B: " + markup;
             var document = context.Parse("sequenceDiagram\nparticipant A\nparticipant B\n" + statement);
             Assert.False(document.HasErrors);
-            Assert.True(SequencePixelLowering.Lower(document, Options(modern), null, out var drawing, out var size));
+            Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
             var scene = drawing.Build(size.X, size.Y);
             var part = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
             Assert.Equal(visible, part.Text);
@@ -61,7 +61,7 @@ public sealed class SequenceRichNoteTests {
     public void Entities_AreDecodedAfterMarkupWithoutReinterpretingTags(string markup, string expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse("sequenceDiagram\nNote over A: " + markup);
-        Assert.True(SequencePixelLowering.Lower(document, Options(true), null, out var drawing, out var size));
+        Assert.True(SequencePixelLayout.Arrange(document, Options(true), null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         Assert.Equal(expected, Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note).Text);
         Assert.DoesNotContain(drawing.Labels, label => label.Value == "Bold" && label.Decoration.HasFlag(LabelDecoration.Bold));
@@ -82,7 +82,7 @@ public sealed class SequenceRichNoteTests {
         string source = "%%{init:{'sequence':{'wrap':true}}}%%\nsequenceDiagram\nparticipant A\nparticipant B\n" + statement + "\nA->>B: Read";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, Options(modern), null, out var drawing, out var size));
+        Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal(statement, document.Text(note.SourceSpan!.Value).ToString());
@@ -93,7 +93,7 @@ public sealed class SequenceRichNoteTests {
         Assert.DoesNotContain(drawing.Labels, label => label.Value.Contains('<') || label.Value.Contains('\t'));
         using var normalizedContext = new MermaidParserContext();
         var normalizedDocument = normalizedContext.Parse(source.Replace('\t', ' '));
-        Assert.True(SequencePixelLowering.Lower(normalizedDocument, Options(modern), null, out var normalizedDrawing, out var normalizedSize));
+        Assert.True(SequencePixelLayout.Arrange(normalizedDocument, Options(modern), null, out var normalizedDrawing, out var normalizedSize));
         var normalized = normalizedDrawing.Build(normalizedSize.X, normalizedSize.Y);
         Assert.Equal(SvgEncoder.EncodeToString(normalized, new RasterOptions()), SvgEncoder.EncodeToString(scene, new RasterOptions()));
     }
@@ -146,7 +146,7 @@ public sealed class SequenceRichNoteTests {
         const string source = "%%{init:{'sequence':{'noteFontSize':24,'noteFontWeight':700}}}%%\nsequenceDiagram\nNote over A: <i>Read</i> account";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, Options(modern), null, out var drawing, out var size));
+        Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         Assert.Contains(drawing.Labels, label => label.Value == "Read" && label.Decoration.HasFlag(LabelDecoration.Bold | LabelDecoration.Italic) && label.FontSize == 24);
         Assert.Contains(drawing.Labels, label => label.Value.Contains("account", StringComparison.Ordinal) && label.Decoration.HasFlag(LabelDecoration.Bold) && !label.Decoration.HasFlag(LabelDecoration.Italic));

@@ -6,7 +6,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Cartesian;
 
 /// <summary>
 /// Mermaid's xychart asks d3 for ten ticks on a linear axis (diagram-xychart/src/layout/axis.ts:61, scale.ts:10-57), as
-/// CartesianLowering.Pixels ReferenceTicks does: the ticks do not follow the plot's height.
+/// CartesianLayout.Pixels ReferenceTicks does: the ticks do not follow the plot's height.
 /// </summary>
 public sealed class CartesianD3TickTests {
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";

@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Timeline;
 
 /// <summary>Pipeline entry for <c>timeline</c>.</summary>
-internal sealed class TimelineParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, ICaptionedSceneLowering, IPixelLowering {
+internal sealed class TimelineParser : IDiagramParser, IConfiguredDiagram, ITextLayout, ICaptionedTextLayout, IPixelLayout {
     public static TimelineParser Instance { get; } = new();
 
     private TimelineParser() { }
@@ -30,10 +30,10 @@ internal sealed class TimelineParser : IDiagramParser, IConfiguredDiagram, IScen
         TimelineSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => TimelineLowering.Lower(document, width, null, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => TimelineLayout.Arrange(document, width, null, out scene);
 
-    bool ICaptionedSceneLowering.Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => TimelineLowering.Lower(document, width, caption, out scene);
+    bool ICaptionedTextLayout.Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => TimelineLayout.Arrange(document, width, caption, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        TimelineLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        TimelineLayout.Arrange(document, options, caption, out scene, out size);
 }

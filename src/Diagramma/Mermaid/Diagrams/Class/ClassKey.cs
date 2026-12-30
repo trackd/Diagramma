@@ -200,7 +200,7 @@ internal sealed class ClassKey(List<string> markers) {
         };
 
         // A lollipop's interface is named by its id, as Mermaid names it (`interface0`).
-        static string Id(string id) => id.StartsWith(ClassLowering.InterfacePrefix, StringComparison.Ordinal) ? id[1..] : id;
+        static string Id(string id) => id.StartsWith(ClassLayout.InterfacePrefix, StringComparison.Ordinal) ? id[1..] : id;
     }
 
     /// <summary>Whether <paramref name="link"/> is a note's edge, from its <c>$note</c> box to the class.</summary>

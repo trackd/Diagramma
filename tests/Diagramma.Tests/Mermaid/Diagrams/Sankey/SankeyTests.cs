@@ -22,7 +22,7 @@ public sealed class SankeyTests {
     public void PixelSankey_ZeroNodeLabelsRemainInsideTheRequestedCanvas(string body) {
         using var context = new MermaidParserContext();
         var document = context.Parse("sankey-beta\n" + body);
-        Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
+        Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
         Assert.Equal(4, builder.Labels.Count);
         foreach (var label in builder.Labels) {
             Assert.InRange(label.Left, 0, size.X);
@@ -413,12 +413,12 @@ public sealed class SankeyTests {
         for (int i = 0; i < 5_000; i++)
             source.Append('s').Append(i).Append(",t").Append(i).Append(',').Append(1 + (i % 7)).Append('\n');
         using (MermaidDocument document = SceneParser.Parse(source.ToString())) {
-            Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000, MaxEdges = 5_000 }, null, out _, out _));
+            Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000, MaxEdges = 5_000 }, null, out _, out _));
             Assert.False(document.HasErrors);
         }
         source.Append("s0,u,1\n");
         using (MermaidDocument over = SceneParser.Parse(source.ToString())) {
-            Assert.False(SankeyLowering.Lower(over, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000, MaxEdges = 5_000 }, null, out _, out _));
+            Assert.False(SankeyLayout.Arrange(over, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000, MaxEdges = 5_000 }, null, out _, out _));
             Assert.Contains(over.Diagnostics.ToArray(), diagnostic => diagnostic.Severity == DiagnosticSeverity.Error && diagnostic.Code is DiagnosticCode.TooManyNodes or DiagnosticCode.TooManyEdges);
         }
     }

@@ -125,7 +125,7 @@ public sealed class ZenUmlThemeTests {
     public void BodyTitle_IsVisibleWithAndWithoutParticipants(string source) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out _));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out _));
         Assert.Contains(drawing.Labels, label => label.Value == "Read operation");
     }
 
@@ -211,7 +211,7 @@ public sealed class ZenUmlThemeTests {
         const string source = "%%{init:{'themeVariables':{'zenumlMessageColor':'#123456'},'zenuml':{'showSequenceNumbers':true}}}%%\nzenuml\nClient->Api: Read";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Default }, null, out var drawing, out var size));
         Assert.Contains(drawing.Labels, label => label.Value == "1");
         string svg = FlatSvg.EncodeToString(drawing.Build(size.X, size.Y), new RasterOptions());
         Assert.DoesNotContain("#123456", svg, StringComparison.OrdinalIgnoreCase);

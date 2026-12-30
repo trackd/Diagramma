@@ -28,7 +28,7 @@ public sealed class ArchitectureMixedRoutingTests {
         using var parser = new MermaidParserContext();
         MermaidDocument document = parser.Parse(source);
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
-            Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
+            Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size));
             PixelScene scene = builder.Build(size.X, size.Y);
             SceneArea[] routes = scene.PartAreas.ToArray().Where(area => area.Line).ToArray();
             Assert.Equal(4, routes.Length);

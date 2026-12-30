@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Entity;
 
 /// <summary>Pipeline entry for <c>erDiagram</c>.</summary>
-internal sealed class EntityParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class EntityParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static EntityParser Instance { get; } = new();
 
     private EntityParser() { }
@@ -35,8 +35,8 @@ internal sealed class EntityParser : IDiagramParser, IConfiguredDiagram, ISceneL
         EntitySyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => EntityLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => EntityLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        EntityLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        EntityLayout.Arrange(document, options, caption, out scene, out size);
 }

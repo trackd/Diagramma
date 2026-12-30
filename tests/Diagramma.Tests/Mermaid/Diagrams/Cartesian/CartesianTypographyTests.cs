@@ -134,7 +134,7 @@ public sealed class CartesianTypographyTests {
         string source = Source("'titleFontSize':36,'titlePadding':8").Replace("Typography probe", "Readable heading that needs several lines", StringComparison.Ordinal)
             .Replace("'width':700,'height':500", "'width':300,'height':500", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         var title = builder.Labels.Where(label => label.FontSize == 36).ToArray();
         Assert.True(title.Length > 1);
         Assert.Equal("Readable heading that needs several lines", string.Join(' ', title.Select(label => label.Value)));
@@ -169,7 +169,7 @@ public sealed class CartesianTypographyTests {
         using var context = new MermaidParserContext();
         string source = Source("'legendFontSize':20,'legendPadding':8").Replace("\"Sales\"", "\"Sales<br>for Q1\"", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         var labels = builder.Labels.Where(label => label.FontSize == 20 && label.Value != "Typography probe").ToArray();
         Assert.Equal(new[] { "Sales", "for Q1", "Trend" }, labels.Select(label => label.Value));
         Assert.All(labels, label => {
@@ -189,7 +189,7 @@ public sealed class CartesianTypographyTests {
             .Replace("Sales", "Sales for a longer reporting interval", StringComparison.Ordinal)
             .Replace("'width':700,'height':500", "'width':300,'height':500", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         Assert.DoesNotContain(builder.Labels, label => label.FontSize == 20 && label.Value != "Typography probe");
         Assert.Equal(new[] { "Sales for a longer reporting interval", "Trend" }, scene.Chart!.Model.Series.Select(series => series.Name));
     }

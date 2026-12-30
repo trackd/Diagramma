@@ -24,7 +24,7 @@ public sealed class GrammarTests {
     private static List<string> Labels(string source) {
         using var context = new MermaidParserContext();
         MermaidDocument document = Parse(context, source);
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out Vector2 _),
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions(), null, out PixelSceneBuilder scene, out Vector2 _),
             string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         return [.. scene.Labels.Select(static label => label.Value)];
     }

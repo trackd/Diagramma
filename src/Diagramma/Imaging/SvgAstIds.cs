@@ -120,8 +120,8 @@ internal static partial class SvgAstIds {
                 continue;
             }
             bool item = value.Suffix.Length > 0;
-            string id = Mermaid.Diagrams.Json.JsonLowering.Step(ids[part.From]!, value.Name, item);
-            written[i] = Mermaid.Diagrams.Json.JsonLowering.Step(written[part.From]!, value.Name, item);
+            string id = Mermaid.Diagrams.Json.JsonLayout.Step(ids[part.From]!, value.Name, item);
+            written[i] = Mermaid.Diagrams.Json.JsonLayout.Step(written[part.From]!, value.Name, item);
             int count = ++CollectionsMarshal.GetValueRefOrAddDefault(seen, id, out _);
             ids[i] = count == 1 ? id : string.Create(CultureInfo.InvariantCulture, $"{id}@{count}");
         }

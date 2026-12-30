@@ -20,7 +20,7 @@ public sealed class SequenceSymbolColumnTests {
     [InlineData(true)]
     [InlineData(false)]
     public void EveryKind_TakesAParticipantColumn(bool classic) {
-        SequencePixelLowering chart = Lower(Kinds, classic ? DiagramTheme.Classic : DiagramTheme.Default, out Vector2 size);
+        SequencePixelLayout chart = Arrange(Kinds, classic ? DiagramTheme.Classic : DiagramTheme.Default, out Vector2 size);
         Assert.All(chart.Columns, static column => Assert.Equal(150, column.Size.X));
         for (int i = 1; i < chart.Columns.Count; i++)
             Assert.Equal(200, chart.Columns[i].X - chart.Columns[i - 1].X, 1);
@@ -40,14 +40,14 @@ public sealed class SequenceSymbolColumnTests {
     [InlineData(60, 88, 331)]
     public void GlyphBand_SetsTheRow(int? band, float row, float height) {
         string source = band is null ? Kinds : "%%{init: {\"themeVariables\": {\"actorGlyphBand\": " + band + "}}}%%\n" + Kinds;
-        SequencePixelLowering chart = Lower(Kinds, DiagramTheme.Default with { SequenceGlyphBand = band }, out Vector2 size);
+        SequencePixelLayout chart = Arrange(Kinds, DiagramTheme.Default with { SequenceGlyphBand = band }, out Vector2 size);
         Assert.All(chart.Columns, column => Assert.InRange(column.Size.Y, row - 0.5f, row + 0.5f));
         Assert.InRange(size.Y, height - 1.5f, height + 1.5f);
         PixelScene scene = Assert.IsType<PixelScene>(MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         Assert.InRange(scene.GetSize().Height, height - 2, height + 2);
     }
 
-    /// <summary>The theme reads actorGlyphBand into the lowering, and leaves it unset otherwise (null keeps the family's own).</summary>
+    /// <summary>The theme reads actorGlyphBand into the layout, and leaves it unset otherwise (null keeps the family's own).</summary>
     [Fact]
     public void GlyphBand_IsReadFromThemeVariables() {
         Assert.Equal(30, ThemeVariables.ModernLight(new Dictionary<string, string> { ["actorGlyphBand"] = "30" }).SequenceGlyphBand);
@@ -71,11 +71,11 @@ public sealed class SequenceSymbolColumnTests {
         Assert.InRange(Height(30) - Height(0), 44, 46);
     }
 
-    private static SequencePixelLowering Lower(string source, DiagramTheme theme, out Vector2 size) {
+    private static SequencePixelLayout Arrange(string source, DiagramTheme theme, out Vector2 size) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out _, out size,
-            out SequencePixelLowering chart));
+        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out _, out size,
+            out SequencePixelLayout chart));
         Assert.Empty(document.Diagnostics.ToArray());
         return chart;
     }

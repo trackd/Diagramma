@@ -20,16 +20,16 @@ public sealed class SequenceCaptionWrappingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Dark : DiagramTheme.Default, Width = 300 });
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size, out var chart));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
-        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Branch);
+        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLayout.ItemKind.Branch);
         Assert.NotNull(branch.Text);
         // Mermaid 13 wraps it, brackets and all, to the fragment reach: the 220 px message less labelBoxWidth, wrapPadding
         // clear of each side (diagram-sequence layout/geometry.ts, layout/rows.ts titleOf).
         Assert.InRange(branch.Text.Size.X, 1, 150);
         Assert.True(branch.Text.Lines.Count > 1);
         Assert.Equal(Prose, string.Join(' ', branch.Text.Lines.ToArray().Select(line => line.Text)));
-        var reply = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Message && item.Text?.Whole == "Result");
+        var reply = Assert.Single(chart.Items, item => item.Kind == SequencePixelLayout.ItemKind.Message && item.Text?.Whole == "Result");
         Assert.True(reply.Min.Y >= branch.Y + branch.Text.Size.Y);
         Assert.True(300 * 14 / size.X >= 8);
         var scene = drawing.Build(size.X, size.Y);
@@ -57,7 +57,7 @@ public sealed class SequenceCaptionWrappingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("sequenceDiagram\n" + statements);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out _, out var size, out _));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out _, out var size, out _));
         Assert.Equal(width, size.X, 1.5f);
         Assert.Equal(height, size.Y, 1.5f);
     }
@@ -72,9 +72,9 @@ public sealed class SequenceCaptionWrappingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = appearance switch { 0 => DiagramTheme.Classic, 1 => DiagramTheme.Default, _ => DiagramTheme.Dark }, Width = 300 });
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size, out var chart));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size, out var chart));
         var loop = Assert.Single(chart.Frames, frame => frame.Kind == SequenceBlockKind.Loop);
-        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Branch);
+        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLayout.ItemKind.Branch);
         int[] boundaries = StringInfo.ParseCombiningCharacters(word);
         foreach (var caption in new[] { loop.Label, branch.Text }) {
             Assert.NotNull(caption);
@@ -106,8 +106,8 @@ public sealed class SequenceCaptionWrappingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = classic ? DiagramTheme.Classic : DiagramTheme.Default, Width = noWrap ? 300 : null });
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out _, out _, out var chart));
-        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Branch);
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out _, out _, out var chart));
+        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLayout.ItemKind.Branch);
         Assert.NotNull(branch.Text);
         Assert.True(branch.Text.Lines.Count > 1);
         Assert.InRange(branch.Text.Size.X, 1, 150);
@@ -124,9 +124,9 @@ public sealed class SequenceCaptionWrappingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic, Width = width });
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size, out var chart));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
-        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Branch);
+        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLayout.ItemKind.Branch);
         Assert.NotNull(branch.Text);
         Assert.True(branch.Text.Lines.Count > 1);
         Assert.InRange(branch.Text.Size.X, 1, width == 120 ? 120 : 150);
@@ -143,8 +143,8 @@ public sealed class SequenceCaptionWrappingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, WrapWidth = 72 });
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out _, out _, out var chart));
-        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLowering.ItemKind.Branch);
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out _, out _, out var chart));
+        var branch = Assert.Single(chart.Items, item => item.Kind == SequencePixelLayout.ItemKind.Branch);
         Assert.NotNull(branch.Text);
         Assert.Equal(24, branch.Text.Font.Size);
         Assert.InRange(branch.Text.Size.X, 1, 72);

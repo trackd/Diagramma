@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Gantt;
 
 /// <summary>Pipeline entry for <c>gantt</c>.</summary>
-internal sealed class GanttParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, ICaptionedSceneLowering, IPixelLowering {
+internal sealed class GanttParser : IDiagramParser, IConfiguredDiagram, ITextLayout, ICaptionedTextLayout, IPixelLayout {
     public static GanttParser Instance { get; } = new();
 
     private GanttParser() { }
@@ -31,10 +31,10 @@ internal sealed class GanttParser : IDiagramParser, IConfiguredDiagram, ISceneLo
         CallbackWarnings.Report(document, CallbackWarnings.Gantt);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => GanttLowering.Lower(document, width, null, culture, now, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => GanttLayout.Arrange(document, width, null, culture, now, out scene);
 
-    bool ICaptionedSceneLowering.Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => GanttLowering.Lower(document, width, caption, culture, now, out scene);
+    bool ICaptionedTextLayout.Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => GanttLayout.Arrange(document, width, caption, culture, now, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        GanttLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        GanttLayout.Arrange(document, options, caption, out scene, out size);
 }

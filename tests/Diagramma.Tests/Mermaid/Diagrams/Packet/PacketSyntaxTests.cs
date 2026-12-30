@@ -31,7 +31,7 @@ public sealed class PacketSyntaxTests {
     [InlineData(4_160, "AAA")]
     [InlineData(9_999, "BbP")]
     public void Reference_IsUniquePastSixtyFourFields(int index, string expected) =>
-        Assert.Equal(expected, Diagramma.Mermaid.Diagrams.Packet.PacketLowering.Reference(index));
+        Assert.Equal(expected, Diagramma.Mermaid.Diagrams.Packet.PacketLayout.Reference(index));
 
     [Theory]
     [InlineData(true)]
@@ -183,11 +183,11 @@ public sealed class PacketSyntaxTests {
     [Theory]
     [InlineData("packet\ntitle T", 80, DiagnosticCode.EmptyDiagram)]
     [InlineData("packet\n0: \"a\"", 10, DiagnosticCode.LayoutFailed)]
-    public void Lowering_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, PacketParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(PacketLowering.Lower(document, width, out _));
+        Assert.False(PacketLayout.Arrange(document, width, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 

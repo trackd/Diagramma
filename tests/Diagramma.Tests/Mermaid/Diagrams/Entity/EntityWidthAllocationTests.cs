@@ -13,9 +13,9 @@ public sealed class EntityWidthAllocationTests(ITestOutputHelper output) {
         var natural = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var narrow = natural with { Width = 300 };
         var wide = natural with { Width = 1600 };
-        long baseline = Allocations.Measure(() => EntityLowering.Lower(document, natural, null, out _, out _), warmup: 256);
-        long hinted = Allocations.Measure(() => EntityLowering.Lower(document, narrow, null, out _, out _), warmup: 256);
-        long unconstrained = Allocations.Measure(() => EntityLowering.Lower(document, wide, null, out _, out _), warmup: 256);
+        long baseline = Allocations.Measure(() => EntityLayout.Arrange(document, natural, null, out _, out _), warmup: 256);
+        long hinted = Allocations.Measure(() => EntityLayout.Arrange(document, narrow, null, out _, out _), warmup: 256);
+        long unconstrained = Allocations.Measure(() => EntityLayout.Arrange(document, wide, null, out _, out _), warmup: 256);
         output.WriteLine($"Entity fitting: natural {baseline / 32} bytes/render; narrow {hinted / 32}; wide {unconstrained / 32}.");
         Assert.Equal(baseline, hinted);
         Assert.Equal(baseline, unconstrained);

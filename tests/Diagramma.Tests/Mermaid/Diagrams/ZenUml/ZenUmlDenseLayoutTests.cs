@@ -16,7 +16,7 @@ public sealed class ZenUmlDenseLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
-        Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.True(MathF.Min(1, width / size.X) >= 0.8125f, "Implicit minima must leave the ordinary fitted labels readable.");
         ZenUmlFonts.AreWhole(drawing.Labels, modern);
         Assert.Equal(count - 1, drawing.Labels.Count(label => label.Value == "Read"));

@@ -11,7 +11,7 @@ public sealed class JsonPixelTests {
     public void FanOutPalette_UsesVisibleTableDepth() {
         using var context = new MermaidParserContext();
         var document = context.Parse("json\n{\"tasks\":[{\"a\":1},{\"b\":2}],\"direct\":{\"c\":3}}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out _));
         var borders = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle).ToArray();
         Assert.Equal(4, borders.Length);
         Assert.NotEqual(borders[0].Ink, borders[1].Ink);
@@ -25,7 +25,7 @@ public sealed class JsonPixelTests {
     public void Tables_UseDepthColorsSoftCornersAndTypedValueInks(bool dark) {
         using var context = new MermaidParserContext();
         var document = context.Parse("json\n{\"child\":{\"text\":\"hello\",\"number\":42,\"flag\":true,\"none\":null}}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Dark : DiagramTheme.Default }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = dark ? DiagramTheme.Dark : DiagramTheme.Default }, null, out var builder, out _));
         var borders = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle).ToArray();
         Assert.Equal(2, borders.Length);
         Assert.All(borders, border => Assert.InRange(border.Radius, 10, 20));

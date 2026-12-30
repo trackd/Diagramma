@@ -38,9 +38,9 @@ public sealed class YamlGrammarTests {
     public void StructuredKeys_RespectLabelBudgetsWithoutCreatingExtraTables() {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\n{[a,b]: v}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { MaxNodes = 2 }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { MaxNodes = 2 }, null, out var builder, out _));
         Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeRectangle));
-        Assert.False(JsonLowering.Lower(document, new PixelLayoutOptions { MaxLabelLength = 2 }, null, out _, out _));
+        Assert.False(JsonLayout.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 2 }, null, out _, out _));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
         Assert.Equal("[a,b]", document.Text(error.Span).ToString());

@@ -31,7 +31,7 @@ public sealed class EntityCellMarkdownTests {
     public void StyledCells_TakeTheirMeasuredWidth() {
         using var context = new MermaidParserContext();
         var document = context.Parse("erDiagram\nCAR {\n  int x \"a **bold** and *it*\"\n}");
-        Assert.True(EntityLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out _));
+        Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out _));
         var runs = drawing.Labels.Where(label => label.Value is "a " or "bold" or " and " or "it").OrderBy(label => label.Left).ToArray();
         Assert.Equal(4, runs.Length);
         for (int i = 1; i < runs.Length; i++)
@@ -41,7 +41,7 @@ public sealed class EntityCellMarkdownTests {
     private static IEnumerable<string> Cells(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(EntityLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var drawing, out _));
+        Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var drawing, out _));
         Assert.False(document.HasErrors);
         return drawing.Labels.Skip(1).Select(label =>
             ((label.Decoration & LabelDecoration.Bold) != 0 ? "B:" : "") + ((label.Decoration & LabelDecoration.Italic) != 0 ? "I:" : "") + label.Value);
@@ -52,7 +52,7 @@ public sealed class EntityCellMarkdownTests {
     public void ANameOnTwoLines_IsNoAttribute() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("erDiagram\nORDER[\"two<br/>lines\"]\nITEM[\"a<br>b\"] {\nint c\n}");
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _));
         Assert.Equal(["a", "b", "c", "int", "lines", "two"], scene.Labels.Select(label => label.Value).Order(StringComparer.Ordinal));
     }
 }

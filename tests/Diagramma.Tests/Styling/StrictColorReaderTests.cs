@@ -4,7 +4,7 @@ namespace Diagramma.Tests.Styling;
 
 /// <summary>
 /// Two color readers: a style's <c>color</c> (<see cref="StyleDirectives.StyleRegistry.Color"/>) and a quadrant
-/// point's colors (<see cref="QuadrantLowering.Rgb"/>), which are hex only. Each row pins what they read; the last column is
+/// point's colors (<see cref="QuadrantLayout.Rgb"/>), which are hex only. Each row pins what they read; the last column is
 /// what the shared <see cref="CssColor.TryRead"/> makes of the same text: a style differs only in its own words.
 /// </summary>
 public sealed class StrictColorReaderTests {
@@ -65,5 +65,5 @@ public sealed class StrictColorReaderTests {
     [InlineData(" f00", null)]
     [InlineData("-ff", null)]
     [InlineData("", null)]
-    public void QuadrantColor(string value, int? expected) => Assert.Equal(expected, QuadrantLowering.Rgb(value));
+    public void QuadrantColor(string value, int? expected) => Assert.Equal(expected, QuadrantLayout.Rgb(value));
 }

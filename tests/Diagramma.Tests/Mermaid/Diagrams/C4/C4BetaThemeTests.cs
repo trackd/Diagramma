@@ -139,7 +139,7 @@ public sealed class C4BetaThemeTests {
 
     private static PixelGraph Graph(MermaidDocument document, PixelLayoutOptions options) {
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, ThemeReader.Apply(document, options), ref title));
+        return Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, ThemeReader.Apply(document, options), ref title));
     }
 
     private sealed class Resolver : IThemeValueResolver {

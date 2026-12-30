@@ -231,9 +231,9 @@ Asked for by the owner on 2026-12-30, to start when the public calls are final (
 
 ## Code health and tests
 
-- [ ] Split by `partial` files, moving code alone: `ThemeReader`, `PixelGraph`, `FlowchartSyntaxParser`, `SequencePixelLowering`,
+- [ ] Split by `partial` files, moving code alone: `ThemeReader`, `PixelGraph`, `FlowchartSyntaxParser`, `SequencePixelLayout`,
       `ZenUmlSyntaxParser`, `EventModelingParser.Reader`, `ChartContent`. Check first what is left. (h 1422)
-- [x] Drawing code that `FlowchartPixelLowering` and `PixelGraph` both have: the placing of group titles, the routes for line hops and the edges' text are
+- [x] Drawing code that `FlowchartPixelLayout` and `PixelGraph` both have: the placing of group titles, the routes for line hops and the edges' text are
       shared (`GraphTitles`, `GraphDrawing`). How a box is drawn stays each one's own. (h 1445)
 - [x] The lines through an `auto` title of an ER group, a namespace or a state are counted as 13.0.0 and the flowchart count them, the frame's own
       links included.

@@ -62,7 +62,7 @@ public sealed class C4BetaConfigurationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Init("\"diagramPadding\":" + value, "c4-beta\nlegend off\nsoftwareSystem app \"App\""));
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions(), ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), ref title));
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null);
         Assert.Equal(padding, graph.Boxes[0].Outline.Min(point => point.X), 3);
@@ -100,11 +100,11 @@ public sealed class C4BetaConfigurationTests {
         using var context = new MermaidParserContext();
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         string? title = null;
-        var baseline = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse(Body), options, ref title));
-        var narrow = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse(Init("\"personWrappingWidth\":60")), options, ref title));
+        var baseline = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.Parse(Body), options, ref title));
+        var narrow = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.Parse(Init("\"personWrappingWidth\":60")), options, ref title));
         Assert.True(narrow.Boxes[0].LabelSize.Y > baseline.Boxes[0].LabelSize.Y);
         Assert.Equal(baseline.Boxes[1].LabelSize, narrow.Boxes[1].LabelSize);
-        var unwrapped = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse("%%{init:{\"wrap\":false,\"c4beta\":{\"personWrappingWidth\":60}}}%%\n" + Body), options, ref title));
+        var unwrapped = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.Parse("%%{init:{\"wrap\":false,\"c4beta\":{\"personWrappingWidth\":60}}}%%\n" + Body), options, ref title));
         Assert.True(unwrapped.Boxes[0].LabelSize.X > narrow.Boxes[0].LabelSize.X);
         Assert.True(unwrapped.Boxes[0].LabelSize.Y < narrow.Boxes[0].LabelSize.Y);
     }
@@ -143,7 +143,7 @@ public sealed class C4BetaConfigurationTests {
         const string source = "%%{init:{\"c4\":{\"personFontSize\":20,\"containerFontSize\":18,\"boundaryFontSize\":22,\"messageFontSize\":24}}}%%\nc4-beta\ngroup g \"Boundary\" {\ncontainer app \"App\"\n}\nperson user \"User\"\nuser --> app : \"Uses\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(C4BetaLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out _));
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out _));
         Assert.Equal(20, Assert.Single(drawing.Labels, label => label.Value == "User").FontSize);
         Assert.Equal(18, Assert.Single(drawing.Labels, label => label.Value == "App").FontSize);
         Assert.Equal(24, Assert.Single(drawing.Labels, label => label.Value == "Boundary").FontSize);

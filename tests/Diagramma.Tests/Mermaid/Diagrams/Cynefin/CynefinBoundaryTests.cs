@@ -15,13 +15,13 @@ public sealed partial class CynefinBoundaryTests {
     private const string Empty = "cynefin-beta\ncomplex\ncomplicated\nclear\nchaotic\nconfusion";
     private const string Body = "cynefin-beta\ntitle Decisions\ncomplex \"Experiment\"\ncomplicated \"Analyze\"\nclear \"Routine\"\nchaotic \"Act\"\nconfusion \"Investigate\"\ncomplex --> complicated: \"Learn\"";
     private static string Init(string settings, string body = Empty) => "%%{init: {\"cynefin\": {" + settings + "}}}%%\n" + body;
-    private static (PixelScene Scene, PixelSceneBuilder Builder, string Svg) Lower(string source, bool modern, int warnings = 0, float? fontSize = null) {
+    private static (PixelScene Scene, PixelSceneBuilder Builder, string Svg) Arrange(string source, bool modern, int warnings = 0, float? fontSize = null) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         if (fontSize.HasValue)
             options = options with { Font = options.Font with { Size = fontSize.Value } };
-        Assert.True(CynefinLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(CynefinLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Equal(warnings, document.Diagnostics.Length);
         Assert.All(document.Diagnostics.ToArray(), warning => Assert.Equal(DiagnosticCode.NotRendered, warning.Code));
         var scene = builder.Build(size.X, size.Y);
@@ -43,8 +43,8 @@ public sealed partial class CynefinBoundaryTests {
     [InlineData(false)]
     [InlineData(true)]
     public void ZeroAmplitude_PaintsStraightDomainBoundariesIndependentOfSeed(bool modern) {
-        var first = Lower(Init("\"boundaryAmplitude\":0,\"seed\":42"), modern);
-        var second = Lower(Init("\"boundaryAmplitude\":0,\"seed\":99"), modern);
+        var first = Arrange(Init("\"boundaryAmplitude\":0,\"seed\":42"), modern);
+        var second = Arrange(Init("\"boundaryAmplitude\":0,\"seed\":99"), modern);
         Assert.Equal(first.Svg, second.Svg);
         var paths = Paths(first.Svg, modern);
         Assert.NotEmpty(paths);
@@ -59,9 +59,9 @@ public sealed partial class CynefinBoundaryTests {
     [InlineData(true)]
     public void NonzeroSeeds_RepeatTheirWavesAndChangeNoDomainOrLabelPlacement(bool modern) {
         string source = Init("\"boundaryAmplitude\":20,\"seed\":42", Body);
-        var first = Lower(source, modern);
-        var repeated = Lower(source, modern);
-        var other = Lower(Init("\"boundaryAmplitude\":20,\"seed\":43", Body), modern);
+        var first = Arrange(source, modern);
+        var repeated = Arrange(source, modern);
+        var other = Arrange(Init("\"boundaryAmplitude\":20,\"seed\":43", Body), modern);
         Assert.Equal(first.Svg, repeated.Svg);
         Assert.NotEqual(first.Svg, other.Svg);
         Assert.Equal(first.Scene.Parts, other.Scene.Parts);
@@ -119,8 +119,8 @@ public sealed partial class CynefinBoundaryTests {
     [InlineData("1.5", "1")]
     [InlineData("-1.5", "-2")]
     public void SeedWrapping_MatchesNativeIntegerAndFractionalEquivalence(string first, string equivalent) {
-        var expected = Lower(Init("\"boundaryAmplitude\":20,\"seed\":" + first), true);
-        var actual = Lower(Init("\"boundaryAmplitude\":20,\"seed\":" + equivalent), true);
+        var expected = Arrange(Init("\"boundaryAmplitude\":20,\"seed\":" + first), true);
+        var actual = Arrange(Init("\"boundaryAmplitude\":20,\"seed\":" + equivalent), true);
         Assert.Equal(expected.Svg, actual.Svg);
     }
 
@@ -131,8 +131,8 @@ public sealed partial class CynefinBoundaryTests {
     public void ClampedAmplitude_PaintsTheSameCurveAsItsLimit(string id, string value, string limit) {
         Assert.NotEmpty(id);
         foreach (bool modern in new[] { false, true }) {
-            var actual = Lower(Init("\"boundaryAmplitude\":" + value + ",\"seed\":42"), modern, warnings: 1);
-            var expected = Lower(Init("\"boundaryAmplitude\":" + limit + ",\"seed\":42"), modern);
+            var actual = Arrange(Init("\"boundaryAmplitude\":" + value + ",\"seed\":42"), modern, warnings: 1);
+            var expected = Arrange(Init("\"boundaryAmplitude\":" + limit + ",\"seed\":42"), modern);
             Assert.Equal(expected.Svg, actual.Svg);
         }
     }
@@ -172,7 +172,7 @@ public sealed partial class CynefinBoundaryTests {
         Assert.Equal(20, settings.Amplitude);
         Assert.Null(settings.Seed);
         Assert.Single(document.Diagnostics.ToArray());
-        Assert.Equal(Lower(Init("\"boundaryAmplitude\":20,\"seed\":0"), true).Svg, Lower(source, true, warnings: 1).Svg);
+        Assert.Equal(Arrange(Init("\"boundaryAmplitude\":20,\"seed\":0"), true).Svg, Arrange(source, true, warnings: 1).Svg);
     }
 
     // Mermaid 13.0.0's fold for these settings, one pixel in (boundaries.ts, random.ts): `M403.04,0C406.49,42.86 398.49,42.86 401.95,85.71`
@@ -181,21 +181,21 @@ public sealed partial class CynefinBoundaryTests {
     [InlineData("\"seed\":5,\"padding\":0", "M404.04,1 C407.49,43.86 399.49,43.86 402.95,86.71 ")]
     [InlineData("\"seed\":112,\"padding\":0,\"boundaryAmplitude\":30", "M407.9,1 C445.9,43.86 343.74,43.86 381.74,86.71 ")]
     public void Seeds_DrawMermaid13sWaves(string settings, string fold) {
-        Assert.StartsWith(fold, Paths(Lower(Init(settings), true).Svg, true)[0].Attribute("d")!.Value, StringComparison.Ordinal);
+        Assert.StartsWith(fold, Paths(Arrange(Init(settings), true).Svg, true)[0].Attribute("d")!.Value, StringComparison.Ordinal);
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void RetainedScenes_UseAStableAutomaticSeedWithoutAnSvgElementIdentity(bool modern) {
-        Assert.Equal(Lower(Empty, modern).Svg, Lower(Init("\"seed\":0"), modern).Svg);
+        Assert.Equal(Arrange(Empty, modern).Svg, Arrange(Init("\"seed\":0"), modern).Svg);
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void MaximumAmplitude_StaysInsideATinyPaddedCanvasAndKeepsDomainIdentities(bool modern) {
-        var actual = Lower(Init("\"width\":80,\"height\":60,\"padding\":0,\"boundaryAmplitude\":50,\"seed\":42"), modern);
+        var actual = Arrange(Init("\"width\":80,\"height\":60,\"padding\":0,\"boundaryAmplitude\":50,\"seed\":42"), modern);
         var root = XDocument.Parse(actual.Svg).Root!;
         float width = float.Parse(root.Attribute("width")!.Value, CultureInfo.InvariantCulture);
         float height = float.Parse(root.Attribute("height")!.Value, CultureInfo.InvariantCulture);
@@ -211,9 +211,9 @@ public sealed partial class CynefinBoundaryTests {
     [InlineData(false)]
     [InlineData(true)]
     public void ConfiguredWavePixels_AreRepeatableAndDifferBetweenDistinctSeeds(bool modern) {
-        var first = Lower(Init("\"boundaryAmplitude\":20,\"seed\":42"), modern);
-        var repeated = Lower(Init("\"boundaryAmplitude\":20,\"seed\":42"), modern);
-        var different = Lower(Init("\"boundaryAmplitude\":20,\"seed\":43"), modern);
+        var first = Arrange(Init("\"boundaryAmplitude\":20,\"seed\":42"), modern);
+        var repeated = Arrange(Init("\"boundaryAmplitude\":20,\"seed\":42"), modern);
+        var different = Arrange(Init("\"boundaryAmplitude\":20,\"seed\":43"), modern);
         var raster = new RgbaRaster();
         first.Scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         byte[] expected = raster.Pixels.ToArray();
@@ -226,8 +226,8 @@ public sealed partial class CynefinBoundaryTests {
     [Fact]
     public void AuthoredAmplitude_UsesPixelsIndependentlyOfTheHostFontSize() {
         string source = Init("\"width\":1600,\"height\":1000,\"boundaryAmplitude\":20,\"seed\":42");
-        var small = Lower(source, false, fontSize: 16);
-        var large = Lower(source, false, fontSize: 32);
+        var small = Arrange(source, false, fontSize: 16);
+        var large = Arrange(source, false, fontSize: 32);
         static float Deviation((PixelScene Scene, PixelSceneBuilder Builder, string Svg) actual) {
             var center = actual.Scene.PartBounds(4);
             float middle = (center.Min.Y + center.Max.Y) / 2;
@@ -243,7 +243,7 @@ public sealed partial class CynefinBoundaryTests {
     [InlineData(true, "1e308")]
     [InlineData(true, "-1e308")]
     public void HugeFiniteSeeds_ProduceFiniteBoundaryGeometry(bool modern, string seed) {
-        var actual = Lower(Init("\"boundaryAmplitude\":20,\"seed\":" + seed), modern);
+        var actual = Arrange(Init("\"boundaryAmplitude\":20,\"seed\":" + seed), modern);
         var paths = Paths(actual.Svg, modern);
         Assert.NotEmpty(paths);
         foreach (var path in paths)
@@ -278,7 +278,7 @@ public sealed partial class CynefinBoundaryTests {
         Assert.Null(settings.Amplitude);
         Assert.Null(settings.Seed);
         foreach (bool modern in new[] { false, true })
-            Assert.Equal(Lower(Empty, modern).Svg, Lower(Init("\"boundaryAmplitude\":null,\"seed\":null"), modern).Svg);
+            Assert.Equal(Arrange(Empty, modern).Svg, Arrange(Init("\"boundaryAmplitude\":null,\"seed\":null"), modern).Svg);
         Assert.Empty(document.Diagnostics.ToArray());
     }
 

@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.TreeView;
 
 /// <summary>Pipeline entry for <c>treeView-beta</c>: pixels, and Mermaid 13's text outline (<see cref="TreeViewCells"/>).</summary>
-internal sealed class TreeViewParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, ICaptionedSceneLowering, IPixelLowering {
+internal sealed class TreeViewParser : IDiagramParser, IConfiguredDiagram, ITextLayout, ICaptionedTextLayout, IPixelLayout {
     public static TreeViewParser Instance { get; } = new();
 
     private TreeViewParser() { }
@@ -33,11 +33,11 @@ internal sealed class TreeViewParser : IDiagramParser, IConfiguredDiagram, IScen
         document.SortDiagnostics(from);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => TreeViewCells.Lower(document, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => TreeViewCells.Arrange(document, out scene);
 
     /// <summary>Mermaid 13 draws no tree view title (D484), in text as in the SVG.</summary>
-    bool ICaptionedSceneLowering.Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => TreeViewCells.Lower(document, out scene);
+    bool ICaptionedTextLayout.Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => TreeViewCells.Arrange(document, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        TreeViewLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        TreeViewLayout.Arrange(document, options, caption, out scene, out size);
 }

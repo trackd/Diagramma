@@ -17,7 +17,7 @@ public sealed class ZenUmlLayoutTests {
 
     private static GeometryLabel[] Labels(string source, float? width = null) {
         using var context = new MermaidParserContext();
-        Assert.True(ZenUmlPixelLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, null, out var drawing, out _));
+        Assert.True(ZenUmlPixelLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, null, out var drawing, out _));
         return [.. drawing.Labels];
     }
 
@@ -105,7 +105,7 @@ public sealed class ZenUmlLayoutTests {
     public void Mermaid13_Sizes(string statements, float width, float height) {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\ntitle Web\n" + statements);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out var size));
         Assert.Equal(width, size.X, 1.5f);
         Assert.Equal(height, size.Y, 1.5f);
     }

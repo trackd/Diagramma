@@ -22,8 +22,8 @@ public sealed class SequenceOutsideNoteLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size));
-        Assert.True(SequencePixelLowering.Lower(document, options with { Width = null }, null, out var natural, out _));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size));
+        Assert.True(SequencePixelLayout.Arrange(document, options with { Width = null }, null, out var natural, out _));
         Assert.Equal(natural.Labels.Select(label => (label.Value, label.FontSize)), drawing.Labels.Select(label => (label.Value, label.FontSize)));
         Assert.All(drawing.Labels, label => Assert.True(label.FontSize * MathF.Min(1, 300 / size.X) >= 8,
             "Implicit outside-note spacing must retain readable fitted text without changing its font."));
@@ -83,8 +83,8 @@ public sealed class SequenceOutsideNoteLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(SequencePixelLowering.Lower(document, ThemeReader.DiagramTypography(document, options), null, out var natural, out _));
-        Assert.True(SequencePixelLowering.Lower(document, ThemeReader.DiagramTypography(document, options with { Width = 300 }), null, out var narrow, out _));
+        Assert.True(SequencePixelLayout.Arrange(document, ThemeReader.DiagramTypography(document, options), null, out var natural, out _));
+        Assert.True(SequencePixelLayout.Arrange(document, ThemeReader.DiagramTypography(document, options with { Width = 300 }), null, out var narrow, out _));
         Assert.Equal(natural.Labels.Select(label => (label.Value, label.FontSize, label.FontFamily)), narrow.Labels.Select(label => (label.Value, label.FontSize, label.FontFamily)));
         Assert.False(document.HasErrors);
     }
@@ -97,11 +97,11 @@ public sealed class SequenceOutsideNoteLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width },
-            null, out _, out _, out var lowering));
-        var notes = lowering.Items.Where(item => item.Kind == SequencePixelLowering.ItemKind.Note).ToArray();
-        Assert.True(notes[0].Max.X <= lowering.Columns[0].X - 40 - 10 + 0.01f);
-        Assert.True(notes[1].Min.X >= lowering.Columns[1].X + 80 + 10);
+        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width },
+            null, out _, out _, out var layout));
+        var notes = layout.Items.Where(item => item.Kind == SequencePixelLayout.ItemKind.Note).ToArray();
+        Assert.True(notes[0].Max.X <= layout.Columns[0].X - 40 - 10 + 0.01f);
+        Assert.True(notes[1].Min.X >= layout.Columns[1].X + 80 + 10);
     }
 
     [Fact]
@@ -110,8 +110,8 @@ public sealed class SequenceOutsideNoteLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 };
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size));
-        Assert.True(SequencePixelLowering.Lower(document, options with { Width = null }, null, out var natural, out _));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size));
+        Assert.True(SequencePixelLayout.Arrange(document, options with { Width = null }, null, out var natural, out _));
         var label = Assert.Single(drawing.Labels, label => label.Value == "Before");
         Assert.Equal(Assert.Single(natural.Labels, label => label.Value == "Before").Decoration, label.Decoration);
         Assert.True(label.FontSize * MathF.Min(1, 300 / size.X) >= 8);

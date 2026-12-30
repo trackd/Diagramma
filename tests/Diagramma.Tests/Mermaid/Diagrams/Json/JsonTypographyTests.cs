@@ -29,7 +29,7 @@ public sealed class JsonTypographyTests {
         using var context = new MermaidParserContext();
         string styles = "classDef heavy font-weight:900,font-style:italic,text-decoration:underline line-through\nclass child heavy\nstyle child font-weight:normal\nstyle child.first font-style:normal,text-decoration:none\nstyle child.second font-weight:600,text-decoration:underline\nstyle child.none font-style:normal\n";
         var document = context.Parse(yaml ? prefix + styles + "child: {first: regular, second: strong, none: null}" : prefix + styles);
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         GeometryLabel Label(string text) => builder.Labels.Last(l => l.Value == text); // of "child" the header, drawn after its key
         Assert.Equal(LabelDecoration.None, Label("regular").Decoration);
@@ -51,7 +51,7 @@ public sealed class JsonTypographyTests {
     public void LiteralWeights_AffectHeaderAndRowMeasurement(string weight, bool bold) {
         using var context = new MermaidParserContext();
         var document = context.Parse("json\n{\"child\":{\"text\":\"readable\"}}\nstyle child font-weight:" + weight);
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         foreach (string value in new[] { "child", "readable" }) {
             var label = builder.Labels.Last(l => l.Value == value); // of "child" the header, drawn after its key
@@ -64,7 +64,7 @@ public sealed class JsonTypographyTests {
     public void DeclarationAndClassOrder_PreserveDirectPriorityAndDefaultNullItalic() {
         using var context = new MermaidParserContext();
         var document = context.Parse("json\n{\"child\":{\"a\":null,\"b\":null,\"c\":\"reset\"}}\nclassDef default font-weight:bold\nclassDef plain font-weight:normal,font-style:normal\nclassDef strong font-weight:bold,font-style:oblique\nstyle child.a font-weight:normal\nclass child.a strong\nclass child.b strong\nclass child.b plain\nstyle child.c font-style:italic,font-style:normal,font-weight:bold,font-weight:normal");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var nulls = builder.Labels.Where(l => l.Value == "null").ToArray();
         Assert.Equal(2, nulls.Length);
@@ -86,7 +86,7 @@ public sealed class JsonTypographyTests {
         using var context = new MermaidParserContext();
         string declaration = property + ":" + value;
         var document = context.Parse("json\n{\"x\":\"text\"}\nstyle x font-weight:bold," + declaration);
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Equal(declaration, document.Text(warning.Span).ToString());
@@ -97,7 +97,7 @@ public sealed class JsonTypographyTests {
     public void FamilyLists_ResolveThemeAndEscapedStyleFallbacksBeforeMeasuring() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"fontFamily\":\"\\u0027Unavailable, Face\\u0027, monospace\"}}%%\njson\n{\"child\":{\"first\":\"mono\",\"second\":\"sans\"}}\nstyle child.second font-family:Missing\\,sans-serif");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         // Mermaid 13 names the list it is given ahead of the stack that measures it (core/src/text/table.ts).
         Assert.Equal("'Unavailable, Face', monospace, " + LabelFont.MonospaceFamily, Assert.Single(builder.Labels.Where(l => l.Value == "mono")).FontFamily);
@@ -108,7 +108,7 @@ public sealed class JsonTypographyTests {
     public void LiteralFontShorthand_ResetsWeightAndSlopeAndPreservesOtherDecorations() {
         using var context = new MermaidParserContext();
         var document = context.Parse("json\n{\"child\":{\"a\":\"large\",\"b\":\"plain\"}}\nclassDef heavy font:italic 700 24px monospace,text-decoration:underline\nclass child heavy\nstyle child.b font:16px sans-serif");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var large = Assert.Single(builder.Labels.Where(l => l.Value == "large"));
         var plain = Assert.Single(builder.Labels.Where(l => l.Value == "plain"));
@@ -128,7 +128,7 @@ public sealed class JsonTypographyTests {
         var resolver = new MissingFonts();
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, FontResolver = resolver };
         for (int i = 0; i < 2; i++) {
-            Assert.True(JsonLowering.Lower(document, options, null, out var builder, out _));
+            Assert.True(JsonLayout.Arrange(document, options, null, out var builder, out _));
             Assert.Equal("'Unavailable, Face', monospace, " + LabelFont.MonospaceFamily, Assert.Single(builder.Labels.Where(l => l.Value == "text")).FontFamily);
         }
         Assert.Equal(2, resolver.Requests.Count(value => value == "'Unavailable, Face', monospace"));
@@ -140,7 +140,7 @@ public sealed class JsonTypographyTests {
     public void FamilyListWithoutATable_IsNamedAndMeasuredWithTheDefaultFace() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"fontFamily\":\"Missing, Unknown\"}}%%\njson\n{\"x\":\"text\"}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var label = Assert.Single(builder.Labels.Where(l => l.Value == "text"));
         Assert.Equal("Missing, Unknown, " + LabelFont.SansFamily, label.FontFamily);
@@ -152,7 +152,7 @@ public sealed class JsonTypographyTests {
     public void UnresolvedFamilyLists_RetainSourceSpanAndConfiguredFont(string families) {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"fontFamily\":\"" + families.Replace("'", "\\u0027", StringComparison.Ordinal) + "\"}}%%\njson\n{\"x\":\"text\"}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         var warning = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.NotRendered, warning.Code);
         Assert.Contains(families.Replace("'", "\\u0027", StringComparison.Ordinal), document.Text(warning.Span).ToString());

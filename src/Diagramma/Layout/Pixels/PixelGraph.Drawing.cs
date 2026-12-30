@@ -407,7 +407,7 @@ internal sealed partial class PixelGraph : IBoxPainter {
             // 13.0.0's dashes, all cut square: requirement 10 7, a class `..` line 3 3 and its note line 2 2 (diagram-class
             // render/render.ts DASHED, DOTTED), a non-identifying ER line 8 8 (diagram-er render/render.ts DASH), a state's note
             // line 5 5 (diagram-state render/render.ts NOTE_DASH). A class's lollipop is filled mainBkg.
-            // A use case's note line is 3 3 too, and its relations bring their pattern (UsecaseLowering.Pattern).
+            // A use case's note line is 3 3 too, and its relations bring their pattern (UsecaseLayout.Pattern).
             StrokePattern? pattern = _usecaseDiagram ? line.OfNote ? line.Style.StrokeDash ?? (3, 3) : line.Style.StrokeDash
                 : line.Style.StrokeDash is { IsSolid: false } authored ? authored : !line.Dotted ? null : _requirement13 ? (10, 7) : _class13 ? line.OfNote ? (2, 2) : (3, 3)
                 : _entityLines13 ? (8, 8) : _stateDiagram ? (5, 5) : null;

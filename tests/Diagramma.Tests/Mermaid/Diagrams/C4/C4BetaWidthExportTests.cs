@@ -17,7 +17,7 @@ public sealed class C4BetaWidthExportTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.InRange(size.X, 160, 301);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         XNamespace ns = "http://www.w3.org/2000/svg";
@@ -64,7 +64,7 @@ public sealed class C4BetaWidthExportTests {
         XNamespace ns = "http://www.w3.org/2000/svg";
         var labels = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions())).Descendants(ns + "text").Select(label => label.Value);
         Assert.Contains(word, string.Concat(labels));
-        Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.InRange(size.X, 160, width + 1);
         foreach (var label in drawing.Labels) {
             int hit = scene.HitTest(new(label.Left + label.Width / 2, label.Y), 0);

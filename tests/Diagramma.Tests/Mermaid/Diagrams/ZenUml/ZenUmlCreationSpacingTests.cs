@@ -8,7 +8,7 @@ public sealed class ZenUmlCreationSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\nnew Entry(id)", ZenUmlParser.Instance);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600, Font = new LabelFont { Kind = LabelFontKind.Monospace } };
-        Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.Single(drawing.Labels, label => label.Value == "«id»");
         Assert.InRange(size.X, 1, 600);
     }
@@ -24,7 +24,7 @@ public sealed class ZenUmlCreationSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = width }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = width }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == expected);
         Assert.InRange(size.X, 1, width);
         Assert.True(label.Left >= 0 && label.Left + label.Width <= size.X);
@@ -39,7 +39,7 @@ public sealed class ZenUmlCreationSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600 }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600 }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == "«id»");
         var scene = drawing.Build(size.X, size.Y);
         int target = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "Entry");

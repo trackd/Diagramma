@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Pie;
 
 /// <summary>Pipeline entry for <c>pie</c>.</summary>
-internal sealed class PieParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class PieParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static PieParser Instance { get; } = new();
 
     private PieParser() { }
@@ -30,8 +30,8 @@ internal sealed class PieParser : IDiagramParser, IConfiguredDiagram, ISceneLowe
         PieSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => PieLowering.Lower(document, width, culture, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => PieLayout.Arrange(document, width, culture, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        PieLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        PieLayout.Arrange(document, options, caption, out scene, out size);
 }

@@ -15,7 +15,7 @@ public sealed class C4BetaDarkPaintTests {
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         var effective = ThemeReader.Apply(document, options);
-        Assert.True(C4BetaLowering.Lower(document, effective, null, out var builder, out _));
+        Assert.True(C4BetaLayout.Arrange(document, effective, null, out var builder, out _));
         var label = Assert.Single(builder.Labels, label => label.Value == "User");
         Assert.Equal(0x449ff4, label.Color);
         int hit = scene.HitTest(new Vector2(label.Left + label.Width / 2, label.Y), 0);

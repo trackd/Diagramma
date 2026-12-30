@@ -42,7 +42,7 @@ public sealed class C4AliasLifecycleTests {
         Assert.Equal("Final\n[Container: Tech]\nInherited description", nodes[0].Text);
         Assert.Contains("Container(later,\"Final\",\"Tech\")", document.Text(nodes[0].SourceSpan!.Value).ToString());
         string? title = null;
-        var graph = Assert.IsType<Diagramma.Layout.Pixels.PixelGraph>(C4Lowering.Arrange(document, Options(modern), ref title));
+        var graph = Assert.IsType<Diagramma.Layout.Pixels.PixelGraph>(C4Layout.Arrange(document, Options(modern), ref title));
         Assert.Equal(0xff0000, Assert.Single(graph.Boxes, box => box.Id == "later").Fill);
         int declarations = 0;
         foreach (var element in document.Descendants<C4Element>())
@@ -59,7 +59,7 @@ public sealed class C4AliasLifecycleTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<Diagramma.Layout.Pixels.PixelGraph>(C4Lowering.Arrange(document, Options(modern), ref title));
+        var graph = Assert.IsType<Diagramma.Layout.Pixels.PixelGraph>(C4Layout.Arrange(document, Options(modern), ref title));
         Assert.Equal(new[] { "later", "b", "a" }, graph.Boxes.Select(box => box.Id));
         Assert.Equal("Original\n[Software System]", graph.Boxes[0].Label);
         Assert.Equal(0xff0000, graph.Boxes[0].Fill);
@@ -318,7 +318,7 @@ public sealed class C4AliasLifecycleTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? caption = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, Options(true), ref caption));
+        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, Options(true), ref caption));
         Assert.Equal(new[] { "panel", "a", "b", "group", "c", "d" }, graph.Boxes.Select(box => box.Id));
         var a = graph.Graph.Items[1];
         var b = graph.Graph.Items[2];

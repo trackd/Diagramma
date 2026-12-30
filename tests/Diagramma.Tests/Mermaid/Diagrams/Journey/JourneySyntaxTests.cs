@@ -318,19 +318,19 @@ public sealed class JourneySyntaxTests {
 
     [Theory]
     [InlineData("journey\naccTitle: T", DiagnosticCode.EmptyDiagram)]
-    public void Lowering_ReportsRendererLimits(string source, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, JourneyParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(JourneyLowering.Lower(document, 80, null, out _));
+        Assert.False(JourneyLayout.Arrange(document, 80, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 
     [Fact]
-    public void Lowering_CapsNodesAtTheSharedLimit() {
+    public void Layout_CapsNodesAtTheSharedLimit() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("journey\n" + string.Concat(Enumerable.Range(0, MermaidLimits.MaxNodes + 1).Select(i => $"T{i}: 3\n")), JourneyParser.Instance);
-        Assert.False(JourneyLowering.Lower(document, 80, null, out _));
+        Assert.False(JourneyLayout.Arrange(document, 80, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
 

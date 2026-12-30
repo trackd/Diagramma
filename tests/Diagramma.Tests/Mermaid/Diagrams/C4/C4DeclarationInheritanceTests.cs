@@ -120,7 +120,7 @@ public sealed class C4DeclarationInheritanceTests {
             var document = context.Parse(source);
             string? caption = null;
             var options = new PixelLayoutOptions { DefaultTheme = theme };
-            var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, options, ref caption));
+            var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref caption));
             var box = Assert.Single(graph.Boxes);
             Assert.Equal(shape switch { "queue" => PixelShapes.C4Queue, "person" => PixelShapes.C4Person, "cylinder" => PixelShapes.Mermaid13Cylinder, _ => PixelShapes.C4Box }, box.Shape);
             var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));

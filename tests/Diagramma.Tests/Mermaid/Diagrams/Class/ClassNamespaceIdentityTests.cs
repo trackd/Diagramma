@@ -47,7 +47,7 @@ public sealed class ClassNamespaceIdentityTests {
         var document = context.Parse(source);
         Assert.Equal(2, Groups(document).Count);
         foreach (bool modern in new[] { false, true }) {
-            Assert.True(ClassLowering.Lower(document, Options(modern) with { MaxNodes = 3 }, null, out var builder, out var size));
+            Assert.True(ClassLayout.Arrange(document, Options(modern) with { MaxNodes = 3 }, null, out var builder, out var size));
             var scene = builder.Build(size.X, size.Y);
             var group = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Group);
             Assert.Equal(expected, group.Text);
@@ -194,7 +194,7 @@ public sealed class ClassNamespaceIdentityTests {
         // As in pixels and Mermaid 13's text: A.B is B's group inside A's.
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nnamespace A.B {\nclass X\n}");
-        Assert.True(ClassLowering.Lower(document, 80, out TextScene? scene));
+        Assert.True(ClassLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Empty(document.Diagnostics.ToArray());
         string[] rows = scene!.ToText(CellCharset.Unicode).Split('\n');
         Assert.Matches("^┌─+ A ─+┐$", rows[0]);
@@ -252,7 +252,7 @@ public sealed class ClassNamespaceIdentityTests {
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
-    internal static PixelGraph Graph(MermaidDocument document, bool modern, int maximum) => Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(modern) with { MaxNodes = maximum }));
+    internal static PixelGraph Graph(MermaidDocument document, bool modern, int maximum) => Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(modern) with { MaxNodes = maximum }));
     private static PixelScene Scene(MermaidDocument document, bool modern) => Assert.IsType<PixelScene>(OrNull.Arrange(document, Options(modern)));
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
     private static int Index(PixelGraph graph, string label) => Enumerable.Range(0, graph.Boxes.Count).Single(index => graph.Boxes[index].IsCluster && graph.Boxes[index].Label == label);

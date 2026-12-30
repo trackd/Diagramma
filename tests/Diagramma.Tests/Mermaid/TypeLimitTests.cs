@@ -94,11 +94,11 @@ public sealed class TypeLimitTests {
     [InlineData((int)GraphEngine.Swimlane, 2_000, 2_000)]
     public void ErAndRequirementCaps_FollowTheEngine(int asked, int nodes, int edges) {
         var engine = (GraphEngine)asked;
-        Assert.Equal((nodes, edges), EntityLowering.Caps(true, engine));
-        Assert.Equal((nodes, edges), RequirementLowering.Caps(true, engine));
-        Assert.Equal((2_000, 2_000), EntityLowering.Caps(false, engine));
-        Assert.Equal((2_000, 2_000), RequirementLowering.Caps(false, engine));
-        Assert.Equal(engine is GraphEngine.TidyTree or GraphEngine.Swimlane ? 10_000 : 2_000, ArchitectureLowering.Caps(engine));
+        Assert.Equal((nodes, edges), EntityLayout.Caps(true, engine));
+        Assert.Equal((nodes, edges), RequirementLayout.Caps(true, engine));
+        Assert.Equal((2_000, 2_000), EntityLayout.Caps(false, engine));
+        Assert.Equal((2_000, 2_000), RequirementLayout.Caps(false, engine));
+        Assert.Equal(engine is GraphEngine.TidyTree or GraphEngine.Swimlane ? 10_000 : 2_000, ArchitectureLayout.Caps(engine));
     }
 
     [Fact]

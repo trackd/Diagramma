@@ -37,7 +37,7 @@ internal struct KanbanItemData {
 
 internal struct KanbanMetadataData {
     public SourceSpan Key;
-    /// <summary>Trimmed, without single quotes (double quotes are kept; lowering decodes).</summary>
+    /// <summary>Trimmed, without single quotes (double quotes are kept; layout decodes).</summary>
     public SourceSpan Value;
     public KanbanMetadataKind Kind;
 }

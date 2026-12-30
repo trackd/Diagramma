@@ -30,27 +30,27 @@ internal interface IDiagramParser {
 }
 
 /// <summary>Builds a <see cref="TextScene"/> from a document a built-in parser produced. Implemented explicitly by every built-in <see cref="IDiagramParser"/>.</summary>
-internal interface ISceneLowering {
+internal interface ITextLayout {
     /// <summary>
-    /// Lowers at <paramref name="width"/> columns, with the dates and numbers a reader sees written in <paramref name="culture"/>;
+    /// Arranges at <paramref name="width"/> columns, with the dates and numbers a reader sees written in <paramref name="culture"/>;
     /// null keeps the type's Mermaid 13 forms (<see cref="Text.DisplayCulture.OrInvariant"/>). <paramref name="now"/> is the time
     /// the drawing reads as now (a Gantt chart's today marker and the date parts its format leaves out); null reads the local clock.
     /// </summary>
-    bool Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene);
+    bool Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene);
 }
 
 /// <summary>
-/// A cell lowering that draws the front matter title itself, where Mermaid 13's text output puts it, instead of the caption the scene
+/// A cell layout that draws the front matter title itself, where Mermaid 13's text output puts it, instead of the caption the scene
 /// parser adds above every other drawing.
 /// </summary>
-internal interface ICaptionedSceneLowering {
-    /// <inheritdoc cref="ISceneLowering.Lower(MermaidDocument, int, CultureInfo?, DateTime?, out TextScene?)"/>
-    bool Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene);
+internal interface ICaptionedTextLayout {
+    /// <inheritdoc cref="ITextLayout.Arrange(MermaidDocument, int, CultureInfo?, DateTime?, out TextScene?)"/>
+    bool Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene);
 }
 
 /// <summary>Arranges a document in pixels. Implemented explicitly by the built-in parsers whose type has a pixel layout.</summary>
-internal interface IPixelLowering {
-    bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size);
+internal interface IPixelLayout {
+    bool Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size);
 }
 
 /// <summary>The diagram parsers a <see cref="MermaidParserContext"/> dispatches to, in registration order.</summary>

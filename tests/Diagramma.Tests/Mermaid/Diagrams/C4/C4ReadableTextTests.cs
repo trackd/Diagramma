@@ -26,7 +26,7 @@ public sealed class C4ReadableTextTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("C4Context\n" + macro + "(a,\"Target\")");
         string? title = null;
-        var graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
+        var graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, title);
@@ -90,7 +90,7 @@ public sealed class C4ReadableTextTests {
     public void LabelOfALoop_StandsClearOfTheLoop() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("C4Component\nContainerDb(a, \"Cache\", \"Stock\")\nSystem_Ext(b, \"Queue\", \"Queue\")\nRel_U(b, a, \"Reads\", \"Mail\")\nRelIndex(5, a, a, \"Web\")");
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         // The curve ends 14 px below the line between the elements.
         float line = Assert.Single(scene.Labels, label => label.Value == "Reads").Y + 8;
         Assert.InRange(Assert.Single(scene.Labels, label => label.Value == "Web").Y - line, 24, 40);

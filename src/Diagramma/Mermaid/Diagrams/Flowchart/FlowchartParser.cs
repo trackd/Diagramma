@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 
 /// <summary>Pipeline entry for <c>graph</c>, <c>flowchart</c> and <c>swimlane</c> (or <c>swimlane-beta</c>) diagrams, which are written the same way.</summary>
-internal sealed class FlowchartParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class FlowchartParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static FlowchartParser Instance { get; } = new();
 
     private FlowchartParser() { }
@@ -60,10 +60,10 @@ internal sealed class FlowchartParser : IDiagramParser, IConfiguredDiagram, ISce
         CallbackWarnings.Report(document, CallbackWarnings.Flowchart);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => FlowchartLowering.Lower(document, width, culture, now, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => FlowchartTextLayout.Arrange(document, width, culture, now, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        FlowchartPixelLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        FlowchartPixelLayout.Arrange(document, options, caption, out scene, out size);
 }
 
 /// <summary>Open-subgraph stack entry, kept as a side table so it is pooled with the document.</summary>

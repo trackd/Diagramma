@@ -101,7 +101,7 @@ public sealed class C4RouterTests {
         string? title = null;
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, MaxNodes = 10_000, MaxEdges = 10_000 };
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, options, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, options, ref title));
         TimeSpan elapsed = watch.Elapsed;
         AssertRoutesClear(graph);
         AssertLabelsApart(graph);
@@ -200,6 +200,6 @@ public sealed class C4RouterTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
+        return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
     }
 }

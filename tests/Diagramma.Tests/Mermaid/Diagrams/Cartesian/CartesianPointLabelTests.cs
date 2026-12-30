@@ -87,7 +87,7 @@ public sealed class CartesianPointLabelTests {
         const string source = "xychart\nx-axis [A,B,C,D,E]\ny-axis 0 --> 600\nline [540 \"PaLM\",65 \"LLaMA-65B\",34 \"Llama 2 34B\",7 \"Mistral 7B\",3.8 \"Phi-3-mini\"]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, null, out var builder, out System.Numerics.Vector2 size));
         Assert.Empty(document.Diagnostics.ToArray());

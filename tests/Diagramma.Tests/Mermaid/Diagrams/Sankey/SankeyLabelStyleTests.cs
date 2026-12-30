@@ -13,7 +13,7 @@ public sealed class SankeyLabelStyleTests {
         // Right is where the label ends, against the drawing's width.
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("---\nconfig:\n  sankey:\n    showValues: false\n" + style + "---\n" + Flows);
-        Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
+        Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var found = builder.Labels.Single(label => label.Value == name);
         return (found.Left, size.X - (found.Left + found.Width));
@@ -160,7 +160,7 @@ public sealed class SankeyLabelStyleTests {
         const string source = "sankey\nAveryveryverylongwordwithoutanyplacetobreakitanywhere 0,Cache,76\nAveryveryverylongwordwithoutanyplacetobreakitanywhere 0,Billing,71\nBilling,Averyveryverylongwordwithoutanyplacetobreakitanywhere,104\nAveryveryverylongwordwithoutanyplacetobreakitanywhere,Cache,19\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(SankeyLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var builder, out var size));
+        Assert.True(SankeyLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var builder, out var size));
         Assert.All(builder.Labels, label => Assert.True(label.Left >= 0 && label.Left + label.Width <= size.X, $"{label.Value} at {label.Left}"));
     }
 }

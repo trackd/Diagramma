@@ -17,7 +17,7 @@ internal static class IshikawaOutline {
         internal readonly List<Cause> Causes = [];
     }
 
-    internal static bool Lower(MermaidDocument document, string? caption, out TextScene? scene) {
+    internal static bool Arrange(MermaidDocument document, string? caption, out TextScene? scene) {
         scene = null;
         if (document.HasErrors)
             return false;
@@ -32,7 +32,7 @@ internal static class IshikawaOutline {
             if (causes.Count > MermaidLimits.MaxNodes)
                 return document.Fail(document.Row(row).Span, DiagnosticCode.TooManyNodes, Cap.Nodes(MermaidLimits.MaxNodes, "causes", host: false));
             SourceSpan span = document.Row(row).Span;
-            ReadOnlySpan<char> written = IshikawaLowering.WithoutDirectives(new IshikawaNode(new SyntaxNode(document, row)).Text).Trim();
+            ReadOnlySpan<char> written = IshikawaLayout.WithoutDirectives(new IshikawaNode(new SyntaxNode(document, row)).Text).Trim();
             string text = LineLabel.Read(document, written, span, markdown);
             if (!ValidDiagramLabel(text))
                 return document.Fail(span, DiagnosticCode.InvalidLabelText);
@@ -55,7 +55,7 @@ internal static class IshikawaOutline {
         if (emphasised)
             TextDrops.Warn(document, emphasis, "support for some inline label styles");
         string ascii = Draw(effect, title, ascii: true).Write();
-        return Draw(effect, title, ascii: false).Lower(document, ascii, out scene);
+        return Draw(effect, title, ascii: false).Arrange(document, ascii, out scene);
     }
 
     /// <summary>The outline in one charset, with the title centred over it.</summary>

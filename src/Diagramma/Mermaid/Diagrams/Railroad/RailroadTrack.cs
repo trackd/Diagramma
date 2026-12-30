@@ -52,7 +52,7 @@ internal static class RailroadTrack {
         internal double Height => Baseline + Definition.Down + RuleRoom;
     }
 
-    internal static bool Lower(MermaidDocument document, out TextScene? scene) {
+    internal static bool Arrange(MermaidDocument document, out TextScene? scene) {
         scene = null;
         if (document.HasErrors)
             return false;
@@ -80,7 +80,7 @@ internal static class RailroadTrack {
         // line that takes it past the limit.
         if (Draw(rules, ascii: true)?.Write() is not { } ascii || Draw(rules, ascii: false) is not { } sketch)
             return document.Fail(default, DiagnosticCode.DrawingTooLarge);
-        return sketch.Lower(document, ascii, out scene);
+        return sketch.Arrange(document, ascii, out scene);
 
         Laid? Choice(SyntaxChildren<RailroadAlternative> alternatives) {
             Layout.WorkWatch.Check();
@@ -112,13 +112,13 @@ internal static class RailroadTrack {
                 return null;
             }
             if (element.Lookahead != RailroadLookahead.None)
-                return Leaf(Kind.Special, RailroadLowering.Lookahead(document, element, raw, markdown));
+                return Leaf(Kind.Special, RailroadLayout.Lookahead(document, element, raw, markdown));
             Laid? inner;
             if (element.Kind == RailroadElementKind.Group) {
                 inner = Choice(element.Alternatives);
             }
             else {
-                string text = RailroadLowering.Text(document, element, raw, markdown);
+                string text = RailroadLayout.Text(document, element, raw, markdown);
                 inner = element.Kind switch {
                     RailroadElementKind.Special => Leaf(Kind.Special, "? " + text + " ?"),
                     RailroadElementKind.NonTerminal => Leaf(Kind.NonTerminal, text),

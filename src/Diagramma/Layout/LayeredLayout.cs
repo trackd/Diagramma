@@ -156,7 +156,7 @@ internal static class LayeredLayout {
         bool sourcesFirst = false) {
         reversed[..connections.Length].Clear();
         int size = (nodeCount * (sourcesFirst ? 5 : 4)) + 1 + connections.Length;
-        // Connections are two ints each. The pool keeps one array of a type and size for each thread, and the lowerings hold theirs
+        // Connections are two ints each. The pool keeps one array of a type and size for each thread, and the layouts hold theirs
         // of int while they lay out.
         GraphConnection[] rented = ArrayPool<GraphConnection>.Shared.Rent((size + 1) / 2);
         try {

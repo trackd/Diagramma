@@ -22,7 +22,7 @@ public sealed class ClassDenseCaptionTests {
         string source = "classDiagram\ndirection " + direction + "\n" + (nested ? "namespace Outer { " + group + " }" : group) + "\n" + edges;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var captions = builder.Labels.Where(label => label.Value is title or "Application" or "Services").ToArray();
@@ -56,7 +56,7 @@ public sealed class ClassDenseCaptionTests {
         const string source = "classDiagram\ndirection BT\n" + group + "\nA --> X\nB --> Y\nC --> Z";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var caption = Assert.Single(builder.Labels, label => label.Value == "Core");

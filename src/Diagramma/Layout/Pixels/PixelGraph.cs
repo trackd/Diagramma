@@ -6,7 +6,7 @@ using Diagramma.Mermaid.Diagrams.Flowchart;
 namespace Diagramma.Layout.Pixels;
 
 /// <summary>
-/// Arranges the nodes, edges and notes a cell lowering hands to <see cref="GraphLayout"/> in pixels instead:
+/// Arranges the nodes, edges and notes a cell layout hands to <see cref="GraphLayout"/> in pixels instead:
 /// <see cref="LayeredGraph"/> places them, then they are recorded as drawing commands. State, class, entity, requirement,
 /// mindmap and C4 diagrams use it; flowcharts have their own path because they read more from the tree.
 /// </summary>
@@ -59,7 +59,7 @@ internal sealed partial class PixelGraph {
 
     /// <summary>A node, cluster or note; its index is its item in <see cref="Graph"/>.</summary>
     internal sealed class Box : IDrawnBox {
-        /// <summary>What the lowering says of it; a note has a node of its own.</summary>
+        /// <summary>What the layout says of it; a note has a node of its own.</summary>
         internal required GraphLayout.Node Node { private get; init; }
         internal SourceSpan? SourceSpan => Node.SourceSpan;
         internal string Id => Node.Id;

@@ -143,7 +143,7 @@ public sealed class ClassSyntaxTests {
         ClassRelation relation = All<ClassRelation>(document).Single();
         Assert.Equal(op, Text(document, relation.OperatorSpan));
         Assert.True(relation.IsTwoWay || relation.FromEnd == ClassRelationEnd.Lollipop || relation.ToEnd == ClassRelationEnd.Lollipop);
-        Assert.True(ClassLowering.Lower(document, 80, out TextScene? scene));
+        Assert.True(ClassLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Empty(Codes(document));
         // A lollipop's interface is its name alone, its circle at the end of the line (diagram-class's ascii/edges.ts).
         if (op.Contains("()", StringComparison.Ordinal))
@@ -166,7 +166,7 @@ public sealed class ClassSyntaxTests {
         using MermaidDocument document = Parse("classDiagram\n  " + line);
         Assert.Equal(valid, document.Diagnostics.Length == 0);
         if (valid)
-            Assert.True(ClassLowering.Lower(document, 80, out _));
+            Assert.True(ClassLayout.Arrange(document, 80, out _));
     }
 
     // Each end as mermaid13 reads the line (its prepared class layout's startMarker and endMarker), and the names it mentions: a
@@ -208,7 +208,7 @@ public sealed class ClassSyntaxTests {
         Assert.Equal("first\n  second", S(notes[1].Text));
         Assert.Equal("note for B \"first\n  second\"", S(notes[1].Node.Text));
         Assert.False(notes[2].HasTarget);
-        Assert.True(ClassLowering.Lower(document, 80, out _));
+        Assert.True(ClassLayout.Arrange(document, 80, out _));
         Assert.Empty(Codes(document));
         string cells = Render(source).ToText();
         Assert.Contains("second", cells);
@@ -255,7 +255,7 @@ public sealed class ClassSyntaxTests {
     public void Interactions_AreKeptAndReportedAsInfo() {
         using MermaidDocument document = Parse("classDiagram\nA --> B\nclick A href \"https://example.com\"\ncallback B \"fn\"\nlink A \"x\"");
         Assert.Equal([(ClickAction.Link, "https://example.com"), (ClickAction.Callback, "fn"), (ClickAction.Link, "x")], All<Click>(document).Select(item => (item.Action, S(item.Value))));
-        Assert.True(ClassLowering.Lower(document, 80, out _));
+        Assert.True(ClassLayout.Arrange(document, 80, out _));
         Diagnostic[] diagnostics = document.Diagnostics.ToArray();
         Assert.Equal(DiagnosticCode.CallbackIgnored, Assert.Single(diagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Warning).Code);
         Assert.All(diagnostics.Where(diagnostic => diagnostic.Severity != DiagnosticSeverity.Warning), diagnostic => Assert.Equal((DiagnosticSeverity.Info, DiagnosticCode.NotRendered), (diagnostic.Severity, diagnostic.Code)));
@@ -366,13 +366,13 @@ public sealed class ClassSyntaxTests {
     public void LoweringLimits_MembersAndNotes() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("classDiagram\nclass A {\n" + string.Join('\n', Enumerable.Range(0, 129).Select(i => $"+m{i}")) + "\n}");
-        Assert.False(ClassLowering.Lower(document, 240, out _));
+        Assert.False(ClassLayout.Arrange(document, 240, out _));
         Assert.Equal([DiagnosticCode.TooManyStatements], Codes(document));
-        document = context.Parse("classDiagram\nA --> B\n" + string.Join('\n', Enumerable.Range(0, ClassLowering.MaxNotes + 1).Select(i => $"note for A \"n{i}\"")));
-        Assert.False(ClassLowering.Lower(document, 240, out _));
+        document = context.Parse("classDiagram\nA --> B\n" + string.Join('\n', Enumerable.Range(0, ClassLayout.MaxNotes + 1).Select(i => $"note for A \"n{i}\"")));
+        Assert.False(ClassLayout.Arrange(document, 240, out _));
         Assert.Equal([DiagnosticCode.TooManyStatements], Codes(document));
-        document = context.Parse("classDiagram\nA --> B\nnote for A \"start\n" + string.Join('\n', Enumerable.Repeat(new string('m', 60), (ClassLowering.MaxNoteLength / 60) + 1)) + "\"");
-        Assert.False(ClassLowering.Lower(document, 240, out _));
+        document = context.Parse("classDiagram\nA --> B\nnote for A \"start\n" + string.Join('\n', Enumerable.Repeat(new string('m', 60), (ClassLayout.MaxNoteLength / 60) + 1)) + "\"");
+        Assert.False(ClassLayout.Arrange(document, 240, out _));
         Assert.Equal([DiagnosticCode.LabelTooLong], Codes(document));
     }
 

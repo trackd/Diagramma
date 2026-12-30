@@ -127,7 +127,7 @@ public sealed class LayoutEngineTests {
         string source = $"---\nconfig:\n  {config}\n---\nc4-beta\nlegend off\nperson a \"A\"\n";
         using MermaidDocument drawn = Arranged(source, out PixelScene? scene), text = SceneParser.Parse(source);
         Assert.NotNull(scene);
-        Assert.True(SceneParser.TryLower(text, 80, null, null, out _));
+        Assert.True(SceneParser.TryArrange(text, 80, null, null, out _));
         foreach (MermaidDocument document in (MermaidDocument[])[drawn, text]) {
             Diagnostic[] warnings = [.. document.Diagnostics.ToArray().Where(d => d.Severity == DiagnosticSeverity.Warning)];
             if (name is null) {
@@ -190,7 +190,7 @@ public sealed class LayoutEngineTests {
     [InlineData("architecture-beta\n  service a[A]", "grid", "Text output lays out with the built-in compass engine; layout \"grid\" is not used.")]
     public void TextOutput_LaysOutWithItsOwnEngine_AndSaysSo(string body, string name, string message) {
         using MermaidDocument document = SceneParser.Parse($"---\nconfig:\n  layout: {name}\n---\n{body}\n");
-        Assert.True(SceneParser.TryLower(document, 80, null, null, out TextScene? scene));
+        Assert.True(SceneParser.TryArrange(document, 80, null, null, out TextScene? scene));
         Assert.NotNull(scene);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), d => d.Code is DiagnosticCode.ElkNotInstalled or DiagnosticCode.LayoutUnknown);
         Diagnostic warning = Assert.Single(document.Diagnostics.ToArray(), d => d.Code == DiagnosticCode.AsciiDropped);
@@ -205,7 +205,7 @@ public sealed class LayoutEngineTests {
     [InlineData("architecture-beta\n  service a[A]", "compass")]
     public void TextOutput_OwnEngine_DoesNotWarn(string body, string name) {
         using MermaidDocument document = SceneParser.Parse($"---\nconfig:\n  layout: {name}\n---\n{body}\n");
-        Assert.True(SceneParser.TryLower(document, 80, null, null, out TextScene? scene));
+        Assert.True(SceneParser.TryArrange(document, 80, null, null, out TextScene? scene));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), d => d.Code == DiagnosticCode.AsciiDropped);
     }
 
@@ -219,8 +219,8 @@ public sealed class LayoutEngineTests {
         // peer is not used (mermaid-base/src/ascii.ts): the cells match the drawing without the key.
         using MermaidDocument plain = SceneParser.Parse(body + "\n");
         using MermaidDocument named = SceneParser.Parse($"---\nconfig:\n  layout: {name}\n---\n{body}\n");
-        Assert.True(SceneParser.TryLower(plain, 80, null, null, out TextScene? expected));
-        Assert.True(SceneParser.TryLower(named, 80, null, null, out TextScene? actual));
+        Assert.True(SceneParser.TryArrange(plain, 80, null, null, out TextScene? expected));
+        Assert.True(SceneParser.TryArrange(named, 80, null, null, out TextScene? actual));
         Assert.Equal(expected!.ToText(), actual!.ToText());
         Diagnostic warning = Assert.Single(named.Diagnostics.ToArray(), d => d.Severity == DiagnosticSeverity.Warning);
         Assert.Equal(DiagnosticCode.AsciiDropped, warning.Code);

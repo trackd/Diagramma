@@ -36,7 +36,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     private static PixelGraph Drawn(string source) {
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
         graph.Draw(new PixelSceneBuilder(), null, keep: true);
         return graph;
     }
@@ -111,7 +111,7 @@ public sealed class C4BetaBoundaryLayoutTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         var group = graph.Graph.Items[0];
         var child = graph.Graph.Items[1];
         Assert.Equal(margin, child.Left - group.Left, 3);
@@ -151,7 +151,7 @@ public sealed class C4BetaBoundaryLayoutTests {
     public void LightTheme_HasMermaid13sColours(string kind, int text, int border) {
         using var context = new MermaidParserContext();
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(context.Parse($"c4-beta deployment\n{kind} a \"A\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(context.Parse($"c4-beta deployment\n{kind} a \"A\""), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref title));
         PixelGraph.Box box = Assert.Single(graph.Boxes);
         Assert.Equal((text, border), (box.Color, box.Stroke));
     }

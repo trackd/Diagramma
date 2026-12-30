@@ -29,7 +29,7 @@ public sealed class ClassCardinalityTests {
             Assert.Equal(authored.Length, relation.FromCardinalitySpan.Length);
         }
         foreach (bool modern in new[] { false, true }) {
-            Assert.True(ClassLowering.Lower(document, Options(modern), null, out var builder, out var size));
+            Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out var size));
             var scene = builder.Build(size.X, size.Y);
             Assert.Equal(2, scene.Parts.Count(part => part.Kind == ScenePartKind.Node));
             Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Edge);
@@ -54,7 +54,7 @@ public sealed class ClassCardinalityTests {
     public void EndpointStyles_FollowTheirAuthoredClassThroughMarkerAndRankingReversal(string arrow) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(arrow, "<b>from</b>", "<i>to</i>"));
-        var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(true)));
+        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(true)));
         var line = Assert.Single(graph.Lines);
         bool fromFirst = graph.Boxes[graph.Graph.Edges[0].From].Label == "A";
         Assert.Equal(fromFirst ? "from" : "to", line.StartText);
@@ -83,7 +83,7 @@ public sealed class ClassCardinalityTests {
             Assert.Equal(authored, document.Text(error.Span).ToString());
             Assert.Equal(source.IndexOf(authored, StringComparison.Ordinal), error.Span.Start);
         }
-        Assert.True(ClassLowering.Lower(document, Options(true) with { MaxLabelLength = 5 }, null, out var builder, out _));
+        Assert.True(ClassLayout.Arrange(document, Options(true) with { MaxLabelLength = 5 }, null, out var builder, out _));
         Assert.Contains(builder.Labels, label => label.Value == "AB");
         Assert.Contains(builder.Labels, label => label.Value == "CD");
         Assert.Single(document.Diagnostics.ToArray());
@@ -113,7 +113,7 @@ public sealed class ClassCardinalityTests {
     public void MultilineEndpoints_StayInsideTheCanvasAndOutsideClassBoxes(string direction, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\ndirection " + direction + "\nA \"one<br/>or more\" --> \"zero<br/>or one\" B");
-        var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, Options(modern)));
+        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, Options(modern)));
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var scene = builder.Build(size.X, size.Y);
@@ -149,7 +149,7 @@ public sealed class ClassCardinalityTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("-->", authored, "1"));
         var options = Options(modern) with { WrapWidth = 100 };
-        Assert.True(ClassLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(ClassLayout.Arrange(document, options, null, out var builder, out var size));
         var rows = builder.Labels.Where(label => label.Value is not ("A" or "B" or "1")).ToArray();
         Assert.True(rows.Length > 2);
         Assert.Equal(authored, string.Concat(rows.Select(label => label.Value)));
@@ -179,7 +179,7 @@ public sealed class ClassCardinalityTests {
     public void OrdinaryCardinalities_KeepThePlainDrawingPath() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("-->", "1..*", "0..1"));
-        var graph = Assert.IsType<PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions()));
+        var graph = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions()));
         Assert.Single(graph.Lines);
         Assert.Null(graph.TerminalLabels(0).Start);
         Assert.Null(graph.TerminalLabels(0).End);
@@ -191,7 +191,7 @@ public sealed class ClassCardinalityTests {
     public void StyledEntityBreaks_PreservePhysicalLinesAndEveryRunDecoration(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("-->", "<b>AB&#10;CD</b>", "<i>zero<br/>one</i>"));
-        Assert.True(ClassLowering.Lower(document, Options(modern), null, out var builder, out _));
+        Assert.True(ClassLayout.Arrange(document, Options(modern), null, out var builder, out _));
         foreach (string value in new[] { "AB", "CD" })
             Assert.True((Assert.Single(builder.Labels, label => label.Value == value).Decoration & LabelDecoration.Bold) != 0);
         foreach (string value in new[] { "zero", "one" })
@@ -204,7 +204,7 @@ public sealed class ClassCardinalityTests {
         const string source = "classDiagram\nclass A[\"`**Name**`\"] {\ncount$\n}\nA \"<i>from</i>\" --> \"<b>to</b>\" B : <b>link</b>";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(ClassLowering.Lower(document, Options(true), null, out var builder, out _));
+        Assert.True(ClassLayout.Arrange(document, Options(true), null, out var builder, out _));
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "Name").Decoration & LabelDecoration.Bold) != 0);
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "count").Decoration & LabelDecoration.Underline) != 0);
         Assert.True((Assert.Single(builder.Labels, label => label.Value == "from").Decoration & LabelDecoration.Italic) != 0);
@@ -220,7 +220,7 @@ public sealed class ClassCardinalityTests {
     public void CellCardinality_IsAnyText(string authored, string expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("-->", authored, "1"));
-        Assert.True(ClassLowering.Lower(document, 80, out TextScene? scene));
+        Assert.True(ClassLayout.Arrange(document, 80, out TextScene? scene));
         Assert.Contains(expected, scene!.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Assert.Empty(document.Diagnostics.ToArray());
     }

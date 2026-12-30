@@ -2,7 +2,7 @@ using Diagramma.Layout;
 using System.Globalization;
 namespace Diagramma.Tests.Mermaid;
 
-/// <summary>Renderer limits are lowering diagnostics: the tree accepts the source, and only rendering reports a 3xx code.</summary>
+/// <summary>Renderer limits are layout diagnostics: the tree accepts the source, and only rendering reports a 3xx code.</summary>
 public sealed class RenderLimitTests {
     private static DiagnosticCode[] Codes(MermaidDocument document) => [.. document.Diagnostics.ToArray().Select(diagnostic => diagnostic.Code)];
 

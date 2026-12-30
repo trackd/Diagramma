@@ -125,21 +125,21 @@ public sealed class ArchitectureSyntaxTests {
     [Theory]
     [InlineData("architecture-beta\nservice a\na:R --> L:missing", DiagnosticCode.InvalidEdge)]
     [InlineData("architecture-beta\ngroup g\nservice a\ng:R --> L:a", DiagnosticCode.InvalidEdge)]
-    public void Lowering_ReportsRendererLimits(string source, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, ArchitectureParser.Instance);
         Assert.Equal(code == DiagnosticCode.InvalidEdge, document.HasErrors);
-        Assert.False(ArchitectureLowering.Lower(document, 80, out _));
+        Assert.False(ArchitectureLayout.Arrange(document, 80, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 
     [Fact]
-    public void Lowering_LimitsGroupDepthToTheSharedLimit() {
+    public void Layout_LimitsGroupDepthToTheSharedLimit() {
         const int Depth = MermaidLimits.MaxDepth + 1;
         string source = "architecture-beta\n" + string.Concat(Enumerable.Range(0, Depth).Select(i => $"group g{i}" + (i > 0 ? $" in g{i - 1}" : "") + "\n")) + $"service s in g{Depth - 1}";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, ArchitectureParser.Instance);
-        Assert.False(ArchitectureLowering.Lower(document, 240, out _));
+        Assert.False(ArchitectureLayout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.NestingTooDeep, Assert.Single(Codes(document)));
     }
 

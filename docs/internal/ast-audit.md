@@ -47,7 +47,7 @@ The default pipeline now registers ZenUML. Its pooled typed syntax keeps origina
 source spans, canonical participant identity, effective declarations, implicit
 callers, creation ownership and nested statements/sections. An independent
 498-source current-v13 corpus covers clean, warning and 184 malformed inputs. Pixel
-lowering consumes that model directly and retains original logical endpoints,
+layout consumes that model directly and retains original logical endpoints,
 source metadata and authored names after parser reuse. Measured headers, group
 captions, frames, comments and references accompany straight ordinary messages.
 Spacing, mirrored headers, sequence numbers and responsive SVG configuration are
@@ -973,7 +973,7 @@ and compound headers without a clear placement remain separate constraint cases.
 
 ## Class inherited font context follow-through — 2026-12-11
 
-Class pixel lowering now resolves the source theme-variable/root font family and
+Class pixel layout now resolves the source theme-variable/root font family and
 theme font size through the host font context, once per arrangement. Explicit
 theme-variable family wins over root family; host answers are fresh on each render,
 and prior scenes retain their faces. Builtin families, missing-family diagnostics,
@@ -1247,22 +1247,22 @@ The 33 upstream bundled `diagram-*.mjs` renderer modules in
 separately, C4's variants as one, and railroad grammar variants as one.
 ZenUML is an external plugin and is outside this count.
 ZenUML syntax, model and pixel-rendering support are queued separately;
-new cell lowerings and cell-parity work are deferred.
+new cell layouts and cell-parity work are deferred.
 
 **33 of 33 historical modules** have a registered Diagramma parser and pixel
-lowering. This is
+layout. This is
 entry-point coverage, not the percentage of Mermaid syntax, features, behavior
 or visuals implemented. Agentflow now has an initial pixel subset; it remains
 partial. Eventmodeling's feature audit is reconciled with explicit exceptions;
 the other types remain partial. No type is claimed fully compliant.
 The historical pipeline listed 32 parser classes; `FlowchartParser`
-also claims swimlanes, and each parser's `IPixelLowering` / `ISceneLowering`
+also claims swimlanes, and each parser's `IPixelLayout` / `ITextLayout`
 interfaces identify the drawing paths. `SceneParser` dispatches these paths.
 The comparison corpus provides representative examples, not exhaustive tests.
 
 Latest published v13.0.0-beta.5 has **34 bundled modules**. Its new JSON module
 also owns `json-beta`, `yaml` and `yaml-beta`. Diagramma now registers a partial
-JSON/YAML parser and pixel lowering. YAML supports core collections/scalars,
+JSON/YAML parser and pixel layout. YAML supports core collections/scalars,
 anchors, reference cycles, literal/folded block strings and the flow/key grammar
 recorded in the current checkpoint below. Explicit scope exclusions and general
 presentation contexts remain open. The historical 33-module inventory excludes this family.
@@ -1382,7 +1382,7 @@ change to the historical 33-module conformance denominator.
 | wardley | Wardley | Partial | No |
 | xychart | Cartesian | Partial | Yes |
 
-The cell column means a lowering exists, not that every source or width
+The cell column means a layout exists, not that every source or width
 succeeds. The nine pixel-only modules cannot currently use `LayoutMode.Cells`.
 Among the 23 with cell paths, swimlanes use the flowchart approximation and
 other feature and width restrictions still apply.
@@ -1529,7 +1529,7 @@ starting points:
   retain the previously documented YAML compatibility exception.
   A 29-case render-warning corpus covers visible label HTML/math/icon limitations
   across nodes, edges, expanded/collapsed flows, markup modes, code and entities.
-  `MathNotRendered` and `IconNotRendered` are lowering warnings (a tag outside
+  `MathNotRendered` and `IconNotRendered` are layout warnings (a tag outside
   the drawn subset is shown as written, with one `HtmlNotRendered` per render,
   as in Mermaid 13.0.0),
   with raw label ranges and related locations. Hidden member labels, tooltips
@@ -2224,7 +2224,7 @@ Repeated failures on the same retained State document no longer append the
 same error for an unchanged severity/code/source-span triple. Different source
 locations and different codes remain distinct, successful retries retain the
 earlier errors, and reparsing starts a new diagnostic lifetime. This is scoped
-to State lowering failures; parser diagnostics and other warning paths retain
+to State layout failures; parser diagnostics and other warning paths retain
 their existing behavior.
 
 Four matched failure workloads each retain one error after 1,000 rejected
@@ -2272,7 +2272,7 @@ pixels now draw wrapped labels/notes above 512 characters, more than 32 class
 definitions, more than 64 styled targets and more than eight assigned classes.
 Cells retain the older limits. Twelve matched Release workloads, including
 wrapped/described/styled State content, retain their allocation costs and
-byte-identical SVGs. No new per-node or lowering fields store the budgets;
+byte-identical SVGs. No new per-node or layout fields store the budgets;
 joined-label builders avoid reserving beyond the supplied text budget. Four
 fresh examples render in v12.4.1, v13.0.0-beta.5 and Diagramma.
 
@@ -2332,9 +2332,9 @@ rather than claiming complete applicability coverage from this bounded sample.
 
 ### Graph compartment allocations (2026-12-09)
 
-The shared lowering node also initializes its wrapped cell-line list only on
+The shared layout node also initializes its wrapped cell-line list only on
 first cell use. Pixel nodes no longer allocate this unused list. Twelve matched
-Release workloads save 32 B per lowering node: 64–384 B/layout in the affected
+Release workloads save 32 B per layout node: 64–384 B/layout in the affected
 samples, with the separate Flowchart control unchanged. Reused-document and
 reparse-plus-layout samples agree; all twelve SVG pairs and 2,268 broad-corpus
 pixel/cell output files remain byte-identical. Cell wrapping still initializes
@@ -2470,7 +2470,7 @@ keeps its synthetic `/` root; Venn uses the same blank-canvas path as zero-sized
 sets. Other formats draw no synthetic nodes or relationships. Empty styles,
 renderer budgets, malformed content and shared metadata still pass through
 normal validation; there is no generic fallback for failed drawing. Shared
-cell lowerings keep their existing empty-diagram diagnostics. Class's distinct
+cell layouts keep their existing empty-diagram diagnostics. Class's distinct
 bare-header/reference grammar behavior remains a separate investigation.
 
 TreeView now displays a local title in the modern appearance, including with
@@ -2487,7 +2487,7 @@ for all parsers.
 ### State descriptions (2026-12-09)
 
 Latest v12.4.1 and v13.0.0-beta.5 agree that repeated State descriptions and
-quoted aliases accumulate in authored order. Pixel lowering now retains all
+quoted aliases accumulate in authored order. Pixel layout now retains all
 lines, with the first authored label as a header and later labels in a divided
 body. A multiline first label stays wholly above the divider. Described members
 retain composite containment, transition endpoints and hit targets. Labels take
@@ -2606,7 +2606,7 @@ beyond the old 512-character cap and style sets beyond the old 32 definitions,
 64 targets and eight assigned classes. Hosts can set `MaxLabelLength` (default
 16,384 UTF-16 code units) and `MaxStyleEntries` (default 4,096 entries in each
 style table or class list). Both must be positive. These options deliberately
-apply only to the shared flow-family pixel lowering; other lowerings, metadata,
+apply only to the shared flow-family pixel layout; other layouts, metadata,
 identifier checks and cells retain their existing limits.
 
 Over-budget text reports renderer `TextTooLong`; styles report
@@ -3525,13 +3525,13 @@ Flowchart pixel edges follow Mermaid 13's default `rounded` curve: `LayeredGraph
 
 ### Journey (`journey.jison`)
 - Pixel actor legends and palette/`actorN` slots use case-sensitive UTF-16 ordinal name order; task dots retain authored mention order. Visible section bands and their fill/text slots follow contiguous task runs with equal section names, so empty headings consume no slots and adjacent repeats share one band. Nonadjacent A/B/A runs remain distinct, and original section/task spans and children remain intact. `JourneyRunSemanticsTests` covers these rules, source nodes and SVG/CPU output. Twelve fresh sources across both appearances and three widths retain expected text/bounds in all three engines; actor order and band checks pass in v12/v13/Diagramma. The checked v12 actor paints differ from v13/local authored-role precedence. This does not certify every escaped-name identity or theme context.
-- Pixel preparation validates directly from the source-backed task/section pass instead of allocating and discarding the cell node/edge model, synthesized IDs and score strings. `JourneyPixelPreparationTests` preserves invalid-value spans, no partial painted labels, empty-diagram/source-size errors and the existing 64-node section/task boundary. Cell lowering remains separate. Twenty protection cases pass before and after the change; all 24 matched SVGs remain byte-identical. Steady matched probes save 696–3,288 bytes per sampled arrangement; these are allocation measurements, not timing claims. The existing pixel source/node caps remain a separate limit-policy gap.
+- Pixel preparation validates directly from the source-backed task/section pass instead of allocating and discarding the cell node/edge model, synthesized IDs and score strings. `JourneyPixelPreparationTests` preserves invalid-value spans, no partial painted labels, empty-diagram/source-size errors and the existing 64-node section/task boundary. Cell layout remains separate. Twenty protection cases pass before and after the change; all 24 matched SVGs remain byte-identical. Steady matched probes save 696–3,288 bytes per sampled arrangement; these are allocation measurements, not timing claims. The existing pixel source/node caps remain a separate limit-policy gap.
 - Journey protects Mermaid entity tokens from hash-comment parsing and reads each actor from its existing source span before decoding, so escaped commas remain inside one actor name. Shared leading-entity handling also preserves Timeline labels. `JourneyEntityTests` covers original spans, ordinary comments, visible punctuation, SVG/CPU and warmed allocation-free parsing. Eight fresh sources across both appearances and three widths render in all three engines; local text and bounds pass throughout. The references have distinct HTML/hex/unknown-entity decoding quirks, retained in the comparison evidence rather than copied. Matched ordinary controls save 0–96 bytes per arrangement by avoiding decoded CSV splitting. Rare escaped-name identity/order and the public decoder's historical unknown-name policy remain separate.
 - Journey section fills for the five classic theme names now derive from effective `primaryColor` / `secondaryColor` and six hue turns, with explicit `fillTypeN` colors taking precedence. Node background roles do not seed them; host and source classic themes agree. Existing implicit modern/Redux/neo palette fallbacks remain separate, and automatic contrast remains readable unless text roles are authored. `JourneyDerivedColorsTests` covers all eight colors, overrides, SVG/CPU, host opt-out and resolver value spans. Thirteen fresh sources across two appearances and three widths retain all expected text/bounds in 234 renders; all checked v13/local fills agree. V12's renderer cycles its default section slots after seven, although its theme model defines eight; that version difference is retained. Typed slots add no palette arrays or generated keys; all 24 matched ordinary allocation controls are unchanged. Broader `seriesColorArray` / modern theme contexts remain open.
 - State now applies authored `nodeSpacing` and `rankSpacing` to its pixel graph, preserving the current host value for each omitted setting. `StateSpacingTests` measures sibling and connected-state gaps in four directions, nested containment and SVG/CPU, settings precedence, zero, invalid value spans, host/context reuse and warmed allocation-free cache reads. Forty-five cases and eleven fresh sources across six configurations provide bounded evidence; all 198 three-way renders retain their expected text and bounds. Both unconfigured local SVGs remain byte-identical. Matched allocation controls are unchanged; configured nonzero samples save 96–576 bytes from canonical setting keys, while explicit zero's changed routes add 400 bytes. This does not certify every State option, curve or markdown label.
 - State curve settings now select basis, linear, step or rounded drawing, with State scope above root scope and null falling through. Native v13's other non-step curved names use the existing basis approximation. `StateCurveTests` covers drawing controls, four-direction turns, source connections, SVG/CPU, scope/merge behavior, self loops, value diagnostics and warmed allocation-free cache reads. Fourteen fresh sources across six configurations render successfully in all three engines with expected text and bounds. Twenty ordinary allocation controls across seven shared graph families are unchanged; rounded paths add the segments they require. Notes, default direct connectors and cell output are preserved. Asymmetric `stepBefore` / `stepAfter`, exact d3 interpolation and native routing-shape equivalence remain explicit remainders. Flowchart warning spans retain their existing contract.
-- Explicit quoted/backtick State labels now keep a source-backed markdown flag per description and use the shared inline parser and styled PixelText for measurement and SVG/CPU painting. `StateMarkdownTests` checks bold/italic glyph paint at fixed positions, measured widths, host wrapping, composite containment, literal forms, entity ordering, mixed/repeated entries, visible-text budgets and raw value spans. Twenty-six cases and ten fresh sources across six configurations provide bounded evidence; all 180 three-way renders retain text and bounds. Local style checks agree with v13 except its known loss of body formatting after multiple descriptions; v12 displays these explicit delimiters literally. Rich logical runs are passed only for marked nodes, with no new payload field on generic nodes. Eighteen ordinary controls remain unchanged; State's optional lowering reference costs eight bytes before the following direction-storage pass. Full CommonMark, always-on markdown and other unsupported inline contexts remain open.
-- State lowering now stores the existing direction enum instead of a redundant root string reference, mapping to the same static spellings only at the shared layout boundary. No new direction parser or public API was added. Existing State behavioral tests pass; all 42 matched SVGs and 21 cell-output hashes remain identical. All 44 measured State arrangements save eight bytes against the prior markdown checkpoint, restoring the ordinary State control to its pre-markdown allocation level; eighteen non-State controls remain unchanged. Warmed parsing/span traversal stays allocation-free. This is storage simplification, not a timing or broad zero-allocation rendering claim.
+- Explicit quoted/backtick State labels now keep a source-backed markdown flag per description and use the shared inline parser and styled PixelText for measurement and SVG/CPU painting. `StateMarkdownTests` checks bold/italic glyph paint at fixed positions, measured widths, host wrapping, composite containment, literal forms, entity ordering, mixed/repeated entries, visible-text budgets and raw value spans. Twenty-six cases and ten fresh sources across six configurations provide bounded evidence; all 180 three-way renders retain text and bounds. Local style checks agree with v13 except its known loss of body formatting after multiple descriptions; v12 displays these explicit delimiters literally. Rich logical runs are passed only for marked nodes, with no new payload field on generic nodes. Eighteen ordinary controls remain unchanged; State's optional layout reference costs eight bytes before the following direction-storage pass. Full CommonMark, always-on markdown and other unsupported inline contexts remain open.
+- State layout now stores the existing direction enum instead of a redundant root string reference, mapping to the same static spellings only at the shared layout boundary. No new direction parser or public API was added. Existing State behavioral tests pass; all 42 matched SVGs and 21 cell-output hashes remain identical. All 44 measured State arrangements save eight bytes against the prior markdown checkpoint, restoring the ordinary State control to its pre-markdown allocation level; eighteen non-State controls remain unchanged. Warmed parsing/span traversal stays allocation-free. This is storage simplification, not a timing or broad zero-allocation rendering claim.
 - A fresh XY source audit plus five fixtures in both appearances confirms missing title/legend and logical-axis visibility controls. All 30 reference/local renders succeed; v12/v13 hide the requested components while Diagramma retains them. These are configuration gaps, not parser failures. The next bounded batch is source-spanned `showTitle` / `showLegend`, preserving semantic title/accessibility metadata; logical-axis visibility must change both measurement and paint. Axis/legend typography, rotation, bar data labels and plot-space policy have live reference consumers and remain open. No new XY implementation or full conformance claim is made by this audit.
 - ✅ (a) **S `#` comments.** Otherwise complete.
 
@@ -3633,7 +3633,7 @@ Flowchart pixel edges follow Mermaid 13's default `rounded` curve: `LayeredGraph
 - ✅ (a) **S `linkStyle` (with `interpolate`).**
 - ✅ (a) **S `classDef DEFAULT`, and the shapes `(((x)))`, `>x]` and `[(x)]`** beyond the 14 flowchart delimiters.
 - ✅ (a) **S Markdown strings.**
-- (b) **S `BlockNode` is one mention, not one node.** `Descendants<BlockNode>()` yields duplicates, and the final label, shape and width exist only after lowering replays the mentions.
+- (b) **S `BlockNode` is one mention, not one node.** `Descendants<BlockNode>()` yields duplicates, and the final label, shape and width exist only after layout replays the mentions.
 - (c) `@{}` shape names and keys (`UnknownShape`, `UnsupportedAttribute`).
 - (d) **S Columns, spans and widths over 64**, and ids or labels over 512, are parse errors. See Leaks.
 
@@ -3663,7 +3663,7 @@ None of these is in `MermaidDocument` today. The document holds only the type's 
 | Content | In the tree today | Should be | Proposed shape |
 |---|---|---|---|
 | ✅ Front matter `---…---` | No. Scene path only, `title:` only, copied into a new string | Yes | `SyntaxKind.FrontMatter` row (span of the YAML block) under `Root`, before the diagram. Its children are `FrontMatterEntry` rows (key span, value span) for top-level keys. `config:` is one entry whose value span is the raw nested YAML. Typed handle `MermaidFrontMatter`: `Title`, `DisplayMode`, `ConfigSpan`, `TryGetEntry(key)`. No YAML library in the core; a host that needs `config.themeVariables` parses `ConfigSpan` itself. |
-| ✅ `%%{init: …}%%`, `%%{ init }%%`, `%%{initialize}`, `%%{wrap}%%` | No. Dropped as a comment, or the scene path rejects | Yes | `SyntaxKind.Directive` row: `Name` span (`init`, `initialize`, `wrap`, …) and `ArgumentSpan` (the raw JSON-ish text). Allowed before the header and anywhere in the body. No JSON parse in the tree. Lowering may read `theme` and `wrap`. |
+| ✅ `%%{init: …}%%`, `%%{ init }%%`, `%%{initialize}`, `%%{wrap}%%` | No. Dropped as a comment, or the scene path rejects | Yes | `SyntaxKind.Directive` row: `Name` span (`init`, `initialize`, `wrap`, …) and `ArgumentSpan` (the raw JSON-ish text). Allowed before the header and anywhere in the body. No JSON parse in the tree. Layout may read `theme` and `wrap`. |
 | ✅ `accTitle: …` | No. Scene path only | Yes | `SyntaxKind.AccessibleTitle` row with a text span, a child of the diagram where it is written. |
 | ✅ `accDescr: …` / `accDescr { … }` | No. Scene path only | Yes | `SyntaxKind.AccessibleDescription` with a text span and `IsMultiline`. For the block form the span covers the inside of the braces. |
 | ✅ `title` (body) | Per-type kinds (9 types); none in sequence or requirement | Yes, shared | One shared `SyntaxKind.Title` in a new shared block (0x0010…), with handle `MermaidTitle`. Retire the per-type `XTitle` kinds, or keep them and let `MermaidTitle.Accepts` match all of them. Add `MermaidDocument.TryGetTitle` that prefers the body title, then front matter. |
@@ -3684,7 +3684,7 @@ Counts across the 22 `*Syntax.cs` files: 1426 `public` lines, 471 `///` lines. H
 |---|---|---|---|
 | ✅ 1 | **Span-or-text accessors.** Some values have both a span and a text accessor, some only a span, some only text. | Both: `FlowchartNode.IdSpan`/`Id` (`FlowchartSyntax.cs:98-99`). Span only: `EntityField.TypeSpan`/`NameSpan`/`CommentSpan` (`EntitySyntax.cs:122-127`). Text only: `FlowchartClick.Target`/`Tooltip`/`Window` (`FlowchartSyntax.cs:212-214`), `FlowchartClassRef.Name` (`:168`). | Every text value gets `XSpan` (`SourceSpan`) and `X` (`ReadOnlySpan<char>`, raw text). |
 | ✅ 2 | **Quotes in spans.** Each type decides whether the span includes quotes, and how to tell. | Excludes quotes plus a flag: flowchart (`FlowchartLabelForm.Quoted`, `FlowchartSyntax.cs:25`). Keeps quotes, flag computed: `EntityNode.NameSpan` and `IsQuoted` (`EntitySyntax.cs:93-96`). Excludes quotes plus `IsQuoted`: sankey and requirement names. Keeps quotes: requirement field values, mindmap labels, timeline events. Excludes quotes: git values. | Spans always exclude delimiters. A shared `TextForm` flags enum (`Quoted`, `SingleQuoted`, `Backtick`, `Markdown`) sits next to every label. `FlowchartLabelForm` becomes it. |
-| ✅ 3 | **Decoding.** Entities (`#35;`, `&amp;`), `<br>` and `fa:` icons are decoded only by the internal `SyntaxReader.Decode` (`Parsing/SyntaxReader.cs:14`), which also turns `fa:` icons into emoji. | Every host must reimplement Mermaid's entity and `<br>` rules. | A public static `MermaidText` with `Decode(ReadOnlySpan<char>, IBufferWriter<char>)`, `DecodeToString`, and `TryGetIcon(span, out prefix, out name)`. Decoding never maps icons; icon-to-glyph mapping stays in lowering. |
+| ✅ 3 | **Decoding.** Entities (`#35;`, `&amp;`), `<br>` and `fa:` icons are decoded only by the internal `SyntaxReader.Decode` (`Parsing/SyntaxReader.cs:14`), which also turns `fa:` icons into emoji. | Every host must reimplement Mermaid's entity and `<br>` rules. | A public static `MermaidText` with `Decode(ReadOnlySpan<char>, IBufferWriter<char>)`, `DecodeToString`, and `TryGetIcon(span, out prefix, out name)`. Decoding never maps icons; icon-to-glyph mapping stays in layout. |
 | ✅ 4 | **Directions.** There are three enums with different members and names. | `FlowchartDirection { TopDown, BottomUp, LeftRight, RightLeft }` (`FlowchartSyntax.cs:3`). `ClassLayoutDirection`, `EntityLayoutDirection` and `StateLayoutDirection` add `TopBottom` (`ClassSyntax.cs:16`, `EntitySyntax.cs:9`, `StateSyntax.cs:6`). `GitOrientation { LeftToRight, … }` (`GitSyntax.cs:4`). Requirement and timeline have their own. | One shared `DiagramDirection { TopToBottom, BottomToTop, LeftToRight, RightToLeft }`. `TB` and `TD` both map to `TopToBottom`, and the written spelling stays in `DirectionSpan`. (`FlowDirection` would clash with WPF, naming rule 4.) |
 | ✅ 5 | **Duplicated style enums.** | `FlowchartStyleKind`, `StateStyleKind` and `EntityStyleKind` (all `{ ClassDef, Class, CssClass, Style }`), and `ClassStyleKind` without `Class` (`ClassSyntax.cs:18`). | Removed by the shared style statements in Part 2. |
 | ✅ 6 | **Optional values.** Absence is expressed three ways. | Nullable: `SequenceAutonumber.Start`/`Step` as `int?` (`SequenceSyntax.cs:255-257`) and `FlowchartSubgraph.Direction` as `FlowchartDirection?` (`FlowchartSyntax.cs:123`). `Has*` flags: `GitBranch.HasOrder` (`GitSyntax.cs:70`), `CartesianAxis.HasTitle` (`CartesianSyntax.cs:76`), `ArchitectureService.HasIcon`/`HasTitle` (`ArchitectureSyntax.cs:67-69`), `EntityDeclaration.HasAlias` (`EntitySyntax.cs:108`), `ClassDeclaration.HasLabel` (`ClassSyntax.cs:155`). Empty span: `ClassInteraction.HasTarget => !Target.IsEmpty` (`ClassSyntax.cs:225`) and most quadrant, kanban and C4 spans. | Optional numbers and enums are `T?`. Optional text is `HasX` plus spans, because `""` and absent must differ. Never use an empty span alone to mean absent. |
@@ -3697,7 +3697,7 @@ Counts across the 22 `*Syntax.cs` files: 1426 `public` lines, 471 `///` lines. H
 
 **Numbers and dates.** Numbers are parsed with the invariant culture and stored next to their spans (good). Gantt stores parsed `DateTime` values (unspecified kind) and a `TimeSpan` duration (`GanttSyntax.cs:117-143`). Document that the kind is unspecified. Keep the written unit (`1M`, `2w`) as a span and enum too, because a month duration in ticks loses calendar meaning. Block `Width` (`BlockSyntax.cs:122,146,155`) is a column span, not a size; rename it `ColumnSpan` (see Leaks).
 
-### Leaks (terminal or renderer concepts outside lowering)
+### Leaks (terminal or renderer concepts outside layout)
 1. ✅ **Layout limits in parsers:**
    - Flowchart rejects ids and labels over 512 at parse time (`FlowchartSyntaxParser.cs:11-12`, `LabelTooLong` at `:395`, `:526`, `:659`).
    - Block rejects ids and labels over 512 and columns, spans and widths over 64 (`BlockSyntaxParser.cs:93`, `118`, `254`, `272`, `313`, `366`).
@@ -3705,20 +3705,20 @@ Counts across the 22 `*Syntax.cs` files: 1426 `public` lines, 471 `///` lines. H
    - Packet caps bits at 4095 (`PacketSyntaxParser.cs:9`).
    - C4 caps calls at 12 arguments (`C4SyntaxParser.cs:9`).
 
-   Fix: these become lowering diagnostics (3xx). The parser keeps only sanity guards (for example the 32768 source limit as a document option).
-2. ✅ **Icon glyphs in the decoder:** `SyntaxReader.Decode` maps `fa:` names to emoji through `Parsing/Icons.cs` (`SyntaxReader.cs:17-21`). Only lowering calls it today, but it is the only decoder there is, and it is what item 3 above would make public. Split it: decoding goes into `MermaidText`, and glyph lookup stays in lowering.
+   Fix: these become layout diagnostics (3xx). The parser keeps only sanity guards (for example the 32768 source limit as a document option).
+2. ✅ **Icon glyphs in the decoder:** `SyntaxReader.Decode` maps `fa:` names to emoji through `Parsing/Icons.cs` (`SyntaxReader.cs:17-21`). Only layout calls it today, but it is the only decoder there is, and it is what item 3 above would make public. Split it: decoding goes into `MermaidText`, and glyph lookup stays in layout.
 3. **Scene-path preprocessing:** width ≥ 8, 32768 characters, 64 front-matter lines, `ValidDiagramLabel` and the 4096-character metadata limit (`SceneParser.cs:13`, `SceneParser.FrontMatter.cs:54,71`, `SceneParser.Metadata.cs:99,165`). When the preamble moves into the tree (Part 2), these checks become scene diagnostics. Done in batch 1 for the preamble limits (`MetadataTooLong`, `InvalidLabelText`); width and source length stay scene-path guards.
 4. ✅ **Naming:** Block `Width` reads as a cell width but is a column count (`BlockSyntax.cs:53-71`, `122-155`). Rename it `ColumnSpan` or `Columns`.
 5. ✅ **Shared `DiagnosticCode` 3xx values** (`TooManyNodes`, `LayoutFailed` and so on, `Syntax/Diagnostic.cs`) describe Diagramma's renderer, not Mermaid. They can stay in the enum, but document them as "Diagramma renderer limits" so a GUI host knows to ignore them.
 
-The tree resolves no colors and no cells: the sequence box color, quadrant style values and C4 style arguments stay as spans. Lowering resolves them.
+The tree resolves no colors and no cells: the sequence box color, quadrant style values and C4 style arguments stay as spans. Layout resolves them.
 
 ### Public versus internal
 - ✅ **`IDiagramParser` is public, but nobody outside the assembly can implement it.** `MermaidDocument.AddRow`, `Table<T>`, `AddId` and `Error` are internal (`MermaidDocument.cs:69-136`), and `SyntaxKind` is a closed enum. Either make `Parse` internal and keep the interface only for picking a parser (recommended for now), or later add a public `SyntaxBuilder`.
-- ✅ **A host holding a `MermaidDocument` cannot get a `Scene` from it.** `ISceneLowering` is internal and `MermaidDiagram.Parse` re-parses from a string. Add `MermaidDiagram.Render(MermaidDocument document, int width)`, or a public `Lower`.
+- ✅ **A host holding a `MermaidDocument` cannot get a `Scene` from it.** `ITextLayout` is internal and `MermaidDiagram.Parse` re-parses from a string. Add `MermaidDiagram.Render(MermaidDocument document, int width)`, or a public `Lower`.
 - ✅ **`SyntaxNode.GetData`/`SetData` scan every entry linearly** (`MermaidDocument.cs:140-160`). A layout host that annotates every node gets O(n²) behaviour. Use a per-row index or a keyed side table before hosts depend on it.
 - **Should be public:** `MermaidText` (decoding), the preamble handles (Part 2), the shared style handles, `DiagramDirection`, and possibly a `SourceSpan.GetLineColumn` helper on `MermaidDocument` (it already exists).
-- **Correctly internal:** `SyntaxRow`, `PooledBuffer`, `SideTable`, `SpanIdTable`, `SourceLines`, `StyleDirectives`, `SceneParser`, `SyntaxReader`, `Icons`, `ISceneLowering`, and all `*Data` structs.
+- **Correctly internal:** `SyntaxRow`, `PooledBuffer`, `SideTable`, `SpanIdTable`, `SourceLines`, `StyleDirectives`, `SceneParser`, `SyntaxReader`, `Icons`, `ITextLayout`, and all `*Data` structs.
 - ✅ **`*Parser` classes are public with `Instance`.** That's fine for `MermaidPipelineBuilder.Use`, but `MermaidPipelineBuilder.UseX()` already covers it, so the classes could be internal unless hosts compose pipelines by hand.
 
 ---
@@ -3731,13 +3731,13 @@ Batch sizes are rough token budgets for one session. Each batch ends green and c
 |---|---|---|
 | ✅ **1. Preamble into the document** (done; `Comment` rows deferred) | `FrontMatter`, `FrontMatterEntry`, `Directive`, `AccessibleTitle`, `AccessibleDescription` and an optional `Comment` in a shared kind block. Parse them in place over `Source`. `MermaidPipeline.Find` skips the preamble. A shared statement helper on `SourceLines` serves all 22 parsers (accessibility statements, directives in the body). Shared `MermaidTitle` (adds a title to sequence and requirement). The scene path reads from the tree, which deletes the `SceneParser` string copies. `#` comments for the five types that allow them. Tests: every type with front matter, `%%{init}` and both `accDescr` forms on the tree path and the scene path. | 0.6M |
 | ✅ **2. Shared style statements** (done; requirement, quadrant and treemap inline `:::` stay data spans) | Shared `ClassDef`, `ClassAssignment`, `Style`, `ClassRef`, `LinkStyle` and `Click` kinds and handles, with `StyleDeclaration` children from one parser. Move flowchart, state, class, ER, requirement, block, quadrant and treemap onto them. Add state `click`/`href` and block `linkStyle`. Structure gantt's `click`. | 0.7M |
-| ✅ **3a. API pass: text and limits** (done; Block `Width` became `Columns`, `Parse` is internal) | Span-plus-text pairs everywhere, `TextForm` (quotes, backticks, markdown), public `MermaidText` decoder with icons split out, parse-time limits moved to lowering (Leaks 1), whole-word header matching, rename Block `Width` to `ColumnSpan`, `MermaidDiagram.Render(document)`, and the `IDiagramParser` decision. | 0.5M |
+| ✅ **3a. API pass: text and limits** (done; Block `Width` became `Columns`, `Parse` is internal) | Span-plus-text pairs everywhere, `TextForm` (quotes, backticks, markdown), public `MermaidText` decoder with icons split out, parse-time limits moved to layout (Leaks 1), whole-word header matching, rename Block `Width` to `ColumnSpan`, `MermaidDiagram.Render(document)`, and the `IDiagramParser` decision. | 0.5M |
 | ✅ **3b. API pass: shape** (done; `Unknown` members wait for batches 4 and 6, and Rendering/Text/Sixel/Layout docs for a later pass) | `DiagramDirection`, the optional-value convention, `Owner`/`TryGetX`, `Children<T>()` and typed enumerators, `None`/`Unknown` members, the `*Kind` enum names, a unique `BlockNode` versus `BlockMention`, `GetData` indexing, and CS1591 with doc comments on every public member. | 0.6M |
 | ✅ **4. Flowchart grammar** (done 2026-11-30; some v11 shapes are drawn as a similar one) | `&` groups, arrow heads and both-ended links, link length and `~~~`, edge ids with `@{}`, markdown labels, the v11 shape names and `>text]`, and `flowchart-elk`. | 0.7M |
 | **5. Sequence, state and class grammar** | Sequence: participant types `@{type}`, `wrap:`/`nowrap:`, `par_over`, `links`/`link`/`properties`/`details`, half arrows and `()`. State: `[[fork]]`, floating notes, `hide empty description`, `scale`. Class: backtick names and click targets. | 0.6M |
 | **6. ER, git, architecture and gantt grammar** | ER word and numeric cardinalities, `to`/`optionally to`, mixed lines, backticks. Git `msg:` and several tags (and decide whether to keep accepting `RL` and `options`). Architecture `align`, edge titles and text icons. Gantt `accDescription`, and `displayMode` moved to front matter. | 0.5M |
 | ✅ **7. Small types' grammar** | Timeline direction. Treemap commas, quotes, classes and number grouping. Radar colon header, multi-line curves and colon-less entries. Pie and packet single quotes. Quadrant, cartesian, mindmap, kanban and block markdown strings. Cartesian `vertical`. Kanban icon, class and multi-line metadata. Block edge forms, `columns auto`, extra shapes and `classDef DEFAULT`. C4 `direction`. | 0.7M |
-| **8. New types (optional)** | `info`, `treeView` and `ishikawa`, each with a tree, lowering and tests. `venn` if there's budget. | 0.5M |
+| **8. New types (optional)** | `info`, `treeView` and `ishikawa`, each with a tree, layout and tests. `venn` if there's budget. | 0.5M |
 
 Batches 1–3b are the shared work and should go in order, because 2 depends on 1's shared block and 3a/3b touch every handle. Batches 4–7 are independent of each other once 3b lands.
 
@@ -3746,6 +3746,6 @@ Batches 1–3b are the shared work and should go in order, because 2 depends on 
 - **R1 (pixel layout done; cells open). Small `NotRendered` gaps (0.5M):** sequence `rect`, `box`, `create`/`destroy` and arrow heads; class two-way relations, lollipops and floating notes; flowchart `linkStyle`; mindmap bang and cloud. Quadrant point styles and classes draw as text since text-parity-8.
 - **R2 (pixel layout done except C4 sprites, tags and links and pack icons; cells open). Larger gaps (0.6M):** gantt settings (`includes`, `tickInterval`, `weekday`, `weekend`, `topAxis`, `inclusiveEndDates`, `todayMarker`); architecture iconify icons and `{group}` edges; C4 sprites, tags, links and style macros; kanban column metadata; block `@{}` shapes.
 - **R3. New grammar features from batches 4–7 (0.5M per pair of types):** flowchart heads, lengths and new shapes; sequence participant types; ER word cardinalities; architecture `align`.
-- **R4. Layout limits (0.4M):** revisit the 64, 128 and 512 node and edge limits, the sequence limits (16 participants, 128 events) and the depth limit of 8 now that they are lowering diagnostics. Make them settings in a `RenderOptions`.
+- **R4. Layout limits (0.4M):** revisit the 64, 128 and 512 node and edge limits, the sequence limits (16 participants, 128 events) and the depth limit of 8 now that they are layout diagnostics. Make them settings in a `RenderOptions`.
 - **R5. Fullscreen chart drawing (0.8M+):** move cartesian, pie, radar, quadrant, sankey, treemap and gantt onto `Diagramma.Charts`, drawing into the same `Scene`, with the tree unchanged.
-- **R6 (themes done in pixel layout; `wrap`, fonts and other config open). Theme and config (0.4M):** read `%%{init}` and front-matter `config` (theme, `themeVariables`, `wrap`, `htmlLabels`) in lowering once batch 1 puts them in the tree.
+- **R6 (themes done in pixel layout; `wrap`, fonts and other config open). Theme and config (0.4M):** read `%%{init}` and front-matter `config` (theme, `themeVariables`, `wrap`, `htmlLabels`) in layout once batch 1 puts them in the tree.

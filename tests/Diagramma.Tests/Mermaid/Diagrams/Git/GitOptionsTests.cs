@@ -16,15 +16,15 @@ public sealed class GitOptionsTests {
     [InlineData(1, "1-3c6ef36")]
     [InlineData(2, "2-daa66d1")]
     public void DerivedId_MatchesMermaidsSequenceHash(int sequence, string expected) =>
-        Assert.Equal(expected, GitLowering.DerivedId(sequence, [], []));
+        Assert.Equal(expected, GitLayout.DerivedId(sequence, [], []));
 
     [Fact]
     public void DerivedId_SkipsAnIdInUseOrWritten() {
-        string taken = GitLowering.DerivedId(0, [], []);
-        string next = GitLowering.DerivedId(0, new() { [taken] = 0 }, []);
+        string taken = GitLayout.DerivedId(0, [], []);
+        string next = GitLayout.DerivedId(0, new() { [taken] = 0 }, []);
         Assert.NotEqual(taken, next);
         Assert.StartsWith("0-", next, StringComparison.Ordinal);
-        Assert.Equal(next, GitLowering.DerivedId(0, [], [taken]));
+        Assert.Equal(next, GitLayout.DerivedId(0, [], [taken]));
     }
 
     [Fact]

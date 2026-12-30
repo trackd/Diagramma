@@ -13,9 +13,9 @@ public sealed class TreemapWidthAllocationTests(ITestOutputHelper output) {
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = 1600 };
         var constrained = options with { Width = 300 };
-        long baseline = Allocations.Measure(() => TreemapLowering.Lower(document, options, null, out _, out _), warmup: 256);
-        long wide = Allocations.Measure(() => TreemapLowering.Lower(document, hinted, null, out _, out _), warmup: 256);
-        long narrow = Allocations.Measure(() => TreemapLowering.Lower(document, constrained, null, out _, out _), warmup: 256);
+        long baseline = Allocations.Measure(() => TreemapLayout.Arrange(document, options, null, out _, out _), warmup: 256);
+        long wide = Allocations.Measure(() => TreemapLayout.Arrange(document, hinted, null, out _, out _), warmup: 256);
+        long narrow = Allocations.Measure(() => TreemapLayout.Arrange(document, constrained, null, out _, out _), warmup: 256);
         output.WriteLine($"Natural: {baseline / 32} bytes/render; hinted: {wide / 32} bytes/render; narrow: {narrow / 32} bytes/render.");
         Assert.Equal(baseline, wide);
         Assert.Equal(baseline, narrow);

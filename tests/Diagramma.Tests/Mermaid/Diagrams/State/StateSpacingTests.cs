@@ -211,7 +211,7 @@ public sealed class StateSpacingTests {
     private static string Body(string direction, string body) => "stateDiagram-v2\ndirection " + direction + "\n" + body;
     private static string Init(string settings, string body) => "%%{init:{'state':{" + settings + "}}}%%\n" + body;
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, NodeSpacing = 30, RankSpacing = 60 };
-    private static PixelGraph Graph(MermaidDocument document, PixelLayoutOptions options) => Assert.IsType<PixelGraph>(StateLowering.Arrange(document, options));
+    private static PixelGraph Graph(MermaidDocument document, PixelLayoutOptions options) => Assert.IsType<PixelGraph>(StateLayout.Arrange(document, options));
     private static PixelScene Scene(MermaidDocument document, PixelLayoutOptions options) => Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
     private static string Svg(PixelScene scene) => SvgEncoder.EncodeToString(scene, new RasterOptions());
     private static int Index(PixelScene scene, string id) => scene.Parts.ToList().FindIndex(part => part.Id == id);
@@ -232,9 +232,9 @@ public sealed class StateSpacingTests {
         const string body = "stateDiagram\n[*] --> Idle\nIdle --> Run";
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         using var context = new MermaidParserContext();
-        Assert.True(((IPixelLowering)context.Parse(body).Parser!).Lower(context.Parse(body), options, null, out _, out System.Numerics.Vector2 plain));
+        Assert.True(((IPixelLayout)context.Parse(body).Parser!).Arrange(context.Parse(body), options, null, out _, out System.Numerics.Vector2 plain));
         MermaidDocument document = context.Parse(body);
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, options, "Mail box", out var scene, out System.Numerics.Vector2 titled));
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, options, "Mail box", out var scene, out System.Numerics.Vector2 titled));
         GeometryLabel title = Assert.Single(scene.Labels, label => label.Value == "Mail box");
         Assert.Equal((18f, LabelDecoration.None), (title.FontSize, title.Decoration));
         Assert.Equal(new System.Numerics.Vector2(plain.X, plain.Y + 50), titled);

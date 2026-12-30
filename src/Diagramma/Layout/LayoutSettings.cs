@@ -126,9 +126,9 @@ internal readonly record struct LayoutSettings {
     /// that the view grows by, in whole pixels. ER's is 8.
     /// </summary>
     internal float? RootTitlePad { get; init; }
-    /// <summary>The drawing's front matter title, whose runs a lowering's title takes (<see cref="CaptionRuns"/>).</summary>
+    /// <summary>The drawing's front matter title, whose runs a layout's title takes (<see cref="CaptionRuns"/>).</summary>
     internal Mermaid.Parsing.MermaidLabelText Caption { get; init; }
-    /// <summary>The styled runs of <paramref name="title"/> where it is the front matter title a lowering was given, else null.</summary>
+    /// <summary>The styled runs of <paramref name="title"/> where it is the front matter title a layout was given, else null.</summary>
     internal List<Pixels.PixelTextLine>? CaptionRuns(string? title) => title is not null && ReferenceEquals(title, Caption.Text) ? Caption.Runs : null;
     /// <summary>The source's <c>tidyTree.orientation</c>, for <see cref="Pixels.GraphEngine.TidyTree"/>.</summary>
     internal Pixels.TidyTreeOrientation TidyTreeOrientation { get; init; }

@@ -115,7 +115,7 @@ public sealed class PieRecoveryTests {
         Assert.Contains("Second", labels);
         Assert.DoesNotContain("NaN", svg);
         Assert.DoesNotContain("Infinity", svg);
-        Assert.True(PieLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var commands, out _));
+        Assert.True(PieLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var commands, out _));
         Assert.DoesNotContain(commands.Commands, command => command.Kind == PixelCommandKind.FillSector);
         Assert.Empty(document.Diagnostics.ToArray());
     }

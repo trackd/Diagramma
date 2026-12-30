@@ -197,10 +197,10 @@ public sealed class C4RelationLabelTests {
     [Fact]
     public void LargestDiagram_IsPlacedWithinTheWorkBudget() {
         var source = new StringBuilder("C4Context\n");
-        for (int i = 0; i < C4Lowering.MaxElements; i++)
+        for (int i = 0; i < C4Layout.MaxElements; i++)
             source.Append("System(s").Append(i).Append(", \"System ").Append(i).Append("\")\n");
-        for (int i = 0; i < C4Lowering.MaxRelationships; i++)
-            source.Append("Rel(s").Append(i * 7 % C4Lowering.MaxElements).Append(", s").Append((i * 31 + 5) % C4Lowering.MaxElements).Append(", \"Relation ").Append(i).Append("\", \"HTTPS\")\n");
+        for (int i = 0; i < C4Layout.MaxRelationships; i++)
+            source.Append("Rel(s").Append(i * 7 % C4Layout.MaxElements).Append(", s").Append((i * 31 + 5) % C4Layout.MaxElements).Append(", \"Relation ").Append(i).Append("\", \"HTTPS\")\n");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 800, MaxNodes = 10_000, MaxEdges = 10_000 };
         // The work budget bounds this drawing (about 2 s alone in Release, 3 s in Debug); the clock is only a hang guard,
         // loose enough that a loaded machine running the whole suite in parallel does not fail it.
@@ -256,6 +256,6 @@ public sealed class C4RelationLabelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
+        return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = width }, ref title));
     }
 }

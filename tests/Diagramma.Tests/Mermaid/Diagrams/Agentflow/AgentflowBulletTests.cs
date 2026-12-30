@@ -16,7 +16,7 @@ public sealed class AgentflowBulletTests {
         foreach (AgentflowNode node in document.Descendants<AgentflowNode>())
             original = node.GetLabelText();
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out var size, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out var size, out _));
         GeometryLabel[][] lines = builder.Labels.GroupBy(label => label.Y).OrderBy(line => line.Key).Select(line => line.ToArray()).ToArray();
         Assert.True(lines.Length >= 4);
         int nested = Array.FindIndex(lines, line => line[0].Value.StartsWith('◦'));
@@ -44,7 +44,7 @@ public sealed class AgentflowBulletTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("agentflow-beta\nA@{label: \"- First\\n  - Second\",labelType: " + type + "}");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out _, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out _, out _));
         Assert.Equal(new[] { "- First", "- Second" }, builder.Labels.Select(label => label.Value));
         Assert.All(builder.Labels, label => Assert.Equal(LabelDecoration.None, label.Decoration));
     }
@@ -57,7 +57,7 @@ public sealed class AgentflowBulletTests {
         MermaidDocument document = context.Parse("%%{init: {\"agentflow\":{\"wrappingWidth\":1000}}}%%\n" + entry.GetProperty("source").GetString()!);
         Assert.False(document.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out _, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out _, out _));
         float[] baselines = builder.Labels.Select(label => label.Y).Distinct().Order().ToArray();
         var actual = builder.Labels.Select(label => (label.Value, (label.Decoration & LabelDecoration.Bold) != 0,
             (label.Decoration & LabelDecoration.Italic) != 0, label.FontFamily.Contains("mono", StringComparison.OrdinalIgnoreCase), Array.IndexOf(baselines, label.Y))).ToArray();

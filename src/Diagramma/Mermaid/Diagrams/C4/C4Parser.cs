@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.C4;
 
 /// <summary>Pipeline entry for the five legacy C4 macro views and the source-spanned <c>c4-beta</c> language.</summary>
-internal sealed class C4Parser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class C4Parser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static C4Parser Instance { get; } = new();
 
     private C4Parser() { }
@@ -46,14 +46,14 @@ internal sealed class C4Parser : IDiagramParser, IConfiguredDiagram, ISceneLower
             C4SyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) {
-        return C4BetaSyntaxParser.IsBeta(document) ? C4BetaLowering.Lower(document, width, out scene) : C4Lowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) {
+        return C4BetaSyntaxParser.IsBeta(document) ? C4BetaLayout.Arrange(document, width, out scene) : C4Layout.Arrange(document, width, out scene);
     }
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) {
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) {
         if (C4BetaSyntaxParser.IsBeta(document)) {
-            return C4BetaLowering.Lower(document, options, caption, out scene, out size);
+            return C4BetaLayout.Arrange(document, options, caption, out scene, out size);
         }
-        return C4Lowering.Lower(document, options, caption, out scene, out size);
+        return C4Layout.Arrange(document, options, caption, out scene, out size);
     }
 }

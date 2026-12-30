@@ -70,8 +70,8 @@ public sealed class C4RelationInkTests {
         string? caption = null;
         var options = new PixelLayoutOptions { DefaultTheme = theme };
         graph = Assert.IsType<PixelGraph>(source.Contains("c4-beta", StringComparison.Ordinal)
-            ? C4BetaLowering.Arrange(document, options, ref caption)
-            : C4Lowering.Arrange(document, options, ref caption));
+            ? C4BetaLayout.Arrange(document, options, ref caption)
+            : C4Layout.Arrange(document, options, ref caption));
         Assert.False(document.HasErrors);
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null, useEdgeLabelFill: true);

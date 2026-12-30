@@ -91,19 +91,19 @@ public sealed class PieSyntaxTests {
     [Theory]
     [InlineData("pie\n\"a\": 0", DiagnosticCode.EmptyDiagram)]
     [InlineData("pie title T", DiagnosticCode.EmptyDiagram)]
-    public void Lowering_ReportsRendererLimits(string source, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, PieParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(PieLowering.Lower(document, 80, null, out _));
+        Assert.False(PieLayout.Arrange(document, 80, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 
     [Fact]
-    public void Lowering_CapsSlicesAt32() {
+    public void Layout_CapsSlicesAt32() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("pie\n" + string.Concat(Enumerable.Range(0, 33).Select(i => $"\"s{i}\": 1\n")), PieParser.Instance);
-        Assert.False(PieLowering.Lower(document, 80, null, out _));
+        Assert.False(PieLayout.Arrange(document, 80, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(Codes(document)));
     }
 

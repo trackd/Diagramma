@@ -16,7 +16,7 @@ public sealed class C4BetaMinimaTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300, NodeSpacing = spacing };
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
         var first = graph.Graph.Items[0];
         var second = graph.Graph.Items[1];
         float gap = MathF.Max(second.Left - first.Right, first.Left - second.Right);
@@ -53,7 +53,7 @@ public sealed class C4BetaMinimaTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-        Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         foreach (string value in new[] { "Customer", "Operator", "API", "Uses", "Manages" })
@@ -95,13 +95,13 @@ public sealed class C4BetaMinimaTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
-        Assert.True(C4BetaLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.True(size.X <= 301, $"Measured heads, text and label reserves should fit 301 px; actual {size.X}.");
         var scene = drawing.Build(size.X, size.Y);
         Assert.Equal(5, scene.Parts.Count);
         Assert.Equal(new[] { "Customer\n[Person]", "Operator\n[Person]", "API\n[Container]", "Uses", "Manages" }, scene.Parts.Select(part => part.Text));
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, options, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, options, ref title));
         var api = graph.Graph.Items[2].Center;
         foreach (int i in new[] { 0, 1 }) {
             var person = graph.Graph.Items[i];

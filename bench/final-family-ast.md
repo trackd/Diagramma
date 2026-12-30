@@ -1,9 +1,9 @@
 # Final family ASTs vs chart family ASTs
 
-Before: the legacy parsers for these seven types, as measured in `bench/flowchart-ast.md` (Parse and Sixel, its "after" column, where these types were still legacy) and `bench/raster-reuse.md` (Rasterize and RasterizeInto, its "after" columns). `bench/chart-family-ast.md` is the reference for the previous batch. After: this branch, where requirementDiagram, mindmap, kanban, architecture-beta, C4, gitGraph and block go source → `MermaidDocument` → their `*Lowering` → the same drawing code → `Scene`, and `SceneParser` dispatches every type through `MermaidPipeline.Default`. Same machine, BenchmarkDotNet ShortRun (3 iterations), so treat differences under about 10% as noise. The before numbers come from earlier runs, not this one. The inputs are the fixture blocks. Cells are 4×8 pixels.
+Before: the legacy parsers for these seven types, as measured in `bench/flowchart-ast.md` (Parse and Sixel, its "after" column, where these types were still legacy) and `bench/raster-reuse.md` (Rasterize and RasterizeInto, its "after" columns). `bench/chart-family-ast.md` is the reference for the previous batch. After: this branch, where requirementDiagram, mindmap, kanban, architecture-beta, C4, gitGraph and block go source → `MermaidDocument` → their `*Layout` → the same drawing code → `Scene`, and `SceneParser` dispatches every type through `MermaidPipeline.Default`. Same machine, BenchmarkDotNet ShortRun (3 iterations), so treat differences under about 10% as noise. The before numbers come from earlier runs, not this one. The inputs are the fixture blocks. Cells are 4×8 pixels.
 
 ## Syntax tree only (new)
-`MermaidParserContext.Parse` on a reused context, with no lowering or layout (`FinalSyntaxBenchmarks`).
+`MermaidParserContext.Parse` on a reused context, with no layout (`FinalSyntaxBenchmarks`).
 
 | Family | Mean | Allocated |
 |---|---:|---:|
@@ -51,7 +51,7 @@ Every type parses its fixture in 0.6–1.0 μs and allocates nothing in steady s
 | block-beta | Sixel | 27.703 μs | 27.708 μs | – | – |
 
 ## Takeaways
-- `Parse` is within noise for all seven: requirement −10%, architecture −7%, git −4%, mindmap −2%, block −1%, C4 +2%, kanban +3%. Allocation falls for six types, by 24–760 B (requirement, mindmap and git −720 to −760 B: no per-line substrings or field sets), because text stays as spans until lowering. Block allocates 232 B more: lowering keeps a row-to-group map that the legacy parser did not need.
+- `Parse` is within noise for all seven: requirement −10%, architecture −7%, git −4%, mindmap −2%, block −1%, C4 +2%, kanban +3%. Allocation falls for six types, by 24–760 B (requirement, mindmap and git −720 to −760 B: no per-line substrings or field sets), because text stays as spans until layout. Block allocates 232 B more: layout keeps a row-to-group map that the legacy parser did not need.
 - The removed per-type thread-static contexts did not cost anything measurable: one shared `MermaidParserContext` in `SceneParser` serves every type, and each type still parses at 0 B once warm.
 - `Rasterize`, `RasterizeInto` and `Sixel` take the same scene as before (the equivalence check compared scenes and rasters), so their differences are noise. Mindmap Sixel moved +30% with a ±16 μs ShortRun error. `RasterizeInto` stays at 0 B for every type.
 - As with the chart families, nearly all of `Parse` is layout and drawing; the tree parse is 0.6–1.0 μs of it.

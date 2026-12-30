@@ -6,7 +6,7 @@ using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Mermaid;
 
-/// <summary>A source text output does not draw says why: an error diagnostic, whether the parser or the lowering stopped.</summary>
+/// <summary>A source text output does not draw says why: an error diagnostic, whether the parser or the layout stopped.</summary>
 public sealed class TextRefusalTests {
     private static readonly string Fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Conformance");
 

@@ -29,12 +29,12 @@ public sealed class AgentflowThemeTests {
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
         Assert.Empty(document.Diagnostics.ToArray());
         LayoutSettings themed = ThemeReader.Apply(document, options);
-        Assert.True(FlowchartPixelLowering.Lower(document, themed, null, false, out _, out _, out var lowering));
+        Assert.True(FlowchartPixelLayout.Arrange(document, themed, null, false, out _, out _, out var layout));
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         JsonElement[] expected = entry.GetProperty("expected").EnumerateArray().ToArray();
-        Assert.Equal(expected.Length, lowering.Boxes.Count);
+        Assert.Equal(expected.Length, layout.Boxes.Count);
         foreach (JsonElement node in expected) {
-            var box = Assert.Single(lowering.Boxes, box => new FlowchartNode(new SyntaxNode(document, box.Row)).Id.SequenceEqual(node.GetProperty("id").GetString()));
+            var box = Assert.Single(layout.Boxes, box => new FlowchartNode(new SyntaxNode(document, box.Row)).Id.SequenceEqual(node.GetProperty("id").GetString()));
             Assert.Equal(node.GetProperty("fill").GetString(), box.Fill is { } fill ? $"#{fill:x6}" : null);
             if (node.TryGetProperty("gradient", out JsonElement gradient)) {
                 if (!node.TryGetProperty("strokeWidth", out JsonElement width) || width.GetSingle() > 0) {
@@ -174,7 +174,7 @@ public sealed class AgentflowThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {'theme': 'neo', 'themeVariables': {'gradientStart': '#0042eb00', 'gradientStop': '#eb004200'}}}%%\nagentflow-beta\nA");
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
-        Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out _));
         var gradients = scene.Commands.Where(command => command.Kind == PixelCommandKind.FillGradientPolygon).ToArray();
         Assert.NotEmpty(gradients);
         Assert.All(gradients, command => {
@@ -191,7 +191,7 @@ public sealed class AgentflowThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"%%{{init: {{'theme': 'neo'}}}}%%\nagentflow-beta\nA@{{shape: {role}}}");
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
-        Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var scene, out _, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var scene, out _, out _));
         var strokes = scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine).ToArray();
         Assert.Equal(lines, strokes.Length);
         Assert.All(strokes, command => Assert.Equal(2 * PixelScene.LinePixel, command.Width));

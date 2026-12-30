@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Wardley;
 
 /// <summary>Pipeline entry for <c>wardley-beta</c>: the map in pixels, a plot with a numbered key as text.</summary>
-internal sealed class WardleyParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, ICaptionedSceneLowering, IPixelLowering {
+internal sealed class WardleyParser : IDiagramParser, IConfiguredDiagram, ITextLayout, ICaptionedTextLayout, IPixelLayout {
     public static WardleyParser Instance { get; } = new();
 
     private WardleyParser() { }
@@ -31,10 +31,10 @@ internal sealed class WardleyParser : IDiagramParser, IConfiguredDiagram, IScene
         document.SortDiagnostics(from);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => WardleyKey.Lower(document, width, null, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => WardleyKey.Arrange(document, width, null, out scene);
 
-    bool ICaptionedSceneLowering.Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => WardleyKey.Lower(document, width, caption, out scene);
+    bool ICaptionedTextLayout.Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => WardleyKey.Arrange(document, width, caption, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        WardleyLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        WardleyLayout.Arrange(document, options, caption, out scene, out size);
 }

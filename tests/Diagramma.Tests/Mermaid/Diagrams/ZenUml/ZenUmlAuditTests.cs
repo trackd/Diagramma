@@ -93,7 +93,7 @@ public sealed class ZenUmlAuditTests {
     public void Drawings_HaveMermaidsSize(string body, float width, float height) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("zenuml\ntitle T\n" + body);
-        Assert.True(((IPixelLowering)document.Parser!).Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out var size));
+        Assert.True(((IPixelLayout)document.Parser!).Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out _, out var size));
         Assert.Equal((width, height), (MathF.Ceiling(size.X), size.Y));
     }
 

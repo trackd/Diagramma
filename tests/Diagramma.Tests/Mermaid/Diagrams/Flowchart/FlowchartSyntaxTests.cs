@@ -232,7 +232,7 @@ public sealed class FlowchartSyntaxTests {
         Assert.Equal("Store", S(node.Label));
 
         // Text has no icons: as Mermaid 13's text, the node is drawn with its label and the icon is dropped with a located warning.
-        Assert.True(FlowchartLowering.Lower(document, 80, null, null, out _));
+        Assert.True(FlowchartTextLayout.Arrange(document, 80, null, null, out _));
         Diagnostic diagnostic = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.AsciiDropped, diagnostic.Code);
         Assert.StartsWith("icon", Text(document, diagnostic.Span), StringComparison.Ordinal);
@@ -288,7 +288,7 @@ public sealed class FlowchartSyntaxTests {
         const string source = "flowchart TD\nA --> B\nlinkStyle default stroke:#f00\nclick A cb";
         Assert.NotNull(MermaidDiagram.ArrangeText(source));
         using MermaidDocument document = Parse(source);
-        Assert.True(FlowchartLowering.Lower(document, 80, null, null, out TextScene? scene));
+        Assert.True(FlowchartTextLayout.Arrange(document, 80, null, null, out TextScene? scene));
         Assert.NotNull(scene);
         // The parse warns CALLBACK_IGNORED for `click A cb`, as Mermaid 13 does without the interactions plugin.
         Assert.Equal([(DiagnosticSeverity.Warning, DiagnosticCode.CallbackIgnored), (DiagnosticSeverity.Warning, DiagnosticCode.NotRendered), (DiagnosticSeverity.Info, DiagnosticCode.NotRendered)],
@@ -307,9 +307,9 @@ public sealed class FlowchartSyntaxTests {
 
     [Fact]
     public void LayoutLimits_AreDiagnosticsOnTheDocument() {
-        using MermaidDocument document = Parse(Layered(FlowchartLowering.MaxLayoutNodes + 1, 600));
+        using MermaidDocument document = Parse(Layered(FlowchartTextLayout.MaxLayoutNodes + 1, 600));
         Assert.False(document.HasErrors);
-        Assert.False(FlowchartLowering.Lower(document, 240, null, null, out _));
+        Assert.False(FlowchartTextLayout.Arrange(document, 240, null, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

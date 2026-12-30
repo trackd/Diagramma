@@ -93,8 +93,8 @@ public sealed class SequenceImplicitHeaderPackingTests {
         var document = context.Parse(source);
         Assert.False(document.HasErrors);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out var natural, out _));
-        Assert.True(SequencePixelLowering.Lower(document, options with { Width = 300 }, null, out var narrow, out _));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var natural, out _));
+        Assert.True(SequencePixelLayout.Arrange(document, options with { Width = 300 }, null, out var narrow, out _));
         var before = Assert.Single(natural.Labels, label => label.Value == "an");
         var after = Assert.Single(narrow.Labels, label => label.Value == "an");
         Assert.Equal(before.FontSize, after.FontSize);

@@ -7,10 +7,10 @@ namespace Diagramma.Tests.Mermaid.Diagrams.Flowchart;
 
 /// <summary>What the drawings beside Mermaid 13.0.0's showed: palette order, classes every node has and a turned title's runs.</summary>
 public sealed class FlowchartPictureTests {
-    private static FlowchartPixelLowering Lower(string source) {
+    private static FlowchartPixelLayout Arrange(string source) {
         MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var lowering));
-        return lowering;
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, true, out _, out _, out var layout));
+        return layout;
     }
 
     /// <summary>Slots go to a subgraph before those in it and to siblings in the order of their ends, whatever order the source opens them in.</summary>
@@ -20,18 +20,18 @@ public sealed class FlowchartPictureTests {
     [InlineData("subgraph A\na\nend\nsubgraph B\nb\nend\nsubgraph A\nx\nend", "A B")] // opened again
     [InlineData("subgraph B\nb\nend\nsubgraph C\nc\nend\nsubgraph O\nC\nend", "B O C")]
     public void PaletteSlots_FollowTheNestingInClosingOrder(string body, string order) {
-        FlowchartPixelLowering lowering = Lower("flowchart TB\n" + body);
+        FlowchartPixelLayout layout = Arrange("flowchart TB\n" + body);
         int slot = 0;
         foreach (string id in order.Split(' ')) {
             SceneStyle expected = DiagramTheme.Default.ClusterSlot(slot++, default, out _);
-            Assert.Equal(expected.Stroke.Paint, lowering.Boxes.Single(box => box.IsCluster && box.Label == id).Stroke);
+            Assert.Equal(expected.Stroke.Paint, layout.Boxes.Single(box => box.IsCluster && box.Label == id).Stroke);
         }
     }
 
     [Fact]
     public void PaletteSlots_OfLanesCountTheSubgraphsInThem() {
-        FlowchartPixelLowering lowering = Lower("swimlane-beta LR\nsubgraph One\nsubgraph In\na\nend\nend\nsubgraph Two\nb\nend\na --> b");
-        Assert.Equal(DiagramTheme.Default.ClusterSlot(2, default, out _).Stroke.Paint, lowering.Boxes.Single(static box => box.Label == "Two").Stroke);
+        FlowchartPixelLayout layout = Arrange("swimlane-beta LR\nsubgraph One\nsubgraph In\na\nend\nend\nsubgraph Two\nb\nend\na --> b");
+        Assert.Equal(DiagramTheme.Default.ClusterSlot(2, default, out _).Stroke.Paint, layout.Boxes.Single(static box => box.Label == "Two").Stroke);
     }
 
     [Theory]
@@ -39,10 +39,10 @@ public sealed class FlowchartPictureTests {
     [InlineData("classDef default fill:#654321\nclassDef node fill:#123456", 0x123456, 0x123456)]
     [InlineData("classDef node fill:#123456\nclassDef own fill:#abcdef\nclass A own", 0xabcdef, 0x123456)]
     public void ClassNamedNode_CountsForEveryNode(string classes, int first, int second) {
-        FlowchartPixelLowering lowering = Lower("flowchart TD\nsubgraph S\nA --> B\nend\n" + classes);
-        Assert.Equal(first, lowering.Boxes.Single(static box => box.Label == "A").Fill);
-        Assert.Equal(second, lowering.Boxes.Single(static box => box.Label == "B").Fill);
-        Assert.NotEqual(0x123456, lowering.Boxes.Single(static box => box.IsCluster).Fill);
+        FlowchartPixelLayout layout = Arrange("flowchart TD\nsubgraph S\nA --> B\nend\n" + classes);
+        Assert.Equal(first, layout.Boxes.Single(static box => box.Label == "A").Fill);
+        Assert.Equal(second, layout.Boxes.Single(static box => box.Label == "B").Fill);
+        Assert.NotEqual(0x123456, layout.Boxes.Single(static box => box.IsCluster).Fill);
     }
 
     /// <summary>A fork bar lies across the flow it is in: that of the innermost subgraph with a direction, else the chart's.</summary>
@@ -53,8 +53,8 @@ public sealed class FlowchartPictureTests {
     [InlineData("TB", "direction RL", false)]
     [InlineData("LR", "direction BT\nsubgraph In", true)]
     public void ForkBar_LiesAcrossItsOwnFlow(string chart, string inside, bool level) {
-        FlowchartPixelLowering lowering = Lower($"flowchart {chart}\nsubgraph S\n{inside}\na --> f@{{ shape: fork }} --> b\nend{(inside.Contains("subgraph", StringComparison.Ordinal) ? "\nend" : "")}");
-        var outline = lowering.Boxes.Single(static box => box.Shape == Diagramma.Rendering.ShapeKind.ForkState).Outline;
+        FlowchartPixelLayout layout = Arrange($"flowchart {chart}\nsubgraph S\n{inside}\na --> f@{{ shape: fork }} --> b\nend{(inside.Contains("subgraph", StringComparison.Ordinal) ? "\nend" : "")}");
+        var outline = layout.Boxes.Single(static box => box.Shape == Diagramma.Rendering.ShapeKind.ForkState).Outline;
         Assert.Equal(level, outline.Max(static p => p.X) - outline.Min(static p => p.X) > outline.Max(static p => p.Y) - outline.Min(static p => p.Y));
     }
 

@@ -53,7 +53,7 @@ public sealed class ZenUmlWrittenBreakTests {
         using var parser = new MermaidParserContext();
         var document = parser.Parse("zenuml\n" + body, ZenUmlParser.Instance);
         Assert.Empty(document.Diagnostics.ToArray());
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out _));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out _));
         var texts = new List<string>();
         foreach (var label in drawing.Labels)
             texts.Add(label.Value);

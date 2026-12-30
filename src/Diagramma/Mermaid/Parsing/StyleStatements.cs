@@ -72,7 +72,7 @@ internal static class StyleStatements {
     /// Adds a <see cref="SyntaxKind.StyleDeclaration"/> child of <paramref name="parent"/> for every <c>property: value</c>
     /// in <paramref name="start"/>..<paramref name="end"/>, split at unescaped commas outside parentheses. An item without a property,
     /// and one Mermaid 13 drops, is reported as
-    /// <see cref="DiagnosticCode.StylePropertyDropped"/> or <see cref="DiagnosticCode.StyleValueDropped"/>; lowering decides what it can draw.
+    /// <see cref="DiagnosticCode.StylePropertyDropped"/> or <see cref="DiagnosticCode.StyleValueDropped"/>; layout decides what it can draw.
     /// </summary>
     internal static void Declarations(MermaidDocument document, int start, int end, int parent, bool css = true) {
         ReadOnlySpan<char> source = document.SourceText;

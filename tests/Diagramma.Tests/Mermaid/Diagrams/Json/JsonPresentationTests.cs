@@ -26,7 +26,7 @@ public sealed class JsonPresentationTests {
         const string roles = "\"jsonBorder0\":\"#172554\",\"jsonBorder1\":\"#312e81\",\"jsonHeaderBkg1\":\"#dbeafe\",\"jsonHeaderTextColor\":\"#312e81\",\"jsonBoxBkg\":\"#ffffff\",\"jsonRowSeparator\":\"#64748b\",\"jsonKeyColor\":\"#334155\",\"jsonStringColor\":\"#14532d\",\"jsonNumberColor\":\"#7c2d12\",\"jsonBooleanColor\":\"#115e59\",\"jsonNullColor\":\"#475569\",\"jsonSummaryColor\":\"#581c87\",\"jsonSwatchBorder\":\"#020617\",\"jsonEdgeColor\":\"#0f172a\",\"jsonCollapsedColor\":\"#701a75\"";
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(roles));
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         int Ink(string value) => Assert.Single(builder.Labels.Where(l => l.Value == value)).Color;
         Assert.Equal(0x334155, Ink("text"));
@@ -51,7 +51,7 @@ public sealed class JsonPresentationTests {
             using var context = new MermaidParserContext();
             string data = string.Concat(Enumerable.Repeat("{\"n\":", 14)) + "\"leaf\"" + new string('}', 14);
             var document = context.Parse(Source("\"jsonBorder" + slot + "\":\"#123456\",\"jsonHeaderBkg" + slot + "\":\"#bde0fe\"", data));
-            Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+            Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
             Assert.Equal(1 + ((13 - slot) / 12), builder.Commands.Count(c => c.Kind == PixelCommandKind.StrokeRectangle && c.Ink.Rgb == 0x123456));
             Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.FillRectangle && c.Ink.Rgb == 0xbde0fe);
             Assert.Single(document.Diagnostics.ToArray()); // The helper's hidden view does not name this tree.
@@ -62,7 +62,7 @@ public sealed class JsonPresentationTests {
     public void SharedPalettes_WrapIndependentlyAndExplicitRolesWin() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("\"primaryBorderColor\":\"#111111\",\"borderColorArray\":[\"#123456\",\"#654321\"],\"bkgColorArray\":[\"#dbeafe\"],\"jsonBorder1\":\"#abcdef\""));
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.StrokeRectangle && c.Ink.Rgb == 0x123456);
         Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.StrokeRectangle && c.Ink.Rgb == 0xabcdef);
@@ -75,7 +75,7 @@ public sealed class JsonPresentationTests {
     public void FontsGeometryAndLiteralShadows_AreResolvedBeforeMeasuring() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("\"fontSize\":24,\"fontFamily\":\"monospace\",\"radius\":4,\"strokeWidth\":3,\"dropShadow\":\"drop-shadow(4px 5px 0px #123456)\""));
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out var size));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.All(builder.Labels, label => Assert.Equal(24, label.FontSize));
         Assert.All(builder.Labels, label => Assert.Equal(LabelFont.MonospaceFamily, label.FontFamily));
@@ -88,7 +88,7 @@ public sealed class JsonPresentationTests {
     public void PathFontsAndFillOpacity_RespectClassDirectAndBoxInheritance() {
         using var context = new MermaidParserContext();
         var document = context.Parse("json\n{\"child\":{\"a\":\"hello\",\"b\":\"world\"}}\nclassDef large font-size:24px,font-family:monospace\nclass child large\nstyle child.a font-size:12px,fill:#000000,fill-opacity:0.5,color:#ffffff");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(12, Assert.Single(builder.Labels.Where(l => l.Value == "hello")).FontSize);
         Assert.Equal(24, Assert.Single(builder.Labels.Where(l => l.Value == "world")).FontSize);
@@ -100,7 +100,7 @@ public sealed class JsonPresentationTests {
     public void FillOpacity_AlsoCompositesThemeFillsAndMatchingPortCenters() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"themeVariables\":{\"jsonBoxBkg\":\"#000000\"}}}%%\njson\n{\"child\":{\"nested\":{\"leaf\":1}}}\nstyle child fill-opacity:0.5");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.FillRectangle && c.Radius == 5 && c.Ink == new RgbaColor(0x000000, 128));
         Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.FillEllipse && c.B == new Vector2(4) && c.Ink.Rgb == 0x7f7f7f);
@@ -128,9 +128,9 @@ public sealed class JsonPresentationTests {
     public void SourceThemeOptOutAndContrastFallback_KeepHostOutputReadable() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("\"jsonNumberColor\":\"#ffffff\",\"jsonBoxBkg\":\"#ffffff\",\"fontSize\":24"));
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var themed, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var themed, out _));
         Assert.NotEqual(0xffffff, Assert.Single(themed.Labels.Where(l => l.Value == "42")).Color);
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { Theme = DiagramTheme.Terminal, Font = new LabelFont { Size = 18 } }, null, out var host, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Terminal, Font = new LabelFont { Size = 18 } }, null, out var host, out _));
         Assert.Equal(18, Assert.Single(host.Labels.Where(l => l.Value == "42")).FontSize);
     }
 
@@ -157,7 +157,7 @@ public sealed class JsonPresentationTests {
         const string prefix = "---\nconfig:\n  themeVariables:\n    jsonNumberColor: '#123456'\n    borderColorArray:\n      - '#334455'\n      - '#556677'\n    bkgColorArray: ['#dbeafe']\n---\n";
         using var context = new MermaidParserContext();
         var document = context.Parse(prefix + "%%{init: {\"themeVariables\":{\"jsonNumberColor\":null}}}%%\njson\n{\"a\":{\"b\":42}}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(0x123456, Assert.Single(builder.Labels.Where(l => l.Value == "42")).Color);
         Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.StrokeRectangle && c.Ink.Rgb == 0x334455);
@@ -187,7 +187,7 @@ public sealed class JsonPresentationTests {
     public void EmptyPalettesResetToMonochromeAndSwatchesRespectYamlStringStyle() {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"themeVariables\":{\"borderColorArray\":[],\"bkgColorArray\":[]}}}%%\nyaml\ncolor: &c '#abc'\ncopy: *c\nliteral: |-\n  #abc\nfolded: >-\n  #def\nnested: {a: {b: 1}}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Single(builder.Commands.Where(c => c.Kind == PixelCommandKind.StrokeRectangle && c.Radius != 3).Select(c => c.Ink.Rgb).Distinct());
         Assert.Equal(3, builder.Commands.Count(c => c.Kind == PixelCommandKind.FillRectangle && c.Radius == 3));
@@ -217,7 +217,7 @@ public sealed class JsonPresentationTests {
     public void Boxes_TakeTheThemesCornersAndOutline(string theme, float radius, float width) {
         using var context = new MermaidParserContext();
         var document = context.Parse("%%{init: {\"theme\": \"" + theme + "\"}}%%\njson\n{\"a\": 1}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var builder, out _));
         PixelCommand outline = Assert.Single(builder.Commands.Where(static c => c.Kind == PixelCommandKind.StrokeRectangle));
         Assert.Equal((radius, width * PixelScene.LinePixel), (outline.Radius, outline.Width));
     }

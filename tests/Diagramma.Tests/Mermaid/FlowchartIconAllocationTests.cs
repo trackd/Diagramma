@@ -39,7 +39,7 @@ public sealed class FlowchartIconAllocationTests {
         string source = FlowchartMetadataIconTests.Source(family, "icon: \"test:service\", label: \"Alpha\"");
         var document = context.Parse(source);
         var resolver = new Resolver(source);
-        Assert.True(FlowchartPixelLowering.Lower(document, new PixelLayoutOptions { IconResolver = resolver }, null, out var builder, out _));
+        Assert.True(FlowchartPixelLayout.Arrange(document, new PixelLayoutOptions { IconResolver = resolver }, null, out var builder, out _));
         Assert.Equal(1, resolver.Calls);
         Assert.True(resolver.SourceBacked);
         Assert.Same(resolver.Glyph, Assert.Single(builder.Labels, label => label.Value == "+").Value);

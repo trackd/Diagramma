@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 
 namespace Diagramma.Mermaid.Diagrams.EventModeling;
 
-internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static EventModelingParser Instance { get; } = new();
     private EventModelingParser() { }
 
@@ -155,10 +155,10 @@ internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredD
         return result.ToString();
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => EventModelingCells.Lower(document, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => EventModelingCells.Arrange(document, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        EventModelingLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        EventModelingLayout.Arrange(document, options, caption, out scene, out size);
 
     internal static bool TryYaml(ReadOnlySpan<char> source, int start, ref int searchFrom, ref int searchResult, out int end) {
         end = start;

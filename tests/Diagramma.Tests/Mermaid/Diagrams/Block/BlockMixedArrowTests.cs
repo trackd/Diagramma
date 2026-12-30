@@ -123,7 +123,7 @@ public sealed class BlockMixedArrowTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        Assert.True(BlockLowering.Lower(document, options, null, out var builder, out Vector2 size));
+        Assert.True(BlockLayout.Arrange(document, options, null, out var builder, out Vector2 size));
         PixelScene scene = builder.Build(size.X, size.Y);
         int node = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Id == "a").Index;
         int edge = Assert.Single(scene.Parts.Select((part, index) => (Part: part, Index: index)), item => item.Part.Kind == ScenePartKind.Edge).Index;

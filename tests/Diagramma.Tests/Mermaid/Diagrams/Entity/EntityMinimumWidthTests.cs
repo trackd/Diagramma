@@ -60,7 +60,7 @@ public sealed class EntityMinimumWidthTests {
         string source = "%%{init:{\"er\":{\"minEntityWidth\":" + minimum + "}}}%%\nerDiagram\nA ||--o{ B : owns\nA ||--o{ C : uses\nA ||--o{ D : has";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
+        var graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         foreach (var item in graph.Graph.Items)
             Assert.True(item.Width >= minimum);
         Assert.All(graph.Boxes, box => Assert.Equal(14, box.Text.Font.Size));
@@ -91,7 +91,7 @@ public sealed class EntityMinimumWidthTests {
         const string source = "erDiagram\nA {\nstring very_long_required_name \"Retained comment\"\n}\nA ||--o{ B : owns\nA ||--o{ C : uses";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(EntityLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var drawing, out var size));
+        Assert.True(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         int table = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Id == "A");
         var (min, max) = scene.PartBounds(table);
@@ -110,7 +110,7 @@ public sealed class EntityMinimumWidthTests {
         string source = "erDiagram\n" + string.Join('\n', Enumerable.Range(0, children).Select(index => "A ||--o{ " + (char)('B' + index) + " : has"));
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = Assert.IsType<PixelGraph>(EntityLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
+        var graph = Assert.IsType<PixelGraph>(EntityLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Width = 300 }));
         Assert.True(graph.Graph.Width <= maximumWidth, $"The implicit empty tables should retain readable content; actual {graph.Graph.Width}.");
         Assert.All(graph.Boxes, box => Assert.Equal(14, box.Text.Font.Size));
         Assert.Equal(children, graph.Lines.Count);

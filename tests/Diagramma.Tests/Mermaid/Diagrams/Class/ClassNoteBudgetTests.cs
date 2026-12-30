@@ -90,7 +90,7 @@ public sealed class ClassNoteBudgetTests {
         string text = block ? new string('A', half) + "\n" + new string('B', half) : new string('A', (half * 2) + 1);
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(text, true));
-        Assert.False(ClassLowering.Lower(document, 100, out _));
+        Assert.False(ClassLayout.Arrange(document, 100, out _));
         Assert.Equal(block ? DiagnosticCode.LabelTooLong : DiagnosticCode.LayoutFailed, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

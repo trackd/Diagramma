@@ -196,7 +196,7 @@ internal static partial class GraphLayout {
         internal Pixels.EdgeMarker? ToMarker { get; init; }
         /// <summary>
         /// A class relationship on the cell path: <see cref="FromMarker"/> and <see cref="ToMarker"/> drawn at its ends, its multiplicities past
-        /// them. Class lowering gives its relations both markers, <see cref="Pixels.EdgeMarker.None"/> for none; a requirement's relation has
+        /// them. Class layout gives its relations both markers, <see cref="Pixels.EdgeMarker.None"/> for none; a requirement's relation has
         /// a class relationship's kind and no marker, and other graphs' edges are flows.
         /// </summary>
         internal bool ClassEnds => Relation is not (RelationKind.Flow or RelationKind.EntityRelationship) && FromMarker is not null;
@@ -1005,7 +1005,7 @@ internal static partial class GraphLayout {
 
     /// <summary>
     /// How many source lines of a class box's label go above its rule: its annotations and name, a requirement's kind and name, as its
-    /// lowering counted them (Mermaid 13 centres them over the rule, <c>cellBoxView</c> in diagram-requirement's layout/prepare.ts);
+    /// layout counted them (Mermaid 13 centres them over the rule, <c>cellBoxView</c> in diagram-requirement's layout/prepare.ts);
     /// the lines of an entity's or a described state's name.
     /// </summary>
     private static int HeaderSourceLines(Node node) {

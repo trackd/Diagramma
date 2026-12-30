@@ -4,7 +4,7 @@ using BenchmarkDotNet.Jobs;
 
 namespace Diagramma.Benchmarks;
 
-/// <summary>Source → the last seven syntax trees only, on a reused context (no lowering or layout).</summary>
+/// <summary>Source → the last seven syntax trees only, on a reused context (no layout).</summary>
 [MemoryDiagnoser]
 [ShortRunJob(RuntimeMoniker.Net10_0)]
 public class FinalSyntaxBenchmarks {

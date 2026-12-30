@@ -480,11 +480,11 @@
       "id": "architecture",
       "type": "Architecture",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLowering.Captions.cs",
-        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLowering.Junctions.cs",
-        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLowering.Ports.cs",
-        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLayout.Captions.cs",
+        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLayout.Junctions.cs",
+        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLayout.Ports.cs",
+        "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Architecture/ArchitectureSyntaxParser.cs"
@@ -692,8 +692,8 @@
       "id": "block",
       "type": "Block",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Block/BlockLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Block/BlockLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Block/BlockLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Block/BlockLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Block/BlockParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Block/BlockSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Block/BlockSyntaxParser.cs"
@@ -957,13 +957,13 @@
       "implementation": [
         "src/Diagramma/Mermaid/Diagrams/C4/C4Arguments.cs",
         "src/Diagramma/Mermaid/Diagrams/C4/C4BetaLabels.cs",
-        "src/Diagramma/Mermaid/Diagrams/C4/C4BetaLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/C4/C4BetaLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/C4/C4BetaSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/C4/C4BetaSyntaxParser.cs",
         "src/Diagramma/Mermaid/Diagrams/C4/C4BetaThemeColors.cs",
         "src/Diagramma/Mermaid/Diagrams/C4/C4Caption.cs",
         "src/Diagramma/Mermaid/Diagrams/C4/C4Fonts.cs",
-        "src/Diagramma/Mermaid/Diagrams/C4/C4Lowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/C4/C4Layout.cs",
         "src/Diagramma/Mermaid/Diagrams/C4/C4Parser.cs",
         "src/Diagramma/Mermaid/Diagrams/C4/C4Structure.cs",
         "src/Diagramma/Mermaid/Diagrams/C4/C4Syntax.cs",
@@ -1343,7 +1343,7 @@
       "type": "Class",
       "implementation": [
         "src/Diagramma/Mermaid/Diagrams/Class/ClassInteractions.cs",
-        "src/Diagramma/Mermaid/Diagrams/Class/ClassLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Class/ClassLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Class/ClassMemberText.cs",
         "src/Diagramma/Mermaid/Diagrams/Class/ClassNames.cs",
         "src/Diagramma/Mermaid/Diagrams/Class/ClassNamespaceKey.cs",
@@ -1536,7 +1536,7 @@
       "id": "cynefin",
       "type": "Cynefin",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Cynefin/CynefinLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Cynefin/CynefinLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Cynefin/CynefinParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Cynefin/CynefinSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Cynefin/CynefinSyntaxParser.cs"
@@ -1724,7 +1724,7 @@
       "id": "er",
       "type": "Entity",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Entity/EntityLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Entity/EntityLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Entity/EntityParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Entity/EntitySyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Entity/EntitySyntaxParser.cs"
@@ -1898,7 +1898,7 @@
       "id": "eventmodeling",
       "type": "EventModeling",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingParser.cs",
         "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingPreprocessor.cs",
         "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingSyntax.cs"
@@ -2137,12 +2137,12 @@
         "src/Diagramma/Mermaid/Diagrams/Flowchart/AgentflowBlockScalar.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/AgentflowQuotedScalar.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartInteractions.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartTextLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartParser.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLowering.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLowering.Icons.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLowering.Images.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLowering.Swimlanes.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLayout.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLayout.Icons.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLayout.Images.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLayout.Swimlanes.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartSyntaxParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartSyntaxParser.Shapes.cs"
@@ -2345,12 +2345,12 @@
         "src/Diagramma/Mermaid/Diagrams/Flowchart/AgentflowBlockScalar.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/AgentflowQuotedScalar.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartInteractions.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartTextLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartParser.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLowering.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLowering.Icons.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLowering.Images.cs",
-        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLowering.Swimlanes.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLayout.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLayout.Icons.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLayout.Images.cs",
+        "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartPixelLayout.Swimlanes.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartSyntaxParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Flowchart/FlowchartSyntaxParser.Shapes.cs"
@@ -2539,8 +2539,8 @@
       "type": "Gantt",
       "implementation": [
         "src/Diagramma/Mermaid/Diagrams/Gantt/GanttFormats.cs",
-        "src/Diagramma/Mermaid/Diagrams/Gantt/GanttLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Gantt/GanttLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Gantt/GanttLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Gantt/GanttLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Gantt/GanttParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Gantt/GanttSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Gantt/GanttSyntaxParser.cs"
@@ -2764,8 +2764,8 @@
       "id": "gitgraph",
       "type": "Git",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Git/GitLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Git/GitLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Git/GitLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Git/GitLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Git/GitParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Git/GitSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Git/GitSyntaxParser.cs"
@@ -3041,7 +3041,7 @@
       "id": "ishikawa",
       "type": "Ishikawa",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Ishikawa/IshikawaLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Ishikawa/IshikawaLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Ishikawa/IshikawaParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Ishikawa/IshikawaSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Ishikawa/IshikawaSyntaxParser.cs"
@@ -3225,8 +3225,8 @@
       "id": "journey",
       "type": "Journey",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Journey/JourneyLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Journey/JourneyLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Journey/JourneyLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Journey/JourneyLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Journey/JourneyParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Journey/JourneySyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Journey/JourneySyntaxParser.cs"
@@ -3396,7 +3396,7 @@
       "implementation": [
         "src/Diagramma/Mermaid/Diagrams/Json/DataText.cs",
         "src/Diagramma/Mermaid/Diagrams/Json/JsonAppearance.cs",
-        "src/Diagramma/Mermaid/Diagrams/Json/JsonLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Json/JsonLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Json/JsonParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Json/JsonPath.cs",
         "src/Diagramma/Mermaid/Diagrams/Json/JsonStyleSyntax.cs",
@@ -3608,8 +3608,8 @@
       "id": "kanban",
       "type": "Kanban",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Kanban/KanbanLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Kanban/KanbanLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Kanban/KanbanLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Kanban/KanbanLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Kanban/KanbanParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Kanban/KanbanSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Kanban/KanbanSyntaxParser.cs"
@@ -3837,7 +3837,7 @@
       "id": "mindmap",
       "type": "Mindmap",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Mindmap/MindmapLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Mindmap/MindmapLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Mindmap/MindmapParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Mindmap/MindmapSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Mindmap/MindmapSyntaxParser.cs"
@@ -4009,8 +4009,8 @@
       "id": "packet",
       "type": "Packet",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Packet/PacketLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Packet/PacketLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Packet/PacketLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Packet/PacketLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Packet/PacketParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Packet/PacketSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Packet/PacketSyntaxParser.cs"
@@ -4202,8 +4202,8 @@
       "id": "pie",
       "type": "Pie",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Pie/PieLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Pie/PieLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Pie/PieLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Pie/PieLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Pie/PieParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Pie/PieSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Pie/PieSyntaxParser.cs"
@@ -4369,8 +4369,8 @@
       "id": "quadrant",
       "type": "Quadrant",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Quadrant/QuadrantLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Quadrant/QuadrantLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Quadrant/QuadrantLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Quadrant/QuadrantLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Quadrant/QuadrantParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Quadrant/QuadrantSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Quadrant/QuadrantSyntaxParser.cs"
@@ -4530,8 +4530,8 @@
       "id": "radar",
       "type": "Radar",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Radar/RadarLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Radar/RadarLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Radar/RadarLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Radar/RadarLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Radar/RadarParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Radar/RadarSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Radar/RadarSyntaxParser.cs"
@@ -4721,7 +4721,7 @@
       "id": "railroad",
       "type": "Railroad",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Railroad/RailroadLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Railroad/RailroadLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Railroad/RailroadParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Railroad/RailroadSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Railroad/RailroadSyntaxParser.cs"
@@ -4981,7 +4981,7 @@
       "id": "requirement",
       "type": "Requirement",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Requirement/RequirementLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Requirement/RequirementLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Requirement/RequirementParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Requirement/RequirementSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Requirement/RequirementSyntaxParser.cs"
@@ -5173,9 +5173,9 @@
       "id": "sankey",
       "type": "Sankey",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Sankey/SankeyLowering.Network.cs",
-        "src/Diagramma/Mermaid/Diagrams/Sankey/SankeyLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Sankey/SankeyLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Sankey/SankeyLayout.Network.cs",
+        "src/Diagramma/Mermaid/Diagrams/Sankey/SankeyLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Sankey/SankeyLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Sankey/SankeyParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Sankey/SankeySyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Sankey/SankeySyntaxParser.cs"
@@ -5366,11 +5366,11 @@
       "type": "Sequence",
       "implementation": [
         "src/Diagramma/Mermaid/Diagrams/Sequence/SequenceLabelText.cs",
-        "src/Diagramma/Mermaid/Diagrams/Sequence/SequenceLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Sequence/SequenceTextLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Sequence/SequenceMetadata.cs",
         "src/Diagramma/Mermaid/Diagrams/Sequence/SequenceNumbering.cs",
         "src/Diagramma/Mermaid/Diagrams/Sequence/SequenceParser.cs",
-        "src/Diagramma/Mermaid/Diagrams/Sequence/SequencePixelLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Sequence/SequencePixelLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Sequence/SequenceSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Sequence/SequenceSyntaxParser.cs"
       ],
@@ -5603,7 +5603,7 @@
       "type": "State",
       "implementation": [
         "src/Diagramma/Mermaid/Diagrams/State/StateInteractions.cs",
-        "src/Diagramma/Mermaid/Diagrams/State/StateLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/State/StateLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/State/StateParser.cs",
         "src/Diagramma/Mermaid/Diagrams/State/StateSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/State/StateSyntaxParser.cs"
@@ -5805,8 +5805,8 @@
       "id": "timeline",
       "type": "Timeline",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Timeline/TimelineLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Timeline/TimelineLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Timeline/TimelineLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Timeline/TimelineLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Timeline/TimelineParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Timeline/TimelineSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Timeline/TimelineSyntaxParser.cs"
@@ -5974,8 +5974,8 @@
       "id": "treemap",
       "type": "Treemap",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Treemap/TreemapLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Treemap/TreemapLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Treemap/TreemapLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Treemap/TreemapLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Treemap/TreemapParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Treemap/TreemapSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Treemap/TreemapSyntaxParser.cs"
@@ -6168,7 +6168,7 @@
       "type": "TreeView",
       "implementation": [
         "src/Diagramma/Mermaid/Diagrams/TreeView/TreeViewAppearance.cs",
-        "src/Diagramma/Mermaid/Diagrams/TreeView/TreeViewLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/TreeView/TreeViewLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/TreeView/TreeViewParser.cs",
         "src/Diagramma/Mermaid/Diagrams/TreeView/TreeViewSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/TreeView/TreeViewSyntaxParser.cs"
@@ -6376,7 +6376,7 @@
       "id": "usecase",
       "type": "Usecase",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Usecase/UsecaseLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Usecase/UsecaseLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Usecase/UsecaseParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Usecase/UsecaseSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Usecase/UsecaseSyntaxParser.cs"
@@ -6648,7 +6648,7 @@
       "id": "venn",
       "type": "Venn",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Venn/VennLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Venn/VennLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Venn/VennParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Venn/VennSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Venn/VennSyntaxParser.cs"
@@ -6884,7 +6884,7 @@
       "id": "wardley",
       "type": "Wardley",
       "implementation": [
-        "src/Diagramma/Mermaid/Diagrams/Wardley/WardleyLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Wardley/WardleyLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Wardley/WardleyParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Wardley/WardleySyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Wardley/WardleySyntaxParser.cs"
@@ -7081,8 +7081,8 @@
       "type": "Cartesian",
       "implementation": [
         "src/Diagramma/Mermaid/Diagrams/Cartesian/CartesianAxisHistory.cs",
-        "src/Diagramma/Mermaid/Diagrams/Cartesian/CartesianLowering.Pixels.cs",
-        "src/Diagramma/Mermaid/Diagrams/Cartesian/CartesianLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/Cartesian/CartesianLayout.Pixels.cs",
+        "src/Diagramma/Mermaid/Diagrams/Cartesian/CartesianLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/Cartesian/CartesianParser.cs",
         "src/Diagramma/Mermaid/Diagrams/Cartesian/CartesianSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/Cartesian/CartesianSyntaxParser.cs"
@@ -7306,7 +7306,7 @@
       "implementation": [
         "src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlGroupLabelParts.cs",
         "src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlParser.cs",
-        "src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlPixelLowering.cs",
+        "src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlPixelLayout.cs",
         "src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlShortcodes.cs",
         "src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlSyntax.cs",
         "src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlSyntaxParser.cs",
@@ -14948,31 +14948,31 @@
       "svg": "implemented",
       "raster": "implemented",
       "probes": {
-        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_ReportsRendererLimits",
-        "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_ReportsRendererLimits",
-        "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_ReportsRendererLimits",
-        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_ReportsRendererLimits"
+        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_ReportsRendererLimits",
+        "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_ReportsRendererLimits",
+        "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_ReportsRendererLimits",
+        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_ReportsRendererLimits"
       },
       "evidence": {
         "parser": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_LimitsNestingToTheSharedLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_LimitsNestingToTheSharedLimit"
         ],
         "model": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_LimitsNestingToTheSharedLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_LimitsNestingToTheSharedLimit"
         ],
         "pixels": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_LimitsNestingToTheSharedLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_LimitsNestingToTheSharedLimit"
         ],
         "svg": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_LimitsNestingToTheSharedLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_LimitsNestingToTheSharedLimit"
         ],
         "raster": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Lowering_LimitsNestingToTheSharedLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Block/BlockSyntaxTests.cs#Layout_LimitsNestingToTheSharedLimit"
         ]
       },
       "check": "review",
@@ -28444,34 +28444,34 @@
       "svg": "implemented",
       "raster": "implemented",
       "probes": {
-        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Lowering_LimitsBoundaryDepthToTheSharedLimit",
-        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Lowering_LimitsBoundaryDepthToTheSharedLimit",
+        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Layout_LimitsBoundaryDepthToTheSharedLimit",
+        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Layout_LimitsBoundaryDepthToTheSharedLimit",
         "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#TextAndStyleBudgets_AreCheckedBeforeRendering",
         "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#TextAndStyleBudgets_AreCheckedBeforeRendering"
       },
       "evidence": {
         "parser": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Lowering_LimitsBoundaryDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Layout_LimitsBoundaryDepthToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#HostBudgets_RejectWithoutLosingSource",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#TextAndStyleBudgets_AreCheckedBeforeRendering"
         ],
         "model": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Lowering_LimitsBoundaryDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Layout_LimitsBoundaryDepthToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#HostBudgets_RejectWithoutLosingSource",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#TextAndStyleBudgets_AreCheckedBeforeRendering"
         ],
         "pixels": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Lowering_LimitsBoundaryDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Layout_LimitsBoundaryDepthToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#HostBudgets_RejectWithoutLosingSource",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#TextAndStyleBudgets_AreCheckedBeforeRendering"
         ],
         "svg": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Lowering_LimitsBoundaryDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Layout_LimitsBoundaryDepthToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#HostBudgets_RejectWithoutLosingSource",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#TextAndStyleBudgets_AreCheckedBeforeRendering"
         ],
         "raster": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Lowering_LimitsBoundaryDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4SyntaxTests.cs#Layout_LimitsBoundaryDepthToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#HostBudgets_RejectWithoutLosingSource",
           "tests/Diagramma.Tests/Mermaid/Diagrams/C4/C4BetaPixelTests.cs#TextAndStyleBudgets_AreCheckedBeforeRendering"
         ]
@@ -35801,7 +35801,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ConfigurationModel_RetainsRawSourceBeforeAndAfterRendering"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingRuntimeTests.cs#Limits_UnrepresentableDimensionsReportLayoutDiagnostic",
           "tests/Diagramma.Tests/Mermaid/EventModelingRuntimeTests.cs#Limits_DiagnosesEachUnrepresentableAxis",
@@ -35896,7 +35896,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -35963,7 +35963,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36019,7 +36019,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36075,7 +36075,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36131,7 +36131,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36187,7 +36187,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36243,7 +36243,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ModelOnlyDeclarations_AreRetainedWithoutInventingVisualParts"
         ],
@@ -36301,7 +36301,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36357,7 +36357,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36413,7 +36413,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36469,7 +36469,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ModelOnlyDeclarations_AreRetainedWithoutInventingVisualParts"
         ],
@@ -36527,7 +36527,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36583,7 +36583,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36639,7 +36639,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36695,7 +36695,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36751,7 +36751,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -36807,7 +36807,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ModelOnlyDeclarations_AreRetainedWithoutInventingVisualParts"
         ],
@@ -36865,7 +36865,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ModelOnlyDeclarations_AreRetainedWithoutInventingVisualParts"
         ],
@@ -36923,7 +36923,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ModelOnlyDeclarations_AreRetainedWithoutInventingVisualParts"
         ],
@@ -36981,7 +36981,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37037,7 +37037,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37093,7 +37093,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37149,7 +37149,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37205,7 +37205,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37261,7 +37261,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37317,7 +37317,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ModelOnlyDeclarations_AreRetainedWithoutInventingVisualParts"
         ],
@@ -37375,7 +37375,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37431,7 +37431,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37487,7 +37487,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37543,7 +37543,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37600,7 +37600,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37657,7 +37657,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -37713,7 +37713,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -38876,7 +38876,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -38966,7 +38966,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingTests.cs#SemanticWarnings_KeepReferenceDetailsAndRelatedLocations"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics"
         ],
         "svg": [
@@ -39031,7 +39031,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceIgnoredSizingOptions_PreserveScene"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingTests.cs#Configuration_BackgroundAcceptsLiteralAndResolvedCssColors",
           "tests/Diagramma.Tests/Mermaid/EventModelingTests.cs#Configuration_BackgroundDiagnosesUnresolvedOrInvalidHostValues",
@@ -39104,7 +39104,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesFrameAndReferenceSourceSpans"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingRuntimeTests.cs#DenseLayout_PreservesLabelsAndKeepsRelationsOutOfFrames"
         ],
@@ -39157,7 +39157,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingRuntimeTests.cs#ReferenceCorpus_CpuRasterRetainsAllVisibleContent"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingRuntimeTests.cs#ReferenceCorpus_CpuRasterRetainsAllVisibleContent"
         ],
@@ -47632,32 +47632,32 @@
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxRowTests.cs#Limits_RefuseTooLargeSourcesAndTasksPastTheBudget",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttRecoveryTests.cs#LongForwardDependencyChains_UseTheHostBudgetWithoutRecursiveStackGrowth",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttTests.cs#ExcludedDays_LongRangeReportsOmittedShading",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Lowering_ReportsRendererLimits"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Layout_ReportsRendererLimits"
         ],
         "model": [
           "tests/Diagramma.Tests/Mermaid/ErrorPositionTests.cs#SourceModule_FirstErrorIsNoFurtherFromMermaid13ThanRecorded",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxRowTests.cs#Limits_RefuseTooLargeSourcesAndTasksPastTheBudget",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttRecoveryTests.cs#LongForwardDependencyChains_UseTheHostBudgetWithoutRecursiveStackGrowth",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttTests.cs#ExcludedDays_LongRangeReportsOmittedShading",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Lowering_ReportsRendererLimits"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Layout_ReportsRendererLimits"
         ],
         "pixels": [
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxRowTests.cs#Limits_RefuseTooLargeSourcesAndTasksPastTheBudget",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttRecoveryTests.cs#LongForwardDependencyChains_UseTheHostBudgetWithoutRecursiveStackGrowth",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttTests.cs#ExcludedDays_LongRangeReportsOmittedShading",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Lowering_ReportsRendererLimits"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Layout_ReportsRendererLimits"
         ],
         "svg": [
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxRowTests.cs#Limits_RefuseTooLargeSourcesAndTasksPastTheBudget",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttRecoveryTests.cs#LongForwardDependencyChains_UseTheHostBudgetWithoutRecursiveStackGrowth",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttTests.cs#ExcludedDays_LongRangeReportsOmittedShading",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Lowering_ReportsRendererLimits"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Layout_ReportsRendererLimits"
         ],
         "raster": [
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxRowTests.cs#Limits_RefuseTooLargeSourcesAndTasksPastTheBudget",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttRecoveryTests.cs#LongForwardDependencyChains_UseTheHostBudgetWithoutRecursiveStackGrowth",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttTests.cs#ExcludedDays_LongRangeReportsOmittedShading",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Lowering_ReportsRendererLimits"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Gantt/GanttSyntaxTests.cs#Layout_ReportsRendererLimits"
         ]
       },
       "check": "review",
@@ -51298,26 +51298,26 @@
       "svg": "implemented",
       "raster": "implemented",
       "probes": {
-        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Lowering_LimitsBranchesAndCommitsToTheSharedNodeLimit",
+        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Layout_LimitsBranchesAndCommitsToTheSharedNodeLimit",
         "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#MalformedStatements_ReportOnceAndResume",
         "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#MalformedStatements_ReportOnceAndResume",
-        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Lowering_LimitsBranchesAndCommitsToTheSharedNodeLimit"
+        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Layout_LimitsBranchesAndCommitsToTheSharedNodeLimit"
       },
       "evidence": {
         "parser": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Lowering_LimitsBranchesAndCommitsToTheSharedNodeLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Layout_LimitsBranchesAndCommitsToTheSharedNodeLimit"
         ],
         "model": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Lowering_LimitsBranchesAndCommitsToTheSharedNodeLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Layout_LimitsBranchesAndCommitsToTheSharedNodeLimit"
         ],
         "pixels": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Lowering_LimitsBranchesAndCommitsToTheSharedNodeLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Layout_LimitsBranchesAndCommitsToTheSharedNodeLimit"
         ],
         "svg": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Lowering_LimitsBranchesAndCommitsToTheSharedNodeLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Layout_LimitsBranchesAndCommitsToTheSharedNodeLimit"
         ],
         "raster": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Lowering_LimitsBranchesAndCommitsToTheSharedNodeLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Git/GitSyntaxTests.cs#Layout_LimitsBranchesAndCommitsToTheSharedNodeLimit"
         ]
       },
       "check": "review",
@@ -54902,34 +54902,34 @@
       "svg": "implemented",
       "raster": "implemented",
       "probes": {
-        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Lowering_CapsNodesAtTheSharedLimit",
-        "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Lowering_CapsNodesAtTheSharedLimit",
-        "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Lowering_CapsNodesAtTheSharedLimit",
-        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Lowering_CapsNodesAtTheSharedLimit"
+        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Layout_CapsNodesAtTheSharedLimit",
+        "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Layout_CapsNodesAtTheSharedLimit",
+        "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Layout_CapsNodesAtTheSharedLimit",
+        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Layout_CapsNodesAtTheSharedLimit"
       },
       "evidence": {
         "parser": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Lowering_CapsNodesAtTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Layout_CapsNodesAtTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#PixelNodeBudget_PreservesSectionAndTaskBoundary",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#LongPixelSource_IsDrawn"
         ],
         "model": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Lowering_CapsNodesAtTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Layout_CapsNodesAtTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#PixelNodeBudget_PreservesSectionAndTaskBoundary",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#LongPixelSource_IsDrawn"
         ],
         "pixels": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Lowering_CapsNodesAtTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Layout_CapsNodesAtTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#PixelNodeBudget_PreservesSectionAndTaskBoundary",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#LongPixelSource_IsDrawn"
         ],
         "svg": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Lowering_CapsNodesAtTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Layout_CapsNodesAtTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#PixelNodeBudget_PreservesSectionAndTaskBoundary",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#LongPixelSource_IsDrawn"
         ],
         "raster": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Lowering_CapsNodesAtTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneySyntaxTests.cs#Layout_CapsNodesAtTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#PixelNodeBudget_PreservesSectionAndTaskBoundary",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Journey/JourneyPixelPreparationTests.cs#LongPixelSource_IsDrawn"
         ]
@@ -61579,35 +61579,35 @@
       "svg": "implemented",
       "raster": "implemented",
       "probes": {
-        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_ReportsRendererLimits",
-        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_ReportsRendererLimits",
+        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_ReportsRendererLimits",
+        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_ReportsRendererLimits",
         "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanConfigurationTests.cs#MaximumMetrics_AreAcceptedWithoutAllocatingTheLargeRaster",
         "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanConfigurationTests.cs#MaximumMetrics_AreAcceptedWithoutAllocatingTheLargeRaster"
       },
       "evidence": {
         "parser": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_LimitsItemsToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_LimitsItemsToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanConfigurationTests.cs#MaximumMetrics_AreAcceptedWithoutAllocatingTheLargeRaster"
         ],
         "model": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_LimitsItemsToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_LimitsItemsToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanConfigurationTests.cs#MaximumMetrics_AreAcceptedWithoutAllocatingTheLargeRaster"
         ],
         "pixels": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_LimitsItemsToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_LimitsItemsToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanConfigurationTests.cs#MaximumMetrics_AreAcceptedWithoutAllocatingTheLargeRaster"
         ],
         "svg": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_LimitsItemsToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_LimitsItemsToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanConfigurationTests.cs#MaximumMetrics_AreAcceptedWithoutAllocatingTheLargeRaster"
         ],
         "raster": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Lowering_LimitsItemsToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanSyntaxTests.cs#Layout_LimitsItemsToTheSharedLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Kanban/KanbanConfigurationTests.cs#MaximumMetrics_AreAcceptedWithoutAllocatingTheLargeRaster"
         ]
       },
@@ -63755,35 +63755,35 @@
       "svg": "implemented",
       "raster": "implemented",
       "probes": {
-        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_ReportsRendererLimits",
-        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_LimitsBranchesToTheSharedEdgeLimit",
-        "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_ReportsRendererLimits",
+        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_ReportsRendererLimits",
+        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_LimitsBranchesToTheSharedEdgeLimit",
+        "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_ReportsRendererLimits",
         "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapNarrowLayoutTests.cs#TinyHints_RetainAllNodesAndFiniteGeometry"
       },
       "evidence": {
         "parser": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_LimitsBranchesToTheSharedEdgeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_LimitsBranchesToTheSharedEdgeLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapPixelTests.cs#ModernTheme_SingleNodeAndVertexLimitAreHandled"
         ],
         "model": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_LimitsBranchesToTheSharedEdgeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_LimitsBranchesToTheSharedEdgeLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapPixelTests.cs#ModernTheme_SingleNodeAndVertexLimitAreHandled"
         ],
         "pixels": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_LimitsBranchesToTheSharedEdgeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_LimitsBranchesToTheSharedEdgeLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapPixelTests.cs#ModernTheme_SingleNodeAndVertexLimitAreHandled"
         ],
         "svg": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_LimitsBranchesToTheSharedEdgeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_LimitsBranchesToTheSharedEdgeLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapPixelTests.cs#ModernTheme_SingleNodeAndVertexLimitAreHandled"
         ],
         "raster": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_ReportsRendererLimits",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Lowering_LimitsBranchesToTheSharedEdgeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_ReportsRendererLimits",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapSyntaxTests.cs#Layout_LimitsBranchesToTheSharedEdgeLimit",
           "tests/Diagramma.Tests/Mermaid/Diagrams/Mindmap/MindmapPixelTests.cs#ModernTheme_SingleNodeAndVertexLimitAreHandled"
         ]
       },
@@ -97214,36 +97214,36 @@
       "svg": "implemented",
       "raster": "implemented",
       "probes": {
-        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit",
-        "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit",
-        "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit",
-        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit"
+        "valid": "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_CountsSectionsAndLeavesAgainstTheNodeLimit",
+        "malformed": "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_CountsSectionsAndLeavesAgainstTheNodeLimit",
+        "recovery": "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_CountsSectionsAndLeavesAgainstTheNodeLimit",
+        "expected": "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_CountsSectionsAndLeavesAgainstTheNodeLimit"
       },
       "evidence": {
         "parser": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_LimitsDepthToTheSharedLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_DepthCapFollowsTheHostLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_CountsSectionsAndLeavesAgainstTheNodeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_LimitsDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_DepthCapFollowsTheHostLimit"
         ],
         "model": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_LimitsDepthToTheSharedLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_DepthCapFollowsTheHostLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_CountsSectionsAndLeavesAgainstTheNodeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_LimitsDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_DepthCapFollowsTheHostLimit"
         ],
         "pixels": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_LimitsDepthToTheSharedLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_DepthCapFollowsTheHostLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_CountsSectionsAndLeavesAgainstTheNodeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_LimitsDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_DepthCapFollowsTheHostLimit"
         ],
         "svg": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_LimitsDepthToTheSharedLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_DepthCapFollowsTheHostLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_CountsSectionsAndLeavesAgainstTheNodeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_LimitsDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_DepthCapFollowsTheHostLimit"
         ],
         "raster": [
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_LimitsDepthToTheSharedLimit",
-          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Lowering_DepthCapFollowsTheHostLimit"
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_CountsSectionsAndLeavesAgainstTheNodeLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_LimitsDepthToTheSharedLimit",
+          "tests/Diagramma.Tests/Mermaid/Diagrams/Treemap/TreemapSyntaxTests.cs#Layout_DepthCapFollowsTheHostLimit"
         ]
       },
       "notes": "Rendered with 13.0.0 and Diagramma (verify-19 probes: nested sections with leaves, a repeated title, a repeated classDef on a section, a leaf and a top-level leaf, an unknown class, accTitle and accDescr, useMaxWidth false, at 800 and 1000 px; 25 parser probes): limits sections and leaves count against maxNodes, reported once at the first over it; a row may sit maxDepth deep under a top one, and the first deeper row is the error (core limits checkDepth), as limits.spec.ts has them. Fixed in verify-19 (Diagramma refused a section at maxDepth, so 100 levels were refused, and never checked a leaf in SVG and PNG).",
@@ -112174,7 +112174,7 @@
           "tests/Diagramma.Tests/Mermaid/EventModelingTests.cs#Configuration_SourceThemeDisabledDoesNotConsultHostContext"
         ],
         "pixels": [
-          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLowering.cs",
+          "src/Diagramma/Mermaid/Diagrams/EventModeling/EventModelingLayout.cs",
           "tests/Diagramma.Tests/Mermaid/EventModelingConformanceTests.cs#ReferenceCorpus_PreservesRenderedFramesAndRelationSemantics",
           "tests/Diagramma.Tests/Mermaid/EventModelingTests.cs#Configuration_BackgroundAcceptsLiteralAndResolvedCssColors",
           "tests/Diagramma.Tests/Mermaid/EventModelingTests.cs#Configuration_BackgroundDiagnosesUnresolvedOrInvalidHostValues",

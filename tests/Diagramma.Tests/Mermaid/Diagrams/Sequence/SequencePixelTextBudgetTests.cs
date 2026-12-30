@@ -66,7 +66,7 @@ public sealed class SequencePixelTextBudgetTests {
     public void CellLabels_KeepTheirExistingRestriction(string role) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(role, new string('W', MermaidLimits.MaxLabelLength + 1)));
-        Assert.False(SequenceLowering.Lower(document, 80, out _));
+        Assert.False(SequenceTextLayout.Arrange(document, 80, out _));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.InvalidLabelText);
     }
 
@@ -89,7 +89,7 @@ public sealed class SequencePixelTextBudgetTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("sequenceDiagram\ntitle " + title + "\nA->>B: Read");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size));
         var rows = drawing.Labels.Where(label => label.Value.StartsWith("Account", StringComparison.Ordinal) || label.Value.StartsWith("history", StringComparison.Ordinal)).ToArray();
         Assert.True(rows.Length > 1);
         Assert.Equal(title, string.Join(' ', rows.Select(label => label.Value)));
@@ -112,7 +112,7 @@ public sealed class SequencePixelTextBudgetTests {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
             var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = host ? 300 : null };
-            Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size));
+            Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size));
             var label = Assert.Single(drawing.Labels, label => label.Value == title);
             Assert.True(label.Width > 300);
             Assert.True(size.X > 300);

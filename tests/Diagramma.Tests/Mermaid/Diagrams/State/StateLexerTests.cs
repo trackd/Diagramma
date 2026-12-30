@@ -14,7 +14,7 @@ public sealed class StateLexerTests {
     /// <summary>The drawn states as <c>composite&gt;id=label</c>, the transitions and the notes, in source order.</summary>
     private static string Model(MermaidDocument document) {
         var parts = new List<string>();
-        PixelGraph? graph = StateLowering.Arrange(document, new PixelLayoutOptions());
+        PixelGraph? graph = StateLayout.Arrange(document, new PixelLayoutOptions());
         Assert.NotNull(graph);
         var drawn = graph.Boxes.Where(box => !box.IsNote).ToDictionary(box => box.Id, box => box);
         foreach (StateNode state in document.Descendants<StateNode>()) {
@@ -154,7 +154,7 @@ public sealed class StateLexerTests {
         Assert.False(All<StateComposite>(document)[0].HasRegions);
         List<StateTransition> transitions = All<StateTransition>(document);
         Assert.Equal(transitions[0].From.Node, transitions[1].From.Node);
-        PixelGraph graph = StateLowering.Arrange(document, new PixelLayoutOptions())!;
+        PixelGraph graph = StateLayout.Arrange(document, new PixelLayoutOptions())!;
         Assert.Equal(1, graph.Boxes.Count(box => box.IsCluster));
         Assert.Equal(5, graph.Boxes.Count);
         // An empty region before others is one.
@@ -168,7 +168,7 @@ public sealed class StateLexerTests {
     [Fact]
     public void AMarkerWithADescription_IsAState() {
         using var context = new MermaidParserContext();
-        PixelGraph graph = StateLowering.Arrange(context.Parse("stateDiagram-v2\n[*] : hi\n[*] --> A"), new PixelLayoutOptions())!;
+        PixelGraph graph = StateLayout.Arrange(context.Parse("stateDiagram-v2\n[*] : hi\n[*] --> A"), new PixelLayoutOptions())!;
         Assert.Equal(["hi", "A"], graph.Boxes.Select(box => box.Label));
         Assert.Equal(ShapeKind.RoundedRectangle, graph.Boxes[0].Shape);
     }
@@ -184,7 +184,7 @@ public sealed class StateLexerTests {
         Assert.Equal("a,b , c,  d", document.Text(assignment.TargetsSpan).ToString());
         // Mermaid takes the line after `classDef y` as its value.
         Assert.Equal(3, All<StateTransition>(document).Count);
-        Assert.True(StateLowering.Lower(document, 120, null, null, out TextScene? scene), string.Join("; ", document.Diagnostics.ToArray()));
+        Assert.True(StateLayout.Arrange(document, 120, null, null, out TextScene? scene), string.Join("; ", document.Diagnostics.ToArray()));
         Assert.Equal(4, scene!.Shapes.ToArray().Count(shape => shape.Style.Fill == TextColor.FromRgb(255, 0, 0)));
     }
 

@@ -4,7 +4,7 @@ namespace Diagramma.Rendering;
 /// Mermaid 13's text canvas (core <c>ascii/canvas.ts</c>, <c>glyphs.ts</c> and <c>draw.ts</c>), for the drawings that Mermaid lays out
 /// in each charset apart: a grid that grows to what is written, a line glyph drawn over another merged arm by arm
 /// (<c>junction</c>), text written grapheme by grapheme, wide ones in two cells, and the rows written with their trailing spaces
-/// trimmed. A lowering draws one sketch per charset and <see cref="Lower"/> makes the scene from the Unicode one, with the ASCII
+/// trimmed. A layout draws one sketch per charset and <see cref="Arrange"/> makes the scene from the Unicode one, with the ASCII
 /// one as its <see cref="TextScene.AsciiDrawing"/>.
 /// </summary>
 internal sealed class CellSketch(bool ascii) {
@@ -258,7 +258,7 @@ internal sealed class CellSketch(bool ascii) {
     /// and <paramref name="asciiDrawing"/> as its ASCII drawing. An empty sketch is no scene and says so (Mermaid 13 writes the
     /// empty string: a railroad with no rules, an ishikawa with no effect); one too large, or holding what a cell cannot, fails the document.
     /// </summary>
-    internal bool Lower(MermaidDocument document, string asciiDrawing, out TextScene? scene) {
+    internal bool Arrange(MermaidDocument document, string asciiDrawing, out TextScene? scene) {
         scene = null;
         int height = _rows.Count;
         if (_width == 0)

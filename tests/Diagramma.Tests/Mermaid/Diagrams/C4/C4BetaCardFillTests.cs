@@ -11,7 +11,7 @@ public sealed class C4BetaCardFillTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref title));
+        return Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref title));
     }
 
     [Theory]

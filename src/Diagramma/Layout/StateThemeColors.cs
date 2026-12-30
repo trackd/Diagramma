@@ -37,7 +37,7 @@ internal readonly record struct StateThemeColors {
     /// <summary>Whether <c>stateEmbedFrameBkg</c> is written <c>currentColor</c>: the frame takes the state's fill.</summary>
     internal bool EmbedFrameCurrent { get; init; }
     /// <summary>
-    /// The palette slot of each painted composite, by id, set while a diagram is lowered: its title band (null for a palette with
+    /// The palette slot of each painted composite, by id, set while a diagram is arranged: its title band (null for a palette with
     /// no fills) and the outline the composite had before the slot, which the band is otherwise derived from.
     /// </summary>
     internal IReadOnlyDictionary<string, (int? Band, int Stroke)>? CompositeSlots { get; init; }

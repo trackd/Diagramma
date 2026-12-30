@@ -185,7 +185,7 @@ public sealed class StateSyntaxTests {
     }
 
     [Fact]
-    public void Lowering_RendersEveryConstruct() {
+    public void Layout_RendersEveryConstruct() {
         const string source = "stateDiagram-v2\nstate F <<fork>>\n[*] --> F\nF --> P\nstate P {\n[*] --> X\n--\n[*] --> Y\n}\nP --> [*]\nnote right of P : done";
         TextScene scene = Render(source);
         string[] ids = [.. scene.Shapes.ToArray().Select(shape => shape.Id)];
@@ -240,26 +240,26 @@ public sealed class StateSyntaxTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors);
-        Assert.False(StateLowering.Lower(document, 80, null, null, out _));
+        Assert.False(StateLayout.Arrange(document, 80, null, null, out _));
         Assert.Equal([code], Codes(document));
     }
 
     [Fact]
     public void LoweringLimits_NotesAndDepth() {
         using var context = new MermaidParserContext();
-        string notes = "stateDiagram-v2\nA --> B\n" + string.Join('\n', Enumerable.Range(0, StateLowering.MaxNotes + 1).Select(i => $"note right of A: n{i}"));
+        string notes = "stateDiagram-v2\nA --> B\n" + string.Join('\n', Enumerable.Range(0, StateLayout.MaxNotes + 1).Select(i => $"note right of A: n{i}"));
         MermaidDocument document = context.Parse(notes);
-        Assert.False(StateLowering.Lower(document, 240, null, null, out _));
+        Assert.False(StateLayout.Arrange(document, 240, null, null, out _));
         Assert.Equal([DiagnosticCode.TooManyStatements], Codes(document));
-        const int Depth = StateLowering.MaxCompositeDepth + 1;
+        const int Depth = StateLayout.MaxCompositeDepth + 1;
         string deep = "stateDiagram-v2\n" + string.Concat(Enumerable.Range(0, Depth).Select(i => $"state C{i} {{\n")) + "X --> Y\n" + string.Concat(Enumerable.Repeat("}\n", Depth));
         document = context.Parse(deep);
         Assert.False(document.HasErrors);
-        Assert.False(StateLowering.Lower(document, 240, null, null, out _));
+        Assert.False(StateLayout.Arrange(document, 240, null, null, out _));
         Assert.Equal([DiagnosticCode.SubgraphTooDeep], Codes(document));
-        string longNote = "stateDiagram-v2\nA --> B\nnote left of A\n" + string.Join('\n', Enumerable.Repeat(new string('m', 60), (StateLowering.MaxNoteLength / 60) + 1)) + "\nend note";
+        string longNote = "stateDiagram-v2\nA --> B\nnote left of A\n" + string.Join('\n', Enumerable.Repeat(new string('m', 60), (StateLayout.MaxNoteLength / 60) + 1)) + "\nend note";
         document = context.Parse(longNote);
-        Assert.False(StateLowering.Lower(document, 240, null, null, out _));
+        Assert.False(StateLayout.Arrange(document, 240, null, null, out _));
         Assert.Equal([DiagnosticCode.LabelTooLong], Codes(document));
     }
 

@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Sequence;
 
 /// <summary>Pipeline entry for <c>sequenceDiagram</c>.</summary>
-internal sealed class SequenceParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class SequenceParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static SequenceParser Instance { get; } = new();
 
     private SequenceParser() { }
@@ -33,8 +33,8 @@ internal sealed class SequenceParser : IDiagramParser, IConfiguredDiagram, IScen
         SequenceSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => SequenceLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => SequenceTextLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        SequencePixelLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        SequencePixelLayout.Arrange(document, options, caption, out scene, out size);
 }

@@ -4,7 +4,7 @@ namespace Diagramma.Mermaid.Diagrams;
 
 /// <summary>
 /// The size limits for untrusted input on the cell path, shared by every diagram type: Mermaid 13's defaults
-/// (core/src/limits/index.ts, <c>DEFAULT_LIMITS</c>). A text of any length is read; these bound what a lowering lays out, and
+/// (core/src/limits/index.ts, <c>DEFAULT_LIMITS</c>). A text of any length is read; these bound what a layout lays out, and
 /// <see cref="Parsing.SceneParser.MaxCellColumns"/> bounds the drawing. Pixel layouts take theirs from
 /// <see cref="Layout.PixelLayoutOptions"/>, which the integrator sets. A type that cannot be drawn within about two seconds
 /// and 512 MB at these sizes keeps a tighter cap of its own, recorded in deliberate-differences.json with the measurement.
@@ -162,14 +162,14 @@ internal static class MermaidLimits {
                 // 5,000 random edges among 10,000 steps take 1.8 s; 4,000 fit.
                 return engine is Layout.Pixels.GraphEngine.Compass ? mermaid : engine is Layered or Layout.Pixels.GraphEngine.TidyTree ? fewerEdges : null;
             case Entity.EntityParser or Requirement.RequirementParser:
-                // Their own caps (EntityLowering.Caps, RequirementLowering.Caps) hold the relationships lower.
+                // Their own caps (EntityLayout.Caps, RequirementLayout.Caps) hold the relationships lower.
                 return engine is Layout.Pixels.GraphEngine.Compass ? mermaid : engine is Layered or Layout.Pixels.GraphEngine.TidyTree ? fewerEdges : null;
             case Json.JsonParser:
                 return mermaid;
             case Mindmap.MindmapParser:
                 return engine is Layout.Pixels.GraphEngine.Grid ? null : mermaid;
             case Architecture.ArchitectureParser:
-                return Architecture.ArchitectureLowering.Caps(engine) == MaxNodes ? mermaid : null;
+                return Architecture.ArchitectureLayout.Caps(engine) == MaxNodes ? mermaid : null;
             case C4.C4Parser or ZenUml.ZenUmlParser:
                 return null;
             case EventModeling.EventModelingParser when engine is Layout.Pixels.GraphEngine.Swimlane:
@@ -298,7 +298,7 @@ internal static class MermaidLimits {
         return edges <= options.MaxEdges || document.Fail(span, DiagnosticCode.TooManyEdges, Cap.Edges(options.MaxEdges, "links", host: true, edges));
     }
 
-    /// <summary>Whether the error is already reported: a retained document lowered again does not repeat it.</summary>
+    /// <summary>Whether the error is already reported: a retained document arranged again does not repeat it.</summary>
     private static bool Reported(MermaidDocument document, SourceSpan span, DiagnosticCode code) {
         foreach (Diagnostic diagnostic in document.Diagnostics)
             if (diagnostic.Severity == DiagnosticSeverity.Error && diagnostic.Span == span && diagnostic.Code == code)

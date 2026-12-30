@@ -116,7 +116,7 @@ public sealed class TreemapSyntaxTests {
     public void UnreadableClassStyles_AreAWarning() {
         using MermaidDocument document = Parse("treemap\nclassDef big fill:nope\n\"a\": 1:::big");
         Assert.False(document.HasErrors);
-        Assert.True(TreemapLowering.Lower(document, 80, null, out _));
+        Assert.True(TreemapLayout.Arrange(document, 80, null, out _));
         Assert.Equal([DiagnosticCode.StyleValueDropped, DiagnosticCode.InvalidStyle], Codes(document));
     }
 
@@ -142,18 +142,18 @@ public sealed class TreemapSyntaxTests {
     [Theory]
     [InlineData("treemap\n\"a\": 0", 80, DiagnosticCode.EmptyDiagram)]
     [InlineData("treemap\n\"a\": 1", 11, DiagnosticCode.LayoutFailed)]
-    public void Lowering_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, TreemapParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(TreemapLowering.Lower(document, width, null, out _));
+        Assert.False(TreemapLayout.Arrange(document, width, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Lowering_LimitsDepthToTheSharedLimit(bool pixels) {
+    public void Layout_LimitsDepthToTheSharedLimit(bool pixels) {
         // Mermaid 13 limits.spec.ts: 100 sections and a leaf under them are within maxDepth 100, one more level is not, and
         // the error is at the first row over it.
         using var context = new MermaidParserContext();
@@ -161,7 +161,7 @@ public sealed class TreemapSyntaxTests {
             string source = "treemap-beta\n" + string.Concat(Enumerable.Range(0, sections).Select(i => new string(' ', i) + $"\"s{i}\"\n")) + new string(' ', sections) + "\"leaf\": 1\n";
             MermaidDocument document = context.Parse(source, TreemapParser.Instance);
             Assert.False(document.HasErrors);
-            bool drawn = pixels ? OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not null : TreemapLowering.Lower(document, 400, null, out _);
+            bool drawn = pixels ? OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }) is not null : TreemapLayout.Arrange(document, 400, null, out _);
             Assert.Equal(sections == MermaidLimits.MaxDepth, drawn);
             if (drawn)
                 continue;
@@ -174,7 +174,7 @@ public sealed class TreemapSyntaxTests {
     [Theory]
     [InlineData(4, null)]
     [InlineData(2, "\"s3\"")]
-    public void Lowering_DepthCapFollowsTheHostLimit(int limit, string? offending) {
+    public void Layout_DepthCapFollowsTheHostLimit(int limit, string? offending) {
         const string source = "treemap-beta\n\"s0\"\n \"s1\"\n  \"s2\"\n   \"s3\"\n    \"leaf\": 1\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
@@ -185,7 +185,7 @@ public sealed class TreemapSyntaxTests {
     }
 
     [Fact]
-    public void Lowering_CountsSectionsAndLeavesAgainstTheNodeLimit() {
+    public void Layout_CountsSectionsAndLeavesAgainstTheNodeLimit() {
         const string source = "treemap-beta\n\"A\"\n  \"B\": 1\n  \"C\": 2\n\"D\"\n  \"E\": 3\n";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);

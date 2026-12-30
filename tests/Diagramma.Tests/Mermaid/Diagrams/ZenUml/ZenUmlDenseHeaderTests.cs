@@ -10,7 +10,7 @@ public sealed class ZenUmlDenseHeaderTests {
         const string source = "zenuml\nA as \"Authentication gateway\"\nB\nC\nD\nE\nA->E: Work";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, null, out var drawing, out var size));
         Assert.Single(drawing.Labels, label => label.Value == "Authentication");
@@ -24,7 +24,7 @@ public sealed class ZenUmlDenseHeaderTests {
         const string source = "zenuml\nA as \"Authentication gateway\"\nB\nC\nD\nE\nA->E: Work";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { Width = 300, WrapWidth = 80 }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { Width = 300, WrapWidth = 80 }, null, out var drawing, out var size));
         Assert.DoesNotContain(drawing.Labels, label => label.Value == "Authentication");
         var scene = drawing.Build(size.X, size.Y);
         Assert.Equal("Authentication gateway", Assert.Single(scene.Parts, part => part.Id == "A").Text);
@@ -38,7 +38,7 @@ public sealed class ZenUmlDenseHeaderTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             Width = 300, Font = new LabelFont { Size = fontSize },
         }, null, out var drawing, out var size));
         Assert.Contains(drawing.Labels, label => label.Value == "readable");
@@ -65,7 +65,7 @@ public sealed class ZenUmlDenseHeaderTests {
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
-        Assert.True(ZenUmlPixelLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, options, null, out var drawing, out var size));
         float scale = MathF.Min(1, width / size.X);
         ZenUmlFonts.AreWhole(drawing.Labels, modern);
         Assert.All(drawing.Labels, label => {
@@ -95,7 +95,7 @@ public sealed class ZenUmlDenseHeaderTests {
     public void FigureHeaders_KeepWholeWordsRatherThanVerticalFragments(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("figures"), ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300,
         }, null, out var drawing, out _));
         foreach (string word in new[] { "Client", "Gateway", "Service", "Domain", "Store", "Cache", "Bus", "Remote", "@Cloud" })

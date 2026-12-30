@@ -98,7 +98,7 @@ public sealed class ClassFontContextTests {
         var document = context.Parse("classDiagram\ndirection " + direction + "\nclass A[\"<i>" + value + "</i>\"]\nclass B[\"<i>" + value + "</i>\"]\nA --> B");
         // Side by side, the classes keep the line straight only with room beside each other: no host width there.
         float? host = direction is "TB" or "BT" ? 100 : null;
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Font = new LabelFont { Face = face }, Width = host })!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { Font = new LabelFont { Face = face }, Width = host })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         Assert.All(builder.Labels, label => {
@@ -121,7 +121,7 @@ public sealed class ClassFontContextTests {
     public void CssInitialAndNonInheritedUnset_ResetOnlyTheirProperty(string property, string keyword) {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A { +field }\nstyle A font-weight:bold,font-style:italic,text-decoration:underline\nstyle A " + property + ":" + keyword);
-        Assert.True(ClassLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(ClassLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         var label = Assert.Single(builder.Labels, label => label.Value == "+field");
         LabelDecoration cleared = property switch { "font-weight" => LabelDecoration.Bold, "font-style" => LabelDecoration.Italic, _ => LabelDecoration.Underline };
         Assert.Equal((LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline) & ~cleared, label.Decoration);

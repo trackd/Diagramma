@@ -21,7 +21,7 @@ internal sealed class JsonAppearance {
         Font = JsonTypography.Resolve(document, options, variables, spans, family, familySpan);
         ThemeTokens tokens = options.Theme?.Tokens ?? ThemeTokens.Classic;
         (Radius, StrokeWidth) = (tokens.Radius, tokens.StrokeWidth);
-        int baseFill = JsonLowering.BodyFill(options.Theme);
+        int baseFill = JsonLayout.BodyFill(options.Theme);
         int background = baseFill;
         if (variables.TryGetValue("jsonBoxBkg", out string? body) && ThemeVariables.TryColor(body, background, out int bodyColor))
             background = bodyColor;
@@ -49,7 +49,7 @@ internal sealed class JsonAppearance {
         if (options.Theme is not { ReduxColorSlots: true, IsDark: not true } && variables.TryGetValue("clusterBkg", out string? header) && ThemeVariables.TryColor(header, background, out int sharedHeader))
             for (int i = 12; i < 24; i++)
                 _paints[i] ??= sharedHeader;
-        Palette("borderColorArray", true, variables, spans, document, background, JsonLowering.PrimaryBorder(options.Theme));
+        Palette("borderColorArray", true, variables, spans, document, background, JsonLayout.PrimaryBorder(options.Theme));
         Palette("bkgColorArray", false, variables, spans, document, background, options.Theme?.ClusterFill ?? 0xf9f9fb);
         if (variables.TryGetValue("radius", out string? radius)) {
             if (Metric(radius, 0, 1000, out float value))

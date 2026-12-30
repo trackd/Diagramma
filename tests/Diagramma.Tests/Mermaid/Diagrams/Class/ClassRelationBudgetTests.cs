@@ -93,7 +93,7 @@ public sealed class ClassRelationBudgetTests {
     public void CellRelations_TakeLabelsUpToMermaidsLimit() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("-->", new string('A', 513)));
-        Assert.True(ClassLowering.Lower(document, 100, out TextScene? scene));
+        Assert.True(ClassLayout.Arrange(document, 100, out TextScene? scene));
         // The class A too, in its box.
         Assert.Equal(514, scene!.ToText(CellCharset.Unicode).AsSpan().Count('A'));
         Assert.Empty(document.Diagnostics.ToArray());

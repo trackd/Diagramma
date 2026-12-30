@@ -140,11 +140,11 @@ public sealed class GanttSyntaxTests {
     [InlineData("gantt\nA: 1d", DiagnosticCode.GanttScheduleUnresolved)]
     [InlineData("gantt\nA: a, after b, 1d\nB: b, after a, 1d", DiagnosticCode.GanttDependencyCycle)]
     [InlineData("gantt\nexcludes monday, tuesday, wednesday, thursday, friday, weekends\nA: 2020-01-01, 1d", DiagnosticCode.InvalidValue)]
-    public void Lowering_ReportsRendererLimits(string source, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, GanttParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(GanttLowering.Lower(document, 80, null, null, null, out _));
+        Assert.False(GanttLayout.Arrange(document, 80, null, null, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 
@@ -164,7 +164,7 @@ public sealed class GanttSyntaxTests {
     public void Text_DrawsTheSettingsAndClicksMermaidDraws(string source, string written, string? warning) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, GanttParser.Instance);
-        Assert.True(GanttLowering.Lower(document, 80, null, null, new DateTime(2026, 1, 7), out TextScene? scene));
+        Assert.True(GanttLayout.Arrange(document, 80, null, null, new DateTime(2026, 1, 7), out TextScene? scene));
         Assert.Contains(written, scene!.ToText(CellCharset.Unicode), StringComparison.Ordinal);
         Diagnostic[] diagnostics = document.Diagnostics.ToArray();
         if (warning is null)

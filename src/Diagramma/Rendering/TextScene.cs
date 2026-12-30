@@ -67,12 +67,12 @@ public sealed partial class TextScene {
     /// <summary>Whether the diagram drew a title of its own, which the front matter's is not written over.</summary>
     internal bool Titled { get; set; }
     /// <summary>
-    /// The drawing in ASCII as the lowering laid it out itself, where Mermaid 13's text output lays out the two charsets apart (a
+    /// The drawing in ASCII as the layout laid it out itself, where Mermaid 13's text output lays out the two charsets apart (a
     /// railroad terminal's <c>/ \</c> corners, a venn mark's <c>x</c>, a cynefin arrow's <c>-&gt;</c>), so it is not the Unicode drawing
     /// mapped cell by cell; null for every other drawing.
     /// </summary>
     internal string? AsciiDrawing { get; private init; }
-    /// <summary>The drawing in Unicode, which lowering draws and composition reads.</summary>
+    /// <summary>The drawing in Unicode, which layout draws and composition reads.</summary>
     internal string Drawing => _drawing;
     internal ReadOnlyMemory<SceneStroke> Strokes { get; }
     internal ReadOnlyMemory<SceneShape> Shapes { get; }
@@ -163,7 +163,7 @@ public sealed partial class TextScene {
 
     /// <summary>
     /// The one gate of cell text: every scene's cells pass here, so no control a terminal acts on (ESC, CSI, the 8-bit CSI U+009B and
-    /// OSC U+009D, BEL) reaches <see cref="ToText()"/> or <see cref="ToText(CellCharset)"/>, whichever parser or lowering made the text. Each becomes
+    /// OSC U+009D, BEL) reaches <see cref="ToText()"/> or <see cref="ToText(CellCharset)"/>, whichever parser or layout made the text. Each becomes
     /// U+FFFD, one cell wide, so the grid keeps its shape. The parsers already reject them; this holds when a new path does not.
     /// </summary>
     internal static string TerminalSafe(string cells) {
@@ -214,7 +214,7 @@ public sealed partial class TextScene {
             AsciiDrawing = AsciiDrawing
         };
 
-    /// <summary>This scene with its ASCII drawing laid out by the lowering (<see cref="AsciiDrawing"/>), through the same terminal gate as the cells.</summary>
+    /// <summary>This scene with its ASCII drawing laid out by the layout (<see cref="AsciiDrawing"/>), through the same terminal gate as the cells.</summary>
     internal TextScene WithAscii(string ascii) =>
         new(Width, Height, SourceMemory, _drawing, Strokes, Shapes, Labels, Arrows, Links, Sectors, Schedule, Areas, Paths) {
             AuthoredTitle = AuthoredTitle,

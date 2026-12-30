@@ -10,7 +10,7 @@ namespace Diagramma.Mermaid.Parsing;
 
 internal static partial class SyntaxReader {
     /// <summary>
-    /// Lowering's label text: trimmed, optionally unquoted, HTML tags and (unless <paramref name="markdown"/> is false, for types
+    /// Layout's label text: trimmed, optionally unquoted, HTML tags and (unless <paramref name="markdown"/> is false, for types
     /// that read no markdown strings) the marks of a markdown string (<see cref="MermaidLabelText.TakeMarkdownString"/>) removed, then
     /// <see cref="MermaidText.Decode(ReadOnlySpan{char})"/>, with one space for each run of blanks unless <paramref name="fold"/> is false.
     /// </summary>

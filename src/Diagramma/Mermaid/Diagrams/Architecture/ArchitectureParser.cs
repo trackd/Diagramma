@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Architecture;
 
 /// <summary>Pipeline entry for <c>architecture</c> and <c>architecture-beta</c>.</summary>
-internal sealed class ArchitectureParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, ICaptionedSceneLowering, IPixelLowering {
+internal sealed class ArchitectureParser : IDiagramParser, IConfiguredDiagram, ITextLayout, ICaptionedTextLayout, IPixelLayout {
     public static ArchitectureParser Instance { get; } = new();
 
     private ArchitectureParser() { }
@@ -33,11 +33,11 @@ internal sealed class ArchitectureParser : IDiagramParser, IConfiguredDiagram, I
         document.SortDiagnostics(from);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => ArchitectureLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => ArchitectureLayout.Arrange(document, width, out scene);
 
     // Mermaid 13's text draws no title, the front matter's included.
-    bool ICaptionedSceneLowering.Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => ArchitectureLowering.Lower(document, width, out scene);
+    bool ICaptionedTextLayout.Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => ArchitectureLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        ArchitectureLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        ArchitectureLayout.Arrange(document, options, caption, out scene, out size);
 }

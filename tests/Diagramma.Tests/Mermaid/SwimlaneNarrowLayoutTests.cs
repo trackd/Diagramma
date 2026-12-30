@@ -269,11 +269,11 @@ public sealed class SwimlaneNarrowLayoutTests {
         Assert.Equal(14, last!.Parts.Count);
     }
 
-    private static (FlowchartPixelLowering Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Render(string source, bool modern, float? width) {
+    private static (FlowchartPixelLayout Graph, PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Render(string source, bool modern, float? width) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
-        Assert.True(FlowchartPixelLowering.Lower(document, options, null, true, out var builder, out Vector2 size, out var graph));
+        Assert.True(FlowchartPixelLayout.Arrange(document, options, null, true, out var builder, out Vector2 size, out var graph));
         var scene = builder.Build(size.X, size.Y, theme: options.Theme);
         Assert.Empty(document.Diagnostics.ToArray());
         return (graph, scene, builder, size);

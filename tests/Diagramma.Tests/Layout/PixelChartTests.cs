@@ -59,7 +59,7 @@ public sealed class PixelChartTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
-        bool drawn = ((IPixelLowering)document.Parser!).Lower(document, options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out Vector2 size);
+        bool drawn = ((IPixelLayout)document.Parser!).Arrange(document, options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out Vector2 size);
         Assert.True(drawn, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         return ([.. scene.Labels], size);
     }

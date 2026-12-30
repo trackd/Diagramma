@@ -122,7 +122,7 @@ public sealed class LayeredBudgetTests {
         }
     }
 
-    /// <summary>The types whose layout goes through the engine another way: C4 beta by its own lowering, architecture where <c>layout</c> asks for it.</summary>
+    /// <summary>The types whose layout goes through the engine another way: C4 beta by its own layout, architecture where <c>layout</c> asks for it.</summary>
     [Theory]
     [InlineData("c4-beta container", "container n{0} \"N{0}\"", "n{0} --> n{1}")]
     [InlineData("---\nconfig:\n  layout: layered\n---\narchitecture-beta", "service n{0}(server)[N{0}]", "n{0}:B --> T:n{1}")]

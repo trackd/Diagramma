@@ -18,7 +18,7 @@ public sealed class WardleyWidthExportTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(WardleyLowering.Lower(document, options, null, out var builder, out _));
+        Assert.True(WardleyLayout.Arrange(document, options, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         XNamespace ns = "http://www.w3.org/2000/svg";
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));

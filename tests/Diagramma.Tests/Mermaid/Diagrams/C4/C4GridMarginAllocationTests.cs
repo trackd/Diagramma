@@ -11,8 +11,8 @@ public sealed class C4GridMarginAllocationTests {
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = 100 };
         string? title = null;
-        var natural = C4Lowering.Arrange(document, options, ref title)!;
-        var compact = C4Lowering.Arrange(document, hinted, ref title)!;
+        var natural = C4Layout.Arrange(document, options, ref title)!;
+        var compact = C4Layout.Arrange(document, hinted, ref title)!;
         Assert.Equal(natural.Graph.Width, compact.Graph.Width);
         long baseline = Allocations.Measure(() => Draw(options), warmup: 256);
         long actual = Allocations.Measure(() => Draw(hinted), warmup: 256);
@@ -21,7 +21,7 @@ public sealed class C4GridMarginAllocationTests {
 
         void Draw(PixelLayoutOptions layout) {
             string? title = null;
-            Assert.NotNull(C4Lowering.Arrange(document, layout, ref title));
+            Assert.NotNull(C4Layout.Arrange(document, layout, ref title));
         }
     }
 }

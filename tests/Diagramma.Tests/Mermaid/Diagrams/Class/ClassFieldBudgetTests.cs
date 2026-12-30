@@ -167,7 +167,7 @@ public sealed class ClassFieldBudgetTests {
     public void CellFields_RetainTheirLegacyLimitsAndDiagnostics(string kind) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(kind, new string('T', MermaidLimits.MaxLabelLength + 1)));
-        Assert.False(ClassLowering.Lower(document, 100, out _));
+        Assert.False(ClassLayout.Arrange(document, 100, out _));
         Assert.Equal(DiagnosticCode.InvalidLabelText, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 
@@ -226,7 +226,7 @@ public sealed class ClassFieldBudgetTests {
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = modern ? 160 : 240 };
         using var context = new MermaidParserContext();
         var document = context.Parse(Source(kind, field));
-        Assert.True(ClassLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(ClassLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.InRange(size.X, 1, options.Width!.Value + 100);
         Assert.True(builder.Labels.Count > 2);
         Assert.Equal(expected.Replace(" ", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal), string.Concat(builder.Labels.Select(label => label.Value)).Replace(" ", "", StringComparison.Ordinal));
@@ -248,7 +248,7 @@ public sealed class ClassFieldBudgetTests {
         string method = "+run(" + parameters + ") Result";
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("member", "field\n" + method));
-        var graph = Assert.IsType<Diagramma.Layout.Pixels.PixelGraph>(ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var graph = Assert.IsType<Diagramma.Layout.Pixels.PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var box = Assert.Single(graph.Boxes);
         Assert.Equal(2, box.Sections.Count);
         Assert.Equal("field", Assert.Single(Assert.Single(box.Sections[0])));

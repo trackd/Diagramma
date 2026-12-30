@@ -13,8 +13,8 @@ public sealed class ClassParallelLayoutTests {
         string source = "classDiagram\ndirection " + direction + "\n" + edges;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var baseline = ClassLowering.Arrange(document, new PixelLayoutOptions())!;
-        var adapted = ClassLowering.Arrange(document, new PixelLayoutOptions { Width = 160 })!;
+        var baseline = ClassLayout.Arrange(document, new PixelLayoutOptions())!;
+        var adapted = ClassLayout.Arrange(document, new PixelLayoutOptions { Width = 160 })!;
         Assert.True(adapted.Graph.Width < baseline.Graph.Width);
         var builder = new PixelSceneBuilder();
         var size = adapted.Draw(builder, null, keep: true);
@@ -35,7 +35,7 @@ public sealed class ClassParallelLayoutTests {
     public void EndpointReserve_UsesOnlyTheAxisWhereLabelsArePlaced(string direction) {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\ndirection " + direction + "\nA \"one<br/>or more\" --> \"zero<br/>or one\" B");
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions())!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions())!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         if (direction is "TB" or "BT")
@@ -69,7 +69,7 @@ public sealed class ClassParallelLayoutTests {
         string source = "classDiagram\ndirection BT\n" + (nested ? "namespace Outer { " + group + " }" : group) + "\nclass X\nA --> X";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { Width = 200 })!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { Width = 200 })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var labels = builder.Labels.Where(label => label.Value.Contains('W')).ToArray();
@@ -92,11 +92,11 @@ public sealed class ClassParallelLayoutTests {
         var document = context.Parse("classDiagram\nA --> B\nA --> C");
         var baseline = new PixelLayoutOptions();
         var wide = baseline with { Width = 1000 };
-        var first = ClassLowering.Arrange(document, baseline)!;
-        var second = ClassLowering.Arrange(document, wide)!;
+        var first = ClassLayout.Arrange(document, baseline)!;
+        var second = ClassLayout.Arrange(document, wide)!;
         Assert.Equal(first.Graph.Width, second.Graph.Width);
         Assert.Equal(first.Graph.Height, second.Graph.Height);
-        Assert.Equal(Allocations.Measure(() => ClassLowering.Arrange(document, baseline)), Allocations.Measure(() => ClassLowering.Arrange(document, wide)));
+        Assert.Equal(Allocations.Measure(() => ClassLayout.Arrange(document, baseline)), Allocations.Measure(() => ClassLayout.Arrange(document, wide)));
     }
 
     [Theory]
@@ -111,7 +111,7 @@ public sealed class ClassParallelLayoutTests {
     public void SelfLoopEndpointLabels_StayInsideCanvasAndOutsideTheirClass(bool modern, string direction) {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\ndirection " + direction + "\nclass A\nA \"one<br/>or more\" --> \"zero<br/>or one\" A");
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var bounds = builder.Build(size.X, size.Y).PartBounds(0);

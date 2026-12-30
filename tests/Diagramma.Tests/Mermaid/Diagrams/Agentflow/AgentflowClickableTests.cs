@@ -111,12 +111,12 @@ public sealed class AgentflowClickableTests {
         }
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
         PixelScene scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(FlowchartPixelLowering.Lower(document, ThemeReader.Apply(document, options), null, false, out _, out _, out var lowering));
+        Assert.True(FlowchartPixelLayout.Arrange(document, ThemeReader.Apply(document, options), null, false, out _, out _, out var layout));
         JsonElement[] colors = entry.GetProperty("expected").GetProperty("colors").EnumerateArray().ToArray();
-        Assert.Equal(colors.Length, lowering.Boxes.Count);
+        Assert.Equal(colors.Length, layout.Boxes.Count);
         string svg = SvgEncoder.EncodeToString(scene, new RasterOptions());
         foreach (JsonElement reference in colors) {
-            var box = Assert.Single(lowering.Boxes, box => new AgentflowNode(new SyntaxNode(document, box.Row)).Id.SequenceEqual(reference.GetProperty("id").GetString()));
+            var box = Assert.Single(layout.Boxes, box => new AgentflowNode(new SyntaxNode(document, box.Row)).Id.SequenceEqual(reference.GetProperty("id").GetString()));
             string? fill = reference.GetProperty("fill").GetString();
             Assert.Equal(fill, box.Fill is { } actual ? $"#{actual:x6}" : null);
             Assert.Equal(reference.GetProperty("stroke").GetString(), $"#{box.Stroke:x6}");

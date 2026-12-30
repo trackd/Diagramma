@@ -49,7 +49,7 @@ public sealed class PaletteConfigurationEscapingTests {
             var expected = entry.GetProperty("expected").EnumerateArray().ToArray();
             PixelScene scene;
             if (entry.GetProperty("type").GetString() == "agentflow") {
-                Assert.True(FlowchartPixelLowering.Lower(document, options, null, false, out var builder, out var size, out var chart));
+                Assert.True(FlowchartPixelLayout.Arrange(document, options, null, false, out var builder, out var size, out var chart));
                 Assert.Equal(expected.Length, chart.Boxes.Count);
                 foreach (var node in expected) {
                     var box = Assert.Single(chart.Boxes, box => new FlowchartNode(new SyntaxNode(document, box.Row)).Id.SequenceEqual(node.GetProperty("id").GetString()));
@@ -59,7 +59,7 @@ public sealed class PaletteConfigurationEscapingTests {
                 scene = builder.Build(size.X, size.Y);
             }
             else {
-                Assert.True(CartesianLowering.Lower(document, options, null, out var builder, out var size));
+                Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out var size));
                 var bars = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle).ToArray();
                 Assert.Equal(expected.Length * 2, bars.Length);
                 Assert.Equal(expected.SelectMany(item => new[] { item.GetProperty("fill").GetString(), item.GetProperty("fill").GetString() }), bars.Select(bar => $"#{bar.Ink.Rgb:x6}"));

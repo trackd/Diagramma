@@ -23,7 +23,7 @@ public sealed class CartesianRotationTests {
         using var context = new MermaidParserContext();
         string source = Source("'xAxis':{'labelRotation':" + angle.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}");
         var scene = Render(context, source, modern);
-        var labels = Lower(context, source, modern).Labels.Where(label => Categories.Contains(label.Value)).ToArray();
+        var labels = Arrange(context, source, modern).Labels.Where(label => Categories.Contains(label.Value)).ToArray();
         Assert.Equal(Categories, labels.Select(label => label.Value));
         Assert.All(labels, label => {
             Assert.Equal(angle, label.Rotation);
@@ -91,7 +91,7 @@ public sealed class CartesianRotationTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { Theme = DiagramTheme.Default };
         Assert.NotNull(MermaidDiagram.Arrange(document, options));
-        Assert.True(CartesianLowering.Lower(document, options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(document, options, null, out var builder, out _));
         Assert.All(builder.Labels.Where(label => Categories.Contains(label.Value)), label => Assert.Equal(-45, label.Rotation));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal(source, document.SourceText);
@@ -104,7 +104,7 @@ public sealed class CartesianRotationTests {
             .Replace("January,February,March", "JanuaryReportingInterval,FebruaryReportingInterval,MarchReportingInterval", StringComparison.Ordinal)
             .Replace("'width':700", "'width':300", StringComparison.Ordinal);
         var scene = Render(context, source, true);
-        var labels = Lower(context, source, true).Labels.Where(label => label.Rotation == 90).ToArray();
+        var labels = Arrange(context, source, true).Labels.Where(label => label.Rotation == 90).ToArray();
         Assert.Equal(new[] { "JanuaryReportingInterval", "FebruaryReportingInterval", "MarchReportingInterval" }, labels.Select(label => label.Value));
         Assert.All(labels, label => {
             var (min, max) = Bounds(label);
@@ -149,8 +149,8 @@ public sealed class CartesianRotationTests {
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
-    private static PixelSceneBuilder Lower(MermaidParserContext context, string source, bool modern) {
-        Assert.True(CartesianLowering.Lower(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
+    private static PixelSceneBuilder Arrange(MermaidParserContext context, string source, bool modern) {
+        Assert.True(CartesianLayout.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
         return builder;
     }
 }

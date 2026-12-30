@@ -22,7 +22,7 @@ public sealed class TreemapWidthExportTests {
         string[] labels = xml.Descendants(ns + "text").Select(label => label.Value).ToArray();
         foreach (string value in new[] { "Budget", "Build", "Test", "Docs", "10", "6", "3", "1" })
             Assert.Contains(value, labels);
-        Assert.True(TreemapLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(TreemapLayout.Arrange(document, options, null, out var builder, out var size));
         var withoutText = new PixelScene(builder.Commands.Where(command => command.Kind != PixelCommandKind.Label).ToArray(),
             builder.Points.ToArray(), [], size.X, size.Y);
         var shapes = new RgbaRaster();

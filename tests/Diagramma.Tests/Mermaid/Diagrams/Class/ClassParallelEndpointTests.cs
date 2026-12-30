@@ -34,7 +34,7 @@ public sealed class ClassParallelEndpointTests {
         // core/src/layout/layered/index.ts endLabels: 4 px past the mark, 6 off the line, on the side the route does not turn to.
         using var context = new MermaidParserContext();
         var document = context.Parse($"---\nconfig:\n  class:\n    curve: {curve}\n---\nclassDiagram\nA \"1\" --o \"2\" B : left\nA \"3\" --o \"4\" C : right");
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default })!;
         graph.Draw(new PixelSceneBuilder(), null, keep: true);
         Assert.Equal(4, graph.EndLabels.Count);
         for (int line = 0; line < 2; line++) {
@@ -59,9 +59,9 @@ public sealed class ClassParallelEndpointTests {
         var document = context.Parse("---\ntitle: Bank example\n---\nclassDiagram\nclass BankAccount");
         var plain = context.Parse("classDiagram\nclass BankAccount");
         var options = new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default };
-        var titled = ClassLowering.Arrange(document, options)!.Draw(new PixelSceneBuilder(), "Bank example");
+        var titled = ClassLayout.Arrange(document, options)!.Draw(new PixelSceneBuilder(), "Bank example");
         // The baseline stands 25 px above the drawing, with 8 above the ascent.
-        Assert.InRange(titled.Y - ClassLowering.Arrange(plain, options)!.Draw(new PixelSceneBuilder(), null).Y, 45, 47);
+        Assert.InRange(titled.Y - ClassLayout.Arrange(plain, options)!.Draw(new PixelSceneBuilder(), null).Y, 45, 47);
     }
 
     private static void VerifyFanAttachments(bool modern, string direction, int count, bool incoming) {
@@ -71,7 +71,7 @@ public sealed class ClassParallelEndpointTests {
         string relations = string.Join('\n', declarations.Take(count));
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\ndirection " + direction + "\n" + relations);
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var scene = builder.Build(size.X, size.Y);
@@ -149,7 +149,7 @@ public sealed class ClassParallelEndpointTests {
         string relations = string.Join('\n', new[] { "A \"one\" --> \"many\" B", "B \"two\" --> \"some\" A", "A \"few\" --> \"all\" B", "B \"a\" --> \"b\" A", "A \"x\" --> \"y\" B" }.Take(count));
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\ndirection " + direction + "\n" + relations);
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var scene = builder.Build(size.X, size.Y);
@@ -179,7 +179,7 @@ public sealed class ClassParallelEndpointTests {
         string source = "classDiagram\ndirection " + direction + "\n" + relations;
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic })!;
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null, keep: true);
         var scene = builder.Build(size.X, size.Y);

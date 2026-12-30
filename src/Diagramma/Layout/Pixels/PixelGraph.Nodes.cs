@@ -373,7 +373,7 @@ internal sealed partial class PixelGraph {
         bool bold = (table && !_requirement13 && !(_entity13 && node.Shape == ShapeKind.Entity)) || ((authored.Decoration ?? LabelDecoration.None) & LabelDecoration.Bold) != 0;
         if (_classDiagram)
             bold = (authored.Decorate(bold ? LabelDecoration.Bold : LabelDecoration.None) & LabelDecoration.Bold) != 0;
-        // The header is the first line, or as many as the lowering says (a requirement's kind and name).
+        // The header is the first line, or as many as the layout says (a requirement's kind and name).
         int line = -1;
         for (int lines = Math.Max(1, node.HeaderLines); (table || described) && lines > 0; lines--) {
             line = node.Label.IndexOf('\n', line + 1);
@@ -415,7 +415,7 @@ internal sealed partial class PixelGraph {
             wrapWidth = _c4Spacing.WrapOthers is true ? MathF.Max(_options.WrapWidth, _c4Spacing.NodeWidth ?? 216) : float.PositiveInfinity;
         else if (_c4Spacing.WrapElements.HasValue)
             wrapWidth = _c4Spacing.WrapElements.Value ? MathF.Max(font.Size * 4, (_c4Spacing.NodeWidth ?? node.MinPixelWidth) - c4Padding * 2) : float.PositiveInfinity;
-        // `er.wrappingWidth`, which the ER lowering sets only on an entity without attributes (diagram-er layout/name-wrap.ts),
+        // `er.wrappingWidth`, which the ER layout sets only on an entity without attributes (diagram-er layout/name-wrap.ts),
         // and `usecase.wrappingWidth` on actors and use cases, and what a boundary's title has (diagram-usecase layout/sizing.ts wrap, titleWrap).
         if (node.PixelWrapWidth > 0 && (_entity13 && node.Shape == ShapeKind.Entity && node.Table is null
             || _usecase13 && node.Shape is >= PixelShapes.Actor and <= PixelShapes.ActorIcon or PixelShapes.Ellipse or ShapeKind.Rectangle or ShapeKind.Cluster))

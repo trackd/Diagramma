@@ -16,9 +16,9 @@ public sealed class TimelinePreparationAllocationTests(ITestOutputHelper output)
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
         var hinted = options with { Width = 4096 };
         var constrained = options with { Width = 300 };
-        long baseline = Allocations.Measure(() => TimelineLowering.Lower(document, options, null, out _, out _), warmup: 256);
-        long wide = Allocations.Measure(() => TimelineLowering.Lower(document, hinted, null, out _, out _), warmup: 256);
-        long narrow = Allocations.Measure(() => TimelineLowering.Lower(document, constrained, null, out _, out _), warmup: 256);
+        long baseline = Allocations.Measure(() => TimelineLayout.Arrange(document, options, null, out _, out _), warmup: 256);
+        long wide = Allocations.Measure(() => TimelineLayout.Arrange(document, hinted, null, out _, out _), warmup: 256);
+        long narrow = Allocations.Measure(() => TimelineLayout.Arrange(document, constrained, null, out _, out _), warmup: 256);
         output.WriteLine($"Natural: {baseline / 32} bytes/render; hinted: {wide / 32} bytes/render; narrow: {narrow / 32} bytes/render.");
         Assert.Equal(baseline, wide);
         Assert.Equal(baseline, narrow);

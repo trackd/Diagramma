@@ -15,7 +15,7 @@ public sealed class CartesianTickMetricsTests {
     [InlineData(true, true)]
     public void AuthoredTickGeometry_FollowsLogicalAxesAndKeepsWidthsIndependent(bool modern, bool horizontal) {
         using var context = new MermaidParserContext();
-        var builder = Lower(context, Source(Metrics, horizontal), modern);
+        var builder = Arrange(context, Source(Metrics, horizontal), modern);
         var shortLines = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine && Length(command) is > 1 and < 12).ToArray();
         Assert.Equal(14, shortLines.Length);
         Assert.Equal(3, shortLines.Count(command => MathF.Abs(Length(command) - 7) < 0.001f));
@@ -75,7 +75,7 @@ public sealed class CartesianTickMetricsTests {
         var baseline = Render(context, Source(visible));
         var hidden = Render(context, Source(invisible));
         Assert.Equal(baseline.Chart!.Plot, hidden.Chart!.Plot);
-        var builder = Lower(context, Source(invisible), true);
+        var builder = Arrange(context, Source(invisible), true);
         Assert.DoesNotContain(builder.Commands, command => command.Kind == PixelCommandKind.StrokeLine);
         Assert.Single(builder.Commands, command => command.Kind == PixelCommandKind.StrokePolyline);
     }
@@ -87,8 +87,8 @@ public sealed class CartesianTickMetricsTests {
         using var context = new MermaidParserContext();
         const string hidden = "'xAxis':{'showTick':false,'showAxisLine':false},'yAxis':{'showTick':false,'showAxisLine':false}";
         const string large = "'xAxis':{'showTick':false,'showAxisLine':false,'tickLength':80,'tickWidth':40,'axisLineWidth':60},'yAxis':{'showTick':false,'showAxisLine':false,'tickLength':70,'tickWidth':30,'axisLineWidth':50}";
-        var expected = Lower(context, Source(hidden), modern);
-        var actual = Lower(context, Source(large), modern);
+        var expected = Arrange(context, Source(hidden), modern);
+        var actual = Arrange(context, Source(large), modern);
         Assert.Equal(expected.Commands, actual.Commands);
         Assert.Equal(expected.Labels, actual.Labels);
     }
@@ -134,9 +134,9 @@ public sealed class CartesianTickMetricsTests {
     private static float Length(PixelCommand command) => Vector2.Distance(command.A, command.B);
     private static string Source(string settings, bool horizontal = false) => "%%{init:{'xyChart':{'width':700,'height':500" + (settings.Length == 0 ? "" : "," + settings) + "}}}%%\n" + (horizontal ? Body.Replace("xychart\n", "xychart horizontal\n", StringComparison.Ordinal) : Body);
     private static PixelScene Render(MermaidParserContext context, string source) => Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
-    private static PixelSceneBuilder Lower(MermaidParserContext context, string source, bool modern) {
+    private static PixelSceneBuilder Arrange(MermaidParserContext context, string source, bool modern) {
         var document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         return builder;
     }

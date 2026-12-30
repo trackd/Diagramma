@@ -41,7 +41,7 @@ public sealed class C4DarkInkTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(Source);
         string? caption = null;
-        graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption));
+        graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, ref caption));
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null);
         return drawing;

@@ -11,8 +11,8 @@
 #   done        handled by another lane.
 #
 # key                                      class              evidence
-ascii.padding                              read, OPEN         core/src/ascii/options.ts:39 (compact|roomy): not a shared-layer key: selects the cell layout profile (core layout/units.ts CELL_ROOMY) and is read by about ten per-type text layouts (c4, architecture, treeview, mindmap, packet, railroad, eventmodeling, block, flowchart family); belongs to the cell lowerings
-ascii.maxWidth                             read, OPEN         core/src/ascii/options.ts:40: handed to every type's text layout as its width budget (about thirty diagram-*/src/ascii.ts), then mermaid-base ascii.ts:135 warns when the drawing is still wider; the host width (CellsTooWide) is the nearest thing today; belongs to the cell lowerings
+ascii.padding                              read, OPEN         core/src/ascii/options.ts:39 (compact|roomy): not a shared-layer key: selects the cell layout profile (core layout/units.ts CELL_ROOMY) and is read by about ten per-type text layouts (c4, architecture, treeview, mindmap, packet, railroad, eventmodeling, block, flowchart family); belongs to the cell layouts
+ascii.maxWidth                             read, OPEN         core/src/ascii/options.ts:40: handed to every type's text layout as its width budget (about thirty diagram-*/src/ascii.ts), then mermaid-base ascii.ts:135 warns when the drawing is still wider; the host width (CellsTooWide) is the nearest thing today; belongs to the cell layouts
 (top).darkMode                             inert              render-diff SAME (true false); only themeVariables.darkMode is read (core/src/theme/theme.ts:808)
 (top).altFontFamily                        irrelevant         mermaid-base/src/web-fonts.ts:139: only adds a family to the web fonts the browser loads
 (top).logLevel                             irrelevant         console logging only
@@ -228,7 +228,7 @@ usecase.usecaseFontFamily                  read, implemented  ConfigGapKeyTests.
 usecase.nodeSpacing                        read, implemented  ConfigGapKeyTests.UsecaseNodeSpacing_*: +100 at 150, as Mermaid (323 -> 423)
 venn.useWidth                              inert              render-diff SAME (57); no read in diagram-venn outside generated/, specs and v12-specs
 venn.layout                                inert              render-diff SAME ("elk"); non-graph type: no engine choice
-venn.useDebugLayout                        read, OPEN         diagram-venn layout/layout.ts:157 + render/render.ts:144: a purple dashed circle per text area (its inner circle) and a teal dashed rect per text node's grid cell; VennLowering stacks text nodes and has neither, so this needs Mermaid's text-area grid first
+venn.useDebugLayout                        read, OPEN         diagram-venn layout/layout.ts:157 + render/render.ts:144: a purple dashed circle per text area (its inner circle) and a teal dashed rect per text node's grid cell; VennLayout stacks text nodes and has neither, so this needs Mermaid's text-area grid first
 wardley-beta.useWidth                      inert              render-diff SAME (57); no read in diagram-wardley outside generated/, specs and v12-specs
 wardley-beta.theme                         read, implemented  render-diff DIFF ("dark"); core/src/config/resolve.ts resolveAppearance; ScopedDiagramThemeTests.SectionTheme_DrawsAsTheTopLevelTheme
 wardley-beta.layout                        inert              render-diff SAME ("elk"); non-graph type: no engine choice

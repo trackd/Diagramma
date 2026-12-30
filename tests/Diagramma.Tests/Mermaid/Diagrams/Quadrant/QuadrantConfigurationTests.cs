@@ -22,7 +22,7 @@ public sealed class QuadrantConfigurationTests {
         // and wraps at 0.9 of the whole side; a quadrant label wraps at 0.9 of its half; a point label never wraps.
         string words = string.Join(' ', Enumerable.Repeat("word", 40));
         string source = $"quadrantChart\nx-axis Start\nquadrant-1 {words}\nP {words}: [0.5, 0.5]";
-        var (_, builder, _, svg) = Lower(source, modern);
+        var (_, builder, _, svg) = Arrange(source, modern);
         (Vector2 min, Vector2 max) = Plot(svg);
         GeometryLabel start = Label(builder, "Start");
         Near(min.X, start.Left);
@@ -32,11 +32,11 @@ public sealed class QuadrantConfigurationTests {
         Assert.Single(builder.Labels, label => label.Value == "P " + words);
     }
 
-    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, XElement Svg) Lower(string source, bool modern) {
+    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size, XElement Svg) Arrange(string source, bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
-        Assert.True(QuadrantLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(QuadrantLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var scene = builder.Build(size.X, size.Y);
         return (scene, builder, size, XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!);
@@ -55,7 +55,7 @@ public sealed class QuadrantConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void CanvasDimensions_AllowRectangularPlotsAndPreserveNormalizedPointPositions(bool modern) {
-        var actual = Lower(Init("\"chartWidth\":900,\"chartHeight\":360"), modern);
+        var actual = Arrange(Init("\"chartWidth\":900,\"chartHeight\":360"), modern);
         var plot = Plot(actual.Svg);
         Assert.True(plot.Max.X - plot.Min.X > 2 * (plot.Max.Y - plot.Min.Y));
         var circles = actual.Svg.Descendants().Where(element => element.Name.LocalName == "circle").ToArray();
@@ -72,11 +72,11 @@ public sealed class QuadrantConfigurationTests {
     [InlineData(true)]
     public void AxisSides_HonorEmptyChartPositionsAndForceTheXAxisBelowPoints(bool modern) {
         const string settings = "\"xAxisPosition\":\"top\",\"yAxisPosition\":\"right\"";
-        var empty = Lower(Init(settings, Empty), modern);
+        var empty = Arrange(Init(settings, Empty), modern);
         var plot = Plot(empty.Svg);
         Assert.True(Label(empty.Builder, "Low reach").Y < plot.Min.Y);
         Assert.True(Label(empty.Builder, "High value").X > plot.Max.X);
-        var populated = Lower(Init(settings), modern);
+        var populated = Arrange(Init(settings), modern);
         var withPoints = Plot(populated.Svg);
         Assert.True(Label(populated.Builder, "Low reach").Y > withPoints.Max.Y);
         Assert.True(Label(populated.Builder, "High value").X > withPoints.Max.X);
@@ -87,7 +87,7 @@ public sealed class QuadrantConfigurationTests {
     [InlineData(true)]
     public void SourceFontsAndPointRadius_RespectRoleMetricsAndInlineOverrides(bool modern) {
         string source = Init("\"titleFontSize\":30,\"xAxisLabelFontSize\":18,\"yAxisLabelFontSize\":20,\"quadrantLabelFontSize\":22,\"pointLabelFontSize\":14,\"pointRadius\":9", Body.Replace("B: [0.75, 0.25]", "B: [0.75, 0.25] radius: 3", StringComparison.Ordinal));
-        var actual = Lower(source, modern);
+        var actual = Arrange(source, modern);
         foreach (var (value, size) in new[] { ("Priorities", 30), ("Low reach", 18), ("High value", 20), ("Plan", 22), ("A", 14) })
             Assert.Equal(size, Label(actual.Builder, value).FontSize);
         var circles = actual.Svg.Descendants().Where(element => element.Name.LocalName == "circle").ToArray();
@@ -101,13 +101,13 @@ public sealed class QuadrantConfigurationTests {
     [InlineData(true)]
     public void TitleAndQuadrantPadding_ReserveActualSpaceInsideConfiguredDimensions(bool modern) {
         const string dimensions = "\"chartWidth\":700,\"chartHeight\":500,";
-        var titleSmall = Lower(Init(dimensions + "\"titlePadding\":0"), modern);
-        var titleLarge = Lower(Init(dimensions + "\"titlePadding\":20"), modern);
+        var titleSmall = Arrange(Init(dimensions + "\"titlePadding\":0"), modern);
+        var titleLarge = Arrange(Init(dimensions + "\"titlePadding\":20"), modern);
         Near(20, Label(titleLarge.Builder, "Priorities").Y - Label(titleSmall.Builder, "Priorities").Y);
         Near(40, Plot(titleLarge.Svg).Min.Y - Plot(titleSmall.Svg).Min.Y);
         Assert.Equal(titleSmall.Size, titleLarge.Size);
-        var small = Lower(Init(dimensions + "\"quadrantPadding\":10"), modern);
-        var large = Lower(Init(dimensions + "\"quadrantPadding\":30"), modern);
+        var small = Arrange(Init(dimensions + "\"quadrantPadding\":10"), modern);
+        var large = Arrange(Init(dimensions + "\"quadrantPadding\":30"), modern);
         var before = Plot(small.Svg);
         var after = Plot(large.Svg);
         Near(20, after.Min.X - before.Min.X);
@@ -122,12 +122,12 @@ public sealed class QuadrantConfigurationTests {
     [InlineData(true)]
     public void AxisAndPointPadding_SeparateTheCorrectLabelsWithoutChangingTheirText(bool modern) {
         const string dimensions = "\"chartWidth\":700,\"chartHeight\":500,";
-        var small = Lower(Init(dimensions + "\"xAxisLabelPadding\":5,\"yAxisLabelPadding\":5"), modern);
-        var large = Lower(Init(dimensions + "\"xAxisLabelPadding\":25,\"yAxisLabelPadding\":25"), modern);
+        var small = Arrange(Init(dimensions + "\"xAxisLabelPadding\":5,\"yAxisLabelPadding\":5"), modern);
+        var large = Arrange(Init(dimensions + "\"xAxisLabelPadding\":25,\"yAxisLabelPadding\":25"), modern);
         Near(20, (Label(large.Builder, "Low reach").Y - Plot(large.Svg).Max.Y) - (Label(small.Builder, "Low reach").Y - Plot(small.Svg).Max.Y));
         Near(20, (Plot(large.Svg).Min.X - Label(large.Builder, "Low value").X) - (Plot(small.Svg).Min.X - Label(small.Builder, "Low value").X));
-        var close = Lower(Init("\"pointTextPadding\":0,\"quadrantTextTopPadding\":5"), modern);
-        var spaced = Lower(Init("\"pointTextPadding\":12,\"quadrantTextTopPadding\":25"), modern);
+        var close = Arrange(Init("\"pointTextPadding\":0,\"quadrantTextTopPadding\":5"), modern);
+        var spaced = Arrange(Init("\"pointTextPadding\":12,\"quadrantTextTopPadding\":25"), modern);
         Near(12, Label(spaced.Builder, "A").Y - Label(close.Builder, "A").Y);
         Near(20, Label(spaced.Builder, "Plan").Y - Label(close.Builder, "Plan").Y);
         Assert.Equal(close.Builder.Labels.Select(label => label.Value), spaced.Builder.Labels.Select(label => label.Value));
@@ -137,10 +137,10 @@ public sealed class QuadrantConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void BorderWidths_UseAuthoredPixelsAndCanBeDisabled(bool modern) {
-        var actual = Lower(Init("\"quadrantExternalBorderStrokeWidth\":4,\"quadrantInternalBorderStrokeWidth\":2"), modern);
+        var actual = Arrange(Init("\"quadrantExternalBorderStrokeWidth\":4,\"quadrantInternalBorderStrokeWidth\":2"), modern);
         Assert.Contains(actual.Svg.Descendants(), element => element.Name.LocalName == "rect" && (string?)element.Attribute("fill") == "none" && (string?)element.Attribute("stroke-width") == "4");
         Assert.Equal(2, actual.Svg.Descendants().Count(element => element.Name.LocalName == "line" && (string?)element.Attribute("stroke-width") == "2"));
-        var hidden = Lower(Init("\"quadrantExternalBorderStrokeWidth\":0,\"quadrantInternalBorderStrokeWidth\":0"), modern);
+        var hidden = Arrange(Init("\"quadrantExternalBorderStrokeWidth\":0,\"quadrantInternalBorderStrokeWidth\":0"), modern);
         Assert.DoesNotContain(hidden.Svg.Descendants(), element => element.Attribute("stroke-width") is not null && Number(element, "stroke-width") > 0);
     }
 
@@ -148,7 +148,7 @@ public sealed class QuadrantConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void ZeroFontsAndRadius_HidePaintWithoutLosingPointMetadataOrBreakingCpuRendering(bool modern) {
-        var actual = Lower(Init("\"titleFontSize\":0,\"xAxisLabelFontSize\":0,\"yAxisLabelFontSize\":0,\"quadrantLabelFontSize\":0,\"pointLabelFontSize\":0,\"pointRadius\":0"), modern);
+        var actual = Arrange(Init("\"titleFontSize\":0,\"xAxisLabelFontSize\":0,\"yAxisLabelFontSize\":0,\"quadrantLabelFontSize\":0,\"pointLabelFontSize\":0,\"pointRadius\":0"), modern);
         Assert.DoesNotContain(actual.Builder.Labels, label => label.FontSize > 0);
         var content = new QuadrantContent { Look = new() { Metrics = new QuadrantMetrics { PointRadius = 0, PointFontSize = 0 } } };
         content.Items.Add(new QuadrantItem("A", 0.25, 0.75));
@@ -227,7 +227,7 @@ public sealed class QuadrantConfigurationTests {
     [InlineData(false)]
     [InlineData(true)]
     public void TinyCanvas_CornerPointLabelsHangUnderTheirPointsInsideTheDrawing(bool modern) {
-        var actual = Lower(Init("\"chartWidth\":0,\"chartHeight\":0,\"pointRadius\":12",
+        var actual = Arrange(Init("\"chartWidth\":0,\"chartHeight\":0,\"pointRadius\":12",
             Empty + "\nSearch: [0, 1]\nReports: [1, 0]"), modern);
         // Mermaid 13 hangs a point's label 5 below its centre whatever else is there (diagram-quadrant layout/layout.ts points);
         // a corner label is kept in the square rather than run off it.
@@ -256,7 +256,7 @@ public sealed class QuadrantConfigurationTests {
     public void Settings_DrawMermaid13sViewBoxAndSquare(string setting, float width, float height, float left, float top, float side, float tall) {
         string source = (setting.Length == 0 ? "" : "---\nconfig:\n  quadrantChart:\n    " + setting + "\n---\n") + Campaigns;
         foreach (bool modern in (ReadOnlySpan<bool>)[true, false]) {
-            var actual = Lower(source, modern);
+            var actual = Arrange(source, modern);
             (Vector2 min, Vector2 max) = Plot(actual.Svg);
             // Text is measured with the embedded face, so a title past the chart's edge may differ by a pixel or two.
             Assert.InRange(MathF.Abs(actual.Size.X - width), 0, 2);
@@ -274,7 +274,7 @@ public sealed class QuadrantConfigurationTests {
     /// </summary>
     [Fact]
     public void SquareTheChartLeavesNoRoomFor_IsHeldToFourEm() {
-        var actual = Lower("---\nconfig:\n  quadrantChart:\n    chartHeight: 60\n    chartWidth: 40\n---\n" + Campaigns, true);
+        var actual = Arrange("---\nconfig:\n  quadrantChart:\n    chartHeight: 60\n    chartWidth: 40\n---\n" + Campaigns, true);
         (Vector2 min, Vector2 max) = Plot(actual.Svg);
         Near(64, max.X - min.X);
         Near(64, max.Y - min.Y);

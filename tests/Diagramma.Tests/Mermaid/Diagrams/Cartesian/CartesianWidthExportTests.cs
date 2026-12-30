@@ -13,7 +13,7 @@ public sealed class CartesianWidthExportTests {
         const string source = "xychart\ntitle Load\nx-axis Time 0 --> 100\ny-axis Value -0.4 --> 0.4\nline [-0.3,0,0.3]";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions { Width = width }, null, out var drawing, out var size));
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions { Width = width }, null, out var drawing, out var size));
         var endpoint = Assert.Single(drawing.Labels, label => label.Value == "100");
         Assert.True(endpoint.Left + endpoint.Width <= size.X, $"Numeric endpoint exceeds {size.X}: {endpoint.Left + endpoint.Width}.");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -24,7 +24,7 @@ public sealed class CartesianWidthExportTests {
         const string source = "%%{init:{'xyChart':{'xAxis':{'showTitle':false,'showLabel':false},'showLegend':false}}}%%\nxychart\nx-axis [Jan,Feb,Mar]\ny-axis 0 --> 100\nbar [20,40,60]";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(CartesianLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out var size));
+        Assert.True(CartesianLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         var endpoint = Assert.Single(drawing.Labels, label => label.Value == "0");
         Assert.True(endpoint.Y + endpoint.LineHeight / 2 <= size.Y);
         Assert.Empty(document.Diagnostics.ToArray());
@@ -41,7 +41,7 @@ public sealed class CartesianWidthExportTests {
         var document = context.Parse(source);
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 300 };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(document, options));
-        Assert.True(CartesianLowering.Lower(document, options, null, out var drawing, out var size));
+        Assert.True(CartesianLayout.Arrange(document, options, null, out var drawing, out var size));
         Assert.Equal(300, size.X);
         Assert.Equal(14, Assert.Single(drawing.Labels, label => label.Value == "Feb").FontSize);
         Assert.Equal(20, Assert.Single(drawing.Labels, label => label.Value == "Revenue").FontSize);

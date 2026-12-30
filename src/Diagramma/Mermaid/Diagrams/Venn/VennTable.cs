@@ -17,7 +17,7 @@ internal static class VennTable {
         internal readonly List<string[]> Notes = [];
     }
 
-    internal static bool Lower(MermaidDocument document, string? caption, out TextScene? scene) {
+    internal static bool Arrange(MermaidDocument document, string? caption, out TextScene? scene) {
         scene = null;
         if (document.HasErrors)
             return false;
@@ -86,7 +86,7 @@ internal static class VennTable {
         if (styled)
             TextDrops.Warn(document, style, "support for some visual styling");
         string ascii = Draw(title, rows, columns, ascii: true).Write();
-        return Draw(title, rows, columns, ascii: false).Lower(document, ascii, out scene);
+        return Draw(title, rows, columns, ascii: false).Arrange(document, ascii, out scene);
     }
 
     /// <summary>The member ids of a region as Mermaid keeps them: sorted by UTF-16 code unit, a repeat kept (<c>union A,A</c> is <c>A + A</c>).</summary>

@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.State;
 
 /// <summary>Pipeline entry for <c>stateDiagram</c> and <c>stateDiagram-v2</c>.</summary>
-internal sealed class StateParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class StateParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static StateParser Instance { get; } = new();
 
     private StateParser() { }
@@ -35,8 +35,8 @@ internal sealed class StateParser : IDiagramParser, IConfiguredDiagram, ISceneLo
         StateSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => StateLowering.Lower(document, width, culture, now, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => StateLayout.Arrange(document, width, culture, now, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        StateLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        StateLayout.Arrange(document, options, caption, out scene, out size);
 }

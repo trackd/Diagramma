@@ -25,7 +25,7 @@ public sealed class ZenUmlRichBodyFittingTests {
         foreach (var theme in new[] { DiagramTheme.Classic, DiagramTheme.Default }) {
             using var context = new MermaidParserContext();
             var document = context.Parse(source);
-            Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }, null, out var drawing, out var size));
+            Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme, Width = 300 }, null, out var drawing, out var size));
             float fitted = MathF.Min(1, 300 / size.X);
             Assert.All(drawing.Labels, label => Assert.True(label.FontSize * fitted >= 8));
             Assert.Contains(drawing.Labels, label => label.Value == "Probe");

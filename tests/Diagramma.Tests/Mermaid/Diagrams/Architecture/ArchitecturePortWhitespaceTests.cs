@@ -47,7 +47,7 @@ public sealed class ArchitecturePortWhitespaceTests {
         const string source = "architecture-beta\nservice a(server)[Alpha]\nservice b(database)[Beta]\na:B --> T:b";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }, null, out var builder, out var size));
         PixelScene scene = builder.Build(size.X, size.Y);

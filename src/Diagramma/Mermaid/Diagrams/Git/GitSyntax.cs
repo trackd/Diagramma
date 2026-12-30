@@ -14,7 +14,7 @@ public enum GitCommitType : byte {
     Highlight,
 }
 
-/// <summary>Which of a <see cref="GitStatementData"/>'s values were written in double quotes (lowering decodes those).</summary>
+/// <summary>Which of a <see cref="GitStatementData"/>'s values were written in double quotes (layout decodes those).</summary>
 [Flags]
 internal enum GitQuoted : byte { None = 0, Name = 1, Id = 2, Tag = 4, Parent = 8, Message = 16 }
 

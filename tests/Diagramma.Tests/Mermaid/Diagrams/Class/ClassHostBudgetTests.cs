@@ -153,12 +153,12 @@ public sealed class ClassHostBudgetTests {
         };
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\n" + body);
-        var graph = ClassLowering.Arrange(document, new PixelLayoutOptions());
+        var graph = ClassLayout.Arrange(document, new PixelLayoutOptions());
         Assert.NotNull(graph);
         Assert.Empty(document.Diagnostics.ToArray());
         // Styles have one limit in cells and pixels.
         bool drawn = example is "definitions-33" or "inline-9";
-        Assert.Equal(drawn, ClassLowering.Lower(document, 80, out _));
+        Assert.Equal(drawn, ClassLayout.Arrange(document, 80, out _));
         Assert.Equal(drawn, document.Diagnostics.IsEmpty);
     }
 

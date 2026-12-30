@@ -68,21 +68,21 @@ internal sealed class EmbeddedPicture {
         if (inner is null)
             return false;
         picture._document = inner;
-        if (inner.Parser is IPixelLowering lowering) {
+        if (inner.Parser is IPixelLayout layout) {
             LayoutSettings original = options.Embedding?.Original ?? options;
             MermaidLabelText caption = SceneParser.Caption(inner);
             LayoutSettings own = ThemeReader.Apply(inner, original with { Width = null, Embedding = options.Embedding }) with { Caption = caption, DrawnOnce = false };
             PixelSceneBuilder scene = null!;
             Vector2 size = default;
-            bool lowered = false;
+            bool arranged = false;
             try {
-                lowered = !inner.Unread && lowering.Lower(inner, own, caption.Text, out scene, out size);
+                arranged = !inner.Unread && layout.Arrange(inner, own, caption.Text, out scene, out size);
             }
             catch (InsufficientExecutionStackException) {
                 inner.NestsTooDeeply();
             }
             host.Adopt(inner);
-            if (!lowered)
+            if (!arranged)
                 return false;
             (picture._scene, picture._inner) = (scene, size);
         }
@@ -116,14 +116,14 @@ internal sealed class EmbeddedPicture {
         node.Label = title;
         if (document.Embedded(block.Inner) is not { } inner)
             return false;
-        if (inner.Parser is not ISceneLowering) {
+        if (inner.Parser is not ITextLayout) {
             document.Report(DiagnosticSeverity.Warning, block.Opener, DiagnosticCode.NotRendered, "This diagram type has no text drawing; its block shows its type.", default);
             node.Label = (title.Length > 0 ? title + "\n" : string.Empty) + "[" + EmbeddedBlocks.FoldedType(document, block) + "]";
             return true;
         }
-        bool lowered = SceneParser.TryLower(inner, Diagrams.MermaidLimits.TextColumns(width), culture, now, out TextScene? content);
+        bool arranged = SceneParser.TryArrange(inner, Diagrams.MermaidLimits.TextColumns(width), culture, now, out TextScene? content);
         document.Adopt(inner);
-        if (!lowered)
+        if (!arranged)
             return false;
         node.Content = Rendering.CellCanvas.Cropped(content!);
         return true;

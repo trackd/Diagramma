@@ -9,7 +9,7 @@ public sealed class C4PixelTests {
     public void C4BetaRelations_RunAtRightAngles() {
         using MermaidDocument document = SceneParser.Parse("c4-beta\nperson u \"User\"\nsoftwareSystem s \"Shop\"\nsoftwareSystem q \"Mail\"\nsoftwareSystem r \"Rates\"\nu --> s : \"Buys\"\nu --> q : \"Reads\"\nu --> r : \"Looks\"\ns --> q : \"Queues\"");
         string? caption = null;
-        LayeredGraph graph = C4BetaLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!.Graph;
+        LayeredGraph graph = C4BetaLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!.Graph;
         int turns = 0;
         for (int e = 0; e < graph.Edges.Length; e++) {
             ReadOnlySpan<Vector2> route = graph.Route(e);
@@ -54,7 +54,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         Vector2 size = graph.Draw(drawing, null);
         PixelScene scene = drawing.Build(size.X, size.Y);
@@ -82,7 +82,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("C4Container\nContainerQueue(q, \"Queue\")");
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         // Compact: a queue is shorter than the same container drawn as a plain box.
         Assert.True(graph.Graph.Items[0].Height < C4RouterTests.Arrange("C4Container\nContainer(q, \"Queue\")").Graph.Items[0].Height);
     }
@@ -95,7 +95,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         // Mermaid's C4 `width` (216).
         Assert.Equal(216, graph.Graph.Items[0].Width, 2);
         // A description adds its own section; without one the box keeps the plain container's height.
@@ -110,7 +110,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("C4Container\nContainerDb(db, \"Database\", \"SQL\")");
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         // The cylinder's caps add to a plain container's minimum height.
         Assert.True(graph.Graph.Items[0].Height > C4RouterTests.Arrange("C4Container\nContainer(db, \"Database\", \"SQL\")").Graph.Items[0].Height);
     }
@@ -120,7 +120,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("C4Context\nSystem_Boundary(g, \"Group\") {\nSystem(a, \"A\")\n}");
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         // The contents start below the boundary's title, inside the boundary.
         Assert.True(graph.Graph.Items[1].Top > C4RouterTests.Title(graph, 0).Max.Y);
         Geometry.Inside(C4RouterTests.Bounds(graph.Graph.Items[1]), C4RouterTests.Bounds(graph.Graph.Items[0]));
@@ -132,7 +132,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null, keep: true);
         Assert.Equal(2, graph.Drawn[0].Route.Length);
@@ -153,7 +153,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null);
         GeometryLabel firstType = Assert.Single(drawing.Labels, label => label.Value == "[Container: HTTP");
@@ -172,7 +172,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null);
         GeometryLabel label = Assert.Single(drawing.Labels, item => item.Value == "Uses");
@@ -199,7 +199,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         Vector2 size = graph.Draw(drawing, caption);
         PixelScene scene = drawing.Build(size.X, size.Y);
@@ -224,7 +224,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         Assert.True(graph.Graph.Items[0].X < graph.Graph.Items[1].X);
         Assert.True(graph.Graph.Items[0].Height >= 215);
         Assert.Equal(216, graph.Graph.Items[1].Width);
@@ -244,7 +244,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var items = graph.Graph.Items;
         Assert.Equal(50, items[0].Left, 3);
         Assert.True(items[0].Top >= 10);
@@ -297,7 +297,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"C4Context\nSystem(a, \"A\")\nSystem(b, \"B\")\n{relationship}");
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null);
         PixelCommand[] arrowheads = drawing.Commands.Where(command => command.Kind == PixelCommandKind.FillPolygon).ToArray();
@@ -323,7 +323,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var items = graph.Graph.Items;
         LayeredGraph.Item outside = items[0], bank = items[1], api = items[2], data = items[3], db = items[4], other = items[5], service = items[6];
         Assert.Equal("Bank\n[SYSTEM]", graph.Boxes[1].Label);
@@ -355,7 +355,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         LayeredGraph.Item boundary = graph.Graph.Items[2];
         Vector2 headerSize = graph.Boxes[2].LabelSize;
         Vector2 min = new(boundary.Center.X - headerSize.X / 2, boundary.Top + 8), max = min + headerSize;
@@ -380,7 +380,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         LayeredGraph.Edge reads = graph.Graph.Edges[1];
         LayeredGraph.Edge publishes = graph.Graph.Edges[2];
         LayeredGraph.Item database = graph.Graph.Items[2];
@@ -414,7 +414,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         LayeredGraph.Item boundary = graph.Graph.Items[5];
         LayeredGraph.Edge reads = graph.Graph.Edges[2];
         Vector2 half = new(reads.LabelWidth / 2 + 2, reads.LabelHeight / 2 + 2);
@@ -432,7 +432,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var items = graph.Graph.Items;
         if (columns) {
             Assert.True(items[1].Y > items[0].Y);
@@ -452,7 +452,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         Assert.Equal(graph.Graph.Items[1].X, graph.Graph.Items[2].X, 3);
         Assert.True(graph.Graph.Items[2].Y > graph.Graph.Items[1].Y);
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
@@ -464,7 +464,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
         var items = graph.Graph.Items;
         Assert.Equal(items[0].Y, items[1].Y, 3);
         Assert.Equal(items[0].X, items[2].X, 3);
@@ -480,7 +480,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"C4Context\nSystem(a, \"A\")\n{directive}");
         string? caption = null;
-        Assert.NotNull(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption));
+        Assert.NotNull(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
     }
 
@@ -504,7 +504,7 @@ public sealed class C4PixelTests {
             using var context = new MermaidParserContext();
             MermaidDocument document = context.Parse(source);
             string? caption = null;
-            PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
+            PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, ref caption)!;
             var drawing = new PixelSceneBuilder();
             graph.Draw(drawing, null, keep: true);
             Vector2[] route = Assert.Single(graph.Drawn).Route;
@@ -531,7 +531,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"C4Context\n{macro}(d, {args})");
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         Assert.Contains(stereotype, graph.Boxes[0].Label);
         Assert.Equal(fill, graph.Boxes[0].Fill);
     }
@@ -541,7 +541,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("C4Context\nSystemQueue(q, \"Queue\")\nSystemDb(d, \"Database\")");
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         Assert.Equal(PixelShapes.C4Queue, graph.Boxes[0].Shape);
         Assert.Equal(PixelShapes.Mermaid13Cylinder, graph.Boxes[1].Shape);
         var drawing = new PixelSceneBuilder();
@@ -557,7 +557,7 @@ public sealed class C4PixelTests {
     public void Queue_PutsItsWordsBesideTheOpenEnd(string declaration) {
         using var context = new MermaidParserContext();
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(context.Parse("C4Component\n" + declaration), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(context.Parse("C4Component\n" + declaration), new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         graph.Draw(new PixelSceneBuilder(), null);
         ref readonly LayeredGraph.Item item = ref graph.Graph.Items[0];
         float cap = MathF.Min(12, (item.Bottom - item.Top) / 4);
@@ -569,7 +569,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("C4Container\nContainer(c, \"API\", $descr=\"Serves users\")");
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         Assert.Equal("API\n[Container]\nServes users", graph.Boxes[0].Label);
     }
 
@@ -579,7 +579,7 @@ public sealed class C4PixelTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
         string? caption = null;
-        PixelGraph graph = C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, WrapWidth = 80 }, ref caption)!;
+        PixelGraph graph = C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, WrapWidth = 80 }, ref caption)!;
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, caption, keep: true);
 

@@ -249,11 +249,11 @@ public sealed class TimelineSyntaxTests {
     [Theory]
     [InlineData("timeline\n2020: \"\"", DiagnosticCode.InvalidEvent)]
     [InlineData("timeline\naccTitle: T", DiagnosticCode.EmptyDiagram)]
-    public void Lowering_ReportsRendererLimits(string source, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, TimelineParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(TimelineLowering.Lower(document, 80, null, out _));
+        Assert.False(TimelineLayout.Arrange(document, 80, null, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 

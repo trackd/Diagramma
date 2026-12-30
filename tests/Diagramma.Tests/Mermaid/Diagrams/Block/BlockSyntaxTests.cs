@@ -192,21 +192,21 @@ public sealed class BlockSyntaxTests {
     [InlineData("block-beta\n  classDef a fill:red", 80, DiagnosticCode.EmptyDiagram)]
     [InlineData("block-beta\ncolumns 65\na", 80, DiagnosticCode.ValueOutOfRange)]
     [InlineData("block-beta\na", 4, DiagnosticCode.LayoutFailed)]
-    public void Lowering_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
+    public void Layout_ReportsRendererLimits(string source, int width, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, BlockParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.False(BlockLowering.Lower(document, width, out _));
+        Assert.False(BlockLayout.Arrange(document, width, out _));
         Assert.Equal(code, Assert.Single(Codes(document).Where(static found => found is not (DiagnosticCode.StylePropertyDropped or DiagnosticCode.StyleValueDropped))));
     }
 
     [Fact]
-    public void Lowering_LimitsNestingToTheSharedLimit() {
+    public void Layout_LimitsNestingToTheSharedLimit() {
         const int Depth = MermaidLimits.MaxDepth + 1;
         string source = "block-beta\n" + string.Concat(Enumerable.Range(0, Depth).Select(_ => "block\n")) + "a\n" + string.Concat(Enumerable.Range(0, Depth).Select(_ => "end\n"));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, BlockParser.Instance);
-        Assert.False(BlockLowering.Lower(document, 240, out _));
+        Assert.False(BlockLayout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.NestingTooDeep, Assert.Single(Codes(document)));
     }
 

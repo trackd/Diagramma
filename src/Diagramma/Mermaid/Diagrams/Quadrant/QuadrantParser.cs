@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Quadrant;
 
 /// <summary>Pipeline entry for <c>quadrantChart</c>.</summary>
-internal sealed class QuadrantParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, ICaptionedSceneLowering, IPixelLowering {
+internal sealed class QuadrantParser : IDiagramParser, IConfiguredDiagram, ITextLayout, ICaptionedTextLayout, IPixelLayout {
     public static QuadrantParser Instance { get; } = new();
 
     private QuadrantParser() { }
@@ -29,10 +29,10 @@ internal sealed class QuadrantParser : IDiagramParser, IConfiguredDiagram, IScen
         QuadrantSyntaxParser.Parse(document);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => QuadrantLowering.Lower(document, width, null, culture, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => QuadrantLayout.Arrange(document, width, null, culture, out scene);
 
-    bool ICaptionedSceneLowering.Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => QuadrantLowering.Lower(document, width, caption, culture, out scene);
+    bool ICaptionedTextLayout.Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => QuadrantLayout.Arrange(document, width, caption, culture, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        QuadrantLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        QuadrantLayout.Arrange(document, options, caption, out scene, out size);
 }

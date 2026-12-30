@@ -24,7 +24,7 @@ public sealed class C4BetaHexStyleTests {
         Assert.Equal(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.Equal(value, document.Text(diagnostic.Span).ToString());
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions(), ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), ref title));
         Assert.Equal(2, graph.Boxes.Count);
         Assert.All(graph.Boxes, box => Assert.Equal(0x008000, box.Fill));
         Assert.Equal(source, document.SourceText.ToString());

@@ -3,7 +3,7 @@ using Diagramma.Layout.Pixels;
 
 namespace Diagramma.Mermaid.Diagrams.Info;
 
-internal sealed class InfoParser : IDiagramParser, ISceneLowering, ICaptionedSceneLowering, IPixelLowering {
+internal sealed class InfoParser : IDiagramParser, ITextLayout, ICaptionedTextLayout, IPixelLayout {
     public static InfoParser Instance { get; } = new();
     private InfoParser() { }
 
@@ -23,12 +23,12 @@ internal sealed class InfoParser : IDiagramParser, ISceneLowering, ICaptionedSce
     private static string Version => field ??= "v" + typeof(InfoParser).Assembly.GetName().Version!.ToString(3);
 
     /// <summary>Mermaid 13's text output (diagram-info's ascii.ts): the one line <c>v&lt;version&gt;</c>, the same in both charsets, with no title.</summary>
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => Lower(document, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => Arrange(document, out scene);
 
     /// <summary>Like the SVG, the text draws no front matter title (Mermaid 13's D218).</summary>
-    bool ICaptionedSceneLowering.Lower(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => Lower(document, out scene);
+    bool ICaptionedTextLayout.Arrange(MermaidDocument document, int width, string? caption, CultureInfo? culture, DateTime? now, out TextScene? scene) => Arrange(document, out scene);
 
-    private static bool Lower(MermaidDocument document, out TextScene? scene) {
+    private static bool Arrange(MermaidDocument document, out TextScene? scene) {
         scene = null;
         if (document.HasErrors)
             return false;
@@ -38,7 +38,7 @@ internal sealed class InfoParser : IDiagramParser, ISceneLowering, ICaptionedSce
         return CellText.Build(items, document.SourceMemory, outlineGlyphs: false, out scene);
     }
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
         var chart = new PixelChart(options, null);
         scene = chart.Scene;
         string version = Version;

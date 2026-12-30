@@ -8,7 +8,7 @@ public sealed class FlowchartMermaid13Tests {
         var parts = new List<string>();
         foreach (FlowchartNode node in document.Descendants<FlowchartNode>()) {
             ref FlowchartNodeData data = ref node.Node.Data<FlowchartNodeData>();
-            string id = node.Id.ToString(), label = node.HasLabel ? FlowchartLowering.DecodeLabel(document, data.Label, data.LabelForm) : id;
+            string id = node.Id.ToString(), label = node.HasLabel ? FlowchartTextLayout.DecodeLabel(document, data.Label, data.LabelForm) : id;
             if (!node.IsSubgraph) {
                 parts.Add(label == id ? id : $"{id}={label}");
                 continue;
@@ -22,7 +22,7 @@ public sealed class FlowchartMermaid13Tests {
         }
         foreach (FlowchartEdge edge in document.Descendants<FlowchartEdge>()) {
             ref FlowchartEdgeData data = ref edge.Node.Data<FlowchartEdgeData>();
-            parts.Add($"{edge.From.Id}>{edge.To.Id}:{(edge.HasLabel ? FlowchartLowering.DecodeLabel(document, data.Label, data.LabelForm) : "")}");
+            parts.Add($"{edge.From.Id}>{edge.To.Id}:{(edge.HasLabel ? FlowchartTextLayout.DecodeLabel(document, data.Label, data.LabelForm) : "")}");
         }
         return string.Join(' ', parts);
     }

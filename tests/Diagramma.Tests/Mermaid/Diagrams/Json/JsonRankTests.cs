@@ -73,21 +73,21 @@ public sealed class JsonRankTests {
     /// <summary>A row whose boxes turn out to be on its other side has the boxes placed again, as in Mermaid 13; past a count of boxes and bends only once.</summary>
     [Fact]
     public void ManyPoints_ArePlacedAtMostTwice() {
-        Assert.Equal(50_000, JsonLowering.ManyPoints);
+        Assert.Equal(50_000, JsonLayout.ManyPoints);
         const string Source = "yaml\ndirection TB\n\nk0:\n  k0: &a0\n    k0: *a0\n    k1: 12\n    k2: *a0\n    k3: *a0\n  k1:\n    k0: *a0\n  k2:\n    k0: *a0\n    k1: *a0\n    k2: *a0\n  k3:\n    k0: *a0\n    k1: *a0";
         try {
             Boxes(Source);
-            (int placed, _, int points) = JsonLowering.t_placed;
+            (int placed, _, int points) = JsonLayout.t_placed;
             Assert.Equal(5, placed);
-            JsonLowering.t_manyPoints = points;
+            JsonLayout.t_manyPoints = points;
             Boxes(Source);
-            Assert.Equal(5, JsonLowering.t_placed.Placed);
-            JsonLowering.t_manyPoints = points - 1;
+            Assert.Equal(5, JsonLayout.t_placed.Placed);
+            JsonLayout.t_manyPoints = points - 1;
             Boxes(Source);
-            Assert.Equal(2, JsonLowering.t_placed.Placed);
+            Assert.Equal(2, JsonLayout.t_placed.Placed);
         }
         finally {
-            JsonLowering.t_manyPoints = null;
+            JsonLayout.t_manyPoints = null;
         }
     }
 

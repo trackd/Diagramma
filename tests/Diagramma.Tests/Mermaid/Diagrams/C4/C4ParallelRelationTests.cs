@@ -24,7 +24,7 @@ public sealed class C4ParallelRelationTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source.ToString());
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic }, ref title));
         Assert.Equal(count, graph.Lines.Count);
         for (int i = 0; i < count; i++) {
             var edge = graph.Graph.Edges[i];

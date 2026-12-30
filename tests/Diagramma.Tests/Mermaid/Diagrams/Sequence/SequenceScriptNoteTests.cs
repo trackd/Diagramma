@@ -23,7 +23,7 @@ public sealed class SequenceScriptNoteTests {
         string statement = $"Note over A,B: X<{tag}{suffix}>2</{tag}>Y";
         using var context = new MermaidParserContext();
         var document = context.Parse("sequenceDiagram\nparticipant A\nparticipant B\n" + statement);
-        Assert.True(SequencePixelLowering.Lower(document, Options(modern), null, out var drawing, out var size));
+        Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal("X2Y", note.Text);
@@ -48,7 +48,7 @@ public sealed class SequenceScriptNoteTests {
         const string statement = "Note over A,B: wrap: H<sub>2</sub>O and x<sup>2</sup> plus more words<br/>x<sup>3</sup> and H<sub>4</sub>O";
         using var context = new MermaidParserContext();
         var document = context.Parse("sequenceDiagram\nparticipant A\nparticipant B\n" + statement);
-        Assert.True(SequencePixelLowering.Lower(document, Options(modern) with { WrapWidth = 100 }, null, out var drawing, out var size));
+        Assert.True(SequencePixelLayout.Arrange(document, Options(modern) with { WrapWidth = 100 }, null, out var drawing, out var size));
         var scene = drawing.Build(size.X, size.Y);
         var note = Assert.Single(scene.Parts, part => part.Kind == ScenePartKind.Note);
         Assert.Equal("H2O and x2 plus more words x3 and H4O", note.Text);
@@ -135,7 +135,7 @@ public sealed class SequenceScriptNoteTests {
         const string source = "%%{init:{\"sequence\":{\"noteFontSize\":24,\"noteFontWeight\":700}}}%%\nsequenceDiagram\nNote over A: X<i><sup>2</sup></i>Y";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, Options(modern), null, out var drawing, out var size));
+        Assert.True(SequencePixelLayout.Arrange(document, Options(modern), null, out var drawing, out var size));
         var script = Assert.Single(drawing.Labels, label => label.Value == "2");
         Assert.Equal(20, script.FontSize);
         Assert.True(script.Decoration.HasFlag(LabelDecoration.Bold | LabelDecoration.Italic));

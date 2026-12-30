@@ -140,7 +140,7 @@ internal static class LayoutEngines {
     private static void WarnArchitecture(MermaidDocument document, SourceSpan span, string asked, GraphEngine engine) {
         if (GraphEngines.ReadsSides(engine))
             return;
-        (int edges, bool groupEnds, bool aligns) = Diagrams.Architecture.ArchitectureLowering.Placement(document);
+        (int edges, bool groupEnds, bool aligns) = Diagrams.Architecture.ArchitectureLayout.Placement(document);
         string layout = string.Concat("Layout \"", asked, "\"");
         string sides = edges == 0 ? string.Empty
             : string.Concat(layout, " does not place services on the sides their edges name (L, R, T, B); the sides only set where lines attach.");

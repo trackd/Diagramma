@@ -31,7 +31,7 @@ public sealed class JsonThemeTableTests {
     public void Mermaid13_UnsetRolesFollowTheThemeTable(string theme, int[] expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse("json\n{\"k\":\"hello\",\"n\":42,\"b\":true,\"z\":null,\"o\":{\"inner\":\"v\"},\"c\":\"#22aa44\",\"deep\":{\"a\":1}}\ndeep@{ view: collapsed }");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = Theme(theme) }, null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = Theme(theme) }, null, out var builder, out _));
         int Ink(string value) => builder.Labels.First(label => label.Value == value).Color;
         var strokes = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle && command.Radius != 3).Select(command => command.Ink.Rgb).ToArray();
         var fills = builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Radius != 3 && command.Ink.Alpha == 255).Select(command => command.Ink.Rgb).ToArray();

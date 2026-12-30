@@ -37,7 +37,7 @@ internal readonly record struct EventModelingTokens(float BoxRadius, float Strok
 /// <summary>
 /// The geometry a Mermaid 13 theme carries as tokens (core/src/theme/vocabulary.ts <c>TOKEN_VARIABLES</c>, read as numbers at
 /// render time), and those of the type theme tables that move geometry. Every other size is the diagram type's own, the
-/// same in every theme. Pixel values are Mermaid's at its 16 px font; a lowering scales them as it scales its other pixels.
+/// same in every theme. Pixel values are Mermaid's at its 16 px font; a layout scales them as it scales its other pixels.
 /// </summary>
 internal sealed record ThemeTokens {
     /// <summary>Which family the tokens are, and with it whether the theme is one of Mermaid 13's modern ones (anything but classic).</summary>

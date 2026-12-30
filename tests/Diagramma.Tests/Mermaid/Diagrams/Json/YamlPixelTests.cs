@@ -62,7 +62,7 @@ public sealed class YamlPixelTests {
     public void BlockStringLabels_KeepIndentationAndAlignParagraphsAtTheLeft() {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\ntext: |-\n  first\n    indented\n  last");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var first = Assert.Single(builder.Labels.Where(l => l.Value == "first"));
         var indented = Assert.Single(builder.Labels.Where(l => l.Value == "  indented"));
@@ -77,7 +77,7 @@ public sealed class YamlPixelTests {
     public void AliasLabels_CheckDecodedLengthBeforeMaterializingValues() {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\nname: &longname x\ncopy: *longname");
-        Assert.False(JsonLowering.Lower(document, new PixelLayoutOptions { MaxLabelLength = 8 }, null, out _, out _));
+        Assert.False(JsonLayout.Arrange(document, new PixelLayoutOptions { MaxLabelLength = 8 }, null, out _, out _));
         var error = Assert.Single(document.Diagnostics.ToArray());
         Assert.Equal(DiagnosticCode.TextTooLong, error.Code);
         Assert.Equal("*longname", document.Text(error.Span).ToString());
@@ -132,7 +132,7 @@ public sealed class YamlPixelTests {
     public void ScalarAliasesAndBlockStrings_DisplayValuesWithoutExtraTables() {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\nnumber: &n 42\ncopy: *n\nempty: &e []\nemptyCopy: *e\ntext: &t |-\n  first\n  second\ntextCopy: *t");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(builder.Labels, l => l.Value == "42 (*n)");
         Assert.Contains(builder.Labels, l => l.Value == "[ ] (*e)");
@@ -147,7 +147,7 @@ public sealed class YamlPixelTests {
     public void AliasRendering_RespectsEdgeAndRoutingBudgets(int edges, int vertices, DiagnosticCode expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\n&r {self: *r}");
-        Assert.False(JsonLowering.Lower(document, new PixelLayoutOptions { MaxEdges = edges, MaxVertices = vertices }, null, out _, out _));
+        Assert.False(JsonLayout.Arrange(document, new PixelLayoutOptions { MaxEdges = edges, MaxVertices = vertices }, null, out _, out _));
         Assert.Contains(document.Diagnostics.ToArray(), d => d.Code == expected);
     }
     [Theory]
@@ -193,7 +193,7 @@ public sealed class YamlPixelTests {
     public void YamlPathsStylesAndDepthControls_ResolveDecodedKeysWithoutExtraTables() {
         using var context = new MermaidParserContext();
         var document = context.Parse("---\nconfig: {json: {collapseDepth: 0}}\n---\nyaml\n[\"first name\"]@{ view: expanded }\nstyle [\"first name\"].nested.value color:#880000,font-weight:bold\n'first name': {nested: {value: 42}}\nother: {hidden: 1}");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         var number = Assert.Single(builder.Labels.Where(l => l.Value == "42"));
         Assert.Equal(0x880000, number.Color);
@@ -212,7 +212,7 @@ public sealed class YamlPixelTests {
     public void ScalarAndEmptyYamlRoots_RemainVisible(string value, string expected) {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\n" + value);
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Contains(builder.Labels, l => l.Value == expected);
     }
@@ -223,7 +223,7 @@ public sealed class YamlPixelTests {
     public void FoldedBlocks_DrawOnOneLineWhileLiteralBlocksKeepTheirLines() {
         using var context = new MermaidParserContext();
         var document = context.Parse("yaml\ne: |-\n  line1\n  line2\nf: >\n  folded\n  text\n");
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Single(builder.Labels.Where(l => l.Value == "line1"));
         Assert.Single(builder.Labels.Where(l => l.Value == "line2"));
@@ -241,7 +241,7 @@ public sealed class YamlPixelTests {
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.Equal("T", scene.AccessibleTitle);
         Assert.Equal("D", scene.AccessibleDescription);
-        Assert.True(JsonLowering.Lower(document, new PixelLayoutOptions(), null, out var builder, out _));
+        Assert.True(JsonLayout.Arrange(document, new PixelLayoutOptions(), null, out var builder, out _));
         Assert.Equal(0xaa0000, Assert.Single(builder.Labels.Where(l => l.Value == "1")).Color);
         Assert.Contains(builder.Commands, c => c.Kind == PixelCommandKind.FillRectangle && c.Ink.Rgb == 0xfff5ad);
         Assert.Single(builder.Labels.Where(l => l.Value == "false"));

@@ -15,13 +15,13 @@ public sealed class SequenceDetailConfigurationTests {
     private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"sequence\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "sequence-details.json")));
-    private static SequencePixelLowering Lower(string source, DiagramTheme theme, out PixelScene scene) {
+    private static SequencePixelLayout Arrange(string source, DiagramTheme theme, out PixelScene scene) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var lowering));
+        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme }, null, out var builder, out var size, out var layout));
         Assert.Empty(document.Diagnostics.ToArray());
         scene = builder.Build(size.X, size.Y);
-        return lowering;
+        return layout;
     }
     public static TheoryData<string, bool> ReferenceCases {
         get {
@@ -76,7 +76,7 @@ public sealed class SequenceDetailConfigurationTests {
     [InlineData(400, 400)]
     public void ActivationWidth_ChangesBarsEndpointsAndCanvas(float authored, float width) {
         foreach (var theme in Themes) {
-            var chart = Lower(Init($"\"activationWidth\": {authored}"), theme, out var scene);
+            var chart = Arrange(Init($"\"activationWidth\": {authored}"), theme, out var scene);
             Assert.Equal(2, chart.Bars.Count);
             var self = chart.Items.Single(item => item.IsSelf);
             var (from, to) = chart.Ends(self);
@@ -101,7 +101,7 @@ public sealed class SequenceDetailConfigurationTests {
     public void NoteMargin_LeavesRoomAroundWrappedText(string placement) {
         string body = "sequenceDiagram\nparticipant A\nparticipant B\nNote " + placement + ": wrap: Several words in a readable note";
         foreach (var theme in Themes) {
-            var chart = Lower(Init("\"noteMargin\": 24, \"width\": 100, \"wrapPadding\": 10", body), theme, out _);
+            var chart = Arrange(Init("\"noteMargin\": 24, \"width\": 100, \"wrapPadding\": 10", body), theme, out _);
             var note = Assert.Single(chart.Items);
             Assert.True(note.Text!.Lines.Count > 1);
             Assert.True(note.Max.X - note.Min.X >= note.Text.Size.X + 48 - 0.01f);
@@ -112,8 +112,8 @@ public sealed class SequenceDetailConfigurationTests {
     public void WideNestedActivations_KeepAdjacentNotesClear() {
         const string body = "sequenceDiagram\nparticipant A\nactivate A\nactivate A\nNote right of A: Right note\nNote left of A: Left note\ndeactivate A\ndeactivate A";
         foreach (var theme in Themes) {
-            var chart = Lower(Init("\"activationWidth\": 80", body), theme, out _);
-            var notes = chart.Items.Where(item => item.Kind == SequencePixelLowering.ItemKind.Note).ToArray();
+            var chart = Arrange(Init("\"activationWidth\": 80", body), theme, out _);
+            var notes = chart.Items.Where(item => item.Kind == SequencePixelLayout.ItemKind.Note).ToArray();
             Assert.True(notes[0].Min.X >= chart.Columns[0].X + 80 + 10);
             Assert.True(notes[1].Max.X <= chart.Columns[0].X - 40 - 10 + 0.01f);
         }
@@ -122,8 +122,8 @@ public sealed class SequenceDetailConfigurationTests {
     public void FrameMetrics_ExpandNestedFramesAndKeepTabsAndLabelsInside() {
         const string body = "sequenceDiagram\nparticipant A\nparticipant B\nloop Outer\nalt Inner\nA->>B: Request\nelse Retry\nB-->>A: Again\nend\nend";
         foreach (var theme in Themes) {
-            var small = Lower(Init("\"boxMargin\": 5, \"boxTextMargin\": 4, \"labelBoxWidth\": 50, \"labelBoxHeight\": 20", body), theme, out var smallScene);
-            var large = Lower(Init("\"boxMargin\": 28, \"boxTextMargin\": 16, \"labelBoxWidth\": 120, \"labelBoxHeight\": 55", body), theme, out var scene);
+            var small = Arrange(Init("\"boxMargin\": 5, \"boxTextMargin\": 4, \"labelBoxWidth\": 50, \"labelBoxHeight\": 20", body), theme, out var smallScene);
+            var large = Arrange(Init("\"boxMargin\": 28, \"boxTextMargin\": 16, \"labelBoxWidth\": 120, \"labelBoxHeight\": 55", body), theme, out var scene);
             Assert.True(scene.GetSize().Height > smallScene.GetSize().Height);
             Assert.True(large.Frames[0].Right - large.Frames[0].Left > small.Frames[0].Right - small.Frames[0].Left);
             Assert.All(large.Frames, frame => {
@@ -147,7 +147,7 @@ public sealed class SequenceDetailConfigurationTests {
     [InlineData(false)]
     public void RightAngles_SelectsVisibleAndHittableSelfRoute(bool square) {
         foreach (var theme in Themes) {
-            var chart = Lower(Init("\"rightAngles\": " + square.ToString().ToLowerInvariant(), "sequenceDiagram\nA->>A: self"), theme, out var scene);
+            var chart = Arrange(Init("\"rightAngles\": " + square.ToString().ToLowerInvariant(), "sequenceDiagram\nA->>A: self"), theme, out var scene);
             var item = Assert.Single(chart.Items);
             var (from, to) = chart.Ends(item);
             Assert.Equal(square ? 25 : 20, to.Y - from.Y, 2);
@@ -170,8 +170,8 @@ public sealed class SequenceDetailConfigurationTests {
     [InlineData("sequenceDiagram\nloop L\nA->>A: self\nend", 373, 333)]
     [InlineData("%%{init: {\"sequence\":{\"diagramMarginY\":0}}}%%\nsequenceDiagram\nA->>B: hi", 238, 198)]
     public void VerticalRoom_MatchesMermaid13(string source, int modern, int classic) {
-        Lower(source, DiagramTheme.Default, out var redux);
-        Lower(source, DiagramTheme.Classic, out var plain);
+        Arrange(source, DiagramTheme.Default, out var redux);
+        Arrange(source, DiagramTheme.Classic, out var plain);
         Assert.Equal(modern, redux.GetSize().Height);
         Assert.Equal(classic, plain.GetSize().Height);
     }
@@ -185,7 +185,7 @@ public sealed class SequenceDetailConfigurationTests {
         const string source = "sequenceDiagram\nbox Aqua Group\nparticipant A as Alice\nend\nactor B as Bob\nparticipant C\n"
             + "A->>+B: Hello Bob, how are you today?\nloop Every minute\nB-->>A: Fine thanks\nend\nNote right of C: A side note\n"
             + "Note over A,B: Shared note text\nB->>-C: Pass it on\nC->>C: self call";
-        Lower(header + source, DiagramTheme.Default, out var scene);
+        Arrange(header + source, DiagramTheme.Default, out var scene);
         Assert.Equal((width, height), scene.GetSize());
     }
     [Fact]
@@ -193,8 +193,8 @@ public sealed class SequenceDetailConfigurationTests {
         // Mermaid 13 adds no boxMargin above a square self message and advances past both loops alike (layout/rows.ts
         // boundMessage): 13.0.0 draws a self message 10 px shorter with rightAngles.
         foreach (var theme in Themes) {
-            Lower("sequenceDiagram\nA->>A: self", theme, out var curved);
-            Lower(Init("\"rightAngles\": true", "sequenceDiagram\nA->>A: self"), theme, out var square);
+            Arrange("sequenceDiagram\nA->>A: self", theme, out var curved);
+            Arrange(Init("\"rightAngles\": true", "sequenceDiagram\nA->>A: self"), theme, out var square);
             Assert.Equal(-10f, square.GetSize().Height - curved.GetSize().Height, 1);
         }
     }
@@ -202,7 +202,7 @@ public sealed class SequenceDetailConfigurationTests {
     public void BoxMargin_LeavesAuthoredSpaceAroundGroupedParticipants() {
         const string body = "sequenceDiagram\nbox Service group\nparticipant A\nparticipant B\nend\nA->>B: Request";
         foreach (var theme in Themes) {
-            var chart = Lower(Init("\"boxMargin\": 32, \"boxTextMargin\": 16", body), theme, out var scene);
+            var chart = Arrange(Init("\"boxMargin\": 32, \"boxTextMargin\": 16", body), theme, out var scene);
             int group = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Kind == ScenePartKind.Group);
             var (min, max) = scene.PartBounds(group);
             // Mermaid 13 draws the box 2·boxMargin + boxTextMargin outside its members (13.0.0: 80 for 32 and 16).
@@ -219,8 +219,8 @@ public sealed class SequenceDetailConfigurationTests {
         // layout/layout.ts footer): 13.0.0 draws `A->>B: hi`, `B->>A: back` 80 px taller with boxMargin 30 than with 10.
         const string body = "sequenceDiagram\nA->>B: hi\nB->>A: back";
         foreach (var theme in Themes) {
-            Lower(body, theme, out var plain);
-            Lower(Init("\"boxMargin\": 30", body), theme, out var spaced);
+            Arrange(body, theme, out var plain);
+            Arrange(Init("\"boxMargin\": 30", body), theme, out var spaced);
             Assert.Equal(80f, spaced.GetSize().Height - plain.GetSize().Height, 1);
         }
     }
@@ -228,16 +228,16 @@ public sealed class SequenceDetailConfigurationTests {
     public void WrappedMessageBetweenNeighbours_WrapsInsideItsSpan() {
         // Mermaid 13 wraps a label between neighbouring columns at the span less wrapPadding each side (diagram-sequence
         // layout/geometry.ts messageWrap, #1239): 13.0.0 draws "Hello Bob, how are you" / "today?".
-        var chart = Lower(Init("\"wrap\": true", "sequenceDiagram\nA->>B: Hello Bob, how are you today?"), DiagramTheme.Default, out _);
+        var chart = Arrange(Init("\"wrap\": true", "sequenceDiagram\nA->>B: Hello Bob, how are you today?"), DiagramTheme.Default, out _);
         Assert.Equal(["Hello Bob, how are you", "today?"], chart.Items.Single().Text!.Lines.ToArray().Select(line => line.Text));
     }
     [Fact]
     public void ZeroFrameMargins_KeepHeaderAndMessageRowsDistinct() {
         const string body = "sequenceDiagram\nalt Found record\nA->>B: Return record\nend";
         foreach (var theme in Themes) {
-            var chart = Lower(Init("\"boxMargin\":0,\"boxTextMargin\":0,\"labelBoxWidth\":0,\"labelBoxHeight\":0", body), theme, out _);
+            var chart = Arrange(Init("\"boxMargin\":0,\"boxTextMargin\":0,\"labelBoxWidth\":0,\"labelBoxHeight\":0", body), theme, out _);
             var frame = Assert.Single(chart.Frames);
-            var message = chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Message);
+            var message = chart.Items.Single(item => item.Kind == SequencePixelLayout.ItemKind.Message);
             // Mermaid 13 starts the row past the title alone; its message line still clears the tab (13.0.0: tab to 103.2, line at
             // 120.4).
             Assert.True(message.Y >= frame.Top + frame.TagHeight && message.Min.Y >= frame.Top + frame.Label!.Size.Y);
@@ -318,16 +318,16 @@ public sealed class SequenceDetailConfigurationTests {
         // Mermaid 13 diagram-sequence layout/columns.ts: a participant no message, note or activation names is not drawn.
         const string body = "sequenceDiagram\nparticipant A\nparticipant B\nparticipant C\nbox Spare\nparticipant D\nend\nparticipant E\nA->>B: hi\nNote over E: noted";
         foreach (DiagramTheme theme in Themes) {
-            Lower(Init("\"hideUnusedParticipants\": true", body), theme, out PixelScene hidden);
+            Arrange(Init("\"hideUnusedParticipants\": true", body), theme, out PixelScene hidden);
             string[] ids = [.. hidden.Parts.Where(part => part.Kind == ScenePartKind.Node).Select(part => part.Id).Distinct()];
             Assert.Equal(["A", "B", "E"], ids);
             Assert.DoesNotContain(hidden.Parts, part => part.Text == "Spare");
-            Lower(Init("\"hideUnusedParticipants\": false", body), theme, out PixelScene shown);
+            Arrange(Init("\"hideUnusedParticipants\": false", body), theme, out PixelScene shown);
             Assert.Equal(5, shown.Parts.Where(part => part.Kind == ScenePartKind.Node).Select(part => part.Id).Distinct().Count());
         }
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(Init("\"hideUnusedParticipants\": true", "sequenceDiagram\nparticipant A\nparticipant B\nparticipant C\nA->>B: hi"));
-        Assert.True(SequenceLowering.Lower(document, 80, out TextScene? cells));
+        Assert.True(SequenceTextLayout.Arrange(document, 80, out TextScene? cells));
         Assert.DoesNotContain(cells!.Labels.ToArray(), label => label.Text == "C");
         Assert.Contains(cells.Labels.ToArray(), label => label.Text == "B");
     }
@@ -336,9 +336,9 @@ public sealed class SequenceDetailConfigurationTests {
     public void ParticipantBoxes_AreMermaid13SizeInEveryTheme() {
         // Mermaid 13 diagram-sequence layout/metrics.ts: a participant is 150 × 65 at least, whatever the theme.
         foreach (DiagramTheme theme in Themes) {
-            var lowering = Lower("sequenceDiagram\nparticipant Al\nparticipant Bo\nAl->>Bo: hi", theme, out _);
+            var layout = Arrange("sequenceDiagram\nparticipant Al\nparticipant Bo\nAl->>Bo: hi", theme, out _);
             // The default theme's label stack (glyph band, gap, label) is taller than 65.
-            Assert.All(lowering.Columns, column => {
+            Assert.All(layout.Columns, column => {
                 Assert.Equal(150, column.Size.X);
                 Assert.Equal(theme == DiagramTheme.Classic ? 65 : 72.1f, column.Size.Y, 0.01f);
             });

@@ -13,11 +13,11 @@ public sealed class SequenceTypographyConfigurationTests {
     private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "sequence-fonts.json")));
     private static string Init(string settings, string body = Body) => "%%{init: {" + settings + "}}%%\n" + body;
-    private static (SequencePixelLowering Chart, PixelScene Scene, GeometryLabel[] Labels) Lower(string source, DiagramTheme theme, ILabelFontResolver? resolver = null) {
+    private static (SequencePixelLayout Chart, PixelScene Scene, GeometryLabel[] Labels) Arrange(string source, DiagramTheme theme, ILabelFontResolver? resolver = null) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme, FontResolver = resolver });
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out var builder, out var size, out var chart));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var builder, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
         return (chart, builder.Build(size.X, size.Y), builder.Labels.ToArray());
     }
@@ -108,11 +108,11 @@ public sealed class SequenceTypographyConfigurationTests {
         const string body = "sequenceDiagram\nparticipant A as wrap: Request client with several names\nparticipant B\nA->>B: wrap: Request a record using several identifying fields\nNote over A,B: wrap: Waiting for the response from storage";
         const string settings = "\"sequence\":{\"width\":150,\"wrapPadding\":15,\"actorFontSize\":24,\"actorFontWeight\":700,\"messageFontSize\":30,\"messageFontFamily\":\"monospace\",\"messageFontWeight\":700,\"noteFontSize\":20}";
         foreach (var theme in Themes) {
-            var (chart, _, labels) = Lower(Init(settings, body), theme);
+            var (chart, _, labels) = Arrange(Init(settings, body), theme);
             Assert.True(chart.Columns[0].Text.Lines.Count > 1);
             Assert.All(chart.Columns[0].Text.Lines.ToArray(), line => Assert.Equal(chart.Columns[0].Text.Font.Measure(line.Text, true), line.Width, 2));
-            var message = chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Message);
-            var note = chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Note);
+            var message = chart.Items.Single(item => item.Kind == SequencePixelLayout.ItemKind.Message);
+            var note = chart.Items.Single(item => item.Kind == SequencePixelLayout.ItemKind.Note);
             Assert.True(message.Text!.Lines.Count > 1);
             Assert.True(note.Text!.Lines.Count > 1);
             Assert.Equal(24, chart.Columns[0].Text.Font.Size);
@@ -137,7 +137,7 @@ public sealed class SequenceTypographyConfigurationTests {
     public void SourceFamilies_UseOneHostFaceForSvgMeasurementAndCpuRaster() {
         foreach (var theme in Themes) {
             var face = new HostFace();
-            var (chart, scene, labels) = Lower(Init("\"fontFamily\":\"Host Sequence Sans\",\"fontSize\":24"), theme, face);
+            var (chart, scene, labels) = Arrange(Init("\"fontFamily\":\"Host Sequence Sans\",\"fontSize\":24"), theme, face);
             Assert.Equal([face.Family], face.Requests);
             Assert.All(labels, label => Assert.Same(face, label.FontFace));
             Assert.All(chart.Columns[0].Text.Lines.ToArray(), line => Assert.Equal(face.Measure(line.Text, 24, LabelDecoration.None), line.Width, 2));
@@ -149,10 +149,10 @@ public sealed class SequenceTypographyConfigurationTests {
     [Fact]
     public void ScopedFamilies_SelectIndependentMeasurementAndPaintForEveryRole() {
         foreach (var theme in Themes) {
-            var (chart, _, labels) = Lower(Init("\"fontSize\":24,\"sequence\":{\"actorFontFamily\":\"monospace\",\"messageFontFamily\":\"Arial\",\"noteFontFamily\":\"monospace\"}"), theme);
+            var (chart, _, labels) = Arrange(Init("\"fontSize\":24,\"sequence\":{\"actorFontFamily\":\"monospace\",\"messageFontFamily\":\"Arial\",\"noteFontFamily\":\"monospace\"}"), theme);
             Assert.All(chart.Columns, column => Assert.Equal(LabelFontKind.Monospace, column.Text.Font.Kind));
-            var message = chart.Items.First(item => item.Kind == SequencePixelLowering.ItemKind.Message);
-            var note = chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Note);
+            var message = chart.Items.First(item => item.Kind == SequencePixelLayout.ItemKind.Message);
+            var note = chart.Items.Single(item => item.Kind == SequencePixelLayout.ItemKind.Note);
             Assert.Equal(LabelFontKind.Sans, message.Text!.Font.Kind);
             Assert.Equal(LabelFontKind.Monospace, note.Text!.Font.Kind);
             foreach (var line in chart.Columns[0].Text.Lines.ToArray().Concat(note.Text.Lines.ToArray()))
@@ -177,7 +177,7 @@ public sealed class SequenceTypographyConfigurationTests {
     public void MessageFonts_AlsoMeasureAndPaintFrameAndGroupLabels() {
         const string body = "sequenceDiagram\nbox Service group\nparticipant A\nparticipant B\nend\nloop Frame<br/>heading\nA->>B: Request\nend";
         foreach (var theme in Themes) {
-            var (chart, _, labels) = Lower(Init("\"sequence\":{\"messageFontSize\":32,\"messageFontWeight\":700}", body), theme);
+            var (chart, _, labels) = Arrange(Init("\"sequence\":{\"messageFontSize\":32,\"messageFontWeight\":700}", body), theme);
             var frame = Assert.Single(chart.Frames);
             Assert.All(labels.Where(label => !new[] { "A", "B" }.Contains(label.Value)), label => {
                 Assert.Equal(32, label.FontSize);
@@ -189,7 +189,7 @@ public sealed class SequenceTypographyConfigurationTests {
                 Assert.True(label.Y - label.LineHeight / 2 >= frame.Top - 0.01f);
                 Assert.True(label.Y + label.LineHeight / 2 <= frame.Bottom + 0.01f);
             }
-            var request = chart.Items.Single(item => item.Kind == SequencePixelLowering.ItemKind.Message);
+            var request = chart.Items.Single(item => item.Kind == SequencePixelLayout.ItemKind.Message);
             Assert.True(request.Min.Y >= frame.Top + frame.Label!.Size.Y);
         }
     }
@@ -331,7 +331,7 @@ public sealed class SequenceTypographyConfigurationTests {
         using var corpus = Corpus();
         foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray()) {
             foreach (var theme in Themes) {
-                var (chart, scene, labels) = Lower(entry.GetProperty("source").GetString()!, theme);
+                var (chart, scene, labels) = Arrange(entry.GetProperty("source").GetString()!, theme);
                 string text = string.Join(' ', labels.Select(label => label.Value));
                 foreach (string word in new[] { "Font", "Request", "Processing", "Waiting", "Return", "Retry" })
                     Assert.Contains(word, text);

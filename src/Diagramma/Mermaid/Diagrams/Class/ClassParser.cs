@@ -3,7 +3,7 @@ using Diagramma.Mermaid.Parsing;
 namespace Diagramma.Mermaid.Diagrams.Class;
 
 /// <summary>Pipeline entry for <c>classDiagram</c> and <c>classDiagram-v2</c>.</summary>
-internal sealed class ClassParser : IDiagramParser, IConfiguredDiagram, ISceneLowering, IPixelLowering {
+internal sealed class ClassParser : IDiagramParser, IConfiguredDiagram, ITextLayout, IPixelLayout {
     public static ClassParser Instance { get; } = new();
 
     private ClassParser() { }
@@ -37,8 +37,8 @@ internal sealed class ClassParser : IDiagramParser, IConfiguredDiagram, ISceneLo
         CallbackWarnings.Report(document, CallbackWarnings.Class, classTargets: true);
     }
 
-    bool ISceneLowering.Lower(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => ClassLowering.Lower(document, width, out scene);
+    bool ITextLayout.Arrange(MermaidDocument document, int width, CultureInfo? culture, DateTime? now, out TextScene? scene) => ClassLayout.Arrange(document, width, out scene);
 
-    bool IPixelLowering.Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
-        ClassLowering.Lower(document, options, caption, out scene, out size);
+    bool IPixelLayout.Arrange(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out System.Numerics.Vector2 size) =>
+        ClassLayout.Arrange(document, options, caption, out scene, out size);
 }

@@ -6,7 +6,7 @@ on `MermaidDocument.Diagnostics`, and `Arrange` and `ArrangeText` throw
 (`TryArrange` and `TryArrangeText` return false). The three warnings below, MD329,
 MD331 and MD332, still draw. Each layout or render of a document replaces what
 the one before it reported; what the parse found stays.
-Limits are reported by lowering, never by the parser: a parser rejects only
+Limits are reported by layout, never by the parser: a parser rejects only
 what Mermaid 13 rejects, plus sanity guards such as number overflow.
 
 ## Diagnostics
@@ -113,7 +113,7 @@ from 200,000 vertices. At 190,000 vertices a flowchart arranges in 0.1 to 0.6 s 
 10 to 84 MB, warm, on one core.
 
 Not every type applies every budget; the XML docs on each property list the
-types that do. Some pixel lowerings also keep smaller internal limits and
+types that do. Some pixel layouts also keep smaller internal limits and
 report them with one of the codes above.
 
 Other bounds on pixel output:

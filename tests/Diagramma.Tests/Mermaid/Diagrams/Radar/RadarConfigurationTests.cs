@@ -15,11 +15,11 @@ public sealed class RadarConfigurationTests {
     private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string settings, string body = Body) => "%%{init: {\"radar\": {" + settings + "}}}%%\n" + body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "radar-factors.json")));
-    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Center, float Radius) Lower(string source, DiagramTheme theme) {
+    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Center, float Radius) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
-        Assert.True(RadarLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(RadarLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         var circles = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeEllipse).ToArray();
         var outer = circles.MaxBy(command => command.B.X);
@@ -72,8 +72,8 @@ public sealed class RadarConfigurationTests {
     [InlineData(1.8f)]
     public void AxisScale_ChangesOnlySpokeLengthsRelativeToTheData(float scale) {
         foreach (var theme in Themes) {
-            var baseline = Lower(Body, theme);
-            var actual = Lower(Init($"\"axisScaleFactor\":{scale.ToString(System.Globalization.CultureInfo.InvariantCulture)}"), theme);
+            var baseline = Arrange(Body, theme);
+            var actual = Arrange(Init($"\"axisScaleFactor\":{scale.ToString(System.Globalization.CultureInfo.InvariantCulture)}"), theme);
             Assert.Equal(baseline.Radius, actual.Radius);
             var lines = actual.Builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine && Vector2.Distance(command.A, actual.Center) < 0.01f).ToArray();
             Assert.Equal(5, lines.Length);
@@ -88,8 +88,8 @@ public sealed class RadarConfigurationTests {
     [Fact]
     public void LabelScale_MovesLabelsWithoutChangingTheCurveOrGraticule() {
         foreach (var theme in Themes) {
-            var near = Lower(Init("\"axisLabelFactor\":0.8"), theme);
-            var far = Lower(Init("\"axisLabelFactor\":1.4"), theme);
+            var near = Arrange(Init("\"axisLabelFactor\":0.8"), theme);
+            var far = Arrange(Init("\"axisLabelFactor\":1.4"), theme);
             var nearLabel = Assert.Single(near.Builder.Labels, label => label.Value == "Speed");
             var farLabel = Assert.Single(far.Builder.Labels, label => label.Value == "Speed");
             float first = Vector2.Distance(new(nearLabel.Left + nearLabel.Width / 2, nearLabel.Y), near.Center);
@@ -105,8 +105,8 @@ public sealed class RadarConfigurationTests {
     [Fact]
     public void CurveTension_ChangesTheActualCircularContour() {
         foreach (var theme in Themes) {
-            var flat = Lower(Init("\"curveTension\":0"), theme);
-            var round = Lower(Init("\"curveTension\":1"), theme);
+            var flat = Arrange(Init("\"curveTension\":0"), theme);
+            var round = Arrange(Init("\"curveTension\":1"), theme);
             var first = Curve(flat.Builder);
             var second = Curve(round.Builder);
             const int steps = 32;
@@ -122,8 +122,8 @@ public sealed class RadarConfigurationTests {
     [Fact]
     public void LongSpokes_KeepIntersectedLabelBackgroundsClear() {
         foreach (var theme in Themes) {
-            var baseline = Lower(Body, theme);
-            var actual = Lower(Init("\"axisScaleFactor\":2"), theme);
+            var baseline = Arrange(Body, theme);
+            var actual = Arrange(Init("\"axisScaleFactor\":2"), theme);
             Assert.DoesNotContain(baseline.Builder.Commands, command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == PixelScene.Backdrop);
             var masks = actual.Builder.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == PixelScene.Backdrop).ToArray();
             Assert.Equal(5, masks.Length);
@@ -146,7 +146,7 @@ public sealed class RadarConfigurationTests {
     [Fact]
     public void AxesOnly_ApplyFactorsAndKeepAllLabelsInTheCanvas() {
         foreach (var theme in Themes) {
-            var actual = Lower(Init("\"axisScaleFactor\":2,\"axisLabelFactor\":1.4", Axes), theme);
+            var actual = Arrange(Init("\"axisScaleFactor\":2,\"axisLabelFactor\":1.4", Axes), theme);
             var lines = actual.Builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokeLine).ToArray();
             Assert.Equal(5, lines.Length);
             Assert.All(lines, line => Assert.InRange(MathF.Abs(Vector2.Distance(line.A, line.B) - actual.Radius * 2), 0, 0.02f));
@@ -162,7 +162,7 @@ public sealed class RadarConfigurationTests {
     [Fact]
     public void AxesOnly_WithoutSourceSettings_HasFiveLabeledSpokes() {
         foreach (var theme in Themes) {
-            var actual = Lower(Axes, theme);
+            var actual = Arrange(Axes, theme);
             Assert.Equal(new[] { "Speed", "Quality", "Cost", "Safety", "Reach" }, actual.Scene.Parts.Select(part => part.Text));
             Assert.All(actual.Scene.Parts, part => Assert.NotNull(part.SourceSpan));
             Assert.Equal(5, actual.Builder.Commands.Count(command => command.Kind == PixelCommandKind.StrokeLine));
@@ -232,7 +232,7 @@ public sealed class RadarConfigurationTests {
         using var corpus = Corpus();
         foreach (var entry in corpus.RootElement.GetProperty("cases").EnumerateArray().Where(entry => entry.GetProperty("id").GetString() != "polygon")) {
             foreach (var theme in Themes) {
-                var actual = Lower(entry.GetProperty("source").GetString()!, theme);
+                var actual = Arrange(entry.GetProperty("source").GetString()!, theme);
                 _ = XDocument.Parse(SvgEncoder.EncodeToString(actual.Scene, new RasterOptions()));
                 var raster = new RgbaRaster();
                 actual.Scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });

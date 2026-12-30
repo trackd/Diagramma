@@ -1,9 +1,9 @@
 # Chart family AST vs graph family AST
 
-Before: the legacy chart parsers, as measured in `bench/flowchart-ast.md` (Parse and Sixel, its "after" column, where the chart families were still legacy) and `bench/raster-reuse.md` (Rasterize and RasterizeInto, its "after" columns). `bench/graph-family-ast.md` is the reference for the previous AST families. After: this branch, where journey, timeline, packet, pie, quadrantChart, sankey, treemap, radar, gantt and xychart go source → `MermaidDocument` → their `*Lowering` → the same drawing code → `Scene`. Same machine, BenchmarkDotNet ShortRun (3 iterations), so treat differences under about 10% as noise. The before numbers come from earlier runs, not this one. The inputs are the fixture blocks. Cells are 4×8 pixels.
+Before: the legacy chart parsers, as measured in `bench/flowchart-ast.md` (Parse and Sixel, its "after" column, where the chart families were still legacy) and `bench/raster-reuse.md` (Rasterize and RasterizeInto, its "after" columns). `bench/graph-family-ast.md` is the reference for the previous AST families. After: this branch, where journey, timeline, packet, pie, quadrantChart, sankey, treemap, radar, gantt and xychart go source → `MermaidDocument` → their `*Layout` → the same drawing code → `Scene`. Same machine, BenchmarkDotNet ShortRun (3 iterations), so treat differences under about 10% as noise. The before numbers come from earlier runs, not this one. The inputs are the fixture blocks. Cells are 4×8 pixels.
 
 ## Syntax tree only (new)
-`MermaidParserContext.Parse` on a reused context, with no lowering or layout (`ChartSyntaxBenchmarks`).
+`MermaidParserContext.Parse` on a reused context, with no layout (`ChartSyntaxBenchmarks`).
 
 | Family | Mean | Allocated |
 |---|---:|---:|
@@ -67,7 +67,7 @@ Every chart family parses its fixture in 0.3–1.8 μs and allocates nothing in 
 | xychart | Sixel | 74.448 μs | 76.890 μs | – | – |
 
 ## Takeaways
-- `Parse` is faster for all ten families, by 3–12%: journey, timeline, packet and gantt −10% to −12%, the rest −3% to −7%. That is about the noise level, so read it as "no slower". Allocation is unchanged within ±100 B except gantt (−944 B: no per-task `List<string>` of values or text copies of dates) and sankey (−632 B: no `Dictionary<string,int>` of names). Pie, quadrant and xychart allocate 48–80 B more, for the per-type `MermaidParserContext` and the lowering's lists.
+- `Parse` is faster for all ten families, by 3–12%: journey, timeline, packet and gantt −10% to −12%, the rest −3% to −7%. That is about the noise level, so read it as "no slower". Allocation is unchanged within ±100 B except gantt (−944 B: no per-task `List<string>` of values or text copies of dates) and sankey (−632 B: no `Dictionary<string,int>` of names). Pie, quadrant and xychart allocate 48–80 B more, for the per-type `MermaidParserContext` and the layout's lists.
 - Unlike the graph families, the legacy chart parsers were already single passes over spans that built the scene directly, so the tree parse (0.3–1.8 μs) has little to remove. Nearly all of `Parse` is drawing: labels, wrapping and the cell canvas.
 - `Rasterize`, `RasterizeInto` and `Sixel` take the same scene as before, so their differences are noise. Gantt Sixel moved +41% with a ±94 μs ShortRun error, and xychart Sixel has a ±283 μs error. `RasterizeInto` stays at 0 B for every family.
 - Pie and quadrantChart remain the slow rasters (325–775 μs at 0 B): per-pixel drawing work, not parsing or memory.

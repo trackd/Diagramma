@@ -100,7 +100,7 @@ public sealed class PiePixelBudgetTests {
         string title = new('W', 600);
         using var context = new MermaidParserContext();
         var document = context.Parse("pie title " + title + "\n\"Visible\": 1");
-        Assert.True(PieLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out var size));
+        Assert.True(PieLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == title);
         Assert.InRange(label.Left, 0, size.X);
         Assert.InRange(label.Left + label.Width, 0, size.X);
@@ -114,7 +114,7 @@ public sealed class PiePixelBudgetTests {
     public void PercentageLabels_RequireMeasuredRoomWithoutDroppingLegendEntries(bool modern, int count) {
         using var context = new MermaidParserContext();
         var document = context.Parse(Slices(count));
-        Assert.True(PieLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic },
+        Assert.True(PieLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic },
             null, out var drawing, out _));
         Assert.Equal(count, drawing.Labels.Count(label => label.Value.StartsWith("Slice ", StringComparison.Ordinal)));
         int shares = drawing.Labels.Count(label => label.Value.EndsWith('%'));
@@ -139,7 +139,7 @@ public sealed class PiePixelBudgetTests {
         Assert.Equal(count, root.Descendants().Count(element => element.Name.LocalName == "text" && element.Value.StartsWith("Slice ", StringComparison.Ordinal)));
         Assert.DoesNotContain(root.Descendants(), element => element.Name.LocalName == "path" && element.Attribute("fill") is { Value: not "none" });
         Assert.DoesNotContain(root.Descendants(), element => element.Name.LocalName == "text" && element.Value.EndsWith('%'));
-        Assert.True(PieLowering.Lower(document, options, null, out var drawing, out _));
+        Assert.True(PieLayout.Arrange(document, options, null, out var drawing, out _));
         Assert.DoesNotContain(drawing.Commands, command => command.Kind == PixelCommandKind.FillSector);
         Assert.Empty(document.Diagnostics.ToArray());
     }

@@ -19,15 +19,15 @@ public sealed class SequenceCreatedActivationTests {
         string source = "sequenceDiagram\nparticipant A\ncreate " + declaration + " as Created participant\nA->>B: Start\nactivate B\nB-->>A: Ready\ndeactivate B";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(SequencePixelLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(SequencePixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
-        }, null, out var scene, out _, out var lowering));
-        var bar = Assert.Single(lowering.Bars);
+        }, null, out var scene, out _, out var layout));
+        var bar = Assert.Single(layout.Bars);
         // The name's last line, which a classic theme's 16 px name may wrap to under the host's automatic wrap.
-        string last = lowering.Columns[1].Text.Lines[^1].Text;
+        string last = layout.Columns[1].Text.Lines[^1].Text;
         var name = scene.Labels.Where(label => label.Value == last).OrderBy(label => label.Y).First();
         Assert.True(bar.Top >= name.Y + name.LineHeight / 2 + 2,
-            $"Activation top {bar.Top}; name center {name.Y}, line height {name.LineHeight}; header bottom {lowering.Columns[1].Top}.");
+            $"Activation top {bar.Top}; name center {name.Y}, line height {name.LineHeight}; header bottom {layout.Columns[1].Top}.");
         Assert.Empty(document.Diagnostics.ToArray());
     }
 
@@ -106,7 +106,7 @@ public sealed class SequenceCreatedActivationTests {
     [InlineData("N-xC: Done", 1)]
     public void NumberOfADestroyedSender_StandsBesideItsBox(string message, int side) {
         using var context = new MermaidParserContext();
-        Assert.True(SequencePixelLowering.Lower(context.Parse(
+        Assert.True(SequencePixelLayout.Arrange(context.Parse(
             $"sequenceDiagram\nautonumber\nparticipant A\ncreate participant N as Name\nA->>N: Start\nA->>C: Next\ndestroy N\n{message}\n"),
             new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out var scene, out _, out _));
         var name = scene.Labels.Where(label => label.Value == "Name").MaxBy(label => label.Y);

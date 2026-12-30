@@ -12,7 +12,7 @@ internal readonly record struct CynefinThemeColors {
     /// calculated theme) draws in its own colours instead.</summary>
     internal (int Background, int Line, int Text) Canvas { get; init; }
     /// <summary><c>cynefinComplexBg</c>, <c>cynefinComplicatedBg</c>, <c>cynefinClearBg</c>, <c>cynefinChaoticBg</c> and
-    /// <c>cynefinConfusionBg</c>, in the lowering's domain order: a domain's quadrant or ellipse and its item badges.</summary>
+    /// <c>cynefinConfusionBg</c>, in the layout's domain order: a domain's quadrant or ellipse and its item badges.</summary>
     internal IReadOnlyList<int> Backgrounds { get; init; }
     /// <summary><c>cynefinBoundaryColor</c>: the fold, the horizon, the ellipse and the badge outlines.</summary>
     internal int Boundary { get; init; }

@@ -15,11 +15,11 @@ public sealed class IshikawaConfigurationTests {
     private static IEnumerable<DiagramTheme> Themes => [DiagramTheme.Classic, DiagramTheme.Default];
     private static string Init(string value) => "%%{init: {\"ishikawa\": {\"diagramPadding\":" + value + "}}}%%\n" + Body;
     private static JsonDocument Corpus() => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Completion", "ishikawa-padding.json")));
-    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Lower(string source, DiagramTheme theme) {
+    private static (PixelScene Scene, PixelSceneBuilder Builder, Vector2 Size) Arrange(string source, DiagramTheme theme) {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = theme });
-        Assert.True(IshikawaLowering.Lower(document, options, null, out var builder, out var size));
+        Assert.True(IshikawaLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         return (builder.Build(size.X, size.Y), builder, size);
     }
@@ -64,8 +64,8 @@ public sealed class IshikawaConfigurationTests {
     [InlineData(12.5f, 20)]
     public void Padding_TranslatesEveryShapeAndLabelWithoutChangingTheirSizes(float first, float second) {
         foreach (var theme in Themes) {
-            var a = Lower(Init(first.ToString(System.Globalization.CultureInfo.InvariantCulture)), theme);
-            var b = Lower(Init(second.ToString(System.Globalization.CultureInfo.InvariantCulture)), theme);
+            var a = Arrange(Init(first.ToString(System.Globalization.CultureInfo.InvariantCulture)), theme);
+            var b = Arrange(Init(second.ToString(System.Globalization.CultureInfo.InvariantCulture)), theme);
             float delta = second - first;
             Assert.InRange(Vector2.Distance(b.Size - a.Size, new Vector2(delta * 2)), 0, 0.002f);
             Assert.Equal(a.Builder.Points.Count, b.Builder.Points.Count);
@@ -110,7 +110,7 @@ public sealed class IshikawaConfigurationTests {
     [Fact]
     public void ZeroPadding_ContainsStrokePointsAndAllNestedLabels() {
         foreach (var theme in Themes) {
-            var actual = Lower(Init("0"), theme);
+            var actual = Arrange(Init("0"), theme);
             Assert.All(actual.Builder.Points, point => {
                 Assert.InRange(point.X, 0.79f, actual.Size.X - 0.79f);
                 Assert.InRange(point.Y, 0.79f, actual.Size.Y - 0.79f);

@@ -689,7 +689,7 @@ internal ref struct C4SyntaxParser {
 
     /// <summary>Mermaid rejects a relationship whose end names no element or boundary, wherever that one is declared.</summary>
     private readonly void CheckEnds() {
-        // Every relationship would read every update; past the limit the lowering refuses the diagram, or checks the ends itself.
+        // Every relationship would read every update; past the limit the layout refuses the diagram, or checks the ends itself.
         if (_movedEnds && C4Arguments.Styles(_document, MermaidLimits.MaxStyleEntries).Over >= 0)
             return;
         using C4Structure structure = C4Structure.Create(_document, Diagram.SharedDeclarations || Diagram.StructuralUpdates, int.MaxValue, out _);

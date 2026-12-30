@@ -16,7 +16,7 @@ public sealed class SequenceMultilineFrameTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var options = ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
-        Assert.True(SequencePixelLowering.Lower(document, options, null, out var drawing, out var size, out var chart));
+        Assert.True(SequencePixelLayout.Arrange(document, options, null, out var drawing, out var size, out var chart));
         Assert.Empty(document.Diagnostics.ToArray());
         var headings = drawing.Labels.Where(label => label.Value.Contains("first", StringComparison.Ordinal) || label.Value.Contains("last", StringComparison.Ordinal)).ToArray();
         Assert.Equal(4, headings.Length);

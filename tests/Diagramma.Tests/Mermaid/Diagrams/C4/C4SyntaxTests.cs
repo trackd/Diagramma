@@ -105,11 +105,11 @@ public sealed class C4SyntaxTests {
     [InlineData("C4Context\nPerson(u, U)\nUpdateElementStyle(u, $shape=\"x\")", DiagnosticCode.NotRendered)]
     [InlineData("C4Context\nPerson(u, U)\nUpdateElementStyle(missing, $bgColor=\"#ff0000\")", DiagnosticCode.NotRendered)]
     [InlineData("C4Context\nPerson(u, U)\nUpdateElementStyle(u, $bgColor=\"nope\")", DiagnosticCode.AsciiDropped)]
-    public void Lowering_DrawsStyleUpdates(string source, DiagnosticCode code) {
+    public void Layout_DrawsStyleUpdates(string source, DiagnosticCode code) {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, C4Parser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(C4Lowering.Lower(document, 80, out _));
+        Assert.True(C4Layout.Arrange(document, 80, out _));
         Assert.Equal(code, Assert.Single(Codes(document)));
     }
 
@@ -175,12 +175,12 @@ public sealed class C4SyntaxTests {
     }
 
     [Fact]
-    public void Lowering_LimitsBoundaryDepthToTheSharedLimit() {
+    public void Layout_LimitsBoundaryDepthToTheSharedLimit() {
         const int Depth = MermaidLimits.MaxDepth + 1;
         string source = "C4Context\n" + string.Concat(Enumerable.Range(0, Depth).Select(i => $"Boundary(b{i}, B{i}) {{\n")) + "System(s, S)\n" + string.Concat(Enumerable.Range(0, Depth).Select(_ => "}\n"));
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source, C4Parser.Instance);
-        Assert.False(C4Lowering.Lower(document, 240, out _));
+        Assert.False(C4Layout.Arrange(document, 240, out _));
         Assert.Equal(DiagnosticCode.NestingTooDeep, Assert.Single(Codes(document)));
     }
 

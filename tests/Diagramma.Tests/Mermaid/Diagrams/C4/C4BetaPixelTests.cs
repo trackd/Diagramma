@@ -52,7 +52,7 @@ public sealed class C4BetaPixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\nlegend off\nperson a \"A\"\nsoftwareSystem b \"B\"\na " + arrow + " b");
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions(), ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), ref title));
         var line = Assert.Single(graph.Lines);
         Assert.Equal(start ? EdgeMarker.Arrow : EdgeMarker.None, line.Start);
         Assert.Equal(end ? EdgeMarker.Arrow : EdgeMarker.None, line.End);
@@ -79,7 +79,7 @@ public sealed class C4BetaPixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions(), ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), ref title));
         Assert.Equal(PixelShapes.Mermaid13Cylinder, graph.Boxes[0].Shape);
         Assert.Equal(0x00ff00, graph.Boxes[0].Fill);
         Assert.Equal(0x00ff00, graph.Boxes[0].Stroke);
@@ -96,7 +96,7 @@ public sealed class C4BetaPixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions(), ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), ref title));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         Assert.Equal(Paint(0xff0000, 128), graph.Boxes[0].Fill);
         Assert.Equal(Paint(0xff0000, 128), graph.Boxes[0].Stroke);
@@ -128,7 +128,7 @@ public sealed class C4BetaPixelTests {
         string source = "c4-beta\n" + setting + "group g \"Boundary\" {\nperson a \"A\" :::red\nperson b \"B\"\nperson ext \"External\" :::external\n}\nsoftwareSystem app \"App\"\na --> app :::wire\nstyle red fill:#ff0000\nstyle wire stroke:#123456\nstyle unused fill:#abcdef\nstyle external color:gray";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        Assert.True(C4BetaLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out var size));
+        Assert.True(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         var labels = drawing.Labels.Select(label => label.Value).ToArray();
         Assert.Equal(visible, labels.Contains("Legend", StringComparer.Ordinal));
         if (visible) {
@@ -170,7 +170,7 @@ public sealed class C4BetaPixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\ndirection " + direction + "\nlegend off\ncontainer app \"Application\" {\ncomponent api \"API\"\n}\nperson user \"User\"\nuser --> api : \"Uses\"");
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions(), ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), ref title));
         var drawing = new PixelSceneBuilder();
         graph.Draw(drawing, null);
         var header = graph.Boxes[0];
@@ -190,7 +190,7 @@ public sealed class C4BetaPixelTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("c4-beta\ndirection " + direction + "\nlegend off\nsoftwareSystem a \"A\"\nsoftwareSystem b \"B\"\na --> b");
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4BetaLowering.Arrange(document, new PixelLayoutOptions(), ref title));
+        var graph = Assert.IsType<PixelGraph>(C4BetaLayout.Arrange(document, new PixelLayoutOptions(), ref title));
         graph.Draw(new PixelSceneBuilder(), null, keep: true);
         var route = Assert.Single(graph.Drawn).Route;
         Assert.Equal(2, route.Length);

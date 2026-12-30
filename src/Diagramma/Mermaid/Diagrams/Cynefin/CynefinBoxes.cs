@@ -13,7 +13,7 @@ internal static class CynefinBoxes {
     private static readonly string[] s_models = ["Probe → Sense → Respond", "Sense → Analyse → Respond", "Sense → Categorise → Respond", "Act → Sense → Respond", ""];
     private static readonly string[] s_practices = ["Emergent Practices", "Good Practices", "Best Practices", "Novel Practices", "Disorder"];
 
-    internal static bool Lower(MermaidDocument document, int width, string? caption, out TextScene? scene) {
+    internal static bool Arrange(MermaidDocument document, int width, string? caption, out TextScene? scene) {
         scene = null;
         if (document.HasErrors)
             return false;
@@ -71,7 +71,7 @@ internal static class CynefinBoxes {
             TextDrops.Warn(document, emphasis, "label formatting");
         int target = Math.Max(1, (width - 7) / 2);
         string ascii = Draw(title, items, moves, descriptions, target, ascii: true).Write();
-        return Draw(title, items, moves, descriptions, target, ascii: false).Lower(document, ascii, out scene);
+        return Draw(title, items, moves, descriptions, target, ascii: false).Arrange(document, ascii, out scene);
 
         void Check(ReadOnlySpan<char> written, SourceSpan span, bool markdown) {
             LabelWarnings.CheckIcon(document, span, written);

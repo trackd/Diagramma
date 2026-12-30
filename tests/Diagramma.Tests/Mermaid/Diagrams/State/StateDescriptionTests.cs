@@ -15,7 +15,7 @@ public sealed class StateDescriptionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nstate Outer {\nA: First\nA: Second\nA --> B\n}\nOuter --> Done");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var graph = StateLowering.Arrange(document, options);
+        var graph = StateLayout.Arrange(document, options);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null);
@@ -38,7 +38,7 @@ public sealed class StateDescriptionTests {
         string[] labels = Enumerable.Range(0, 14).Select(i => new string('x', 40) + " " + i).ToArray();
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\n" + string.Join('\n', labels.Select(label => "A: " + label)));
-        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { WrapWidth = 1000 });
+        var graph = StateLayout.Arrange(document, new PixelLayoutOptions { WrapWidth = 1000 });
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null);
@@ -85,7 +85,7 @@ public sealed class StateDescriptionTests {
     public void MultilineHeaderAndBody_FitTheirOwnStateAndDivider(bool modern) {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nA: First<br/>Header\nA: Body<br/>Tail\nA --> B");
-        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 });
+        var graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, WrapWidth = 100 });
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null);
@@ -122,7 +122,7 @@ public sealed class StateDescriptionTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("stateDiagram-v2\nA: Header\nA: Body\nA --> B\nstyle A color:#ff0000,stroke:#0000ff,font-weight:bold");
         var options = new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
-        var graph = StateLowering.Arrange(document, options);
+        var graph = StateLayout.Arrange(document, options);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null);
@@ -188,7 +188,7 @@ public sealed class StateDescriptionTests {
         string source = "stateDiagram-v2\n" + body + "\nA --> B";
         var document = context.Parse(source);
         Assert.Empty(document.Diagnostics.ToArray());
-        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
+        var graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic });
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         var size = graph.Draw(builder, null);
@@ -222,7 +222,7 @@ public sealed class StateDescriptionTests {
         Assert.Equal(StateNodeKind.State, state.Kind);
         Assert.Equal("Label", state.Label.ToString());
         Assert.Contains(All<StateDeclaration>(document), declaration => declaration.Stereotype == StateNodeKind.Choice);
-        var graph = StateLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
+        var graph = StateLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         Assert.NotNull(graph);
         Assert.Equal(ShapeKind.RoundedRectangle, graph.Boxes[0].Shape);
         Assert.Empty(document.Diagnostics.ToArray());

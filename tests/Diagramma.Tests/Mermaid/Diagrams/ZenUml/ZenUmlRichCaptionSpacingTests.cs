@@ -34,7 +34,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         const string source = "zenuml\nClient\nStore\nClient->Store: &lt;b&gt;literal&lt;/b&gt; &amp; verify";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == "<b>literal</b> & verify");
@@ -67,7 +67,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         const string source = "%%{init:{'zenuml':{'showSequenceNumbers':true}}}%%\nzenuml\nClient\nStore\nClient->Store: First <b>line</b><br>Second <i>line</i>";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         var first = Assert.Single(drawing.Labels, label => label.Value.StartsWith("First", StringComparison.Ordinal));
@@ -92,7 +92,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         var caption = drawing.Labels.Where(label => label.Value.Contains("Read", StringComparison.Ordinal)
@@ -120,7 +120,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
             + "zenuml\nClient.run(){new Entry(a <b>large</b> id)}";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         var prefix = Assert.Single(drawing.Labels, label => label.Value.StartsWith("«a", StringComparison.Ordinal));
@@ -144,7 +144,7 @@ public sealed class ZenUmlRichCaptionSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = 600,
         }, null, out var drawing, out var size));
         Assert.Contains(drawing.Labels, label => label.Value == "«first,");

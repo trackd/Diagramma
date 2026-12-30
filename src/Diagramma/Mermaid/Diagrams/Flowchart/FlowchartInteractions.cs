@@ -14,9 +14,9 @@ internal static class FlowchartInteractions {
         return false;
     }
 
-    internal static void Attach(MermaidDocument document, PixelSceneBuilder scene, List<FlowchartPixelLowering.Box> boxes) {
+    internal static void Attach(MermaidDocument document, PixelSceneBuilder scene, List<FlowchartPixelLayout.Box> boxes) {
         for (int part = 0; part < boxes.Count; part++) {
-            FlowchartPixelLowering.Box box = boxes[part];
+            FlowchartPixelLayout.Box box = boxes[part];
             if (box.IsCluster)
                 continue;
             ReadOnlySpan<char> id = Id(document, box.Row);

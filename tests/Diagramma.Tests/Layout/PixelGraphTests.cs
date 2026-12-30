@@ -173,10 +173,10 @@ public sealed class PixelGraphTests {
         Assert.False(document.HasErrors, string.Join("; ", document.Diagnostics.ToArray().Select(d => d.Code.ToString())));
         PixelLayoutOptions layout = options ?? new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal };
         string? caption = null;
-        PixelGraph? graph = source.StartsWith("requirement", StringComparison.Ordinal) ? RequirementLowering.Arrange(document, layout, ref caption)
-            : source.StartsWith("mindmap", StringComparison.Ordinal) ? MindmapLowering.Arrange(document, layout, ref caption)
-            : source.StartsWith("state", StringComparison.Ordinal) ? StateLowering.Arrange(document, layout)
-            : source.StartsWith("class", StringComparison.Ordinal) ? ClassLowering.Arrange(document, layout) : EntityLowering.Arrange(document, layout);
+        PixelGraph? graph = source.StartsWith("requirement", StringComparison.Ordinal) ? RequirementLayout.Arrange(document, layout, ref caption)
+            : source.StartsWith("mindmap", StringComparison.Ordinal) ? MindmapLayout.Arrange(document, layout, ref caption)
+            : source.StartsWith("state", StringComparison.Ordinal) ? StateLayout.Arrange(document, layout)
+            : source.StartsWith("class", StringComparison.Ordinal) ? ClassLayout.Arrange(document, layout) : EntityLayout.Arrange(document, layout);
         Assert.True(graph is not null, string.Join("; ", document.Diagnostics.ToArray().Select(d => $"{d.Code}: {document.Text(d.Span)}")));
         return graph;
     }
@@ -959,7 +959,7 @@ public sealed class PixelGraphTests {
         Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }));
         Assert.Contains(document.Diagnostics.ToArray(), static diagnostic => diagnostic is { Code: DiagnosticCode.NotRendered, Severity: DiagnosticSeverity.Info });
         string? caption = null;
-        PixelGraph graph = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!;
         PixelGraph.Box book = graph.Boxes[1], circle = graph.Boxes[2], plain = graph.Boxes[3];
         Assert.Equal("Book", book.Text.Lines[0].Text);
         // Mermaid 13 (diagram-mindmap render/assets.ts drawIcon) writes the trimmed reference in a 50 px slot left of the label,
@@ -983,7 +983,7 @@ public sealed class PixelGraphTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("mindmap\n  root\n    Star\n    ::icon(fa fa-nothing)\n    ::icon(fa fa-star)");
         string? caption = null;
-        PixelGraph.Box star = MindmapLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!.Boxes[1];
+        PixelGraph.Box star = MindmapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, ref caption)!.Boxes[1];
         Assert.Equal("*", star.IconGlyph);
         Assert.Null(star.IconText);
     }

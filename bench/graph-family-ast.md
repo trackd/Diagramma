@@ -1,9 +1,9 @@
 # State, class and ER AST vs sequence AST
 
-Before: the legacy parsers, as measured in `bench/flowchart-ast.md` (Parse, Sixel) and `bench/raster-reuse.md` (Rasterize, RasterizeInto). `bench/sequence-ast.md` is the reference for the previous AST family. After: this branch, where `stateDiagram-v2`, `classDiagram` and `erDiagram` go source → `MermaidDocument` → `StateLowering`/`ClassLowering`/`EntityLowering` → the unchanged `GraphLayout` → `Scene`. Same machine, BenchmarkDotNet ShortRun (3 iterations), so treat differences under about 10% as noise. The inputs are the fixture blocks. Cells are 4×8 pixels.
+Before: the legacy parsers, as measured in `bench/flowchart-ast.md` (Parse, Sixel) and `bench/raster-reuse.md` (Rasterize, RasterizeInto). `bench/sequence-ast.md` is the reference for the previous AST family. After: this branch, where `stateDiagram-v2`, `classDiagram` and `erDiagram` go source → `MermaidDocument` → `StateLayout`/`ClassLayout`/`EntityLayout` → the unchanged `GraphLayout` → `Scene`. Same machine, BenchmarkDotNet ShortRun (3 iterations), so treat differences under about 10% as noise. The inputs are the fixture blocks. Cells are 4×8 pixels.
 
 ## Syntax tree only (new)
-`MermaidParserContext.Parse` on a reused context, with no lowering or layout (`GraphSyntaxBenchmarks`).
+`MermaidParserContext.Parse` on a reused context, with no layout (`GraphSyntaxBenchmarks`).
 
 | Family | Mean | Allocated |
 |---|---:|---:|
@@ -13,7 +13,7 @@ Before: the legacy parsers, as measured in `bench/flowchart-ast.md` (Parse, Sixe
 | *sequenceDiagram (reference)* | *1.016 μs* | *0 B* |
 | *flowchart (reference)* | *1.19 μs* | *0 B* |
 
-Every family parses its fixture in about 1 μs and allocates nothing in steady state: 8–17% of `MermaidDiagram.Parse` for these blocks. Lowering and layout account for the rest of the time and for every byte allocated.
+Every family parses its fixture in about 1 μs and allocates nothing in steady state: 8–17% of `MermaidDiagram.Parse` for these blocks. Layout and layout account for the rest of the time and for every byte allocated.
 
 ## Scene path
 | Family | Method | Legacy | AST | Alloc before | Alloc after |
@@ -33,7 +33,7 @@ Every family parses its fixture in about 1 μs and allocates nothing in steady s
 | *sequenceDiagram (this run)* | *Parse* | *9.656 μs (sequence-ast)* | *8.852 μs* | *15096 B* | *15136 B* |
 
 ## Takeaways
-- `Parse` is faster or within noise for all three families: state −21%, class −4%, ER −5%. It also allocates less: −520 B, −120 B and −208 B. The legacy `Dictionary<string,int>` id tables, `StringBuilder` notes and per-line substrings are gone. The bytes that remain belong to the lowering's node and edge lists, the decoded labels and the scene.
+- `Parse` is faster or within noise for all three families: state −21%, class −4%, ER −5%. It also allocates less: −520 B, −120 B and −208 B. The legacy `Dictionary<string,int>` id tables, `StringBuilder` notes and per-line substrings are gone. The bytes that remain belong to the layout's node and edge lists, the decoded labels and the scene.
 - `Rasterize`, `RasterizeInto` and `Sixel` take the same scene as before, so their differences are noise. Sixel moved both ways (state −42%, ER +30%) and has the widest ShortRun error. `RasterizeInto` stays at 0 B.
 - The design held for three more families without changes to the shared syntax code, apart from appended kinds and diagnostic codes (see `SOURCES.md`). Each family's tree parse costs about the same per statement as flowchart and sequence.
 - The next win for these families is in `GraphLayout`, not parsing. For example, `Node`/`Edge` are classes and records allocated per element, and the per-node `List<string>` member and attribute lines are joined into labels.

@@ -147,7 +147,7 @@ public sealed class C4BoundaryParentTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         string? title = null;
-        var graph = Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, Options(true) with { MaxDepth = 1 }, ref title));
+        var graph = Assert.IsType<PixelGraph>(C4Layout.Arrange(document, Options(true) with { MaxDepth = 1 }, ref title));
         AssertParent(graph, "inner", null);
         AssertParent(graph, "a", "inner");
         Assert.Empty(document.Diagnostics.ToArray());
@@ -251,6 +251,6 @@ public sealed class C4BoundaryParentTests {
     private static PixelLayoutOptions Options(bool modern) => new() { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic };
     private static PixelGraph Arrange(MermaidDocument document, bool modern) {
         string? title = null;
-        return Assert.IsType<PixelGraph>(C4Lowering.Arrange(document, Options(modern), ref title));
+        return Assert.IsType<PixelGraph>(C4Layout.Arrange(document, Options(modern), ref title));
     }
 }

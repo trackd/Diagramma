@@ -22,9 +22,9 @@ public sealed class GroupTitlePositionTests {
     private static (MermaidDocument Document, PixelGraph Graph) Arrange(string source, GraphEngine engine = GraphEngine.Default) {
         MermaidDocument document = SceneParser.Parse(source);
         var options = new LayoutSettings { Theme = DiagramTheme.Default, Engine = engine };
-        PixelGraph? graph = source.Contains("classDiagram", StringComparison.Ordinal) ? ClassLowering.Arrange(document, options)
-            : source.Contains("erDiagram", StringComparison.Ordinal) ? EntityLowering.Arrange(document, options)
-            : StateLowering.Arrange(document, options);
+        PixelGraph? graph = source.Contains("classDiagram", StringComparison.Ordinal) ? ClassLayout.Arrange(document, options)
+            : source.Contains("erDiagram", StringComparison.Ordinal) ? EntityLayout.Arrange(document, options)
+            : StateLayout.Arrange(document, options);
         Assert.NotNull(graph);
         graph.Draw(new PixelSceneBuilder(), null, keep: true);
         return (document, graph);

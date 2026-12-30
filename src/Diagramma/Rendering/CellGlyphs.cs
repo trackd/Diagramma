@@ -12,7 +12,7 @@ public enum CellCharset : byte {
 }
 
 /// <summary>
-/// The one glyph table of the cell path. Lowerings draw in Unicode; a drawing is written in ASCII by mapping every drawn
+/// The one glyph table of the cell path. Layouts draw in Unicode; a drawing is written in ASCII by mapping every drawn
 /// cell through <see cref="Ascii(char)"/>, so one layout serves both charsets. The ASCII column follows Mermaid 13's
 /// (<c>packages/core/src/ascii/glyphs.ts</c>): a light line is <c>- |</c>, a heavy or double one <c>= I</c>, a dotted one
 /// <c>. :</c>, and every corner, tee and crossing <c>+</c>.

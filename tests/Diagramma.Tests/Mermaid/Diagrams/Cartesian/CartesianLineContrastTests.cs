@@ -16,7 +16,7 @@ public sealed class CartesianLineContrastTests {
         var theme = DiagramTheme.Default with { Background = background };
         var options = new PixelLayoutOptions { DefaultTheme = theme };
         var scene = Assert.IsType<PixelScene>(OrNull.Arrange(context.Parse(source.ToString()), options));
-        Assert.True(CartesianLowering.Lower(context.Parse(source.ToString()), options, null, out var builder, out _));
+        Assert.True(CartesianLayout.Arrange(context.Parse(source.ToString()), options, null, out var builder, out _));
         var lines = builder.Commands.Where(command => command.Kind == PixelCommandKind.StrokePolyline).ToArray();
         Assert.Equal(10, lines.Length);
         for (int i = 0; i < 10; i++) {

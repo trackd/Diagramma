@@ -144,11 +144,11 @@ public sealed class CartesianBudgetTests {
     public void CellSeriesAndPointCaps_RemainSeparateFromPixelHostBudgets() {
         using var context = new MermaidParserContext();
         var document = context.Parse(Points(65, false));
-        Assert.False(CartesianLowering.Lower(document, 240, null, out _));
+        Assert.False(CartesianLayout.Arrange(document, 240, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
         string source = "xychart\n" + string.Concat(Enumerable.Repeat("line [1,2]\n", 9));
         document = context.Parse(source);
-        Assert.False(CartesianLowering.Lower(document, 240, null, out _));
+        Assert.False(CartesianLayout.Arrange(document, 240, null, out _));
         Assert.Equal(DiagnosticCode.TooManyNodes, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 

@@ -247,7 +247,7 @@ public abstract class MermaidBuilder {
             if (SceneParser.Refused(output.WrittenSpan.Length, layout.Security) is { } limit)
                 throw MermaidException.From(output.ToString(), [SceneParser.Refusal(limit, output.WrittenSpan.Length, layout.Security)]);
             MermaidDocument document = (t_context ??= new MermaidParserContext()).Parse(output.WrittenSpan);
-            if (!SceneParser.TryLower(document, columns, layout.Culture, layout.Now, layout.Security, out TextScene? scene))
+            if (!SceneParser.TryArrange(document, columns, layout.Culture, layout.Now, layout.Security, out TextScene? scene))
                 throw MermaidException.From(output.ToString(), document.Diagnostics);
             return charset is { } chosen ? scene!.ToText(chosen) : scene!.ToText();
         }

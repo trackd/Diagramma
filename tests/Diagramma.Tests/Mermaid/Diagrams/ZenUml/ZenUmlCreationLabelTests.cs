@@ -35,7 +35,7 @@ public sealed class ZenUmlCreationLabelTests {
     public void ExternalCaller_IsDrawnAsAnUnnamedActor() {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\nnew A1()", ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions(), null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions(), null, out var drawing, out var size));
         Assert.Equal(["1", "A1", "«create»"], drawing.Labels.Select(label => label.Value).Order(StringComparer.Ordinal));
         var scene = drawing.Build(size.X, size.Y);
         int caller = Enumerable.Range(0, scene.Parts.Count).Single(index => scene.Parts[index].Text == "External caller");

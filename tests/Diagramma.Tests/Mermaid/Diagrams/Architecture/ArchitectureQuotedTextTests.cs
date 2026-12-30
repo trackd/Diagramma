@@ -11,7 +11,7 @@ public sealed class ArchitectureQuotedTextTests {
         const string source = "architecture-beta\nservice a \"one\ntwo\"[\"three\nfour\"]";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse(source);
-        Assert.True(ArchitectureLowering.Lower(document, new PixelLayoutOptions {
+        Assert.True(ArchitectureLayout.Arrange(document, new PixelLayoutOptions {
             DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic,
         }, null, out var builder, out var size));
         PixelScene scene = builder.Build(size.X, size.Y);

@@ -8,7 +8,7 @@ public sealed class TreemapTests {
         // layout/text.ts readTreemapLabel: tags draw, \n breaks, "`…`" is markdown; a section header keeps its first line and `...`.
         const string source = "treemap-beta\ntitle T <b>B</b>\n\"S <i>i</i><br>next\"\n  \"`L **bold**`\": 10\n  \"one\\ntwo\": 5";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         Assert.Contains(scene.Labels, label => label.Value == "B" && (label.Decoration & LabelDecoration.Bold) != 0);
         Assert.Contains(scene.Labels, label => label.Value.Trim() == "i" && (label.Decoration & LabelDecoration.Italic) != 0);
         Assert.Contains(scene.Labels, label => label.Value.Trim() == "...");
@@ -23,7 +23,7 @@ public sealed class TreemapTests {
     public void Mermaid13_TreemapUsesThemeTextAndReferenceHeaderTypography() {
         const string source = "treemap-beta\n\"Budget\":::parent\n  \"Build\": 6\n  \"Test\": 3:::child\nclassDef parent fill:#7777ff\nclassDef child fill:#77dd77,color:#123456";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         GeometryLabel header = Assert.Single(scene.Labels, label => label.Value == "Budget");
         GeometryLabel total = Assert.Single(scene.Labels, label => label.Value == "9");
         GeometryLabel build = Assert.Single(scene.Labels, label => label.Value == "Build");
@@ -47,7 +47,7 @@ public sealed class TreemapTests {
     private static PixelSceneBuilder Painted(string source, DiagramTheme? theme = null) {
         using MermaidDocument document = SceneParser.Parse(source);
         LayoutSettings options = ThemeReader.Apply(document, new LayoutSettings { Theme = theme ?? DiagramTheme.Default });
-        Assert.True(TreemapLowering.Lower(document, options, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, options, null, out PixelSceneBuilder scene, out _));
         Assert.Empty(document.Diagnostics.ToArray());
         return scene;
     }
@@ -145,7 +145,7 @@ public sealed class TreemapTests {
     public void PixelTreemap_WideDefaultKeepsFixtureLeavesInOneRow() {
         const string source = "treemap-beta\n\"Budget\"\n  \"Build\": 6\n  \"Test\": 3\n  \"Docs\": 1";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out var size));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out var size));
         PixelCommand[] leaves = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == 0x8686ff && command.Ink.Alpha is > 0 and < 128)];
         Assert.Equal(3, leaves.Length);
         Assert.True(size.X > size.Y * 2);
@@ -175,7 +175,7 @@ public sealed class TreemapTests {
     public void PixelTreemap_UsesMermaidSectionAndLeafOpacity(bool themed) {
         const string source = "treemap-beta\n\"Root\"\n  \"Group\"\n    \"Leaf\": 2\n  \"Other\": 1";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = themed ? DiagramTheme.Classic : DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = themed ? DiagramTheme.Classic : DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] fills = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle)];
         Assert.Equal([153, 153, 77, 77], fills.Select(command => (int)command.Ink.Alpha));
     }
@@ -184,7 +184,7 @@ public sealed class TreemapTests {
     public void PixelTreemap_RespectsIndividualClassOpacityWithoutInheritingIt() {
         const string source = "treemap-beta\n\"Root\":::parent\n  \"Green\": 2:::child\n  \"Unstyled\": 1\nclassDef parent fill:#ff0000,fill-opacity:0.7\nclassDef child fill:#00ff00,fill-opacity:90%";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] fills = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle)];
         Assert.Equal([new RgbaColor(0xff0000, 179), new RgbaColor(0x00ff00, 230), new RgbaColor(0x8686ff, 77)], fills.Select(command => command.Ink));
         Assert.Empty(document.Diagnostics.ToArray());
@@ -194,7 +194,7 @@ public sealed class TreemapTests {
     public void PixelTreemap_ClassesStyleOnlyTheirOwnItem() {
         const string source = "treemap-beta\n\"Parent\":::parent\n  \"Unstyled\": 3\n  \"Explicit\": 2:::child\nclassDef parent fill:#ff0000,stroke:#ff0000,color:#ff0000,font-weight:bold\nclassDef child fill:#00ff00,stroke:#0000ff,color:#0000ff";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] fills = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle)];
         Assert.Equal([0xff0000, 0x8686ff, 0x00ff00], fills.Select(command => command.Ink.Rgb));
         Assert.Single(scene.Commands.Where(command => command.Kind == PixelCommandKind.StrokeRectangle && command.Ink.Rgb == 0xff0000));
@@ -210,7 +210,7 @@ public sealed class TreemapTests {
         // take the fill and stroke, and the second classDef line adds the label colour to them.
         const string source = "treemap-beta\nclassDef hot fill:#f96,stroke:#333,stroke-width:3px\nclassDef hot color:#fff\n\"Budget\":::hot\n  \"Ops\": 30:::hot\n  \"Dev\": 50\n\"Other\": 20:::hot";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         Assert.Equal(3, scene.Commands.Count(command => command.Kind == PixelCommandKind.FillRectangle && command.Ink.Rgb == 0xff9966));
         Assert.Equal(3, scene.Commands.Count(command => command.Kind == PixelCommandKind.StrokeRectangle && command.Ink.Rgb == 0x333333));
         Assert.All(["Budget", "Ops", "Other"], name => Assert.Contains(scene.Labels, label => label.Value == name && label.Color == 0xffffff));
@@ -222,7 +222,7 @@ public sealed class TreemapTests {
     public void Mermaid13_TheLastTitleWins() {
         const string source = "treemap-beta\ntitle First\n\"Budget\"\n  \"Ops\": 30\ntitle Budget 2026\n\"Other\": 20";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         Assert.Contains(scene.Labels, label => label.Value == "Budget 2026");
         Assert.DoesNotContain(scene.Labels, label => label.Value == "First");
     }
@@ -231,7 +231,7 @@ public sealed class TreemapTests {
     public void Treemap_DefaultClassAppliesOnlyWhenExplicitlyAssigned() {
         const string source = "treemap-beta\n\"Parent\"\n  \"Unstyled\": 3\n  \"Default\": 2:::default\n  \"Other\": 1:::other\nclassDef default fill:#ff0000,color:#00ff00\nclassDef other fill:#0000ff";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Classic }, null, out PixelSceneBuilder scene, out _));
         PixelCommand[] fills = [.. scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle)];
         Assert.Equal([0x8686ff, 0x8686ff, 0xff0000, 0x0000ff], fills.Select(command => command.Ink.Rgb));
         Assert.Contains(scene.Labels, label => label.Value == "Default" && label.Color == 0x00ff00);
@@ -251,7 +251,7 @@ public sealed class TreemapTests {
     public void PixelTreemap_UsesExplicitOpacityForLeaves(string opacity, byte expected) {
         string source = $"treemap-beta\n\"Leaf\": 1:::custom\nclassDef custom fill:#123456,fill-opacity:{opacity}";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out _));
         PixelCommand fill = Assert.Single(scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle));
         Assert.Equal(new RgbaColor(0x123456, expected), fill.Ink);
     }
@@ -260,7 +260,7 @@ public sealed class TreemapTests {
     public void PixelTreemap_ReportsUnsupportedFillOpacity() {
         const string source = "treemap-beta\n\"Leaf\": 1:::custom\nclassDef custom fill:#123456,fill-opacity:inherit";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out PixelSceneBuilder scene, out _));
         PixelCommand fill = Assert.Single(scene.Commands.Where(command => command.Kind == PixelCommandKind.FillRectangle));
         Assert.Equal(new RgbaColor(0x123456, 77), fill.Ink);
         Assert.Equal([DiagnosticCode.StyleValueDropped], document.Diagnostics.ToArray().Select(diagnostic => diagnostic.Code));
@@ -396,7 +396,7 @@ public sealed class TreemapTests {
     public void Text_TooManyRowsAreRefused() {
         string source = "treemap\n\"big\": 1000000\n" + string.Concat(Enumerable.Range(0, 600).Select(i => $"\"n{i}\": 0\n"));
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.False(TreemapLowering.Lower(document, 80, null, out _));
+        Assert.False(TreemapLayout.Arrange(document, 80, null, out _));
         Assert.Contains(document.Diagnostics.ToArray(), diagnostic => diagnostic.Code == DiagnosticCode.LayoutFailed);
     }
 
@@ -469,7 +469,7 @@ public sealed class TreemapTests {
     public void LongSectionName_IsCutToItsHeader(string name, bool values, string? shown) {
         string source = $"---\nconfig:\n  treemap:\n    showValues: {(values ? "true" : "false")}\n---\ntreemap\n\"{name}\"\n  \"One\": 30\n  \"Two\": 2\n\"Wide section\"\n  \"Three\": 50\n  \"Four\": 1";
         using MermaidDocument document = SceneParser.Parse(source);
-        Assert.True(TreemapLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
+        Assert.True(TreemapLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }, null, out PixelSceneBuilder scene, out _));
         GeometryLabel[] header = [.. scene.Labels.Where(label => label.FontSize == 12 && name.StartsWith(label.Value.Trim().TrimEnd('.').Trim(), StringComparison.Ordinal) || label.Value.EndsWith("...", StringComparison.Ordinal))];
         Assert.NotEmpty(header);
         if (shown is not null)

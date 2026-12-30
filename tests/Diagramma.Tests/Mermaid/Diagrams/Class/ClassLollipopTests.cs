@@ -9,7 +9,7 @@ public sealed class ClassLollipopTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("classDiagram\n" + body);
         Assert.False(document.HasErrors);
-        PixelGraph? graph = ClassLowering.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Terminal });
+        PixelGraph? graph = ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = theme ?? DiagramTheme.Terminal });
         Assert.NotNull(graph);
         Assert.Equal(warnings, document.Diagnostics.ToArray().Select(static item => item.Code));
         return graph;
@@ -116,8 +116,8 @@ public sealed class ClassLollipopTests {
     public void InterfacesCountAsRelationsOnly() {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("classDiagram\nA --() x\nA --() x\nA --() x");
-        Assert.NotNull(ClassLowering.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
-        Assert.Null(ClassLowering.Arrange(document, new PixelLayoutOptions { MaxEdges = 2 }));
+        Assert.NotNull(ClassLayout.Arrange(document, new PixelLayoutOptions { MaxNodes = 1 }));
+        Assert.Null(ClassLayout.Arrange(document, new PixelLayoutOptions { MaxEdges = 2 }));
         Assert.Equal(DiagnosticCode.TooManyEdges, Assert.Single(document.Diagnostics.ToArray()).Code);
     }
 }

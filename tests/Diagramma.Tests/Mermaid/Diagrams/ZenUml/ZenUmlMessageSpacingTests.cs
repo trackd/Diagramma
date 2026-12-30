@@ -31,7 +31,7 @@ public sealed class ZenUmlMessageSpacingTests {
         const string expected = "readCurrentAccount(id)";
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\nApi." + expected, ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal,
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal,
             Width = 600, WrapWidth = 400, Font = new LabelFont { Kind = LabelFontKind.Monospace, Size = 20 },
         }, null, out var drawing, out var size));
         var label = Assert.Single(drawing.Labels, label => label.Value == expected);
@@ -44,7 +44,7 @@ public sealed class ZenUmlMessageSpacingTests {
     public void NaturalWidth_ReservesAReadableSingleLineCaption() {
         using var context = new MermaidParserContext();
         var document = context.Parse("zenuml\nApi.readCurrentAccount(id)", ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var drawing, out _));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal }, null, out var drawing, out _));
         Assert.Contains(drawing.Labels, label => label.Value == "readCurrentAccount(id)");
     }
 
@@ -58,7 +58,7 @@ public sealed class ZenUmlMessageSpacingTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
         Assert.False(document.HasErrors);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600 }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600 }, null, out var drawing, out var size));
         Assert.Contains(drawing.Labels, label => label.Value == expectedLine);
         Assert.InRange(size.X, 1, 600);
         var scene = drawing.Build(size.X, size.Y);
@@ -74,7 +74,7 @@ public sealed class ZenUmlMessageSpacingTests {
         const string source = "zenuml\nApi.read(// argument context\nid)\nNext.x()";
         using var context = new MermaidParserContext();
         var document = context.Parse(source, ZenUmlParser.Instance);
-        Assert.True(ZenUmlPixelLowering.Lower(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600 }, null, out var drawing, out var size));
+        Assert.True(ZenUmlPixelLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Width = 600 }, null, out var drawing, out var size));
         var first = Assert.Single(drawing.Labels, label => label.Value == "read(// argument context");
         var second = Assert.Single(drawing.Labels, label => label.Value == "id)");
         Assert.True(first.Y < second.Y);

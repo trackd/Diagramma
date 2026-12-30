@@ -41,7 +41,7 @@ internal static class TreeViewCells {
         }
     }
 
-    internal static bool Lower(MermaidDocument document, out TextScene? scene) {
+    internal static bool Arrange(MermaidDocument document, out TextScene? scene) {
         scene = null;
         if (document.HasErrors || !WithinLimits(document))
             return false;

@@ -137,7 +137,7 @@ internal struct BlockCompositeData {
 
 internal struct BlockNodeData {
     public SourceSpan Id;
-    /// <summary>Inside the delimiters; quotes kept (lowering decodes).</summary>
+    /// <summary>Inside the delimiters; quotes kept (layout decodes).</summary>
     public SourceSpan Label;
     public SourceSpan ArrowLabel;
     public SourceSpan ArrowDirections;
