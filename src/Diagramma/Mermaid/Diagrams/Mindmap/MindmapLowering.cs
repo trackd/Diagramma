@@ -385,40 +385,42 @@ internal static class MindmapLowering {
         int rootInk = !themeRoot ? PixelChart.Contrast(rootFill) : theme.IsDark == true ? 0x000000 : theme.SlotInk;
         // A node painted as the box is labelled in nodeBorder in redux's rounded look (diagram-mindmap render/paint.ts outlinedNode).
         int boxInk = look.Rounded && (theme.MonochromeSlots || theme.Gradient is not null) ? theme.NodeStroke : theme.SlotInk;
+        SceneStyle root;
         if (look.Tinted) {
             // The root: mainBkg in a lineColor ring mindmapRootStrokeWidth wide (D909); redux, without an item palette, outlines
             // it as any node, in nodeBorder (render/paint.ts outlinedNode).
-            nodes[0].Style = new SceneStyle(TextColor.Of(theme.MonochromeSlots ? theme.NodeStroke : theme.Line), TextColor.Of(theme.NodeFill),
+            root = new SceneStyle(TextColor.Of(theme.MonochromeSlots ? theme.NodeStroke : theme.Line), TextColor.Of(theme.NodeFill),
                 TextColor.Of(boxInk), StrokeWidth: Width(theme.MonochromeSlots ? theme.Tokens.StrokeWidth : look.RootStrokeWidth), Decoration: look.RootBold ? LabelDecoration.Bold : null);
         }
         else if (look.Outlined) {
             // An outlined root: mainBkg with nodeBorder text where plain nodes are rounded, else git0; outlined in cScale0.
             int ring = theme.MonochromeSlots ? theme.NodeStroke : theme.Scale[0];
-            nodes[0].Style = look.Rounded
+            root = look.Rounded
                 ? new SceneStyle(TextColor.Of(ring), TextColor.Of(theme.NodeFill), TextColor.Of(theme.NodeStroke)).WithWidth(theme.Tokens.StrokeWidth)
                 : new SceneStyle(TextColor.Of(ring), TextColor.Of(rootFill), TextColor.Of(rootInk)).WithWidth(theme.Tokens.StrokeWidth);
             if (theme.Gradient is not null)
-                nodes[0].Style = nodes[0].Style with { Stroke = TextColor.GradientOutline, Fill = TextColor.Of(theme.NodeFill), Color = TextColor.Of(boxInk) };
+                root = root with { Stroke = TextColor.GradientOutline, Fill = TextColor.Of(theme.NodeFill), Color = TextColor.Of(boxInk) };
             if (look.RootBold)
-                nodes[0].Style = nodes[0].Style with { Decoration = LabelDecoration.Bold };
+                root = root with { Decoration = LabelDecoration.Bold };
         }
         else {
             // Mermaid 13's filled look: the root fills git0 (an author's too), labelled in the classic family's gitBranchLabel0, else
             // with text that reads on it.
-            StyleNode(nodes[0], rootFill);
+            root = Filled(rootFill);
             if (look.RootInk is int rootLabel)
-                nodes[0].Style = nodes[0].Style with { Color = TextColor.Of(rootLabel) };
+                root = root with { Color = TextColor.Of(rootLabel) };
             else if (theme.ReduxColorSlots)
-                nodes[0].Style = nodes[0].Style with { Color = TextColor.Of(rootInk) };
+                root = root with { Color = TextColor.Of(rootInk) };
             else if (PixelChart.Contrast(rootFill) == 0x000000)
-                nodes[0].Style = nodes[0].Style with { Color = TextColor.Of(theme.SlotInk) };
+                root = root with { Color = TextColor.Of(theme.SlotInk) };
             if (look.RootBold)
-                nodes[0].Style = nodes[0].Style with { Decoration = LabelDecoration.Bold };
-            nodes[0].Style = nodes[0].Style with { StrokeWidth = 0 };
+                root = root with { Decoration = LabelDecoration.Bold };
+            root = root with { StrokeWidth = 0 };
             // The rule under a plain root is its slot's too, `cScaleInv0`.
             if (nodes[0].Shape == PixelShapes.MindmapClassicDefault && theme.TimelineClassicRules is { Count: > 0 } rules)
-                nodes[0].Style = nodes[0].Style with { Stroke = TextColor.Of(rules[0]) };
+                root = root with { Stroke = TextColor.Of(rules[0]) };
         }
+        nodes[0].Style = root;
         for (int i = 0; i < edges.Count; i++) {
             Edge edge = edges[i];
             int depth = depths[edge.To] = depths[edge.From] + 1;
@@ -426,45 +428,47 @@ internal static class MindmapLowering {
             int section = sections[edge.To] = byDepth ? (depth - 1) % 11 : edge.From == 0 ? branch++ % 11 : sections[edge.From];
             int index = (section + 1) % theme.Scale.Count, slot = (section % 11) + 1;
             Node child = nodes[edge.To];
+            SceneStyle style;
             if (look.Tinted) {
                 // mindmapSectionFill<k> / mindmapSectionBorder<k>: the slot's tint and outline unless cScale<k> is set.
                 if ((authoredScale & (1 << index)) != 0)
-                    StyleNode(child, theme.Scale[index]);
+                    style = Filled(theme.Scale[index]);
                 else {
-                    child.Style = theme.SlotStyle(index);
+                    style = theme.SlotStyle(index);
                     // A dark theme's palette has no fills: a branch is its outline's colour, 16 % over the background.
                     if (theme is { IsDark: true, ReduxColorSlots: true, MonochromeSlots: false })
-                        child.Style = child.Style with { Fill = TextColor.Of(ThemeVariables.Mix(child.Style.Stroke.Rgb, theme.Background, 0.16)) };
+                        style = style with { Fill = TextColor.Of(ThemeVariables.Mix(style.Stroke.Rgb, theme.Background, 0.16)) };
                 }
                 if (fills[slot] >= 0)
-                    child.Style = child.Style with { Fill = TextColor.Of(fills[slot]) };
+                    style = style with { Fill = TextColor.Of(fills[slot]) };
                 if (borders[slot] >= 0)
-                    child.Style = child.Style with { Stroke = TextColor.Of(borders[slot]) };
-                child.Style = child.Style with { Color = TextColor.Of(boxInk) };
+                    style = style with { Stroke = TextColor.Of(borders[slot]) };
+                style = style with { Color = TextColor.Of(boxInk) };
             }
             else if (look.Outlined && theme.MonochromeSlots && (authoredScale & (1 << index)) == 0) {
                 // neo's square outlined nodes: its slots are the box (mindmapSectionFill<k> is mainBkg in nodeBorder).
-                child.Style = theme.SlotStyle(index) with { Color = TextColor.Of(boxInk) };
+                style = theme.SlotStyle(index) with { Color = TextColor.Of(boxInk) };
             }
             else {
-                StyleNode(child, theme.Scale[index]);
+                style = Filled(theme.Scale[index]);
                 // The redux and default families label their scale in cScaleLabel: the text colour, or on the dark theme's pale fills the fill
                 // darkened 75% (core theme/specs redux-color.ts, redux-dark-color.ts).
                 if (theme is { ReduxColorSlots: true, Tokens.Family: not ThemeFamily.Classic } && (authoredScale & (1 << index)) == 0)
-                    child.Style = child.Style with { Color = TextColor.Of(theme.IsDark == true ? ThemeVariables.Adjust(theme.Scale[index], 0, 0, -75) : theme.SlotInk) };
+                    style = style with { Color = TextColor.Of(theme.IsDark == true ? ThemeVariables.Adjust(theme.Scale[index], 0, 0, -75) : theme.SlotInk) };
                 if (look.Outlined)
-                    child.Style = child.Style.WithWidth(theme.Tokens.StrokeWidth);
+                    style = style.WithWidth(theme.Tokens.StrokeWidth);
                 else
                     // The classic family labels a slot in cScaleLabel and rules a plain node in cScaleInv (render/paint.ts filled).
-                    child.Style = child.Style with {
+                    style = style with {
                         Color = TextColor.Of(theme.TimelineClassicLabels?[index % 12] ?? theme.SlotInk),
                         StrokeWidth = 0,
-                        Stroke = child.Shape == PixelShapes.MindmapClassicDefault ? TextColor.Of(theme.TimelineClassicRules?[index % 12] ?? ThemeVariables.Invert(theme.Scale[index])) : child.Style.Stroke,
+                        Stroke = child.Shape == PixelShapes.MindmapClassicDefault ? TextColor.Of(theme.TimelineClassicRules?[index % 12] ?? ThemeVariables.Invert(theme.Scale[index])) : style.Stroke,
                     };
             }
             // A gradient outlines every node, filled as a box: none is tinted (diagram-mindmap render/paint.ts outlinedNode).
             if (look.Outlined && theme.Gradient is not null)
-                child.Style = child.Style with { Stroke = TextColor.GradientOutline, Fill = TextColor.Of(theme.NodeFill), Color = TextColor.Of(boxInk) };
+                style = style with { Stroke = TextColor.GradientOutline, Fill = TextColor.Of(theme.NodeFill), Color = TextColor.Of(boxInk) };
+            child.Style = style;
             int stroke = look.Tinted && !theme.MonochromeSlots ? theme.Line : look.BorderEdges ? theme.NodeStroke : theme.Scale[index];
             int width = EdgeWidth(look.Outlined, levels[edge.From] + 1);
             edges[i] = edge with { Style = new SceneStyle(Stroke: TextColor.Of(stroke), StrokeWidth: (byte)width) };
@@ -494,12 +498,12 @@ internal static class MindmapLowering {
         return width > 0 ? width : 3;
     }
 
-    private static void StyleNode(Node node, int fill) {
+    private static SceneStyle Filled(int fill) {
         int color = PixelChart.Contrast(fill);
         // Mermaid's default palette explicitly uses white for these two labels, irrespective of contrast.
         if (fill == DiagramTheme.Mermaid12.Scale[0] || fill == DiagramTheme.Mermaid12.Scale[3])
             color = 0xffffff;
-        node.Style = new SceneStyle(TextColor.Of(fill), TextColor.Of(fill), TextColor.Of(color));
+        return new SceneStyle(TextColor.Of(fill), TextColor.Of(fill), TextColor.Of(color));
     }
 
     private static bool Read(MermaidDocument document, List<Node> nodes, List<Edge> edges, out SourceSpan keyword, List<PixelRichLabel>? rich = null, bool classic = false, int maxNodes = MermaidLimits.MaxNodes, int maxEdges = MermaidLimits.MaxEdges, bool host = false, IDiagramIconResolver? iconResolver = null, List<List<PixelTextLine>?>? lists = null) {
