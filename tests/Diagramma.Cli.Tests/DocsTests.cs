@@ -1,3 +1,5 @@
+using Diagramma.Mermaid;
+
 namespace Diagramma.Cli.Tests;
 
 public sealed class DocsTests : IDisposable {
@@ -66,6 +68,23 @@ public sealed class DocsTests : IDisposable {
         Assert.Equal(0, Docs("--check").Code);
         _folder.Write("a.svg", _folder.Read("a.svg").Replace("<svg", "<svg ", StringComparison.Ordinal));
         Assert.Equal(1, Docs("--check").Code);
+    }
+
+    [Theory]
+    [InlineData("a.svg")]
+    [InlineData("a.png")]
+    public void ThePicture_HoldsItsText_SoAChangedCommentMakesItOld(string name) {
+        string page = $"![a]({name})\n" + Block;
+        _folder.Write("page.md", page.Replace("\n", "\r\n", StringComparison.Ordinal));
+        Docs();
+        Assert.True(MermaidDiagram.TryReadSource(File.ReadAllBytes(_folder[name]), out string? source));
+        Assert.DoesNotContain('\r', source);
+        _folder.Write("page.md", page);
+        Assert.Equal(0, Docs("--check").Code);
+        _folder.Write("page.md", page.Replace("\n```\n", "\n%% new\n```\n", StringComparison.Ordinal));
+        Assert.Equal(1, Docs("--check").Code);
+        Docs();
+        Assert.Equal(0, Docs("--check").Code);
     }
 
     [Theory]

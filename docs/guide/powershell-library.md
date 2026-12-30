@@ -56,11 +56,10 @@ $large = $renderer.RenderPng($picture, $options)
 Set-Content -Path large.png -Value $large -AsByteStream
 ```
 
-`IncludeSource` writes the Mermaid text into the picture, comments too. `TryReadSource` reads it back:
+An SVG or PNG holds the Mermaid text, comments too. `TryReadSource` reads it back:
 
 ```powershell
-$withSource = [Diagramma.Layout.PixelLayoutOptions]@{ IncludeSource = $true }
-$png = [Diagramma.Mermaid.MermaidDiagram]::ToPng("flowchart LR`nA --> B", $null, $null, $withSource)
+$png = [Diagramma.Mermaid.MermaidDiagram]::ToPng("flowchart LR`nA --> B")
 
 $source = ''
 if ([Diagramma.Mermaid.MermaidDiagram]::TryReadSource($png, [ref]$source)) { $source }

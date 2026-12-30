@@ -20,6 +20,7 @@ namespace Diagramma.Tests.Guide;
 /// The C# examples of the pages in docs/guide. Each stands between two marks, runs here, and is on its page word for word; what it
 /// writes is the output that the page shows (<see cref="GuidePageTests"/>). To change an example, change it here and on the page.
 /// </summary>
+[Collection(PicturesWithSource.Name)]
 public sealed partial class GuideExamples : IDisposable {
     // What the examples write to is this test's own, not the process's console or disk.
 #pragma warning disable IDE1006 // Named as what an example calls.
@@ -78,7 +79,7 @@ public sealed partial class GuideExamples : IDisposable {
         GuidePageTests.Shows("index.md", Console.ToString());
 
         // The picture beside it is of the same source.
-        PixelScene picture = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });
+        PixelScene picture = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, IncludeSource = false });
         Assert.Equal(GuidePageTests.Read(Path.Combine(GuidePageTests.Folder, "images", "first.svg")).TrimEnd(), new ImageRenderer().RenderSvg(picture).TrimEnd());
     }
 
@@ -678,7 +679,7 @@ public sealed partial class GuideExamples : IDisposable {
         Assert.Single(File.Texts);
         // What the page says of links: the SVG never has a dangerous one, and under Strict the program isn't given it either.
         const string Click = "flowchart LR\nA\nclick A href \"javascript:alert(1)\"";
-        Assert.DoesNotContain("javascript", new ImageRenderer().RenderSvg(MermaidDiagram.Arrange(Click)), StringComparison.Ordinal);
+        Assert.DoesNotContain("<a ", new ImageRenderer().RenderSvg(MermaidDiagram.Arrange(Click)), StringComparison.Ordinal);
         Assert.Contains(MermaidDiagram.Arrange(Click).Parts, static part => part.Link is not null);
         Assert.DoesNotContain(MermaidDiagram.Arrange(Click, options).Parts, static part => part.Link is not null);
         OnPage("limits-and-security.md");
@@ -718,8 +719,8 @@ public sealed partial class GuideExamples : IDisposable {
             click B href "https://contoso.com.example.net/start"
             """;
         string svg = MermaidDiagram.ToSvg(source, layout: new PixelLayoutOptions { Security = mine });
-        Console.WriteLine(svg.Contains("www.contoso.com"));
-        Console.WriteLine(svg.Contains("example.net"));
+        Console.WriteLine(svg.Contains("href=\"https://www.contoso.com"));
+        Console.WriteLine(svg.Contains("href=\"https://contoso.com.example.net"));
         // end
         OnPage("limits-and-security.md");
     }

@@ -115,7 +115,7 @@ public sealed class HostileTextTests {
         string html = Markdown.ToHtml(Drawn, Pipeline);
         long all = GC.GetAllocatedBytesForCurrentThread() - before;
         string source = Drawn[11..^6];
-        var layout = new PixelLayoutOptions { Security = SecurityProfile.Strict };
+        var layout = new PixelLayoutOptions { Security = SecurityProfile.Strict, IncludeSource = false };
         Mermaid.MermaidDiagram.ToSvg(source, layout: layout);
         before = GC.GetAllocatedBytesForCurrentThread();
         string svg = Mermaid.MermaidDiagram.ToSvg(source, layout: layout);

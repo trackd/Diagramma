@@ -21,7 +21,7 @@ static class Images {
         var cells = options with { Raster = options.Raster with { Mode = RasterMode.Cells } };
         bool failed = false;
         foreach ((string name, string source) in diagrams) {
-            if (MermaidDiagram.TryArrange(source, out PixelScene? pixels)) {
+            if (MermaidDiagram.TryArrange(source, out PixelScene? pixels, new PixelLayoutOptions { IncludeSource = false })) {
                 File.WriteAllText(Path.Combine(output, name + ".svg"), renderer.RenderSvg(pixels, options));
                 File.WriteAllBytes(Path.Combine(output, name + ".png"), renderer.RenderPng(pixels, options));
             } else {

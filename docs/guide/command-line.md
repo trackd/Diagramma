@@ -56,15 +56,15 @@ them:
 diagramma readme.md -o out.md -a images
 ```
 
-`--include-source` writes the Mermaid text into the SVG or PNG. Such a picture can be drawn again, or turned back into text:
+An SVG or PNG holds the Mermaid text that it was drawn from. So a picture can be drawn again, or turned back into text:
 
 ```sh
-diagramma flow.mmd -o flow.png --include-source
+diagramma flow.mmd -o flow.png
 diagramma flow.png -o dark.svg -t dark
 diagramma flow.png -o flow.mmd
 ```
 
-Everybody who gets the picture can read the text, comments too. Settings from `-c` are part of it.
+Everybody who gets the picture can read the text, comments too. Settings from `-c` are part of it. `--no-source` leaves it out.
 
 ## Mistakes
 
@@ -115,6 +115,7 @@ a build fails when somebody changes a diagram and forgets its picture.
 - If you write something between a picture and its diagram, the picture is no longer drawn. You get a warning, and `--check` fails.
 - The pictures are the same every day, and on Windows and Linux with an x64 processor. macOS and ARM are not tested. A PNG
   can be packed differently, but its pixels are the same, and that is what `--check` compares. A Gantt chart has no line for today here.
+- The pictures hold their Mermaid text, so a changed comment in a diagram makes its picture old too. `diagramma docs` has no option to leave it out.
 - Give `--check` the same options for the look as you gave the first command, such as `-t` and `-b`.
 
 ## Draw your projects

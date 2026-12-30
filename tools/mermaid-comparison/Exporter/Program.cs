@@ -86,9 +86,8 @@ foreach (string file in files) {
     MermaidDocument document = context.Parse(File.ReadAllText(file));
     PixelScene? scene;
     try {
-        scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions {
+        scene = MermaidDiagram.Arrange(document, Clock.Layout with {
             Theme = hostTheme,
-            Now = Clock.Now,
             AvailableWidth = availableWidth,
             ImageResolver = imageResolver,
             // DIAGRAMMA_IMAGE_LABELS=1 turns on the integrator-only image labels (Mermaid's imageLabels).
@@ -139,6 +138,8 @@ return failed ? 1 : 0;
 // so a gantt's today marker and the date parts its dateFormat leaves out do not change from one day to the next.
 static class Clock {
     internal static readonly DateTime Now = new(2026, 1, 7);
+    /// <summary>What every drawing here starts from: drawings are compared, so they don't hold their sources.</summary>
+    internal static readonly PixelLayoutOptions Layout = new() { Now = Now, IncludeSource = false };
 }
 
 // The drawn lines of each part (x, y pairs), for the visual review's crossing count. The scene keeps them as its hit
@@ -322,9 +323,7 @@ static class Projection {
             writer.WriteString("id"u8, entry.GetProperty("id").GetString());
             try {
                 MermaidDocument document = context.Parse(entry.GetProperty("source").GetString() ?? string.Empty);
-                PixelScene? scene = document.HasErrors ? null : MermaidDiagram.Arrange(document, new PixelLayoutOptions {
-                    Theme = DiagramTheme.Mermaid13, Now = Clock.Now,
-                });
+                PixelScene? scene = document.HasErrors ? null : MermaidDiagram.Arrange(document, Clock.Layout with { Theme = DiagramTheme.Mermaid13 });
                 if (scene is null)
                     writer.WriteBoolean("arranged"u8, false);
                 else {

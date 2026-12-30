@@ -13,7 +13,7 @@ public sealed record DiagrammaMarkdownOptions {
     /// </summary>
     public DiagramTheme? DarkTheme { get; init; }
 
-    /// <summary>Widths, distances, fonts, and what finds icons and images; the defaults when null. Its <see cref="PixelLayoutOptions.Security"/> stays null: set <see cref="Security"/>.</summary>
+    /// <summary>Widths, distances, fonts, and what finds icons and images; the defaults when null. Its <see cref="PixelLayoutOptions.Security"/> stays null: set <see cref="Security"/>. Its <see cref="PixelLayoutOptions.IncludeSource"/> has no effect: a page never holds the Mermaid text of a drawing.</summary>
     public PixelLayoutOptions? Layout { get; init; }
 
     /// <summary>

@@ -239,6 +239,7 @@ it('exports by a call, and a page can take the files', async () => {
         const wrong = [];
         for (const kind of ['nothing', 'constructor']) await editor.export(kind).catch(error => wrong.push(error.name));
         const answer = { svg: (await editor.export('svg')).slice(0, 4), png: [...png.subarray(1, 4)], text: await editor.export('text', { ascii: true }), csharp: (await editor.export('csharp')).code.includes('Alpha'), mermaid: await editor.export('mermaid'), wrong };
+        answer.kept = [await editor.export('svg'), await editor.export('svg', { includeSource: false })].map(svg => svg.includes('<metadata>'));
         editor.value = 'flowchart LR\n  a[';
         answer.broken = await editor.export('svg').catch(error => error.message);
         editor.value = answer.mermaid;
@@ -246,7 +247,7 @@ it('exports by a call, and a page can take the files', async () => {
         editor.addEventListener('save', event => { event.preventDefault(); window.file = event.detail; });
         return answer;
     });
-    assert.deepEqual({ ...got, text: /Alpha/.test(got.text), broken: got.broken.length > 5 }, { svg: '<svg', png: [80, 78, 71], text: true, csharp: true, mermaid: flow, wrong: ['TypeError', 'TypeError'], broken: true });
+    assert.deepEqual({ ...got, text: /Alpha/.test(got.text), broken: got.broken.length > 5 }, { svg: '<svg', png: [80, 78, 71], text: true, csharp: true, mermaid: flow, wrong: ['TypeError', 'TypeError'], kept: [true, false], broken: true });
     await page.locator('#export').click();
     assert.equal(await page.locator('#export-link').count(), 0);
     await page.getByRole('button', { name: 'Save SVG' }).click();

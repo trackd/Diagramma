@@ -22,7 +22,7 @@ static class PngCases {
         using var writer = new Utf8JsonWriter(file);
         var renderer = new ImageRenderer();
         var options = new ImageOptions { Raster = new RasterOptions { Scale = scale } };
-        var layout = new PixelLayoutOptions { Theme = theme, Now = Clock.Now };
+        var layout = Clock.Layout with { Theme = theme };
         writer.WriteStartArray();
         int n = -1;
         foreach (JsonElement entry in cases.RootElement.EnumerateArray()) {

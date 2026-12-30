@@ -202,9 +202,9 @@ export class DiagrammaEditor extends HTMLElement {
     /**
      * The diagram as `svg`, `mermaid` or `text` (a string; `width` and `ascii` for `text`), `png` (bytes; `scale` 1 to 4, `background` `theme`,
      * `transparent` or `#rrggbb`), `terminal` (a string; `protocol` `sixel`, `kitty` or `iterm2`) or `csharp` (`{code, notes}`).
-     * `includeSource` keeps the Mermaid text in an `svg` or `png`; here it is off unless it is asked for. Throws for a source with mistakes, but for `mermaid`.
+     * `includeSource` keeps the Mermaid text in an `svg` or `png`, unless it is false. Throws for a source with mistakes, but for `mermaid`.
      */
-    async export(kind, { scale = 2, background = 'theme', width = 100, ascii = false, protocol = 'sixel', includeSource = false } = {}) {
+    async export(kind, { scale = 2, background = 'theme', width = 100, ascii = false, protocol = 'sixel', includeSource = true } = {}) {
         const source = this.value, { engine } = this;
         if (kind === 'mermaid') return source;
         const calls = {

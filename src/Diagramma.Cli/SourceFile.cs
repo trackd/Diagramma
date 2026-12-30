@@ -42,7 +42,7 @@ internal static class SourceFile {
             || Path.GetExtension(name).ToUpperInvariant() is ".SVG" or ".PNG"))
             return new(name, Text(buffer));
         return MermaidDiagram.TryReadSource(bytes, out string? source) ? new(name, source) { IsFromPicture = true }
-            : throw new ToolException($"'{Names.Clean(name)}' is a picture without its Mermaid source. {DrawCommand.IncludeSource} writes it into one.");
+            : throw new ToolException($"'{Names.Clean(name)}' is a picture without its Mermaid source: another program made it, or it was drawn with {DrawCommand.NoSource}.");
     }
 
     internal static string Read(string path) => Open(path, static (stream, path) => {

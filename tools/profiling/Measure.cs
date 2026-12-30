@@ -16,9 +16,10 @@ internal static class Measure {
     internal static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
     /// <summary>Mermaid 13's limits, which an integrator may set for pixels: the hostile sources are measured at these.</summary>
-    internal static PixelLayoutOptions Options(DiagramTheme theme, bool hostile) => hostile
-        ? new PixelLayoutOptions { Theme = theme, AvailableWidth = 800, Now = Now, MaxNodes = 10_000, MaxEdges = 5_000, MaxDepth = 100 }
-        : new PixelLayoutOptions { Theme = theme, AvailableWidth = 800, Now = Now };
+    internal static PixelLayoutOptions Options(DiagramTheme theme, bool hostile) {
+        var options = new PixelLayoutOptions { Theme = theme, AvailableWidth = 800, Now = Now, IncludeSource = false };
+        return hostile ? options with { MaxNodes = 10_000, MaxEdges = 5_000, MaxDepth = 100 } : options;
+    }
 
     /// <summary>The Exporter's fixed date, so Gantt drawings do not change with the day.</summary>
     private static readonly DateTime Now = new(2026, 1, 7);

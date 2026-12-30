@@ -70,10 +70,11 @@ public sealed record PixelLayoutOptions {
     public bool DataAst { get; init; }
     /// <summary>
     /// Writes the Mermaid source into the SVG or PNG of the diagram, so that the picture can be opened and changed again:
-    /// <see cref="Mermaid.MermaidDiagram.TryReadSource"/> reads it back. All of the source travels with the picture, its comments too. Off by
-    /// default, and no <see cref="SecurityProfile"/> turns it on. Terminal pictures never have it, and neither does a source of more than 8 MB.
+    /// <see cref="Mermaid.MermaidDiagram.TryReadSource"/> reads it back. On by default. All of the source travels with the picture, its comments
+    /// too, and no <see cref="SecurityProfile"/> turns that off: set this to false for a picture that is only the drawing. Terminal pictures and
+    /// charts never have it, and neither does a source of more than 8 MB.
     /// </summary>
-    public bool IncludeSource { get; init; }
+    public bool IncludeSource { get; init; } = true;
     /// <summary>
     /// What arrange trusts of the source: links and callbacks kept on parts, BiDi controls in labels, source length, references
     /// passed to the resolvers, the source's configuration and a deadline. Null is <see cref="SecurityProfile.Standard"/>.

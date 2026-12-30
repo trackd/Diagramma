@@ -104,7 +104,9 @@ internal static class DocsCommand {
                 }
                 else if (diagram.Lost is { } lost && Inside(page, lost.Target) is { } old)
                     _lost.Add((page, lost, old));
-                if (_drawer.Draw(new(page.Name, diagram.Block.Source, diagram.Block), isPng ? Format.Png : Format.Svg) is not { } drawing) {
+                // Git may change the ends of the lines, and the picture holds the text: it is the same picture on every machine.
+                string source = diagram.Block.Source.Replace("\r\n", "\n", StringComparison.Ordinal);
+                if (_drawer.Draw(new(page.Name, source, diagram.Block), isPng ? Format.Png : Format.Svg) is not { } drawing) {
                     _failed = true;
                     continue;
                 }

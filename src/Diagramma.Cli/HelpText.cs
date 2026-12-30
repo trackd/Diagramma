@@ -49,7 +49,7 @@ internal static class HelpText {
               --direction <TB|LR|BT|RL>  Where the arrows go
           -h, --help
 
-        -o, -e, -t, -b, -c, -w, --size, -s, -I, -q, --charset, --include-source and --security are those of diagramma --help.
+        -o, -e, -t, -b, -c, -w, --size, -s, -I, -q, --charset, --no-source and --security are those of diagramma --help.
 
         The files are read as they are, without MSBuild: conditions, properties and imported files are not looked at.
         A reference that cannot be followed is drawn with a dashed line, and a warning names it.
@@ -63,7 +63,7 @@ internal static class HelpText {
           diagramma flow.mmd -o flow.svg      to a file: .svg, .png or .txt
           diagramma readme.md -o out.md       Markdown, with a picture for each diagram
           diagramma -                         what is piped in
-          diagramma flow.png -o flow.mmd      the source in a picture that was drawn with --include-source
+          diagramma flow.png -o flow.mmd      the Mermaid text in a picture that was drawn before
           diagramma docs README.md docs/      the pictures of Markdown files; diagramma docs --help
           diagramma projects My.slnx          the projects of a solution; diagramma projects --help
           diagramma mcp                       a server for AI assistants; diagramma mcp --help
@@ -84,7 +84,7 @@ internal static class HelpText {
 
         More options:
               --charset <name>           unicode or ascii, for text
-              --include-source           Write the Mermaid text, with its comments, into the SVG or PNG. The picture is then an input as an .mmd is.
+              --no-source                Leave the Mermaid text out of the SVG or PNG. It is there otherwise, comments too, and makes the picture an input as an .mmd is.
               --security <name>          Standard, Strict or Stricter: what a diagram from a stranger may do
           -h, --help
           -V, --version

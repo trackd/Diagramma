@@ -1,3 +1,4 @@
+using Diagramma.Layout;
 using Diagramma.Mermaid;
 
 namespace Diagramma.Cli.Tests;
@@ -30,7 +31,7 @@ public sealed class DrawTests : IDisposable {
     [InlineData("a.svg")]
     [InlineData("a.png")]
     public void APictureWithItsSource_IsAnInput(string picture) {
-        Assert.Equal(0, Folder.Run(_flow, "-o", _folder[picture], "--include-source").Code);
+        Assert.Equal(0, Folder.Run(_flow, "-o", _folder[picture]).Code);
         Assert.Equal(Folder.Run(_flow).Output, Folder.Run(_folder[picture]).Output);
         Assert.Equal(0, Folder.Run(_folder[picture], "-o", _folder["back.mmd"]).Code);
         Assert.Equal(Folder.Flow, _folder.Read("back.mmd"));
@@ -38,10 +39,11 @@ public sealed class DrawTests : IDisposable {
 
     [Fact]
     public void APictureWithoutItsSource_IsRefused() {
-        Folder.Run(_flow, "-o", _folder["a.svg"]);
+        Folder.Run(_flow, "-o", _folder["a.svg"], "--no-source");
+        Assert.DoesNotContain("<metadata>", _folder.Read("a.svg"), StringComparison.Ordinal);
         Result result = Folder.Run(_folder["a.svg"]);
         Assert.Equal(2, result.Code);
-        Assert.Contains("--include-source", result.Error, StringComparison.Ordinal);
+        Assert.Contains("--no-source", result.Error, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -113,11 +115,12 @@ public sealed class DrawTests : IDisposable {
     [Fact]
     public void AConfigFile_HoldsWhereTheDiagramSaysNothing() {
         string config = _folder.Write("c.json", """{ "theme": "forest", "zork": 1 }"""), own = _folder.Write("own.mmd", "---\nconfig:\n  theme: neo\n---\n" + Folder.Flow);
-        Result run = Folder.Run(_flow, "-c", config, "-e", "svg");
-        Assert.Equal(MermaidDiagram.ToSvg("---\nconfig:\n  theme: forest\n---\n" + Folder.Flow), run.Output);
+        var plain = new PixelLayoutOptions { IncludeSource = false };
+        Result run = Folder.Run(_flow, "-c", config, "-e", "svg", "--no-source");
+        Assert.Equal(MermaidDiagram.ToSvg("---\nconfig:\n  theme: forest\n---\n" + Folder.Flow, layout: plain), run.Output);
         // What is wrong in the file is said of the file.
         Assert.Equal($"{config}: warning MD351: Unknown config key \"zork\"; ignored.\n", run.Error);
-        Assert.Equal(MermaidDiagram.ToSvg(File.ReadAllText(own)), Folder.Run(own, "-c", config, "-e", "svg").Output);
+        Assert.Equal(MermaidDiagram.ToSvg(File.ReadAllText(own), layout: plain), Folder.Run(own, "-c", config, "-e", "svg", "--no-source").Output);
         // Places are those of the file, not of the text with the settings in it.
         string bad = _folder.Write("bad.mmd", "flowchart LR\n  A[Cart --> B\n");
         Assert.StartsWith($"{bad}(2,4): error MD102: ", Folder.Run(bad, "-c", config).Error, StringComparison.Ordinal);

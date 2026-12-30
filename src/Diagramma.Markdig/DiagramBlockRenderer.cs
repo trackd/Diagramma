@@ -21,7 +21,7 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
     /// <summary>How many deadlines the diagrams of one text may take together, so that many slow ones do not add up.</summary>
     private const int DeadlinesPerText = 10;
 
-    private readonly PixelLayoutOptions _layout = (options.Layout ?? new()) with { Security = options.Security };
+    private readonly PixelLayoutOptions _layout = (options.Layout ?? new()) with { Security = options.Security, IncludeSource = false }; // a page gives away no comments
     private readonly ImageRenderer _images = new();
     private ArrayBufferWriter<byte> _svg = new();
 

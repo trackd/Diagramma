@@ -209,7 +209,7 @@ Only as properties:
 | `handleKey(event)` | Takes a key that was pressed outside the editor, such as Ctrl K |
 
 The options of `export` are `scale` (1 to 4) and `background` (`theme`, `transparent` or a colour as `#rrggbb`) for `png`, `includeSource` for `svg`
-and `png` (`true` keeps the Mermaid text in the picture; `false` when you leave it out), `width` and `ascii` for `text`, and `protocol` (`sixel`, `kitty`
+and `png` (`false` leaves the Mermaid text out of the picture; `true` when you don't say), `width` and `ascii` for `text`, and `protocol` (`sixel`, `kitty`
 or `iterm2`) for `terminal`.
 
 ### When your page has the text in an editor of its own

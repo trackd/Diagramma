@@ -22,6 +22,12 @@ internal static class PictureSource {
     /// <summary>The longest character reference: <c>&amp;#x0010FFFF;</c>.</summary>
     private const int LongestReference = 12;
 
+    /// <summary>
+    /// Leaves the source out of every picture, whatever the options say. Only this library's own tests set it: thousands of them compare the
+    /// drawings of two sources, or look for a word that no drawing may have.
+    /// </summary>
+    internal static bool IsLeftOut { get; set; }
+
     private static ReadOnlySpan<byte> Namespace => "urn:diagramma"u8;
     private static ReadOnlySpan<byte> Keyword => "Mermaid\0"u8;
     private static ReadOnlySpan<byte> PngSignature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
@@ -96,21 +102,23 @@ internal static class PictureSource {
         if (!Fits(source, out int bytes))
             return;
         // The keyword, whether it is compressed and how, and two empty texts: its language and the keyword in it.
-        int head = Keyword.Length + 4;
-        byte[] rented = ArrayPool<byte>.Shared.Rent(Math.Max(head + bytes, LeastRent));
+        int head = Keyword.Length + 4, plain = head + bytes;
+        bool compress = compression != PngCompression.Stored && bytes >= LeastCompressed;
+        // Behind the text there is room for the longest that a compressor makes of it.
+        int room = compress ? plain + (bytes / 8) + 64 : 0;
+        byte[] rented = ArrayPool<byte>.Shared.Rent(Math.Max(plain + room, LeastRent));
         try {
-            Span<byte> data = rented.AsSpan(0, head + bytes);
+            Span<byte> data = rented.AsSpan(0, plain);
             data[..head].Clear();
             Keyword.CopyTo(data);
             Encoding.UTF8.GetBytes(source, data[head..]);
-            if (compression != PngCompression.Stored && bytes >= LeastCompressed) {
-                var compressed = new ByteBuffer((bytes / 2) + head);
-                compressed.Write(data[..head]);
-                using (var zlib = new ZLibStream(new BufferWriterStream(compressed), CompressionLevel.Optimal))
+            if (compress) {
+                using var packed = new MemoryStream(rented, plain, room);
+                packed.Write(data[..head]);
+                using (var zlib = new ZLibStream(packed, CompressionLevel.Optimal, leaveOpen: true))
                     zlib.Write(data[head..]);
-                if (compressed.Length < data.Length) {
-                    compressed.Span.CopyTo(data);
-                    data = data[..compressed.Length];
+                if (packed.Position < plain) {
+                    data = rented.AsSpan(plain, (int)packed.Position);
                     data[Keyword.Length] = 1;
                 }
             }

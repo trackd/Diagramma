@@ -10,11 +10,12 @@ using Diagramma.Rendering;
 
 namespace Diagramma.Tests.Imaging;
 
-/// <summary>The Mermaid source inside an SVG or a PNG: written only when asked for, and read back from files of strangers.</summary>
+/// <summary>The Mermaid source inside an SVG or a PNG: written unless it is turned off, and read back from files of strangers.</summary>
+[Collection(PicturesWithSource.Name)]
 public sealed class PictureSourceTests {
     private const string Flow = "flowchart LR\n%% a \"comment\"\nA[Cart & co] --> B";
-    private static readonly PixelLayoutOptions s_with = new() { IncludeSource = true };
-    private static readonly byte[] s_png = MermaidDiagram.ToPng(Flow, layout: s_with), s_svg = Bytes(MermaidDiagram.ToSvg(Flow, layout: s_with));
+    private static readonly PixelLayoutOptions s_without = new() { IncludeSource = false };
+    private readonly byte[] _png = MermaidDiagram.ToPng(Flow), _svg = Bytes(MermaidDiagram.ToSvg(Flow));
 
     private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
 
@@ -37,10 +38,10 @@ public sealed class PictureSourceTests {
     [Theory]
     [MemberData(nameof(Sources))]
     public void ASource_ComesBackAsItWas(string source) {
-        Assert.Equal(source, Read(MermaidDiagram.ToSvg(source, layout: s_with)));
-        Assert.Equal(source, Read(MermaidDiagram.ToPng(source, layout: s_with)));
+        Assert.Equal(source, Read(MermaidDiagram.ToSvg(source)));
+        Assert.Equal(source, Read(MermaidDiagram.ToPng(source)));
         var svg = new XmlDocument { XmlResolver = null };
-        svg.LoadXml(MermaidDiagram.ToSvg(source, layout: s_with));
+        svg.LoadXml(MermaidDiagram.ToSvg(source));
         XmlNode element = Assert.Single(svg.GetElementsByTagName("source", "urn:diagramma").Cast<XmlNode>());
         Assert.Equal("metadata", element.ParentNode!.Name);
         string text = element.InnerText;
@@ -50,33 +51,32 @@ public sealed class PictureSourceTests {
     [Fact]
     public void HalfASurrogatePair_IsReadAsTheReplacementCharacter() {
         const string Half = "flowchart LR\nA[x\uD800y] --> B";
-        Assert.Equal(Half.Replace('\uD800', '\uFFFD'), Read(MermaidDiagram.ToSvg(Half, layout: s_with)));
-        Assert.Equal(Half.Replace('\uD800', '\uFFFD'), Read(MermaidDiagram.ToPng(Half, layout: s_with)));
+        Assert.Equal(Half.Replace('\uD800', '\uFFFD'), Read(MermaidDiagram.ToSvg(Half)));
+        Assert.Equal(Half.Replace('\uD800', '\uFFFD'), Read(MermaidDiagram.ToPng(Half)));
     }
 
     [Fact]
-    public void WithoutTheOption_NothingIsWritten() {
-        string svg = MermaidDiagram.ToSvg(Flow), with = Encoding.UTF8.GetString(s_svg);
+    public void TurnedOff_NothingIsWritten() {
+        string svg = MermaidDiagram.ToSvg(Flow, layout: s_without), with = Encoding.UTF8.GetString(_svg);
         int start = with.IndexOf("<metadata>", StringComparison.Ordinal), end = with.IndexOf("</metadata>\n", StringComparison.Ordinal) + 12;
         Assert.Equal(svg, with.Remove(start, end - start));
         Assert.Null(Read(svg));
-        byte[] png = MermaidDiagram.ToPng(Flow);
-        (int at, int length) = Chunk(s_png, "iTXt");
-        Assert.Equal(png, s_png[..at].Concat(s_png[(at + length)..]));
+        byte[] png = MermaidDiagram.ToPng(Flow, layout: s_without);
+        (int at, int length) = Chunk(_png, "iTXt");
+        Assert.Equal(png, _png[..at].Concat(_png[(at + length)..]));
         Assert.Null(Read(png));
-        Assert.False(new PixelLayoutOptions().IncludeSource);
     }
 
     [Fact]
     public void TheChunk_StandsBeforeTheImageData_WithTheRightChecksum() {
-        (int at, int length) = Chunk(s_png, "iTXt");
-        Assert.True(at < Chunk(s_png, "IDAT").At);
-        Assert.Equal(Checksums.Crc32(s_png.AsSpan(at + 4, length - 8)), BinaryPrimitives.ReadUInt32BigEndian(s_png.AsSpan(at + length - 4)));
+        (int at, int length) = Chunk(_png, "iTXt");
+        Assert.True(at < Chunk(_png, "IDAT").At);
+        Assert.Equal(Checksums.Crc32(_png.AsSpan(at + 4, length - 8)), BinaryPrimitives.ReadUInt32BigEndian(_png.AsSpan(at + length - 4)));
     }
 
     [Fact]
     public void EveryWayToAFile_KeepsTheSource() {
-        PixelScene scene = MermaidDiagram.Arrange(Flow, s_with), cells = MermaidDiagram.Arrange(Flow, s_with with { Mode = LayoutMode.Cells });
+        PixelScene scene = MermaidDiagram.Arrange(Flow), cells = MermaidDiagram.Arrange(Flow, new() { Mode = LayoutMode.Cells });
         var renderer = new ImageRenderer();
         foreach (PixelScene drawn in new[] { scene, cells }) {
             Assert.Equal(Flow, Read(renderer.RenderSvg(drawn)));
@@ -85,16 +85,24 @@ public sealed class PictureSourceTests {
         }
         FlowchartBuilder builder = MermaidDiagram.Flowchart();
         builder.Node("a", "Cart");
-        Assert.Equal(builder.ToMermaid(), Read(builder.ToPng(layout: s_with)));
-        Assert.Equal(builder.ToMermaid(), Read(builder.ToSvg(layout: s_with)));
+        Assert.Equal(builder.ToMermaid(), Read(builder.ToPng()));
+        Assert.Equal(builder.ToMermaid(), Read(builder.ToSvg()));
         var output = new ArrayBufferWriter<byte>();
-        MermaidDiagram.WriteSvg(Flow, output, layout: s_with);
+        MermaidDiagram.WriteSvg(Flow, output);
         Assert.Equal(Flow, Read(output.WrittenSpan));
     }
 
     [Fact]
+    public void ADrawingOfAString_KeepsItWithoutACopy() {
+        PixelScene? last = null;
+        long without = Allocations.Measure(() => last = MermaidDiagram.Arrange(Flow, s_without), warmup: 256);
+        Assert.Equal(without, Allocations.Measure(() => last = MermaidDiagram.Arrange(Flow), warmup: 256));
+        GC.KeepAlive(last);
+    }
+
+    [Fact]
     public void ATerminalPicture_NeverHasTheSource() =>
-        Assert.Equal(MermaidDiagram.ToTerminal(Flow, protocol: ImageProtocol.ITerm2), MermaidDiagram.ToTerminal(Flow, protocol: ImageProtocol.ITerm2, layout: s_with));
+        Assert.Equal(MermaidDiagram.ToTerminal(Flow, protocol: ImageProtocol.ITerm2, layout: s_without), MermaidDiagram.ToTerminal(Flow, protocol: ImageProtocol.ITerm2));
 
     [Fact]
     public void EveryCharacter_ComesBack() {
@@ -149,7 +157,7 @@ public sealed class PictureSourceTests {
                 zlib.Write(part);
         }
         var file = new ByteBuffer(1024);
-        file.Write(s_png.AsSpan(0, 33));
+        file.Write(_png.AsSpan(0, 33));
         PngEncoder.WriteChunk(file, "iTXt"u8, [.. "Mermaid\0\u0001\0\0\0"u8, .. packed.ToArray()]);
         long before = GC.GetAllocatedBytesForCurrentThread();
         Assert.Null(Read(file.Span));
@@ -158,7 +166,7 @@ public sealed class PictureSourceTests {
 
     [Fact]
     public void AWrongChecksum_IsRefused() {
-        byte[] file = [.. s_png];
+        byte[] file = [.. _png];
         file[Chunk(file, "iTXt").At + 20] ^= 1;
         Assert.Null(Read(file));
     }
@@ -183,7 +191,7 @@ public sealed class PictureSourceTests {
     [Trait("Category", "Fuzz")]
     public void ADamagedFile_NeverThrows() {
         var random = new Random(1);
-        byte[][] seeds = [s_png, s_svg, MermaidDiagram.ToPng("pie\n\"a\" : 1", layout: s_with), Bytes(MermaidDiagram.ToSvg("pie\n\"a\u0001\" : 1", layout: s_with)),
+        byte[][] seeds = [_png, _svg, MermaidDiagram.ToPng("pie\n\"a\" : 1"), Bytes(MermaidDiagram.ToSvg("pie\n\"a\u0001\" : 1")),
             Bytes("<svg xmlns:d='urn:diagramma'><!-- a --><?b?><![CDATA[c]]><d:source encoding=\"base64\">QUJD</d:source></svg>")];
         string[] parts = ["<", ">", "\"", "'", "&", ";", "&#x", "/>", "<!--", "]]>", "xmlns='urn:diagramma'", "<source ", "</source>", "iTXt", "Mermaid\0", "\0", "\uFFFF", "\r"];
         long limit = Stopwatch.GetTimestamp() + (20 * Stopwatch.Frequency);
@@ -203,7 +211,7 @@ public sealed class PictureSourceTests {
             }
             byte[] bytes = [.. file];
             // With its checksum mended, damage reaches what is behind it.
-            if (random.Next(2) == 0 && bytes.AsSpan().StartsWith(s_png.AsSpan(0, 8)) && Chunk(bytes, "iTXt") is (> 0, var length) chunk)
+            if (random.Next(2) == 0 && bytes.AsSpan().StartsWith(_png.AsSpan(0, 8)) && Chunk(bytes, "iTXt") is (> 0, var length) chunk)
                 BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(chunk.At + length - 4), Checksums.Crc32(bytes.AsSpan(chunk.At + 4, length - 8)));
             Exception? thrown = Record.Exception(() => Read(bytes));
             Assert.True(thrown is null, $"case {i}: {thrown}\n{Convert.ToBase64String(bytes.AsSpan(0, Math.Min(bytes.Length, 1500)))}");

@@ -106,8 +106,8 @@ string source = """
     click B href "https://contoso.com.example.net/start"
     """;
 string svg = MermaidDiagram.ToSvg(source, layout: new PixelLayoutOptions { Security = mine });
-Console.WriteLine(svg.Contains("www.contoso.com"));
-Console.WriteLine(svg.Contains("example.net"));
+Console.WriteLine(svg.Contains("href=\"https://www.contoso.com"));
+Console.WriteLine(svg.Contains("href=\"https://contoso.com.example.net"));
 ```
 
 It prints:
@@ -252,9 +252,9 @@ the thread a larger stack: `new Thread(work, maxStackSize)`.
 
 ## What a picture gives away
 
-A picture has the Mermaid text inside it only if you ask for that with [`IncludeSource`](output-formats.md#a-picture-that-holds-its-diagram).
-The export of [the editor](editor.md#open-a-file-or-a-picture) and of VS Code does ask for it, unless you turn that off there.
-Then the comments and everything else that isn't drawn travel with it. No security profile turns it on.
+An SVG or PNG has [the Mermaid text inside it](output-formats.md#a-picture-that-holds-its-diagram). The comments and everything else
+that isn't drawn travel with it, and whoever gets the picture can read them. Set `IncludeSource = false` in the `PixelLayoutOptions` to
+leave the text out. No security profile does that for you. [Diagrams in Markdown](markdown.md) never have it.
 
 `TryReadSource` is safe for files from strangers. The text it finds is a stranger's too, so draw it with a `Security` profile.
 

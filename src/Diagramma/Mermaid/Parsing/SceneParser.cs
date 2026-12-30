@@ -501,7 +501,7 @@ internal static partial class SceneParser {
                     scene.IsPageless = true;
             }
             // A diagram inside a label is a part of the source around it.
-            if (options.IncludeSource && options.Embedding is null && scene is not null)
+            if (options.IncludeSource && options.Embedding is null && scene is not null && !Imaging.PictureSource.IsLeftOut)
                 scene.Source = document.Source;
             return scene;
         }

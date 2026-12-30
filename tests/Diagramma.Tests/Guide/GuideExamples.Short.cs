@@ -10,7 +10,7 @@ public sealed partial class GuideExamples {
     public void PictureWithItsSource() {
         // example: PictureWithItsSource
         string source = "flowchart LR\nA[Read me] --> B";
-        byte[] png = MermaidDiagram.ToPng(source, layout: new() { IncludeSource = true });
+        byte[] png = MermaidDiagram.ToPng(source);
 
         if (MermaidDiagram.TryReadSource(png, out string? found))
             Console.WriteLine(found);

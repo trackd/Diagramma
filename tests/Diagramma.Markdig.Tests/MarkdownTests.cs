@@ -34,6 +34,18 @@ public sealed partial class MarkdownTests {
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void APage_NeverHoldsTheSource(bool asked) {
+        var options = new DiagrammaMarkdownOptions { DarkTheme = DiagramTheme.Mermaid13Dark, Layout = asked ? new() { IncludeSource = true } : null };
+        string html = Html("```mermaid\nflowchart LR\n%% a secret\nA -->|yes| B\n```\n", options);
+        Assert.Contains("<svg ", html);
+        Assert.DoesNotContain("secret", html);
+        Assert.DoesNotContain("flowchart LR", html);
+        Assert.DoesNotContain("<metadata>", html);
+    }
+
+    [Theory]
     [InlineData("```mermaid")]
     [InlineData("```Mermaid")]
     [InlineData("~~~~ mermaid title=\"x\"")]

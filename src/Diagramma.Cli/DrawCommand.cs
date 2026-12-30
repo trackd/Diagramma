@@ -11,10 +11,10 @@ internal static class DrawCommand {
         Input = new("input", 'i'), Output = new("output", 'o'), Theme = new("theme", 't'), Background = new("backgroundColor", 'b'), Config = new("configFile", 'c'),
         Scale = new("scale", 's'), OutputFormat = new("outputFormat", 'e'), Artefacts = new("artefacts", 'a'), SvgId = new("svgId", 'I'), Jobs = new("jobs", 'j'),
         Size = new("size"), Width = new("width", 'w'), Height = new("height", 'H'), Charset = new("charset"), Version = new("version", 'V', IsFlag: true),
-        Puppeteer = new("puppeteerConfigFile", 'p'), NoFonts = new("no-font-embed", IsFlag: true), IncludeSource = new("include-source", IsFlag: true);
+        Puppeteer = new("puppeteerConfigFile", 'p'), NoFonts = new("no-font-embed", IsFlag: true), NoSource = new("no-source", IsFlag: true);
 
     /// <summary>The options of every command that draws one picture.</summary>
-    internal static readonly Option[] Drawing = [Output, Theme, Background, Config, Scale, OutputFormat, SvgId, Size, Width, Charset, IncludeSource, Option.Quiet, Option.Security];
+    internal static readonly Option[] Drawing = [Output, Theme, Background, Config, Scale, OutputFormat, SvgId, Size, Width, Charset, NoSource, Option.Quiet, Option.Security];
 
     private static readonly Option[] s_options = [
         Input, .. Drawing, Artefacts, Jobs, Height, Version, Puppeteer, NoFonts, Option.Help,
@@ -224,7 +224,7 @@ internal static class DrawCommand {
             _ => SecurityProfile.Standard,
         };
         int? size = given.Number(Size, 1, 16384), width = given.Number(Width, 1, 100_000);
-        var layout = new PixelLayoutOptions { Security = security, AvailableWidth = width ?? size, Background = Page(given[Background]), IncludeSource = given.Has(IncludeSource) };
+        var layout = new PixelLayoutOptions { Security = security, AvailableWidth = width ?? size, Background = Page(given[Background]), IncludeSource = !given.Has(NoSource) };
         if (given[Theme] is { } theme)
             layout = layout with { Theme = ThemeNamed(theme) };
         var settings = new DrawSettings {

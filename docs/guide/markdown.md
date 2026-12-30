@@ -78,7 +78,7 @@ MarkdownPipeline pipeline = new MarkdownPipelineBuilder().UseDiagramma(options).
 |---|---|
 | `Theme` | the [theme](themes.md) of every diagram, also of one that names its own |
 | `DarkTheme` | a second theme for dark pages, see below |
-| `Layout` | widths, distances, fonts and icons, as for every other drawing |
+| `Layout` | widths, distances, fonts and icons, as for every other drawing. `IncludeSource` has no effect here |
 | `Security` | what a diagram may do and how large it may get, see [below](#diagrams-from-strangers) |
 | `CssClass` | more classes for the `<div>` around each diagram |
 
@@ -128,6 +128,11 @@ MarkdownPipeline pipeline = new MarkdownPipelineBuilder()
     .UseDiagramma(new DiagrammaMarkdownOptions { Security = SecurityProfile.Standard })
     .Build();
 ```
+
+## What the page gives away
+
+A picture of its own holds [the Mermaid text that it was drawn from](output-formats.md#a-picture-that-holds-its-diagram). The drawings in a
+page don't, whatever `Layout` says. So comments (`%%`) stay with you, except in a diagram with a mistake, which is shown as text.
 
 ## Two texts on one page
 

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
+using Diagramma.Mermaid;
 
 namespace Diagramma.Cli.Docs;
 
@@ -35,17 +36,21 @@ internal static class DocMark {
     /// pixels of a PNG in another way.
     /// </summary>
     internal static bool AreSame(byte[] one, byte[] other, bool isPng) =>
-        one.AsSpan().SequenceEqual(other) || (isPng ? Unpacked(one) is { } pixels && Unpacked(other) is { } others && pixels.AsSpan().SequenceEqual(others)
+        one.AsSpan().SequenceEqual(other) || (isPng ? SourceIn(one) == SourceIn(other) && Unpacked(one) is { } pixels && Unpacked(other) is { } others && pixels.AsSpan().SequenceEqual(others)
             : Shell.Utf8.GetString(one).ReplaceLineEndings("\n") == Shell.Utf8.GetString(other).ReplaceLineEndings("\n"));
 
-    /// <summary>All that a PNG says, with its pixels unpacked; null for what is no PNG.</summary>
+    private static string? SourceIn(byte[] png) => MermaidDiagram.TryReadSource(png, out string? source) ? source : null;
+
+    /// <summary>All that a PNG says but its Mermaid source, with its pixels unpacked; null for what is no PNG.</summary>
     private static byte[]? Unpacked(byte[] png) {
         try {
             using MemoryStream packed = new(), all = new();
             for (int at = 8; at < png.Length;) {
                 int length = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(at));
                 ReadOnlySpan<byte> kind = png.AsSpan(at + 4, 4);
-                (kind.SequenceEqual("IDAT"u8) ? packed : all).Write(png.AsSpan(at + (kind.SequenceEqual("IDAT"u8) ? 8 : 4), length + (kind.SequenceEqual("IDAT"u8) ? 0 : 4)));
+                // The source is packed too, and compared on its own.
+                if (!kind.SequenceEqual("iTXt"u8))
+                    (kind.SequenceEqual("IDAT"u8) ? packed : all).Write(png.AsSpan(at + (kind.SequenceEqual("IDAT"u8) ? 8 : 4), length + (kind.SequenceEqual("IDAT"u8) ? 0 : 4)));
                 at += length + 12;
             }
             packed.Position = 0;

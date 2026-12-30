@@ -81,14 +81,14 @@ File.WriteAllBytes("diagram.png", new ImageRenderer().RenderPng(scene, options))
 
 ## A picture that holds its diagram
 
-With `IncludeSource`, an SVG or PNG has the Mermaid text inside it. `TryReadSource` reads it back, so a picture can be opened and
+An SVG or PNG has the Mermaid text that it was drawn from inside it. `TryReadSource` reads it back, so a picture can be opened and
 changed again years later:
 
 ```csharp
 using Diagramma.Mermaid;
 
 string source = "flowchart LR\nA[Read me] --> B";
-byte[] png = MermaidDiagram.ToPng(source, layout: new() { IncludeSource = true });
+byte[] png = MermaidDiagram.ToPng(source);
 
 if (MermaidDiagram.TryReadSource(png, out string? found))
     Console.WriteLine(found);
@@ -101,12 +101,13 @@ flowchart LR
 A[Read me] --> B
 ```
 
-- **All of the text goes along, comments too.** Whoever gets the picture can read it. That is why the option is off until you set it. In the export of
-  [the editor](editor.md#open-a-file-or-a-picture) and of VS Code it is on, with a box or a setting to turn it off.
+- **All of the text goes along, comments too.** Whoever gets the picture can read it. For a picture that is only the drawing, set `IncludeSource` to `false`:
+  `MermaidDiagram.ToPng(source, layout: new() { IncludeSource = false })`. On the command line it is `--no-source`, and the export of
+  [the editor](editor.md#open-a-file-or-a-picture) and of VS Code has a box and a setting for it.
 - `TryReadSource` gives `false` for a picture without a source, for a damaged one and for any other file. It never throws an exception.
 - The text is in the `<metadata>` of an SVG and in an `iTXt` chunk of a PNG. Programs that make pictures smaller, and many websites
   that take uploads, remove both.
-- A picture in the terminal never has the text, and a chart of your own data has none.
+- A picture in the terminal never has the text, and a chart of your own data has none. [Diagrams in Markdown](markdown.md) leave it out too.
 
 ## A picture in the terminal
 
