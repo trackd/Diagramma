@@ -116,16 +116,13 @@ lines.push('// </auto-generated>');
 lines.push('namespace Diagramma.Mermaid.Parsing;');
 lines.push('');
 lines.push('internal static partial class ConfigKeySchema {');
-lines.push('    // Of their own, without the look-up tables: ahead-of-time compilation then writes them as data, and not as code that fills them.');
-lines.push('    private static class Tables {');
-const inner = lines.length;
 lines.push('    private const ConfigKeyKind L = ConfigKeyKind.Leaf, O = ConfigKeyKind.Open, R = ConfigKeyKind.Removed, B = ConfigKeyKind.Branch;');
 lines.push('');
 lines.push('    /// <summary>The top-level keys diagram text can never set (CONFIG_SECURE_KEY).</summary>');
-lines.push(`    internal static readonly string[] SecureKeys = [${secure.map(quote).join(', ')}];`);
+lines.push(`    private static readonly string[] s_secureKeys = [${secure.map(quote).join(', ')}];`);
 lines.push('');
 lines.push('    /// <summary>The key tree: branch 0 is the top level; a <see cref="ConfigKeyKind.Branch"/> entry names its branch.</summary>');
-lines.push('    internal static readonly Entry[][] Branches = [');
+lines.push('    private static readonly Entry[][] s_branches = [');
 for (let i = 0; i < bodies.length; i++) {
   lines.push(`        // ${i}: ${names[i]}`);
   lines.push('        [');
@@ -135,17 +132,15 @@ for (let i = 0; i < bodies.length; i++) {
 lines.push('    ];');
 lines.push('');
 lines.push('    /// <summary>What the value of a key may be, by the index that the entry of a <see cref="ConfigKeyKind.Leaf"/> holds.</summary>');
-lines.push('    internal static readonly ValueRule[] Values = [');
+lines.push('    private static readonly ValueRule[] s_values = [');
 for (const row of values) lines.push(`        ${row},`);
 lines.push('    ];');
 lines.push('');
 lines.push('    /// <summary>The note of each removed key, by the index its entry holds: its path, since, reason and replacement.</summary>');
-lines.push('    internal static readonly RemovedNote[] Notes = [');
+lines.push('    private static readonly RemovedNote[] s_notes = [');
 for (const [at, note] of notes)
   lines.push(`        new(${quote(at)}, ${quote(note.since ?? 'v13')}, ${note.reason === undefined ? 'null' : quote(note.reason)}, ${note.replacement === undefined ? 'null' : quote(note.replacement)}),`);
 lines.push('    ];');
-for (let i = inner; i < lines.length; i++) if (lines[i]) lines[i] = `    ${lines[i]}`;
-lines.push('    }');
 lines.push('}');
 lines.push('');
 

@@ -32,10 +32,10 @@ internal static partial class ConfigKeySchema {
 
     // A static constructor, so the generated tables in the other part are set first.
     static ConfigKeySchema() {
-        s_secure = Tables.SecureKeys.ToFrozenSet(StringComparer.Ordinal);
-        s_lookup = new FrozenDictionary<string, Entry>[Tables.Branches.Length];
+        s_secure = s_secureKeys.ToFrozenSet(StringComparer.Ordinal);
+        s_lookup = new FrozenDictionary<string, Entry>[s_branches.Length];
         for (int i = 0; i < s_lookup.Length; i++)
-            s_lookup[i] = Tables.Branches[i].ToFrozenDictionary(entry => entry.Key, StringComparer.Ordinal);
+            s_lookup[i] = s_branches[i].ToFrozenDictionary(entry => entry.Key, StringComparer.Ordinal);
     }
 
     /// <summary>The top-level branch.</summary>
@@ -45,17 +45,17 @@ internal static partial class ConfigKeySchema {
     internal static (int Branches, int Keys, int Secure, int Removed) Size {
         get {
             int keys = 0;
-            foreach (Entry[] branch in Tables.Branches)
+            foreach (Entry[] branch in s_branches)
                 keys += branch.Length;
-            return (Tables.Branches.Length, keys, Tables.SecureKeys.Length, Tables.Notes.Length);
+            return (s_branches.Length, keys, s_secureKeys.Length, s_notes.Length);
         }
     }
 
     /// <summary>The entries of branch <paramref name="branch"/>, in Mermaid's order.</summary>
-    internal static ReadOnlySpan<Entry> Branch(int branch) => Tables.Branches[branch];
+    internal static ReadOnlySpan<Entry> Branch(int branch) => s_branches[branch];
 
     /// <summary>The number of branches.</summary>
-    internal static int BranchCount => Tables.Branches.Length;
+    internal static int BranchCount => s_branches.Length;
 
     /// <summary>True for a top-level key only the integrator sets (resolve.ts <c>stripSecureKeys</c>).</summary>
     internal static bool IsSecure(string key) => s_secure.Contains(key);
@@ -70,8 +70,8 @@ internal static partial class ConfigKeySchema {
     }
 
     /// <summary>What the value of a <see cref="ConfigKeyKind.Leaf"/> may be.</summary>
-    internal static ValueRule Rule(in Entry entry) => Tables.Values[entry.Index];
+    internal static ValueRule Rule(in Entry entry) => s_values[entry.Index];
 
     /// <summary>The note of a removed key's entry.</summary>
-    internal static ref readonly RemovedNote Note(in Entry entry) => ref Tables.Notes[entry.Index];
+    internal static ref readonly RemovedNote Note(in Entry entry) => ref s_notes[entry.Index];
 }
