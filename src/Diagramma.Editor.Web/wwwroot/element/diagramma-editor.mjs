@@ -387,7 +387,7 @@ export class DiagrammaEditor extends HTMLElement {
         if (this.#hasCode) nodes.push(title('Code'), ...[['Left', 'code-left'], ['Right', 'code-right'], ['Below', 'code-below'], ['Hidden', 'no-code']].map(([name, word]) => item(name, codeAt(word), word === this.#codePlace)));
         if (this.#designs) nodes.push(title('Shapes and panel'), item('Shapes left, panel right', { swapped: false }, !is('swapped')), item('Panel left, shapes right', { swapped: true }, is('swapped')),
             title('Show'), item('Shapes', { 'no-shapes': !is('no-shapes') }, !is('no-shapes'), true), item('Panel', { 'no-panel': !is('no-panel') }, !is('no-panel'), true));
-        if (this.arrangement) nodes.push(h('hr'), this.#shell.item('As at first', () => { this.#arrange(Object.fromEntries(arrangements.map(word => [word, false]))); this.#setSplit(defaultCodeWidth); }));
+        if (this.arrangement) nodes.push(h('hr'), this.#shell.item('Reset layout', () => { this.#arrange(Object.fromEntries(arrangements.map(word => [word, false]))); this.#setSplit(defaultCodeWidth); }));
         this.#shell.openMenu(this.#$('view'), h('div', { class: 'view-menu' }, nodes), { label: 'Arrange the editor' });
     }
     get #codePlace() { return ['no-code', 'code-right', 'code-below'].find(word => this.#isArranged(word)) ?? 'code-left'; }

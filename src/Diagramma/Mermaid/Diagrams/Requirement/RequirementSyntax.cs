@@ -180,7 +180,7 @@ public readonly struct RequirementDefinition : ISyntaxNode<RequirementDefinition
     static RequirementDefinition ISyntaxNode<RequirementDefinition>.Create(SyntaxNode node) => new(node);
 }
 
-/// <summary><c>key: value</c> inside a definition: id, text, risk and verifymethod for requirements, type and docref for elements.</summary>
+/// <summary><c>key: value</c> inside a definition: <c>id</c>, <c>text</c>, <c>risk</c> and <c>verifymethod</c> for requirements, <c>type</c> and <c>docref</c> for elements.</summary>
 [Experimental(Experiments.SyntaxTrees)]
 public readonly struct RequirementField : ISyntaxNode<RequirementField> {
     internal RequirementField(SyntaxNode node) => Node = node;

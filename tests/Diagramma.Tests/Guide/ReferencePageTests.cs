@@ -27,8 +27,8 @@ public sealed partial class ReferencePageTests {
     [GeneratedRegex(@"(?<!\\)\]\((?<page>[^)#\s]*)(?:#(?<heading>[^)]*))?\)")]
     private static partial Regex Link();
 
-    /// <summary>A tag, an entity or a name with the letter that the compiler puts before it.</summary>
-    [GeneratedRegex(@"(?<!\\)[<>]|cref|&(?:lt|gt|amp|quot);|\b[TMPFE!]:\w")]
+    /// <summary>A tag, an entity or a name with the letter that the compiler puts before it. A &gt; that begins a line is a quote.</summary>
+    [GeneratedRegex(@"(?<!\\)<|(?<!\\|^)>|^>(?! )|\bcref\b|&(?:lt|gt|amp|quot);|\b[TMPFE!]:\w", RegexOptions.Multiline)]
     private static partial Regex Xml();
 
     /// <summary>The ids of a page's headings: one that comes again gets a number.</summary>
@@ -102,15 +102,24 @@ public sealed partial class ReferencePageTests {
     [InlineData("mermaidbuilderextensions.md", "    where TBuilder : MermaidBuilder\n")]
     [InlineData("flowchartbuilder.md", "public sealed class FlowchartBuilder : MermaidBuilder\n")]
     [InlineData("flowchartbuilder.md", "Extension methods of [`MermaidBuilderExtensions`](mermaidbuilderextensions.md): ")]
+    [InlineData("syntaxchildren-t-enumerator.md", "# SyntaxChildren\\<T\\>.Enumerator\n")]
     [InlineData("mermaidexception.md", "public sealed class MermaidException : Exception\n")]
     public void Page_Shows(string page, string text) => Assert.Contains(text, Reference.Pages[page]);
 
-    /// <summary>What the compiler makes for a record is not in the docs, nor the experimental syntax trees.</summary>
+    /// <summary>What the compiler makes for a record is not in the docs.</summary>
     [Fact]
     public void Pages_LeaveOutWhatTheCompilerMakes() {
         Assert.DoesNotContain(Reference.Pages.Values, static page => page.Contains("### GetHashCode\n", StringComparison.Ordinal) || page.Contains("### Deconstruct\n", StringComparison.Ordinal)
             || page.Contains("Clone>$", StringComparison.Ordinal) || page.Contains("### Equals\n", StringComparison.Ordinal));
-        Assert.DoesNotContain("flowchartdocument.md", Reference.Pages.Keys);
-        Assert.Contains(nameof(MermaidDiagram).ToLowerInvariant() + ".md", Reference.Pages.Keys);
+    }
+
+    /// <summary>The syntax trees too, in a group of their own and marked as experimental.</summary>
+    [Fact]
+    public void EveryPublicType_HasAPage() {
+        Assert.Equal(Assemblies.Sum(static assembly => assembly.GetExportedTypes().Length) + 1, Reference.Pages.Count);
+        string index = Reference.Pages["index.md"];
+        int trees = index.IndexOf("\n## Syntax trees\n", StringComparison.Ordinal);
+        foreach ((string name, string text) in Reference.Pages.Where(static page => page.Key != "index.md"))
+            Assert.Equal(text.Contains("\n> Experimental (`DIAGRAMMA001`)", StringComparison.Ordinal), index.IndexOf($"]({name})", StringComparison.Ordinal) > trees);
     }
 }

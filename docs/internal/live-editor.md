@@ -199,24 +199,28 @@ What the designer still leaves to the code, on purpose for 0.1:
   the blocks and moves places between a diagram and its document.
 - **The designer** is a custom text editor with `noUndo`. Each `change` becomes one small `WorkspaceEdit` that says which version of the document it
   was made in; one for another version is refused, and the document's text wins.
-- **Themes**: the preview is drawn in `mermaid13-dark` in a dark VS Code. The designer shows the diagram as it will be exported.
+- **Themes**: the preview is drawn in `mermaid13-dark` in a dark VS Code, and so is the designer; an export has the diagram's own theme.
 - **Tests**: `Build-Vsix.ps1` first (PowerShell 7, Node.js and a .NET 10.0.4xx SDK), then `node --test src/Diagramma.VSCode/tests/*.test.mjs`. They unpack
   the package and run it with a stand-in for VS Code (`tests/vscode.mjs`), its pages in Chromium. `tests/Run-ExtensionTest.ps1` runs the
   package in a real VS Code with a profile of its own, on Windows and Linux.
 
 ## On x64.se
 
-`x64-site.patch` beside this page is the change to trackd/web, not published there: the guide as pages under `/diagramma/`, the API reference at
-`/diagramma/reference/` with its own menu, the editor at `/diagramma/editor/` (the guide's page about it is `/diagramma/editor-guide/`), a card on
-the home page, search and sitemap. It was made and tried with the whole site, editor included, on 4f28443 (2026-12-30).
+`x64-site.patch` beside this page is the change to trackd/web, not published there. It gives the site a template for .NET libraries in the frame of its
+modules (`src/components/library`, `src/lib/library.mjs`, `docs/add-library.md`): an overview, the guide in groups, and the API reference by task and by
+namespace with a page for each public type. Diagramma is its first library, from `content/libraries/diagramma.json`: `/diagramma/`,
+`/diagramma/reference/`, and the editor at `/diagramma/editor/` (the guide's page about it is `/diagramma/editor-guide/`). Its card is on the home page,
+its pages in search and sitemap. The PowerShell module is not part of it: it goes the way of the site's other modules (`docs/add-module.md` there). It was
+made and tried with the whole site, editor included, on 4f28443 (2026-12-30).
 
 In a checkout of trackd/web:
 
 1. `git apply x64-site.patch`.
-2. `node tools/sync-diagramma.mjs <this checkout>`, also after each later change of the docs. It copies `docs/guide` and makes the reference in
+2. `node tools/sync-library.mjs diagramma <this checkout>`, also after each later change of the docs. It copies `docs/guide` and makes the reference in
    `content/diagramma/reference` with `tools/reference/MakeReference.cs`, which needs the .NET 10 SDK. The pages are not kept in this
    repository: they come from the XML docs in `src`, and `ReferencePageTests` tests them.
-3. `npm test`, `npm run build`, and commit there, `content/diagramma` too.
+3. A new page of the guide also goes into a group of `content/libraries/diagramma.json`; the build names one that is missing.
+4. `npm test`, `npm run build`, and commit there, `content/diagramma` too.
 
 The site's workflow then needs a step that publishes `src/Diagramma.Editor.Web` and sets `DIAGRAMMA_EDITOR_DIST`, like the one for the
 fullscreen Designer; that can only be done once this repository is public. The patch goes away when it is applied.

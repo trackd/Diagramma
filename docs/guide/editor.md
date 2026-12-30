@@ -57,7 +57,7 @@ the diagram as its text says, so such a diagram is exported light. Choose the th
 ## Arrange the editor
 
 The button beside **Code** opens a menu: the code left, right, below or hidden, the shapes and the panel on either side, each of them shown or not, and
-**As at first**. Or drag a pane by its head to where it should stand, and the border of the code to make it larger. Without the panel, its row opens under
+**Reset layout**. Or drag a pane by its head to where it should stand, and the border of the code to make it larger. Without the panel, its row opens under
 the drawing from the small toolbar at a selected part, and theme and layout are under **Style** in the bar.
 
 The page on the site remembers it in the browser, and VS Code for all files. In VS Code the designer is also a tab like any other: drag it to another group

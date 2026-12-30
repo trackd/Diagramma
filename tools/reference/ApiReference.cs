@@ -10,13 +10,15 @@ namespace Diagramma.Tools;
 
 /// <summary>
 /// The API reference as Markdown: a page for each public type of the given assemblies, and an index by task. The texts come from the XML file
-/// beside each assembly. The experimental types (<c>DIAGRAMMA001</c>) have no page. The same assemblies give the same text on every machine.
+/// beside each assembly. The experimental types (<c>DIAGRAMMA001</c>) say so on their page. The same assemblies give the same text on every machine.
 /// </summary>
 internal sealed partial class ApiReference {
     /// <summary>With more members than this, a page starts with a table of them.</summary>
     private const int TableFrom = 13;
 
     private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    private const string SyntaxTrees = "Syntax trees";
 
     private static readonly string[] BuildersFirst = ["MermaidBuilder", "MermaidBuilderExtensions"];
 
@@ -41,6 +43,8 @@ internal sealed partial class ApiReference {
         ("Web and data packages", "Diagrams in Markdown, Blazor, ASP.NET Core and Entity Framework Core. Each is a package of its own.",
             ["DiagrammaMarkdigExtensions", "DiagrammaMarkdownOptions", "Diagram", "DiagramResultExtensions", "DiagramHttpResult", "ModelDiagramExtensions", "ModelDiagramOptions"],
             static _ => true),
+        (SyntaxTrees, "What the parser reads out of each type of diagram: `MermaidDocument.Syntax`. They are experimental and can change in any version.",
+            [], static _ => true),
     ];
 
     private static bool IsElsewhere(string name) => Array.Exists(Tasks, task => task.First != BuildersFirst && task.First.Contains(name))
@@ -67,11 +71,11 @@ internal sealed partial class ApiReference {
             _ = _assemblies.Add(assembly.GetName().Name!);
             foreach (XElement member in XDocument.Load(Path.ChangeExtension(assembly.Location, ".xml"), LoadOptions.PreserveWhitespace).Descendants("member"))
                 _docs[member.Attribute("name")!.Value] = member;
-            types.AddRange(assembly.GetExportedTypes().Where(static type => !IsExperimental(type)));
+            types.AddRange(assembly.GetExportedTypes());
         }
         types.Sort(static (a, b) => string.CompareOrdinal(a.FullName, b.FullName));
         foreach (Type type in types) {
-            string file = Name(type).ToLowerInvariant() + ".md";
+            string file = NotInFile().Replace(Name(type).ToLowerInvariant(), "-").TrimEnd('-') + ".md";
             if (file == "index.md" || _files.ContainsValue(file))
                 throw new InvalidOperationException($"Two pages are called {file}.");
             _files.Add(type, file);
@@ -89,6 +93,9 @@ internal sealed partial class ApiReference {
 
     [GeneratedRegex(@"[^\p{L}\p{N}\p{M}_ -]")]
     private static partial Regex NotInAnchor();
+
+    [GeneratedRegex("[^a-z0-9]+")]
+    private static partial Regex NotInFile();
 
     [GeneratedRegex(@"\[(`[^`]*`)\]\([^)]*\)")]
     private static partial Regex LinkedCode();
@@ -118,7 +125,7 @@ internal sealed partial class ApiReference {
         var events = new List<MemberInfo>();
         foreach (MemberInfo member in type.GetMembers(Declared)) {
             // The constructor that the compiler makes when there is none has no text.
-            if (IsExperimental(member) || !IsSeen(type, member) || (member is ConstructorInfo made && made.GetParameters().Length == 0 && !_docs.ContainsKey(Id(made))))
+            if (!IsSeen(type, member) || (member is ConstructorInfo made && made.GetParameters().Length == 0 && !_docs.ContainsKey(Id(made))))
                 continue;
             (member switch {
                 ConstructorInfo => constructors,
@@ -222,8 +229,10 @@ internal sealed partial class ApiReference {
         var text = new StringBuilder();
         List<Group> groups = Groups(type);
         XElement? doc = Doc(type);
-        Block(text, "# " + Name(type));
+        Block(text, "# " + Escaped(Name(type)));
         Block(text, $"Package `{type.Assembly.GetName().Name}`, namespace `{type.Namespace}`");
+        if (IsExperimental(type))
+            Block(text, "> Experimental (`DIAGRAMMA001`): it can change in any version. To use it, switch that warning off in your project.");
         Texts(text, doc?.Element("summary"));
         Fence(text, Declaration(type));
         if (doc?.Element("summary") is null)
@@ -291,6 +300,8 @@ internal sealed partial class ApiReference {
     private void Member(StringBuilder text, Type type, MemberInfo member) {
         XElement? doc = Doc(member);
         Fence(text, Signature(member));
+        if (IsExperimental(member) && !IsExperimental(type))
+            Block(text, "Experimental (`DIAGRAMMA001`): it can change in any version.");
         // The compiler gives the constructor in a record's first line the text of the record.
         if (member is ConstructorInfo && doc is not null && doc.Element("summary")?.Value == Doc(type)?.Element("summary")?.Value)
             doc = new XElement("member", doc.Elements().Where(static element => element.Name.LocalName is not ("summary" or "remarks" or "example")));
@@ -322,7 +333,6 @@ internal sealed partial class ApiReference {
         var text = new StringBuilder();
         Block(text, "# API reference");
         Block(text, "Every public type of the Diagramma packages, by what you want to do. The types to start from come first.");
-        Block(text, "The syntax trees that the parser makes, one for each type of diagram, are not here: they are experimental and can change in any version.");
         var left = new List<Type>(types);
         foreach ((string title, string about, string[] first, Func<Type, bool> rest) in Tasks) {
             List<Type> starts = [.. first.Select(name => left.Find(type => Name(type) == name)).OfType<Type>()];
@@ -330,7 +340,8 @@ internal sealed partial class ApiReference {
             if (first == BuildersFirst)
                 starts.AddRange(left.Where(static type => type.BaseType?.Name == "MermaidBuilder"));
             _ = left.RemoveAll(starts.Contains);
-            List<Type> others = left.FindAll(type => rest(type));
+            // The syntax trees are last, whichever task has their namespace.
+            List<Type> others = left.FindAll(type => rest(type) && (title == SyntaxTrees || !IsExperimental(type)));
             _ = left.RemoveAll(others.Contains);
             if (starts.Count + others.Count == 0)
                 continue;
@@ -368,14 +379,21 @@ internal sealed partial class ApiReference {
             return Written(type.GetElementType()!, null, null) + "*";
         if (Keywords.TryGetValue(type, out string? keyword))
             return keyword + mark;
-        if (!type.IsGenericType)
-            return type.Name + mark;
         Type[] arguments = type.GetGenericArguments();
+        string outer = "";
+        if (type is { IsNested: true, IsGenericParameter: false, DeclaringType: { } around }) {
+            // It has the arguments of the type around it first.
+            Type[] first = arguments[..around.GetGenericArguments().Length];
+            outer = Written(first.Length > 0 ? around.MakeGenericType(first) : around, null, null) + ".";
+            arguments = arguments[first.Length..];
+        }
+        if (arguments.Length == 0)
+            return outer + type.Name + mark;
         if (type.FullName?.StartsWith("System.ValueTuple`", StringComparison.Ordinal) == true) {
             string?[] names = [.. arguments.Select(_ => tupleNames is { Count: > 0 } ? tupleNames.Dequeue() : null)];
             return $"({string.Join(", ", arguments.Select((argument, index) => Written(argument, Inside(index), tupleNames) + (names[index] is { } name ? " " + name : "")))}){mark}";
         }
-        return $"{type.Name[..type.Name.IndexOf('`', StringComparison.Ordinal)]}<{string.Join(", ", arguments.Select((argument, index) => Written(argument, Inside(index), tupleNames)))}>{mark}";
+        return $"{outer}{type.Name[..type.Name.IndexOf('`', StringComparison.Ordinal)]}<{string.Join(", ", arguments.Select((argument, index) => Written(argument, Inside(index), tupleNames)))}>{mark}";
 
         NullabilityInfo? Inside(int index) => nulls is not null && nulls.GenericTypeArguments.Length > index ? nulls.GenericTypeArguments[index] : null;
     }
@@ -555,6 +573,8 @@ internal sealed partial class ApiReference {
     private static IEnumerable<MemberInfo> Before(MemberInfo member) {
         Type type = member as Type ?? member.DeclaringType!;
         IEnumerable<Type> before = type.IsInterface ? type.GetInterfaces() : [.. type.BaseType is { } parent ? [parent] : Type.EmptyTypes, .. type.GetInterfaces()];
+        // The docs are at the type as it is written: List<T>, not List<int>.
+        before = before.Select(static item => item.IsGenericType ? item.GetGenericTypeDefinition() : item);
         if (member is Type)
             return before;
         string end = Id(member)[(Id(type).Length + 1)..];
