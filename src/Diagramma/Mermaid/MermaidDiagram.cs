@@ -389,6 +389,18 @@ public static class MermaidDiagram {
         return charset is { } chosen ? scene.ToText(chosen) : scene.ToText();
     }
 
+    /// <summary>Compares two versions of a diagram: which elements, groups and links were added, removed, changed or moved.</summary>
+    /// <param name="before">The Mermaid source of the older version.</param>
+    /// <param name="after">The Mermaid source of the newer version, of the same type.</param>
+    /// <param name="security">What both sources may be, when they are not trusted.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <exception cref="MermaidException">One of the sources has an error or breaks a limit; the message has the line it is about.</exception>
+    /// <exception cref="ArgumentException">The sources are of two types.</exception>
+    public static DiagramComparison Compare(string before, string after, SecurityProfile? security = null, CancellationToken cancellationToken = default) {
+        using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
+        return DiagramComparison.Of(before, after, security);
+    }
+
     /// <summary>
     /// Corrections for the errors and warnings of a document, in the order of its diagnostics. Each was tried: with it that mistake is gone, and no new
     /// one has come. Several with the same <see cref="DiagnosticFix.Diagnostic"/> are a choice. Many mistakes have none. Nothing is looked for until this is called,
