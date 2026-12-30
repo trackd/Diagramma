@@ -1,0 +1,135 @@
+# Diagrams in Markdown
+
+`Diagramma.Markdig` draws the Mermaid diagrams of a Markdown text while [Markdig](https://github.com/xoofx/markdig) turns the text
+into HTML. The diagrams are SVG in the page. The page needs no JavaScript, and nothing is loaded from elsewhere.
+
+```
+dotnet add package Diagramma.Markdig
+```
+
+## Draw the diagrams of a text
+
+Add `UseDiagramma()` to the pipeline:
+
+```csharp
+using Markdig;
+
+string markdown = """
+    # Orders
+
+    ```mermaid
+    flowchart LR
+    Cart --> Order --> Invoice
+    ```
+    """;
+
+MarkdownPipeline pipeline = new MarkdownPipelineBuilder().UseDiagramma().Build();
+string html = Markdown.ToHtml(markdown, pipeline);
+```
+
+Build the pipeline once and use it for every text, from any thread.
+
+A block is a diagram when its fence says `mermaid`, `{.mermaid}` or `{mermaid}`. All other code goes where it went before, so a
+highlighter for code keeps working. The order of the extensions doesn't matter.
+
+## On a web site
+
+With ASP.NET Core, a page from a Markdown file:
+
+```csharp
+using Markdig;
+
+WebApplication app = WebApplication.CreateBuilder(args).Build();
+MarkdownPipeline pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().UseDiagramma().Build();
+
+app.MapGet("/", async () => {
+    string markdown = await File.ReadAllTextAsync("index.md");
+    return Results.Content(Markdown.ToHtml(markdown, pipeline), "text/html; charset=utf-8");
+});
+```
+
+In Razor, write `@Html.Raw(Markdown.ToHtml(text, pipeline))`.
+
+Markdig itself lets HTML in the text through. If the text comes from somebody you don't know, call `DisableHtml()` on the pipeline too.
+
+Each diagram stands in a `<div class="diagramma">`. This keeps a wide one inside the page:
+
+```css
+.diagramma svg { max-width: 100%; height: auto; }
+```
+
+## Settings
+
+```csharp
+using Diagramma.Layout;
+using Diagramma.Markdig;
+using Markdig;
+
+var options = new DiagrammaMarkdownOptions {
+    Theme = DiagramTheme.Mermaid13,
+    DarkTheme = DiagramTheme.Mermaid13Dark,
+    Layout = new PixelLayoutOptions { WrapWidth = 160 },
+    CssClass = "wide",
+};
+MarkdownPipeline pipeline = new MarkdownPipelineBuilder().UseDiagramma(options).Build();
+```
+
+| Setting | What it does |
+|---|---|
+| `Theme` | the [theme](themes.md) of every diagram, also of one that names its own |
+| `DarkTheme` | a second theme for dark pages, see below |
+| `Layout` | widths, distances, fonts and icons, as for every other drawing |
+| `Security` | what a diagram may do and how large it may get, see [below](#diagrams-from-strangers) |
+| `CssClass` | more classes for the `<div>` around each diagram |
+
+Classes, ids and other attributes that the text gives a block, as in `{#overview .wide}`, stand on that `<div>` too. That takes Markdig's
+generic attributes, which `UseAdvancedExtensions()` turns on.
+
+### Light and dark pages
+
+With a `DarkTheme`, each diagram is written twice, which doubles the HTML of the diagrams. The dark one is hidden until the style sheet
+of your page shows it. This follows the setting of the reader's system:
+
+```css
+@media (prefers-color-scheme: dark) {
+  .diagramma-light { display: none; }
+  .diagramma-dark { display: block; }
+}
+```
+
+If your site has a switch of its own, use its class or attribute in place of the `@media` line.
+
+## A diagram with a mistake
+
+It never costs the page. The message and the text of the diagram stand in its place, and the rest is written as usual:
+
+```html
+<div class="diagramma-error">
+<p>Line 2: Expected an identifier of 1-512 letters, digits, '_' or '-'.</p>
+<pre><code class="language-mermaid">flowchart LR
+Cart --&gt;
+</code></pre>
+</div>
+```
+
+## Diagrams from strangers
+
+`Security` is `SecurityProfile.Strict` unless you change it: [Limits and security](limits-and-security.md) says what it allows. All
+diagrams of one text together may take ten times its `Deadline`, so 20 seconds. Those that come after that are shown as text.
+
+If all the text is your own, you can turn the limits off:
+
+```csharp
+using Diagramma.Layout;
+using Diagramma.Markdig;
+using Markdig;
+
+MarkdownPipeline pipeline = new MarkdownPipelineBuilder()
+    .UseDiagramma(new DiagrammaMarkdownOptions { Security = SecurityProfile.Standard })
+    .Build();
+```
+
+## Two texts on one page
+
+The ids in the drawings come from the diagrams of the text and from the settings. The same text always gives the same HTML, and different
+texts can stand on one page.

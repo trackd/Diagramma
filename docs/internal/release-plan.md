@@ -89,7 +89,8 @@ layout. A narrow host that shrinks text is the host's decision.
   - [x] A README with a picture, the shortest call first, and an honest comparison. Its figures are renewed with the last benchmark run.
   - [ ] `Diagramma.Cli`, the command `diagramma`: the basic options of Mermaid's own command, Markdown kept current with `--check`, an MCP server
         for AI assistants, and the projects of a solution as a diagram (`lane/cli`).
-  - [ ] `Diagramma.Markdig` (`lane/markdig`).
+  - [x] `Diagramma.Markdig`: `src/Diagramma.Markdig` ([guide](../guide/markdown.md)). By the owner, before the first `publish`: nuget.org's trusted
+        publishing policy has to cover it too.
   - [ ] A Blazor component, an ASP.NET helper, and an ER diagram from an EF Core model, as packages of their own (`lane/packages`).
   - [ ] `nuget.yml` and nuget.org's policy cover every new package.
 - [ ] The PowerShell module, in 0.1 (owner, 2026-12-29: "add a binary PowerShell module under src/ as well with full functionality of the library"):

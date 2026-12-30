@@ -43,6 +43,7 @@ Not supported yet: math in labels, and the hand-drawn look.
 - [Output formats](output-formats.md): SVG, PNG, pictures in a terminal, and text.
 - [Diagram types](diagram-types.md): what is supported, and what differs from Mermaid.
 - [Limits and security](limits-and-security.md): how large a diagram may get, and diagrams from strangers.
+- [Diagrams in Markdown](markdown.md): draw the diagrams of a Markdown text with Markdig, also on a web site.
 - [The command line](command-line.md): draw files, keep the pictures of your documents up to date, and draw your projects.
 - [PowerShell](powershell.md): the commands of the module.
 - [The library in PowerShell](powershell-library.md): call the library from a script.

@@ -31,4 +31,7 @@ internal sealed class ThemeList<T> : IReadOnlyList<T> {
     IEnumerator<T> IEnumerable<T>.GetEnumerator() => ((IEnumerable<T>)_items).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => _items.GetEnumerator();
+
+    /// <summary>The colors, so that a printed theme shows them.</summary>
+    public override string ToString() => $"[{string.Join(", ", _items)}]";
 }

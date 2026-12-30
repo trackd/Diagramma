@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Mermaid blocks in Markdown, drawn while Markdig writes the HTML: docs/guide/markdown.md. The only package here that depends on Markdig.
+       It sees the public API of the library alone. -->
+  <PropertyGroup>
+    <RootNamespace>Diagramma.Markdig</RootNamespace>
+    <PackageId>Diagramma.Markdig</PackageId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <Description>Draws the Mermaid diagrams of Markdown as SVG while Markdig writes the HTML, on the server and without JavaScript. Trimming and Native AOT compatible.</Description>
+    <PackageTags>mermaid;diagram;markdown;markdig;svg</PackageTags>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\icon.png" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
+    <ProjectReference Include="../Diagramma/Diagramma.csproj" />
+  </ItemGroup>
+  <!-- As in src/Diagramma: the public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+</Project>

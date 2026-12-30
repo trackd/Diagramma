@@ -22,6 +22,10 @@
     <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Runs in Diagramma.Markdig.Tests, which has Markdig. -->
+    <Compile Remove="Guide/GuideExamples.Markdig.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- ArrayPool drops its arrays at every collection when memory is about 80% full, which the 0-byte tests would see. -->
     <RuntimeHostConfigurationOption Include="System.GC.HighMemoryPercent" Value="99" />
   </ItemGroup>
