@@ -19,6 +19,12 @@ internal interface IDiagramParser {
     /// <summary>The words that a line of this type may start with, as Mermaid writes them; those that every type has are left out.</summary>
     string[] Keywords => [];
 
+    /// <summary>What <c>@{ … }</c> behind an element may set, for a type that has it.</summary>
+    string[] Properties => [];
+
+    /// <summary>The words that may stand behind a header, a keyword or a property, where they are a fixed few (<see cref="MermaidNames.GetValues"/>).</summary>
+    (string Word, string[] Values)[] Values => [];
+
     /// <summary>Adds the diagram's rows under <see cref="MermaidDocument.Root"/> and reports diagnostics; never throws for bad input.</summary>
     void Parse(MermaidDocument document);
 }

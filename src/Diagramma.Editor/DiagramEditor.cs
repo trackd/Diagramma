@@ -75,6 +75,37 @@ public sealed class DiagramEditor : IDisposable {
     }
 
     /// <summary>
+    /// What may be written at a place, while somebody types: types of diagram, keywords, settings and their values, shapes, lines, icons, and the ids that
+    /// the diagram has. Nothing in a text or a comment, and nothing for a source that is too long.
+    /// </summary>
+    /// <param name="source">The Mermaid source as it is, with the word that is being typed.</param>
+    /// <param name="position">The place of the caret.</param>
+    public CompletionList Complete(string source, int position) {
+        ArgumentNullException.ThrowIfNull(source);
+        try {
+            Limit(source);
+            return new Completer(new SourceModel(_reader.Parse(source)), Math.Clamp(position, 0, source.Length)).Find();
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException) {
+            return CompletionList.None;
+        }
+    }
+
+    /// <summary>The id at a place, with all its uses, for <see cref="DiagramEdit.RenameId"/>; null where there is none.</summary>
+    /// <param name="source">The Mermaid source.</param>
+    /// <param name="position">A place in it: in the id, or at one of its ends.</param>
+    public DiagramId? FindId(string source, int position) {
+        ArgumentNullException.ThrowIfNull(source);
+        try {
+            Limit(source);
+            return IdEdit.Find(new SourceModel(_reader.Parse(source)), Math.Clamp(position, 0, source.Length));
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException) {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Writes a C# program that builds the same diagram. A type without a builder gets one that draws the source.
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
@@ -108,6 +139,10 @@ public sealed class DiagramEditor : IDisposable {
             return config.Finish();
         }
         var model = new SourceModel(document);
+        if (request.Op == "renameId") {
+            string named = IdEdit.Apply(model, Math.Clamp(request.Index, 0, document.Source.Length), request.Id ?? "", source => new SourceModel(_reader.Parse(source)));
+            return (named, new(Math.Clamp(request.Index, 0, named.Length), 0));
+        }
         if (!model.HasLinks && model.Editable)
             return ItemEdit.Run(model, request, _reader.Parse, Errors);
         if (request is { Op: "group", Label: { } title } && (string.IsNullOrEmpty(request.Group) || !model.TryFindGroup(request.Group, out _))) {

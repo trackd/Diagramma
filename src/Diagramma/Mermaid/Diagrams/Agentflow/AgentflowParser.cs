@@ -22,6 +22,8 @@ internal sealed class AgentflowParser : IDiagramParser, IConfiguredDiagram, ISce
 
     string[] IDiagramParser.Headers => ["agentflow", "agentflow-beta"];
     string[] IDiagramParser.Keywords => ["flow", "end", "direction", "classDef", "class", "style", "linkStyle", "click"];
+    string[] IDiagramParser.Properties => ["shape", "label"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [..FixFinder.Directions]), ("shape", [..FlowchartSyntaxParser.ShapeNameList])];
 
     public bool CanParse(ReadOnlySpan<char> header) {
         // The word ends at a blank, a `;`, a directive that is never closed or the end of the text.

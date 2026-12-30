@@ -20,6 +20,7 @@ internal sealed class GanttParser : IDiagramParser, IConfiguredDiagram, ISceneLo
 
     string[] IDiagramParser.Headers => ["gantt"];
     string[] IDiagramParser.Keywords => ["title", "dateFormat", "axisFormat", "tickInterval", "excludes", "includes", "section", "todayMarker", "weekday", "weekend", "inclusiveEndDates", "topAxis", "click"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("weekday", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]), ("weekend", ["friday", "saturday"]), ("excludes", ["weekends"]), ("todayMarker", ["off"])];
 
     /// <summary>Mermaid 13 detects any text that starts with <c>gantt</c> (diagram-gantt parser/detect.ts); the lexer reads the rest.</summary>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("gantt", StringComparison.Ordinal);

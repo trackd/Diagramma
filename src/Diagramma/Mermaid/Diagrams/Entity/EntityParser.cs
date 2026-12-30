@@ -22,6 +22,7 @@ internal sealed class EntityParser : IDiagramParser, IConfiguredDiagram, ISceneL
 
     string[] IDiagramParser.Headers => ["erDiagram"];
     string[] IDiagramParser.Keywords => ["direction", "subgraph", "end", "style", "classDef", "class"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [..FixFinder.Directions])];
 
     /// <summary>
     /// Mermaid 13 detects any text that starts with <c>erDiagram</c> (diagram-er parser/detect.ts); its lexer then reads

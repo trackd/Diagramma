@@ -39,6 +39,14 @@ public sealed class DiagramEdit {
     /// <param name="label">The new text.</param>
     public static DiagramEdit Rename(string id, string label) => new(new("rename") { Id = id, Label = label });
 
+    /// <summary>
+    /// Gives an element another id wherever the source names it; what it shows stays, unless that is the id itself. Refused for an id that another element has, and
+    /// when Mermaid would read another diagram.
+    /// </summary>
+    /// <param name="position">A place in the source at one of its uses (<see cref="DiagramEditor.FindId"/>).</param>
+    /// <param name="id">The new id.</param>
+    public static DiagramEdit RenameId(int position, string id) => new(new("renameId") { Index = position, Id = id });
+
     /// <summary>Changes the shape or kind of an element.</summary>
     /// <param name="id">The element.</param>
     /// <param name="kind">One of <see cref="DiagramModel.ElementKinds"/>, or in a type without links (<see cref="DiagramModel.HasLinks"/>) one of its <see cref="DiagramElement.Forms"/>.</param>

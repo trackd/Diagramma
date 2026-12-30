@@ -298,6 +298,7 @@ public sealed partial class EditorEngine : IDisposable {
             "add" => DiagramEdit.Add(Text("label"), kind, id, Text("group"), Text("from"), Number("after")),
             "connect" => DiagramEdit.Connect(Text("from") ?? "", Text("to") ?? "", kind, Text("label"), Number("after"), Text("sides")),
             "rename" => DiagramEdit.Rename(id, label),
+            "renameId" => DiagramEdit.RenameId(index, id),
             "kind" => DiagramEdit.ChangeKind(id, kind),
             "linkLabel" => DiagramEdit.RenameLink(index, label),
             "linkKind" => DiagramEdit.ChangeLinkKind(index, kind),
@@ -432,6 +433,50 @@ public sealed partial class EditorEngine : IDisposable {
             json.EndObject();
         }
         json.EndArray();
+        return json.Finish();
+    }
+
+    /// <summary>What may be written at a place: <c>{start, length, choice, items: [{kind, text, name?, insert?}]}</c>.</summary>
+    public byte[] Complete(string source, int position) {
+        CompletionList found = _editor.Complete(source, position);
+        JsonOutput json = _json;
+        json.Start();
+        json.Range(found.Span);
+        json.Boolean("choice", found.IsChoice);
+        json.StartArray("items");
+        foreach (Completion item in found.Items) {
+            json.StartObject();
+            json.Text("kind", item.Kind switch {
+                CompletionKind.Type => "type", CompletionKind.Keyword => "keyword", CompletionKind.Setting => "setting", CompletionKind.Value => "value",
+                CompletionKind.Shape => "shape", CompletionKind.Link => "link", CompletionKind.Element => "element", _ => "icon",
+            });
+            json.Text("text", item.Text);
+            if (item.Name.Length > 0)
+                json.Text("name", item.Name);
+            if (item.Insert != item.Text)
+                json.Text("insert", item.Insert);
+            json.EndObject();
+        }
+        json.EndArray();
+        return json.Finish();
+    }
+
+    /// <summary>The id at a place and all its uses: <c>{id, start, length, uses: [{start, length}]}</c>, or <c>{}</c>.</summary>
+    public byte[] FindId(string source, int position) {
+        DiagramId? found = _editor.FindId(source, position);
+        JsonOutput json = _json;
+        json.Start();
+        if (found is not null) {
+            json.Text("id", found.Id);
+            json.Range(found.Span);
+            json.StartArray("uses");
+            foreach (SourceSpan use in found.Uses) {
+                json.StartObject();
+                json.Range(use);
+                json.EndObject();
+            }
+            json.EndArray();
+        }
         return json.Finish();
     }
 

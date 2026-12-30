@@ -21,6 +21,7 @@ internal sealed class CartesianParser : IDiagramParser, IConfiguredDiagram, ISce
 
     string[] IDiagramParser.Headers => ["xychart", "xychart-beta"];
     string[] IDiagramParser.Keywords => ["title", "x-axis", "y-axis", "bar", "line"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("xychart", ["horizontal", "vertical"]), ("xychart-beta", ["horizontal", "vertical"])];
 
     /// <summary>Mermaid's detector, <c>^\s*xychart</c>: case-sensitive, though its lexer is not.</summary>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("xychart");

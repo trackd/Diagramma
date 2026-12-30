@@ -20,6 +20,7 @@ internal sealed class GitParser : IDiagramParser, IConfiguredDiagram, ISceneLowe
 
     string[] IDiagramParser.Headers => ["gitGraph"];
     string[] IDiagramParser.Keywords => ["commit", "branch", "merge", "checkout", "switch", "cherry-pick"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("gitGraph", ["LR:", "TB:", "BT:"]), ("type", ["NORMAL", "REVERSE", "HIGHLIGHT"])];
 
     public bool CanParse(ReadOnlySpan<char> header) => GitSyntaxParser.IsHeader(header);
 

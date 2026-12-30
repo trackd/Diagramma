@@ -20,6 +20,7 @@ internal sealed class PieParser : IDiagramParser, IConfiguredDiagram, ISceneLowe
 
     string[] IDiagramParser.Headers => ["pie"];
     string[] IDiagramParser.Keywords => ["title", "showData"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("pie", ["showData", "title"])];
 
     /// <remarks>Mermaid 13 detects pie by prefix (<c>/^\s*pie/</c>); the parser then checks the keyword's boundary.</remarks>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("pie", StringComparison.Ordinal);

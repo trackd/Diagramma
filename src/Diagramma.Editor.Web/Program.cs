@@ -32,6 +32,12 @@ public static partial class Program {
     [JSExport("fixes")]
     public static byte[] Fixes(string source) => Engine.Fixes(source);
 
+    [JSExport("complete")]
+    public static byte[] Complete(string source, int position) => Engine.Complete(source, position);
+
+    [JSExport("findId")]
+    public static byte[] FindId(string source, int position) => Engine.FindId(source, position);
+
     [JSExport("csharp")]
     public static byte[] CSharp(string source) => Engine.CSharp(source);
 }

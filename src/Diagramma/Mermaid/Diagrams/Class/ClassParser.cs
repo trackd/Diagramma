@@ -23,6 +23,7 @@ internal sealed class ClassParser : IDiagramParser, IConfiguredDiagram, ISceneLo
 
     string[] IDiagramParser.Headers => ["classDiagram", "classDiagram-v2"];
     string[] IDiagramParser.Keywords => ["class", "namespace", "direction", "note", "classDef", "style", "click", "link", "callback", "cssClass"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [..FixFinder.Directions])];
 
     /// <summary>
     /// Mermaid 13 detects any text that starts with <c>classDiagram</c> (diagram-class parser/detect.ts), so

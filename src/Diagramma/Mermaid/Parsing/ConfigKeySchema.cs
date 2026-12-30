@@ -21,7 +21,10 @@ internal enum ConfigKeyKind : byte {
 /// keys' notes, generated from Mermaid's sources into <c>ConfigKeySchema.Generated.cs</c>. Lookups allocate nothing.
 /// </summary>
 internal static partial class ConfigKeySchema {
-    internal readonly record struct Entry(string Key, ConfigKeyKind Kind, byte Index = 0);
+    /// <summary>A key: its branch, its note or its <see cref="ValueRule"/> by <paramref name="Index"/>, and the value it has when nobody sets it, where Mermaid names one.</summary>
+    internal readonly record struct Entry(string Key, ConfigKeyKind Kind, byte Index = 0, string? Default = null);
+    /// <summary>What the value of a key may be. <paramref name="IsRead"/> is false for a key that Mermaid 13 knows and ignores.</summary>
+    internal sealed record ValueRule(MermaidSettingType Type, string[] Choices, double Min = double.NegativeInfinity, double Max = double.PositiveInfinity, bool IsRead = true);
     internal readonly record struct RemovedNote(string Path, string Since, string? Reason, string? Replacement);
 
     private static readonly FrozenSet<string> s_secure;
@@ -65,6 +68,9 @@ internal static partial class ConfigKeySchema {
         Entry entry = Find(Root, section);
         return entry.Kind == ConfigKeyKind.Branch && Find(entry.Index, key).Kind != ConfigKeyKind.Unknown;
     }
+
+    /// <summary>What the value of a <see cref="ConfigKeyKind.Leaf"/> may be.</summary>
+    internal static ValueRule Rule(in Entry entry) => s_values[entry.Index];
 
     /// <summary>The note of a removed key's entry.</summary>
     internal static ref readonly RemovedNote Note(in Entry entry) => ref s_notes[entry.Index];

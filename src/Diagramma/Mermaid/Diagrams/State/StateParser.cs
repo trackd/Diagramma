@@ -23,6 +23,7 @@ internal sealed class StateParser : IDiagramParser, IConfiguredDiagram, ISceneLo
 
     string[] IDiagramParser.Headers => ["stateDiagram-v2", "stateDiagram"];
     string[] IDiagramParser.Keywords => ["state", "direction", "note", "classDef", "class", "style", "click", "end", "scale"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [..FixFinder.Directions])];
 
     public bool CanParse(ReadOnlySpan<char> header) {
         int word = header.IndexOfAny(' ', '\t');

@@ -4598,3 +4598,24 @@ static Diagramma.Mermaid.Syntax.DiagnosticFixChange.operator !=(Diagramma.Mermai
 static Diagramma.Mermaid.Syntax.DiagnosticFixChange.operator ==(Diagramma.Mermaid.Syntax.DiagnosticFixChange left, Diagramma.Mermaid.Syntax.DiagnosticFixChange right) -> bool
 ~override Diagramma.Mermaid.Syntax.DiagnosticFixChange.Equals(object obj) -> bool
 ~override Diagramma.Mermaid.Syntax.DiagnosticFixChange.ToString() -> string
+Diagramma.Mermaid.MermaidNames
+Diagramma.Mermaid.MermaidSetting
+Diagramma.Mermaid.MermaidSetting.Default.get -> string?
+Diagramma.Mermaid.MermaidSetting.Key.get -> string!
+Diagramma.Mermaid.MermaidSetting.Maximum.get -> double
+Diagramma.Mermaid.MermaidSetting.Minimum.get -> double
+Diagramma.Mermaid.MermaidSetting.Type.get -> Diagramma.Mermaid.MermaidSettingType
+Diagramma.Mermaid.MermaidSetting.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Diagramma.Mermaid.MermaidSettingType
+Diagramma.Mermaid.MermaidSettingType.Any = 0 -> Diagramma.Mermaid.MermaidSettingType
+Diagramma.Mermaid.MermaidSettingType.Boolean = 3 -> Diagramma.Mermaid.MermaidSettingType
+Diagramma.Mermaid.MermaidSettingType.Choice = 4 -> Diagramma.Mermaid.MermaidSettingType
+Diagramma.Mermaid.MermaidSettingType.List = 5 -> Diagramma.Mermaid.MermaidSettingType
+Diagramma.Mermaid.MermaidSettingType.Number = 2 -> Diagramma.Mermaid.MermaidSettingType
+Diagramma.Mermaid.MermaidSettingType.Text = 1 -> Diagramma.Mermaid.MermaidSettingType
+static Diagramma.Mermaid.MermaidNames.GetKeywords(Diagramma.Mermaid.Syntax.DiagramType type) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Diagramma.Mermaid.MermaidNames.GetProperties(Diagramma.Mermaid.Syntax.DiagramType type) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Diagramma.Mermaid.MermaidNames.GetSettings(Diagramma.Mermaid.Syntax.DiagramType? type) -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.MermaidSetting!>!
+static Diagramma.Mermaid.MermaidNames.GetValues(Diagramma.Mermaid.Syntax.DiagramType type, string! word) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Diagramma.Mermaid.MermaidNames.Headers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Diagramma.Mermaid.MermaidNames.Icons.get -> System.Collections.Generic.IReadOnlyList<string!>!

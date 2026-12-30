@@ -37,6 +37,8 @@ internal sealed class FlowchartParser : IDiagramParser, IConfiguredDiagram, ISce
 
     string[] IDiagramParser.Headers => ["flowchart", "graph", "swimlane", "swimlane-beta", "flowchart-elk"];
     string[] IDiagramParser.Keywords => ["subgraph", "end", "direction", "classDef", "class", "style", "linkStyle", "click"];
+    string[] IDiagramParser.Properties => ["shape", "label", "icon", "form", "pos", "img", "w", "h", "constraint", "class", "style", "animate", "animation", "curve"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("flowchart", [..FixFinder.Directions]), ("graph", [..FixFinder.Directions]), ("swimlane", [..FixFinder.Directions]), ("swimlane-beta", [..FixFinder.Directions]), ("flowchart-elk", [..FixFinder.Directions]), ("direction", [..FixFinder.Directions]), ("shape", [..FlowchartSyntaxParser.ShapeNameList]), ("form", ["square", "circle", "rounded"]), ("pos", ["t", "b"]), ("constraint", ["on", "off"]), ("animate", ["true", "false"]), ("animation", ["fast", "slow"]), ("curve", [..ThemeReader.CurveNames])];
 
     public bool CanParse(ReadOnlySpan<char> header) {
         // The word ends at any blank, U+2028 and U+2029 included.

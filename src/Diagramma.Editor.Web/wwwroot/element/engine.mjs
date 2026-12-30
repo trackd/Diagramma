@@ -37,6 +37,8 @@ export class Engine {
     /** The Mermaid text inside the bytes of an SVG or PNG file, or null when it holds none. */
     async readSource(picture) { return (await this.#json('readSource', [picture])).source ?? null; }
     /** The corrections for the mistakes that `render` gives, each `{code, start, length, title, changes}`. */
+    complete(source, position, options) { return this.#json('complete', [source, position], options); }
+    findId(source, position, options) { return this.#json('findId', [source, position], options); }
     async fixes(source, options) { return (await this.#json('fixes', [source], options)).fixes; }
     csharp(source, options) { return this.#json('csharp', [source], options); }
 

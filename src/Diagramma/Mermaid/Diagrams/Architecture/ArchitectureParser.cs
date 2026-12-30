@@ -21,6 +21,7 @@ internal sealed class ArchitectureParser : IDiagramParser, IConfiguredDiagram, I
 
     string[] IDiagramParser.Headers => ["architecture", "architecture-beta"];
     string[] IDiagramParser.Keywords => ["service", "group", "junction", "align"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("icon", ["cloud", "database", "disk", "internet", "server"])];
 
     public bool CanParse(ReadOnlySpan<char> header) => ArchitectureSyntaxParser.IsHeader(header);
 

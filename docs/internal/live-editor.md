@@ -62,6 +62,8 @@ Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in Ja
 | `png(source, scale, background, includeSource)` | the PNG's bytes |
 | `readSource(bytes)` | `{source}`, the Mermaid text inside an SVG or PNG file, or `{}` |
 | `fixes(source)` | `{fixes: [{code, start, length, title, changes: [{start, length, text}]}]}`: the corrections for the mistakes of `render`; several with the same `code` and `start` are a choice |
+| `complete(source, position)` | `{start, length, choice, items: [{kind, text, name?, insert?}]}`: what may be written there in place of the word before the caret, the likeliest first. `choice`: one of a few has to stand there, so the list helps before a letter is typed |
+| `findId(source, position)` | `{id, start, length, uses: [{start, length}]}`, or `{}` where there is no id |
 | `csharp(source)` | `{code, notes}`: the program, and what the builders have no call for |
 
 The edit `{op: 'settings', settings: {…}}` takes over the settings of a Mermaid Live link; its answer has `leftOut`, the names of those that were not.
@@ -94,6 +96,10 @@ can only restore once that version of `Diagramma` is on nuget.org; until then `d
 its own: it runs one program of every type and compares the pictures. A type without a builder gets one that draws the source. What a builder has no call for stands in `Raw` with the
 builder's ids; what `Raw` cannot hold either is a comment at the top. `code` is empty for a source with errors. All names of the library that the programs
 use are in `src/Diagramma.Editor/CSharpNames.cs`. `CSharpTests` compiles and runs the programs of the corpus; what differs is listed there with its reason.
+
+The names that `complete` offers come from the parsers, the shape and icon tables and Mermaid's config schema, through `MermaidNames` in the library; `Completer.cs` only
+knows where each may stand. `{op: 'renameId', index, id}` gives the id at the place `index` another name wherever it is used: `IdEdit.cs` finds the uses by their letters, outside texts and
+comments, and takes the new source only when it reads as the same diagram.
 
 Labels in a model are as they are read, with line breaks for `<br>`; those in an edit are taken literally, and a line break becomes a `<br/>`.
 Mermaid writes every start and end of a state diagram as `[*]`; in `model`, in the parts of `render` and in edits each has its own id: `[*]start`

@@ -19,7 +19,7 @@ internal sealed class FixFinder : IDisposable {
     private const int MaxDiagnostics = 50, MaxChoices = 3, MaxWord = 32;
 
     private static readonly SearchValues<char> s_arrow = SearchValues.Create("-=.<>→—–");
-    private static readonly string[] s_directions = ["TB", "TD", "BT", "LR", "RL"];
+    internal static readonly string[] Directions = ["TB", "TD", "BT", "LR", "RL"];
     // Longer names first: `circle` before `circ`, which is the same shape.
     private static readonly Lazy<string[]> s_shapes = new(static () => {
         string[] names = [.. FlowchartSyntaxParser.ShapeNameList];
@@ -115,10 +115,10 @@ internal sealed class FixFinder : IDisposable {
     private void Guess() {
         switch (_mistake.Code) {
             case DiagnosticCode.ExpectedHeader:
-                Words(FirstWord(LineAt(_mistake.Span.Start)), Headers());
+                Words(FirstWord(LineAt(_mistake.Span.Start)), [.. MermaidNames.Headers]);
                 return;
             case DiagnosticCode.InvalidDirection:
-                Words(WordAt(_mistake.Span), s_directions);
+                Words(WordAt(_mistake.Span), Directions);
                 return;
             case DiagnosticCode.UnknownShape:
                 Words(ValueOf("shape:"), s_shapes.Value);
@@ -167,13 +167,6 @@ internal sealed class FixFinder : IDisposable {
     }
 
     // ---- The names ----
-
-    private static string[] Headers() {
-        var words = new List<string>();
-        foreach (IDiagramParser parser in MermaidPipeline.Default.Parsers)
-            words.AddRange(parser.Headers);
-        return [.. words];
-    }
 
     /// <summary>The keys that may stand where the unknown one does, whose path the message has: <c>flowchart.nodeSpacing</c>.</summary>
     private string[] Keys() {

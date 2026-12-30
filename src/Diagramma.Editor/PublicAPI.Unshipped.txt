@@ -102,3 +102,28 @@ static Diagramma.Editor.DiagramEdit.SetConfig(string! key, string? value) -> Dia
 static Diagramma.Editor.DiagramEdit.SetDirection(Diagramma.Mermaid.Syntax.DiagramDirection direction) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramEdit.SetValues(string! id, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! values) -> Diagramma.Editor.DiagramEdit!
 static Diagramma.Editor.DiagramModel.From(Diagramma.Mermaid.Syntax.MermaidDocument! document) -> Diagramma.Editor.DiagramModel!
+Diagramma.Editor.Completion
+Diagramma.Editor.Completion.Insert.get -> string!
+Diagramma.Editor.Completion.Kind.get -> Diagramma.Editor.CompletionKind
+Diagramma.Editor.Completion.Name.get -> string!
+Diagramma.Editor.Completion.Text.get -> string!
+Diagramma.Editor.CompletionKind
+Diagramma.Editor.CompletionKind.Element = 6 -> Diagramma.Editor.CompletionKind
+Diagramma.Editor.CompletionKind.Icon = 7 -> Diagramma.Editor.CompletionKind
+Diagramma.Editor.CompletionKind.Keyword = 1 -> Diagramma.Editor.CompletionKind
+Diagramma.Editor.CompletionKind.Link = 5 -> Diagramma.Editor.CompletionKind
+Diagramma.Editor.CompletionKind.Setting = 2 -> Diagramma.Editor.CompletionKind
+Diagramma.Editor.CompletionKind.Shape = 4 -> Diagramma.Editor.CompletionKind
+Diagramma.Editor.CompletionKind.Type = 0 -> Diagramma.Editor.CompletionKind
+Diagramma.Editor.CompletionKind.Value = 3 -> Diagramma.Editor.CompletionKind
+Diagramma.Editor.CompletionList
+Diagramma.Editor.CompletionList.IsChoice.get -> bool
+Diagramma.Editor.CompletionList.Items.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Editor.Completion!>!
+Diagramma.Editor.CompletionList.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
+Diagramma.Editor.DiagramEditor.Complete(string! source, int position) -> Diagramma.Editor.CompletionList!
+Diagramma.Editor.DiagramEditor.FindId(string! source, int position) -> Diagramma.Editor.DiagramId?
+Diagramma.Editor.DiagramId
+Diagramma.Editor.DiagramId.Id.get -> string!
+Diagramma.Editor.DiagramId.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
+Diagramma.Editor.DiagramId.Uses.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.Syntax.SourceSpan>!
+static Diagramma.Editor.DiagramEdit.RenameId(int position, string! id) -> Diagramma.Editor.DiagramEdit!
