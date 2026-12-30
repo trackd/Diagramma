@@ -33,6 +33,30 @@ it('offers what may stand there, and takes it with the arrow and Enter in one st
     await it.close();
 });
 
+it('an id has a field in the panel too, for a phone without F2', async () => {
+    const it = await site.open({ viewport: { width: 500, height: 900 } }), { page } = it;
+    await page.click('#tab-code');
+    await it.write('flowchart LR\n  subgraph G[Group]\n    Shop[Our shop] --> Cart\n  end\n  Cart --> Shop\n');
+    await page.click('#tab-drawing');
+    // The drawing fits itself into the pane when that is shown.
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await it.click('Our shop');
+    await page.locator('#tools').getByRole('button', { name: 'More' }).click();
+    const id = page.locator('[data-key=id]');
+    assert.equal(await id.inputValue(), 'Shop');
+    await id.fill('Cart');
+    await id.press('Enter');
+    await page.waitForSelector('#toast.is-error:not([hidden])');
+    assert.match(await it.source(), /Shop\[Our shop\]/);
+    await id.fill('Store');
+    await id.press('Enter');
+    await page.waitForFunction(() => inside.getElementById('source').value.includes('Cart --> Store'));
+    await it.drawn();
+    assert.equal(await it.source(), 'flowchart LR\n  subgraph G[Group]\n    Store[Our shop] --> Cart\n  end\n  Cart --> Store\n');
+    assert.equal(await id.inputValue(), 'Store');
+    await it.close();
+});
+
 it('leaves Enter and Tab alone until a choice is meant', async () => {
     const it = await site.open({ source: 'flowchart LR\n  A --> B' }), { page } = it;
     await caretAt(page, 0);

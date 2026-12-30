@@ -129,6 +129,7 @@ export class Designer extends EventTarget {
         let next = null;
         if (pending && model) {
             if (pending.item) next = this.#written(pending);
+            else if (pending.id) next = [...this.#elements(), ...this.#groups()].find(e => e.id === pending.id) ?? null;
             else if (pending.element) next = this.#elements().find(e => !known.has(e.id)) ?? null;
             else if (pending.link) next = this.#links().find(l => l.span.start <= pending.at && l.span.start + l.span.length >= pending.at) ?? this.#links().at(-1) ?? null;
             if (pending.link) next = this.#thingOfLink(next);
@@ -1376,13 +1377,27 @@ export class Designer extends EventTarget {
                 const select = h('select', { 'data-key': 'group', onchange: () => this.#send({ op: 'group', id: thing.id, group: select.value || null }) }, options(this.#groups().map(g => [g.id, plain(g.label || g.id)]), thing.group, 'None'));
                 nodes.push(field('Group', select));
             }
-            nodes.push(...this.#connectRows(thing));
+            nodes.push(...this.#connectRows(thing), ...this.#idRow(thing));
         }
         nodes.push(h('div', { class: 'row' }, h('button', { type: 'button', onclick: () => this.dispatchEvent(new CustomEvent('show-code', { detail: thing })) }, icon('code'), 'Show code'),
             this.#can('remove') ? h('button', { type: 'button', class: 'danger', onclick: () => this.remove() }, icon('trash'), 'Delete') : null));
         panel.replaceChildren(...nodes);
         panel.hidden = false;
         keep();
+    }
+
+    // The name that the text knows it by, as F2 in the code: for those who have no such key, too.
+    #idRow(thing) {
+        const { id, span: { start } } = thing, ahead = /^(?:(?:participant|actor|namespace|state|subgraph)[ \t]+)?/.exec(this.#source.slice(start, start + 200))[0].length, index = start + ahead;
+        if (!this.#source.startsWith(id, index) || /[\p{L}\p{N}_]/u.test(this.#source.charAt(index + id.length))) return [];
+        let sent = id;
+        const input = h('input', { type: 'text', 'data-key': 'id', value: id, title: 'Another id is written wherever the diagram uses this one', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', onchange: () => {
+            const wanted = input.value.trim();
+            if (wanted === sent) return;
+            sent = wanted;
+            void this.#change({ op: 'renameId', index, id: wanted }, { id: wanted }).then(ok => { if (!ok) sent = id; });
+        } });
+        return [field('Id in the code', input)];
     }
 
     // The two that a link joins, its kind and its direction.

@@ -29,6 +29,8 @@ The list never takes a key that you meant for the text:
 Put the cursor on an id in the code, such as `Shop` in `Shop[Our shop]`, and press `F2`. Write the new name and press `Enter`: it changes wherever the id
 is used, and in no label or message. A name that would make another diagram of it, such as one that is taken, is refused. Undo takes it back in one step.
 
+Without an `F2`, on a phone, select the element in the drawing: its panel has the field **Id in the code**, in the types with shapes and links.
+
 In C#, `DiagramEditor.Complete(source, position)` gives the suggestions, `FindId(source, position)` an id with all its uses, and
 `Apply(source, DiagramEdit.RenameId(position, id))` renames it.
 
