@@ -19,8 +19,7 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - One exception for everything that can't be drawn: `MermaidException`, also when an SVG or a PNG is too large.
 - XML docs with examples for the main calls, in every package and beside the DLLs of the PowerShell module.
 - Mermaid 13's themes and layouts (layered, swimlane, compass, tidy-tree and grid), its configuration, and its front matter and directives.
-- Builders that make flowchart, sequence, class, state, entity relationship, Gantt, pie and XY diagrams from C#. `TypesFrom` draws a C# type
-  with all types that it leads to, as classes or as tables.
+- Builders that make every type of diagram but `info` from C#, 34 of the 35. `TypesFrom` draws a C# type with all types that it leads to, as classes or as tables.
   Every call that takes a list of values takes an array too, so PowerShell can call it: `$flow.Path('Cart', 'Paid')`.
   An edge of an architecture diagram is `Edge("api", "db")` as in the other diagrams, from the right side to the left one; a label, the sides and the arrows follow.
   A colour is a number, `Fill = 0xE8F5E9`, or a number with its opacity, `Fill = new(0xE8F5E9, 128)`: in styles, boxes, texts of a Venn diagram and `RasterOptions`.

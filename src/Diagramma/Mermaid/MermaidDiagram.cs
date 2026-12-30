@@ -269,7 +269,7 @@ public static class MermaidDiagram {
     /// <exception cref="ArgumentOutOfRangeException">The width is less than 8.</exception>
     /// <example><code>
     /// if (MermaidDiagram.TryArrangeText("flowchart LR\nA --&gt; B", out TextScene? scene, new TextLayoutOptions { Width = 60 }))
-    ///     Console.WriteLine(scene!.ToText(CellCharset.Ascii));
+    ///     Console.WriteLine(scene.ToText(CellCharset.Ascii));
     /// </code></example>
     public static bool TryArrangeText(string source, [NotNullWhen(true)] out TextScene? scene, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);

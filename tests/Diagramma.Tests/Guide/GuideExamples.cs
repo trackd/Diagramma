@@ -154,7 +154,7 @@ public sealed partial class GuideExamples : IDisposable {
     public void FitTextIntoColumns() {
         // example: FitTextIntoColumns
         if (MermaidDiagram.TryArrangeText("flowchart LR\nA --> B", out TextScene? scene, new TextLayoutOptions { Width = 60 }))
-            Console.WriteLine(scene!.ToText(CellCharset.Ascii));
+            Console.WriteLine(scene.ToText(CellCharset.Ascii));
         // end
         OnPage("csharp-api.md");
     }

@@ -24,7 +24,7 @@ using Diagramma.Mermaid;
 using Diagramma.Rendering;
 
 if (MermaidDiagram.TryArrangeText("flowchart LR\nA --> B", out TextScene? scene, new TextLayoutOptions { Width = 60 }))
-    Console.WriteLine(scene!.ToText(CellCharset.Ascii));
+    Console.WriteLine(scene.ToText(CellCharset.Ascii));
 ```
 
 It prints:
