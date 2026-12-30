@@ -128,7 +128,7 @@ internal sealed class CSharpVenn(SourceModel model, CSharpCode code) : CSharpDia
     }
 
     private static string? Color(StyleDeclaration declaration) =>
-        TryColor(declaration.Value.Trim().Trim('"'), out int rgb, out byte alpha) && alpha == 255 ? CSharpText.Color(rgb) : null;
+        TryColor(declaration.Value.Trim().Trim('"'), out int rgb, out byte alpha) ? Ink(rgb, alpha) : null;
 
     private void Again(VennArea area) {
         var names = new List<SourceSpan>();

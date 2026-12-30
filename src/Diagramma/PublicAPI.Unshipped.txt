@@ -536,7 +536,7 @@ Diagramma.Mermaid.VennBuilder.Union(string![]! sets, System.Action<Diagramma.Mer
 Diagramma.Mermaid.VennBuilder.Union(System.ReadOnlySpan<string!> sets, string? label = null, System.Action<Diagramma.Mermaid.VennPartBuilder!>? content = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennBuilder!
 Diagramma.Mermaid.VennBuilder.Union(string![]! sets, string? label = null, System.Action<Diagramma.Mermaid.VennPartBuilder!>? content = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennBuilder!
 Diagramma.Mermaid.VennPartBuilder
-Diagramma.Mermaid.VennPartBuilder.Text(string! text, int? color = null) -> Diagramma.Mermaid.VennPartBuilder!
+Diagramma.Mermaid.VennPartBuilder.Text(string! text, Diagramma.Rendering.RgbaColor? color = null) -> Diagramma.Mermaid.VennPartBuilder!
 Diagramma.Mermaid.VennPartBuilder.Texts(params System.ReadOnlySpan<string!> texts) -> Diagramma.Mermaid.VennPartBuilder!
 Diagramma.Mermaid.VennPartBuilder.Texts(params string![]! texts) -> Diagramma.Mermaid.VennPartBuilder!
 Diagramma.Mermaid.VennPartBuilder.Texts<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! text) -> Diagramma.Mermaid.VennPartBuilder!
@@ -3246,14 +3246,14 @@ Diagramma.Mermaid.MermaidStyle.Bold.init -> void
 Diagramma.Mermaid.MermaidStyle.Dashed.get -> bool
 Diagramma.Mermaid.MermaidStyle.Dashed.init -> void
 Diagramma.Mermaid.MermaidStyle.Equals(Diagramma.Mermaid.MermaidStyle other) -> bool
-Diagramma.Mermaid.MermaidStyle.Fill.get -> int?
+Diagramma.Mermaid.MermaidStyle.Fill.get -> Diagramma.Rendering.RgbaColor?
 Diagramma.Mermaid.MermaidStyle.Fill.init -> void
 Diagramma.Mermaid.MermaidStyle.MermaidStyle() -> void
-Diagramma.Mermaid.MermaidStyle.Stroke.get -> int?
+Diagramma.Mermaid.MermaidStyle.Stroke.get -> Diagramma.Rendering.RgbaColor?
 Diagramma.Mermaid.MermaidStyle.Stroke.init -> void
 Diagramma.Mermaid.MermaidStyle.StrokeWidth.get -> int
 Diagramma.Mermaid.MermaidStyle.StrokeWidth.init -> void
-Diagramma.Mermaid.MermaidStyle.Text.get -> int?
+Diagramma.Mermaid.MermaidStyle.Text.get -> Diagramma.Rendering.RgbaColor?
 Diagramma.Mermaid.MermaidStyle.Text.init -> void
 Diagramma.Mermaid.MermaidText
 Diagramma.Mermaid.MermaidTheme
@@ -4096,20 +4096,20 @@ Diagramma.Rendering.RasterMode.Cells = 1 -> Diagramma.Rendering.RasterMode
 Diagramma.Rendering.RasterMode.HighResolution = 0 -> Diagramma.Rendering.RasterMode
 Diagramma.Rendering.RasterOptions
 Diagramma.Rendering.RasterOptions.Background.init -> void
-Diagramma.Rendering.RasterOptions.Background.get -> int?
+Diagramma.Rendering.RasterOptions.Background.get -> Diagramma.Rendering.RgbaColor?
 Diagramma.Rendering.RasterOptions.CellHeight.get -> int
 Diagramma.Rendering.RasterOptions.CellHeight.init -> void
 Diagramma.Rendering.RasterOptions.CellWidth.get -> int
 Diagramma.Rendering.RasterOptions.CellWidth.init -> void
 Diagramma.Rendering.RasterOptions.Equals(Diagramma.Rendering.RasterOptions other) -> bool
-Diagramma.Rendering.RasterOptions.Foreground.get -> int
+Diagramma.Rendering.RasterOptions.Foreground.get -> Diagramma.Rendering.RgbaColor
 Diagramma.Rendering.RasterOptions.Foreground.init -> void
 Diagramma.Rendering.RasterOptions.Labels.get -> Diagramma.Rendering.RasterLabels
 Diagramma.Rendering.RasterOptions.Labels.init -> void
 Diagramma.Rendering.RasterOptions.LineWidth.get -> float
 Diagramma.Rendering.RasterOptions.LineWidth.init -> void
 Diagramma.Rendering.RasterOptions.Matte.init -> void
-Diagramma.Rendering.RasterOptions.Matte.get -> int?
+Diagramma.Rendering.RasterOptions.Matte.get -> Diagramma.Rendering.RgbaColor?
 Diagramma.Rendering.RasterOptions.Mode.get -> Diagramma.Rendering.RasterMode
 Diagramma.Rendering.RasterOptions.Mode.init -> void
 Diagramma.Rendering.RasterOptions.RasterOptions() -> void
@@ -4655,6 +4655,7 @@ override Diagramma.Rendering.RgbaColor.GetHashCode() -> int
 static Diagramma.Imaging.SvgOptions.DefaultFontFamily.get -> string!
 static Diagramma.Rendering.PixelScene.MaxRasterPixels.get -> long
 static Diagramma.Rendering.RgbaColor.operator !=(Diagramma.Rendering.RgbaColor left, Diagramma.Rendering.RgbaColor right) -> bool
+static Diagramma.Rendering.RgbaColor.implicit operator Diagramma.Rendering.RgbaColor(int rgb) -> Diagramma.Rendering.RgbaColor
 static Diagramma.Rendering.RgbaColor.operator ==(Diagramma.Rendering.RgbaColor left, Diagramma.Rendering.RgbaColor right) -> bool
 static Diagramma.Text.LabelFont.MonospaceFamily.get -> string!
 static Diagramma.Text.LabelFont.RecursiveFamily.get -> string!

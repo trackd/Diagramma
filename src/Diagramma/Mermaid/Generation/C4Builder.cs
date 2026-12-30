@@ -448,7 +448,7 @@ public sealed class C4Builder : MermaidBuilder {
             throw new ArgumentException("A C4 diagram has only colours: Fill, Stroke and Text.", nameof(style));
     }
 
-    private static void Color(SourceText output, string name, int? color) {
+    private static void Color(SourceText output, string name, RgbaColor? color) {
         if (color is not { } value)
             return;
         output.Write(", $");

@@ -62,6 +62,11 @@ internal static class Features {
               linkStyle 0 stroke:#00f
               end1 --> m@{ shape: person, label: "Me" }
             """,
+            """
+            flowchart LR
+            a[Half] --> b
+            style a fill:#3366cc80,stroke:#1238,color:#ff0000
+            """,
         ],
         "sequence" => [
             """
@@ -152,6 +157,13 @@ internal static class Features {
                 A->>C: x
               end
             """,
+            """
+            sequenceDiagram
+            box #3366cc80 Shop
+            participant a
+            end
+            a->>a: x
+            """,
         ],
         "class" => [
             """
@@ -230,6 +242,11 @@ internal static class Features {
               note for Box "one<br>two"
               class Item:::hot
               classDef hot stroke:#f00
+            """,
+            """
+            classDiagram
+            class A
+            style A fill:#3366cc80
             """,
         ],
         "state" => [
@@ -619,6 +636,12 @@ internal static class Features {
             }
             ref("Shipping", Api, Store)
             """,
+            """
+            zenuml
+            A #3366cc80
+            B
+            A->B: Hello
+            """,
         ],
         "git" => [
             """
@@ -759,6 +782,13 @@ internal static class Features {
               set B
               set A["Two"]
               union A,B
+            """,
+            """
+            venn-beta
+              set A
+              set B
+              union A,B
+              style A fill:#3366cc80
             """,
         ],
         "cynefin" => [
@@ -975,6 +1005,11 @@ internal static class Features {
               }
               System_Ext(box, "Mail")
               Rel(web, box, "Sends <b>mail</b>")
+            """,
+            """
+            C4Context
+            Person(a, "A")
+            UpdateElementStyle(a, $bgColor="#3366cc80")
             """,
         ],
         "usecase" => [

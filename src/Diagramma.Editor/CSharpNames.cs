@@ -43,7 +43,7 @@ internal static class CSharpNames {
     public const string FontSize = nameof(MermaidSettings.FontSize), Curve = nameof(MermaidSettings.Curve), CurveType = nameof(MermaidCurve), ThemeVariables = nameof(MermaidSettings.ThemeVariables);
     public const string StyleType = nameof(MermaidStyle), Fill = nameof(MermaidStyle.Fill), Stroke = nameof(MermaidStyle.Stroke), TextColor = nameof(MermaidStyle.Text);
     public const string StrokeWidth = nameof(MermaidStyle.StrokeWidth), Dashed = nameof(MermaidStyle.Dashed), Bold = nameof(MermaidStyle.Bold);
-    public const string LinkTargetType = nameof(MermaidLinkTarget), Markdown = $"{nameof(MermaidLabel)}.{nameof(MermaidLabel.Markdown)}", Ink = nameof(RgbaColor);
+    public const string LinkTargetType = nameof(MermaidLinkTarget), Markdown = $"{nameof(MermaidLabel)}.{nameof(MermaidLabel.Markdown)}";
 
     // Flowcharts.
     public const string Node = nameof(FlowchartBuilder.Node), Nodes = nameof(FlowchartBuilder.Nodes), Decision = nameof(FlowchartBuilder.Decision), Database = nameof(FlowchartBuilder.Database);
@@ -208,7 +208,6 @@ internal static class CSharpNames {
         [typeof(UseCaseFigure)] = (nameof(UseCaseFigure), "Diagramma.Mermaid"),
         [typeof(MermaidBuilder)] = (nameof(MermaidBuilder), "Diagramma.Mermaid"),
         [typeof(ZenUmlParticipantKind)] = (nameof(ZenUmlParticipantKind), "Diagramma.Mermaid.Diagrams.ZenUml"),
-        [typeof(RgbaColor)] = (nameof(RgbaColor), "Diagramma.Rendering"),
     };
 
     /// <summary>A type of the library as the program writes it, and the namespace it then needs.</summary>

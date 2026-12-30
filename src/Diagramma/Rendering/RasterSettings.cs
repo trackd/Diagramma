@@ -15,14 +15,18 @@ internal readonly record struct RasterSettings {
             Scale = options.Scale,
             LineWidth = options.LineWidth,
             Labels = options.Labels,
-            Foreground = options.Foreground,
+            Foreground = options.Foreground is { IsOpaque: true, Rgb: var ink } ? ink : int.MinValue,
             Background = Color(options.Background),
             Matte = Color(options.Matte),
         };
     }
 
-    /// <summary>-1 is no color in here only: a host's own negative one stays out of range.</summary>
-    private static int Color(int? host) => host is { } color ? color < 0 ? int.MinValue : color : -1;
+    /// <summary>-1 is no color in here only: a host's own negative one stays out of range, and so does a half transparent one.</summary>
+    private static int Color(RgbaColor? host) => host switch {
+        null or { Rgb: >= 0 and <= 0xffffff, Alpha: 0 } => -1,
+        { Rgb: >= 0, IsOpaque: true } color => color.Rgb,
+        _ => int.MinValue,
+    };
 
     public RasterMode Mode { get; init; } = RasterMode.HighResolution;
     public int CellWidth { get; init; } = 10;

@@ -29,10 +29,10 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | **block** | 7 of 9 | |
 | | 2 | A builder writes a label as text: Raw has those with tags, icons and formulas. |
 | | 2 | MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles. |
-| **c4** | 8 of 12 | |
+| **c4** | 10 of 14 | |
 | | 2 | A builder writes a label as text: Raw has those with tags, icons and formulas. |
 | | 2 | The builder's styles have only colours: Raw has the other parts. |
-| **class** | 12 of 16 | |
+| **class** | 14 of 18 | |
 | | 4 | ClassRelationKind has not every arrow, such as a dashed line or one with two ends: Raw has those. |
 | | 2 | Note needs a class and plain text: Raw has the other notes. |
 | | 2 | The builder has no namespaces in others, and a dot in a name stands for that: Raw has them. |
@@ -47,7 +47,7 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | **eventmodeling** | 6 of 7 | |
 | | 1 | The arrow from 05 to 05: a step can only come from an earlier one. |
 | | 1 | The builder has no call for entity, note and gwt, which Mermaid does not draw: Raw has them. |
-| **flowchart** | 15 of 24 | |
+| **flowchart** | 17 of 26 | |
 | | 7 | An edge has no place for some of linkStyle: Raw has it, with the numbers that the edges have here. |
 | | 3 | Edge has no id: Raw has the edges with one. |
 | | 3 | MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles. |
@@ -87,7 +87,7 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | | 2 | MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles. |
 | **sankey** | 4 of 7 | |
 | | 3 | MermaidSettings has no place for some settings (sankey): Raw has them. |
-| **sequence** | 14 of 22 | |
+| **sequence** | 16 of 24 | |
 | | 6 | Messages and notes have no line wrapping (wrap:, nowrap:) in the builder: Raw has them. |
 | | 3 | MermaidSettings has no place for some settings (sequence): Raw has them. |
 | | 2 | A builder writes a label as text: Raw has those with tags, icons and formulas. |
@@ -106,7 +106,7 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | **treeview** | 5 of 5 | |
 | **usecase** | 3 of 5 | |
 | | 2 | MermaidStyle has only fill, stroke, colour, width, dashes and bold: Raw has the other styles. |
-| **venn** | 3 of 8 | |
+| **venn** | 5 of 10 | |
 | | 3 | A set has only fill, stroke, colour and width in the builder, and a union only fill and colour: Raw has the other styles. |
 | | 2 | The builder has each set and union once, and gives a set a size above zero: Raw has the others. |
 | **wardley** | 3 of 9 | |
@@ -119,4 +119,4 @@ script), and tags, icons and formulas in labels (a builder's text is never synta
 | | 2 | A value has no label of its own in the builder: Raw has the series from the first one with labels on. |
 | | 2 | The labels of the values in the first series. |
 | | 1 | MermaidSettings has no place for some settings (themeVariables): Raw has them. |
-| **zenuml** | 5 of 5 | |
+| **zenuml** | 7 of 7 | |

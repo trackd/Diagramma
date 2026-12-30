@@ -78,11 +78,6 @@ internal sealed class CSharpSequence(SourceModel model, CSharpCode code) : CShar
         Code.Close(fill);
     }
 
-    private string Ink(int rgb, byte alpha) {
-        Code.Using<RgbaColor>();
-        return alpha == 255 ? $"new {CSharpNames.Ink}({CSharpText.Color(rgb)})" : $"new {CSharpNames.Ink}({CSharpText.Color(rgb)}, {alpha})";
-    }
-
     private void Participant(Element element, SequenceParticipant participant) {
         string label = element.Label == element.Id ? "" : Text(element.Label);
         if (!_said.Contains(participant.Node.Line))

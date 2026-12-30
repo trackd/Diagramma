@@ -38,14 +38,17 @@ public sealed record RasterOptions {
     public float LineWidth { get; init; } = 1.25f;
     /// <summary>Label treatment.</summary>
     public RasterLabels Labels { get; init; }
-    /// <summary>RGB used for default ink and baked label text (the cell raster's "inherit foreground").</summary>
-    public int Foreground { get; init; } = 0xd4d4d4;
-    /// <summary>Opaque RGB background, or null for a transparent one.</summary>
-    public int? Background { get; init; }
+    /// <summary>The opaque color for default ink and baked label text (the cell raster's "inherit foreground").</summary>
+    public RgbaColor Foreground { get; init; } = 0xd4d4d4;
     /// <summary>
-    /// The RGB a transparent image will sit on (a terminal's background), or null when unknown. It is never painted: formats
+    /// The opaque color behind the drawing, as <c>0xFFFFFF</c>. Null and <see cref="RgbaColor.Transparent"/> leave it transparent, and nothing
+    /// between is allowed.
+    /// </summary>
+    public RgbaColor? Background { get; init; }
+    /// <summary>
+    /// The opaque color a transparent image will sit on (a terminal's background), or null when unknown. It is never painted: formats
     /// whose pixels are only transparent or opaque (sixel, indexed PNG) blend soft edges onto it instead of cutting them off.
     /// Ignored when <see cref="Background"/> is set.
     /// </summary>
-    public int? Matte { get; init; }
+    public RgbaColor? Matte { get; init; }
 }

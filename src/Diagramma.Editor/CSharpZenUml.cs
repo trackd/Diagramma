@@ -72,11 +72,6 @@ internal sealed class CSharpZenUml(SourceModel model, CSharpCode code) : CSharpD
         }
     }
 
-    private string Ink(int rgb, byte alpha) {
-        Code.Using<Rendering.RgbaColor>();
-        return $"new {CSharpNames.Ink}({CSharpText.Color(rgb)}{(alpha == 255 ? "" : string.Create(CultureInfo.InvariantCulture, $", {alpha}"))})";
-    }
-
     /// <summary>A label as it is read. The builder's text is never markdown.</summary>
     private string Shown(string text) {
         if (text is ['`', .. var markdown, '`']) {

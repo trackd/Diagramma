@@ -64,7 +64,7 @@ public sealed class SvgEncoderTests {
                 Assert.Equal($"0 0 {width} {height}", (string?)root.Attribute("viewBox"));
                 Assert.Equal(scene.Labels.Length, root.Descendants(Svg + "text").Count() + scene.Labels.ToArray().Count(label => label.Text.Length == 0));
                 XElement? background = root.Elements(Svg + "rect").FirstOrDefault();
-                if (options.Background >= 0)
+                if (options.Background is not null)
                     Assert.Equal("#1e1e1e", (string?)background?.Attribute("fill"));
             }
             count++;

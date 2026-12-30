@@ -229,8 +229,8 @@ public sealed class VennPartBuilder : MermaidBuilder {
 
     /// <summary>Adds a text in this part.</summary>
     /// <param name="text">The text, which may repeat.</param>
-    /// <param name="color">Its colour, <c>0xRRGGBB</c>; the theme's when left out.</param>
-    public VennPartBuilder Text(string text, int? color = null) {
+    /// <param name="color">Its colour, such as <c>0xE8F5E9</c>; the theme's when left out.</param>
+    public VennPartBuilder Text(string text, RgbaColor? color = null) {
         ArgumentNullException.ThrowIfNull(text);
         MermaidStyle style = new() { Text = color };
         SourceText output = Source.Containers.Line(Container);

@@ -38,6 +38,7 @@ public partial class ZenUmlBuilder : MermaidBuilder {
             throw new ArgumentOutOfRangeException(nameof(kind));
         if (stereotype is not null && (stereotype.AsSpan().ContainsAny("<>\r\n") || string.IsNullOrWhiteSpace(stereotype)))
             throw new ArgumentException("A stereotype is one line without < and >.", nameof(stereotype));
+        RgbaColor.ThrowIfNone(fill ?? default, nameof(fill));
         _ = Source.Names.Declare(name);
         SourceText output = Source.Containers.Line(Container);
         if (kind != ZenUmlParticipantKind.Participant) {
@@ -104,6 +105,7 @@ public partial class ZenUmlBuilder : MermaidBuilder {
         ArgumentNullException.ThrowIfNull(title);
         if (Container != 0)
             throw new InvalidOperationException("A group cannot stand in another group.");
+        RgbaColor.ThrowIfNone(fill ?? default, nameof(fill));
         int group = Source.Containers.Add(0, title, needsContent: true);
         SourceText output = Source.Elements;
         output.Write("group ");
@@ -273,7 +275,7 @@ public partial class ZenUmlBuilder : MermaidBuilder {
         if (fill is not { } color)
             return;
         output.Write(' ');
-        MermaidStyle.WriteColor(output, color.Rgb);
+        MermaidStyle.WriteColor(output, color);
     }
 
     private static string Annotator(ZenUmlParticipantKind kind) => kind switch {

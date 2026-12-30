@@ -80,7 +80,7 @@ public partial class SequenceBuilder {
     /// <summary>Opens a coloured background that lasts until it is disposed.</summary>
     /// <param name="fill">The colour.</param>
     public MermaidScope OpenRect(RgbaColor fill) {
-        CheckColor(fill);
+        RgbaColor.ThrowIfNone(fill, nameof(fill));
         Source.Steps.Write("rect ");
         WriteColor(Source.Steps, fill);
         Source.Steps.Write('\n');

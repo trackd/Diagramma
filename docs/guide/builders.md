@@ -533,6 +533,8 @@ You can add more after a call and write the diagram again.
 
 - `MermaidSettings` sets the theme, the font and the shape of lines. Every start method takes one, for example
   `MermaidDiagram.Flowchart(settings: settings)`.
+- `Style` colours elements: `.Style(new MermaidStyle { Fill = 0xE8F5E9 }, "api")`. A number is an opaque colour. For a half transparent one,
+  give the opacity from 0 to 255 too: `Fill = new(0xE8F5E9, 128)`. The background of a box in a sequence diagram is given the same way.
 - `Link` puts a link on something, in flowcharts and in class, state, Gantt and sequence diagrams. Web, mail and relative
   addresses are kept. Any other becomes `about:blank`.
 - `Raw` adds a line of Mermaid as you wrote it, for what a builder doesn't have. Don't pass text from other people to it.

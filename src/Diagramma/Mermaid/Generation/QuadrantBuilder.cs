@@ -37,7 +37,7 @@ public sealed class QuadrantBuilder : MermaidBuilder {
     /// <param name="x">Where it is from left to right: 0 to 1.</param>
     /// <param name="y">Where it is from the bottom to the top: 0 to 1.</param>
     /// <param name="radius">Its radius in pixels; the theme's when left out.</param>
-    /// <param name="style">Its <see cref="MermaidStyle.Fill"/>, <see cref="MermaidStyle.Stroke"/> and <see cref="MermaidStyle.StrokeWidth"/>. An outline shows only with a width.</param>
+    /// <param name="style">Its <see cref="MermaidStyle.Fill"/>, <see cref="MermaidStyle.Stroke"/> and <see cref="MermaidStyle.StrokeWidth"/>. An outline shows only with a width. The colours are opaque.</param>
     public QuadrantBuilder Point(string label, double x, double y, int? radius = null, MermaidStyle style = default) {
         ArgumentNullException.ThrowIfNull(label);
         SourceWriter.CheckShare(x, label);
@@ -45,6 +45,7 @@ public sealed class QuadrantBuilder : MermaidBuilder {
         if (radius < 0)
             throw new ArgumentOutOfRangeException(nameof(radius), radius, "A radius is zero or more.");
         style.ThrowIfOther("A point of a quadrant chart", hasText: false);
+        style.ThrowIfTranslucent("A point of a quadrant chart");
         SourceText output = Source.Elements;
         SourceWriter.Quoted(output, label, isMarkdown: false, TextPlace.Quadrant);
         output.Write(": [");

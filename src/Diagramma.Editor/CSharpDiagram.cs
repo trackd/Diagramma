@@ -422,8 +422,8 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
             if (declaration.IsImportant && !partly)
                 return false;
             switch (declaration.Property) {
-                case "fill" or "stroke" or "color" when TryColor(value, out int rgb, out byte alpha) && alpha == 255:
-                    string color = CSharpText.Color(rgb);
+                case "fill" or "stroke" or "color" when TryColor(value, out int rgb, out byte alpha):
+                    string color = Ink(rgb, alpha);
                     (fill, stroke, text) = declaration.Property switch { "fill" => (color, stroke, text), "stroke" => (fill, color, text), _ => (fill, stroke, color) };
                     break;
                 case "stroke-width" when int.TryParse(value.EndsWith("px") ? value[..^2] : value, NumberStyles.None, CultureInfo.InvariantCulture, out int pixels) && pixels is > 0 and < 1000:
@@ -456,10 +456,21 @@ internal abstract partial class CSharpDiagram(SourceModel model, CSharpCode code
         static string Part(string name, string value) => value.Length == 0 ? "" : $", {name} = {value}";
     }
 
-    /// <summary>A colour as <c>#rgb</c>, by its name or as <c>rgb(…)</c>.</summary>
+    /// <summary>A colour as the builders take it: its number, with the opacity where it lets something through.</summary>
+    protected static string Ink(int rgb, byte alpha) => alpha == 255 ? CSharpText.Color(rgb) : string.Create(CultureInfo.InvariantCulture, $"new({CSharpText.Color(rgb)}, {alpha})");
+
+    /// <summary>A colour as <c>#rgb</c> or <c>#rgba</c>, by its name or as <c>rgb(…)</c>.</summary>
     protected static bool TryColor(ReadOnlySpan<char> text, out int rgb, out byte alpha) {
         (rgb, alpha) = (0, 255);
         if (text.StartsWith("#")) {
+            if (text.Length is 5 or 9) { // the opacity last
+                int digits = text.Length == 5 ? 4 : 7;
+                if (!byte.TryParse(text[digits..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out alpha))
+                    return false;
+                if (text.Length == 5)
+                    alpha *= 17;
+                text = text[..digits];
+            }
             bool isHex = Diagramma.Text.TextColor.TryParse(text, out Diagramma.Text.TextColor hex);
             rgb = hex.Rgb;
             return isHex;

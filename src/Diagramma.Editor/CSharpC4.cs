@@ -195,8 +195,8 @@ internal sealed class CSharpC4(SourceModel model, CSharpCode code) : CSharpDiagr
                 if (pixels != 0)
                     rest.Add(string.Create(CultureInfo.InvariantCulture, $"{(slot == "offsetX" ? CSharpNames.MoveXArgument : CSharpNames.MoveYArgument)}: {pixels}"));
             }
-            else if (slot is "bgColor" or "fontColor" or "borderColor" or "textColor" or "lineColor" && TryColor(argument.Value.Trim(), out int rgb, out byte alpha) && alpha == 255) {
-                string color = CSharpText.Color(rgb);
+            else if (slot is "bgColor" or "fontColor" or "borderColor" or "textColor" or "lineColor" && TryColor(argument.Value.Trim(), out int rgb, out byte alpha)) {
+                string color = Ink(rgb, alpha);
                 if (slot == "bgColor")
                     fill = color;
                 else if (slot is "fontColor" or "textColor")

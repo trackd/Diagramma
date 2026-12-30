@@ -85,7 +85,7 @@ public partial class SequenceBuilder : MermaidBuilder {
             throw new InvalidOperationException("A box cannot stand in another box.");
         int trait = 0;
         if (fill is { } given) {
-            CheckColor(given);
+            RgbaColor.ThrowIfNone(given, nameof(fill));
             trait = (given.Rgb << 8 | given.Alpha) ^ int.MinValue;
         }
         SourceContainers boxes = Source.Containers;
@@ -369,11 +369,6 @@ public partial class SequenceBuilder : MermaidBuilder {
 
     private static void CheckKind(SequenceParticipantKind kind) =>
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)SequenceParticipantKind.Queue, nameof(kind));
-
-    private static void CheckColor(RgbaColor color) {
-        ArgumentOutOfRangeException.ThrowIfNegative(color.Rgb, nameof(color));
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(color.Rgb, 0xffffff, nameof(color));
-    }
 
     private static void Check(in SequenceArrow arrow) {
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)arrow.Head, (int)SequenceArrowHead.StickBottom, nameof(arrow));
