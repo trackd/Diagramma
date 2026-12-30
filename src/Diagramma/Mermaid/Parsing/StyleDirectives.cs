@@ -205,6 +205,9 @@ internal static class StyleDirectives {
             return last;
         }
 
+        /// <summary>Whether no statement has given a style or a class.</summary>
+        internal bool IsEmpty => _definitions.Count == 0 && _classes.Count == 0 && _direct.Count == 0;
+
         /// <summary>What every node starts from: the class <c>default</c>, and in a flowchart one named <c>node</c> over it (diagram-flowchart render/prepare.ts NODE_CLASSES).</summary>
         private SceneStyle Common() {
             SceneStyle style = _definitions.GetValueOrDefault("default");
@@ -232,6 +235,8 @@ internal static class StyleDirectives {
 
         /// <summary>Resolves classes and direct style. Disable assignments when the supplied classes already include them in declaration order.</summary>
         internal SceneStyle Resolve(string id, List<string>? inline = null, bool includeAssignments = true, bool includeDefault = true, bool includeDirect = true) {
+            if (IsEmpty)
+                return default;
             SceneStyle style = includeDefault ? Common() : default;
             if (inline is not null) {
                 foreach (string name in inline)

@@ -127,6 +127,9 @@ internal ref partial struct FlowchartSyntaxParser {
                 }
             }
 
+            // Most characters are part of a name or a label and change nothing here.
+            if (char.IsAsciiLetterOrDigit(character) || character == ' ')
+                continue;
             if (!quoted && depth == 0 && index < source.Length) {
                 if (character is '-' or '=' or '|' && !Titled(source[start..index]) && EdgeText(index) is var after and > 0) {
                     index = after - 1;

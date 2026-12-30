@@ -30,6 +30,8 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     private readonly List<int> _drawnEdgeOfSource = [];
     /// <summary>The box of each row of the document, -1 for one without.</summary>
     private int[] _boxOf = [];
+    /// <summary>The last shape of a box with no style of its own, with the style and font of all such boxes of it.</summary>
+    private (ShapeKind Shape, SceneStyle Style, LabelFont Font)? _plain;
     private FlowDirection _direction = FlowDirection.Down;
     private SourceSpan _directionSpan;
     private float? _wrappingWidth, _minimumNodeWidth, _flowchartPadding;
@@ -53,7 +55,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     /// <summary>The theme's geometry tokens: the classic family's without a theme.</summary>
     private ThemeTokens Tokens => _options.Theme?.Tokens ?? ThemeTokens.Classic;
     /// <summary>Whether the document is Agentflow, the flowchart dialect this path also draws.</summary>
-    private bool IsAgentflow => _agentflowSettings is not null;
+    private bool IsAgentflow { get; }
     /// <summary>Labels in the theme's <c>fontSize</c> (16 px in the classic family, 14 in redux), or agentflow's own.</summary>
     private LabelFont TextFont => _agentflowSettings?.LabelFont ?? (Tokens.FontSize == 16 ? _options.Font : _options.Font with { Size = MathF.Max(1, _options.Font.Size * Tokens.FontSize / 16) });
     /// <summary>A node padding token, over the diagram's <c>padding</c> (Mermaid 13's <c>flowchart.padding</c>, 15 by default).</summary>
@@ -104,7 +106,8 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         _subgraphTitleMargin = FlowchartConfiguration.SubgraphTitleMargin(document, agentflow);
         _groupTitlePlace = FlowchartConfiguration.GroupTitlePosition(document, agentflow);
         _inheritDirection = FlowchartConfiguration.InheritDirection(document);
-        if (FlowchartDialect.IsAgentflow(document)) {
+        IsAgentflow = agentflow;
+        if (agentflow) {
             _agentflowLabels = new(document);
             _agentflowSettings = AgentflowConfiguration.Agentflow(document, options);
             _options = _agentflowSettings.Value.Options;
@@ -631,6 +634,78 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         return new("e:", Suffix: SvgAstIds.Escape(Id(data.From), SvgAstScheme.Reserved) + ">" + SvgAstIds.Escape(Id(data.To), SvgAstScheme.Reserved));
     }
 
+    /// <summary>What a box is drawn in: <paramref name="style"/>, the author's, over the theme's.</summary>
+    private SceneStyle BoxStyle(int row, ShapeKind shape, SceneStyle style, bool cluster, bool collapsed, bool hasInk, out int? cardRule) {
+        ref FlowchartNodeData data = ref Data<FlowchartNodeData>(row);
+        // A filled circle and a fork bar are one symbol, in its stroke; an authored fill does not reach them (diagram-flowchart
+        // render/render.ts, shared/src/shapes/extended.ts filledCircle and fork).
+        if (PixelShapes.IsBrace(shape) || _options.Theme is not null && shape is ShapeKind.InitialState or ShapeKind.ForkState or ShapeKind.JoinState)
+            style = style with { Fill = default };
+        if (!cluster && style.Color.IsDefault && PixelChart.Ground(style.Fill, _options.Theme?.Background ?? 0xffffff, out int ground) && hasInk)
+            // theme.ink(fill) (core/src/theme/theme.ts): the node text where it meets AA on the fill, else black or white.
+            style = style with { Color = TextColor.Of(_options.Theme is { } inkTheme ? PixelChart.ReadableOn(inkTheme.NodeText, ground) : PixelChart.Contrast(ground)) };
+        if (cluster && _options.Theme is { } modern && (_agentflowSettings is null || !style.Fill.IsDefault))
+            style = PixelClusters.TitleInk(style, modern);
+        SceneStyle baseStyle = _options.Theme?.Style(shape) ?? default;
+        // The solid symbols, the filled and stop circles and the fork bar, are inked as a node's outline, in the indigo themes as
+        // the lines (diagram-flowchart theme/table.ts), or in an authored flowchartSymbolColor, under a slot or a style
+        // (render/render.ts themeOwn, D909). The stop circle's disc is filled as a node.
+        if (_options.Theme is { } inked && !cluster && shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState) {
+            SceneStyle node = inked.Style(ShapeKind.Rectangle);
+            baseStyle = baseStyle with {
+                Fill = shape == ShapeKind.FinalState ? node.Fill : default,
+                Stroke = inked.FlowchartSymbol is int symbol ? TextColor.Of(symbol) : inked.Tokens.Family == ThemeFamily.Indigo ? TextColor.Of(inked.Line) : node.Stroke,
+            };
+        }
+        bool slotted = false;
+        // A collapsed subgraph is a card in its own slot (diagram-flowchart render/render.ts shapeAttrsOf).
+        if ((cluster || collapsed) && PaletteSlots && _agentflowSettings is null && _options.Theme is { } theme) {
+            TextColor own = baseStyle.Fill;
+            baseStyle = theme.ClusterSlot(PaletteSlot(row), baseStyle, out slotted);
+            // A dark theme's slots have no fill of their own: the card keeps mainBkg.
+            if (collapsed && theme.IsDark == true)
+                baseStyle = baseStyle with { Fill = own };
+        }
+        // The gradient is every other outline's but a solid symbol's in its own color (flowchartSymbolColor, which the indigo themes set).
+        if (_options.Theme is { Gradient: not null } outlined && _agentflowSettings is null && !slotted
+            && !((outlined.FlowchartSymbol is not null || outlined.Tokens.Family == ThemeFamily.Indigo)
+                && shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState))
+            baseStyle = baseStyle with { Stroke = TextColor.GradientOutline };
+        if (_agentflowSettings is not null)
+            baseStyle = baseStyle with { StrokeWidth = (byte)Tokens.StrokeWidth };
+        if (cluster && _agentflowSettings is not null) {
+            // Expanded Agentflow frames are unfilled until a palette or author style supplies a fill.
+            baseStyle = (_options.Theme?.Style(ShapeKind.RoundedRectangle) ?? default) with {
+                Fill = default,
+                Color = _options.Theme is { } frameTheme ? TextColor.Of(frameTheme.Title) : default,
+                StrokeWidth = 1,
+            };
+        }
+        if (_agentflowSettings is { Borders.Count: > 0 } palette) {
+            int slot = cluster || collapsed
+                ? (7 + data.AgentflowPaletteOrder % Math.Max(1, palette.Borders.Count - 7)) % palette.Borders.Count
+                : data.AgentflowConnector ? 5 : data.AgentflowRefdoc ? 4 : data.Shape switch {
+                    FlowchartNodeShape.Subroutine => 0,
+                    FlowchartNodeShape.Rhombus => 2,
+                    FlowchartNodeShape.LeanRight => 3,
+                    FlowchartNodeShape.Hexagon => 6,
+                    _ => 1,
+                };
+            baseStyle = baseStyle with { Stroke = TextColor.Of(palette.Borders[slot % palette.Borders.Count]) };
+            if (palette.Fills.Count > 0)
+                baseStyle = baseStyle with { Fill = TextColor.Of(palette.Fills[slot % palette.Fills.Count]) };
+        }
+        // A flowchart card's rule and dots are in its slot's border, else clusterBorder, whatever its own style (render/render.ts
+        // lineAttrsOf); an agentflow card's rule in flowContainerStroke, else secondaryBorderColor (diagram-agentflow render/paint.ts).
+        cardRule = !collapsed ? null
+            : _agentflowSettings is { } flow ? flow.ContainerStroke ?? _options.Theme?.SecondaryBorder ?? _options.Theme?.ClusterStroke
+            : slotted ? baseStyle.Stroke.Rgb : _options.Theme?.ClusterStroke;
+        style = baseStyle.Merge(style);
+        if (shape == PixelShapes.Anchor || PixelShapes.IsBrace(shape))
+            style = style with { Fill = default };
+        return style;
+    }
+
     private bool AddBox(int row, List<string>? classes) {
         ref FlowchartNodeData data = ref Data<FlowchartNodeData>(row);
         if (classes is { } assigned && assigned.Count > _options.MaxStyleEntries)
@@ -720,74 +795,19 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
             (label, richLines) = (string.Empty, null);
         if (assetNode)
             shape = ShapeKind.Rectangle;
-        // A filled circle and a fork bar are one symbol, in its stroke; an authored fill does not reach them (diagram-flowchart
-        // render/render.ts, shared/src/shapes/extended.ts filledCircle and fork).
-        if (PixelShapes.IsBrace(shape) || _options.Theme is not null && shape is ShapeKind.InitialState or ShapeKind.ForkState or ShapeKind.JoinState)
-            style = style with { Fill = default };
-        if (!cluster && style.Color.IsDefault && PixelChart.Ground(style.Fill, _options.Theme?.Background ?? 0xffffff, out int ground) && (!assetNode || asset.Form != IconForm.None))
-            // theme.ink(fill) (core/src/theme/theme.ts): the node text where it meets AA on the fill, else black or white.
-            style = style with { Color = TextColor.Of(_options.Theme is { } inkTheme ? PixelChart.ReadableOn(inkTheme.NodeText, ground) : PixelChart.Contrast(ground)) };
-        if (cluster && _options.Theme is { } modern && (_agentflowSettings is null || !style.Fill.IsDefault))
-            style = PixelClusters.TitleInk(style, modern);
-        SceneStyle baseStyle = _options.Theme?.Style(shape) ?? default;
-        // The solid symbols, the filled and stop circles and the fork bar, are inked as a node's outline, in the indigo themes as
-        // the lines (diagram-flowchart theme/table.ts), or in an authored flowchartSymbolColor, under a slot or a style
-        // (render/render.ts themeOwn, D909). The stop circle's disc is filled as a node.
-        if (_options.Theme is { } inked && !cluster && shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState) {
-            SceneStyle node = inked.Style(ShapeKind.Rectangle);
-            baseStyle = baseStyle with {
-                Fill = shape == ShapeKind.FinalState ? node.Fill : default,
-                Stroke = inked.FlowchartSymbol is int symbol ? TextColor.Of(symbol) : inked.Tokens.Family == ThemeFamily.Indigo ? TextColor.Of(inked.Line) : node.Stroke,
-            };
+        // Boxes without a style of their own share one for each shape, and most are of the shape before.
+        bool plain = !cluster && !collapsed && !embedded && !assetNode && _agentflowSettings is null && styles.IsEmpty && classes is null;
+        int? cardRule = null;
+        if (!plain || _plain is not { } last || last.Shape != shape) {
+            style = BoxStyle(row, shape, style, cluster, collapsed, !assetNode || asset.Form != IconForm.None, out cardRule);
+            LabelFont own = style.Font(TextFont, _options.Font.Size / 16);
+            last = (shape, style, own);
+            if (plain)
+                _plain = last;
         }
-        bool slotted = false;
-        // A collapsed subgraph is a card in its own slot (diagram-flowchart render/render.ts shapeAttrsOf).
-        if ((cluster || collapsed) && PaletteSlots && _agentflowSettings is null && _options.Theme is { } theme) {
-            TextColor own = baseStyle.Fill;
-            baseStyle = theme.ClusterSlot(PaletteSlot(row), baseStyle, out slotted);
-            // A dark theme's slots have no fill of their own: the card keeps mainBkg.
-            if (collapsed && theme.IsDark == true)
-                baseStyle = baseStyle with { Fill = own };
-        }
-        // The gradient is every other outline's but a solid symbol's in its own color (flowchartSymbolColor, which the indigo themes set).
-        if (_options.Theme is { Gradient: not null } outlined && _agentflowSettings is null && !slotted
-            && !((outlined.FlowchartSymbol is not null || outlined.Tokens.Family == ThemeFamily.Indigo)
-                && shape is ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState))
-            baseStyle = baseStyle with { Stroke = TextColor.GradientOutline };
-        if (_agentflowSettings is not null)
-            baseStyle = baseStyle with { StrokeWidth = (byte)Tokens.StrokeWidth };
-        if (cluster && _agentflowSettings is not null) {
-            // Expanded Agentflow frames are unfilled until a palette or author style supplies a fill.
-            baseStyle = (_options.Theme?.Style(ShapeKind.RoundedRectangle) ?? default) with {
-                Fill = default,
-                Color = _options.Theme is { } frameTheme ? TextColor.Of(frameTheme.Title) : default,
-                StrokeWidth = 1,
-            };
-        }
-        if (_agentflowSettings is { Borders.Count: > 0 } palette) {
-            int slot = cluster || collapsed
-                ? (7 + data.AgentflowPaletteOrder % Math.Max(1, palette.Borders.Count - 7)) % palette.Borders.Count
-                : data.AgentflowConnector ? 5 : data.AgentflowRefdoc ? 4 : data.Shape switch {
-                    FlowchartNodeShape.Subroutine => 0,
-                    FlowchartNodeShape.Rhombus => 2,
-                    FlowchartNodeShape.LeanRight => 3,
-                    FlowchartNodeShape.Hexagon => 6,
-                    _ => 1,
-                };
-            baseStyle = baseStyle with { Stroke = TextColor.Of(palette.Borders[slot % palette.Borders.Count]) };
-            if (palette.Fills.Count > 0)
-                baseStyle = baseStyle with { Fill = TextColor.Of(palette.Fills[slot % palette.Fills.Count]) };
-        }
-        // A flowchart card's rule and dots are in its slot's border, else clusterBorder, whatever its own style (render/render.ts
-        // lineAttrsOf); an agentflow card's rule in flowContainerStroke, else secondaryBorderColor (diagram-agentflow render/paint.ts).
-        int? cardRule = !collapsed ? null
-            : _agentflowSettings is { } flow ? flow.ContainerStroke ?? _options.Theme?.SecondaryBorder ?? _options.Theme?.ClusterStroke
-            : slotted ? baseStyle.Stroke.Rgb : _options.Theme?.ClusterStroke;
-        style = baseStyle.Merge(style);
-        if (shape == PixelShapes.Anchor || PixelShapes.IsBrace(shape))
-            style = style with { Fill = default };
+        style = last.Style;
+        LabelFont font = last.Font;
         bool bold = ((style.Decoration ?? LabelDecoration.None) & LabelDecoration.Bold) != 0;
-        LabelFont font = style.Font(TextFont, _options.Font.Size / 16);
         float referenceWrap = _wrappingWidth == 0 ? 200 : _wrappingWidth ?? 120;
         float wrap = cluster || (markdown && _markdownUnwrapped) ? float.PositiveInfinity : _options.HasWrapWidth ? MathF.Min(_options.WrapWidth, referenceWrap) : referenceWrap;
         // A symbol's label is not drawn, but hosts still find it in the node's part.
@@ -1010,8 +1030,8 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
             return Fail(data.Operator, DiagnosticCode.TooManyEdges, Cap.Edges(_options.MaxEdges, "links", host: true));
         PixelText? text = null;
         string label = string.Empty;
-        LabelFont font = LinkFont(ref data, out bool bold);
         if ((data.LabelForm & FlowchartLabelFlags.Present) != 0) {
+            LabelFont font = LinkFont(ref data, out bool bold);
             label = FlowchartLowering.DecodeLabel(_document, data.Label, data.LabelForm, markdownOverride: _markdownAlwaysOn ? true : null).Replace('\t', ' ');
             if (!ValidateLabel(label, data.Label))
                 return false;
@@ -1264,8 +1284,8 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         }
         var obstacles = new PixelLabelObstacles.LabelGrid(labels.Obstacles);
         for (int e = 0; e < _lines.Count; e++) {
-            LayeredGraph.Edge edge = Graph.Edges[e];
-            if (Graph.Edges[e].Skipped) {
+            ref readonly LayeredGraph.Edge edge = ref Graph.Edges[e];
+            if (edge.Skipped) {
                 if (keep)
                     Drawn.Add(([], []));
                 continue;
