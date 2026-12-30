@@ -520,6 +520,8 @@ public sealed partial class PixelScene {
     private PixelSceneBuilder? _partMarks;
     // The points along a chain being marked, kept for the next.
     private Vector2[] _markedLine = [];
+    // Each part's bounds, worked out together when first asked for: a host asks for them part by part.
+    private (Vector2 Min, Vector2 Max)[]? _partBounds;
     internal ReadOnlySpan<SceneArea> PartAreas => _areas.AsSpan(0, _areaCount);
 
     /// <summary>
@@ -532,7 +534,7 @@ public sealed partial class PixelScene {
             builder.ReleaseParts();
             return;
         }
-        (_parts, _areaCount) = ([.. builder.SceneParts], builder.SceneAreas.Count);
+        (_parts, _areaCount, _partBounds) = ([.. builder.SceneParts], builder.SceneAreas.Count, null);
         _areas = builder.SceneAreas.LendExact(out _pooledAreas);
         foreach ((int area, int first, int count) in builder.CurveAreas.Settle()) {
             SceneArea line = _areas[area];
@@ -639,12 +641,20 @@ public sealed partial class PixelScene {
     /// <summary>The corners of all the places a part is at, as for a tooltip beside it or for scrolling it into view.</summary>
     public (Vector2 Min, Vector2 Max) PartBounds(int part) {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)part, (uint)_parts.Length, nameof(part));
-        Vector2 min = new(float.PositiveInfinity), max = new(float.NegativeInfinity);
-        foreach (ref readonly SceneArea area in PartAreas) {
-            if (area.Part == part)
-                (min, max) = (Vector2.Min(min, area.Min), Vector2.Max(max, area.Max));
-        }
+        (Vector2 min, Vector2 max) = (_partBounds ??= AllBounds())[part];
         return min.X <= max.X ? (min, max) : default;
+    }
+
+    private (Vector2 Min, Vector2 Max)[] AllBounds() {
+        var bounds = new (Vector2 Min, Vector2 Max)[_parts.Length];
+        Array.Fill(bounds, (new(float.PositiveInfinity), new(float.NegativeInfinity)));
+        foreach (ref readonly SceneArea area in PartAreas) {
+            if ((uint)area.Part >= (uint)bounds.Length)
+                continue;
+            ref (Vector2 Min, Vector2 Max) part = ref bounds[area.Part];
+            part = (Vector2.Min(part.Min, area.Min), Vector2.Max(part.Max, area.Max));
+        }
+        return bounds;
     }
 
     /// <summary>
