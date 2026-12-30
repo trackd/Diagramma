@@ -99,7 +99,12 @@ use are in `src/Diagramma.Editor/CSharpNames.cs`. `CSharpTests` compiles and run
 
 The names that `complete` offers come from the parsers, the shape and icon tables and Mermaid's config schema, through `MermaidNames` in the library; `Completer.cs` only
 knows where each may stand. `{op: 'renameId', index, id}` gives the id at the place `index` another name wherever it is used: `IdEdit.cs` finds the uses by their letters, outside texts and
-comments, and takes the new source only when it reads as the same diagram.
+comments, and takes the new source only when it reads as the same diagram. The word lists beside the
+parsers (`IDiagramParser.Values`, `Properties`) stand by hand; `MermaidNamesTests` asks each parser for every word, and for the words that would be missing.
+
+In the page, `element/suggest.mjs` shows the list and `element/new-id.mjs` the field of F2. The focus stays in the code (`aria-activedescendant`), and `complete` is asked with the least
+urgency, so a drawing goes first. VS Code asks by itself after a letter and `: - . > "`, never after a blank or a brace: Enter there means a new line, and VS Code would take the first
+suggestion.
 
 Labels in a model are as they are read, with line breaks for `<br>`; those in an edit are taken literally, and a line break becomes a `<br/>`.
 Mermaid writes every start and end of a state diagram as `[*]`; in `model`, in the parts of `render` and in edits each has its own id: `[*]start`

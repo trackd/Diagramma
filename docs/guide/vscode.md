@@ -50,6 +50,14 @@ that. Each has a number, such as `MD102`, that stays the same between versions.
 Many have a correction: put the cursor on the underlined text and press Ctrl+. (⌘. on a Mac), or click the light bulb. The menu says what each
 one does, such as **Add 'end'**.
 
+## Suggestions and renaming
+
+VS Code's own list of suggestions knows Mermaid in `.mmd` files and `mermaid` blocks: keywords, arrows, shapes, icons, settings with their values, and the
+ids of the diagram. VS Code doesn't suggest while you type in Markdown unless you turn that on, so press `Ctrl+Space` there, or set
+`"[markdown]": { "editor.quickSuggestions": true }`.
+
+`F2` on an id renames it wherever that diagram uses it, and in no label. A name that would make another diagram of it is refused with the reason.
+
 ## Designer
 
 Press the pencil at the top right of a `.mmd` file, or run **Diagramma: Open in the Designer**. You get the code and the drawing side by side, and

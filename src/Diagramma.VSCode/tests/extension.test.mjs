@@ -49,6 +49,37 @@ it('offers corrections in the menu of a mistake, and makes none by itself', asyn
     assert.deepEqual(await at.actions[0].provideCodeActions(file, open.range, { diagnostics: [] }, {}), []);
 });
 
+it('suggests what may stand there, in a file and in a block of Markdown', async () => {
+    at = await openExtension();
+    const [{ provider, triggers }] = at.completions, asked = async (document, line, character, triggerKind = 0) => {
+        const found = await provider.provideCompletionItems(document, { line, character }, {}, { triggerKind });
+        return found && found.items.map(({ label, insertText, range: { start, end }, command }) => [label.label ?? label, label.description, insertText, start.line, start.character, end.character, !!command]);
+    };
+    // Enter after a blank or a brace is a new line, so nothing comes there by itself.
+    assert.ok(!triggers.includes(' ') && !triggers.includes('{'));
+    const file = at.open('plan.mmd', '---\r\nconfig:\r\n  them\r\n---\r\nflowchart LR\r\n  Shop[Our shop] --> B\r\n  B --> Sh');
+    assert.deepEqual(await asked(file, 6, 10), [['Shop', 'Our shop', 'Shop', 6, 8, 10, false]]);
+    assert.deepEqual((await asked(file, 2, 6))[0], ['theme', 'usually default', 'theme: ', 2, 2, 6, true]);
+    const notes = at.open('notes.md', 'Sh\n> ```mermaid\n> flowchart LR\n>   Shop --> B\n>   B --> Sh\n>   B --> \n> ```\nSh\n');
+    assert.deepEqual(await asked(notes, 4, 12), [['Shop', undefined, 'Shop', 4, 10, 12, false]]);
+    // Outside a diagram, on its fence and in its quote mark there is nothing; without a letter only when asked for.
+    assert.deepEqual([await asked(notes, 0, 2), await asked(notes, 1, 5), await asked(notes, 4, 1), await asked(notes, 7, 2)], [null, null, null, null]);
+    assert.equal(await asked(notes, 5, 10, 1), null);
+    assert.ok((await asked(notes, 5, 10)).length >= 2);
+});
+
+it('renames an id everywhere in its own diagram, and says why it cannot', async () => {
+    at = await openExtension();
+    const [provider] = at.renames, notes = at.open('notes.md', 'Shop\n> ```mermaid\n> flowchart LR\n>   Shop[Shop] --> B\n>   B --> Shop\n> ```\n```mermaid\nflowchart LR\nShop\n```\n');
+    const { range, placeholder } = await provider.prepareRename(notes, { line: 3, character: 6 });
+    assert.deepEqual([placeholder, range.start.line, range.start.character, range.end.character], ['Shop', 3, 4, 8]);
+    const { edits } = await provider.provideRenameEdits(notes, { line: 3, character: 6 }, ' Store ', {});
+    assert.deepEqual(edits.map(({ range: { start, end }, text }) => [start.line, start.character, end.character, text]), [[3, 4, 8, 'Store'], [4, 10, 14, 'Store']]);
+    await assert.rejects(provider.provideRenameEdits(notes, { line: 3, character: 6 }, 'B', {}));
+    await assert.rejects(provider.prepareRename(notes, { line: 0, character: 2 }), /no id/);
+    await assert.rejects(provider.prepareRename(notes, { line: 2, character: 4 }), /no id/);
+});
+
 it('leaves other texts, and texts that nobody can change, alone', async () => {
     at = await openExtension();
     const old = at.open('plan.mmd', 'flowchart LR\n  A[open', { scheme: 'git' }), code = at.open('a.js', '```mermaid\nnothing\n```'), last = at.open('last.mmd', 'flowchart LR\n  A[open');

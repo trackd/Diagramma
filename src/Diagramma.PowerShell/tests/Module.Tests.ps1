@@ -75,6 +75,10 @@ Describe 'The library' {
             'Editor.DiagramEdit.AddConfig'    = 'settings from outside a diagram, for a tool; -Config changes its own'
             'Editor.DiagramEditor.AddSettings' = 'settings that came with a link of Mermaid Live, for a page that opens one'
             'Editor.DiagramEditor.GetFixes'    = 'corrections for the buttons of a page; the guide has MermaidDiagram.GetFixes for a script'
+            'Editor.DiagramEditor.Complete'   = 'suggestions at a cursor, for a program with a text editor'
+            'Editor.DiagramEditor.FindId'     = 'the id at a cursor, for a program with a text editor'
+            'Editor.DiagramEdit.RenameId'     = 'takes a place in the text, which a text editor knows'
+            'Mermaid.MermaidNames'            = 'the words that Mermaid knows, for the suggestions of a text editor'
         }
         $reader = [System.Reflection.PortableExecutable.PEReader]::new([System.IO.File]::OpenRead([Diagramma.PowerShell.Diagram].Assembly.Location))
         $called = [System.Collections.Generic.HashSet[string]]::new()

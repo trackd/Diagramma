@@ -48,12 +48,18 @@ export const markup = `
           <div class="gutter" aria-hidden="true"><div class="gutter-lines"></div></div>
           <div class="paper">
             <div class="ink" aria-hidden="true"><div class="ink-lines"></div></div>
-            <textarea id="source" aria-label="Mermaid source" aria-describedby="source-hint" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+            <textarea id="source" aria-label="Mermaid source" aria-describedby="source-hint" aria-autocomplete="list" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
           </div>
           <div class="code-tip" role="tooltip" hidden></div>
           <div class="code-fixes" role="group" aria-label="Corrections for this line" hidden></div>
+          <div id="suggestions" class="suggestions" role="listbox" aria-label="Suggestions" hidden></div>
+          <form id="new-id" class="new-id" hidden>
+            <label for="new-id-text">New id</label>
+            <input id="new-id-text" type="text" aria-describedby="new-id-hint" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+            <output id="new-id-hint" class="new-id-hint"></output>
+          </form>
         </div>
-        <p id="source-hint" class="hidden-text">Tab indents. Press Escape and then Tab to leave the code. In a line with a mistake, Control and full stop goes to its corrections.</p>
+        <p id="source-hint" class="hidden-text">Tab indents. Press Escape and then Tab to leave the code. In a line with a mistake, Control and full stop goes to its corrections. Suggestions come while typing, or with Control and Space: the down arrow goes to them. F2 gives the id at the caret another name.</p>
         <details id="problems" class="problems" hidden>
           <summary><span id="problem-count"></span></summary>
           <ol id="problem-list"></ol>

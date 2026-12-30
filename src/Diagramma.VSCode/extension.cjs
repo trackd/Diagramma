@@ -111,6 +111,63 @@ const corrections = engine => ({
     },
 });
 
+// ---- Suggestions and names ----
+
+/** The diagram around a place of a document, and the place in its source; nothing on a fence or outside. */
+function diagramAt(document, position) {
+    const diagram = diagramsOf(document).find(diagram => diagram.holds(position.line));
+    if (!diagram) return null;
+    const at = diagram.offsetOf(position), place = diagram.placeOf(at);
+    return place.line === position.line && place.character === position.character ? { diagram, at } : null;
+}
+
+// After these VS Code asks without a letter. Not after a blank or a brace: Enter behind one means a new line, and in VS Code it would take the first suggestion.
+const askAfter = [':', '-', '.', '>', '"'];
+
+const suggestions = engine => ({
+    async provideCompletionItems(document, position, cancel, { triggerKind } = {}) {
+        const here = diagramAt(document, position), { version } = document;
+        if (!here) return null;
+        const { start, length, choice, items } = await engine.complete(here.diagram.source, here.at);
+        if (cancel.isCancellationRequested || document.version !== version) return null;
+        if (!items.length || triggerKind === vscode.CompletionTriggerKind.TriggerCharacter && !length && !choice) return null;
+        const kinds = vscode.CompletionItemKind, range = rangeOf(here.diagram, start, here.at - start);
+        const kindOf = { type: kinds.Class, keyword: kinds.Keyword, setting: kinds.Property, value: kinds.Value, shape: kinds.EnumMember, link: kinds.Operator, element: kinds.Variable, icon: kinds.Constant };
+        return new vscode.CompletionList(items.map(({ kind, text, name, insert = text }, i) => {
+            const item = new vscode.CompletionItem(name ? { label: text, description: name } : text, kindOf[kind]);
+            item.insertText = insert;
+            item.range = range;
+            // The order is ours, and a shape is also found by what people call it.
+            item.sortText = String(i).padStart(3, '0');
+            item.filterText = name ? `${text} ${name}` : text;
+            // After the name of a setting comes its value.
+            if (kind === 'setting') item.command = { command: 'editor.action.triggerSuggest', title: 'Suggest a value' };
+            return item;
+        }), true);
+    },
+});
+
+const renaming = engine => ({
+    async prepareRename(document, position) {
+        const here = diagramAt(document, position), found = here && await engine.findId(here.diagram.source, here.at);
+        if (!found?.id) throw new Error('There is no id of a diagram here.');
+        return { range: rangeOf(here.diagram, found.start, found.length), placeholder: found.id };
+    },
+    async provideRenameEdits(document, position, name, cancel) {
+        const here = diagramAt(document, position), { version } = document, id = name.trim();
+        if (!here) return null;
+        const { diagram, at } = here, found = await engine.findId(diagram.source, at);
+        if (!found.id || found.id === id) return null;
+        // The engine refuses a name that would make another diagram of it, and says why.
+        const { error } = JSON.parse(await engine.call('edit', [diagram.source, JSON.stringify({ op: 'renameId', index: at, id })]));
+        if (error) throw new Error(error);
+        if (cancel.isCancellationRequested || document.version !== version) return null;
+        const edit = new vscode.WorkspaceEdit();
+        for (const { start, length } of found.uses) edit.replace(document.uri, rangeOf(diagram, start, length), id);
+        return edit;
+    },
+});
+
 // ---- The page in a panel ----
 
 /** Puts the editor's page in a webview and answers its calls to C#; what else it says goes to `heard`. */
@@ -528,6 +585,8 @@ function activate(context) {
             preview.show(document, index);
         }),
         vscode.languages.registerCodeActionsProvider([{ language: 'mermaid' }, { language: 'markdown' }], corrections(engine), { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }),
+        vscode.languages.registerCompletionItemProvider([{ language: 'mermaid' }, { language: 'markdown' }], suggestions(engine), ...askAfter),
+        vscode.languages.registerRenameProvider([{ language: 'mermaid' }, { language: 'markdown' }], renaming(engine)),
         vscode.languages.registerCodeLensProvider({ language: 'markdown' }, previewLenses),
         vscode.languages.registerHoverProvider({ language: 'markdown' }, drawingHover(engine)),
         ...['designer', 'blockDesigner'].map(name => vscode.window.registerCustomEditorProvider(`diagramma.${name}`, designer, { webviewOptions: { retainContextWhenHidden: true } })),

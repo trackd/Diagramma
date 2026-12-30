@@ -70,6 +70,29 @@ it('previews a file as it is typed', async () => {
     await until(async () => !(await inside(await panel('preview', 'Alpha'), 'editor.value')).includes('Gamma'), 'The old text');
 });
 
+it('suggests while typing, and renames an id', async () => {
+    await open('plan.mmd');
+    await page.locator('.editor-group-container .monaco-editor').first().click();
+    await page.keyboard.press(`${control}+End`);
+    // The words of the file, which VS Code offers without us, hold no arrow and no label.
+    await page.keyboard.type('  b -');
+    const list = page.locator('.suggest-widget.visible .monaco-list-row');
+    await list.filter({ hasText: '-.->' }).first().waitFor();
+    await page.keyboard.press('Escape');
+    await page.keyboard.type('-> ');
+    await page.keyboard.type('a');
+    await list.filter({ hasText: 'Alpha' }).first().waitFor();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('F2');
+    const name = page.locator('.rename-box input');
+    await name.waitFor();
+    await name.fill('first');
+    await page.keyboard.press('Enter');
+    const code = async () => (await page.locator('.editor-group-container .view-lines').first().innerText()).replace(/\u00a0/g, ' ');
+    await until(async () => /first\[Alpha\] --> b/.test(await code()) && /b --> first/.test(await code()), 'The new name in both places');
+    await run('File: Revert File');
+});
+
 it('lists mistakes without a panel of its own', async () => {
     await open('broken.mmd');
     await run('Problems: Focus on Problems View');

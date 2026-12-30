@@ -140,6 +140,19 @@ select:disabled { color: var(--muted); }
 .fix:hover { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
 .code-fixes { position: absolute; right: 12px; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100% - 24px); }
 .code-fixes[hidden] { display: none; }
+.suggestions, .new-id { position: absolute; z-index: 4; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+.suggestions { min-width: 180px; max-width: min(420px, calc(100% - 8px)); overflow: auto; padding: 4px; overscroll-behavior: contain; }
+.suggestions[hidden], .new-id[hidden] { display: none; }
+.suggestion { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; min-height: 26px; padding: 3px 8px; border-radius: 4px; line-height: 20px; white-space: nowrap; cursor: pointer; }
+.suggestion:hover { background: var(--soft); }
+.suggestion[aria-selected=true] { background: var(--accent); color: var(--accent-ink); }
+.suggestion-text { flex: none; }
+.suggestion-kind { overflow: hidden; text-overflow: ellipsis; color: var(--muted); font: 12px/20px system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif; }
+[aria-selected=true] > .suggestion-kind { color: inherit; }
+.new-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 8px; width: min(320px, calc(100% - 12px)); padding: 8px 10px; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif; }
+.new-id input { min-width: 0; font-family: var(--mono); }
+.new-id-hint { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.new-id-hint.is-wrong { color: var(--bad); }
 .problem .place { flex: none; min-width: 48px; color: var(--muted); font-size: 12px; }
 
 .drawing-pane { position: relative; display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--bg); }
@@ -380,6 +393,7 @@ kbd { font: 12px var(--mono); white-space: nowrap; }
     .palette { grid-area: 1 / 1; flex-direction: row; border-right: 0; border-bottom: 1px solid var(--line); padding: 3px 6px; overflow-x: auto; }
     .palette-title { padding: 0 6px; }
     .palette-item { min-height: 38px; }
+    .suggestion { align-items: center; min-height: 36px; font-size: 14px; }
     .stage { grid-area: 2 / 1; }
     .details { grid-area: 3 / 1; }
     .foot { grid-area: 4 / 1; }
@@ -399,4 +413,4 @@ kbd { font: 12px var(--mono); white-space: nowrap; }
     .export-panel { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
-@media (forced-colors: active) { .code textarea { color: CanvasText; } .ink { display: none; } }
+@media (forced-colors: active) { .code textarea { color: CanvasText; } .suggestion[aria-selected=true] { background: Highlight; color: HighlightText; forced-color-adjust: none; } .ink { display: none; } }

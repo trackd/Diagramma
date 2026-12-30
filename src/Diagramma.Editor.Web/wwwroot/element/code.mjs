@@ -1,15 +1,16 @@
 // The code pane: a textarea that people type in, and behind it the same text with colours. Only the lines in view are written, so a long
 // source stays quick. The pane keeps its own undo list, because a change by mouse has to be one step in it too.
 import { nextState, tokens } from './highlight.mjs';
+import { Suggestions } from './suggest.mjs';
 
 const indent = '  ';
 const maxUndoLength = 20_000_000;
 
 export class CodePane extends EventTarget {
     #area; #ink; #gutter; #lines = ['']; #starts = [0]; #states = ['top']; #problems = []; #marks = []; #lineHeight = 20;
-    #ownUndo = true; #undo = []; #redo = []; #last = null; #lastKind = ''; #lastTime = 0; #composing = false; #focused = null; #tip; #fixes = []; #fixBox;
+    #ownUndo = true; #undo = []; #redo = []; #last = null; #lastKind = ''; #lastTime = 0; #composing = false; #focused = null; #tip; #fixes = []; #fixBox; #suggestions;
 
-    constructor(root) {
+    constructor(root, say = () => { }) {
         super();
         this.#area = root.querySelector('textarea');
         this.#ink = root.querySelector('.ink-lines');
@@ -21,6 +22,16 @@ export class CodePane extends EventTarget {
         this.#fixBox.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); this.focus(); } });
         this.#fixBox.addEventListener('focusout', () => requestAnimationFrame(() => this.#draw()));
         const area = this.#area;
+        this.#suggestions = new Suggestions(area, root.querySelector('.suggestions'), {
+            placeOf: offset => this.placeOf(offset), say,
+            take: (start, text, again) => {
+                this.#remember();
+                area.setRangeText(text, start, area.selectionStart, 'end');
+                this.#typed('suggestion');
+                this.reveal(area.selectionStart);
+                if (again) void this.#suggestions.ask(false);
+            },
+        });
         this.#last = { text: area.value, start: 0, end: 0 };
         area.addEventListener('beforeinput', event => {
             if (event.inputType === 'historyUndo') { event.preventDefault(); this.undo(); }
@@ -28,9 +39,14 @@ export class CodePane extends EventTarget {
             else if (!this.#composing) this.#remember();
         });
         area.addEventListener('compositionstart', () => { this.#remember(); this.#before = this.#last; this.#composing = true; });
-        area.addEventListener('compositionend', () => { this.#composing = false; this.#last = this.#before ?? this.#last; this.#typed('composition'); });
-        area.addEventListener('input', event => this.#typed(event.inputType));
-        area.addEventListener('scroll', () => this.#draw(), { passive: true });
+        area.addEventListener('compositionend', () => { this.#composing = false; this.#last = this.#before ?? this.#last; this.#typed('composition'); this.#suggestions.typed(); });
+        area.addEventListener('input', event => {
+            this.#typed(event.inputType);
+            if (this.#composing) return;
+            if (event.inputType === 'insertText' || event.inputType?.startsWith('deleteContent') && this.#suggestions.isOpen) this.#suggestions.typed();
+            else this.#suggestions.close();
+        });
+        area.addEventListener('scroll', () => { this.#draw(); this.#suggestions.scrolled(); }, { passive: true });
         area.addEventListener('keydown', event => this.#key(event));
         area.addEventListener('mousemove', event => this.#hover(event));
         area.addEventListener('mouseleave', () => { this.#tip.hidden = true; });
@@ -129,13 +145,20 @@ export class CodePane extends EventTarget {
     }
 
     #tell(reason) { this.dispatchEvent(new CustomEvent('change', { detail: reason })); }
-    #moved() { this.#draw(); this.dispatchEvent(new CustomEvent('move')); }
+    #moved() { this.#suggestions.moved(); this.#draw(); this.dispatchEvent(new CustomEvent('move')); }
 
     #key(event) {
         const area = this.#area;
         const command = event.ctrlKey || event.metaKey;
         if (area.readOnly) return;
-        if (command && !event.altKey && !this.#ownUndo && ['z', 'y'].includes(event.key.toLowerCase())) {
+        if (this.#suggestions.key(event)) return;
+        if (event.ctrlKey && event.key === ' ') {
+            event.preventDefault();
+            void this.#suggestions.ask(true);
+        } else if (event.key === 'F2' && !command && !event.altKey && !event.shiftKey) {
+            event.preventDefault();
+            this.dispatchEvent(new CustomEvent('rename'));
+        } else if (command && !event.altKey && !this.#ownUndo && ['z', 'y'].includes(event.key.toLowerCase())) {
             // The page's undo: the key goes on to it.
         } else if (command && !event.altKey && event.key.toLowerCase() === 'z') {
             event.preventDefault();
@@ -224,6 +247,8 @@ export class CodePane extends EventTarget {
     set problems(all) { this.#problems = all; this.#fixes = []; this.#draw(); }
     /** The corrections of the text as it is, each with its `button()`; they show while the caret is in the line of the mistake. */
     set fixes(all) { this.#fixes = all; this.#draw(); }
+    /** What may stand at a place of a text: `complete` of the engine. */
+    set suggest(find) { this.#suggestions.find = find; }
     /** What the find box found. */
     set marks(all) { this.#marks = all; this.#draw(); }
     /** The part of the text that belongs to what is selected or under the pointer in the drawing. */
@@ -249,6 +274,16 @@ export class CodePane extends EventTarget {
             if (x < area.scrollLeft || x > area.scrollLeft + area.clientWidth - 60) area.scrollLeft = Math.max(0, x - area.clientWidth / 3);
         });
         this.#draw();
+    }
+
+    /** The place of a letter of a line in view, in pixels from the corner of the pane. */
+    placeOf(offset) {
+        const line = this.lineOf(offset), pane = this.#fixBox.parentElement.getBoundingClientRect(), row = this.#ink.querySelector(`[data-line="${line}"]`);
+        const top = 8 + line * this.#lineHeight - this.#area.scrollTop;
+        if (!row) return { left: 0, top, bottom: top + this.#lineHeight };
+        const range = document.createRange();
+        range.setStart(...place(row, offset - this.#starts[line]));
+        return { left: range.getBoundingClientRect().left - pane.left, top, bottom: top + this.#lineHeight };
     }
 
     #draw() {

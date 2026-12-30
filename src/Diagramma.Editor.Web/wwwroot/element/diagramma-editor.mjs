@@ -4,6 +4,7 @@ import { CodePane } from './code.mjs';
 import { CSharpPane } from './csharp.mjs';
 import { Designer } from './designer.mjs';
 import { closeButtons, h, Shell } from './dom.mjs';
+import { IdField } from './new-id.mjs';
 import { Engine, Idle, StaleError, Urgent } from './engine.mjs';
 import { ExportDialog } from './export.mjs';
 import { Gallery } from './gallery.mjs';
@@ -51,9 +52,9 @@ function placeOf(text, offset) {
 export class DiagrammaEditor extends HTMLElement {
     static observedAttributes = ['value', 'panels', 'readonly', 'no-undo', 'base', 'code-width', 'code-view'];
 
-    #shell; #$; #code; #view; #designer; #gallery; #exporting; #opener; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
+    #shell; #$; #code; #newId; #view; #designer; #gallery; #exporting; #opener; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
     // Of this editor alone: a page may share one engine between several.
-    #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp'), fixes: Symbol('fixes') };
+    #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp'), fixes: Symbol('fixes'), complete: Symbol('complete') };
     #engine = null; #own = null; #link = null; #live = false; #globals = null;
     #value = ''; #outside = false; #drawn = null; #answer = null; #model = null; #typeNames = new Map(); #wanted = null;
     #drawTimer = 0; #turn = 0; #busy = false; #drawing = Promise.resolve(); #linking = false; #editing = Promise.resolve(); #found = []; #foundAt = 0;
@@ -66,7 +67,14 @@ export class DiagrammaEditor extends HTMLElement {
         this.#shell = new Shell(root);
         this.#$ = this.#shell.$;
         this.#styled = new Promise(resolve => { this.#atStyled = resolve; });
-        this.#code = new CodePane(this.#$('code-pane'));
+        this.#code = new CodePane(this.#$('code-pane'), (message, isShown) => isShown ? this.#shell.toast(message) : this.#shell.say(message));
+        this.#code.suggest = (source, position) => this.engine.complete(source, position, { urgency: Idle, key: this.#keys.complete });
+        this.#newId = new IdField(this.#code, this.#$('code-pane'), {
+            find: (source, position) => this.engine.findId(source, position, { urgency: Urgent }),
+            apply: change => this.#applyEdit(change),
+            done: message => { if (!this.#$('find').hidden) this.#find(0, false); if (message) this.#shell.toast(message); },
+        });
+        this.#code.addEventListener('rename', () => { void this.#newId.open(); });
         this.#view = new DrawingView(this.#$('stage'));
         this.#designer = new Designer(this.#shell, this.#view, (...change) => this.#applyEdit(...change), change => this.#attempt(change));
         const editor = this;
@@ -845,7 +853,7 @@ export class DiagrammaEditor extends HTMLElement {
         const shortcuts = [
             ['Everywhere', [this.#hasTemplates && [`${control} K`, 'Templates'], this.#has('export') && [`${control} E`, 'Export'], this.#link && [`${control} S`, 'Copy a link'], code && [`${control} F`, 'Find in the code'],
                 undo && [`${control} Z`, 'Undo'], undo && [`${control} Shift Z`, 'Redo'], this.#hasCode && ['F6', 'Between code and drawing'], ['?', 'This list, in the drawing']]],
-            ['Code', code && !this.readOnly && [['Tab', 'Indent'], ['Shift Tab', 'Less indent'], [`${control} /`, 'Comment on or off'], [`${control} .`, 'Correct the mistake in this line'], ['Esc, then Tab', 'Leave the code']]],
+            ['Code', code && !this.readOnly && [['Tab', 'Indent'], ['Shift Tab', 'Less indent'], [`${control} /`, 'Comment on or off'], ['Ctrl Space', 'Suggestions, then ↓'], ['F2', 'Rename the id at the caret everywhere'], [`${control} .`, 'Correct the mistake in this line'], ['Esc, then Tab', 'Leave the code']]],
             ['Drawing', [['Arrows', 'Next element that way'], ...this.#designs ? [['Enter', 'Rename'], ['Tab', 'Add a connected element, or one behind'], ['N', 'Add an element'], ['C', 'Connect to…'], ['V, then arrows', 'Change a value, such as the end of a bar'], ['Alt ↑  Alt ↓', 'Move a line of a chart, tree or plan'], ['Shift F10', 'Tools of the selection'], ['Delete', 'Delete']] : [],
                 ['Esc', 'Let go'], ['Shift arrows', 'Move the drawing'], ['+  -', 'Zoom'], ['0  1', 'Full size, fit']]],
         ];
