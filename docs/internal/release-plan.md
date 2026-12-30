@@ -325,3 +325,15 @@ settled some, so check each one first.
 Terminal types beyond those drawn today, charts that Mermaid does not have beyond the small `ChartModel` of 0.1 (no text output), TextMate
 and fullscreen integration, pixel-identical output, copying faults of the reference, running callbacks, and loading icon packs or CSS from outside (the host's resolvers stay the
 way to do it).
+
+### PowerShell Universal (deferred by the owner on 2026-12-30, after 0.1)
+
+Nothing of it is in 0.1, the guide page included. From their documentation and our code; not tried on a server.
+
+- PowerShell Universal runs on .NET 10 and PowerShell 7.6 since 2026.2, so `Diagramma` should load in it. `New-UDHtml -Markup` inserts SVG unchanged:
+  `$source | Convert-Diagram -To Svg -Option @{ IdPrefix = 'net' }`, with an `IdPrefix` of its own for each diagram on a page.
+- First step: a module of its own, `Diagramma.Universal`, tag `PowerShellUniversal`: `New-UDDiagram` with `-OnClick`, the app's light or dark theme and
+  ids by itself. The server draws. It registers a JavaScript file with their `AssetService`, which exists only inside PowerShell Universal.
+- With it: a guide page with recipes for apps, endpoints (`New-PSUApiResponse -ContentType`) and scripts, tried on a real server (developer licence, Devolutions account).
+- Later: the editor as `New-UDDiagramEditor`. Open: how its WebAssembly file is served; Published Folders need a paid licence.
+- Existing: ironmansoftware/ud-mermaid 0.0.1, Mermaid 9.4 in the browser, no click events.
