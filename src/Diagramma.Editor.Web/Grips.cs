@@ -29,6 +29,8 @@ internal sealed class Grips {
     private readonly double _x, _y; // values per pixel, where one scale holds for the whole drawing
     private readonly Vector2 _centre;
     private readonly float _radius;
+    // The circle of a pie is every slice's.
+    private string? _centreX, _centreY, _radiusText;
     private readonly bool _isHorizontal, _isOff;
 
     private Grips(PixelScene scene, MermaidDocument document) {
@@ -173,9 +175,9 @@ internal sealed class Grips {
                 if (sum <= value)
                     break;
                 Start(json, "", "angle", Step(sum / (2 * Math.PI * Math.Max(1, _radius))));
-                Number(json, "cx", _centre.X);
-                Number(json, "cy", _centre.Y);
-                Number(json, "radius", _radius);
+                json.Text("cx", _centreX ??= Text(_centre.X));
+                json.Text("cy", _centreY ??= Text(_centre.Y));
+                json.Text("radius", _radiusText ??= Text(_radius));
                 Number(json, "before", before);
                 Number(json, "others", sum - value);
                 Number(json, "turn", (isLast ? before : before + value) / sum); // the edge that moves
@@ -360,5 +362,16 @@ internal sealed class Grips {
     }
 
     // As a text: a value per pixel can be a millionth, and JsonOutput has two decimals.
-    private static void Number(JsonOutput json, string name, double value) => json.Text(name, value.ToString("R", CultureInfo.InvariantCulture));
+    private static void Number(JsonOutput json, string name, double value) {
+        // Most are whole; the shortest digits of a double are looked for at length.
+        if (Math.Abs(value) < 1e15 && (long)value is var whole && whole == value && (whole != 0 || !double.IsNegative(value))) {
+            Span<char> digits = stackalloc char[20];
+            whole.TryFormat(digits, out int written, default, CultureInfo.InvariantCulture);
+            json.Text(name, digits[..written]);
+        }
+        else
+            json.Text(name, Text(value));
+    }
+
+    private static string Text(double value) => value.ToString("R", CultureInfo.InvariantCulture);
 }

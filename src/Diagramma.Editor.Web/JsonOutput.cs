@@ -138,12 +138,17 @@ internal sealed class JsonOutput : IBufferWriter<byte> {
     }
 
     private void Name(string name) {
-        Separate();
-        Span<byte> room = Room(name.Length + 3);
-        room[0] = (byte)'"';
-        Encoding.UTF8.GetBytes(name, room[1..]);
-        (room[name.Length + 1], room[name.Length + 2]) = ((byte)'"', (byte)':');
-        _length += name.Length + 3;
+        // The names are few, short and ASCII: a loop costs less than an encoder in WebAssembly.
+        Span<byte> room = Room(name.Length + 4);
+        int at = 0;
+        if (_follows)
+            room[at++] = (byte)',';
+        room[at++] = (byte)'"';
+        foreach (char letter in name)
+            room[at++] = (byte)letter;
+        room[at++] = (byte)'"';
+        room[at++] = (byte)':';
+        _length += at;
         _follows = true;
     }
 
