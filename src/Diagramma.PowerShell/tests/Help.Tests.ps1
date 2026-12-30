@@ -58,6 +58,7 @@ Describe 'Example <Number> of <Name>' -ForEach $examples {
         try {
             Set-Content -LiteralPath flow.mmd -Value $flow
             Set-Content -LiteralPath readme.md -Value "# Read me`n`n``````mermaid`n$flow`n```````n"
+            $flow | Export-Diagram -Path flow.png
             $Code | Should -Not -BeNullOrEmpty
             $null = & ([scriptblock]::Create("`$ErrorActionPreference = 'Stop'`n$Code"))
         }

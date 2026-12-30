@@ -208,6 +208,130 @@ Describe 'Export-Diagram' {
     }
 }
 
+Describe 'The Mermaid text in a picture' {
+    BeforeAll {
+        $folder = Join-Path $TestDrive 'pictures'
+        $null = New-Item -ItemType Directory -Path $folder
+        $text = "%% for me: <!-- a --> ]]> &amp; Zoë 日本 🚀`r`nflowchart LR`n  A[`"Zoë & 日本 🚀`"] --> B[`"<b>ok</b>`"]`n"
+        $svg = Join-Path $folder 'full.svg'
+        $png = Join-Path $folder 'full.png'
+        $text | Export-Diagram $svg
+        $text | Export-Diagram $png
+        $bare = Join-Path $folder 'bare.svg'
+        $flow | Export-Diagram $bare -NoSource
+    }
+
+    It 'comes back as it was from <_>' -ForEach 'svg', 'png' {
+        $file = Join-Path $folder "full.$_"
+        $read = Import-Diagram $file
+        $read.Source | Should -BeExactly $text
+        $read.Type | Should -Be 'Flowchart'
+        $read.Name | Should -Be 'full'
+        $read.Path | Should -Be $file
+        $read.Line | Should -Be 1
+        $upper = Join-Path $folder "UPPER.$($_.ToUpperInvariant())"
+        Copy-Item -LiteralPath $file -Destination $upper
+        (Import-Diagram $upper).Source | Should -BeExactly $text
+    }
+
+    It 'can be changed and written back' {
+        $file = Join-Path $folder 'change.svg'
+        $flow | Export-Diagram $file
+        Import-Diagram $file | Edit-Diagram -Element A -Label 'Begin' | Export-Diagram $file
+        (Import-Diagram $file).Source | Should -BeExactly $flow.Replace('[Start]', '["Begin"]')
+    }
+
+    It 'is left out by -NoSource, also against -Option, from <_>' -ForEach 'svg', 'png' {
+        $file = Join-Path $folder "without.$_"
+        $flow | Export-Diagram $file -NoSource -Option @{ IncludeSource = $true }
+        Get-WrittenError { [CmdletBinding()]param() Import-Diagram $file } | Get-ErrorId | Should -Be 'NoSourceInPicture'
+        $flow | Export-Diagram $file -Option @{ IncludeSource = $false }
+        Get-WrittenError { [CmdletBinding()]param() Import-Diagram $file } | Get-ErrorId | Should -Be 'NoSourceInPicture'
+        $flow | Export-Diagram $file
+        (Import-Diagram $file).Source | Should -BeExactly $flow
+    }
+
+    It 'is not missed by -NoSource in other files and charts' {
+        $file = Join-Path $folder 'other.mmd'
+        $flow | Export-Diagram $file -NoSource
+        Get-Content -LiteralPath $file -Raw | Should -BeExactly $flow
+        $flow | Export-Diagram (Join-Path $folder 'other.txt') -NoSource
+        Join-Path $folder 'other.txt' | Should -Exist
+        $chart = Join-Path $folder 'chart.svg'
+        1, 2 | New-DiagramChart | Export-Diagram $chart -NoSource
+        Get-WrittenError { [CmdletBinding()]param() Import-Diagram $chart } | Get-ErrorId | Should -Be 'NoSourceInPicture'
+    }
+
+    It 'is in what Convert-Diagram gives, unless -Option says no' {
+        $file = Join-Path $folder 'converted.svg'
+        [System.IO.File]::WriteAllText($file, ($text | Convert-Diagram Svg))
+        (Import-Diagram $file).Source | Should -BeExactly $text
+        $file = Join-Path $folder 'converted.png'
+        [System.IO.File]::WriteAllBytes($file, ($text | Convert-Diagram Png))
+        (Import-Diagram $file).Source | Should -BeExactly $text
+        $flow | Convert-Diagram Svg -Option @{ IncludeSource = $false } | Should -Not -BeLike '*<metadata>*'
+    }
+
+    It 'is an error of its own file for <Name>, and the next is read' -ForEach @(
+        @{ Name = 'a picture without it' }
+        @{ Name = 'a PNG that is cut off' }
+        @{ Name = 'a text named .png' }
+        @{ Name = 'an empty file' }
+    ) {
+        $file = switch ($Name) {
+            'a picture without it' { $bare }
+            'a PNG that is cut off' {
+                $cut = Join-Path $folder 'cut.png'
+                [System.IO.File]::WriteAllBytes($cut, [System.IO.File]::ReadAllBytes($png)[0..59])
+                $cut
+            }
+            'a text named .png' {
+                $named = Join-Path $folder 'text.png'
+                Set-Content -LiteralPath $named -Value $flow
+                $named
+            }
+            'an empty file' {
+                $empty = Join-Path $folder 'empty.svg'
+                $null = New-Item -ItemType File -Path $empty -Force
+                $empty
+            }
+        }
+        $found = @()
+        (Import-Diagram $file, $svg -ErrorAction SilentlyContinue -ErrorVariable found).Path | Should -Be $svg
+        $found | Should -HaveCount 1
+        $found[0] | Get-ErrorId | Should -Be 'NoSourceInPicture'
+        $found[0].TargetObject | Should -Be $file
+        $found = @()
+        Test-Diagram -Path $file, $svg -ErrorAction SilentlyContinue -ErrorVariable found | Should -BeTrue
+        $found[0] | Get-ErrorId | Should -Be 'NoSourceInPicture'
+    }
+
+    It 'is tested by Test-Diagram' {
+        Get-Item -LiteralPath $svg, $png | Test-Diagram | Should -Be @($true, $true)
+        (Test-Diagram -Path $svg -Detailed -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') }).Path | Should -Be $svg
+    }
+
+    It 'has the theme of a hashtable in it, so it draws the same again' {
+        $file = Join-Path $folder 'themed.svg'
+        $flow | Export-Diagram $file -Theme @{ Base = 'Forest'; primaryColor = '#ffd8a8' }
+        $again = Join-Path $folder 'again.svg'
+        Import-Diagram $file | Export-Diagram $again
+        Get-Content -LiteralPath $again -Raw | Should -BeExactly (Get-Content -LiteralPath $file -Raw)
+    }
+
+    It 'has to be what -Security allows' {
+        $found = @()
+        Import-Diagram $svg -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') } -ErrorAction SilentlyContinue -ErrorVariable found | Should -BeNullOrEmpty
+        $found | Should -HaveCount 1
+    }
+
+    It 'writes nothing with -WhatIf' {
+        $file = Join-Path $folder 'never.svg'
+        $flow | Export-Diagram $file -NoSource -WhatIf
+        $file | Should -Not -Exist
+    }
+}
+
 Describe 'Test-Diagram' {
     It 'says true or false' {
         $flow | Test-Diagram | Should -BeTrue

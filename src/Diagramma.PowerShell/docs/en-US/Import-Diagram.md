@@ -4,7 +4,7 @@ external help file: Diagramma.PowerShell.dll-Help.xml
 HelpUri: https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md
 Locale: en-US
 Module Name: Diagramma
-ms.date: 12-29-2026
+ms.date: 12-30-2026
 PlatyPS schema version: 2024-05-01
 title: Import-Diagram
 ---
@@ -13,7 +13,7 @@ title: Import-Diagram
 
 ## SYNOPSIS
 
-Reads diagrams from Mermaid and Markdown files.
+Reads diagrams from Mermaid files, Markdown files and pictures.
 
 ## SYNTAX
 
@@ -35,7 +35,9 @@ This cmdlet has no aliases.
 
 ## DESCRIPTION
 
-Reads a Markdown file (.md or .markdown) for its mermaid blocks, and every other file as one diagram. Each diagram knows its file and its line there, and errors name them.
+Reads a Markdown file (.md or .markdown) for its mermaid blocks, a picture (.svg or .png) for the Mermaid text that Diagramma put into it, and every other file as one diagram. Each diagram knows its file and its line there, and errors name them.
+
+A picture has no text in it if it was made with -NoSource or by another program, or if a program or website took it out. That is an error for this file, and the next one goes on. The text can come from a stranger, as the picture can: use -Security then.
 
 The text is read but not checked: use Test-Diagram for that. A file may have 64 MB at most.
 
@@ -64,6 +66,14 @@ Import-Diagram -Path ./flow.mmd | Edit-Diagram -Direction TopToBottom | Export-D
 ```
 
 Only Export-Diagram changes the file.
+
+### Example 4: Get the text back from a picture
+
+```powershell
+Import-Diagram -Path ./flow.png | Export-Diagram -Path ./flow.mmd
+```
+
+Writes the Mermaid text that the picture was drawn from.
 
 ## PARAMETERS
 
@@ -149,7 +159,7 @@ Paths. Files from Get-ChildItem come in by their property PSPath.
 
 ### Diagramma.PowerShell.Diagram
 
-A diagram for each file or block, with Type, Name, Path, Line and Source.
+A diagram for each file, block or picture, with Type, Name, Path, Line and Source.
 
 ## NOTES
 

@@ -4,7 +4,7 @@ external help file: Diagramma.PowerShell.dll-Help.xml
 HelpUri: https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md
 Locale: en-US
 Module Name: Diagramma
-ms.date: 12-29-2026
+ms.date: 12-30-2026
 PlatyPS schema version: 2024-05-01
 title: Test-Diagram
 ---
@@ -44,7 +44,7 @@ This cmdlet has no aliases.
 
 Outputs true for a diagram that can be drawn, and false for one with a mistake. With -Detailed it outputs the mistakes and warnings instead, each with its code, line and column, and nothing for a diagram that has none.
 
-For a file, the lines are those of the file. A Markdown file is right if all its mermaid blocks are.
+For a file, the lines are those of the file. A Markdown file is right if all its mermaid blocks are. For an SVG or PNG of Diagramma, the text in it is tested; one without text is an error.
 
 ## EXAMPLES
 

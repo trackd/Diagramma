@@ -45,9 +45,11 @@ public abstract class DrawingCommand : DiagramCommand {
     public object? Security { get; set; }
 
     private protected Drawer Drawer => _drawer!;
+    /// <summary>Whether a picture goes without its Mermaid text, whatever <see cref="Option"/> says.</summary>
+    private protected virtual bool LeavesOutSource => false;
 
     /// <inheritdoc/>
-    protected override void BeginProcessing() => Prepare(() => _drawer = new Drawer(Theme, Given(nameof(Width), Width), Given(nameof(Scale), Scale), Background, Option, Security, WriteWarning));
+    protected override void BeginProcessing() => Prepare(() => _drawer = new Drawer(Theme, Given(nameof(Width), Width), Given(nameof(Scale), Scale), Background, Option, Security, WriteWarning, LeavesOutSource));
 
     private int? Given(string name, int value) => MyInvocation.BoundParameters.ContainsKey(name) ? value : null;
 

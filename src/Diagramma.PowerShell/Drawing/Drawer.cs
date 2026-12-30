@@ -19,7 +19,7 @@ internal sealed class Drawer : IDisposable {
     private readonly DiagramEditor? _editor;
     private readonly int? _width;
 
-    internal Drawer(object? theme, int? width, int? scale, string? background, object? option, object? security, Action<string> warn) {
+    internal Drawer(object? theme, int? width, int? scale, string? background, object? option, object? security, Action<string> warn, bool leavesOutSource = false) {
         var options = OptionArgument.Read(option);
         SecurityProfile? profile = security is null ? null : SecurityArgument.Read(security);
         _width = width;
@@ -28,6 +28,8 @@ internal sealed class Drawer : IDisposable {
         // A theme that is asked for wins over one in the diagram.
         _layout = _theme is null ? options.Layout : options.Layout with { Theme = _theme.Theme, UseSourceTheme = false };
         _layout = _layout with { AvailableWidth = width ?? options.Layout.AvailableWidth, Security = profile ?? options.Layout.Security, Background = page is { } painted ? new(painted) : options.Layout.Background };
+        if (leavesOutSource)
+            _layout = _layout with { IncludeSource = false };
         RasterOptions raster = options.Image.Raster;
         if (scale is { } times)
             raster = raster with { Scale = times };

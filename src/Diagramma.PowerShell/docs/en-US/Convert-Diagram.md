@@ -4,7 +4,7 @@ external help file: Diagramma.PowerShell.dll-Help.xml
 HelpUri: https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md
 Locale: en-US
 Module Name: Diagramma
-ms.date: 12-29-2026
+ms.date: 12-30-2026
 PlatyPS schema version: 2024-05-01
 title: Convert-Diagram
 ---
@@ -32,6 +32,8 @@ This cmdlet has no aliases.
 ## DESCRIPTION
 
 Gives the result as an object: a byte array for PNG and a string for everything else. Use Export-Diagram to write files.
+
+An SVG or PNG holds the Mermaid text it was drawn from, with its comments. -Option @{ IncludeSource = $false } leaves it out.
 
 A diagram with a mistake is an error with the code of the mistake as its id, and the next diagram goes on.
 

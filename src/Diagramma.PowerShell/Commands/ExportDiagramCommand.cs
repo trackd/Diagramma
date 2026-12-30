@@ -43,9 +43,15 @@ public sealed class ExportDiagramCommand : DrawingCommand {
     [Parameter]
     public SwitchParameter NoClobber { get; set; }
 
+    /// <summary>Leaves the Mermaid text out of a picture.</summary>
+    [Parameter]
+    public SwitchParameter NoSource { get; set; }
+
     /// <summary>Outputs the files.</summary>
     [Parameter]
     public SwitchParameter PassThru { get; set; }
+
+    private protected override bool LeavesOutSource => NoSource;
 
     /// <inheritdoc/>
     protected override void BeginProcessing() {

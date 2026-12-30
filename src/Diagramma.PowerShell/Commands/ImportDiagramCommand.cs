@@ -2,7 +2,7 @@ using Diagramma.Layout;
 
 namespace Diagramma.PowerShell;
 
-/// <summary>Reads diagrams from files: a Mermaid file, or every mermaid block of a Markdown file.</summary>
+/// <summary>Reads diagrams from files: a Mermaid file, every mermaid block of a Markdown file, or the text in a picture.</summary>
 [Cmdlet(VerbsData.Import, "Diagram", DefaultParameterSetName = PathSet)]
 [OutputType(typeof(Diagram))]
 public sealed class ImportDiagramCommand : DiagramCommand {

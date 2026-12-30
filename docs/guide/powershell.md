@@ -22,7 +22,7 @@ Import-Module ./output/Diagramma/Diagramma.psd1
 | `Show-Diagram` | draws a diagram in the terminal |
 | `Export-Diagram` | writes diagrams to files |
 | `Convert-Diagram` | gives you SVG, PNG, text, Mermaid text or C# |
-| `Import-Diagram` | reads diagrams from Mermaid and Markdown files |
+| `Import-Diagram` | reads diagrams from Mermaid and Markdown files, and from pictures |
 | `New-Diagram` | makes a diagram of objects, types, files or processes |
 | `New-DiagramChart` | makes a chart of numbers |
 | `Get-DiagramElement` | lists the boxes and links of a diagram |
@@ -64,6 +64,29 @@ Get-ChildItem -Path . -Filter *.md | Import-Diagram | Export-Diagram -Path ./pic
 ```
 
 `-Force` makes the folder. Try it with `-WhatIf` first: that names the files and writes none.
+
+## Open a picture again
+
+An SVG or PNG holds the [Mermaid text it was drawn from](output-formats.md#a-picture-that-holds-its-diagram), so you can change it without the first file:
+
+```powershell
+'flowchart LR; A[Cart] --> B[Paid]' | Export-Diagram -Path ./shop.png
+Import-Diagram -Path ./shop.png | Edit-Diagram -Element B -Label 'Sent' | Convert-Diagram -To Mermaid
+```
+
+It prints:
+
+```text
+flowchart LR; A[Cart] --> B["Sent"]
+```
+
+The comments in the text travel with the picture too. `-NoSource` leaves the text out, for a picture that you give away:
+
+```powershell
+'flowchart LR; A --> B' | Export-Diagram -Path ./shared.svg -NoSource
+```
+
+`Convert-Diagram` puts the text in as well; there it is `-Option @{ IncludeSource = $false }`.
 
 ## See what an object looks like
 

@@ -4,7 +4,7 @@ external help file: Diagramma.PowerShell.dll-Help.xml
 HelpUri: https://github.com/trackd/diagramma/blob/main/docs/guide/powershell.md
 Locale: en-US
 Module Name: Diagramma
-ms.date: 12-29-2026
+ms.date: 12-30-2026
 PlatyPS schema version: 2024-05-01
 title: Export-Diagram
 ---
@@ -21,16 +21,18 @@ Writes diagrams to files.
 
 ```
 Export-Diagram [-Path] <string> -InputObject <psobject> [-Format <DiagramFileFormat>] [-Force]
- [-NoClobber] [-PassThru] [-Theme <Object>] [-Width <int>] [-Scale <int>] [-Background <string>]
- [-Option <Object>] [-Security <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
+ [-NoClobber] [-NoSource] [-PassThru] [-Theme <Object>] [-Width <int>] [-Scale <int>]
+ [-Background <string>] [-Option <Object>] [-Security <Object>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
 Export-Diagram -InputObject <psobject> -LiteralPath <string> [-Format <DiagramFileFormat>] [-Force]
- [-NoClobber] [-PassThru] [-Theme <Object>] [-Width <int>] [-Scale <int>] [-Background <string>]
- [-Option <Object>] [-Security <Object>] [-WhatIf] [-Confirm] [<CommonParameters>]
+ [-NoClobber] [-NoSource] [-PassThru] [-Theme <Object>] [-Width <int>] [-Scale <int>]
+ [-Background <string>] [-Option <Object>] [-Security <Object>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -44,6 +46,8 @@ The file's extension says what to write: .svg, .png, .txt, .mmd or .cs. Without 
 Give a folder to write a file for each diagram. It gets the name of the diagram, which is the name of its file or its title, and otherwise its type. A number is added where a name comes twice in one run, so no diagram writes over another one. A folder that is not there yet needs a slash at its end, and -Force.
 
 A diagram is drawn before its file is opened, so one with a mistake leaves an older file as it is.
+
+An SVG or PNG holds the Mermaid text it was drawn from, with its comments, and Import-Diagram reads it back. Whoever gets the picture can read that text: -NoSource leaves it out. With a hashtable for -Theme, the theme is written into that text too.
 
 ## EXAMPLES
 
@@ -70,6 +74,14 @@ Import-Diagram -Path ./readme.md | Export-Diagram -Path . -Format Png -WhatIf
 ```
 
 Names the files and writes none.
+
+### Example 4: Write a picture without its text
+
+```powershell
+'flowchart LR; A --> B' | Export-Diagram -Path ./shared.svg -NoSource
+```
+
+Nobody can read the text, or the comments in it, from the picture.
 
 ## PARAMETERS
 
@@ -205,6 +217,27 @@ HelpMessage: ''
 ### -NoClobber
 
 Leaves files alone that are there already; each is an error.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -NoSource
+
+Leaves the Mermaid text out of an SVG or PNG, whatever -Option says. Import-Diagram cannot read such a picture. Other files and charts never have it, so nothing changes there.
 
 ```yaml
 Type: System.Management.Automation.SwitchParameter

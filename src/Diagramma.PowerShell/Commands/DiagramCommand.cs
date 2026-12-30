@@ -161,6 +161,10 @@ public abstract class DiagramCommand : PSCmdlet, IDisposable {
             WriteError(new ErrorRecord(exception, "NotRead", exception is UnauthorizedAccessException ? ErrorCategory.PermissionDenied : ErrorCategory.ReadError, file));
             return [];
         }
+        catch (SettingException exception) {
+            WriteError(new ErrorRecord(exception, exception.Id, ErrorCategory.InvalidData, file));
+            return [];
+        }
     }
 
     private protected static bool IsFileProblem(Exception exception) => exception is IOException or UnauthorizedAccessException or NotSupportedException or System.Security.SecurityException;

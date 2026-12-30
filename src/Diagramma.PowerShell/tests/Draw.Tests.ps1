@@ -61,6 +61,11 @@ Describe 'Convert-Diagram' {
 }
 
 Describe '-Theme, -Background' {
+    BeforeAll {
+        # For the drawings of two texts to be the same, without the text itself.
+        $plain = @{ To = 'Svg'; Option = @{ IncludeSource = $false } }
+    }
+
     It 'draws <_>' -ForEach 'Default', 'Neutral', 'Dark', 'Forest', 'Base', 'Classic', 'ClassicDark', 'Redux', 'ReduxColor', 'ReduxDark', 'ReduxDarkColor', 'Neo', 'NeoDark', 'None', 'redux-dark', 'NEO' {
         $flow | Convert-Diagram Svg -Theme $_ | Should -BeLike '<svg*'
     }
@@ -68,12 +73,12 @@ Describe '-Theme, -Background' {
     It 'draws a name as the library draws a diagram that names it' {
         foreach ($name in 'Dark', 'Neutral', 'Forest', 'Base', 'Redux', 'ReduxDark', 'ReduxColor', 'Neo', 'NeoDark') {
             $written = ($name -creplace '(?<=.)([A-Z])', '-$1').ToLowerInvariant()
-            $flow | Convert-Diagram Svg -Theme $name | Should -Be ("---`nconfig:`n  theme: $written`n---`n$flow" | Convert-Diagram Svg) -Because $name
+            $flow | Convert-Diagram @plain -Theme $name | Should -Be ("---`nconfig:`n  theme: $written`n---`n$flow" | Convert-Diagram @plain) -Because $name
         }
     }
 
     It 'wins over the theme in the diagram' {
-        "---`nconfig:`n  theme: dark`n---`n$flow" | Convert-Diagram Svg -Theme Default | Should -Be ($flow | Convert-Diagram Svg -Theme Default)
+        "---`nconfig:`n  theme: dark`n---`n$flow" | Convert-Diagram @plain -Theme Default | Should -Be ($flow | Convert-Diagram @plain -Theme Default)
     }
 
     It 'takes sizes and fonts as the diagram would, and texts from data as they are' {
@@ -81,7 +86,7 @@ Describe '-Theme, -Background' {
         $flow | Convert-Diagram Svg -Theme @{ Base = 'Neo'; useGradient = $false } | Should -Not -Match 'linearGradient'
         $flow | Convert-Diagram Svg -Theme @{ mainBkg = "red`"`n  securityLevel: loose" } | Should -BeLike '<svg*'
         $own = "---`nconfig:`n  theme: forest`n  themeVariables:`n    mainBkg: '#111111'`n---`n$flow"
-        $own | Convert-Diagram Svg -Theme Neutral | Should -Be ($flow | Convert-Diagram Svg -Theme Neutral)
+        $own | Convert-Diagram @plain -Theme Neutral | Should -Be ($flow | Convert-Diagram @plain -Theme Neutral)
     }
 
     It 'draws a theme on a diagram whose own text may set nothing' {
@@ -168,7 +173,7 @@ Describe '-Security' {
         $link = "flowchart LR`nA`nclick A `"https://example.com`""
         $link | Convert-Diagram Svg | Should -Match 'example\.com'
         $link | Convert-Diagram Svg -Security @{ Base = 'Standard'; AllowedHosts = @('other.example') } | Should -Not -Match 'href="https://example\.com'
-        $link | Convert-Diagram Svg -Security Stricter | Should -Not -Match 'example\.com'
+        $link | Convert-Diagram Svg -Security Stricter -Option @{ IncludeSource = $false } | Should -Not -Match 'example\.com'
         $link | Convert-Diagram Svg -Security ([Diagramma.Layout.SecurityProfile]::Strict) | Should -BeLike '<svg*'
     }
 
