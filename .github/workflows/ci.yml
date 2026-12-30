@@ -45,6 +45,7 @@ jobs:
       - run: dotnet test tests/Diagramma.Editor.Tests
       - run: dotnet test tests/Diagramma.Cli.Tests
       - run: dotnet test tests/Diagramma.Markdig.Tests
+      - run: dotnet test tests/Diagramma.EntityFrameworkCore.Tests
       - if: runner.os == 'Windows'
         run: dotnet test tests/Diagramma.Fonts.Windows.Tests
       # Every fixture in every format as one hash: with the JIT, without AVX2, without vectors, and as native code.

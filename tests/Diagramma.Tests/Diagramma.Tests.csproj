@@ -24,6 +24,8 @@
   <ItemGroup>
     <!-- Runs in Diagramma.Markdig.Tests, which has Markdig. -->
     <Compile Remove="Guide/GuideExamples.Markdig.cs" />
+    <!-- Runs in Diagramma.EntityFrameworkCore.Tests, which has EF Core. -->
+    <Compile Remove="Guide/GuideExamples.EntityFrameworkCore.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- ArrayPool drops its arrays at every collection when memory is about 80% full, which the 0-byte tests would see. -->

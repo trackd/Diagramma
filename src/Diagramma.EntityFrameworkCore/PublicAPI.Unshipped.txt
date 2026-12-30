@@ -1,0 +1,27 @@
+#nullable enable
+Diagramma.EntityFrameworkCore.ModelDiagramExtensions
+Diagramma.EntityFrameworkCore.ModelDiagramOptions
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.<Clone>$() -> Diagramma.EntityFrameworkCore.ModelDiagramOptions!
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Direction.get -> Diagramma.Mermaid.Syntax.DiagramDirection
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Direction.init -> void
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Equals(Diagramma.EntityFrameworkCore.ModelDiagramOptions? other) -> bool
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Fields.get -> Diagramma.EntityFrameworkCore.ModelFields
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Fields.init -> void
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Filter.get -> System.Func<Microsoft.EntityFrameworkCore.Metadata.IReadOnlyEntityType!, bool>?
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Filter.init -> void
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.ModelDiagramOptions() -> void
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Names.get -> Diagramma.EntityFrameworkCore.ModelNames
+Diagramma.EntityFrameworkCore.ModelDiagramOptions.Names.init -> void
+Diagramma.EntityFrameworkCore.ModelFields
+Diagramma.EntityFrameworkCore.ModelFields.All = 0 -> Diagramma.EntityFrameworkCore.ModelFields
+Diagramma.EntityFrameworkCore.ModelFields.Keys = 1 -> Diagramma.EntityFrameworkCore.ModelFields
+Diagramma.EntityFrameworkCore.ModelFields.None = 2 -> Diagramma.EntityFrameworkCore.ModelFields
+Diagramma.EntityFrameworkCore.ModelNames
+Diagramma.EntityFrameworkCore.ModelNames.Classes = 0 -> Diagramma.EntityFrameworkCore.ModelNames
+Diagramma.EntityFrameworkCore.ModelNames.Tables = 1 -> Diagramma.EntityFrameworkCore.ModelNames
+override Diagramma.EntityFrameworkCore.ModelDiagramOptions.Equals(object? obj) -> bool
+override Diagramma.EntityFrameworkCore.ModelDiagramOptions.GetHashCode() -> int
+override Diagramma.EntityFrameworkCore.ModelDiagramOptions.ToString() -> string!
+static Diagramma.EntityFrameworkCore.ModelDiagramExtensions.ToEntityDiagram(this Microsoft.EntityFrameworkCore.Metadata.IModel! model, Diagramma.EntityFrameworkCore.ModelDiagramOptions? options = null) -> Diagramma.Mermaid.EntityDiagramBuilder!
+static Diagramma.EntityFrameworkCore.ModelDiagramOptions.operator !=(Diagramma.EntityFrameworkCore.ModelDiagramOptions? left, Diagramma.EntityFrameworkCore.ModelDiagramOptions? right) -> bool
+static Diagramma.EntityFrameworkCore.ModelDiagramOptions.operator ==(Diagramma.EntityFrameworkCore.ModelDiagramOptions? left, Diagramma.EntityFrameworkCore.ModelDiagramOptions? right) -> bool

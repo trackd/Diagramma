@@ -40,6 +40,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   [The command line](docs/guide/command-line.md)
 - `Diagramma.Markdig`, a package of its own: `UseDiagramma()` on a Markdig pipeline draws the Mermaid blocks of Markdown as SVG in the HTML, also
   light and dark. A diagram with a mistake shows its message and never costs the page. [Diagrams in Markdown](docs/guide/markdown.md)
+- `Diagramma.EntityFrameworkCore`, a package of its own: `context.Model.ToEntityDiagram()` makes an entity relationship diagram of an EF Core model,
+  of its classes or its tables, all or those that a filter takes. [A diagram of your EF Core model](docs/guide/entity-framework.md)
 - A PowerShell module, `Diagramma`: nine commands that draw diagrams in the terminal and to files, make them from any objects, types, files and
   processes, and read, check and change them. [PowerShell](docs/guide/powershell.md)
 
