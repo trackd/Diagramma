@@ -15,6 +15,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- As the live editor and the extension for VS Code are built (src/Diagramma.Editor.Web). -->
     <NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>
+    <NetWasmManagedKnownArgumentSpecialization>Disabled</NetWasmManagedKnownArgumentSpecialization>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Engines.cs" Link="Engines.cs" />

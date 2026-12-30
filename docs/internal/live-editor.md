@@ -12,8 +12,15 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
   anything of a browser, so that `tests/Diagramma.Editor.Tests` can run them on ordinary .NET. The page has the code pane, pointer, panels and files.
   It is a library with a small public API (`DiagramEditor`, `DiagramModel`, `DiagramEdit`), and `src/Diagramma.Editor.Web` uses that alone: the calls below
   and their JSON are in its `EditorEngine.cs`.
-- **NetWasm 0.17.1**, as the site's other app: about a tenth of the time per drawing of the interpreted `browser-wasm` build. It is a build tool; the
+- **NetWasm 0.18.1**, as the site's other app: about a tenth of the time per drawing of the interpreted `browser-wasm` build. It is a build tool; the
   library still has no dependency.
+  - **The module's size** (2026-12-30): 13.6 MB, 2.94 MB with brotli 11, 4.09 with gzip 9. All its code is ours or .NET's own, compiled ahead of time.
+    `NetWasmManagedKnownArgumentSpecialization` is off: its 2,164 copies of methods for constant arguments were 310 KB of brotli, and without them no input
+    of the benchmark was slower by more than 1 %. The library has no `Regex`, which with its engine was 68 KB.
+  - Left off, as they save raw bytes and nothing that is downloaded: `NetWasmOptimizerMergeSimilarFunctions` (-6 % raw, -0.2 % brotli, and it needs a browser
+    with typed function references) and `NetWasmOptimizerLowMemoryUnused` (-1.6 % raw, +0.3 % brotli).
+  - **A call out of the module is dear**, the clock's too: more than a microsecond, as NetWasm's host checks its objects each time. So `WorkWatch` reads it
+    about twice in a millisecond. At every check it was a seventh of a drawing's time.
 - **Plain ES modules and CSS**: no framework, no bundler, no script from another server. The page works under a strict content policy.
 - **One element, `<diagramma-editor>`** (`wwwroot/element/diagramma-editor.mjs`), so that others can put the editor on their pages. It works in its
   shadow root, reads neither the page's address nor storage, has no state in its modules, and stops its worker and its listeners when it is removed.
