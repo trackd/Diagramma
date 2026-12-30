@@ -346,11 +346,12 @@ internal sealed partial class PixelGraph {
     }
 
     private void Add(GraphLayout.Node node, List<GraphLayout.Node> nodes, bool headerSideRoom, float? stateWrappingWidth, PixelRichLabel? rich) {
+        SceneStyle authored = node.Style;
         bool table = node.Shape is ShapeKind.Class or ShapeKind.Entity;
         bool described = node.Shape == ShapeKind.RoundedRectangle && node.HeaderLines > 0;
-        bool bold = (table && !_requirement13 && !(_entity13 && node.Shape == ShapeKind.Entity)) || ((node.Style.Decoration ?? LabelDecoration.None) & LabelDecoration.Bold) != 0;
+        bool bold = (table && !_requirement13 && !(_entity13 && node.Shape == ShapeKind.Entity)) || ((authored.Decoration ?? LabelDecoration.None) & LabelDecoration.Bold) != 0;
         if (_classDiagram)
-            bold = (node.Style.Decorate(bold ? LabelDecoration.Bold : LabelDecoration.None) & LabelDecoration.Bold) != 0;
+            bold = (authored.Decorate(bold ? LabelDecoration.Bold : LabelDecoration.None) & LabelDecoration.Bold) != 0;
         // The header is the first line, or as many as the lowering says (a requirement's kind and name).
         int line = -1;
         for (int lines = Math.Max(1, node.HeaderLines); (table || described) && lines > 0; lines--) {
@@ -373,7 +374,7 @@ internal sealed partial class PixelGraph {
         else if (_usecase13 && node.Shape is PixelShapes.Ellipse or ShapeKind.Rectangle)
             font = font with { Size = font.Size * (12f / Tokens.FontSize) };
         font = node.PixelFont?.Apply(font) ?? font;
-        font = node.Style.Font(font, FontScale);
+        font = authored.Font(font, FontScale);
         bold = node.PixelFont?.Bold ?? bold;
         bool c4Sized = !open && (_c4Spacing.NodeWidth.HasValue || _c4Spacing.NodePadding.HasValue);
         float c4Padding = MathF.Max(4, _c4Spacing.NodePadding ?? _options.Padding * 2);
@@ -422,12 +423,12 @@ internal sealed partial class PixelGraph {
             : new PixelText(line < 0 ? node.Label.AsMemory() : node.Label.AsMemory(0, line), font, wrapWidth, bold, flat, breakLongWords: wrapClass, breakAtCommas: wrapClass);
         PixelText? description = node.C4Sections is not null ? null : rich?.Body is { } body ? new PixelText(body, font, wrapWidth, bold) : described && line >= 0
             ? new PixelText(node.Label.AsMemory(line + 1), font, wrapWidth, bold) : null;
-        SceneStyle style = WithFontWeight(_c4Grid && node.Shape == ShapeKind.Cluster ? node.Style : (_options.Theme?.Style(node.Shape) ?? default).Merge(node.Style), node.PixelFont);
+        SceneStyle style = WithFontWeight(_c4Grid && node.Shape == ShapeKind.Cluster ? authored : (_options.Theme?.Style(node.Shape) ?? default).Merge(authored), node.PixelFont);
         // State, class, requirement and ER boxes and their groups are outlined in the theme's gradient; a palette slot is in the node's style.
-        if (_options.Theme?.Gradient is not null && node.Style.Stroke.IsDefault && (_state13 || (!_options.Theme.ReduxColorSlots || node.Shape == ShapeKind.Cluster) && (_class13 || _requirement13 || _entityLines13)))
+        if (_options.Theme?.Gradient is not null && authored.Stroke.IsDefault && (_state13 || (!_options.Theme.ReduxColorSlots || node.Shape == ShapeKind.Cluster) && (_class13 || _requirement13 || _entityLines13)))
             style = style with { Stroke = TextColor.GradientOutline };
         var box = new Box { Node = node, Shape = node.Shape, SharedStyle = Share(style), Text = text, Description = description, DescriptionGap = description is null ? 0 : StatePad(8), C4Text = c4Text,
-            IconSize = PixelIcons.Size(node.IconGlyph, node.IconFace, font), IconText = rich?.IconText is { IsEmpty: false } reference ? PixelIcons.Text(reference, _options.Font) : null, FillsFrame = node.Embedded?.FillsFrame == true && node.Style.Fill.IsDefault, OwnFill = OwnFill(node.Style.Fill), OwnColor = !node.Style.Color.IsDefault };
+            IconSize = PixelIcons.Size(node.IconGlyph, node.IconFace, font), IconText = rich?.IconText is { IsEmpty: false } reference ? PixelIcons.Text(reference, _options.Font) : null, FillsFrame = node.Embedded?.FillsFrame == true && authored.Fill.IsDefault, OwnFill = OwnFill(authored.Fill), OwnColor = !authored.Color.IsDefault };
         if (node.Embedded is { } embedded && Mermaid.Parsing.EmbeddedPicture.TryCreate(embedded.Host, embedded.Block, _options, node.Label.Length > 0 ? text : null, out var picture)) {
             box.Picture = picture;
             AddBox(box, picture.Size);

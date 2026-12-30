@@ -64,7 +64,7 @@ public readonly record struct SceneStyle(TextColor Stroke = default, TextColor F
 
     internal LabelDecoration Decorate(LabelDecoration inherited) => (inherited & ~DecorationReset) | (Decoration ?? LabelDecoration.None);
 
-    internal SceneStyle Merge(SceneStyle other) => new(
+    internal SceneStyle Merge(in SceneStyle other) => new(
         other.Stroke.IsDefault ? Stroke : other.Stroke,
         other.Fill.IsDefault ? Fill : other.Fill,
         other.Color.IsDefault ? Color : other.Color,
