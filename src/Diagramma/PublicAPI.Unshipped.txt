@@ -4576,3 +4576,23 @@ Diagramma.Mermaid.XyChartBuilder.XAxis(string! title, params string![]! categori
 Diagramma.Layout.PixelLayoutOptions.IncludeSource.get -> bool
 Diagramma.Layout.PixelLayoutOptions.IncludeSource.init -> void
 static Diagramma.Mermaid.MermaidDiagram.TryReadSource(System.ReadOnlySpan<byte> picture, out string? source) -> bool
+Diagramma.Mermaid.Syntax.DiagnosticFix
+Diagramma.Mermaid.Syntax.DiagnosticFix.Apply(string! source) -> string!
+Diagramma.Mermaid.Syntax.DiagnosticFix.Changes.get -> System.ReadOnlySpan<Diagramma.Mermaid.Syntax.DiagnosticFixChange>
+Diagramma.Mermaid.Syntax.DiagnosticFix.Diagnostic.get -> Diagramma.Mermaid.Syntax.Diagnostic
+Diagramma.Mermaid.Syntax.DiagnosticFix.Title.get -> string!
+Diagramma.Mermaid.Syntax.DiagnosticFixChange
+Diagramma.Mermaid.Syntax.DiagnosticFixChange.Deconstruct(out Diagramma.Mermaid.Syntax.SourceSpan Span, out string! Text) -> void
+Diagramma.Mermaid.Syntax.DiagnosticFixChange.DiagnosticFixChange() -> void
+Diagramma.Mermaid.Syntax.DiagnosticFixChange.DiagnosticFixChange(Diagramma.Mermaid.Syntax.SourceSpan Span, string! Text) -> void
+Diagramma.Mermaid.Syntax.DiagnosticFixChange.Equals(Diagramma.Mermaid.Syntax.DiagnosticFixChange other) -> bool
+Diagramma.Mermaid.Syntax.DiagnosticFixChange.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
+Diagramma.Mermaid.Syntax.DiagnosticFixChange.Span.init -> void
+Diagramma.Mermaid.Syntax.DiagnosticFixChange.Text.get -> string!
+Diagramma.Mermaid.Syntax.DiagnosticFixChange.Text.init -> void
+override Diagramma.Mermaid.Syntax.DiagnosticFixChange.GetHashCode() -> int
+static Diagramma.Mermaid.MermaidDiagram.GetFixes(Diagramma.Mermaid.Syntax.MermaidDocument! document) -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.Syntax.DiagnosticFix!>!
+static Diagramma.Mermaid.Syntax.DiagnosticFixChange.operator !=(Diagramma.Mermaid.Syntax.DiagnosticFixChange left, Diagramma.Mermaid.Syntax.DiagnosticFixChange right) -> bool
+static Diagramma.Mermaid.Syntax.DiagnosticFixChange.operator ==(Diagramma.Mermaid.Syntax.DiagnosticFixChange left, Diagramma.Mermaid.Syntax.DiagnosticFixChange right) -> bool
+~override Diagramma.Mermaid.Syntax.DiagnosticFixChange.Equals(object obj) -> bool
+~override Diagramma.Mermaid.Syntax.DiagnosticFixChange.ToString() -> string

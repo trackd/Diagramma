@@ -390,6 +390,17 @@ public static class MermaidDiagram {
     }
 
     /// <summary>
+    /// Corrections for the errors and warnings of a document, in the order of its diagnostics. Each was tried: with it that mistake is gone, and no new
+    /// one has come. Several with the same <see cref="DiagnosticFix.Diagnostic"/> are a choice. Many mistakes have none. Nothing is looked for until this is called,
+    /// which then reads the text again for every guess: at most the first 50 mistakes and 4,000,000 characters in all.
+    /// </summary>
+    /// <param name="document">What a <see cref="MermaidParserContext"/> read.</param>
+    public static IReadOnlyList<DiagnosticFix> GetFixes(MermaidDocument document) {
+        ArgumentNullException.ThrowIfNull(document);
+        return FixFinder.Find(document);
+    }
+
+    /// <summary>
     /// Reads the Mermaid source back from an SVG or PNG file that was drawn with <see cref="PixelLayoutOptions.IncludeSource"/>. False for any other
     /// file, a damaged one, one with a document type declaration, and a source of more than 8 MB. It never throws, so the file may be a stranger's; treat the
     /// source as one too.
