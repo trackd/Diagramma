@@ -8,7 +8,7 @@ namespace Diagramma.Layout.Pixels;
 
 // Reading nodes, edges and notes into boxes and lines, and measuring them.
 internal sealed partial class PixelGraph {
-    private bool Read(List<GraphLayout.Node> nodes, List<GraphLayout.Edge> edges, List<Note> notes, float? stateWrappingWidth, IReadOnlyList<PixelRichLabel>? richLabels, IReadOnlyList<int>? noteParents) {
+    private bool Read(List<GraphLayout.Node> nodes, List<GraphLayout.Edge> edges, List<Note> notes, float? stateWrappingWidth, IReadOnlyList<PixelRichLabel>? richLabels, IReadOnlyList<int>? noteParents, PixelGraph? measured) {
         _entity13 = _entityDiagram;
         _c4Style13 = false;
         foreach (GraphLayout.Node node in nodes) {
@@ -39,7 +39,8 @@ internal sealed partial class PixelGraph {
         int richIndex = 0;
         for (int node = 0; node < nodes.Count; node++) {
             PixelRichLabel? rich = richLabels is not null && richIndex < richLabels.Count && richLabels[richIndex].Node == node ? richLabels[richIndex++] : null;
-            Add(nodes[node], nodes, HeaderSideRoom(node, nodes, edges), stateWrappingWidth, rich);
+            if (nodes[node].Embedded is not null || !TakeBox(measured, nodes[node].Parent))
+                Add(nodes[node], nodes, HeaderSideRoom(node, nodes, edges), stateWrappingWidth, rich);
         }
         // The first node of each id, where many notes look for theirs.
         Dictionary<string, int>? byId = null;
@@ -64,6 +65,8 @@ internal sealed partial class PixelGraph {
             if (target < 0 && note.Target.Length > 0)
                 return false;
             int parent = noteParents is null ? target < 0 ? -1 : nodes[target].Parent : noteParents[noteIndex];
+            if (TakeBox(measured, parent))
+                continue;
             // Mermaid 13 does not wrap a class diagram's notes either (diagram-class layout/prepare.ts, "Not wrapped (v12)").
             // A use case note wraps where the use cases do, at usecase.wrappingWidth (diagram-usecase layout/prepare.ts noteView).
             float wrap = _usecase13 && _noteWrapWidth > 0 ? _noteWrapWidth
@@ -101,6 +104,9 @@ internal sealed partial class PixelGraph {
         bool notesFirst = _classDiagram && _options.Engine == GraphEngine.Swimlane;
         if (notesFirst)
             JoinNotes();
+        // Only c4-beta wraps a relation at the page's width, which a tighter layout may not have.
+        List<Line>? labeled = _c4Spacing.BoundaryRelations ? null : measured?._lines;
+        _terminalText = measured?._terminalText;
         int edgeIndex = 0;
         foreach (GraphLayout.Edge edge in edges) {
             PixelRichLabel? rich = richLabels is not null && richIndex < richLabels.Count && richLabels[richIndex].Node == ~edgeIndex ? richLabels[richIndex++] : null;
@@ -115,13 +121,15 @@ internal sealed partial class PixelGraph {
             float wrap = _c4Spacing.BoundaryRelations ? C4BetaRelationWrap() : _c4Spacing.WrapOthers is false ? float.PositiveInfinity : _options.WrapWidth;
             wrap = ClassWrapWidth(wrap, _class13 ? 16 : LabelPadding * 2, -1, nodes);
             bool edgeBold = ((edgeStyle.Decoration ?? LabelDecoration.None) & LabelDecoration.Bold) != 0;
-            PixelText? text = rich?.Header is { } runs ? new PixelText(runs, font, wrap, edgeBold, breakLongWords: _classDiagram)
+            PixelText? text = labeled is not null ? labeled[_lines.Count].Text : rich?.Header is { } runs ? new PixelText(runs, font, wrap, edgeBold, breakLongWords: _classDiagram)
                 : edge.Label.Length == 0 ? null : new PixelText(edge.Label.AsMemory(), font, wrap, edgeBold, breakLongWords: _classDiagram);
             Vector2 size = text is null ? Vector2.Zero : text.Size + (FramedLabels ? GraphDrawing.LabelFramePadding(1) : new Vector2(LabelPadding * 2, 0));
-            PixelText? fromText = TerminalText(edge.FromMultiplicity, rich?.FromMultiplicity);
-            PixelText? toText = TerminalText(edge.ToMultiplicity, rich?.ToMultiplicity);
-            if (fromText is not null || toText is not null)
-                (_terminalText ??= []).Add(_lines.Count, edge.ReverseRanking ? (toText, fromText) : (fromText, toText));
+            if (measured is null) {
+                PixelText? fromText = TerminalText(edge.FromMultiplicity, rich?.FromMultiplicity);
+                PixelText? toText = TerminalText(edge.ToMultiplicity, rich?.ToMultiplicity);
+                if (fromText is not null || toText is not null)
+                    (_terminalText ??= []).Add(_lines.Count, edge.ReverseRanking ? (toText, fromText) : (fromText, toText));
+            }
             // An edge with an id of its own is named by that, not by its ends.
             if (AstNames.Told((edges, edgeIndex - 1)) is { } name)
                 AstNames.Tell((this, _lines.Count), name);
@@ -339,6 +347,18 @@ internal sealed partial class PixelGraph {
     private const float TabPad = 10, TabWidthPad = 20, TabMin = 80;
 
     private static Vector2 TabSize(Box box) => new(MathF.Max(TabMin, box.Text.Size.X + TabWidthPad), box.Text.Size.Y + TabPad);
+
+    /// <summary>
+    /// Takes the next box from <paramref name="measured"/>, an earlier layout of the same graph in the same direction, unless its size
+    /// follows from the padding or the page's width, which may differ.
+    /// </summary>
+    private bool TakeBox(PixelGraph? measured, int parent) {
+        if (measured?._boxes[_boxes.Count] is not { IsCluster: false } box || (_classDiagram && parent >= 0 && _clusterPadding != measured._clusterPadding))
+            return false;
+        box.Depth = 0;
+        AddBox(box, box.Size);
+        return true;
+    }
 
     private void AddBox(Box box, Vector2 size) {
         box.Size = size;

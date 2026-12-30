@@ -344,7 +344,8 @@ internal sealed partial class PixelGraph {
                 RankSpacing = baseOptions.RankSpacing * 0.75f,
                 Width = classDiagram ? baseOptions.Width : null,
             };
-            PixelGraph? tight = Candidate(nodes, edges, notes, direction, tightOptions, clusterPadding * TightPad, mindmapEdges, c4Grid, c4ShapesPerRow, c4BoundariesPerRow, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateWrappingWidth, richLabels, noteParents, routing);
+            // Its boxes are measured already.
+            PixelGraph? tight = Candidate(nodes, edges, notes, direction, tightOptions, clusterPadding * TightPad, mindmapEdges, c4Grid, c4ShapesPerRow, c4BoundariesPerRow, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateWrappingWidth, richLabels, noteParents, routing, measured: loose);
             return tight is null ? loose : Narrower(tight, loose);
         }
 
@@ -358,7 +359,7 @@ internal sealed partial class PixelGraph {
 
         // Not static: it reads notePadding.
         PixelGraph? Candidate(List<GraphLayout.Node> nodes, List<GraphLayout.Edge> edges, List<Note> notes, FlowDirection flow,
-            in LayoutSettings candidateOptions, float clusterPadding, bool mindmapEdges, bool c4Grid, int c4ShapesPerRow, int c4BoundariesPerRow, bool classDiagram, bool usecaseDiagram, bool requirementDiagram, bool stateDiagram, C4GridSpacing c4Spacing, float? stateWrappingWidth, IReadOnlyList<PixelRichLabel>? richLabels, IReadOnlyList<int>? noteParents, EdgeRouting routing, HashSet<int>? lowTitles = null) {
+            in LayoutSettings candidateOptions, float clusterPadding, bool mindmapEdges, bool c4Grid, int c4ShapesPerRow, int c4BoundariesPerRow, bool classDiagram, bool usecaseDiagram, bool requirementDiagram, bool stateDiagram, C4GridSpacing c4Spacing, float? stateWrappingWidth, IReadOnlyList<PixelRichLabel>? richLabels, IReadOnlyList<int>? noteParents, EdgeRouting routing, HashSet<int>? lowTitles = null, PixelGraph? measured = null) {
             WorkWatch.Check();
             var candidate = new PixelGraph(candidateOptions, clusterPadding, mindmapEdges, c4Grid, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing) { _direction = flow, _paddingScale = clusterPadding / basePadding, _lowTitles = lowTitles, _notePadding = notePadding, _noteMinWidth = noteMinWidth, _noteWrapWidth = noteWrapWidth, _entityDiagram = entityDiagram };
             candidate.Graph.RoutesOwnEdges = true;
@@ -366,7 +367,7 @@ internal sealed partial class PixelGraph {
             if (c4Spacing.BoundaryRelations)
                 candidate.Graph.HeadRoom = C4GridSpacing.HeadRoom;
             LayoutBudget.Begin();
-            if (!candidate.Read(nodes, edges, notes, stateWrappingWidth, richLabels, noteParents))
+            if (!candidate.Read(nodes, edges, notes, stateWrappingWidth, richLabels, noteParents, measured))
                 return null;
             bool labeledFans = classDiagram && candidate.ReserveClassAttachments(flow);
             if (routing == EdgeRouting.Stepped)
@@ -398,7 +399,7 @@ internal sealed partial class PixelGraph {
             if (candidateOptions.GroupTitlePlace == GroupTitlePlace.Auto) {
                 candidate._titleCrossings = candidate.PlaceAutoTitles(out HashSet<int>? crossed);
                 if (lowTitles is null && crossed is not null && !stateDiagram
-                    && Candidate(nodes, edges, notes, flow, candidateOptions, clusterPadding, mindmapEdges, c4Grid, c4ShapesPerRow, c4BoundariesPerRow, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateWrappingWidth, richLabels, noteParents, routing, crossed) is { } low
+                    && Candidate(nodes, edges, notes, flow, candidateOptions, clusterPadding, mindmapEdges, c4Grid, c4ShapesPerRow, c4BoundariesPerRow, classDiagram, usecaseDiagram, requirementDiagram, stateDiagram, c4Spacing, stateWrappingWidth, richLabels, noteParents, routing, crossed, candidate) is { } low
                     && low._titleCrossings < candidate._titleCrossings)
                     return low;
             }
