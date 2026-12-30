@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="738" height="465" viewBox="0 0 738 465" role="img">
+<metadata><source xmlns="urn:diagramma">flowchart TB
+  web[Web app] --&gt; gateway
+  phone[Phone app] --&gt; gateway
+  gateway{{API gateway}}
+  subgraph services [Services]
+    catalog[Catalogue]
+    basket[Basket]
+    orders[Orders]
+    mail[Mail]
+  end
+  gateway --&gt; catalog &amp; basket &amp; orders
+  catalog --&gt; search[(Search index)]
+  basket --&gt; cache[(Cache)]
+  orders --&gt; db[(Order database)]
+  orders -. order placed .-&gt; bus&gt;Event bus]
+  bus -.-&gt; mail</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#1e1a2e" stroke="#e879f9" stroke-width="1">
+<rect x="22.89" y="171.2" width="707" height="117.8" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M199.76,48.1 C199.76,56.1 199.76,64.1 199.76,72.1" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+<polygon points="199.76,81.6 206.15,71.1 193.37,71.1" fill="#e8e9f7" stroke="none"/>
+<path d="M376.76,48.1 C376.76,56.1 376.76,64.1 376.76,72.1" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+<polygon points="376.76,81.6 383.15,71.1 370.37,71.1" fill="#e8e9f7" stroke="none"/>
+<path d="M237.18,133.7 C237.18,138.28 237.18,142.87 237.18,147.45 237.18,150.21 234.94,152.45 232.18,152.45 193.41,152.45 154.65,152.45 115.89,152.45 113.13,152.45 110.89,154.69 110.89,157.45 110.89,172.77 110.89,188.08 110.89,203.4" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+<polygon points="110.89,212.9 117.28,202.4 104.5,202.4" fill="#e8e9f7" stroke="none"/>
+<path d="M287.89,133.7 C287.89,156.93 287.89,180.17 287.89,203.4" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+<polygon points="287.89,212.9 294.28,202.4 281.5,202.4" fill="#e8e9f7" stroke="none"/>
+<path d="M338.61,133.7 C338.61,138.28 338.61,142.87 338.61,147.45 338.61,150.21 340.85,152.45 343.61,152.45 382.37,152.45 421.13,152.45 459.89,152.45 462.65,152.45 464.89,154.69 464.89,157.45 464.89,172.77 464.89,188.08 464.89,203.4" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+<polygon points="464.89,212.9 471.28,202.4 458.5,202.4" fill="#e8e9f7" stroke="none"/>
+<path d="M110.89,257 C110.89,295.53 110.89,334.06 110.89,372.6" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+<polygon points="110.89,382.1 117.28,371.6 104.5,371.6" fill="#e8e9f7" stroke="none"/>
+<path d="M287.89,257 C287.89,295.63 287.89,334.26 287.89,372.89" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+<polygon points="287.89,382.39 294.28,371.89 281.5,371.89" fill="#e8e9f7" stroke="none"/>
+<path d="M440.89,257 C440.89,295.32 440.89,333.64 440.89,371.96" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+<polygon points="440.89,381.46 447.28,370.96 434.5,370.96" fill="#e8e9f7" stroke="none"/>
+<path d="M488.89,257 C488.89,272.18 488.89,287.36 488.89,302.55 488.89,305.01 490.89,307 493.35,307 493.35,307 493.35,307 493.35,307 495.81,307 497.8,308.99 497.8,311.45 497.8,313.56 497.8,315.67 497.8,317.78 497.8,318.84 497.8,319.89 497.8,320.95 497.8,321.48 497.8,322 497.8,322.53 497.8,322.8 497.8,323.06 497.8,323.32 497.8,323.46 497.8,323.59 497.8,323.72 497.8,323.74 497.8,323.75 497.8,323.77 497.8,323.78 497.8,323.79 497.8,323.79" fill="none" stroke="#e8e9f7" stroke-width="2" stroke-dasharray="2 2" stroke-linecap="butt"/>
+<path d="M497.8,350.3 C497.8,350.31 497.8,350.32 497.8,350.33 497.8,350.36 497.8,350.39 497.8,350.43 497.8,350.49 497.8,350.56 497.8,350.63 497.8,350.76 497.8,350.89 497.8,351.02 497.8,351.55 497.8,352.08 497.8,352.6 497.8,353.66 497.8,354.71 497.8,355.77 497.8,357.88 497.8,359.99 497.8,362.1 497.8,364.86 500.04,367.1 502.8,367.1 524.78,367.1 546.77,367.1 568.75,367.1 569.99,367.1 571,368.11 571,369.35 571,370.1 571,370.85 571,371.6" fill="none" stroke="#e8e9f7" stroke-width="2" stroke-dasharray="2 2" stroke-linecap="butt"/>
+<polygon points="571,381.1 577.39,370.6 564.61,370.6" fill="#e8e9f7" stroke="none"/>
+<g fill="none" stroke="#e8e9f7" stroke-width="2" stroke-dasharray="2 2" stroke-linecap="butt">
+<path d="M641.89,385.1 C641.89,346.9 641.89,308.7 641.89,270.5"/>
+<polygon points="641.89,261 635.5,271.5 648.28,271.5" fill="#e8e9f7" stroke="none"/>
+</g>
+<rect x="123.76" y="8" width="152" height="40.1" fill="#23254a" stroke="#8a8ff5" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<polygon points="192.89,85.6 382.89,85.6 396.64,109.65 382.89,133.7 192.89,133.7 179.15,109.65" fill="#23254a" stroke="#8a8ff5" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="300.76" y="8" width="152" height="40.1" fill="#23254a" stroke="#8a8ff5" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<g fill="#23254a" stroke="#8a8ff5" stroke-width="2">
+<rect x="34.89" y="216.9" width="152" height="40.1" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="211.89" y="216.9" width="152" height="40.1" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="388.89" y="216.9" width="152" height="40.1" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="565.89" y="216.9" width="152" height="40.1" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M8,395.39 A72,10.29 0 0 1 152,395.39 L152,445.77 A72,10.29 0 0 1 8,445.77 Z" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M152,395.39 A72,10.29 0 1 1 8,395.39" fill="none"/>
+<path d="M181,395.39 A72,10.29 0 0 1 325,395.39 L325,445.77 A72,10.29 0 0 1 181,445.77 Z" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M325,395.39 A72,10.29 0 1 1 181,395.39" fill="none"/>
+<path d="M350,395.39 A72,10.29 0 0 1 494,395.39 L494,445.77 A72,10.29 0 0 1 350,445.77 Z" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M494,395.39 A72,10.29 0 1 1 350,395.39" fill="none"/>
+<polygon points="519,385.1 691.03,385.1 691.03,425.2 519,425.2 529.03,405.15" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="345.55" y="178" width="61.68" height="12.1" fill="#1e1a2e" stroke="none"/>
+<rect x="450.89" y="325" width="93.81" height="24.1" rx="6" fill="#13141f" stroke="none"/>
+</g>
+<rect x="450.89" y="325" width="93.81" height="24.1" rx="6" fill="none" stroke="#e8e9f7"/>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#e8e9f7">
+<text x="199.76" y="28.05">Web app</text>
+<text x="287.89" y="109.65">API gateway</text>
+<text x="376.76" y="28.05">Phone app</text>
+<text x="376.39" y="184.05">Services</text>
+<text x="110.89" y="236.95">Catalogue</text>
+<text x="287.89" y="236.95">Basket</text>
+<text x="464.89" y="236.95">Orders</text>
+<text x="641.89" y="236.95">Mail</text>
+<text x="80" y="425.72">Search index</text>
+<text x="253" y="425.72">Cache</text>
+<text x="422" y="425.72">Order database</text>
+<text x="605.01" y="405.15">Event bus</text>
+<text x="497.8" y="337.05">order placed</text>
+</g>
+</svg>

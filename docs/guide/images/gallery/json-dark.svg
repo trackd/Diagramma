@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="478" height="325" viewBox="0 0 478 325" role="img">
+<metadata><source xmlns="urn:diagramma">json-beta
+direction TB
+{
+  "id": 1042,
+  "state": "paid",
+  "customer": { "name": "Robin", "city": "Lund" },
+  "lines": [
+    { "sku": "LAMP-1", "quantity": 2 },
+    { "sku": "BULB-9", "quantity": 4 }
+  ]
+}</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="none" stroke="#e8e9f7" stroke-width="1.5">
+<polyline points="148.76,88.25 136.76,88.25 136.76,176.4 65.79,176.4 65.79,216.4" stroke-linejoin="round"/>
+<polyline points="303.23,120.35 315.23,120.35 315.23,176.4 231.82,176.4 231.82,216.4" stroke-linejoin="round"/>
+<polyline points="303.23,120.35 315.23,120.35 315.23,176.4 398.64,176.4 398.64,216.4" stroke-linejoin="round"/>
+<rect x="148.76" y="8" width="154.47" height="128.4" rx="12" fill="#13141f" stroke="#e879f9" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#a5b4fc">
+<text x="162.76" y="24.05">id</text>
+<text x="236.33" y="24.05" fill="#fdba74">1042</text>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#212339" stroke-width="1">
+<line x1="149.76" y1="40.1" x2="302.23" y2="40.1"/>
+</g>
+<text x="162.76" y="56.15">state</text>
+<text x="236.33" y="56.15" fill="#e8e9f7">paid</text>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#212339" stroke-width="1">
+<line x1="149.76" y1="72.2" x2="302.23" y2="72.2"/>
+</g>
+<text x="162.76" y="88.25">customer</text>
+<text x="236.33" y="88.25" fill="#b4b2c6">{2 keys}</text>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#212339" stroke-width="1">
+<line x1="149.76" y1="104.3" x2="302.23" y2="104.3"/>
+</g>
+<text x="162.76" y="120.35">lines</text>
+<text x="236.33" y="120.35" fill="#b4b2c6">[2 items]</text>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#13141f" stroke="#2dd4bf" stroke-width="2">
+<rect x="8" y="216.4" width="115.58" height="100.3" rx="12" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="9" y="217.4" width="113.58" height="34.1" rx="11" fill="#1e1a2e" stroke="none"/>
+<rect x="9" y="228.4" width="113.58" height="24.1" fill="#1e1a2e" stroke="none"/>
+</g>
+<text x="22" y="234.45" fill="#e8e9f7" font-weight="bold">customer</text>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#2dd4bf" stroke-width="1">
+<line x1="9" y1="252.5" x2="122.58" y2="252.5"/>
+</g>
+<text x="22" y="268.55">name</text>
+<text x="73.01" y="268.55" fill="#e8e9f7">Robin</text>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#212339" stroke-width="1">
+<line x1="9" y1="284.6" x2="122.58" y2="284.6"/>
+</g>
+<text x="22" y="300.65">city</text>
+<text x="73.01" y="300.65" fill="#e8e9f7">Lund</text>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#13141f" stroke="#2dd4bf" stroke-width="2">
+<rect x="160.02" y="216.4" width="143.6" height="100.3" rx="12" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="161.02" y="217.4" width="141.6" height="34.1" rx="11" fill="#1e1a2e" stroke="none"/>
+<rect x="161.02" y="228.4" width="141.6" height="24.1" fill="#1e1a2e" stroke="none"/>
+</g>
+<text x="174.02" y="234.45" fill="#e8e9f7" font-weight="bold">lines[0]</text>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#2dd4bf" stroke-width="1">
+<line x1="161.02" y1="252.5" x2="302.62" y2="252.5"/>
+</g>
+<text x="174.02" y="268.55">sku</text>
+<text x="239.05" y="268.55" fill="#e8e9f7">LAMP-1</text>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#212339" stroke-width="1">
+<line x1="161.02" y1="284.6" x2="302.62" y2="284.6"/>
+</g>
+<text x="174.02" y="300.65">quantity</text>
+<text x="239.05" y="300.65" fill="#fdba74">2</text>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#13141f" stroke="#2dd4bf" stroke-width="2">
+<rect x="327.62" y="216.4" width="142.04" height="100.3" rx="12" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="328.62" y="217.4" width="140.04" height="34.1" rx="11" fill="#1e1a2e" stroke="none"/>
+<rect x="328.62" y="228.4" width="140.04" height="24.1" fill="#1e1a2e" stroke="none"/>
+</g>
+<text x="341.62" y="234.45" fill="#e8e9f7" font-weight="bold">lines[1]</text>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#2dd4bf" stroke-width="1">
+<line x1="328.62" y1="252.5" x2="468.66" y2="252.5"/>
+</g>
+<text x="341.62" y="268.55">sku</text>
+<text x="406.65" y="268.55" fill="#e8e9f7">BULB-9</text>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#212339" stroke-width="1">
+<line x1="328.62" y1="284.6" x2="468.66" y2="284.6"/>
+</g>
+<text x="341.62" y="300.65">quantity</text>
+<text x="406.65" y="300.65" fill="#fdba74">4</text>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#13141f">
+<circle cx="148.76" cy="88.25" r="4"/>
+<circle cx="148.76" cy="88.25" r="4" fill="none" stroke="#e879f9" stroke-width="2"/>
+<circle cx="303.23" cy="120.35" r="4"/>
+<circle cx="303.23" cy="120.35" r="4" fill="none" stroke="#e879f9" stroke-width="2"/>
+</g>
+</g>
+</svg>

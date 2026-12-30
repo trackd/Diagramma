@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" role="img">
+<title>Invoices</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#f3bcfc">
+<path d="M211.61,172.05 L211.61,32.1 A139.95,139.95 0 1 1 103.78,261.26 Z"/>
+<path d="M211.61,172.05 L103.78,261.26 A139.95,139.95 0 0 1 98.39,89.79 Z" fill="#96e9df"/>
+<path d="M211.61,172.05 L98.39,89.79 A139.95,139.95 0 0 1 160.09,41.93 Z" fill="#fdc89d"/>
+<path d="M211.61,172.05 L160.09,41.93 A139.95,139.95 0 0 1 211.61,32.1 Z" fill="#dfc1fd"/>
+<path d="M211.61,32.1 A139.95,139.95 0 1 1 103.78,261.26" fill="none" stroke="#e258f8" stroke-width="2"/>
+<line x1="211.61" y1="172.05" x2="211.61" y2="32.1" stroke="#e258f8" stroke-width="2"/>
+<g fill="none" stroke="#e258f8" stroke-width="2">
+<line x1="211.61" y1="172.05" x2="103.78" y2="261.26"/>
+<path d="M103.78,261.26 A139.95,139.95 0 0 1 98.39,89.79" stroke="#22a695"/>
+<line x1="211.61" y1="172.05" x2="103.78" y2="261.26" stroke="#22a695"/>
+<line x1="211.61" y1="172.05" x2="98.39" y2="89.79" stroke="#22a695"/>
+<path d="M98.39,89.79 A139.95,139.95 0 0 1 160.09,41.93" stroke="#f06f05"/>
+<line x1="211.61" y1="172.05" x2="98.39" y2="89.79" stroke="#f06f05"/>
+<line x1="211.61" y1="172.05" x2="160.09" y2="41.93" stroke="#f06f05"/>
+<path d="M160.09,41.93 A139.95,139.95 0 0 1 211.61,32.1" stroke="#b874fc"/>
+<line x1="211.61" y1="172.05" x2="160.09" y2="41.93" stroke="#b874fc"/>
+<line x1="211.61" y1="172.05" x2="211.61" y2="32.1" stroke="#b874fc"/>
+</g>
+<rect x="372.56" y="142.3" width="11.2" height="11.2"/>
+<rect x="373.25" y="142.99" width="9.83" height="9.82" fill="none" stroke="#e258f8" stroke-width="1.38"/>
+<rect x="372.56" y="158.4" width="11.2" height="11.2" fill="#96e9df"/>
+<rect x="373.25" y="159.09" width="9.83" height="9.82" fill="none" stroke="#22a695" stroke-width="1.38"/>
+<rect x="372.56" y="174.5" width="11.2" height="11.2" fill="#fdc89d"/>
+<rect x="373.25" y="175.19" width="9.83" height="9.82" fill="none" stroke="#f06f05" stroke-width="1.38"/>
+<rect x="372.56" y="190.6" width="11.2" height="11.2" fill="#dfc1fd"/>
+<rect x="373.25" y="191.29" width="9.83" height="9.82" fill="none" stroke="#b874fc" stroke-width="1.38"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="288.78" y="214.95">64%</text>
+<text x="96.89" y="175.22">21%</text>
+<text x="139.74" y="92.43">9%</text>
+<text x="182.61" y="73.07">6%</text>
+<text x="390.76" y="147.9">Paid</text>
+<text x="390.76" y="164">Open</text>
+<text x="390.76" y="180.1">Late</text>
+<text x="390.76" y="196.2">Returned</text>
+<text x="231.99" y="16.05" font-weight="bold">Invoices</text>
+</g>
+</svg>

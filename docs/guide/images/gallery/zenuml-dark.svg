@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="333" viewBox="0 0 456 333" role="img">
+<metadata><source xmlns="urn:diagramma">zenuml
+  title Place an order
+  @Actor Customer
+  @Database Orders
+  Customer-&gt;Shop.checkout(basket) {
+    Payment.charge(total) {
+      return receipt
+    }
+    Orders.save(order)
+    return confirmation
+  }</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#13141f">
+<rect x="0" y="0" width="455.5" height="333" rx="4"/>
+<rect x="0.5" y="0.5" width="454.5" height="332" rx="4" fill="none" stroke="#bdbccc" stroke-width="1"/>
+<polyline points="109.54,1 109.54,23.5 99.54,33.5 1,33.5" fill="none" stroke="#bdbccc" stroke-width="1"/>
+<g fill="none" stroke="#bdbccc" stroke-width="1">
+<line x1="72" y1="107" x2="72" y2="332" stroke="#8a8ff5" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<line x1="184" y1="107" x2="184" y2="332" stroke="#8a8ff5" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<line x1="286" y1="107" x2="286" y2="332" stroke="#8a8ff5" stroke-dasharray="5 5" stroke-linecap="butt"/>
+</g>
+<g stroke="#8a8ff5" stroke-width="1" stroke-dasharray="5 5" stroke-linecap="butt">
+<line x1="395" y1="107" x2="395" y2="332"/>
+<rect x="279" y="120.5" width="14" height="155" rx="1.5" fill="#474949" stroke="none"/>
+</g>
+<rect x="279" y="120.5" width="14" height="155" rx="1.5" fill="none" stroke="#3e4040" stroke-width="1"/>
+<rect x="388" y="152.5" width="14" height="35" rx="1.5" fill="#474949"/>
+<rect x="388" y="152.5" width="14" height="35" rx="1.5" fill="none" stroke="#3e4040" stroke-width="1"/>
+<rect x="177" y="218.5" width="14" height="23" rx="1.5" fill="#474949"/>
+<rect x="177" y="218.5" width="14" height="23" rx="1.5" fill="none" stroke="#3e4040" stroke-width="1"/>
+<line x1="72.5" y1="121.5" x2="278.5" y2="121.5" stroke="#e8e9f7" stroke-width="1"/>
+<polygon points="273.35,118.25 278.5,121.5 273.35,124.75" fill="#e8e9f7"/>
+<polygon points="273.35,118.25 278.5,121.5 273.35,124.75" fill="none" stroke="#e8e9f7" stroke-width="1"/>
+<rect x="112.9" y="105.43" width="118.21" height="15.57" rx="2"/>
+<rect x="53.83" y="106" width="14.67" height="16" rx="2" fill="#e8e9f7" fill-opacity="0.06"/>
+<line x1="293.5" y1="153.5" x2="387.5" y2="153.5" stroke="#e8e9f7" stroke-width="1"/>
+<polygon points="382.35,150.25 387.5,153.5 382.35,156.75" fill="#e8e9f7"/>
+<polygon points="382.35,150.25 387.5,153.5 382.35,156.75" fill="none" stroke="#e8e9f7" stroke-width="1"/>
+<rect x="292.9" y="137.43" width="88.2" height="15.57" rx="2"/>
+<rect x="264.82" y="138" width="24.68" height="16" rx="2" fill="#e8e9f7" fill-opacity="0.06"/>
+<line x1="387.5" y1="186.5" x2="293.5" y2="186.5" stroke="#e8e9f7" stroke-width="1" stroke-dasharray="6 4" stroke-linecap="butt"/>
+<polyline points="298.65,183.25 293.5,186.5 298.65,189.75" fill="none" stroke="#e8e9f7" stroke-width="1" stroke-linejoin="round"/>
+<rect x="319.49" y="170.43" width="49.02" height="15.57" rx="2"/>
+<rect x="254.81" y="171" width="34.69" height="16" rx="2" fill="#e8e9f7" fill-opacity="0.06"/>
+<line x1="278.5" y1="219.5" x2="191.5" y2="219.5" stroke="#e8e9f7" stroke-width="1"/>
+<polygon points="196.65,216.25 191.5,219.5 196.65,222.75" fill="#e8e9f7"/>
+<polygon points="196.65,216.25 191.5,219.5 196.65,222.75" fill="none" stroke="#e8e9f7" stroke-width="1"/>
+<rect x="198.16" y="203.43" width="80.68" height="15.57" rx="2"/>
+<rect x="162.82" y="204" width="24.68" height="16" rx="2" fill="#e8e9f7" fill-opacity="0.06"/>
+<line x1="278.5" y1="274.5" x2="72.5" y2="274.5" stroke="#e8e9f7" stroke-width="1" stroke-dasharray="6 4" stroke-linecap="butt"/>
+<polyline points="77.65,271.25 72.5,274.5 77.65,277.75" fill="none" stroke="#e8e9f7" stroke-width="1" stroke-linejoin="round"/>
+<rect x="136.15" y="258.42" width="85.69" height="15.58" rx="2"/>
+<rect x="43.82" y="259" width="24.68" height="16" rx="2" fill="#e8e9f7" fill-opacity="0.06"/>
+<rect x="19.66" y="62.5" width="103.68" height="39" rx="3.5" fill="#23254a"/>
+<rect x="19.66" y="62.5" width="103.68" height="39" rx="3.5" fill="none" stroke="#8a8ff5" stroke-width="1"/>
+<circle cx="34.91" cy="74.2" r="3.73" fill="none" stroke="#e8e9f7" stroke-width="1"/>
+<line x1="29.71" y1="81.21" x2="40.36" y2="81.21" stroke="#e8e9f7" stroke-width="1"/>
+<g fill="none" stroke="#8a8ff5" stroke-width="1">
+<line x1="34.91" y1="78.07" x2="34.91" y2="89.44" stroke="#e8e9f7"/>
+<polyline points="29.96,93.57 34.91,89.44 40.35,93.31" stroke="#e8e9f7"/>
+<rect x="140.61" y="62.5" width="85.78" height="39" rx="3.5" fill="#23254a" stroke="none"/>
+<rect x="140.61" y="62.5" width="85.78" height="39" rx="3.5"/>
+<ellipse cx="156.11" cy="74.5" rx="9.75" ry="2.75" stroke="#e8e9f7"/>
+<line x1="146.36" y1="74.5" x2="146.36" y2="89.5" stroke="#e8e9f7"/>
+<line x1="165.86" y1="74.5" x2="165.86" y2="89.5" stroke="#e8e9f7"/>
+<polyline points="165.86,79.5 165.57,80.16 164.74,80.78 163.41,81.32 161.65,81.76 159.57,82.07 157.28,82.23 154.93,82.23 152.65,82.07 150.57,81.76 148.81,81.32 147.47,80.78 146.64,80.16 146.36,79.5" stroke="#e8e9f7"/>
+</g>
+<g fill="none" stroke="#e8e9f7" stroke-width="1">
+<polyline points="165.86,84.5 165.57,85.16 164.74,85.78 163.41,86.32 161.65,86.76 159.57,87.07 157.28,87.23 154.93,87.23 152.65,87.07 150.57,86.76 148.81,86.32 147.47,85.78 146.64,85.16 146.36,84.5"/>
+<polyline points="165.86,89.5 165.57,90.16 164.74,90.78 163.41,91.32 161.65,91.76 159.57,92.07 157.28,92.23 154.93,92.23 152.65,92.07 150.57,91.76 148.81,91.32 147.47,90.78 146.64,90.16 146.36,89.5"/>
+<rect x="246" y="62.5" width="79" height="39" rx="3.5" fill="#23254a" stroke="none"/>
+<rect x="246" y="62.5" width="79" height="39" rx="3.5" stroke="#8a8ff5"/>
+<rect x="355" y="62.5" width="79" height="39" rx="3.5" fill="#23254a" stroke="none"/>
+<rect x="355" y="62.5" width="79" height="39" rx="3.5" stroke="#8a8ff5"/>
+</g>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="15" fill="#e8e9f7">
+<text x="114.9" y="114.05">checkout(basket)</text>
+<text x="57.83" y="114.04" font-size="12">1</text>
+<text x="294.9" y="146.05">charge(total)</text>
+<text x="268.82" y="146.04" font-size="12">1.1</text>
+<text x="321.49" y="179.05">receipt</text>
+<text x="258.81" y="179.04" font-size="12">1.1.1</text>
+<text x="200.16" y="212.05">save(order)</text>
+<text x="166.82" y="212.04" font-size="12">1.2</text>
+<text x="138.15" y="267.05">confirmation</text>
+<text x="47.82" y="267.04" font-size="12">1.3</text>
+<text x="55.16" y="82" font-size="14">Customer</text>
+<text x="176.11" y="82" font-size="14">Orders</text>
+<g font-size="14">
+<text x="269.15" y="82">Shop</text>
+<text x="366.88" y="82">Payment</text>
+<text x="5" y="16.75">Place an order</text>
+</g>
+</g>
+</svg>

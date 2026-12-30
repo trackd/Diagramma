@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="833" height="146" viewBox="0 0 833 146" role="img">
+<metadata><source xmlns="urn:diagramma">kanban
+  ready[Ready]
+    search[Search by tag]@{ ticket: WEB-210, priority: 'High' }
+    empty[Text for empty lists]@{ ticket: WEB-214, priority: 'Low' }
+  doing[In progress]
+    export[Export as CSV]@{ ticket: WEB-198, assigned: 'Mira', priority: 'High' }
+    login[Stay signed in]@{ ticket: WEB-205, assigned: 'Jon' }
+  review[In review]
+    slow[Speed up the start page]@{ ticket: WEB-190, assigned: 'Ada', priority: 'Very High' }
+  done[Done]
+    icons[New icons]@{ ticket: WEB-187, assigned: 'Jon' }</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#382824">
+<rect x="8.75" y="8.75" width="200" height="128.3" rx="5"/>
+<rect x="8.75" y="8.75" width="200" height="128.3" rx="5" fill="none" stroke="#fb923c" stroke-width="1.5"/>
+<rect x="16.25" y="33.75" width="185" height="44.15" rx="5" fill="#13141f"/>
+<rect x="16.25" y="33.75" width="185" height="44.15" rx="5" fill="none" stroke="#8a8ff5" stroke-width="1"/>
+<rect x="16.25" y="35.75" width="4" height="40.15" fill="#ffa500"/>
+<rect x="16.25" y="82.9" width="185" height="44.15" rx="5" fill="#13141f"/>
+<rect x="16.25" y="82.9" width="185" height="44.15" rx="5" fill="none" stroke="#8a8ff5" stroke-width="1"/>
+<rect x="16.25" y="84.9" width="4" height="40.15" fill="#60a5fa"/>
+<rect x="213.75" y="8.75" width="200" height="128.3" rx="5" fill="#153340"/>
+<rect x="213.75" y="8.75" width="200" height="128.3" rx="5" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+<rect x="221.25" y="33.75" width="185" height="44.15" rx="5" fill="#13141f"/>
+<rect x="221.25" y="33.75" width="185" height="44.15" rx="5" fill="none" stroke="#8a8ff5" stroke-width="1"/>
+<rect x="221.25" y="35.75" width="4" height="40.15" fill="#ffa500"/>
+<rect x="221.25" y="82.9" width="185" height="44.15" rx="5" fill="#13141f"/>
+<rect x="221.25" y="82.9" width="185" height="44.15" rx="5" fill="none" stroke="#8a8ff5" stroke-width="1"/>
+<rect x="418.75" y="8.75" width="200" height="79.15" rx="5" fill="#1c342f"/>
+<rect x="418.75" y="8.75" width="200" height="79.15" rx="5" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+<rect x="426.25" y="33.75" width="185" height="44.15" rx="5" fill="#13141f"/>
+<rect x="426.25" y="33.75" width="185" height="44.15" rx="5" fill="none" stroke="#8a8ff5" stroke-width="1"/>
+<rect x="426.25" y="35.75" width="4" height="40.15" fill="#ff0000"/>
+<rect x="623.75" y="8.75" width="200" height="79.15" rx="5" fill="#2b2742"/>
+<rect x="623.75" y="8.75" width="200" height="79.15" rx="5" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+<rect x="631.25" y="33.75" width="185" height="44.15" rx="5" fill="#13141f"/>
+<rect x="631.25" y="33.75" width="185" height="44.15" rx="5" fill="none" stroke="#8a8ff5" stroke-width="1"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#e8e9f7">
+<text x="88.52" y="16.8">Ready</text>
+<text x="26.25" y="47.77">Search by tag</text>
+<text x="26.25" y="63.87">WEB-210</text>
+<text x="26.25" y="96.92">Text for empty lists</text>
+<text x="26.25" y="113.02">WEB-214</text>
+<text x="278.74" y="16.8">In progress</text>
+<text x="231.25" y="47.77">Export as CSV</text>
+<text x="231.25" y="63.87">WEB-198</text>
+<text x="369.03" y="63.87">Mira</text>
+<text x="231.25" y="96.92">Stay signed in</text>
+<text x="231.25" y="113.02">WEB-205</text>
+<text x="373.68" y="113.02">Jon</text>
+<text x="490.74" y="16.8">In review</text>
+<text x="436.25" y="47.77">Speed up the start page</text>
+<text x="436.25" y="63.87">WEB-190</text>
+<text x="576.34" y="63.87">Ada</text>
+<text x="707.02" y="16.8">Done</text>
+<text x="641.25" y="47.77">New icons</text>
+<text x="641.25" y="63.87">WEB-187</text>
+<text x="783.68" y="63.87">Jon</text>
+</g>
+</svg>

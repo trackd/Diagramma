@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="726" height="331" viewBox="0 0 726 331" role="img">
+<metadata><source xmlns="urn:diagramma">mindmap
+  root((Launch))
+    Who for
+      Small teams
+      Teachers
+      Freelancers
+    Message
+      Saves an hour a day
+      Works offline
+    Channels
+      Newsletter
+      Meetups
+      Short films
+    Risks
+      Prices not clear
+      Help pages missing</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="none" stroke="#1f2240" stroke-width="8">
+<path d="M390.69,181.77 C410.69,181.77 410.69,99.15 430.69,99.15"/>
+<path d="M509.7,99.15 C529.7,99.15 529.7,33.05 549.7,33.05" stroke-width="4"/>
+<path d="M509.7,99.15 C529.7,99.15 529.7,99.15 549.7,99.15" stroke-width="4"/>
+<g stroke-width="4">
+<path d="M509.7,99.15 C529.7,99.15 529.7,165.25 549.7,165.25"/>
+<path d="M390.69,181.77 C410.69,181.77 410.69,264.4 430.69,264.4" stroke-width="8"/>
+<path d="M517.49,264.4 C537.49,264.4 537.49,231.35 557.49,231.35"/>
+<path d="M517.49,264.4 C537.49,264.4 537.49,297.45 557.49,297.45"/>
+<path d="M266.37,99.15 C286.37,99.15 286.37,181.77 306.37,181.77" stroke-width="8"/>
+<path d="M137.23,33.05 C157.23,33.05 157.23,99.15 177.23,99.15"/>
+<path d="M137.23,99.15 C157.23,99.15 157.23,99.15 177.23,99.15"/>
+<path d="M137.23,165.25 C157.23,165.25 157.23,99.15 177.23,99.15"/>
+<path d="M266.37,264.4 C286.37,264.4 286.37,181.77 306.37,181.77" stroke-width="8"/>
+<path d="M162.15,231.35 C182.15,231.35 182.15,264.4 202.15,264.4"/>
+<path d="M162.15,297.45 C182.15,297.45 182.15,264.4 202.15,264.4"/>
+<circle cx="348.53" cy="181.77" r="42.16" fill="#f0f1fe" stroke-width="3" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="430.69" y="76.1" width="79.01" height="46.1" rx="12" fill="#f0fdfa" stroke="#2dd4bf" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="549.7" y="10" width="107.01" height="46.1" rx="12" fill="#f0fdfa" stroke="#2dd4bf" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+</g>
+<g fill="#f0fdfa" stroke="#2dd4bf" stroke-width="2">
+<rect x="549.7" y="76.1" width="88.35" height="46.1" rx="12" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="549.7" y="142.2" width="103.91" height="46.1" rx="12" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="430.69" y="241.35" width="86.8" height="46.1" rx="12" fill="#fff7ed" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="557.49" y="208.3" width="158.41" height="46.1" rx="12" fill="#fff7ed" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+</g>
+<g fill="#fff7ed" stroke="#fb923c" stroke-width="2">
+<rect x="557.49" y="274.4" width="110.91" height="46.1" rx="12" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="177.23" y="76.1" width="89.14" height="46.1" rx="12" fill="#ecfeff" stroke="#22d3ee" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="41.11" y="10" width="96.12" height="46.1" rx="12" fill="#ecfeff" stroke="#22d3ee" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+</g>
+<g fill="#ecfeff" stroke="#22d3ee" stroke-width="2">
+<rect x="53.54" y="76.1" width="83.69" height="46.1" rx="12" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="41.11" y="142.2" width="96.12" height="46.1" rx="12" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="202.15" y="241.35" width="64.22" height="46.1" rx="12" fill="#f0fdf4" stroke="#4ade80" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="35.68" y="208.3" width="126.47" height="46.1" rx="12" fill="#f0fdf4" stroke="#4ade80" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+</g>
+<g fill="#f0fdf4" stroke="#4ade80" stroke-width="2">
+<rect x="10" y="274.4" width="152.15" height="46.1" rx="12" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+</g>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="348.53" y="181.77" font-weight="bold">Launch</text>
+<text x="470.2" y="99.15">Who for</text>
+<text x="603.21" y="33.05">Small teams</text>
+<text x="593.88" y="99.15">Teachers</text>
+<text x="601.66" y="165.25">Freelancers</text>
+<text x="474.09" y="264.4">Message</text>
+<text x="636.69" y="231.35">Saves an hour a day</text>
+<text x="612.94" y="297.45">Works offline</text>
+<text x="221.8" y="99.15">Channels</text>
+<text x="89.17" y="33.05">Newsletter</text>
+<text x="95.38" y="99.15">Meetups</text>
+<text x="89.17" y="165.25">Short films</text>
+<text x="234.26" y="264.4">Risks</text>
+<text x="98.91" y="231.35">Prices not clear</text>
+<text x="86.07" y="297.45">Help pages missing</text>
+</g>
+</svg>

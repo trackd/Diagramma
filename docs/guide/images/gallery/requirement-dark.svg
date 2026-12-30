@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="574" height="385" viewBox="0 0 574 385" role="img">
+<metadata><source xmlns="urn:diagramma">requirementDiagram
+  requirement seen {
+    id: 1
+    text: Riders are seen at night
+    risk: high
+    verifymethod: demonstration
+  }
+  physicalRequirement weight {
+    id: 2
+    text: Weighs less than 80 g
+    risk: low
+    verifymethod: inspection
+  }
+  designConstraint battery {
+    id: 3
+    text: Runs 12 hours on one charge
+    risk: medium
+    verifymethod: test
+  }
+  element lamp {
+    type: hardware
+  }
+  lamp - satisfies -&gt; seen
+  lamp - satisfies -&gt; weight
+  battery - refines -&gt; seen</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="none" stroke="#e8e9f7" stroke-width="2">
+<path d="M395.5,144.6 C395.5,148.93 395.5,153.27 395.5,157.6 395.5,160.36 393.26,162.6 390.5,162.6 342.9,162.6 295.31,162.6 247.72,162.6 244.96,162.6 242.72,164.84 242.72,167.6 242.72,170.6 242.72,173.61 242.72,176.61 242.72,177.36 242.72,178.11 242.72,178.87 242.72,178.89 242.72,178.91 242.72,178.94 242.72,178.95 242.72,178.96 242.72,178.97 242.72,178.98 242.72,178.98 242.72,178.99" stroke-dasharray="10 7" stroke-linecap="butt"/>
+<path d="M242.72,206.31 C242.72,206.31 242.72,206.32 242.72,206.33 242.72,206.37 242.72,206.42 242.72,206.47 242.72,206.65 242.72,206.84 242.72,207.03 242.72,207.41 242.72,207.78 242.72,208.16 242.72,209.66 242.72,211.16 242.72,212.66 242.72,215.67 242.72,218.67 242.72,221.67 242.72,227.68 242.72,233.69 242.72,239.7" stroke-dasharray="10 7" stroke-linecap="butt"/>
+<polyline points="250.72,223.7 242.72,239.7 234.72,223.7" stroke-width="1.6"/>
+<path d="M423.5,144.6 C423.5,152.53 423.5,160.45 423.5,168.38 423.5,170.36 423.5,172.34 423.5,174.32 423.5,175.31 423.5,176.3 423.5,177.29 423.5,177.79 423.5,178.28 423.5,178.78 423.5,178.84 423.5,178.9 423.5,178.96 423.5,178.97 423.5,178.98 423.5,178.99" stroke-dasharray="10 7" stroke-linecap="butt"/>
+<path d="M423.5,206.31 C423.5,206.33 423.5,206.34 423.5,206.36 423.5,206.39 423.5,206.42 423.5,206.45 423.5,206.51 423.5,206.58 423.5,206.64 423.5,206.76 423.5,206.89 423.5,207.01 423.5,208 423.5,208.99 423.5,209.98 423.5,211.96 423.5,213.94 423.5,215.93 423.5,223.85 423.5,231.77 423.5,239.7" stroke-dasharray="10 7" stroke-linecap="butt"/>
+<polyline points="431.5,223.7 423.5,239.7 415.5,223.7" stroke-width="1.6"/>
+<path d="M127.72,144.6 C127.72,152.53 127.72,160.45 127.72,168.38 127.72,170.36 127.72,172.34 127.72,174.32 127.72,175.31 127.72,176.3 127.72,177.29 127.72,177.79 127.72,178.28 127.72,178.78 127.72,178.84 127.72,178.9 127.72,178.96 127.72,178.97 127.72,178.98 127.72,178.99" stroke-dasharray="10 7" stroke-linecap="butt"/>
+<path d="M127.72,206.31 C127.72,206.33 127.72,206.34 127.72,206.36 127.72,206.39 127.72,206.42 127.72,206.45 127.72,206.51 127.72,206.58 127.72,206.64 127.72,206.76 127.72,206.89 127.72,207.01 127.72,208 127.72,208.99 127.72,209.98 127.72,211.96 127.72,213.94 127.72,215.93 127.72,223.85 127.72,231.77 127.72,239.7" stroke-dasharray="10 7" stroke-linecap="butt"/>
+<polyline points="135.72,223.7 127.72,239.7 119.72,223.7" stroke-width="1.6"/>
+<rect x="83.4" y="239.7" width="203.64" height="136.6" fill="#23254a" stroke="#e879f9" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<line x1="83.4" y1="291.9" x2="287.04" y2="291.9" stroke="#e879f9"/>
+<rect x="372.76" y="239.7" width="192.75" height="136.6" fill="#23254a" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<line x1="372.76" y1="291.9" x2="565.5" y2="291.9" stroke="#2dd4bf"/>
+<g fill="#23254a" stroke="#e879f9">
+<rect x="8" y="8" width="239.45" height="136.6" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<line x1="8" y1="60.2" x2="247.45" y2="60.2" stroke="#fb923c"/>
+<rect x="350.87" y="56.3" width="117.26" height="88.3" stroke="#22d3ee" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<line x1="350.87" y1="108.5" x2="468.12" y2="108.5" stroke="#22d3ee"/>
+<rect x="193.08" y="180.6" width="99.27" height="24.1" rx="6" fill="#13141f" stroke="none"/>
+</g>
+<rect x="193.08" y="180.6" width="99.27" height="24.1" rx="6" stroke-width="1"/>
+<rect x="373.86" y="180.6" width="99.27" height="24.1" rx="6" fill="#13141f" stroke="none"/>
+<rect x="373.86" y="180.6" width="99.27" height="24.1" rx="6" stroke-width="1"/>
+<rect x="82.37" y="180.6" width="90.72" height="24.1" rx="6" fill="#13141f" stroke="none"/>
+<rect x="82.37" y="180.6" width="90.72" height="24.1" rx="6" stroke-width="1"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#e8e9f7">
+<text x="128.8" y="257.75">&lt;&lt;Requirement&gt;&gt;</text>
+<text x="169.27" y="273.85" font-weight="bold">seen</text>
+<text x="93.4" y="309.95">ID: 1</text>
+<text x="93.4" y="326.05">Text: Riders are seen at night</text>
+<text x="93.4" y="342.15">Risk: High</text>
+<text x="93.4" y="358.25">Verification: Demonstration</text>
+<text x="384.7" y="257.75">&lt;&lt;Physical Requirement&gt;&gt;</text>
+<text x="446.96" y="273.85" font-weight="bold">weight</text>
+<text x="382.76" y="309.95">ID: 2</text>
+<text x="382.76" y="326.05">Text: Weighs less than 80 g</text>
+<text x="382.76" y="342.15">Risk: Low</text>
+<text x="382.76" y="358.25">Verification: Inspection</text>
+<text x="55.74" y="26.05">&lt;&lt;Design Constraint&gt;&gt;</text>
+<text x="104.39" y="42.15" font-weight="bold">battery</text>
+<text x="18" y="78.25">ID: 3</text>
+<text x="18" y="94.35">Text: Runs 12 hours on one charge</text>
+<text x="18" y="110.45">Risk: Medium</text>
+<text x="18" y="126.55">Verification: Test</text>
+<text x="367.47" y="74.35">&lt;&lt;Element&gt;&gt;</text>
+<text x="393.16" y="90.45" font-weight="bold">lamp</text>
+<text x="360.87" y="126.55">Type: hardware</text>
+<text x="242.72" y="192.65" text-anchor="middle">&lt;&lt;satisfies&gt;&gt;</text>
+<text x="423.5" y="192.65" text-anchor="middle">&lt;&lt;satisfies&gt;&gt;</text>
+<g text-anchor="middle">
+<text x="127.72" y="192.65">&lt;&lt;refines&gt;&gt;</text>
+</g>
+</g>
+</svg>

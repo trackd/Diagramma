@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="373" viewBox="0 0 760 373" role="img">
+<metadata><source xmlns="urn:diagramma">treemap-beta
+"Budget"
+  "People"
+    "Salaries": 420
+    "Courses": 120
+  "Tools"
+    "Cloud": 95
+    "Licences": 80
+  "Office"
+    "Rent": 110
+    "Coffee": 60</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#2d2039">
+<rect x="8.75" y="8.75" width="743" height="355"/>
+<rect x="8.75" y="8.75" width="743" height="355" fill="none" stroke="#e879f9" stroke-width="1.5"/>
+<rect x="16.75" y="43.75" width="440" height="310" fill="#162b32"/>
+<rect x="16.75" y="43.75" width="440" height="310" fill="none" stroke="#2dd4bf" stroke-width="1.5"/>
+<rect x="23.75" y="78.75" width="330" height="265" fill="#1c5555"/>
+<rect x="23.75" y="78.75" width="330" height="265" fill="none" stroke="#2dd4bf" stroke-width="1.5"/>
+<rect x="360.75" y="78.75" width="89" height="265" fill="#1c5555"/>
+<rect x="360.75" y="78.75" width="89" height="265" fill="none" stroke="#2dd4bf" stroke-width="1.5"/>
+<rect x="464.75" y="43.75" width="279" height="152" fill="#2f2322"/>
+<rect x="464.75" y="43.75" width="279" height="152" fill="none" stroke="#fb923c" stroke-width="1.5"/>
+<rect x="472.75" y="78.75" width="139" height="107" fill="#623f29"/>
+<rect x="472.75" y="78.75" width="139" height="107" fill="none" stroke="#fb923c" stroke-width="1.5"/>
+<rect x="619.75" y="78.75" width="116" height="107" fill="#623f29"/>
+<rect x="619.75" y="78.75" width="116" height="107" fill="none" stroke="#fb923c" stroke-width="1.5"/>
+<rect x="464.75" y="205.75" width="279" height="148" fill="#152b38"/>
+<rect x="464.75" y="205.75" width="279" height="148" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+<rect x="472.75" y="240.75" width="168" height="103" fill="#185565"/>
+<rect x="472.75" y="240.75" width="168" height="103" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+<rect x="647.75" y="240.75" width="88" height="103" fill="#185565"/>
+<rect x="647.75" y="240.75" width="88" height="103" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="12" fill="#e8e9f7">
+<text x="14.75" y="21.25" font-weight="bold">Budget</text>
+<text x="725.07" y="21.25" font-size="10" font-style="italic">885</text>
+<text x="22.75" y="56.25" font-weight="bold">People</text>
+<text x="430.07" y="56.25" font-size="10" font-style="italic">540</text>
+<text x="120.12" y="211.25" font-size="38">Salaries</text>
+<text x="169.73" y="243.65" font-size="22.8">420</text>
+<text x="367.15" y="211.25" font-size="20.47">Courses</text>
+<text x="395.01" y="229.62" font-size="12.28">120</text>
+<text x="470.75" y="56.25" font-weight="bold">Tools</text>
+<text x="717.07" y="56.25" font-size="10" font-style="italic">175</text>
+<text x="492.62" y="132.25" font-size="38">Cloud</text>
+<text x="529.57" y="164.65" font-size="22.8">95</text>
+<text x="626.15" y="132.25" font-size="26.15">Licences</text>
+<text x="669.03" y="155.17" font-size="15.69">80</text>
+<text x="470.75" y="218.25" font-weight="bold">Office</text>
+<text x="717.07" y="218.25" font-size="10" font-style="italic">170</text>
+<text x="516.62" y="292.25" font-size="38">Rent</text>
+<text x="537.73" y="324.65" font-size="22.8">110</text>
+<text x="654.15" y="292.25" font-size="25.53">Coffee</text>
+<text x="683.23" y="314.67" font-size="15.32">60</text>
+</g>
+</svg>

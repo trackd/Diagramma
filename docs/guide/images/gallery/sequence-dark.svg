@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="569" viewBox="0 0 650 569" role="img">
+<metadata><source xmlns="urn:diagramma">sequenceDiagram
+  participant App
+  participant Cache
+  participant DB as Database
+  App-&gt;&gt;Cache: Get product 42
+  alt Hit
+    Cache--&gt;&gt;App: Product
+  else Miss
+    Cache--&gt;&gt;App: Nothing
+    App-&gt;&gt;DB: Read product 42
+    DB--&gt;&gt;App: Product
+    App-&gt;&gt;Cache: Keep for 5 minutes
+  end</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#ffffff" stroke-width="2">
+<line x1="125" y1="82.1" x2="125" y2="455.3"/>
+<line x1="325" y1="82.1" x2="325" y2="455.3"/>
+<line x1="525" y1="82.1" x2="525" y2="455.3"/>
+<path d="M114,134.3 C254.67,134.3 395.33,134.3 536,134.3" fill="none" stroke="#bdbccc" stroke-dasharray="2 2" stroke-linecap="butt"/>
+<path d="M536,134.3 C536,234.63 536,334.97 536,435.3" fill="none" stroke="#bdbccc" stroke-dasharray="2 2" stroke-linecap="butt"/>
+<g fill="none" stroke="#bdbccc" stroke-dasharray="2 2" stroke-linecap="butt">
+<path d="M536,435.3 C395.33,435.3 254.67,435.3 114,435.3"/>
+<path d="M114,435.3 C114,334.97 114,234.63 114,134.3"/>
+<polygon points="114,134.3 164,134.3 164,162.3 157,169.3 114,169.3" fill="#23254a" stroke="none" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+</g>
+<line x1="164" y1="134.3" x2="164" y2="162.3" stroke="#bdbccc" stroke-width="1"/>
+<line x1="164" y1="162.3" x2="157" y2="169.3" stroke="#bdbccc" stroke-width="1"/>
+<line x1="157" y1="169.3" x2="114" y2="169.3" stroke="#bdbccc" stroke-width="1"/>
+<line x1="126" y1="124.3" x2="318" y2="124.3" stroke-width="1.5"/>
+<polygon points="310.1,119.3 320.1,124.3 310.1,129.3" fill="#ffffff" stroke="none"/>
+<polygon points="310.1,119.3 320.1,124.3 310.1,129.3" fill="none" stroke-width="1"/>
+<path d="M324,211.5 C260,211.5 196,211.5 132,211.5" fill="none" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="butt"/>
+<polygon points="139.9,216.5 129.9,211.5 139.9,206.5" fill="#ffffff" stroke="none"/>
+<polygon points="139.9,216.5 129.9,211.5 139.9,206.5" fill="none" stroke-width="1"/>
+<path d="M114,226.5 C254.67,226.5 395.33,226.5 536,226.5" fill="none" stroke="#bdbccc" stroke-dasharray="3 3" stroke-linecap="butt"/>
+<path d="M324,298.7 C260,298.7 196,298.7 132,298.7" fill="none" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="butt"/>
+<polygon points="139.9,303.7 129.9,298.7 139.9,293.7" fill="#ffffff" stroke="none"/>
+<polygon points="139.9,303.7 129.9,298.7 139.9,293.7" fill="none" stroke-width="1"/>
+<line x1="126" y1="340.9" x2="518" y2="340.9" stroke-width="1.5"/>
+<polygon points="510.1,335.9 520.1,340.9 510.1,345.9" fill="#ffffff" stroke="none"/>
+<polygon points="510.1,335.9 520.1,340.9 510.1,345.9" fill="none" stroke-width="1"/>
+<path d="M524,383.1 C393.33,383.1 262.67,383.1 132,383.1" fill="none" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="butt"/>
+<polygon points="139.9,388.1 129.9,383.1 139.9,378.1" fill="#ffffff" stroke="none"/>
+<g fill="none" stroke-width="1">
+<polygon points="139.9,388.1 129.9,383.1 139.9,378.1"/>
+<line x1="126" y1="425.3" x2="318" y2="425.3" stroke-width="1.5"/>
+<polygon points="310.1,420.3 320.1,425.3 310.1,430.3" fill="#ffffff" stroke="none"/>
+<polygon points="310.1,420.3 320.1,425.3 310.1,430.3"/>
+<rect x="50" y="10" width="150" height="72.1" rx="6" fill="#23254a" stroke="#e879f9" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+</g>
+<g fill="#23254a" stroke="#e879f9">
+<rect x="50" y="455.3" width="150" height="72.1" rx="6" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="250" y="10" width="150" height="72.1" rx="6" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="250" y="455.3" width="150" height="72.1" rx="6" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="450" y="10" width="150" height="72.1" rx="6" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="450" y="455.3" width="150" height="72.1" rx="6" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+</g>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#e8e9f7">
+<text x="125" y="46.05">App</text>
+<text x="125" y="491.35">App</text>
+<text x="325" y="46.05">Cache</text>
+<text x="325" y="491.35">Cache</text>
+<text x="525" y="46.05">Database</text>
+<text x="525" y="491.35">Database</text>
+<text x="139" y="151.8">alt</text>
+<text x="350" y="147.35">[Hit]</text>
+<text x="222" y="110.68">Get product 42</text>
+<text x="228" y="197.88">Product</text>
+<text x="325" y="239.55">[Miss]</text>
+<text x="228" y="285.08">Nothing</text>
+<text x="322" y="327.28">Read product 42</text>
+<text x="328" y="369.48">Product</text>
+<text x="222" y="411.68">Keep for 5 minutes</text>
+</g>
+</svg>

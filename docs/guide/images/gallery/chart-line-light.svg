@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img">
+<title>Visitors per month</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#1f2240" stroke-width="2">
+<line x1="47" y1="285" x2="52" y2="285"/>
+<line x1="54" y1="285" x2="546" y2="285" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="47" y1="254.5" x2="52" y2="254.5"/>
+<line x1="54" y1="254.5" x2="546" y2="254.5" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="47" y1="224" x2="52" y2="224"/>
+<line x1="54" y1="224" x2="546" y2="224" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="47" y1="193.5" x2="52" y2="193.5"/>
+<line x1="54" y1="193.5" x2="546" y2="193.5" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="47" y1="163" x2="52" y2="163"/>
+<line x1="54" y1="163" x2="546" y2="163" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="47" y1="132.5" x2="52" y2="132.5"/>
+<line x1="54" y1="132.5" x2="546" y2="132.5" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="47" y1="102" x2="52" y2="102"/>
+<line x1="54" y1="102" x2="546" y2="102" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="47" y1="71.5" x2="52" y2="71.5"/>
+<line x1="54" y1="71.5" x2="546" y2="71.5" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="47" y1="41" x2="52" y2="41"/>
+<line x1="54" y1="41" x2="546" y2="41" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="84.75" y1="287" x2="84.75" y2="292"/>
+<line x1="146.25" y1="287" x2="146.25" y2="292"/>
+<line x1="207.75" y1="287" x2="207.75" y2="292"/>
+<line x1="269.25" y1="287" x2="269.25" y2="292"/>
+<line x1="330.75" y1="287" x2="330.75" y2="292"/>
+<line x1="392.25" y1="287" x2="392.25" y2="292"/>
+<line x1="453.75" y1="287" x2="453.75" y2="292"/>
+<line x1="515.25" y1="287" x2="515.25" y2="292"/>
+<polyline points="84.75,156.9 146.25,143.18 207.75,129.45 269.25,105.05 330.75,89.8 392.25,98.95 453.75,65.4 515.25,44.05" fill="none" stroke="#6a6fdc" stroke-width="2.25"/>
+<circle cx="84.75" cy="156.9" r="3.08" fill="#6a6fdc" stroke="none"/>
+<circle cx="146.25" cy="143.18" r="3.08" fill="#6a6fdc" stroke="none"/>
+<g fill="#6a6fdc" stroke="none">
+<circle cx="207.75" cy="129.45" r="3.08"/>
+<circle cx="269.25" cy="105.05" r="3.08"/>
+<circle cx="330.75" cy="89.8" r="3.08"/>
+<circle cx="392.25" cy="98.95" r="3.08"/>
+<circle cx="453.75" cy="65.4" r="3.08"/>
+<circle cx="515.25" cy="44.05" r="3.08"/>
+<polyline points="84.75,190.45 146.25,184.35 207.75,172.15 269.25,175.2 330.75,159.95 392.25,153.85 453.75,156.9 515.25,138.6" fill="none" stroke="#e47800" stroke-width="2.25"/>
+<circle cx="84.75" cy="190.45" r="3.08" fill="#e47800"/>
+<circle cx="146.25" cy="184.35" r="3.08" fill="#e47800"/>
+<circle cx="207.75" cy="172.15" r="3.08" fill="#e47800"/>
+</g>
+<g fill="#e47800" stroke="none">
+<circle cx="269.25" cy="175.2" r="3.08"/>
+<circle cx="330.75" cy="159.95" r="3.08"/>
+<circle cx="392.25" cy="153.85" r="3.08"/>
+<circle cx="453.75" cy="156.9" r="3.08"/>
+<circle cx="515.25" cy="138.6" r="3.08"/>
+<line x1="53" y1="41" x2="53" y2="285" stroke="#1f2240"/>
+</g>
+<line x1="54" y1="286" x2="546" y2="286"/>
+<polyline points="560,152.85 571.2,152.85" fill="none" stroke="#6a6fdc" stroke-width="2.25"/>
+<polyline points="560,173.15 571.2,173.15" fill="none" stroke="#e47800" stroke-width="2.25"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="32.22" y="285">0</text>
+<text x="8.86" y="254.5">1000</text>
+<text x="8.86" y="224">2000</text>
+<text x="8.86" y="193.5">3000</text>
+<text x="8.86" y="163">4000</text>
+<text x="8.86" y="132.5">5000</text>
+<text x="8.86" y="102">6000</text>
+<text x="8.86" y="71.5">7000</text>
+<text x="8.86" y="41">8000</text>
+<text x="73.47" y="303.55">Jan</text>
+<text x="134.19" y="303.55">Feb</text>
+<text x="195.7" y="303.55">Mar</text>
+<text x="258.36" y="303.55">Apr</text>
+<text x="317.53" y="303.55">May</text>
+<text x="380.97" y="303.55">Jun</text>
+<text x="444.8" y="303.55">Jul</text>
+<text x="502.8" y="303.55">Aug</text>
+<text x="578.2" y="152.85">this year</text>
+<text x="578.2" y="173.15">last year</text>
+<text x="258.15" y="16.05" font-weight="bold">Visitors per month</text>
+</g>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="493" height="187" viewBox="0 0 493 187" role="img">
+<metadata><source xmlns="urn:diagramma">gitGraph
+  commit id: "1.0 work"
+  branch release-1.0
+  commit id: "docs"
+  commit id: "ship" tag: "v1.0"
+  checkout main
+  commit id: "1.1 work"
+  checkout release-1.0
+  commit id: "fix crash" type: HIGHLIGHT tag: "v1.0.1"
+  checkout main
+  cherry-pick id: "fix crash"
+  commit id: "more 1.1"</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="none" stroke="#bdbccc" stroke-width="2">
+<path d="M133.38,34.95 C250.05,34.95 366.71,34.95 483.38,34.95" stroke-dasharray="4 2" stroke-linecap="butt"/>
+<rect x="47.7" y="18.9" width="66.68" height="32.1" fill="#23254a" stroke="#e8e9f7" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M133.38,124.95 C250.05,124.95 366.71,124.95 483.38,124.95" stroke-dasharray="4 2" stroke-linecap="butt"/>
+<rect x="8" y="108.9" width="106.38" height="32.1" fill="#173339" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M143.38,34.95 C143.38,58.28 143.38,81.62 143.38,104.95 143.38,115.95 152.38,124.95 163.38,124.95 173.38,124.95 183.38,124.95 193.38,124.95" stroke="#2dd4bf"/>
+<path d="M193.38,124.95 C210.05,124.95 226.71,124.95 243.38,124.95" stroke="#2dd4bf"/>
+<path d="M143.38,34.95 C193.38,34.95 243.38,34.95 293.38,34.95" stroke="#e8e9f7"/>
+<path d="M243.38,124.95 C276.71,124.95 310.05,124.95 343.38,124.95" stroke="#2dd4bf"/>
+<path d="M293.38,34.95 C326.71,34.95 360.05,34.95 393.38,34.95" stroke="#e8e9f7"/>
+<path d="M343.38,124.95 C343.38,101.62 343.38,78.28 343.38,54.95 343.38,43.95 352.38,34.95 363.38,34.95 373.38,34.95 383.38,34.95 393.38,34.95" stroke="#e8e9f7"/>
+<g stroke="#e8e9f7">
+<path d="M393.38,34.95 C410.05,34.95 426.71,34.95 443.38,34.95"/>
+<circle cx="143.38" cy="34.95" r="7" fill="#e8e9f7" stroke="none"/>
+<circle cx="193.38" cy="124.95" r="7" fill="#2dd4bf" stroke="none"/>
+<circle cx="243.38" cy="124.95" r="7" fill="#2dd4bf" stroke="none"/>
+<polygon points="221.93,107.75 221.93,103.75 229.93,98 256.83,98 256.83,113.5 229.93,113.5" fill="#23254a" stroke-width="1" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+</g>
+<g fill="#e8e9f7" stroke="none">
+<circle cx="225.93" cy="105.75" r="1.5"/>
+<circle cx="293.38" cy="34.95" r="7"/>
+<rect x="336.38" y="117.95" width="14" height="14" fill="#2dd4bf"/>
+<rect x="336.38" y="117.95" width="14" height="14" fill="none" stroke="#2dd4bf" stroke-width="1"/>
+<rect x="339.38" y="120.95" width="8" height="8" fill="#23254a"/>
+<polygon points="317.76,107.75 317.76,103.75 325.76,98 361,98 361,113.5 325.76,113.5" fill="#23254a" stroke="#e8e9f7" stroke-width="1" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<circle cx="321.76" cy="105.75" r="1.5"/>
+<circle cx="393.38" cy="34.95" r="7"/>
+<circle cx="390.38" cy="36.95" r="2.5" fill="#000000"/>
+<circle cx="396.38" cy="36.95" r="2.5" fill="#000000"/>
+<line x1="390.38" y1="35.95" x2="393.38" y2="29.95" stroke="#000000" stroke-width="1"/>
+<line x1="396.38" y1="35.95" x2="393.38" y2="29.95" stroke="#000000" stroke-width="1"/>
+<polygon points="336.93,17.75 336.93,13.75 344.93,8 441.83,8 441.83,23.5 344.93,23.5" fill="#23254a" stroke="#e8e9f7" stroke-width="1" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<circle cx="340.93" cy="15.75" r="1.5"/>
+<circle cx="443.38" cy="34.95" r="7"/>
+</g>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#e8e9f7">
+<text x="64.7" y="34.95" font-weight="bold">main</text>
+<text x="25" y="124.95" font-weight="bold">release-1.0</text>
+<text x="143.12" y="52.36" transform="rotate(-45 143.12 52.36)" text-anchor="end" font-size="10" font-weight="bold">1.0 work</text>
+<g font-weight="bold">
+<text x="193.56" y="142.59" transform="rotate(-45 193.56 142.59)" text-anchor="end" font-size="10">docs</text>
+<text x="243.63" y="142.63" transform="rotate(-45 243.63 142.63)" text-anchor="end" font-size="10">ship</text>
+<text x="233.93" y="105.75" font-size="10" font-weight="normal">v1.0</text>
+<text x="293.12" y="52.36" transform="rotate(-45 293.12 52.36)" text-anchor="end" font-size="10">1.1 work</text>
+<text x="343.09" y="142.35" transform="rotate(-45 343.09 142.35)" text-anchor="end" font-size="10">fix crash</text>
+<text x="329.76" y="105.75" font-size="10" font-weight="normal">v1.0.1</text>
+</g>
+<text x="348.93" y="15.75" font-size="10">cherry-pick:fix crash</text>
+<text x="443.09" y="52.35" transform="rotate(-45 443.09 52.35)" text-anchor="end" font-size="10" font-weight="bold">more 1.1</text>
+</g>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="647" height="450" viewBox="0 0 647 450" role="img">
+<title>Cloud bill in euro</title>
+<metadata><source xmlns="urn:diagramma">pie showData
+  title Cloud bill in euro
+  "Computing" : 4200
+  "Databases" : 2650
+  "Storage" : 980
+  "Network" : 740
+  "Logs" : 1130</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round">
+<path d="M225,225 L225,40 A185,185 0 0 1 300.61,393.84 Z" fill="#e879f9" fill-opacity="0.5"/>
+<path d="M225,225 L300.61,393.84 A185,185 0 0 1 46.97,275.29 Z" fill="#2dd4bf" fill-opacity="0.5"/>
+<path d="M225,225 L46.97,275.29 A185,185 0 0 1 51.83,159.92 Z" fill="#fb923c" fill-opacity="0.5"/>
+<path d="M225,225 L51.83,159.92 A185,185 0 0 1 101.36,87.38 Z" fill="#c084fc" fill-opacity="0.5"/>
+<g fill="#2dd4bf" fill-opacity="0.5">
+<path d="M225,225 L101.36,87.38 A185,185 0 0 1 225,40 Z" fill="#4ade80"/>
+<circle cx="225" cy="225" r="186" fill="none" stroke="#000000" stroke-width="2" stroke-opacity="0"/>
+<path d="M225,40 A185,185 0 0 1 300.61,393.84" fill="none" stroke="#e879f9" stroke-width="2"/>
+<line x1="225" y1="225" x2="225" y2="40" stroke="#e879f9" stroke-width="2"/>
+<line x1="225" y1="225" x2="300.61" y2="393.84" stroke="#e879f9" stroke-width="2"/>
+<path d="M300.61,393.84 A185,185 0 0 1 46.97,275.29" fill="none" stroke="#2dd4bf" stroke-width="2"/>
+<line x1="225" y1="225" x2="300.61" y2="393.84" stroke="#2dd4bf" stroke-width="2"/>
+</g>
+<g stroke="#e879f9" stroke-width="2">
+<line x1="225" y1="225" x2="46.97" y2="275.29" stroke="#2dd4bf"/>
+<path d="M46.97,275.29 A185,185 0 0 1 51.83,159.92" fill="none" stroke="#fb923c"/>
+<line x1="225" y1="225" x2="46.97" y2="275.29" stroke="#fb923c"/>
+<line x1="225" y1="225" x2="51.83" y2="159.92" stroke="#fb923c"/>
+<path d="M51.83,159.92 A185,185 0 0 1 101.36,87.38" fill="none" stroke="#c084fc"/>
+<line x1="225" y1="225" x2="51.83" y2="159.92" stroke="#c084fc"/>
+<line x1="225" y1="225" x2="101.36" y2="87.38" stroke="#c084fc"/>
+</g>
+<g fill="none" stroke="#fb923c" stroke-width="2">
+<path d="M101.36,87.38 A185,185 0 0 1 225,40" stroke="#4ade80"/>
+<line x1="225" y1="225" x2="101.36" y2="87.38" stroke="#4ade80"/>
+<line x1="225" y1="225" x2="225" y2="40" stroke="#4ade80"/>
+<rect x="441" y="170" width="18" height="18" fill="#e879f9" fill-opacity="0.5" stroke="none"/>
+<rect x="441" y="170" width="18" height="18" stroke="#e879f9" stroke-width="1.5"/>
+<rect x="441" y="192" width="18" height="18" fill="#2dd4bf" fill-opacity="0.5" stroke="none"/>
+<rect x="441" y="192" width="18" height="18" stroke="#2dd4bf" stroke-width="1.5"/>
+<rect x="441" y="214" width="18" height="18" fill="#fb923c" fill-opacity="0.5" stroke="none"/>
+<rect x="441" y="214" width="18" height="18" stroke-width="1.5"/>
+<rect x="441" y="236" width="18" height="18" fill="#c084fc" fill-opacity="0.5" stroke="none"/>
+<rect x="441" y="236" width="18" height="18" stroke="#c084fc" stroke-width="1.5"/>
+<rect x="441" y="258" width="18" height="18" fill="#4ade80" fill-opacity="0.5" stroke="none"/>
+<rect x="441" y="258" width="18" height="18" stroke="#4ade80" stroke-width="1.5"/>
+</g>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="17" fill="#1f2240">
+<text x="343.68" y="191.01">43%</text>
+<text x="149.24" y="345.7">27%</text>
+<text x="69.36" y="214.16">10%</text>
+<text x="98.14" y="141.75">8%</text>
+<text x="158.34" y="90.44">12%</text>
+<text x="463" y="179">Computing [4200]</text>
+<text x="463" y="201">Databases [2650]</text>
+<text x="463" y="223">Storage [980]</text>
+<text x="463" y="245">Network [740]</text>
+<text x="463" y="267">Logs [1130]</text>
+<text x="131.91" y="16.75" font-size="25">Cloud bill in euro</text>
+</g>
+</svg>

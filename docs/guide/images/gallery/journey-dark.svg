@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1038" height="471" viewBox="0 0 1038 471" role="img">
+<metadata><source xmlns="urn:diagramma">journey
+  title First order
+  section Buy
+    Find a lamp: 4: Customer
+    Make an account: 1: Customer
+    Pay by card: 3: Customer, Payment
+  section Receive
+    Unpack: 5: Customer, Carrier</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#8fbc8f">
+<circle cx="57.5" cy="70.34" r="7"/>
+<circle cx="57.5" cy="70.34" r="7" fill="none" stroke="#000000" stroke-width="1"/>
+<circle cx="57.5" cy="90.34" r="7" fill="#7cfc00"/>
+<circle cx="57.5" cy="90.34" r="7" fill="none" stroke="#000000" stroke-width="1"/>
+<circle cx="57.5" cy="110.34" r="7" fill="#00ffff"/>
+<circle cx="57.5" cy="110.34" r="7" fill="none" stroke="#000000" stroke-width="1"/>
+<rect x="187.5" y="60.34" width="550" height="50" rx="3" fill="#701a75"/>
+<rect x="187.5" y="60.34" width="550" height="50" rx="3" fill="none" stroke="#666666" stroke-width="1"/>
+<rect x="787.5" y="60.34" width="150" height="50" rx="3" fill="#134e4a"/>
+<rect x="787.5" y="60.34" width="150" height="50" rx="3" fill="none" stroke="#666666" stroke-width="1"/>
+<path d="M262.5,120.34 C262.5,233.67 262.5,347.01 262.5,460.34" fill="none" stroke="#e8e9f7" stroke-width="1" stroke-dasharray="4 2" stroke-linecap="butt"/>
+<rect x="187.5" y="120.34" width="150" height="50" rx="3" fill="#701a75"/>
+<g fill="none" stroke="#666666" stroke-width="1">
+<rect x="187.5" y="120.34" width="150" height="50" rx="3"/>
+<circle cx="201.5" cy="120.34" r="7" fill="#7cfc00" stroke="none"/>
+<circle cx="201.5" cy="120.34" r="7" stroke="#000000"/>
+<circle cx="262.5" cy="340.34" r="15" fill="#fff8dc" stroke="none"/>
+<circle cx="262.5" cy="340.34" r="15" stroke="#999999" stroke-width="2"/>
+<circle cx="257.5" cy="335.34" r="2.5" fill="#666666" stroke="none"/>
+</g>
+<g fill="#666666">
+<circle cx="267.5" cy="335.34" r="2.5"/>
+<path d="M269.66,342.34 A7.16,7.16 0 1 1 255.34,342.34" fill="none" stroke="#666666" stroke-width="1.68"/>
+<path d="M462.5,120.34 C462.5,233.67 462.5,347.01 462.5,460.34" fill="none" stroke="#e8e9f7" stroke-width="1" stroke-dasharray="4 2" stroke-linecap="butt"/>
+<rect x="387.5" y="120.34" width="150" height="50" rx="3" fill="#701a75"/>
+<rect x="387.5" y="120.34" width="150" height="50" rx="3" fill="none" stroke="#666666" stroke-width="1"/>
+<circle cx="401.5" cy="120.34" r="7" fill="#7cfc00"/>
+<circle cx="401.5" cy="120.34" r="7" fill="none" stroke="#000000" stroke-width="1"/>
+<circle cx="462.5" cy="430.34" r="15" fill="#fff8dc"/>
+<circle cx="462.5" cy="430.34" r="15" fill="none" stroke="#999999" stroke-width="2"/>
+<circle cx="457.5" cy="425.34" r="2.5"/>
+<circle cx="467.5" cy="425.34" r="2.5"/>
+<path d="M455.34,437.34 A7.16,7.16 0 1 1 469.66,437.34" fill="none" stroke="#666666" stroke-width="1.68"/>
+<path d="M662.5,120.34 C662.5,233.67 662.5,347.01 662.5,460.34" fill="none" stroke="#e8e9f7" stroke-width="1" stroke-dasharray="4 2" stroke-linecap="butt"/>
+<rect x="587.5" y="120.34" width="150" height="50" rx="3" fill="#701a75"/>
+<rect x="587.5" y="120.34" width="150" height="50" rx="3" fill="none" stroke="#666666" stroke-width="1"/>
+<circle cx="601.5" cy="120.34" r="7" fill="#7cfc00"/>
+<circle cx="601.5" cy="120.34" r="7" fill="none" stroke="#000000" stroke-width="1"/>
+<circle cx="611.5" cy="120.34" r="7" fill="#00ffff"/>
+<circle cx="611.5" cy="120.34" r="7" fill="none" stroke="#000000" stroke-width="1"/>
+<circle cx="662.5" cy="370.34" r="15" fill="#fff8dc"/>
+<circle cx="662.5" cy="370.34" r="15" fill="none" stroke="#999999" stroke-width="2"/>
+<circle cx="657.5" cy="365.34" r="2.5"/>
+<circle cx="667.5" cy="365.34" r="2.5"/>
+<line x1="657.5" y1="377.34" x2="667.5" y2="377.34" stroke="#666666" stroke-width="1"/>
+<path d="M862.5,120.34 C862.5,233.67 862.5,347.01 862.5,460.34" fill="none" stroke="#e8e9f7" stroke-width="1" stroke-dasharray="4 2" stroke-linecap="butt"/>
+<rect x="787.5" y="120.34" width="150" height="50" rx="3" fill="#134e4a"/>
+<rect x="787.5" y="120.34" width="150" height="50" rx="3" fill="none" stroke="#666666" stroke-width="1"/>
+<circle cx="801.5" cy="120.34" r="7" fill="#7cfc00"/>
+<circle cx="801.5" cy="120.34" r="7" fill="none" stroke="#000000" stroke-width="1"/>
+<circle cx="811.5" cy="120.34" r="7" fill="#8fbc8f"/>
+<circle cx="811.5" cy="120.34" r="7" fill="none" stroke="#000000" stroke-width="1"/>
+<circle cx="862.5" cy="310.34" r="15" fill="#fff8dc"/>
+<circle cx="862.5" cy="310.34" r="15" fill="none" stroke="#999999" stroke-width="2"/>
+<circle cx="857.5" cy="305.34" r="2.5"/>
+<circle cx="867.5" cy="305.34" r="2.5"/>
+<path d="M869.66,312.34 A7.16,7.16 0 1 1 855.34,312.34" fill="none" stroke="#666666" stroke-width="1.68"/>
+<line x1="187.5" y1="210.34" x2="983.5" y2="210.34" stroke="#e8e9f7" stroke-width="4"/>
+<polygon points="987.5,210.34 963.5,202.34 963.5,218.34" fill="#e8e9f7"/>
+</g>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#e8e9f7">
+<text x="87.5" y="72.34">Carrier</text>
+<text x="87.5" y="92.34">Customer</text>
+<text x="87.5" y="112.34">Payment</text>
+<text x="450.44" y="85.34">Buy</text>
+<text x="837.22" y="85.34">Receive</text>
+<text x="225.93" y="145.34">Find a lamp</text>
+<text x="409.2" y="145.34">Make an account</text>
+<text x="625.54" y="145.34">Pay by card</text>
+<text x="838.77" y="145.34">Unpack</text>
+<text x="187.5" y="26.1" font-size="28" font-weight="bold">First order</text>
+</g>
+</svg>

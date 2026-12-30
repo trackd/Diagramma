@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="317" viewBox="0 0 760 317" role="img">
+<metadata><source xmlns="urn:diagramma">timeline
+  title Five years of the product
+  section Finding out
+    2022 : First sketch : Ten test users
+    2023 : Public beta : First paid plan
+  section Growing
+    2024 : Phone app : Team of eight
+    2025 : Open API : Thousand teams
+  section Now
+    2026 : Works offline</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#352442" stroke="#e879f9" stroke-width="2">
+<rect x="8" y="48.2" width="288.64" height="51.3" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="303.04" y="48.2" width="288.64" height="51.3" fill="#173339" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="598.08" y="48.2" width="141.12" height="51.3" fill="#382824" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M78.56,163.6 C78.56,211.87 78.56,260.13 78.56,308.4" fill="none" stroke="#e8e9f7" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polygon points="78.56,310.4 74.56,298.4 82.56,298.4" fill="#e8e9f7" stroke="none"/>
+<rect x="8" y="112.3" width="141.12" height="51.3" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="8" y="189.2" width="141.12" height="50" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="8" y="245.6" width="141.12" height="50" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M226.08,163.6 C226.08,211.87 226.08,260.13 226.08,308.4" fill="none" stroke="#e8e9f7" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polygon points="226.08,310.4 222.08,298.4 230.08,298.4" fill="#e8e9f7" stroke="none"/>
+<rect x="155.52" y="112.3" width="141.12" height="51.3" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="155.52" y="189.2" width="141.12" height="50" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="155.52" y="245.6" width="141.12" height="50" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M373.6,163.6 C373.6,211.87 373.6,260.13 373.6,308.4" fill="none" stroke="#e8e9f7" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polygon points="373.6,310.4 369.6,298.4 377.6,298.4" fill="#e8e9f7" stroke="none"/>
+<rect x="303.04" y="112.3" width="141.12" height="51.3" fill="#173339" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="303.04" y="189.2" width="141.12" height="50" fill="#173339" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<g fill="#173339" stroke="#2dd4bf">
+<rect x="303.04" y="245.6" width="141.12" height="50" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M521.12,163.6 C521.12,211.87 521.12,260.13 521.12,308.4" fill="none" stroke="#e8e9f7" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polygon points="521.12,310.4 517.12,298.4 525.12,298.4" fill="#e8e9f7" stroke="none"/>
+<rect x="450.56" y="112.3" width="141.12" height="51.3" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="450.56" y="189.2" width="141.12" height="50" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="450.56" y="245.6" width="141.12" height="50" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M668.64,163.6 C668.64,211.87 668.64,260.13 668.64,308.4" fill="none" stroke="#e8e9f7" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polygon points="668.64,310.4 664.64,298.4 672.64,298.4" fill="#e8e9f7" stroke="none"/>
+<rect x="598.08" y="112.3" width="141.12" height="51.3" fill="#382824" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="598.08" y="189.2" width="141.12" height="50" fill="#382824" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<line x1="8" y1="176.4" x2="752" y2="176.4" stroke="#e8e9f7"/>
+<polygon points="754,176.4 742,172.4 742,180.4" fill="#e8e9f7" stroke="none"/>
+</g>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#e8e9f7">
+<text x="114.21" y="73.85" font-weight="bold">Finding out</text>
+<text x="418.97" y="73.85" font-weight="bold">Growing</text>
+<text x="653.86" y="73.85" font-weight="bold">Now</text>
+<g font-weight="bold">
+<text x="62.99" y="137.95">2022</text>
+<text x="39.27" y="214.2">First sketch</text>
+<text x="31.1" y="270.6">Ten test users</text>
+<text x="210.51" y="137.95">2023</text>
+<text x="188.74" y="214.2">Public beta</text>
+<text x="178.24" y="270.6">First paid plan</text>
+<text x="358.03" y="137.95">2024</text>
+<text x="337.82" y="214.2">Phone app</text>
+<text x="328.09" y="270.6">Team of eight</text>
+<text x="505.55" y="137.95">2025</text>
+<text x="489.61" y="214.2">Open API</text>
+<text x="465.5" y="270.6">Thousand teams</text>
+<text x="653.07" y="137.95">2026</text>
+<text x="624.3" y="214.2">Works offline</text>
+<text x="213.51" y="24.1" font-size="28">Five years of the product</text>
+</g>
+</g>
+</svg>

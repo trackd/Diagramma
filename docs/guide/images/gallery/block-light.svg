@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="251" height="267" viewBox="0 0 251 267" role="img">
+<metadata><source xmlns="urn:diagramma">block-beta
+  columns 3
+  ui["User interface"]:3
+  orders["Orders"] stock["Stock"] mail["Mail"]
+  data["Data access"]:3
+  db[("Database")]:2 files["Files"]</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2">
+<rect x="5" y="5" width="240.35" height="58.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="5" y="71.1" width="74.78" height="58.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="87.78" y="71.1" width="74.78" height="58.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="170.57" y="71.1" width="74.78" height="58.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="5" y="137.2" width="240.35" height="58.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<path d="M5,214.55 A78.78,11.25 0 0 1 162.57,214.55 L162.57,250.15 A78.78,11.25 0 0 1 5,250.15 Z" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<path d="M162.57,214.55 A78.78,11.25 0 1 1 5,214.55" fill="none"/>
+<rect x="170.57" y="203.3" width="74.78" height="58.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="125.18" y="34.05">User interface</text>
+<text x="42.39" y="100.15">Orders</text>
+<text x="125.18" y="100.15">Stock</text>
+<text x="207.96" y="100.15">Mail</text>
+<text x="125.18" y="166.25">Data access</text>
+<text x="83.78" y="237.98">Database</text>
+<text x="207.96" y="232.35">Files</text>
+</g>
+</svg>

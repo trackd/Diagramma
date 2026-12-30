@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="453" viewBox="0 0 800 453" role="img">
+<metadata><source xmlns="urn:diagramma">venn-beta
+  title "Where good products live"
+  set Wanted
+  set Possible
+  set Paid["Pays for itself"]
+  union Wanted,Possible["A toy"]
+  union Possible,Paid["Nobody asks"]
+  union Wanted,Paid["Only a dream"]
+  union Wanted,Possible,Paid["Build it"]</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round">
+<path d="M447.15,309.41 A127.99,127.99 0 0 1 191.17,309.41 A127.99,127.99 0 0 1 447.15,309.41 Z" fill="#e879f9" fill-opacity="0.1"/>
+<circle cx="319.16" cy="309.41" r="127.99" fill="none" stroke="#e879f9" stroke-width="2.5" stroke-opacity="0.95"/>
+<path d="M608.83,309.41 A127.99,127.99 0 0 1 352.85,309.41 A127.99,127.99 0 0 1 608.83,309.41 Z" fill="#2dd4bf" fill-opacity="0.1"/>
+<circle cx="480.84" cy="309.41" r="127.99" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-opacity="0.95"/>
+<path d="M527.99,169.39 A127.99,127.99 0 0 1 272.01,169.39 A127.99,127.99 0 0 1 527.99,169.39 Z" fill="#fb923c" fill-opacity="0.1"/>
+<circle cx="400" cy="169.39" r="127.99" fill="none" stroke="#fb923c" stroke-width="2.5" stroke-opacity="0.95"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="24" fill="#ffffff">
+<text x="234.65" y="333.4">Wanted</text>
+<text x="477.65" y="333.4" fill="#aceee6">Possible</text>
+<text x="355.98" y="105.6" fill="#fee6d2">Pays for</text>
+<text x="375.33" y="133.2" fill="#fee6d2">itself</text>
+<text x="372.65" y="338.4" fill="#e8e9f7">A toy</text>
+<text x="424.65" y="210.6" fill="#e8e9f7">Nobody</text>
+<text x="441.33" y="238.2" fill="#e8e9f7">asks</text>
+<text x="298.32" y="210.6" fill="#e8e9f7">Only a</text>
+<text x="298.99" y="238.2" fill="#e8e9f7">dream</text>
+<text x="363.99" y="265.8" fill="#e8e9f7">Build it</text>
+<text x="218.59" y="18.4" font-size="32" fill="#e8e9f7">Where good products live</text>
+</g>
+</svg>

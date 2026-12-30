@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="235" viewBox="0 0 760 235" role="img">
+<metadata><source xmlns="urn:diagramma">packet
+title Message header
+0-3: "Version"
+4-7: "Kind"
+8-15: "Flags"
+16-31: "Length"
+32-63: "Message number"
+64-95: "Sender"
+96-127: "Payload"</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#fdf4ff">
+<rect x="1" y="15" width="89.75" height="32"/>
+<rect x="1" y="15" width="89.75" height="32" fill="none" stroke="#e879f9" stroke-width="1.5"/>
+<rect x="95.75" y="15" width="89.75" height="32" fill="#f0fdfa"/>
+<rect x="95.75" y="15" width="89.75" height="32" fill="none" stroke="#2dd4bf" stroke-width="1.5"/>
+<rect x="190.5" y="15" width="184.5" height="32" fill="#fff7ed"/>
+<rect x="190.5" y="15" width="184.5" height="32" fill="none" stroke="#fb923c" stroke-width="1.5"/>
+<rect x="380" y="15" width="374" height="32" fill="#ecfeff"/>
+<rect x="380" y="15" width="374" height="32" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+<rect x="1" y="62" width="753" height="32" fill="#f0fdf4"/>
+<rect x="1" y="62" width="753" height="32" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+<rect x="1" y="109" width="753" height="32" fill="#f5f3ff"/>
+<rect x="1" y="109" width="753" height="32" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+<rect x="1" y="156" width="753" height="32" fill="#fef2f2"/>
+<rect x="1" y="156" width="753" height="32" fill="none" stroke="#f87171" stroke-width="1.5"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="12" fill="#1f2240">
+<text x="25.53" y="31">Version</text>
+<text x="128.62" y="31">Kind</text>
+<text x="268.08" y="31">Flags</text>
+<text x="548.65" y="31">Length</text>
+<text x="331.15" y="78">Message number</text>
+<text x="358.16" y="125">Sender</text>
+<text x="355.82" y="172">Payload</text>
+<text x="1" y="9.8" font-size="10">0</text>
+<text x="85.19" y="9.8" font-size="10">3</text>
+<g font-size="10">
+<text x="95.75" y="9.8">4</text>
+<text x="179.94" y="9.8">7</text>
+<text x="190.5" y="9.8">8</text>
+<text x="363.88" y="9.8">15</text>
+<text x="380" y="9.8">16</text>
+<text x="742.88" y="9.8">31</text>
+<text x="1" y="56.8">32</text>
+<text x="742.88" y="56.8">63</text>
+<text x="1" y="103.8">64</text>
+<text x="742.88" y="103.8">95</text>
+<text x="1" y="150.8">96</text>
+<text x="737.32" y="150.8">127</text>
+<text x="327.86" y="211.5" font-size="14">Message header</text>
+</g>
+</g>
+</svg>

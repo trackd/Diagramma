@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" viewBox="0 0 760 600" role="img">
+<metadata><source xmlns="urn:diagramma">wardley-beta
+  title Web shop
+  anchor Customer [0.95, 0.65]
+  component Shop [0.82, 0.55]
+  component Advice [0.70, 0.12]
+  component Payment [0.62, 0.85]
+  component Search [0.55, 0.45]
+  component Hosting [0.25, 0.92]
+  Customer -&gt; Shop
+  Shop -&gt; Advice
+  Shop -&gt; Payment
+  Shop -&gt; Search
+  Search -&gt; Hosting
+  evolve Search 0.70</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#1f2240" stroke-width="1">
+<line x1="48" y1="48" x2="48" y2="552"/>
+<line x1="48" y1="552" x2="712" y2="552"/>
+<polyline points="214,48 214,552" fill="none" stroke-opacity="0.8" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polyline points="380,48 380,121.22" fill="none" stroke-opacity="0.8" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<g fill="none" stroke-opacity="0.8" stroke-dasharray="5 5" stroke-linecap="butt">
+<polyline points="380,133.22 380,552"/>
+<polyline points="546,48 546,552"/>
+<polyline points="475.33,77.41 417.47,134.51" stroke-opacity="1" stroke-dasharray="none" stroke-linecap="round"/>
+</g>
+<g fill="none">
+<polyline points="407.33,139.96 133.55,197.96"/>
+<polyline points="418.55,141.43 607.05,236.81"/>
+<polyline points="410.57,144.11 349.43,269.41"/>
+<polyline points="352.2,277.42 653.48,423.38"/>
+<polyline points="352.8,274.8 501.8,274.8" stroke="#dc3545" stroke-dasharray="4 4" stroke-linecap="butt"/>
+<polygon points="505.4,274.8 499.4,277.8 499.4,271.8" fill="#dc3545" stroke="none"/>
+<circle cx="413.2" cy="138.72" r="6" fill="#ffffff" stroke="none"/>
+<circle cx="413.2" cy="138.72" r="6"/>
+<circle cx="127.68" cy="199.2" r="6" fill="#ffffff" stroke="none"/>
+<circle cx="127.68" cy="199.2" r="6"/>
+<circle cx="612.4" cy="239.52" r="6" fill="#ffffff" stroke="none"/>
+<circle cx="612.4" cy="239.52" r="6"/>
+<circle cx="346.8" cy="274.8" r="6" fill="#ffffff" stroke="none"/>
+<circle cx="346.8" cy="274.8" r="6"/>
+<circle cx="658.88" cy="426" r="6" fill="#ffffff" stroke="none"/>
+<circle cx="658.88" cy="426" r="6"/>
+</g>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="12" fill="#1f2240">
+<text x="11.8" y="300" transform="rotate(-90 11.8 300)" font-weight="bold">Visibility</text>
+<text x="380" y="589.1" font-weight="bold">Evolution</text>
+<text x="131" y="561.75" font-size="10">Genesis</text>
+<text x="297" y="561.75" font-size="10">Custom Built</text>
+<g font-size="10">
+<text x="463" y="561.75">Product</text>
+<text x="629" y="561.75">Commodity</text>
+<text x="479.6" y="70.2" font-weight="bold">Customer</text>
+<text x="381.85" y="127.22" text-anchor="start">Shop</text>
+<text x="135.68" y="176.2" text-anchor="start">Advice</text>
+<text x="564.94" y="244.02" text-anchor="start">Payment</text>
+</g>
+<g text-anchor="start" font-size="10">
+<text x="307.12" y="251.8">Search</text>
+<text x="666.88" y="414.5">Hosting</text>
+<text x="349.9" y="24" font-size="12.6" font-weight="bold">Web shop</text>
+</g>
+</g>
+</svg>

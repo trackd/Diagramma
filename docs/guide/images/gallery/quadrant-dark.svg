@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500" role="img">
+<title>What to do next</title>
+<metadata><source xmlns="urn:diagramma">quadrantChart
+  title What to do next
+  x-axis Little effort --&gt; Much effort
+  y-axis Little value --&gt; Much value
+  quadrant-1 Plan well
+  quadrant-2 Do now
+  quadrant-3 Maybe later
+  quadrant-4 Leave out
+  Search by tag: [0.25, 0.82]
+  Phone app: [0.86, 0.88]
+  Dark mode: [0.3, 0.42]
+  New logo: [0.68, 0.2]
+  Export as CSV: [0.18, 0.66]</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#1f2020">
+<rect x="263" y="45" width="232" height="212"/>
+<rect x="31" y="45" width="232" height="212" fill="#242525"/>
+<rect x="31" y="257" width="232" height="212" fill="#292a2a"/>
+<rect x="263" y="257" width="232" height="212" fill="#2e2f2f"/>
+<rect x="31" y="45" width="464" height="424" fill="none" stroke="#8a8ff5" stroke-width="2"/>
+<line x1="263" y1="45" x2="263" y2="469" stroke="#8a8ff5" stroke-width="1"/>
+<line x1="31" y1="257" x2="495" y2="257" stroke="#8a8ff5" stroke-width="1"/>
+<circle cx="114.52" cy="189.16" r="5" fill="#e8e9f7"/>
+<circle cx="346.52" cy="384.2" r="5" fill="#e8e9f7"/>
+<circle cx="170.2" cy="290.92" r="5" fill="#e8e9f7"/>
+<g fill="#e8e9f7">
+<circle cx="430.04" cy="95.88" r="5"/>
+<circle cx="147" cy="121.32" r="5"/>
+</g>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="16" fill="#e8e9f7">
+<text x="346.99" y="56.3">Plan well</text>
+<text x="119.88" y="56.3" fill="#e3e4f2">Do now</text>
+<text x="105.21" y="268.3" fill="#dedfed">Maybe later</text>
+<text x="343.86" y="268.3" fill="#d9dae8">Leave out</text>
+<text x="109.65" y="485.3">Little effort</text>
+<text x="338.98" y="485.3">Much effort</text>
+<text x="11.3" y="363" transform="rotate(-90 11.3 363)" text-anchor="middle">Little value</text>
+<text x="11.3" y="151" transform="rotate(-90 11.3 151)" text-anchor="middle">Much value</text>
+<text x="109.98" y="131.05" font-size="12">Search by tag</text>
+<text x="401.02" y="105.61" font-size="12">Phone app</text>
+<g font-size="12">
+<text x="140.86" y="300.65">Dark mode</text>
+<text x="321.51" y="393.93">New logo</text>
+<text x="75.17" y="198.89">Export as CSV</text>
+<text x="179.96" y="17.88" font-size="20">What to do next</text>
+</g>
+</g>
+</svg>

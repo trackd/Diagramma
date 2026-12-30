@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="316" viewBox="0 0 760 316" role="img">
+<title>Launch of the new app</title>
+<metadata><source xmlns="urn:diagramma">gantt
+  title Launch of the new app
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  excludes weekends
+  section Product
+    Interviews        :done, talk, 2027-01-11, 8d
+    Prototype         :done, proto, after talk, 10d
+    Decide on scope   :milestone, scope, after proto, 0d
+  section Engineering
+    Build the core    :active, core, after scope, 20d
+    Test with friends :beta, after core, 8d
+    Fix what they find :crit, fix, after beta, 6d
+  section Marketing
+    Write the pages   :pages, after scope, 12d
+    Film a short tour :film, after pages, 6d
+  section Launch
+    Launch day        :milestone, crit, launch, after fix, 0d</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#353642">
+<rect x="117.36" y="35" width="16.94" height="231"/>
+<rect x="176.67" y="35" width="16.94" height="231"/>
+<rect x="235.97" y="35" width="16.94" height="231"/>
+<rect x="295.28" y="35" width="16.94" height="231"/>
+<rect x="354.58" y="35" width="16.94" height="231"/>
+<rect x="413.89" y="35" width="16.94" height="231"/>
+<rect x="473.19" y="35" width="16.94" height="231"/>
+<rect x="532.5" y="35" width="16.94" height="231"/>
+<rect x="591.81" y="35" width="16.94" height="231"/>
+<rect x="651.11" y="35" width="16.94" height="231"/>
+<line x1="125.83" y1="35" x2="125.83" y2="266" stroke="#d3d3d3" stroke-width="1.25" stroke-opacity="0.8"/>
+<line x1="185.14" y1="35" x2="185.14" y2="266" stroke="#d3d3d3" stroke-width="1.25" stroke-opacity="0.8"/>
+<g stroke="#d3d3d3" stroke-width="1.25" stroke-opacity="0.8">
+<line x1="244.44" y1="35" x2="244.44" y2="266"/>
+<line x1="303.75" y1="35" x2="303.75" y2="101.68"/>
+<line x1="303.75" y1="114.32" x2="303.75" y2="266"/>
+<line x1="363.06" y1="35" x2="363.06" y2="101.68"/>
+<line x1="363.06" y1="114.32" x2="363.06" y2="266"/>
+<line x1="422.36" y1="35" x2="422.36" y2="266"/>
+<line x1="481.67" y1="35" x2="481.67" y2="266"/>
+<line x1="540.97" y1="35" x2="540.97" y2="173.68"/>
+<line x1="540.97" y1="186.32" x2="540.97" y2="221.68"/>
+<line x1="540.97" y1="234.32" x2="540.97" y2="266"/>
+<line x1="600.28" y1="35" x2="600.28" y2="173.68"/>
+<line x1="600.28" y1="186.32" x2="600.28" y2="266"/>
+<line x1="659.58" y1="35" x2="659.58" y2="245.68"/>
+<line x1="659.58" y1="258.33" x2="659.58" y2="266"/>
+<rect x="0" y="48" width="722.5" height="72" fill="#7276ca" fill-opacity="0.2" stroke="none"/>
+<rect x="0" y="120" width="722.5" height="72" fill="#ffffff" fill-opacity="0.2" stroke="none"/>
+</g>
+<g fill="#7276ca" fill-opacity="0.2">
+<rect x="0" y="192" width="722.5" height="48"/>
+<rect x="0" y="240" width="722.5" height="24" fill="#ffffff"/>
+<rect x="75" y="50" width="84.72" height="20" rx="3" fill="#3d4181" fill-opacity="1"/>
+<rect x="75" y="50" width="84.72" height="20" rx="3" fill="none" stroke="#808080" stroke-width="2.5"/>
+</g>
+<rect x="159.72" y="74" width="118.61" height="20" rx="3" fill="#3d4181"/>
+<rect x="159.72" y="74" width="118.61" height="20" rx="3" fill="none" stroke="#808080" stroke-width="2.5"/>
+<polygon points="280.03,117.62 279.25,118.14 278.33,118.32 277.41,118.14 276.64,117.62 268.72,109.7 268.2,108.92 268.01,108 268.2,107.08 268.72,106.3 276.64,98.38 277.41,97.86 278.33,97.68 279.25,97.86 280.03,98.38 287.95,106.3 288.47,107.08 288.65,108 288.47,108.92 287.95,109.7" fill="#1f2020"/>
+<polygon points="280.03,117.62 279.25,118.14 278.33,118.32 277.41,118.14 276.64,117.62 268.72,109.7 268.2,108.92 268.01,108 268.2,107.08 268.72,106.3 276.64,98.38 277.41,97.86 278.33,97.68 279.25,97.86 280.03,98.38 287.95,106.3 288.47,107.08 288.65,108 288.47,108.92 287.95,109.7" fill="none" stroke="#8a8ff5" stroke-width="2"/>
+<rect x="278.33" y="122" width="237.22" height="20" rx="3" fill="#595c5c"/>
+<rect x="278.33" y="122" width="237.22" height="20" rx="3" fill="none" stroke="#1f2020" stroke-width="2.5"/>
+<rect x="515.56" y="146" width="101.67" height="20" rx="3" fill="#1f2020"/>
+<rect x="515.56" y="146" width="101.67" height="20" rx="3" fill="none" stroke="#8a8ff5" stroke-width="2.5"/>
+<rect x="617.22" y="170" width="67.78" height="20" rx="3" fill="#ff0000"/>
+<rect x="617.22" y="170" width="67.78" height="20" rx="3" fill="none" stroke="#ff8888" stroke-width="2.5"/>
+<rect x="278.33" y="194" width="135.56" height="20" rx="3" fill="#1f2020"/>
+<rect x="278.33" y="194" width="135.56" height="20" rx="3" fill="none" stroke="#8a8ff5" stroke-width="2.5"/>
+<rect x="430.83" y="218" width="67.78" height="20" rx="3" fill="#1f2020"/>
+<rect x="430.83" y="218" width="67.78" height="20" rx="3" fill="none" stroke="#8a8ff5" stroke-width="2.5"/>
+<polygon points="686.7,261.62 685.92,262.14 685,262.32 684.08,262.14 683.3,261.62 675.38,253.7 674.86,252.92 674.68,252 674.86,251.08 675.38,250.3 683.3,242.38 684.08,241.86 685,241.68 685.92,241.86 686.7,242.38 694.62,250.3 695.14,251.08 695.32,252 695.14,252.92 694.62,253.7" fill="#ff0000"/>
+<polygon points="686.7,261.62 685.92,262.14 685,262.32 684.08,262.14 683.3,261.62 675.38,253.7 674.86,252.92 674.68,252 674.86,251.08 675.38,250.3 683.3,242.38 684.08,241.86 685,241.68 685.92,241.86 686.7,242.38 694.62,250.3 695.14,251.08 695.32,252 695.14,252.92 694.62,253.7" fill="none" stroke="#ff8888" stroke-width="2"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="11" fill="#e8e9f7">
+<text x="10" y="84">Product</text>
+<text x="10" y="156">Engineering</text>
+<text x="10" y="216">Marketing</text>
+<text x="10" y="252">Launch</text>
+<text x="110.82" y="277.2" font-size="10" fill-opacity="0.8">17 Jan</text>
+<text x="170.13" y="277.2" font-size="10" fill-opacity="0.8">24 Jan</text>
+<g font-size="10" fill-opacity="0.8">
+<text x="229.43" y="277.2">31 Jan</text>
+<text x="288.18" y="277.2">07 Feb</text>
+<text x="347.49" y="277.2">14 Feb</text>
+<text x="406.8" y="277.2">21 Feb</text>
+<text x="466.1" y="277.2">28 Feb</text>
+<text x="525.41" y="277.2">07 Mar</text>
+<text x="584.72" y="277.2">14 Mar</text>
+<text x="644.02" y="277.2">21 Mar</text>
+</g>
+<text x="92.61" y="60">Interviews</text>
+<text x="195.49" y="84">Prototype</text>
+<text x="293.33" y="108" font-style="italic">Decide on scope</text>
+<text x="363.32" y="132">Build the core</text>
+<text x="526.35" y="156">Test with friends</text>
+<text x="526.63" y="180">Fix what they find</text>
+<text x="307.59" y="204">Write the pages</text>
+<text x="503.61" y="228">Film a short tour</text>
+<text x="613.13" y="252" font-style="italic">Launch day</text>
+<text x="288.94" y="18.7" font-size="18">Launch of the new app</text>
+</g>
+</svg>

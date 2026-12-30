@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="632" height="483" viewBox="0 0 632 483" role="img">
+<metadata><source xmlns="urn:diagramma">C4Context
+  title Booking system, context
+  Person(guest, "Guest", "Books a room")
+  Person(desk, "Front desk", "Checks people in")
+  System(booking, "Booking system", "Rooms, prices, bookings")
+  System_Ext(pay, "Payment service", "Takes card payments")
+  Rel(guest, booking, "Books")
+  Rel(desk, booking, "Looks up")
+  Rel(booking, pay, "Charges", "HTTPS")
+  UpdateLayoutConfig($c4ShapeInRow="2")</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="none" stroke="#e8e9f7" stroke-width="1">
+<path d="M158,285.55 C158,293.13 158,300.72 158,308.3 158,312.09 158,315.88 158,319.67 158,320.62 158,321.57 158,322.52 158,322.76 158,322.99 158,323.23 158,323.35 158,323.47 158,323.59 158,323.64 158,323.7 158,323.76 158,323.78 158,323.79 158,323.81 158,323.81 158,323.82 158,323.83"/>
+<path d="M158,347.27 C158,347.28 158,347.3 158,347.31 158,347.34 158,347.37 158,347.4 158,347.64 158,347.88 158,348.11 158,350.01 158,351.9 158,353.8 158,361.38 158,368.97 158,376.55"/>
+<polygon points="158,385.55 163,375.55 153,375.55" fill="#e8e9f7" stroke="none"/>
+<path d="M376.22,285.37 C364.18,293.31 352.15,301.24 340.11,309.18 334.09,313.15 328.07,317.12 322.05,321.08 321.3,321.58 320.55,322.07 319.8,322.57 319.42,322.82 319.05,323.07 318.67,323.31 318.48,323.44 318.29,323.56 318.11,323.69 318.08,323.7 318.06,323.72 318.03,323.73 318.02,323.74 318.01,323.75 318,323.76"/>
+<path d="M282.49,347.17 C282.47,347.18 282.44,347.2 282.42,347.21 282.37,347.24 282.33,347.27 282.28,347.31 282.18,347.37 282.09,347.43 282,347.49 281.81,347.62 281.62,347.74 281.43,347.86 279.93,348.86 278.42,349.85 276.92,350.84 273.91,352.82 270.9,354.81 267.89,356.79 255.85,364.73 243.82,372.66 231.78,380.6"/>
+<polygon points="224.27,385.55 235.37,384.22 229.87,375.87" fill="#e8e9f7" stroke="none"/>
+<path d="M266,429.24 C269.79,429.24 273.58,429.24 277.38,429.24 279.27,429.24 281.17,429.24 283.06,429.24 283.3,429.24 283.54,429.24 283.77,429.24 283.89,429.24 284.01,429.24 284.13,429.24 284.14,429.24 284.16,429.24 284.17,429.24 284.18,429.24 284.19,429.24 284.2,429.24"/>
+<path d="M347.82,429.24 C347.83,429.24 347.84,429.24 347.85,429.24 347.88,429.24 347.91,429.24 347.94,429.24 347.99,429.24 348.05,429.24 348.11,429.24 348.23,429.24 348.35,429.24 348.47,429.24 349.42,429.24 350.36,429.24 351.31,429.24 353.21,429.24 355.1,429.24 357,429.24"/>
+<polygon points="366,429.24 356,424.24 356,434.24" fill="#e8e9f7" stroke="none"/>
+<rect x="50" y="156.27" width="216" height="129.28" rx="12" fill="#3c3e73" stroke="none"/>
+<rect x="50" y="156.27" width="216" height="129.28" rx="12" stroke="#8a8ff5" stroke-width="2"/>
+<circle cx="158" cy="119.68" r="49.68" fill="#3c3e73" stroke="none"/>
+<circle cx="158" cy="119.68" r="49.68" stroke="#8a8ff5" stroke-width="2"/>
+<rect x="366" y="156.27" width="216" height="129.28" rx="12" fill="#3c3e73" stroke="none"/>
+<rect x="366" y="156.27" width="216" height="129.28" rx="12" stroke="#8a8ff5" stroke-width="2"/>
+<circle cx="474" cy="119.68" r="49.68" fill="#3c3e73" stroke="none"/>
+<circle cx="474" cy="119.68" r="49.68" stroke="#8a8ff5" stroke-width="2"/>
+<rect x="50" y="385.55" width="216" height="87.38" rx="12" fill="#2f325f" stroke="none"/>
+<rect x="50" y="385.55" width="216" height="87.38" rx="12" stroke="#8a8ff5" stroke-width="2"/>
+<rect x="366" y="385.55" width="216" height="87.38" rx="12" fill="#292a37" stroke="none"/>
+<rect x="366" y="385.55" width="216" height="87.38" rx="12" stroke="#7d7f92" stroke-width="2"/>
+<rect x="133.33" y="324.65" width="49.35" height="21.8" rx="6" fill="#13141f" stroke="none"/>
+<rect x="133.33" y="324.65" width="49.35" height="21.8" rx="6"/>
+<rect x="267.9" y="324.56" width="64.7" height="21.8" rx="6" fill="#13141f" stroke="none"/>
+<rect x="267.9" y="324.56" width="64.7" height="21.8" rx="6"/>
+<rect x="285" y="411.44" width="62.01" height="35.6" rx="6" fill="#13141f" stroke="none"/>
+<rect x="285" y="411.44" width="62.01" height="35.6" rx="6"/>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="16" fill="#e8e9f7">
+<text x="316" y="40">Booking system, context</text>
+<text x="158" y="205.27" font-size="14" font-weight="bold">Guest</text>
+<text x="158" y="222.36" font-size="10.5">[Person]</text>
+<text x="158" y="238" font-size="11.48">Books a room</text>
+<text x="474" y="205.27" font-size="14" font-weight="bold">Front desk</text>
+<text x="474" y="222.36" font-size="10.5">[Person]</text>
+<text x="474" y="238" font-size="11.48">Checks people in</text>
+<text x="158" y="413.6" font-size="14" font-weight="bold">Booking system</text>
+<text x="158" y="430.69" font-size="10.5">[Software System]</text>
+<text x="158" y="446.33" font-size="11.48">Rooms, prices, bookings</text>
+<text x="474" y="413.6" font-size="14" font-weight="bold">Payment service</text>
+<text x="474" y="430.69" font-size="10.5">[Software System]</text>
+<text x="474" y="446.33" font-size="11.48">Takes card payments</text>
+<text x="158" y="335.55" font-size="12">Books</text>
+<text x="300.24" y="335.46" font-size="12">Looks up</text>
+<g font-size="12">
+<text x="293.33" y="422.34" text-anchor="start">Charges</text>
+<text x="293" y="436.14" text-anchor="start" font-style="italic">[HTTPS]</text>
+</g>
+</g>
+</svg>

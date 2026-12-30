@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" role="img">
+<title>Rain, and the average</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#1f2240" stroke-width="2">
+<line x1="58" y1="285" x2="63" y2="285"/>
+<line x1="65" y1="285" x2="549" y2="285" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="58" y1="244.33" x2="63" y2="244.33"/>
+<line x1="65" y1="244.33" x2="549" y2="244.33" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="58" y1="203.67" x2="63" y2="203.67"/>
+<line x1="65" y1="203.67" x2="549" y2="203.67" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="58" y1="163" x2="63" y2="163"/>
+<line x1="65" y1="163" x2="549" y2="163" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="58" y1="122.33" x2="63" y2="122.33"/>
+<line x1="65" y1="122.33" x2="549" y2="122.33" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="58" y1="81.67" x2="63" y2="81.67"/>
+<line x1="65" y1="81.67" x2="549" y2="81.67" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="58" y1="41" x2="63" y2="41"/>
+<line x1="65" y1="41" x2="549" y2="41" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="99.57" y1="287" x2="99.57" y2="292"/>
+<line x1="168.71" y1="287" x2="168.71" y2="292"/>
+<line x1="237.86" y1="287" x2="237.86" y2="292"/>
+<line x1="307" y1="287" x2="307" y2="292"/>
+<line x1="376.14" y1="287" x2="376.14" y2="292"/>
+<line x1="445.29" y1="287" x2="445.29" y2="292"/>
+<line x1="514.43" y1="287" x2="514.43" y2="292"/>
+<rect x="75.37" y="203.67" width="48.4" height="81.33" fill="#b4b7ed" stroke="none"/>
+<rect x="76.06" y="204.35" width="47.02" height="79.96" fill="none" stroke="#6a6fdc" stroke-width="1.38"/>
+<rect x="213.66" y="61.33" width="48.4" height="223.67" fill="#b4b7ed" stroke="none"/>
+<rect x="214.34" y="62.02" width="47.02" height="222.29" fill="none" stroke="#6a6fdc" stroke-width="1.38"/>
+<rect x="282.8" y="142.67" width="48.4" height="142.33" fill="#b4b7ed" stroke="none"/>
+<rect x="283.49" y="143.35" width="47.03" height="140.96" fill="none" stroke="#6a6fdc" stroke-width="1.38"/>
+<rect x="351.94" y="244.33" width="48.4" height="40.67" fill="#b4b7ed" stroke="none"/>
+<rect x="352.63" y="245.02" width="47.03" height="39.29" fill="none" stroke="#6a6fdc" stroke-width="1.38"/>
+<rect x="490.23" y="102" width="48.4" height="183" fill="#b4b7ed" stroke="none"/>
+<rect x="490.92" y="102.69" width="47.03" height="181.62" fill="none" stroke="#6a6fdc" stroke-width="1.38"/>
+<polyline points="99.57,183.33 168.71,183.33 237.86,183.33 307,183.33 376.14,183.33 445.29,183.33 514.43,183.33" fill="none" stroke="#e47800" stroke-width="2.25"/>
+<circle cx="99.57" cy="183.33" r="3.08" fill="#e47800" stroke="none"/>
+<circle cx="168.71" cy="183.33" r="3.08" fill="#e47800" stroke="none"/>
+<circle cx="237.86" cy="183.33" r="3.08" fill="#e47800" stroke="none"/>
+<circle cx="307" cy="183.33" r="3.08" fill="#e47800" stroke="none"/>
+<circle cx="376.14" cy="183.33" r="3.08" fill="#e47800" stroke="none"/>
+<circle cx="445.29" cy="183.33" r="3.08" fill="#e47800" stroke="none"/>
+<circle cx="514.43" cy="183.33" r="3.08" fill="#e47800" stroke="none"/>
+<line x1="64" y1="41" x2="64" y2="285"/>
+<line x1="65" y1="286" x2="549" y2="286"/>
+<rect x="563" y="147.25" width="11.2" height="11.2" fill="#b4b7ed" stroke="none"/>
+<rect x="563.69" y="147.94" width="9.82" height="9.83" fill="none" stroke="#6a6fdc" stroke-width="1.38"/>
+<polyline points="563,173.15 574.2,173.15" fill="none" stroke="#e47800" stroke-width="2.25"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="16" y="285">0 mm</text>
+<text x="16" y="244.33">2 mm</text>
+<text x="16" y="203.67">4 mm</text>
+<text x="16" y="163">6 mm</text>
+<text x="16" y="122.33">8 mm</text>
+<text x="8.22" y="81.67">10 mm</text>
+<text x="8.22" y="41">12 mm</text>
+<text x="85.96" y="303.55">Mon</text>
+<text x="156.65" y="303.55">Tue</text>
+<text x="223.47" y="303.55">Wed</text>
+<text x="294.94" y="303.55">Thu</text>
+<text x="367.98" y="303.55">Fri</text>
+<text x="434.78" y="303.55">Sat</text>
+<text x="501.98" y="303.55">Sun</text>
+<text x="581.2" y="152.85">rain</text>
+<text x="581.2" y="173.15">average</text>
+<text x="247.64" y="16.05" font-weight="bold">Rain, and the average</text>
+</g>
+</svg>

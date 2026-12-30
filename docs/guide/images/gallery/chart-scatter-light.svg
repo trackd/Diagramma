@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="340" viewBox="0 0 640 340" role="img">
+<title>Size and time of 16 downloads</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#1f2240" stroke-width="2">
+<line x1="31" y1="285" x2="36" y2="285"/>
+<line x1="38" y1="285" x2="549" y2="285" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="31" y1="252.43" x2="36" y2="252.43"/>
+<line x1="38" y1="252.43" x2="549" y2="252.43" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="31" y1="219.86" x2="36" y2="219.86"/>
+<line x1="38" y1="219.86" x2="549" y2="219.86" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="31" y1="187.29" x2="36" y2="187.29"/>
+<line x1="38" y1="187.29" x2="549" y2="187.29" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="31" y1="154.71" x2="36" y2="154.71"/>
+<line x1="38" y1="154.71" x2="549" y2="154.71" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="31" y1="122.14" x2="36" y2="122.14"/>
+<line x1="38" y1="122.14" x2="549" y2="122.14" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="31" y1="89.57" x2="36" y2="89.57"/>
+<line x1="38" y1="89.57" x2="549" y2="89.57" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="31" y1="57" x2="36" y2="57"/>
+<line x1="38" y1="57" x2="549" y2="57" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="101.32" y1="287" x2="101.32" y2="292"/>
+<line x1="101.32" y1="57" x2="101.32" y2="285" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="217.79" y1="287" x2="217.79" y2="292"/>
+<line x1="217.79" y1="57" x2="217.79" y2="285" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="334.27" y1="287" x2="334.27" y2="292"/>
+<line x1="334.27" y1="57" x2="334.27" y2="285" stroke-width="1" stroke-opacity="0.14"/>
+<line x1="450.74" y1="287" x2="450.74" y2="292"/>
+<line x1="450.74" y1="57" x2="450.74" y2="285" stroke-width="1" stroke-opacity="0.14"/>
+<circle cx="54.73" cy="267.09" r="3.08" fill="#6a6fdc" stroke="none"/>
+<circle cx="130.44" cy="252.43" r="3.08" fill="#6a6fdc" stroke="none"/>
+<g fill="#6a6fdc" stroke="none">
+<circle cx="206.14" cy="232.89" r="3.08"/>
+<circle cx="258.56" cy="226.37" r="3.08"/>
+<circle cx="334.27" cy="201.94" r="3.08"/>
+<circle cx="404.15" cy="193.8" r="3.08"/>
+<circle cx="479.86" cy="167.74" r="3.08"/>
+<circle cx="543.92" cy="159.6" r="3.08"/>
+<circle cx="43.08" cy="245.91" r="3.08" fill="#e47800"/>
+<circle cx="112.96" cy="234.51" r="3.08" fill="#e47800"/>
+<circle cx="188.67" cy="187.29" r="3.08" fill="#e47800"/>
+</g>
+<g fill="#e47800" stroke="none">
+<circle cx="241.09" cy="200.31" r="3.08"/>
+<circle cx="322.62" cy="131.91" r="3.08"/>
+<circle cx="392.5" cy="153.09" r="3.08"/>
+<circle cx="462.39" cy="79.8" r="3.08"/>
+<circle cx="532.27" cy="91.2" r="3.08"/>
+<line x1="37" y1="57" x2="37" y2="285" stroke="#1f2240"/>
+</g>
+<line x1="38" y1="286" x2="549" y2="286"/>
+<circle cx="568.6" cy="160.85" r="3.7" fill="#6a6fdc" stroke="none"/>
+<circle cx="568.6" cy="181.15" r="3.7" fill="#e47800" stroke="none"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="8" y="40.15" font-weight="bold">Seconds</text>
+<text x="16.22" y="285">0</text>
+<text x="16.22" y="252.43">2</text>
+<text x="16.22" y="219.86">4</text>
+<text x="16.22" y="187.29">6</text>
+<text x="16.22" y="154.71">8</text>
+<text x="8.43" y="122.14">10</text>
+<text x="8.43" y="89.57">12</text>
+<text x="8.43" y="57">14</text>
+<text x="93.53" y="303.55">20</text>
+<text x="210.01" y="303.55">40</text>
+<text x="326.48" y="303.55">60</text>
+<text x="442.96" y="303.55">80</text>
+<text x="257.32" y="323.15" font-weight="bold">Megabytes</text>
+<text x="581.2" y="160.85">cable</text>
+<text x="581.2" y="181.15">wireless</text>
+<text x="218.47" y="16.05" font-weight="bold">Size and time of 16 downloads</text>
+</g>
+</svg>

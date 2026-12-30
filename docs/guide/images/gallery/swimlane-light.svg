@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="659" height="821" viewBox="0 0 659 821" role="img">
+<metadata><source xmlns="urn:diagramma">swimlane-beta LR
+  subgraph Employee
+    wish[Ask for a laptop]
+    use[Start using it]
+  end
+  subgraph Manager
+    ok{Approve?}
+  end
+  subgraph Buying
+    order[Place the order]
+    pay[Pay the bill]
+  end
+  wish --&gt; ok
+  ok --&gt;|Yes| order
+  ok --&gt;|No| wish
+  order --&gt; pay
+  order --&gt; use</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#fdf4ff">
+<rect x="8" y="8" width="642.2" height="263.49"/>
+<rect x="8" y="8" width="642.2" height="263.49" fill="none" stroke="#e879f9" stroke-width="1"/>
+<line x1="44" y1="8" x2="44" y2="271.49" stroke="#e879f9" stroke-width="1"/>
+<rect x="8" y="271.49" width="642.2" height="272.55" fill="#f0fdfa"/>
+<rect x="8" y="271.49" width="642.2" height="272.55" fill="none" stroke="#2dd4bf" stroke-width="1"/>
+<g fill="none" stroke="#e879f9" stroke-width="1">
+<line x1="44" y1="271.49" x2="44" y2="544.05" stroke="#2dd4bf"/>
+<rect x="8" y="544.05" width="642.2" height="268.17" fill="#fff7ed" stroke="none"/>
+<rect x="8" y="544.05" width="642.2" height="268.17" stroke="#fb923c"/>
+<line x1="44" y1="544.05" x2="44" y2="812.21" stroke="#fb923c"/>
+<polygon points="177.11,321.36 183.5,310.86 170.72,310.86" fill="#1f2240" stroke="none"/>
+<path d="M157.11,84.1 C157.11,89.1 157.11,94.1 157.11,99.1 157.11,101.85 159.36,104.1 162.11,104.1 165.44,104.1 168.78,104.1 172.11,104.1 174.86,104.1 177.11,106.35 177.11,109.1 177.11,176.69 177.11,244.27 177.11,311.86" stroke="#1f2240" stroke-width="2"/>
+<polygon points="97.11,756.16 86.61,749.77 86.61,762.55" fill="#1f2240" stroke="none"/>
+<path d="M95.48,406.99 C90,406.99 84.53,406.99 79.06,406.99 76.31,406.99 74.06,409.24 74.06,411.99 74.06,525.05 74.06,638.11 74.06,751.16 74.06,753.91 76.31,756.16 79.06,756.16 81.91,756.16 84.76,756.16 87.61,756.16" stroke="#1f2240" stroke-width="2"/>
+</g>
+<polygon points="177.11,88.1 170.72,98.6 183.5,98.6" fill="#1f2240"/>
+<path d="M258.75,406.99 C264.22,406.99 269.69,406.99 275.16,406.99 277.91,406.99 280.16,404.74 280.16,401.99 280.16,304.36 280.16,206.73 280.16,109.1 280.16,106.35 277.91,104.1 275.16,104.1 244.1,104.1 213.04,104.1 181.99,104.1 179.3,104.1 177.11,101.91 177.11,99.23 177.11,98.68 177.11,98.14 177.11,97.6" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="474.2,756.16 463.7,749.77 463.7,762.55" fill="#1f2240"/>
+<path d="M253.11,756.16 C323.64,756.16 394.17,756.16 464.7,756.16" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="474.2,64.05 463.7,57.66 463.7,70.44" fill="#1f2240"/>
+<path d="M177.11,736.11 C177.11,731.11 177.11,726.11 177.11,721.11 177.11,718.36 179.36,716.11 182.11,716.11 272.48,716.11 362.84,716.11 453.2,716.11 455.95,716.11 458.2,713.86 458.2,711.11 458.2,497.05 458.2,282.99 458.2,68.92 458.2,66.24 460.4,64.05 463.08,64.05 463.62,64.05 464.16,64.05 464.7,64.05" fill="none" stroke="#1f2240" stroke-width="2"/>
+<rect x="101.11" y="44" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="478.2" y="44" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<polygon points="174.28,326.77 175.7,325.71 177.11,325.36 178.53,325.71 179.94,326.77 257.33,404.16 258.39,405.58 258.75,406.99 258.39,408.41 257.33,409.82 179.94,487.21 178.53,488.27 177.11,488.63 175.7,488.27 174.28,487.21 96.89,409.82 95.83,408.41 95.48,406.99 95.83,405.58 96.89,404.16" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<g fill="none" stroke="#1f2240" stroke-width="2">
+<rect x="101.11" y="736.11" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="478.2" y="736.11" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="54" y="569.53" width="40.12" height="24.1" rx="6" fill="#ffffff" stroke="none"/>
+<rect x="54" y="569.53" width="40.12" height="24.1" rx="6" stroke-width="1"/>
+<rect x="211.69" y="92.05" width="33.89" height="24.1" rx="6" fill="#ffffff" stroke="none"/>
+<rect x="211.69" y="92.05" width="33.89" height="24.1" rx="6" stroke-width="1"/>
+</g>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="26" y="139.75" transform="rotate(-90 26 139.75)">Employee</text>
+<text x="177.11" y="64.05">Ask for a laptop</text>
+<text x="554.2" y="64.05">Start using it</text>
+<text x="26" y="407.77" transform="rotate(-90 26 407.77)">Manager</text>
+<text x="177.11" y="406.99">Approve?</text>
+<text x="26" y="678.13" transform="rotate(-90 26 678.13)">Buying</text>
+<text x="177.11" y="756.16">Place the order</text>
+<text x="554.2" y="756.16">Pay the bill</text>
+<text x="74.06" y="581.58">Yes</text>
+<text x="228.64" y="104.1">No</text>
+</g>
+</svg>

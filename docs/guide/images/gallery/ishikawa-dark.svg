@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="455" height="580" viewBox="0 0 455 580" role="img">
+<metadata><source xmlns="urn:diagramma">ishikawa-beta
+  Parcels are late
+  People
+    New drivers
+    Sick leave
+  Methods
+    Route planned by hand
+  Material
+    Labels fall off
+    Boxes too large
+  Surroundings
+    Road works
+    Snow</source></metadata>
+<rect width="100%" height="100%" fill="#13141f"/>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#e8e9f7" stroke-width="2">
+<line x1="21" y1="324.98" x2="336.17" y2="324.98"/>
+<line x1="316.17" y1="324.98" x2="276.41" y2="42.05"/>
+<polygon points="316.17,324.98 320.44,312.27 308.56,313.94" fill="#e8e9f7" stroke="none"/>
+<line x1="302.92" y1="230.67" x2="272.92" y2="230.67" stroke-width="1"/>
+<polygon points="302.92,230.67 296.92,227.67 296.92,233.67" fill="#e8e9f7" stroke="none"/>
+<line x1="289.66" y1="136.36" x2="259.66" y2="136.36" stroke-width="1"/>
+<polygon points="289.66,136.36 283.66,133.36 283.66,139.36" fill="#e8e9f7" stroke="none"/>
+<line x1="316.17" y1="324.98" x2="286.35" y2="537.18"/>
+<polygon points="316.17,324.98 308.56,336.03 320.44,337.7" fill="#e8e9f7" stroke="none"/>
+<line x1="301.26" y1="431.08" x2="271.26" y2="431.08" stroke-width="1"/>
+<polygon points="301.26,431.08 295.26,428.08 295.26,434.08" fill="#e8e9f7" stroke="none"/>
+<line x1="161.53" y1="324.98" x2="121.76" y2="42.05"/>
+<polygon points="161.53,324.98 165.8,312.27 153.91,313.94" fill="#e8e9f7" stroke="none"/>
+<line x1="148.27" y1="230.67" x2="118.27" y2="230.67" stroke-width="1"/>
+<polygon points="148.27,230.67 142.27,227.67 142.27,233.67" fill="#e8e9f7" stroke="none"/>
+<line x1="135.02" y1="136.36" x2="105.02" y2="136.36" stroke-width="1"/>
+<polygon points="135.02,136.36 129.02,133.36 129.02,139.36" fill="#e8e9f7" stroke="none"/>
+<line x1="161.53" y1="324.98" x2="131.7" y2="537.18"/>
+<polygon points="161.53,324.98 153.91,336.03 165.8,337.7" fill="#e8e9f7" stroke="none"/>
+<line x1="151.59" y1="395.72" x2="121.59" y2="395.72" stroke-width="1"/>
+<polygon points="151.59,395.72 145.59,392.72 145.59,398.72" fill="#e8e9f7" stroke="none"/>
+<line x1="141.64" y1="466.45" x2="111.64" y2="466.45" stroke-width="1"/>
+<polygon points="141.64,466.45 135.64,463.45 135.64,469.45" fill="#e8e9f7" stroke="none"/>
+<polygon points="336.17,272.78 347.9,276.05 358.87,279.31 369.09,282.57 378.55,285.83 387.25,289.1 395.2,292.36 402.38,295.62 408.82,298.88 414.49,302.15 419.41,305.41 423.57,308.67 426.98,311.93 429.63,315.2 431.52,318.46 432.65,321.72 433.03,324.98 432.65,328.25 431.52,331.51 429.63,334.77 426.98,338.03 423.57,341.3 419.41,344.56 414.49,347.82 408.82,351.08 402.38,354.35 395.2,357.61 387.25,360.87 378.55,364.13 369.09,367.4 358.87,370.66 347.9,373.92 336.17,377.18" fill="#23254a" stroke="none"/>
+<polygon points="336.17,272.78 347.9,276.05 358.87,279.31 369.09,282.57 378.55,285.83 387.25,289.1 395.2,292.36 402.38,295.62 408.82,298.88 414.49,302.15 419.41,305.41 423.57,308.67 426.98,311.93 429.63,315.2 431.52,318.46 432.65,321.72 433.03,324.98 432.65,328.25 431.52,331.51 429.63,334.77 426.98,338.03 423.57,341.3 419.41,344.56 414.49,347.82 408.82,351.08 402.38,354.35 395.2,357.61 387.25,360.87 378.55,364.13 369.09,367.4 358.87,370.66 347.9,373.92 336.17,377.18" fill="none"/>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#e8e9f7">
+<text x="379.53" y="316.93" font-weight="bold">Parcels are</text>
+<text x="379.53" y="333.03" font-weight="bold">late</text>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#23254a">
+<rect x="234.62" y="21" width="83.58" height="20.1"/>
+<rect x="234.62" y="21" width="83.58" height="20.1" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+</g>
+<text x="276.41" y="31.05">People</text>
+<text x="272.92" y="230.67" text-anchor="end">Sick leave</text>
+<text x="259.66" y="136.36" text-anchor="end">New drivers</text>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#23254a">
+<rect x="239.5" y="538.13" width="93.69" height="20.1"/>
+<rect x="239.5" y="538.13" width="93.69" height="20.1" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+</g>
+<text x="286.35" y="548.18">Methods</text>
+<text x="271.26" y="423.03" text-anchor="end">Route planned by</text>
+<text x="271.26" y="439.13" text-anchor="end">hand</text>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#23254a">
+<rect x="76.87" y="21" width="89.78" height="20.1"/>
+<rect x="76.87" y="21" width="89.78" height="20.1" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+</g>
+<text x="121.76" y="31.05">Material</text>
+<text x="118.27" y="230.67" text-anchor="end">Boxes too large</text>
+<text x="105.02" y="136.36" text-anchor="end">Labels fall off</text>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#23254a">
+<rect x="70.07" y="538.13" width="123.26" height="20.1"/>
+<rect x="70.07" y="538.13" width="123.26" height="20.1" fill="none" stroke="#e8e9f7" stroke-width="2"/>
+</g>
+<text x="131.7" y="548.18">Surroundings</text>
+<text x="121.59" y="395.72" text-anchor="end">Road works</text>
+<text x="111.64" y="466.45" text-anchor="end">Snow</text>
+</g>
+</svg>

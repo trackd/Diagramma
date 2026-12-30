@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="678" viewBox="0 0 760 678" role="img">
+<metadata><source xmlns="urn:diagramma">cynefin-beta
+  title Which kind of problem is it?
+  complex
+    "Slow now and then"
+    "Users leave the basket"
+  complicated
+    "Query plan changed"
+    "Memory grows"
+  clear
+    "Disk is full"
+    "Certificate ran out"
+  chaotic
+    "Everything is down"</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round">
+<rect x="8" y="36.7" width="372" height="333" fill="#e8f5e9" fill-opacity="0.4"/>
+<rect x="380" y="36.7" width="372" height="333" fill="#e3f2fd" fill-opacity="0.4"/>
+<rect x="380" y="369.7" width="372" height="300" fill="#fff8e1" fill-opacity="0.4"/>
+<rect x="8" y="369.7" width="372" height="300" fill="#fbe9e7" fill-opacity="0.4"/>
+<path d="M376.26,36.7 C376.4,81.91 382.69,81.91 382.83,127.13 374.19,172.34 390.36,172.34 381.71,217.56 391.27,262.77 364.8,262.77 374.35,307.99 373.74,319.29 373.8,327.77 374.2,334.83 374.3,336.6 374.43,338.28 374.56,339.89 374.58,340.09 374.6,340.29 374.62,340.49" fill="none" stroke="#1f2240" stroke-width="2.5" stroke-dasharray="6 3" stroke-linecap="butt"/>
+<path d="M378.03,394.03 C378.03,394.04 378.03,394.05 378.03,394.06 378.03,394.14 378.02,394.22 378.02,394.31 377.96,395.63 377.9,397 377.82,398.41 380.13,443.63 376.85,443.63 379.16,488.84 369.23,534.06 392.94,534.06 383.01,579.27 391.83,624.49 376.69,624.49 385.51,669.7" fill="none" stroke="#1f2240" stroke-width="2.5" stroke-dasharray="6 3" stroke-linecap="butt"/>
+<path d="M8,364.97 C61.14,376.85 61.14,362.41 114.29,374.3 167.43,368.03 167.43,368.61 220.57,362.35 273.71,371.84 273.71,357.22 326.86,366.72 328.52,366.64 330.13,366.56 331.69,366.48 332.08,366.47 332.46,366.45 332.85,366.43 333.04,366.42 333.23,366.41 333.42,366.4 333.52,366.4 333.61,366.39 333.71,366.39 333.75,366.39 333.8,366.38 333.85,366.38 333.87,366.38 333.9,366.38 333.92,366.38 333.93,366.38 333.94,366.38 333.96,366.38" fill="none" stroke="#1f2240" stroke-width="2.5" stroke-dasharray="6 3" stroke-linecap="butt"/>
+<path d="M426.04,363.34 C426.06,363.34 426.07,363.34 426.08,363.33 426.1,363.33 426.13,363.33 426.15,363.33 426.2,363.33 426.25,363.33 426.29,363.32 426.39,363.32 426.48,363.32 426.58,363.31 426.77,363.3 426.96,363.29 427.15,363.28 427.54,363.27 427.92,363.25 428.31,363.23 429.87,363.16 431.48,363.08 433.14,363 486.29,370.05 486.29,359.12 539.43,366.17 592.57,360.49 592.57,381.37 645.71,375.68 698.86,376.93 698.86,363.37 752,364.62" fill="none" stroke="#1f2240" stroke-width="2.5" stroke-dasharray="6 3" stroke-linecap="butt"/>
+<path d="M385.01,390.03 C385.01,390.05 385.01,390.06 385.02,390.08 385.05,390.35 385.08,390.62 385.11,390.88 385.24,391.96 385.34,393.04 385.44,394.13 386.19,402.86 386,412.12 385.25,421.73 383.75,440.95 380,461.58 377,482.2 371,523.45 368,564.7 392,594.7 356,624.7 387.2,654.7 380,669.7" fill="none" stroke="#8b0000" stroke-width="5"/>
+<ellipse cx="380" cy="369.7" rx="111.6" ry="90" fill="#f3e5f5" fill-opacity="0.5"/>
+<ellipse cx="380" cy="369.7" rx="111.6" ry="90" fill="none" stroke="#1f2240" stroke-width="1.88" stroke-dasharray="4 2" stroke-linecap="butt"/>
+<rect x="133.31" y="211.7" width="121.39" height="26" rx="4" fill="#e8f5e9" fill-opacity="0.95"/>
+<rect x="133.31" y="211.7" width="121.39" height="26" rx="4" fill="none" stroke="#1f2240" stroke-width="1.25"/>
+<rect x="122.97" y="241.7" width="142.05" height="26" rx="4" fill="#e8f5e9" fill-opacity="0.95"/>
+<rect x="122.97" y="241.7" width="142.05" height="26" rx="4" fill="none" stroke="#1f2240" stroke-width="1.25"/>
+<g fill="#e3f2fd" fill-opacity="0.4">
+<rect x="501.97" y="211.7" width="128.06" height="26" rx="4" fill-opacity="0.95"/>
+<rect x="501.97" y="211.7" width="128.06" height="26" rx="4" fill="none" stroke="#1f2240" stroke-width="1.25"/>
+<rect x="516.66" y="241.7" width="98.67" height="26" rx="4" fill-opacity="0.95"/>
+<rect x="516.66" y="241.7" width="98.67" height="26" rx="4" fill="none" stroke="#1f2240" stroke-width="1.25"/>
+<rect x="529" y="544.7" width="74" height="26" rx="4" fill="#fff8e1" fill-opacity="0.95"/>
+<rect x="529" y="544.7" width="74" height="26" rx="4" fill="none" stroke="#1f2240" stroke-width="1.25"/>
+<rect x="508.65" y="574.7" width="114.7" height="26" rx="4" fill="#fff8e1" fill-opacity="0.95"/>
+<rect x="508.65" y="574.7" width="114.7" height="26" rx="4" fill="none" stroke="#1f2240" stroke-width="1.25"/>
+<rect x="133.65" y="544.7" width="120.7" height="26" rx="4" fill="#fbe9e7" fill-opacity="0.95"/>
+<rect x="133.65" y="544.7" width="120.7" height="26" rx="4" fill="none" stroke="#1f2240" stroke-width="1.25"/>
+</g>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="16" fill="#1f2240">
+<text x="162.44" y="156.7" font-weight="bold">Complex</text>
+<text x="124.61" y="176.22" font-size="11" font-style="italic">Probe → Sense → Respond</text>
+<text x="146.01" y="188.87" font-size="11" font-style="italic">Emergent Practices</text>
+<text x="521.54" y="156.7" font-weight="bold">Complicated</text>
+<text x="491.72" y="176.22" font-size="11" font-style="italic">Sense → Analyse → Respond</text>
+<text x="528.4" y="188.87" font-size="11" font-style="italic">Good Practices</text>
+<text x="546.89" y="489.7" font-weight="bold">Clear</text>
+<text x="484.69" y="509.23" font-size="11" font-style="italic">Sense → Categorise → Respond</text>
+<text x="530.85" y="521.88" font-size="11" font-style="italic">Best Practices</text>
+<text x="166.88" y="489.7" font-weight="bold">Chaotic</text>
+<text x="131.33" y="509.23" font-size="11" font-style="italic">Act → Sense → Respond</text>
+<text x="155.8" y="521.88" font-size="11" font-style="italic">Novel Practices</text>
+<text x="343.98" y="359.7" font-weight="bold">Confusion</text>
+<text x="359.22" y="377.7" font-size="11" font-style="italic">Disorder</text>
+<text x="143.31" y="224.7" font-size="12">Slow now and then</text>
+<text x="132.97" y="254.7" font-size="12">Users leave the basket</text>
+<g font-size="12">
+<text x="511.97" y="224.7">Query plan changed</text>
+<text x="526.66" y="254.7">Memory grows</text>
+<text x="539" y="557.7">Disk is full</text>
+<text x="518.65" y="587.7">Certificate ran out</text>
+<text x="143.65" y="557.7">Everything is down</text>
+<text x="259.48" y="18.35" font-size="18" font-weight="bold">Which kind of problem is it?</text>
+</g>
+</g>
+</svg>
