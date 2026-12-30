@@ -180,6 +180,11 @@ internal ref partial struct FlowchartSyntaxParser {
     /// <summary>The shape a <c>@{ shape: … }</c> name is drawn as; null for a name Mermaid does not have.</summary>
     internal static FlowchartNodeShape? Shape(ReadOnlySpan<char> name) => ShapeTable.Names.TryGetValue(name, out FlowchartNodeShape shape) ? shape : null;
 
-    /// <summary>Every <c>@{ shape: … }</c> name the parser takes.</summary>
-    internal static ImmutableArray<string> ShapeNameList => ShapeTable.Names.Dictionary.Keys;
+    private static class ShapeWords {
+        // The others are names of Mermaid's own code, which it refuses in a source.
+        internal static readonly string[] All = Array.FindAll([.. ShapeTable.Names.Dictionary.Keys], static name => !name.AsSpan().ContainsAny(s_upperOrUnderscore));
+    }
+
+    /// <summary>Every <c>@{ shape: … }</c> name that a source may have.</summary>
+    internal static string[] ShapeNameList => ShapeWords.All;
 }

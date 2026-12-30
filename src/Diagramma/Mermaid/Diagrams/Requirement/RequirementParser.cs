@@ -21,7 +21,7 @@ internal sealed class RequirementParser : IDiagramParser, IConfiguredDiagram, IS
 
     string[] IDiagramParser.Headers => ["requirementDiagram"];
     string[] IDiagramParser.Keywords => ["requirement", "functionalRequirement", "interfaceRequirement", "performanceRequirement", "physicalRequirement", "designConstraint", "element", "text", "risk", "verifyMethod", "type", "docRef", "direction", "classDef", "class", "style"];
-    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", [..FixFinder.Directions]), ("risk", ["low", "medium", "high"]), ("verifyMethod", ["analysis", "demonstration", "inspection", "test"])];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("direction", ["TB", "BT", "LR", "RL"]), ("risk", ["low", "medium", "high"]), ("verifyMethod", ["analysis", "demonstration", "inspection", "test"])];
 
     /// <summary>
     /// Mermaid 13 detects any text that starts with <c>requirement</c> (diagram-requirement parser/detect.ts), then wants

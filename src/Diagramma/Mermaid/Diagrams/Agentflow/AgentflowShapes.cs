@@ -2,6 +2,10 @@ namespace Diagramma.Mermaid.Diagrams.Agentflow;
 
 /// <summary>Agentflow's role shapes and its diagnosed rounded-task fallbacks.</summary>
 internal static class AgentflowShapes {
+    /// <summary>The names that are drawn as what they say, those of a role first.</summary>
+    internal static readonly string[] Names = ["task", "tool", "input", "decision", "refdoc", "action", "subroutine", "subprocess", "subproc", "framed-rectangle", "lean-right",
+        "diamond", "lin-doc", "lined-document", "hexagon", "hex", "rect", "round"];
+
     internal static string Resolve(string name) => name switch {
         "task" => "roundedRect", "tool" => "subroutine", "input" or "lean_right" => "lean-right",
         "decision" => "diamond", "refdoc" => "lin-doc", "action" => "hexagon", "round" => "rect", _ => name,

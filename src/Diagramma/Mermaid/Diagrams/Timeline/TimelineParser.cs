@@ -20,6 +20,7 @@ internal sealed class TimelineParser : IDiagramParser, IConfiguredDiagram, IScen
 
     string[] IDiagramParser.Headers => ["timeline"];
     string[] IDiagramParser.Keywords => ["title", "section"];
+    (string Word, string[] Values)[] IDiagramParser.Values => [("timeline", ["LR", "TD"])];
 
     /// <summary>Mermaid 13 detects any text that starts with <c>timeline</c> (diagram-timeline parser/detect.ts); the lexer reads the rest.</summary>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("timeline", StringComparison.Ordinal);
