@@ -8,7 +8,7 @@
   "icon": "icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/trackd/diagramma.git"
+    "url": "https://github.com/trackd/Diagramma.git"
   },
   "engines": { "vscode": "^1.104.0" },
   "categories": ["Visualization", "Programming Languages"],

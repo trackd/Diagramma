@@ -1,5 +1,6 @@
 # Builds and tests the extension for VS Code, and publishes it on the Marketplace as a pre-release when that is asked for. Only by hand
 # (Actions > VS Code > Run workflow). The Marketplace's trusted publishing names this file, so its name stays; there is no token to keep.
+# Each publish has a version of its own, which src/Diagramma.VSCode/Get-NextVersion.ps1 chooses; package.json is not changed for it.
 name: VS Code
 
 on:
@@ -39,7 +40,24 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-      - run: ./src/Diagramma.VSCode/Build-Vsix.ps1 -PreRelease
+      - name: Choose the version to publish
+        id: version
+        if: inputs.publish
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = ./src/Diagramma.VSCode/Get-NextVersion.ps1 -Verbose
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "Version to publish: $version" >> $env:GITHUB_STEP_SUMMARY
+      - name: Build the package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $options = @{ PreRelease = $true }
+          if ($env:VERSION) {
+              $options.Version = $env:VERSION
+          }
+          ./src/Diagramma.VSCode/Build-Vsix.ps1 @options
       - name: Test the package
         run: |
           $ErrorActionPreference = 'Stop'

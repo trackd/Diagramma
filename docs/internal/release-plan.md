@@ -79,8 +79,12 @@ layout. A narrow host that shrinks text is the host's decision.
   - [x] The extension for VS Code, on the element and the library's messages: `src/Diagramma.VSCode` ([guide](../guide/vscode.md),
         [design](live-editor.md#the-extension-for-vs-code)). Tried in VS Code 1.104 and 1.151 on Linux.
   - [ ] The extension on Windows: `Build-Vsix.ps1`, then `tests/Run-ExtensionTest.ps1`.
-  - [ ] By the owner, once the repository is public: the Marketplace's trusted publishing for `trackd.diagramma` and `vscode.yml`, then that workflow
-        with `publish`. The first version may have to be uploaded by hand on the Marketplace's page, for there is no extension yet to give the right to.
+  - [ ] By the owner, once the repository is public: `vscode.yml` with `publish`. The first version goes through the workflow too, as fullscreen's did;
+        nothing is uploaded by hand. The Marketplace's trusted publishing policy is made (owner `trackd`, repository `Diagramma`, `vscode.yml`), but it
+        had to be used before 1 January 2027, 2:29 local time: on the day of the release, renew it or make it again first.
+  - [x] The version of a publish: that of `package.json` if it is higher than every one on the Marketplace, or none is there yet (0.1.0 at first);
+        otherwise the highest there with 1 added in the third place. `Get-NextVersion.ps1` chooses it for the package alone, and nothing is
+        committed. For a new minor version, raise `package.json`.
 - [ ] More for 0.1 (owner, 2026-12-29):
   - [ ] Smaller SVG for every type, then time and memory of `state-large`; then the browser measured again (`lane/lean`).
   - [ ] The editor: values by field and drag, a builder call for shared flowchart colours, opening files and Mermaid Live links, version history,

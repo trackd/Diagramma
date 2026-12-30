@@ -6,6 +6,8 @@ Publishes src/Diagramma.Editor.Web as WebAssembly for Node.js, which VS Code run
 the extension's own files. Needs a .NET 10.0.4xx SDK and Node.js, on Windows, Linux or macOS.
 .PARAMETER PreRelease
 Marks the package as a pre-release for the Marketplace.
+.PARAMETER Version
+The version of the package, in place of the one in package.json, which stays as it is.
 .PARAMETER EditorPath
 A folder that src/Diagramma.Editor.Web was published to before, to pack again without building it.
 .EXAMPLE
@@ -17,6 +19,10 @@ param(
     [switch]$PreRelease,
 
     [Parameter()]
+    [ValidatePattern('^\d+\.\d+\.\d+$')]
+    [string]$Version,
+
+    [Parameter()]
     [string]$EditorPath
 )
 
@@ -25,7 +31,10 @@ $PSNativeCommandUseErrorActionPreference = $true
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $output = Join-Path $repoRoot 'artifacts/vscode'
 $package = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'package.json') | ConvertFrom-Json
-$vsix = Join-Path $output "$($package.name)-$($package.version).vsix"
+if (-not $Version) {
+    $Version = $package.version
+}
+$vsix = Join-Path $output "$($package.name)-$Version.vsix"
 
 $scratch = [IO.Path]::GetFullPath((Join-Path $output ([guid]::NewGuid().ToString('N'))))
 $staging = Join-Path $scratch 'extension'
@@ -48,6 +57,12 @@ try {
     foreach ($file in 'package.json', '.vscodeignore', 'extension.cjs', 'engine.cjs', 'diagrams.cjs', 'markdown.cjs', 'language-configuration.json', $package.icon) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $staging
     }
+    $manifest = Join-Path $staging 'package.json'
+    $text = [regex]::new('(?m)^  "version": "[^"]*"').Replace((Get-Content -Raw -LiteralPath $manifest), "  `"version`": `"$Version`"", 1)
+    if (($text | ConvertFrom-Json).version -ne $Version) {
+        throw 'The version in package.json could not be set.'
+    }
+    Set-Content -LiteralPath $manifest -Value $text -NoNewline
     Copy-Item -LiteralPath (Join-Path $repoRoot 'docs/guide/vscode.md') -Destination (Join-Path $staging 'README.md')
     Copy-Item -Path (Join-Path $repoRoot 'LICENSE*') -Destination $staging
 
