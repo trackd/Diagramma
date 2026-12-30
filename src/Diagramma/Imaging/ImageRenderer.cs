@@ -131,18 +131,18 @@ public sealed class ImageRenderer {
         Png(scene, output, options, options.Raster);
     }
 
-    private void Png(TextScene scene, IBufferWriter<byte> output, ImageOptions options, in RasterSettings raster) {
+    private void Png(TextScene scene, IBufferWriter<byte> output, ImageOptions options, in RasterSettings raster, string? source = null) {
         raster.Validate();
         ThrowIfOverProfileCap(scene, options, raster);
         if (scene.Width == 0 || scene.Height == 0)
             throw new ArgumentOutOfRangeException(nameof(scene), "The diagram has nothing to draw, and a PNG has at least one pixel.");
         if (UsesCellRaster(raster)) {
             scene.Rasterize(raster.PixelCellWidth, raster.PixelCellHeight, _cells, raster.Background);
-            PngEncoder.Encode(output, _cells, PngOptions(options, raster));
+            PngEncoder.Encode(output, _cells, PngOptions(options, raster, source));
             return;
         }
         scene.Paint(raster, _rgba);
-        EncodePng(options, raster, _rgba, _quantizer, output);
+        EncodePng(options, raster, _rgba, _quantizer, output, source);
     }
 
     /// <summary>Renders a terminal protocol to a new string.</summary>
@@ -265,7 +265,7 @@ public sealed class ImageRenderer {
         options ??= ImageOptions.Default;
         if (scene.Cells is { } cells) {
             // As every other path of an arranged diagram: with its theme's colors, if it has a theme.
-            EncodeSvg(cells, options, scene.Themed(options.Raster), Limited(output, cells.Security, options.Security));
+            EncodeSvg(cells, options, scene.Themed(options.Raster), Limited(output, cells.Security, options.Security), scene.Source);
             return;
         }
         EncodeSvg(scene, options, options.Raster, Limited(output, scene.Security, options.Security));
@@ -284,13 +284,13 @@ public sealed class ImageRenderer {
         options ??= ImageOptions.Default;
         RasterSettings host = options.Raster, raster = scene.Themed(host);
         if (scene.Cells is { } cells) {
-            Png(cells, output, options, raster);
+            Png(cells, output, options, raster, scene.Source);
             return;
         }
         host.Validate();
         ThrowIfOverProfileCap(scene, options, host);
         scene.Paint(raster, _rgba);
-        EncodePng(options, raster, _rgba, _quantizer, output);
+        EncodePng(options, raster, _rgba, _quantizer, output, scene.Source);
     }
 
     /// <summary>Renders an arranged diagram as a terminal protocol to a new string.</summary>
@@ -371,7 +371,7 @@ public sealed class ImageRenderer {
         options ??= ImageOptions.Default;
         using var output = new Utf8Chunks();
         if (scene.Cells is { } cells)
-            EncodeSvg(cells, options, scene.Themed(options.Raster), output);
+            EncodeSvg(cells, options, scene.Themed(options.Raster), output, scene.Source);
         else
             EncodeSvg(scene, options, options.Raster, output);
         if (output.Length > SecurityProfile.OutputCap(scene.Security, options.Security)) {
@@ -382,8 +382,8 @@ public sealed class ImageRenderer {
         return true;
     }
 
-    private static void EncodeSvg(TextScene scene, ImageOptions options, in RasterSettings raster, IBufferWriter<byte> output) =>
-        SvgEncoder.Encode(output, scene, raster, options.Security is { } security ? security.Apply(options.Svg) : options.Svg);
+    private static void EncodeSvg(TextScene scene, ImageOptions options, in RasterSettings raster, IBufferWriter<byte> output, string? source = null) =>
+        SvgEncoder.Encode(output, scene, raster, options.Security is { } security ? security.Apply(options.Svg) : options.Svg, source);
 
     private static void EncodeSvg(PixelScene scene, ImageOptions options, in RasterSettings raster, IBufferWriter<byte> output) =>
         SvgEncoder.Encode(output, scene, raster, options.Security is { } security ? security.Apply(options.Svg) : options.Svg);
@@ -415,19 +415,20 @@ public sealed class ImageRenderer {
         WriteITerm2(output, png.Span, options.ITerm2, columns, rows);
     }
 
-    private static PngOptions PngOptions(ImageOptions options, in RasterSettings raster) => new() {
+    private static PngOptions PngOptions(ImageOptions options, in RasterSettings raster, string? source = null) => new() {
         Compression = options.Compression,
         Filter = options.Filter,
         Foreground = raster.Foreground,
         Background = raster.Background < 0 ? null : raster.Background,
+        Source = source,
     };
 
     /// <summary>Writes an image that is drawn already.</summary>
-    internal static void EncodePng(ImageOptions options, in RasterSettings raster, RgbaRaster image, ColorQuantizer quantizer, IBufferWriter<byte> output) {
+    internal static void EncodePng(ImageOptions options, in RasterSettings raster, RgbaRaster image, ColorQuantizer quantizer, IBufferWriter<byte> output, string? source = null) {
         if (options.IndexedPng)
-            PngEncoder.Encode(output, quantizer.Quantize(image, raster.QuantizerMatte), PngOptions(options, raster));
+            PngEncoder.Encode(output, quantizer.Quantize(image, raster.QuantizerMatte), PngOptions(options, raster, source));
         else
-            PngEncoder.Encode(output, image, PngOptions(options, raster));
+            PngEncoder.Encode(output, image, PngOptions(options, raster, source));
     }
 
     /// <summary>Whether a cell scene is drawn by the cell rasterizer, whose image is indexed.</summary>

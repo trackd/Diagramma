@@ -18,6 +18,7 @@ internal readonly record struct LayoutSettings {
         ImageLabels = options.ImageLabels;
         ForPicture = options.ForPicture;
         DataAst = options.DataAst;
+        IncludeSource = options.IncludeSource;
         Security = options.Security;
         NodeSpacing = options.NodeSpacing;
         RankSpacing = options.RankSpacing;
@@ -57,6 +58,8 @@ internal readonly record struct LayoutSettings {
     public bool DataAst { get; init; }
     /// <summary>The scene is drawn once and given back (<see cref="PixelScene.Once"/>), so it records in arrays of the shared pool and names no part that nothing asks for.</summary>
     internal bool DrawnOnce { get; init; }
+
+    public bool IncludeSource { get; init; }
     public SecurityProfile? Security { get; init; }
     public float NodeSpacing { get; init; } = 50;
     public float RankSpacing { get; init; } = 50;

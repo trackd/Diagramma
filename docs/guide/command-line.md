@@ -56,6 +56,16 @@ them:
 diagramma readme.md -o out.md -a images
 ```
 
+`--include-source` writes the Mermaid text into the SVG or PNG. Such a picture can be drawn again, or turned back into text:
+
+```sh
+diagramma flow.mmd -o flow.png --include-source
+diagramma flow.png -o dark.svg -t dark
+diagramma flow.png -o flow.mmd
+```
+
+Everybody who gets the picture can read the text, comments too. Settings from `-c` are part of it.
+
 ## Mistakes
 
 A mistake is written in the form that build tools and editors know, with the file, the line and the column:

@@ -23,6 +23,8 @@ internal ref struct SvgWriter : IGeometrySink {
     private readonly string _fontFamily;
     private readonly bool _useMaxWidth;
     private readonly string? _accessibleTitle, _accessibleDescription;
+    /// <summary>The Mermaid source that the document holds; null for none.</summary>
+    internal string? Source { get; init; }
     private readonly PixelScene? _interactionScene;
     private readonly bool _relativeLinksOnly;
     private readonly HostList? _hosts;
@@ -257,6 +259,10 @@ internal ref struct SvgWriter : IGeometrySink {
             Write("<desc>"u8);
             WriteEscaped(_accessibleDescription);
             Write("</desc>\n"u8);
+        }
+        if (Source is not null) {
+            Flush();
+            PictureSource.WriteSvg(_output, Source);
         }
         if (frame.Background >= 0) {
             Write("<rect width=\"100%\" height=\"100%\""u8);

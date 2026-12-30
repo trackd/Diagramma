@@ -10,6 +10,9 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   are valid. The types that are new in Mermaid 13 are previews. [Diagram types](docs/guide/diagram-types.md) lists them and what differs on purpose.
 - Output as SVG, PNG, terminal images (sixel, kitty, iTerm2) and terminal text (Unicode or ASCII).
   In an SVG, a run of shapes or labels with the same paint or font has it from the `<g>` around them, so read inherited (computed) values, not an element's own attributes.
+- An SVG or PNG can hold the Mermaid text it was drawn from: `PixelLayoutOptions.IncludeSource`, off by default, and
+  `MermaidDiagram.TryReadSource` reads it back. The command line has `--include-source` and takes such a picture as an input.
+  [A picture that holds its diagram](docs/guide/output-formats.md#a-picture-that-holds-its-diagram)
 - Mermaid 13's themes and layouts (layered, swimlane, compass, tidy-tree and grid), its configuration, and its front matter and directives.
 - Builders that make flowchart, sequence, class, state, entity relationship, Gantt, pie and XY diagrams from C#. `TypesFrom` draws a C# type
   with all types that it leads to, as classes or as tables.

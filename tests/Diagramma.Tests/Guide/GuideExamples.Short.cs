@@ -7,6 +7,18 @@ namespace Diagramma.Tests.Guide;
 /// <summary>The shortest useful diagram of each type, on a page of their own.</summary>
 public sealed partial class GuideExamples {
     [Fact]
+    public void PictureWithItsSource() {
+        // example: PictureWithItsSource
+        string source = "flowchart LR\nA[Read me] --> B";
+        byte[] png = MermaidDiagram.ToPng(source, layout: new() { IncludeSource = true });
+
+        if (MermaidDiagram.TryReadSource(png, out string? found))
+            Console.WriteLine(found);
+        // end
+        OnPage("output-formats.md");
+    }
+
+    [Fact]
     public void ShortFlowchart() {
         // example: ShortFlowchart
         var steps = MermaidDiagram.Flowchart()

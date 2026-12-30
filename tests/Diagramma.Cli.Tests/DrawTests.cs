@@ -26,6 +26,24 @@ public sealed class DrawTests : IDisposable {
         Assert.Equal(MermaidDiagram.ToSvg(Folder.Flow), _folder.Read("a.svg"));
     }
 
+    [Theory]
+    [InlineData("a.svg")]
+    [InlineData("a.png")]
+    public void APictureWithItsSource_IsAnInput(string picture) {
+        Assert.Equal(0, Folder.Run(_flow, "-o", _folder[picture], "--include-source").Code);
+        Assert.Equal(Folder.Run(_flow).Output, Folder.Run(_folder[picture]).Output);
+        Assert.Equal(0, Folder.Run(_folder[picture], "-o", _folder["back.mmd"]).Code);
+        Assert.Equal(Folder.Flow, _folder.Read("back.mmd"));
+    }
+
+    [Fact]
+    public void APictureWithoutItsSource_IsRefused() {
+        Folder.Run(_flow, "-o", _folder["a.svg"]);
+        Result result = Folder.Run(_folder["a.svg"]);
+        Assert.Equal(2, result.Code);
+        Assert.Contains("--include-source", result.Error, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void WithoutAnOutput_TheTerminalGetsText() {
         Result piped = Folder.Run(_flow), seen = Folder.RunWith(null, true, _flow);

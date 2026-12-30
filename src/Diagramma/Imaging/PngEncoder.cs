@@ -37,12 +37,14 @@ internal readonly record struct PngOptions {
     public int? Foreground { get; init; }
     /// <summary>Opaque RGB for indexed pixel 0; null keeps index 0 transparent through a tRNS chunk.</summary>
     public int? Background { get; init; }
+    /// <summary>The Mermaid source that the file holds; null for none.</summary>
+    public string? Source { get; init; }
 }
 
 /// <summary>
 /// Minimal PNG writer for Diagramma rasters: color type 3 (8-bit indexed with PLTE and tRNS) and color type 6
-/// (8-bit straight RGBA). Chunks are IHDR, PLTE, tRNS, IDAT, IEND; RGBA rows get adaptive filters (<see cref="PngFilter"/>), and CRCs
-/// come from a hand-rolled table. Not a general codec: no reading, interlacing, other depths or ancillary chunks.
+/// (8-bit straight RGBA). Chunks are IHDR, PLTE, tRNS, iTXt (the source, when asked for), IDAT, IEND; RGBA rows get adaptive filters (<see cref="PngFilter"/>), and CRCs
+/// come from a hand-rolled table. Not a general codec: no reading, interlacing, other depths or other chunks.
 /// </summary>
 internal static class PngEncoder {
     private const int DefaultForeground = 0xd4d4d4;
@@ -85,6 +87,8 @@ internal static class PngEncoder {
         if (rgba.Length != checked(width * height * 4))
             throw new ArgumentException("The pixel buffer does not match width × height × 4.", nameof(rgba));
         WriteHeader(output, width, height, 6);
+        if (options.Source is not null)
+            PictureSource.WritePng(output, options.Source, options.Compression);
         WriteImage(output, new RgbaRows(rgba, width), height, width * 4, 4, options.Compression, options.Filter);
         WriteChunk(output, "IEND"u8, []);
     }
@@ -120,6 +124,8 @@ internal static class PngEncoder {
         // tRNS lists alphas from index 0 up to the last non-opaque entry: only index 0 is ever transparent.
         if (options.Background is null)
             WriteChunk(output, "tRNS"u8, [0]);
+        if (options.Source is not null)
+            PictureSource.WritePng(output, options.Source, options.Compression);
         WriteImage(output, new IndexedRows(pixels, width, mask ? 2 : entries, mask), height, width, 1, options.Compression, options.Filter);
         WriteChunk(output, "IEND"u8, []);
     }

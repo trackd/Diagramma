@@ -56,6 +56,23 @@ $large = $renderer.RenderPng($picture, $options)
 Set-Content -Path large.png -Value $large -AsByteStream
 ```
 
+`IncludeSource` writes the Mermaid text into the picture, comments too. `TryReadSource` reads it back:
+
+```powershell
+$withSource = [Diagramma.Layout.PixelLayoutOptions]@{ IncludeSource = $true }
+$png = [Diagramma.Mermaid.MermaidDiagram]::ToPng("flowchart LR`nA --> B", $null, $null, $withSource)
+
+$source = ''
+if ([Diagramma.Mermaid.MermaidDiagram]::TryReadSource($png, [ref]$source)) { $source }
+```
+
+It prints:
+
+```text
+flowchart LR
+A --> B
+```
+
 ## Change a colour
 
 PowerShell has no `with`, which C# uses to change a [theme](themes.md). Ask for Mermaid's `base` theme with your colours instead:

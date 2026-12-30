@@ -4573,3 +4573,6 @@ Diagramma.Mermaid.StateDiagramBuilder.States(params string![]! names) -> Diagram
 Diagramma.Mermaid.XyChartBuilder.Bar(string! name, params double[]! values) -> Diagramma.Mermaid.XyChartBuilder!
 Diagramma.Mermaid.XyChartBuilder.Line(string! name, params double[]! values) -> Diagramma.Mermaid.XyChartBuilder!
 Diagramma.Mermaid.XyChartBuilder.XAxis(string! title, params string![]! categories) -> Diagramma.Mermaid.XyChartBuilder!
+Diagramma.Layout.PixelLayoutOptions.IncludeSource.get -> bool
+Diagramma.Layout.PixelLayoutOptions.IncludeSource.init -> void
+static Diagramma.Mermaid.MermaidDiagram.TryReadSource(System.ReadOnlySpan<byte> picture, out string? source) -> bool

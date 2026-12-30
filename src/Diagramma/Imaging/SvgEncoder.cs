@@ -53,12 +53,12 @@ public readonly record struct SvgOptions {
 /// </summary>
 internal static class SvgEncoder {
     /// <summary>Writes UTF-8 SVG (no BOM, no XML declaration) into <paramref name="output"/>.</summary>
-    public static void Encode(IBufferWriter<byte> output, TextScene scene, in RasterSettings raster, in SvgOptions svg = default) {
+    public static void Encode(IBufferWriter<byte> output, TextScene scene, in RasterSettings raster, in SvgOptions svg = default, string? source = null) {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(scene);
         SvgOptions options = scene.Security?.Apply(svg) ?? svg;
         string family = string.IsNullOrEmpty(svg.FontFamily) ? SvgOptions.DefaultFontFamily : svg.FontFamily;
-        var writer = new SvgWriter(output, family, accessibleTitle: scene.AuthoredTitle, accessibleDescription: scene.AuthoredDescription, options: options);
+        var writer = new SvgWriter(output, family, accessibleTitle: scene.AuthoredTitle, accessibleDescription: scene.AuthoredDescription, options: options) { Source = source };
         try {
             scene.Draw(raster, ref writer);
         }
@@ -79,7 +79,7 @@ internal static class SvgEncoder {
             scene.UseMaxWidth == true, scene.AuthoredTitle, scene.AuthoredDescription,
             options.DisableInteractions && scene.ClassNames?.AstIds is null && !options.CssVariables || scene.Cells is not null ? null : scene, options.RelativeLinksOnly, raster.Scale,
             options,
-            options.CssVariables && scene.Cells is null ? scene : null);
+            options.CssVariables && scene.Cells is null ? scene : null) { Source = scene.Source };
         try {
             scene.Draw(raster, ref writer);
         }

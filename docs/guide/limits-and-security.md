@@ -250,6 +250,13 @@ the boxes takes too long.
 goes on. A thread that you start with a small stack refuses sooner. To allow more than the usual depth, raise `MaxDepth` and give
 the thread a larger stack: `new Thread(work, maxStackSize)`.
 
+## What a picture gives away
+
+A picture has the Mermaid text inside it only if you ask for that with [`IncludeSource`](output-formats.md#a-picture-that-holds-its-diagram).
+Then the comments and everything else that isn't drawn travel with it. No security profile turns it on.
+
+`TryReadSource` is safe for files from strangers. The text it finds is a stranger's too, so draw it with a `Security` profile.
+
 ## What a diagram can't do by itself
 
 - **Links and clicks:** a click never runs anything. Your program is given the link or the name of the function, and decides.

@@ -11,10 +11,10 @@ internal static class DrawCommand {
         Input = new("input", 'i'), Output = new("output", 'o'), Theme = new("theme", 't'), Background = new("backgroundColor", 'b'), Config = new("configFile", 'c'),
         Scale = new("scale", 's'), OutputFormat = new("outputFormat", 'e'), Artefacts = new("artefacts", 'a'), SvgId = new("svgId", 'I'), Jobs = new("jobs", 'j'),
         Size = new("size"), Width = new("width", 'w'), Height = new("height", 'H'), Charset = new("charset"), Version = new("version", 'V', IsFlag: true),
-        Puppeteer = new("puppeteerConfigFile", 'p'), NoFonts = new("no-font-embed", IsFlag: true);
+        Puppeteer = new("puppeteerConfigFile", 'p'), NoFonts = new("no-font-embed", IsFlag: true), IncludeSource = new("include-source", IsFlag: true);
 
     /// <summary>The options of every command that draws one picture.</summary>
-    internal static readonly Option[] Drawing = [Output, Theme, Background, Config, Scale, OutputFormat, SvgId, Size, Width, Charset, Option.Quiet, Option.Security];
+    internal static readonly Option[] Drawing = [Output, Theme, Background, Config, Scale, OutputFormat, SvgId, Size, Width, Charset, IncludeSource, Option.Quiet, Option.Security];
 
     private static readonly Option[] s_options = [
         Input, .. Drawing, Artefacts, Jobs, Height, Version, Puppeteer, NoFonts, Option.Help,
@@ -56,9 +56,11 @@ internal static class DrawCommand {
             shell.Warn($"{Height} changes nothing: a drawing is as high as it needs.");
         _ = given.Number(Jobs, 1, int.MaxValue);
         bool isMarkdown = input != "-" && Markdown.IsMarkdown(input);
-        string name = input == "-" ? StandardInput : input, text = input == "-" ? SourceFile.Read(shell.Input, name) : SourceFile.Read(input);
-        SourceText[] sources = isMarkdown ? [.. Markdown.Diagrams(text).Select(block => new SourceText(name, block.Source, block))] : [new(name, text)];
-        return Write(sources, given, shell, isMmdc ? input == "-" ? "out" : input : null, isMarkdown ? text : null);
+        string name = input == "-" ? StandardInput : input;
+        string? text = isMarkdown ? SourceFile.Read(input) : null;
+        SourceText[] sources = text is not null ? [.. Markdown.Diagrams(text).Select(block => new SourceText(name, block.Source, block))]
+            : [input == "-" ? SourceFile.ReadDiagram(shell.Input, name) : SourceFile.ReadDiagram(input)];
+        return Write(sources, given, shell, isMmdc ? input == "-" ? "out" : input : null, text);
     }
 
     /// <summary>Draws and writes to where the options say.</summary>
@@ -83,10 +85,10 @@ internal static class DrawCommand {
             "pdf" => throw new ToolException(NoPdf),
             _ => Format.Text,
         };
-        // The text of a diagram that Diagramma made; any other is there already.
-        bool isGenerated = sources is [{ IsGenerated: true }];
+        // The text of a diagram that Diagramma made, or that a picture holds; any other is there already.
+        bool isGenerated = sources is [{ IsGenerated: true } or { IsFromPicture: true }];
         if (format == Format.Mermaid && !isGenerated)
-            throw new ToolException($"{OutputFormat}: mmd is for diagrams that Diagramma makes, as 'diagramma projects' does.");
+            throw new ToolException($"{OutputFormat}: mmd is for diagrams that Diagramma makes, as 'diagramma projects' does, and for pictures that hold their source.");
         if (target is null && otherwise is not null)
             target = $"{otherwise}.{Ending(format ?? Format.Svg)}";
         if (given.Has(Artefacts) && !(isMarkdown && target is not (null or "-")))
@@ -222,7 +224,7 @@ internal static class DrawCommand {
             _ => SecurityProfile.Standard,
         };
         int? size = given.Number(Size, 1, 16384), width = given.Number(Width, 1, 100_000);
-        var layout = new PixelLayoutOptions { Security = security, AvailableWidth = width ?? size, Background = Page(given[Background]) };
+        var layout = new PixelLayoutOptions { Security = security, AvailableWidth = width ?? size, Background = Page(given[Background]), IncludeSource = given.Has(IncludeSource) };
         if (given[Theme] is { } theme)
             layout = layout with { Theme = ThemeNamed(theme) };
         var settings = new DrawSettings {

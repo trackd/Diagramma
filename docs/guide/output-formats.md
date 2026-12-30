@@ -79,6 +79,34 @@ File.WriteAllBytes("diagram.png", new ImageRenderer().RenderPng(scene, options))
 - A picture can have at most 16 million pixels. `RenderPng` throws an exception for a larger one, and `TryRenderPng` returns
   `false`.
 
+## A picture that holds its diagram
+
+With `IncludeSource`, an SVG or PNG has the Mermaid text inside it. `TryReadSource` reads it back, so a picture can be opened and
+changed again years later:
+
+```csharp
+using Diagramma.Mermaid;
+
+string source = "flowchart LR\nA[Read me] --> B";
+byte[] png = MermaidDiagram.ToPng(source, layout: new() { IncludeSource = true });
+
+if (MermaidDiagram.TryReadSource(png, out string? found))
+    Console.WriteLine(found);
+```
+
+It prints:
+
+```text
+flowchart LR
+A[Read me] --> B
+```
+
+- **All of the text goes along, comments too.** Whoever gets the picture can read it. That is why the option is off until you set it.
+- `TryReadSource` gives `false` for a picture without a source, for a damaged one and for any other file. It never throws an exception.
+- The text is in the `<metadata>` of an SVG and in an `iTXt` chunk of a PNG. Programs that make pictures smaller, and many websites
+  that take uploads, remove both.
+- A picture in the terminal never has the text, and a chart of your own data has none.
+
 ## A picture in the terminal
 
 ```csharp

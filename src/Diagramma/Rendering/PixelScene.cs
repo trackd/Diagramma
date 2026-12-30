@@ -155,6 +155,8 @@ public sealed partial class PixelScene {
     internal string? AuthoredTitle { get; set; }
     /// <summary>The description as the source has it, for SVG.</summary>
     internal string? AuthoredDescription { get; init; }
+    /// <summary>The Mermaid source, for a file to hold; null unless <see cref="Layout.PixelLayoutOptions.IncludeSource"/> asks for it.</summary>
+    internal string? Source { get; set; }
 
     /// <summary>Whether SVG output scales to its container up to the diagram's intrinsic width; null uses the encoder's default.</summary>
     public bool? UseMaxWidth { get; internal init; }

@@ -388,4 +388,13 @@ public static class MermaidDiagram {
         TextScene scene = ArrangeText(source, width ?? layout.Width, layout);
         return charset is { } chosen ? scene.ToText(chosen) : scene.ToText();
     }
+
+    /// <summary>
+    /// Reads the Mermaid source back from an SVG or PNG file that was drawn with <see cref="PixelLayoutOptions.IncludeSource"/>. False for any other
+    /// file, a damaged one, one with a document type declaration, and a source of more than 8 MB. It never throws, so the file may be a stranger's; treat the
+    /// source as one too.
+    /// </summary>
+    /// <param name="picture">All bytes of the file. An SVG is read as UTF-8.</param>
+    /// <param name="source">The Mermaid source.</param>
+    public static bool TryReadSource(ReadOnlySpan<byte> picture, [NotNullWhen(true)] out string? source) => (source = PictureSource.Read(picture)) is not null;
 }
