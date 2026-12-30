@@ -39,6 +39,9 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   words and settings that Mermaid knows. [Suggestions while you type](docs/guide/editor.md#suggestions-while-you-type)
 - The settings of a diagram as a list in the editor: every one that changes a diagram of its type, to search, change and check. In C# `DiagramEditor.GetSettings`
   and `DiagramEdit.ChangeSetting`. [Theme, layout and other settings](docs/guide/editor.md#theme-layout-and-other-settings)
+- The editor begins with the drawing, and is arranged as you like: the code left, right, below or hidden, and the shapes and the panel on either side.
+  **+** adds a connected box or a step on a line, a box is dragged into a group, and a dark editor draws in dark colours.
+  [Arrange the editor](docs/guide/editor.md#arrange-the-editor)
 - Earlier versions of a diagram in the editor on the site: one a minute while you change it, and those you name. Going back can be undone.
   [Your diagrams and their versions](docs/guide/editor.md#your-diagrams-and-their-versions)
 - Share in the editor is a menu: the link, the picture with the link behind it, and HTML for your own page, as an `<img>` or as an editor.

@@ -5,6 +5,13 @@ const minZoom = 0.05, maxZoom = 16;
 // Elements that could run or fetch something. The engine writes none; a drawing that has one isn't shown.
 const unwanted = 'script, foreignObject, iframe, object, embed, audio, video, animate, set, animateTransform, animateMotion';
 
+/** Points along a line, in the drawing's places. */
+function pointsOf({ shape, to }) {
+    const length = shape.getTotalLength(), steps = Math.min(200, Math.max(1, Math.ceil(length / 6)));
+    return Array.from({ length: steps + 1 }, (_, i) => { const { x, y } = shape.getPointAtLength(length * i / steps).matrixTransform(to); return { x, y }; });
+}
+const paintOf = shape => { const { stroke, strokeWidth } = getComputedStyle(shape); return `${stroke} ${strokeWidth}`; };
+
 /** The drawing as a node, or null when it is no SVG. */
 export function readSvg(text) {
     const parsed = new DOMParser().parseFromString(text, 'image/svg+xml');
@@ -45,6 +52,7 @@ export class DrawingView extends EventTarget {
 
     show(svg, width, height, parts) {
         const first = this.#svg === null;
+        this.#lay(svg);
         this.#shadow.replaceChildren(svg);
         this.#svg = svg;
         this.#size = { width, height };
@@ -60,6 +68,15 @@ export class DrawingView extends EventTarget {
         if (first || this.#fits && !this.#held) this.fit(); else this.#apply();
     }
     #linesRead = false; #natural = null; #words = null;
+
+    // The canvas takes the diagram's background, so that the diagram stands on it and not on a sheet of its own.
+    #lay(svg) {
+        const sheet = [...svg.children].find(node => !['metadata', 'title', 'desc', 'defs', 'style'].includes(node.localName));
+        if (sheet?.localName !== 'rect' || sheet.getAttribute('width') !== '100%') { this.#pane.style.removeProperty('--paper'); return; }
+        sheet.dataset.paper ??= sheet.getAttribute('fill');
+        sheet.setAttribute('fill', 'none');
+        this.#pane.style.setProperty('--paper', sheet.dataset.paper);
+    }
 
     /** Keeps place and zoom while other drawings are shown, until `release`; `restore` brings this one back. */
     hold() {
@@ -111,6 +128,7 @@ export class DrawingView extends EventTarget {
 
     clear() {
         this.#shadow.replaceChildren();
+        this.#pane.style.removeProperty('--paper');
         this.#svg = null;
         this.#parts = [];
         this.#lines = [];
@@ -249,13 +267,17 @@ export class DrawingView extends EventTarget {
             if (donePart.has(part) || doneShape.has(item)) continue;
             donePart.add(part);
             doneShape.add(item);
-            const length = item.shape.getTotalLength(), steps = Math.min(200, Math.max(1, Math.ceil(length / 6)));
-            const points = [];
-            for (let i = 0; i <= steps; i++) {
-                const p = item.shape.getPointAtLength(length * i / steps).matrixTransform(item.to);
-                points.push({ x: p.x, y: p.y });
-            }
-            this.#lines.push({ part, points });
+            this.#lines.push({ part, points: pointsOf(item), item });
+        }
+        // A label can stand in a gap of its line. The other half is what is left over within this link alone.
+        const owners = new Map();
+        for (const { part, item } of pairs) if (!doneShape.has(item)) owners.set(item, owners.has(item) ? null : part);
+        for (const [item, part] of owners) {
+            const line = part && this.#lines.find(l => l.part === part);
+            if (!line || line.isWhole || paintOf(item.shape) !== paintOf(line.item.shape)) continue;
+            const more = pointsOf(item), gap = (from, to) => Math.hypot(from.at(-1).x - to[0].x, from.at(-1).y - to[0].y);
+            line.points = gap(line.points, more) <= gap(more, line.points) ? [...line.points, ...more] : [...more, ...line.points];
+            line.isWhole = true;
         }
         return this.#lines;
     }

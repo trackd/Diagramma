@@ -44,6 +44,8 @@ export async function start() {
             page.on('request', request => { if (!/^(?:blob|data):/.test(request.url()) && new URL(request.url()).origin !== new URL(server.url).origin) wrong.push(`Request to ${request.url()}`); });
             // What the tests look up in the page is in the editor's shadow root.
             await page.addInitScript(() => Object.defineProperty(window, 'inside', { get: () => document.querySelector('diagramma-editor').shadowRoot }));
+            // Most tests write in the code, which a new reader's page keeps put away.
+            if (!options.asNew) await page.addInitScript(() => { try { localStorage.setItem('diagramma.arrangement', localStorage.getItem('diagramma.arrangement') ?? ''); } catch { /* A test of a browser without storage. */ } });
             if (options.before) await page.addInitScript(options.before);
             await page.goto(`${server.url}${process.env.EDITOR_WASM ? '' : '?dev'}${hash}`);
             await page.waitForSelector('html[data-ready]');

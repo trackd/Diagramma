@@ -29,7 +29,8 @@ export class Shell {
     get focused() { return this.root.activeElement; }
     /** The editor's own width: it may be a small part of a wide page. The same steps as in editor.css. */
     get width() { return this.root.host.clientWidth; }
-    get beside() { return this.width >= 1101; }
+    /** Whether the panel has a column of its own. */
+    get beside() { return this.width >= 1101 && !this.$('work').classList.contains('no-panel'); }
 
     /** Puts a node above everything on the page, whatever the page does with the editor's surroundings. */
     raise(node) {

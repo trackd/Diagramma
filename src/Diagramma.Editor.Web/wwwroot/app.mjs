@@ -87,8 +87,7 @@ function openOrKeep(name, text, isLinked = false) {
 
 $('new').addEventListener('click', () => {
     newDraft('Untitled', empty);
-    editor.showPosition(empty.length);
-    editor.show('code');
+    editor.show('drawing');
     shell.toast('A new diagram. The old one is in your diagrams.');
 });
 
@@ -177,6 +176,11 @@ addEventListener('keydown', event => editor.handleKey(event));
 try { editor.codeWidth = Number(localStorage.getItem('diagramma.split')) || 38; } catch { /* Then as the editor has it. */ }
 editor.addEventListener('codewidth', event => {
     try { localStorage.setItem('diagramma.split', String(event.detail)); } catch { /* Only this visit, then. */ }
+});
+// The drawing has all the room until somebody asks for the code.
+try { editor.arrangement = localStorage.getItem('diagramma.arrangement') ?? 'no-code'; } catch { editor.arrangement = 'no-code'; }
+editor.addEventListener('arrange', event => {
+    try { localStorage.setItem('diagramma.arrangement', event.detail); } catch { /* Only this visit, then. */ }
 });
 try { editor.codeView = localStorage.getItem('diagramma.codeview') || 'mermaid'; } catch { /* Mermaid, then. */ }
 editor.addEventListener('codeview', event => {

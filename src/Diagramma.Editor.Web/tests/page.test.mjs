@@ -244,6 +244,7 @@ it('the draft is there after a reload, and undo works in the code', async () => 
 
 it('works when the browser refuses storage, and says so', async () => {
     const at = await site.open({ before: () => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }) }), { page } = at;
+    await page.click('#code-toggle');
     await at.write(flow);
     await page.waitForFunction(() => /Not saved/.test(document.getElementById('saved').textContent));
     await at.close();
@@ -332,5 +333,70 @@ it('the bar fits at every width, with a long name too', async () => {
         }
     }
     assert.deepEqual(over, []);
+    await at.close();
+});
+
+it('a new reader begins in the drawing, and the code comes and goes with its button', async () => {
+    const at = await site.open({ asNew: true }), { page } = at, isShown = () => page.locator('#code-pane').isVisible();
+    assert.equal(await isShown(), false);
+    assert.equal(await page.locator('#theme').isVisible(), true);
+    await page.click('#new');
+    await page.locator('#empty').getByRole('button', { name: 'Decision' }).click();
+    await page.locator('.rename').fill('Ready?');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('diagramma-editor').value.includes('Ready?'));
+    await at.drawn();
+    await at.at('Ready?');
+    await page.click('#undo');
+    await page.click('#code-toggle');
+    assert.equal(await isShown(), true);
+    await page.reload();
+    await page.waitForSelector('html[data-ready]');
+    assert.equal(await isShown(), true);
+    await page.click('#code-toggle');
+    assert.equal(await isShown(), false);
+    // What needs the code brings it.
+    await page.keyboard.press('Control+f');
+    assert.equal(await isShown(), true);
+    await at.close();
+});
+
+it('the reader arranges the editor, by the menu and by dragging, and finds it so again', async () => {
+    const at = await site.open({ source: flow }), { page } = at;
+    const box = async id => { const { x, y, width, height } = await page.locator(id).boundingBox(); return { left: x, top: y, right: x + width, bottom: y + height }; };
+    const choose = async name => { await page.click('#view'); await page.locator('#menu').getByText(name, { exact: true }).click(); };
+    await choose('Right');
+    assert.ok((await box('#code-pane')).left >= (await box('#drawing-pane')).right);
+    await choose('Below');
+    assert.ok((await box('#code-pane')).top >= (await box('#drawing-pane')).bottom);
+    await page.focus('#split');
+    const { top } = await box('#code-pane');
+    await page.keyboard.press('ArrowUp');
+    assert.ok((await box('#code-pane')).top < top);
+    await choose('Panel left, shapes right');
+    assert.ok((await box('.side')).right <= (await box('#stage')).left);
+    assert.ok((await box('#palette')).left >= (await box('#stage')).right);
+    await page.reload();
+    await page.waitForSelector('html[data-ready]');
+    assert.ok((await box('#code-pane')).top >= (await box('#drawing-pane')).bottom);
+    await choose('Shapes');
+    assert.equal(await page.locator('#palette').isVisible(), false);
+    // Without its column the panel is a row that the small toolbar opens, and the style is in the bar.
+    await choose('Panel');
+    assert.equal(await page.locator('#theme').isVisible(), false);
+    await page.click('#style-open');
+    assert.equal(await page.locator('#theme').isVisible(), true);
+    await page.keyboard.press('Escape');
+    await choose('As at first');
+    assert.ok((await box('#code-pane')).right <= (await box('#drawing-pane')).left);
+    // By its head to the right.
+    const head = await box('.pane-head');
+    await page.mouse.move((head.left + head.right) / 2, (head.top + head.bottom) / 2);
+    await page.mouse.down();
+    await page.mouse.move(1000, 300, { steps: 4 });
+    assert.equal(await page.locator('#dock').isVisible(), true);
+    await page.mouse.up();
+    assert.equal(await page.locator('#dock').isVisible(), false);
+    assert.ok((await box('#code-pane')).left >= (await box('#drawing-pane')).right);
     await at.close();
 });

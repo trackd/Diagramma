@@ -19,7 +19,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 #saved { color: var(--muted); font-size: 12px; }
 
 @media (max-width: 760px) {
-    .brand span, .word { display: none; }
-    button { width: 36px; min-height: 36px; padding: 0; }
-    .draft-name { width: auto; min-width: 0; max-width: 34vw; padding: 0 6px; }
+    .brand { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+    .word { display: none; }
+    button { flex: none; width: 33px; min-height: 36px; padding: 0; }
+    .draft-name { flex: 0 1 auto; width: auto; min-width: 0; max-width: 34vw; padding: 0 6px; }
 }

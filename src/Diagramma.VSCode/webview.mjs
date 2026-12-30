@@ -8,14 +8,6 @@ let lastCall = 0, shown = '';
 
 const isDark = () => body.classList.contains('vscode-dark') || body.classList.contains('vscode-high-contrast') && !body.classList.contains('vscode-high-contrast-light');
 
-/** On the screen a diagram that names no theme is light or dark as VS Code is, in the preview and in the designer. An export is not. */
-class PanelEngine extends Engine {
-    render(source, settings, options) {
-        // What the editor draws to show has an urgency; an export asks without options.
-        return super.render(source, options && isDark() ? { ...settings, theme: 'mermaid13-dark' } : settings, options);
-    }
-}
-
 function call(name, args) {
     return new Promise((resolve, reject) => {
         calls.set(++lastCall, { resolve, reject });
@@ -23,13 +15,8 @@ function call(name, args) {
     });
 }
 
-function followTheme() {
-    const theme = isDark() ? 'dark' : 'light';
-    if (editor.theme === theme) return;
-    editor.theme = theme;
-    // A new engine draws the diagram again.
-    editor.engine = new PanelEngine({ call });
-}
+/** A diagram that names no theme is drawn light or dark as VS Code is. */
+function followTheme() { editor.theme = isDark() ? 'dark' : 'light'; }
 
 // ---- The designer's changes ----
 
@@ -131,7 +118,10 @@ const does = {
         shown = key;
         if (position !== undefined) editor.showPosition(position);
     },
-    settings({ includeSource }) { editor.includeSource = includeSource; },
+    settings({ includeSource, arrangement }) {
+        editor.includeSource = includeSource;
+        editor.arrangement = arrangement;
+    },
     position({ position }) { editor.showPosition(position); },
 };
 
@@ -147,6 +137,7 @@ if (isPreview) {
     // Mermaid or C#, as this panel had it: VS Code makes the page anew when the panel comes back.
     editor.codeView = vscode.getState()?.codeView ?? 'mermaid';
     editor.addEventListener('codeview', ({ detail }) => vscode.setState({ ...vscode.getState(), codeView: detail }));
+    editor.addEventListener('arrange', ({ detail }) => vscode.postMessage({ kind: 'arrange', arrangement: detail }));
     editor.addEventListener('change', ({ detail }) => {
         const { from, to, text } = detail;
         // A new line, and a paste or a tool that writes for the person, is a step of its own.
@@ -180,6 +171,7 @@ if (isPreview) {
         vscode.postMessage({ kind: 'save', name, data });
     });
 }
+editor.engine = new Engine({ call });
 followTheme();
 new MutationObserver(followTheme).observe(body, { attributeFilter: ['class'] });
 addEventListener('message', ({ data }) => { if (Object.hasOwn(does, data?.kind)) does[data.kind](data); });

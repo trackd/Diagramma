@@ -9,7 +9,7 @@ import { Engine, Idle, StaleError, Urgent } from './engine.mjs';
 import { ExportDialog } from './export.mjs';
 import { Gallery } from './gallery.mjs';
 import { configured } from './highlight.mjs';
-import { fillIcons } from './icons.mjs';
+import { fillIcons, shapePicture } from './icons.mjs';
 import { markup } from './markup.mjs';
 import { isLiveLink } from './live.mjs';
 import { isSvg, Opener } from './open.mjs';
@@ -21,6 +21,10 @@ export { Engine };
 
 const directions = [['TB', 'Down'], ['BT', 'Up'], ['LR', 'Right'], ['RL', 'Left']];
 const allPanels = ['code', 'csharp', 'designer', 'templates', 'open', 'export'];
+/** What a reader can arrange, in the words of the attribute. */
+const arrangements = ['code-right', 'code-below', 'no-code', 'swapped', 'no-shapes', 'no-panel'];
+const codeAt = place => Object.fromEntries(['code-right', 'code-below', 'no-code'].map(word => [word, word === place]));
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const codeViews = ['mermaid', 'csharp', 'both'];
 const maxShownProblems = 100;
 const defaultCodeWidth = 38;
@@ -48,7 +52,7 @@ function placeOf(text, offset) {
 }
 
 export class DiagrammaEditor extends HTMLElement {
-    static observedAttributes = ['value', 'panels', 'readonly', 'no-undo', 'base', 'code-width', 'code-view'];
+    static observedAttributes = ['value', 'panels', 'readonly', 'no-undo', 'base', 'code-width', 'code-view', 'arrangement', 'theme'];
 
     #shell; #$; #code; #newId; #view; #designer; #gallery; #exporting; #settings; #share; #opener; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
     // Of this editor alone: a page may share one engine between several.
@@ -76,16 +80,16 @@ export class DiagrammaEditor extends HTMLElement {
         this.#view = new DrawingView(this.#$('stage'));
         this.#designer = new Designer(this.#shell, this.#view, (...change) => this.#applyEdit(...change), change => this.#attempt(change));
         const editor = this;
-        this.#gallery = new Gallery(this.#shell, { get engine() { return editor.engine; }, address: path => this.#address(path) }, entry => this.#useTemplate(entry));
+        this.#gallery = new Gallery(this.#shell, { get engine() { return editor.engine; }, get screen() { return editor.#screen; }, address: path => this.#address(path) }, entry => this.#useTemplate(entry));
         this.#opener = new Opener(this.#shell, found => this.#useOpened(found), () => this.engine);
         this.#exporting = new ExportDialog(this.#shell, () => ({
-            source: this.value, name: this.name, broken: !this.#current, engine: this.engine, toLink: this.#link,
+            source: this.value, name: this.name, broken: !this.#current, engine: this.engine, isLighter: this.#isDark && !this.#model?.theme, toLink: this.#link,
         }));
         this.#share = new ShareMenu(this.#shell, async () => {
             // A name that is being typed and the last letters belong to it.
             await this.finish();
             if (this.#drawn?.source !== this.value) await this.#draw();
-            return { source: this.value, name: this.name, drawn: this.#current ? this.#drawn : null, engine: this.engine, toLink: this.#link, includeSource: this.includeSource };
+            return { source: this.value, name: this.name, drawn: this.#current ? this.#drawn : null, engine: this.engine, isLighter: this.#isDark && !this.#model?.theme, toLink: this.#link, includeSource: this.includeSource };
         });
         this.#settings = new SettingsDialog(this.#shell, change => this.#applyEdit(change));
         this.#csharp = new CSharpPane(this.#shell, () => this.#writeCSharp(), () => this.name);
@@ -120,9 +124,13 @@ export class DiagrammaEditor extends HTMLElement {
     get name() { return this.getAttribute('name') || 'diagram'; }
     set name(value) { this.setAttribute('name', value); }
 
-    /** `light`, `dark`, or empty: as the system. The editor's own colours, not the diagram's. */
+    /** `light`, `dark`, or empty: as the system. A diagram that names no theme is drawn to match on the screen; what is exported is not. */
     get theme() { return this.getAttribute('theme') ?? ''; }
     set theme(value) { if (value) this.setAttribute('theme', value); else this.removeAttribute('theme'); }
+
+    get #isDark() { return this.theme === 'dark' || this.theme !== 'light' && systemDark.matches; }
+    /** What a drawing for the screen asks of the engine. */
+    get #screen() { return this.#isDark ? { theme: 'mermaid13-dark' } : {}; }
 
     /** The panels to show: `code csharp designer templates open export`, which is all of them, or fewer. The drawing is always there. */
     get panels() { return this.getAttribute('panels') ?? allPanels.join(' '); }
@@ -146,6 +154,11 @@ export class DiagrammaEditor extends HTMLElement {
     /** What the code's place shows: `mermaid`, `csharp` (the program that builds the diagram, read only) or `both`. */
     get codeView() { return !this.#has('csharp') ? 'mermaid' : !this.#has('code') ? 'csharp' : this.#codeView; }
     set codeView(value) { this.setAttribute('code-view', value); }
+
+    /** Where things stand, as words: `code-right`, `code-below`, `no-code`, `swapped` (the panel left and the shapes right), `no-shapes`, `no-panel`. Empty: as at first.
+     * The reader's own changes come with an `arrange` event. */
+    get arrangement() { const words = (this.getAttribute('arrangement') ?? '').split(/\s+/); return arrangements.filter(word => words.includes(word)).join(' '); }
+    set arrangement(value) { if (value) this.setAttribute('arrangement', value); else this.removeAttribute('arrangement'); }
 
     /** An Engine to use in place of the editor's own; the page that made it closes it. */
     get engine() { return this.#engine ?? (this.#own ??= new Engine(this.base ? { base: this.#address('') } : {})); }
@@ -257,13 +270,14 @@ export class DiagrammaEditor extends HTMLElement {
         if (this.#live) return;
         this.#live = true;
         // What a page set before this module had been read.
-        for (const name of ['value', 'name', 'theme', 'panels', 'readOnly', 'noUndo', 'base', 'codeWidth', 'codeView', 'engine', 'toLink', 'openCSharp']) if (Object.hasOwn(this, name)) {
+        for (const name of ['value', 'name', 'theme', 'panels', 'readOnly', 'noUndo', 'base', 'codeWidth', 'codeView', 'arrangement', 'engine', 'toLink', 'openCSharp']) if (Object.hasOwn(this, name)) {
             const value = this[name];
             delete this[name];
             this[name] = value;
         }
         this.#globals = new AbortController();
         document.addEventListener('selectionchange', () => this.#code.selectionChanged(), { signal: this.#globals.signal });
+        systemDark.addEventListener('change', () => { if (!this.theme) this.#draw(); }, { signal: this.#globals.signal });
         if (!this.#sheet) this.#style();
         this.#gallery.index().then(index => {
             this.#typeNames = new Map(index.types.map(t => [t.id, t.name]));
@@ -293,6 +307,8 @@ export class DiagrammaEditor extends HTMLElement {
         if (name === 'value') this.value = value;
         else if (name === 'code-width') this.#setSplit(Number(value) || defaultCodeWidth, false);
         else if (name === 'code-view') this.#setCodeView(codeViews.includes(value) ? value : 'mermaid', false);
+        else if (name === 'arrangement') this.#showArranged();
+        else if (name === 'theme') this.#draw();
         else if (name === 'base') {
             if (this.#sheet) this.#style();
             this.#own?.close();
@@ -326,15 +342,84 @@ export class DiagrammaEditor extends HTMLElement {
         const code = this.#has('code'), exports = this.#has('export'), own = !this.noUndo && !this.readOnly;
         this.#code.readOnly = this.readOnly;
         this.#code.ownUndo = !this.noUndo;
-        this.#$('work').classList.toggle('no-code', !this.#hasCode);
+        this.#$('work').classList.toggle('without-code', !this.#hasCode);
         for (const [id, shown] of [['tab-code', code], ['tab-csharp', this.#has('csharp')], ['find-open', code], ['code-views', code && this.#has('csharp')], ['templates', this.#hasTemplates], ['open', this.#opens], ['style-open', this.#designs], ['style', this.#designs], ['share', !!this.#link], ['export', exports], ['undo', own], ['redo', own]]) this.#$(id).hidden = !shown;
         this.#$('tab-code').parentElement.hidden = !this.#hasCode;
         this.#showCodeView();
+        this.#showArranged();
         const start = this.shadowRoot.querySelector('slot[name=start]');
-        this.shadowRoot.querySelector('.bar').hidden = !(this.#hasTemplates || this.#opens || this.#designs || this.#link || exports || start.assignedNodes().length);
+        this.shadowRoot.querySelector('.bar').hidden = !(this.#hasTemplates || this.#opens || this.#designs || this.#link || exports || own && code || start.assignedNodes().length);
         this.#$('undo').disabled = !this.canUndo;
         this.#$('redo').disabled = !this.canRedo;
         this.#showKeys();
+    }
+
+    #isArranged(word) { return this.arrangement.split(' ').includes(word); }
+
+    #showArranged() {
+        const work = this.#$('work'), split = this.#$('split'), isBelow = this.#isArranged('code-below');
+        for (const word of arrangements) work.classList.toggle(word, this.#isArranged(word));
+        split.setAttribute('aria-orientation', isBelow ? 'horizontal' : 'vertical');
+        split.setAttribute('aria-label', isBelow ? 'Height of the code' : 'Width of the code');
+        this.#$('code-toggle').hidden = !this.#hasCode;
+        this.#$('code-toggle').setAttribute('aria-pressed', String(!this.#isArranged('no-code')));
+        this.#$('view').hidden = !this.#hasCode && !this.#designs;
+        this.#placeStyle();
+        this.#designer?.resize();
+        if (!this.#isArranged('no-code')) void this.#writeCSharp();
+    }
+
+    // The reader's own wish: words to put in or, when false, to take out.
+    #arrange(wishes) {
+        const old = this.arrangement, words = arrangements.filter(word => wishes[word] ?? this.#isArranged(word)).join(' ');
+        if (words === old) return;
+        this.arrangement = words;
+        this.#tell('arrange', words);
+    }
+
+    #openView() {
+        const item = (name, wishes, checked, isMany = false) => {
+            const node = this.#shell.item(name, () => this.#arrange(wishes), { checked });
+            if (isMany) node.role = 'menuitemcheckbox';
+            return node;
+        };
+        const title = text => h('div', { class: 'menu-title' }, text), is = word => this.#isArranged(word), nodes = [];
+        if (this.#hasCode) nodes.push(title('Code'), ...[['Left', 'code-left'], ['Right', 'code-right'], ['Below', 'code-below'], ['Hidden', 'no-code']].map(([name, word]) => item(name, codeAt(word), word === this.#codePlace)));
+        if (this.#designs) nodes.push(title('Shapes and panel'), item('Shapes left, panel right', { swapped: false }, !is('swapped')), item('Panel left, shapes right', { swapped: true }, is('swapped')),
+            title('Show'), item('Shapes', { 'no-shapes': !is('no-shapes') }, !is('no-shapes'), true), item('Panel', { 'no-panel': !is('no-panel') }, !is('no-panel'), true));
+        if (this.arrangement) nodes.push(h('hr'), this.#shell.item('As at first', () => { this.#arrange(Object.fromEntries(arrangements.map(word => [word, false]))); this.#setSplit(defaultCodeWidth); }));
+        this.#shell.openMenu(this.#$('view'), h('div', { class: 'view-menu' }, nodes), { label: 'Arrange the editor' });
+    }
+    get #codePlace() { return ['no-code', 'code-right', 'code-below'].find(word => this.#isArranged(word)) ?? 'code-left'; }
+
+    // A pane is dragged by its head to where it should stand, as in VS Code. `placeAt` gives [wishes, the frame to show there], or null.
+    #dockable(area, heads, placeAt) {
+        let from = null, place = null;
+        const frame = this.#$('dock'), end = () => { from = place = null; frame.hidden = true; };
+        area.addEventListener('pointerdown', event => {
+            if (event.button || event.pointerType === 'touch' || !event.target.closest(heads) || event.target.closest('button, input, select')) return;
+            from = { x: event.clientX, y: event.clientY };
+            area.setPointerCapture(event.pointerId);
+        });
+        area.addEventListener('pointermove', event => {
+            if (!from || frame.hidden && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 8) return;
+            place = placeAt(event);
+            frame.hidden = false;
+            const work = this.#$('work').getBoundingClientRect(), { left, top, width, height } = place[1];
+            Object.assign(frame.style, { left: `${left - work.left}px`, top: `${top - work.top}px`, width: `${width}px`, height: `${height}px` });
+        });
+        area.addEventListener('pointerup', () => { const wanted = place; end(); if (wanted) this.#arrange(wanted[0]); });
+        area.addEventListener('pointercancel', end);
+        area.addEventListener('keydown', event => { if (event.key === 'Escape' && from) { end(); event.preventDefault(); } });
+    }
+
+    #placeStyle() {
+        const style = this.#$('style'), panel = this.#$('diagram-panel'), beside = this.#shell.beside && this.#designs;
+        panel.hidden = !beside;
+        this.#$('style-open').hidden = beside || !this.#designs;
+        if (style.parentElement === (beside ? panel : this.shadowRoot.querySelector('.bar'))) return;
+        this.#closeStyle();
+        if (beside) panel.append(style); else this.#$('style-open').after(style);
     }
 
     #tell(name, detail) { this.dispatchEvent(new CustomEvent(name, { detail })); }
@@ -388,7 +473,7 @@ export class DiagrammaEditor extends HTMLElement {
         const { engine } = this;
         let answer, model = null, isEmpty = false;
         try {
-            answer = await engine.render(source, {}, { urgency: Urgent, key: this.#keys.draw });
+            answer = await engine.render(source, this.#screen, { urgency: Urgent, key: this.#keys.draw });
             if (mine !== this.#turn) return;
             isEmpty = !answer.svg && this.#designs && answer.diagnostics.filter(d => d.severity === 'error').every(d => d.code === 'EmptyDiagram');
             if (answer.svg || isEmpty) model = await engine.model(source, { urgency: Urgent, key: this.#keys.model });
@@ -481,8 +566,11 @@ export class DiagrammaEditor extends HTMLElement {
 
     // An empty drawing says how to add the first thing.
     #showFirst() {
-        const { first } = this.#designer;
-        if (first) this.#showEmpty(`Nothing is here yet. Click ${first.name} in the bar, or drag it here.`);
+        const { firsts } = this.#designer;
+        if (!firsts.length) return;
+        this.#showEmpty('Nothing is here yet. Begin with:');
+        this.#$('empty').append(h('div', { class: 'firsts' }, firsts.map(kind => h('button', { type: 'button', onclick: () => this.#designer.add(kind.id) }, shapePicture(kind.id, this.#model.type), kind.name))),
+            ...this.#hasTemplates ? [h('button', { type: 'button', class: 'as-link', onclick: () => this.#gallery.open() }, 'Or another type, or a template')] : []);
     }
 
     #showEmpty(message) {
@@ -495,6 +583,7 @@ export class DiagrammaEditor extends HTMLElement {
     #showStatus(answer = null) {
         const type = answer?.type ?? '', name = this.#typeNames.get(type) ?? type, status = this.#$('status');
         status.replaceChildren();
+        this.#$('diagram-type').textContent = name || 'Diagram';
         if (!answer) return;
         if (!answer.svg) { status.append(this.#view.svg ? 'The last drawing, until the mistake is gone' : ''); return; }
         status.append(h('span', { class: 'status-type' }, name));
@@ -508,7 +597,7 @@ export class DiagrammaEditor extends HTMLElement {
         if (box.hidden && errors) box.open = true;
         box.hidden = all.length === 0;
         box.classList.toggle('has-errors', errors > 0);
-        this.#$('tab-code').classList.toggle('has-errors', errors > 0);
+        for (const id of ['tab-code', 'code-toggle']) this.#$(id).classList.toggle('has-errors', errors > 0);
         const parts = [];
         if (errors) parts.push(errors === 1 ? '1 mistake' : `${errors} mistakes`);
         if (others) parts.push(others === 1 ? '1 remark' : `${others} remarks`);
@@ -594,7 +683,7 @@ export class DiagrammaEditor extends HTMLElement {
     async #attempt(change) {
         const edit = await this.engine.edit(this.value, change);
         if (edit.error) return null;
-        const answer = await this.engine.render(edit.source, {}, { urgency: Urgent });
+        const answer = await this.engine.render(edit.source, this.#screen, { urgency: Urgent });
         return answer.svg ? { ...answer, svg: readSvg(answer.svg) } : null;
     }
 
@@ -708,6 +797,8 @@ export class DiagrammaEditor extends HTMLElement {
         on('settings', 'close', () => { if (!this.#shell.focused?.offsetParent) (($('settings-open').offsetParent ? $('settings-open') : $('style-open')).focus()); });
         for (const select of root.querySelectorAll('[data-config]')) select.addEventListener('change', () => this.#restyle({ op: 'config', key: select.dataset.config, value: select.value || null }));
         on('direction', 'change', () => this.#restyle({ op: 'direction', direction: $('direction').value }));
+        on('code-toggle', 'click', () => { this.#arrange({ 'no-code': !this.#isArranged('no-code') }); if (!this.#isArranged('no-code')) this.focus(); });
+        on('view', 'click', () => this.#openView());
         on('style-open', 'click', () => { if ($('style').classList.contains('is-open')) this.#closeStyle(); else this.#openStyle(); });
         on('style', 'keydown', event => { if (event.key === 'Escape' && $('style').classList.contains('is-open')) { this.#closeStyle(); $('style-open').focus(); } });
 
@@ -789,11 +880,25 @@ export class DiagrammaEditor extends HTMLElement {
 
         const split = $('split'), work = $('work');
         on('split', 'pointerdown', event => { split.setPointerCapture(event.pointerId); event.preventDefault(); split.focus({ preventScroll: true }); });
-        on('split', 'pointermove', event => { if (split.hasPointerCapture(event.pointerId)) this.#setSplit((event.clientX - work.getBoundingClientRect().left) / work.clientWidth * 100); });
+        on('split', 'pointermove', event => {
+            if (!split.hasPointerCapture(event.pointerId)) return;
+            const box = work.getBoundingClientRect(), x = (event.clientX - box.left) / box.width * 100;
+            this.#setSplit(this.#isArranged('code-below') ? (box.bottom - event.clientY) / box.height * 100 : this.#isArranged('code-right') ? 100 - x : x);
+        });
         on('split', 'dblclick', () => this.#setSplit(defaultCodeWidth));
         on('split', 'keydown', event => {
-            const step = { ArrowLeft: -2, ArrowRight: 2 }[event.key];
+            const step = this.#isArranged('code-below') ? { ArrowUp: 2, ArrowDown: -2 }[event.key] : { ArrowLeft: -2, ArrowRight: 2 }[event.key] * (this.#isArranged('code-right') ? -1 : 1);
             if (step) { event.preventDefault(); this.#setSplit(this.codeWidth + step); }
+        });
+
+        this.#dockable($('code-pane'), '.pane-head', event => {
+            const box = work.getBoundingClientRect(), x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height, part = this.codeWidth / 100;
+            if (y > 0.66 && y - 0.5 > Math.abs(x - 0.5)) return [codeAt('code-below'), { left: box.left, top: box.top + box.height * (1 - part), width: box.width, height: box.height * part }];
+            return [codeAt(x > 0.5 ? 'code-right' : 'code-left'), { left: x > 0.5 ? box.left + box.width * (1 - part) : box.left, top: box.top, width: box.width * part, height: box.height }];
+        });
+        for (const [area, isShapes] of [[root.querySelector('.side'), false], [$('palette'), true]]) this.#dockable(area, '.palette-title, .diagram-panel > strong, .details-head', event => {
+            const box = $('drawing-pane').getBoundingClientRect(), isRight = event.clientX > box.left + box.width / 2, { width, height } = area.getBoundingClientRect();
+            return [{ swapped: isRight === isShapes }, { left: isRight ? box.right - width : box.left, top: box.top, width, height }];
         });
 
         for (const node of $('code-views').children) node.addEventListener('click', () => this.#setCodeView(node.dataset.view));
@@ -812,6 +917,7 @@ export class DiagrammaEditor extends HTMLElement {
         new ResizeObserver(() => {
             if (beside === this.#shell.beside) return;
             beside = this.#shell.beside;
+            this.#placeStyle();
             designer.resize();
         }).observe(this);
     }
@@ -825,6 +931,7 @@ export class DiagrammaEditor extends HTMLElement {
 
     // `code` and `csharp` share the code's place; with both of them in it there is nothing to change.
     #showTab(name) {
+        if (name !== 'drawing') this.#arrange({ 'no-code': false });
         this.#$('work').dataset.tab = name === 'drawing' ? 'drawing' : 'code';
         if (name === 'code' && this.codeView === 'csharp') this.#setCodeView('mermaid');
         else if (name === 'csharp' && this.codeView === 'mermaid') this.#setCodeView('csharp');

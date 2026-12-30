@@ -329,9 +329,10 @@ async function openCSharp(content) {
 
 /** The whole editor for a .mmd file or for one block of Markdown. The document is VS Code's: undo, saving and what is not saved yet are as in the text editor. */
 class Designer {
-    #assets; #engine; #lines = new Map(); #places = new Map();
+    #assets; #engine; #memory; #lines = new Map(); #places = new Map();
 
-    constructor(assets, engine) { this.#assets = assets; this.#engine = engine; }
+    /** `memory` keeps how the person has arranged the designer, for every file. */
+    constructor(assets, engine, memory) { this.#assets = assets; this.#engine = engine; this.#memory = memory; }
 
     /** Opens the designer, for a Markdown document with the diagram at the line. */
     async open(document, line) {
@@ -376,13 +377,14 @@ class Designer {
             return webview.postMessage({ kind: 'accepted', version: document.version });
         };
 
-        const sendSettings = () => webview.postMessage({ kind: 'settings', includeSource: includesSource() });
+        const sendSettings = () => webview.postMessage({ kind: 'settings', includeSource: includesSource(), arrangement: this.#memory.get('arrangement', '') });
         const settings = vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration('diagramma.export')) void sendSettings(); });
         const messages = openPage(webview, this.#assets, this.#engine, 'designer', message => {
             if (message.kind === 'ready') { void sendSettings(); return send(); }
             if (message.kind === 'edit') return edit(message);
             if (message.kind === 'saveDocument') return document.save();
             if (message.kind === 'undo' || message.kind === 'redo') return vscode.commands.executeCommand(message.kind);
+            if (message.kind === 'arrange') return this.#memory.update('arrangement', message.arrangement);
             if (message.kind === 'openCSharp') return openCSharp(message.text);
             if (message.kind === 'save') return saveFile(document, message.name, message.data);
         });
@@ -566,7 +568,7 @@ async function markdownPlugin(context, engine) {
 function activate(context) {
     const assets = vscode.Uri.joinPath(context.extensionUri, 'media');
     const engine = new Engine(vscode.Uri.joinPath(assets, 'engine-worker.mjs').fsPath);
-    const problems = new Problems(engine), preview = new Preview(assets, engine), designer = new Designer(assets, engine);
+    const problems = new Problems(engine), preview = new Preview(assets, engine), designer = new Designer(assets, engine, context.globalState);
     const find = (...args) => findDiagram(preview, designer, targetOf(...args));
     const command = (name, does) => vscode.commands.registerCommand(`diagramma.${name}`, told(does));
     context.subscriptions.push(

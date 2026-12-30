@@ -231,3 +231,15 @@ it('shows the C# of the diagram in the designer, and keeps that view', async () 
     assert.equal(program.getText(), await code());
     assert.deepEqual(at.errors, []);
 });
+
+it('keeps how the designer is arranged, for the next file too', async () => {
+    at = await openExtension({ browser });
+    const page = await (await design(at.open('plan.mmd', 'flowchart LR\n  a --> b\n'))).draw();
+    await page.setViewportSize({ width: 1300, height: 800 });
+    await page.getByRole('button', { name: 'Arrange the editor' }).click();
+    await page.getByRole('menuitemradio', { name: 'Below' }).click();
+    await until(() => at.memory.arrangement === 'code-below', 'The arrangement');
+    const other = await (await design(at.open('other.mmd', 'pie\n  "Paid" : 42\n'))).draw();
+    await until(() => inside(other, 'editor.arrangement === "code-below"'), 'The arrangement in the other file');
+    assert.deepEqual(at.errors, []);
+});

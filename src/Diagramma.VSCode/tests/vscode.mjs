@@ -142,7 +142,7 @@ export async function openExtension({ browser = null, dark = false, extensions =
         },
     };
     Object.assign(it, {
-        vscode,
+        vscode, memory: {},
         open(name, text, { language = name.endsWith('.md') ? 'markdown' : /\.(mmd|mermaid)$/.test(name) ? 'mermaid' : 'plaintext', scheme = 'file' } = {}) {
             const document = new TextDocument(new Uri(scheme, `/work/${name}`), language, text);
             it.documents.push(document);
@@ -210,7 +210,7 @@ export async function openExtension({ browser = null, dark = false, extensions =
             if (it.wrong.length) throw new Error(it.wrong.join('\n'));
         },
     });
-    const context = { extensionUri: Uri.file(it.folder), subscriptions: [] };
+    const context = { extensionUri: Uri.file(it.folder), subscriptions: [], globalState: { get: (key, usual) => it.memory[key] ?? usual, async update(key, value) { it.memory[key] = value; } } };
     const load = Module._load;
     Module._load = function (name, ...rest) { return name === 'vscode' ? vscode : load.call(this, name, ...rest); };
     it.require = name => createRequire(import.meta.url)(path.join(it.folder, name));

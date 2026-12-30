@@ -92,14 +92,15 @@ export class Gallery {
     }
 
     async #draw(card) {
-        const { file } = card.dataset, place = card.querySelector('.thumb');
+        const { file } = card.dataset, place = card.querySelector('.thumb'), { screen } = this.#host, key = `${file} ${screen.theme ?? ''}`;
+        place.classList.toggle('is-dark', !!screen.theme);
         try {
-            if (!this.#pictures.has(file)) {
-                const drawn = await this.#host.engine.render(await this.template(file), {}, { urgency: Idle });
+            if (!this.#pictures.has(key)) {
+                const drawn = await this.#host.engine.render(await this.template(file), screen, { urgency: Idle });
                 // An image can neither run anything nor take the page's styles.
-                this.#pictures.set(file, drawn.svg && readSvg(drawn.svg) ? URL.createObjectURL(new Blob([drawn.svg], { type: 'image/svg+xml' })) : null);
+                this.#pictures.set(key, drawn.svg && readSvg(drawn.svg) ? URL.createObjectURL(new Blob([drawn.svg], { type: 'image/svg+xml' })) : null);
             }
-            const url = this.#pictures.get(file);
+            const url = this.#pictures.get(key);
             if (url) place.replaceChildren(h('img', { src: url, alt: '', draggable: 'false' }));
         } catch {
             // The card's words are enough.

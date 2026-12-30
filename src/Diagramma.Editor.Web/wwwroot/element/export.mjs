@@ -100,8 +100,8 @@ export class ExportDialog {
     }
 
     /** The box that keeps the Mermaid text in a picture, and what that means for whoever gets it. */
-    #keeping(draw, more = '') {
-        return h('div', { class: 'keeping' }, h('label', {}, h('input', { type: 'checkbox', checked: this.includeSource, 'aria-describedby': 'keeping-about', onchange: event => { this.includeSource = event.target.checked; draw(); } }), 'Keep the Mermaid text in the picture'),
+    #keeping(state, draw, more = '') {
+        return h('div', { class: 'keeping' }, state.isLighter ? h('p', { class: 'faint' }, 'The picture is light, as this diagram names no theme; only your screen is dark. For a dark picture, choose the theme Dark.') : null, h('label', {}, h('input', { type: 'checkbox', checked: this.includeSource, 'aria-describedby': 'keeping-about', onchange: event => { this.includeSource = event.target.checked; draw(); } }), 'Keep the Mermaid text in the picture'),
             h('p', { class: 'faint', id: 'keeping-about' }, `Diagramma’s live editor can open the picture again as this diagram. Whoever gets the picture can read the text, comments included.${more}`));
     }
     #ready(data, action) { if (data) return action(data); this.#shell.toast('One moment, the picture is not ready yet.'); }
@@ -119,7 +119,7 @@ export class ExportDialog {
                 return this.#picture(answer.svg, 'image/svg+xml');
             });
         };
-        panel.replaceChildren(preview, this.#keeping(draw),
+        panel.replaceChildren(preview, this.#keeping(state, draw),
             this.#actions(this.#button('download', 'Save SVG', () => this.#ready(svg, data => this.#shell.save(this.#file(state, 'svg'), data, 'image/svg+xml')), true),
                 this.#button('copy', 'Copy the markup', () => this.#ready(svg, data => this.#shell.copy(data, 'SVG copied')))));
         draw();
@@ -145,7 +145,7 @@ export class ExportDialog {
             });
         };
         panel.replaceChildren(h('div', { class: 'options' }, this.#choice('Size', [[1, '1x'], [2, '2x'], [3, '3x'], [4, '4x']], this.#png.scale, value => { this.#png.scale = value; draw(); }),
-            this.#choice('Background', [['theme', 'Page'], ['transparent', 'None']], this.#png.background, value => { this.#png.background = value; draw(); }), size), preview, this.#keeping(draw, ' A copied PNG does not have it: browsers take it out.'),
+            this.#choice('Background', [['theme', 'Page'], ['transparent', 'None']], this.#png.background, value => { this.#png.background = value; draw(); }), size), preview, this.#keeping(state, draw, ' A copied PNG does not have it: browsers take it out.'),
         this.#actions(this.#button('download', 'Save PNG', () => this.#ready(bytes, data => this.#shell.save(this.#file(state, 'png'), data, 'image/png')), true),
             this.#button('copy', 'Copy the picture', () => this.#ready(bytes, async data => {
                 try {

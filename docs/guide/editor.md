@@ -1,6 +1,7 @@
 # The editor
 
-People can write and change a diagram with Diagramma's editor: the code on one side, the drawing on the other, and changes by mouse.
+People can draw and change a diagram with Diagramma's editor, by mouse in the drawing or as Mermaid text beside it. Both are the same diagram:
+a change in one is in the other at once.
 You can put it on your own web page as one element, `<diagramma-editor>`. It runs in the browser and sends nothing anywhere.
 
 The part that reads and changes the text of a diagram is a .NET library of its own, `Diagramma.Editor`. Use it when you build an
@@ -36,9 +37,10 @@ In C#, `DiagramEditor.Complete(source, position)` gives the suggestions, `FindId
 
 ## Theme, layout and other settings
 
-Theme, layout and direction are in the bar above the diagram; in a narrow editor they are under **Style**. They offer what the type at hand can have.
+Theme, layout and direction are in the panel on the right while nothing is selected; in a narrow editor they are under **Style**. They offer what the
+type at hand can have.
 
-**Settings** beside them lists every setting that changes a diagram of this type: write in the search field to find one, such as `spacing`, and change
+**Settings** below them lists every setting that changes a diagram of this type: write in the search field to find one, such as `spacing`, and change
 it. The drawing beside the list shows the change at once. The arrow behind a setting gives it its default again, and
 **Only those that are set** shows what the diagram sets itself. A value that a setting can't have is refused, with what it takes.
 
@@ -47,7 +49,31 @@ Mermaid 13 removed, such as `look`, or a layout that Diagramma does not have, su
 
 In C#, `DiagramEditor.GetSettings(source)` gives the settings with their values, and `Apply(source, DiagramEdit.ChangeSetting(key, value))` changes one.
 
+### Light and dark
+
+The editor is light or dark as the system is, and so is a diagram that names no theme. That is for the screen alone: an export, a copy and a link are of
+the diagram as its text says, so such a diagram is exported light. Choose the theme **Dark** for a dark picture.
+
+## Arrange the editor
+
+The button beside **Code** opens a menu: the code left, right, below or hidden, the shapes and the panel on either side, each of them shown or not, and
+**As at first**. Or drag a pane by its head to where it should stand, and the border of the code to make it larger. Without the panel, its row opens under
+the drawing from the small toolbar at a selected part, and theme and layout are under **Style** in the bar.
+
+The page on the site remembers it in the browser, and VS Code for all files. In VS Code the designer is also a tab like any other: drag it to another group
+or into a window of its own. An editor narrower than 760 pixels has tabs for the code and the drawing instead.
+
 ## Change a diagram in the drawing
+
+**Code** in the bar shows the text beside the drawing, or puts it away. [Where everything stands](#arrange-the-editor) is yours to choose.
+
+- **Begin** on an empty page with one of the shapes in the middle, or drag one from the left.
+- **+** at the side of a box adds a connected one: before it on the side where links come in, after it on the others. Drag the **+** to another box to
+  connect the two. In a sequence diagram it sends a message.
+- **+** on a line puts a step in between (flowchart, swimlane and state diagrams). The first half keeps the label.
+- **Drag a box** into a group or out of it, in the same types where the panel has the field **Group**. Mermaid chooses the places of the boxes, so a box
+  can't be put just anywhere.
+
 
 Click a part to select it. Its text and what you can do with it are in the panel beside the drawing, and in the small toolbar at the part.
 
@@ -59,7 +85,7 @@ Click a part to select it. Its text and what you can do with it are in the panel
 | Move, in a chart, tree or plan | Drag the selected part to another beside it, or use the arrows | `Alt` with the up or down arrow |
 | Put in another, in 13 types | Drag it there: a line or a frame shows where it lands. Or **Move into** in the panel | `Alt` with the left or right arrow |
 | Change the shape, icon or kind, in 16 types | The first button above the selection, or the list in the panel | In the panel |
-| Connect, in the types with boxes and links | Drag from the edge of a box | `C` |
+| Connect, in the types with boxes and links | Drag the **+** of a box to another | `C` |
 
 What goes into what: topics, entries, parts and causes into each other (mindmap, tree view, treemap, Ishikawa), cards into columns (Kanban), events into periods
 and periods into sections (timeline), tasks into sections (journey, Gantt), items into domains (Cynefin), and blocks, services, C4 elements and use cases into
@@ -230,12 +256,13 @@ Each has a property too, named in brackets where the name differs.
 |---|---|
 | `value` | The Mermaid text. |
 | `name` | The name for exported files. |
-| `theme` | `light` or `dark` for the editor itself. Without it, the editor follows the system. The diagram's theme is in its own text. |
+| `theme` | `light` or `dark`, for the editor and for a diagram that names no theme. Without it, both follow the system. Exports are of the diagram as its text says. |
 | `panels` | What to show beside the drawing: `code csharp designer templates open export`. Without it, all six. |
 | `readonly` (`readOnly`) | The diagram can be looked at and exported, not changed. |
 | `no-undo` (`noUndo`) | Turns the editor's own undo off, for a page that has its own. |
-| `code-width` (`codeWidth`) | The code's part of the width, in percent. |
+| `code-width` (`codeWidth`) | The code's part of the width, or of the height when it is below, in percent. |
 | `code-view` (`codeView`) | What stands in the code's place: `mermaid`, `csharp` or `both`. |
+| `arrangement` | Where things stand, as words: `code-right`, `code-below`, `no-code`, `swapped` (the panel left, the shapes right), `no-shapes`, `no-panel`. Without it: code, shapes, drawing, panel. |
 | `base` | The address of the editor's files, when they are not beside `diagramma-editor.mjs`. |
 
 Only as properties:
@@ -259,6 +286,7 @@ Only as properties:
 | `save` | The reader saves an exported file | `name`, `type` and `data`. After `preventDefault()` there is no download |
 | `codewidth` | The reader moved the border between code and drawing | The width in percent |
 | `codeview` | The reader changed between Mermaid and C# | `mermaid`, `csharp` or `both` |
+| `arrange` | The reader arranged the editor another way | The new `arrangement`; keep it to set it at the next visit |
 
 `start` and `length` count as JavaScript's strings do. `line` and `character` start at 0 in `change`; in `diagnostics`, `line` and
 `column` start at 1.

@@ -46,6 +46,10 @@ export class Designer extends EventTarget {
         const stage = this.#stage;
         view.addEventListener('moved', () => this.#paint());
         view.addEventListener('pinch', () => this.#dropDrag());
+        // A click needs no frame around the drawing; the keyboard does.
+        stage.addEventListener('pointerdown', () => stage.classList.add('by-mouse'), true);
+        stage.addEventListener('keydown', event => { if (event.key === 'Tab' || event.target === stage && event.key.startsWith('Arrow')) stage.classList.remove('by-mouse'); }, true);
+        stage.addEventListener('blur', () => stage.classList.remove('by-mouse'));
         stage.addEventListener('pointerdown', event => this.#down(event));
         stage.addEventListener('pointermove', event => this.#move(event));
         stage.addEventListener('pointerup', event => this.#up(event));
@@ -62,10 +66,12 @@ export class Designer extends EventTarget {
     resize() { this.#showDetails(); }
 
     get model() { return this.#model; }
-    /** What an empty drawing can begin with, or null. */
-    get first() {
+    /** What an empty drawing can begin with. */
+    get firsts() {
         const { kinds = [], elements = [], type } = this.#model ?? {};
-        return !this.editable && !this.items || elements.length ? null : kinds.find(kind => kind.id === firstKinds[type]) ?? kinds[0] ?? null;
+        if (!this.editable && !this.items || elements.length) return [];
+        const only = kinds.find(kind => kind.id === firstKinds[type]);
+        return only ? [only] : kinds.slice(0, 4);
     }
     get editable() { return this.#model?.editable === true && !this.#paused; }
     /** The type has no boxes and links to edit here: its elements are its statements, and each says what it takes. */
@@ -374,26 +380,68 @@ export class Designer extends EventTarget {
         node.setAttribute('class', 'landing');
         return [node];
     }
-    #landingWords({ parent, at, side }) {
+    #landingWords({ parent, at, side, isOut }) {
+        if (isOut) return 'Out of the group';
         const name = thing => { const text = plain(thing.label) || this.#kindName(thing.kind); return text.length > 40 ? `${text.slice(0, 39)}…` : text; };
         return side ? `${side === 'top' || side === 'left' ? 'Before' : 'After'} ${name(at)}` : parent ? `Into ${name(parent)}` : 'To the top level';
     }
 
     #placeHandles() {
         const owner = this.#drag ? null : this.#end(this.#hover) ?? this.#selected;
-        const part = this.#can('connect', owner) && this.#partOf.get(owner), grips = this.#gripNodes();
+        const part = this.#can('connect', owner) && this.#partOf.get(owner), grips = [...this.#gripNodes(), this.#insertNode()].filter(Boolean);
         if (!part || this.#renaming) { this.#setHandles(grips); return; }
         const box = this.#view.boxOf(part);
         const places = this.#model.type === 'sequence'
             ? [[box.x + box.w / 2, Math.max(box.y + Math.min(box.h, this.#headHeight(part) * this.#view.zoom) + 12, Math.min(this.#lifeY ?? 0, box.y + this.#lifeEnd() * this.#view.zoom))]]
             : [[box.x + box.w / 2, box.y - 13], [box.x + box.w + 13, box.y + box.h / 2], [box.x + box.w / 2, box.y + box.h + 13], [box.x - 13, box.y + box.h / 2]];
-        this.#setHandles([...grips, ...places.map(([x, y]) => {
-            const node = h('span', { class: 'handle', title: 'Drag to another element to connect', 'aria-hidden': 'true' });
+        const before = this.#sideBefore(owner), isMessage = this.#model.type === 'sequence', what = isMessage ? 'send a message' : 'add a connected one';
+        this.#setHandles([...grips, ...places.map(([x, y], side) => {
+            const adds = nextKinds[this.#model.type] !== null, isBefore = side === before;
+            const node = h('span', { class: `handle${adds ? ' is-plus' : ''}`, title: adds ? `Click: ${what}${isBefore ? ' before it' : ''}. Drag to another: connect` : 'Drag to another element to connect', 'aria-hidden': 'true' }, adds ? icon('plus') : null);
+            if (isBefore) node.dataset.before = '';
             node.style.left = `${x}px`;
             node.style.top = `${y}px`;
             node.dataset.id = owner.id;
             return node;
         })]);
+    }
+
+    // The side that links come in from, as a place in the list of handles: what is added there comes before.
+    #sideBefore(owner) {
+        const { type, direction } = this.#model;
+        if (!this.editable || type === 'sequence' || owner.kind === 'start') return -1;
+        return { LR: 3, RL: 1, BT: 2 }[direction] ?? 0;
+    }
+
+    // In the middle of a link, or beside its label: puts a step in it.
+    #insertNode() {
+        const link = [this.#hover, this.#selected].find(thing => this.#isLink(thing)), part = this.#partOf.get(link);
+        if (!part || !this.editable || !isFlow(this.#model.type) && this.#model.type !== 'state' || this.#drag || this.#renaming) return null;
+        const line = this.#view.lineOf(part)?.map(p => this.#view.toPane(p.x, p.y));
+        const place = line && along(line, link.label ? 0.16 : 0.5);
+        if (!place || place.length < 26) return null;
+        const node = h('button', { type: 'button', class: 'insert', tabindex: '-1', title: 'Put a step in between', 'aria-label': 'Put a step in between', onclick: () => this.insert(link) }, icon('plus'));
+        node.style.left = `${place.x}px`;
+        node.style.top = `${place.y}px`;
+        return node;
+    }
+
+    /** A new element between the two that a link joins, as one step to undo. The line keeps its kind, and its first half the label. */
+    async insert(link) {
+        const { from, to, kind, label } = link, ends = this.#elements().filter(e => e.id === from || e.id === to);
+        const group = ends.every(e => e.group === ends[0].group) ? ends[0]?.group ?? undefined : undefined;
+        const known = new Set(this.#elements().map(e => e.id)), type = this.#model.kinds[0].id;
+        if (!await this.#change({ op: 'add', kind: type, label: this.#freshLabel(type), group }, { element: true })) return false;
+        const added = this.#elements().find(e => !known.has(e.id));
+        const old = this.#links().find(l => l.from === from && l.to === to && l.kind === kind && l.label === label);
+        if (!added || !old) return false;
+        for (const change of [{ op: 'deleteLink', index: old.index }, { op: 'connect', from, to: added.id, kind, ...label ? { label } : {} }, { op: 'connect', from: added.id, to, kind }]) {
+            const answer = await this.#edit(change, () => { }, true);
+            if (answer?.error) { this.#shell.toast(answer.error, true); return false; }
+        }
+        this.select(this.#elements().find(e => e.id === added.id) ?? null);
+        this.rename();
+        return true;
     }
 
     // A handle that has the keyboard keeps it.
@@ -612,9 +660,10 @@ export class Designer extends EventTarget {
         const handle = event.target.closest('.handle');
         if (handle) {
             const from = this.#elements().find(e => e.id === handle.dataset.id);
-            if (from) this.#startLink(event, from);
+            if (from) { this.#startLink(event, from); this.#drag.before = 'before' in handle.dataset; }
             return;
         }
+        if (event.target.closest('.insert')) return;
         this.#drag = null;
         // A place that is a value goes with the pointer. A finger moves the drawing, until the thing is selected.
         const under = event.button === 0 && this.items ? this.#thingAt(event) : null, body = this.#partOf.get(under)?.grips?.find(g => g.edge === '' && g.form === 'line');
@@ -626,8 +675,16 @@ export class Designer extends EventTarget {
             this.#stage.setPointerCapture(event.pointerId);
             return;
         }
+        // A shape goes into a group, or out of one. Its place among the others is Mermaid's to choose.
+        const lifted = event.button === 0 && this.#isGrouped ? this.#thingAt(event) : null;
+        if (lifted && !this.#isLink(lifted) && !this.#isGroup(lifted) && !this.#isPart(lifted) && (lifted === this.#selected || event.pointerType === 'mouse')) {
+            this.#drag = { kind: 'move', isLift: true, id: event.pointerId, start: { x: event.clientX, y: event.clientY }, thing: lifted, landing: null, moved: false };
+            this.#stage.setPointerCapture(event.pointerId);
+            return;
+        }
         this.#view.startPan(event);
     }
+    get #isGrouped() { return this.editable && (isFlow(this.#model.type) || this.#groups().length > 0 && this.#model.type !== 'sequence'); }
 
     #startLink(event, from) {
         event.preventDefault();
@@ -716,6 +773,10 @@ export class Designer extends EventTarget {
     // What can only change places lands on the far side of the one that it passes.
     #landingAt(event) {
         const own = this.#selected;
+        if (this.#drag?.isLift) {
+            const group = this.#thingAt(event, thing => this.#isGroup(thing)), id = group?.id ?? null;
+            return id === (own?.group ?? null) ? null : { parent: group, at: group, isOut: !group };
+        }
         if (this.#can('into')) return landing({ own, hit: this.#thingAt(event), point: this.#view.fromEvent(event), model: this.#model, partOf: this.#partOf, can: (what, thing) => this.#can(what, thing) });
         const beside = this.#beside(), other = this.#besideAt(event);
         if (!other) return null;
@@ -733,7 +794,7 @@ export class Designer extends EventTarget {
         }
         const box = this.#stage.getBoundingClientRect();
         drag.landing = this.#landingAt(event);
-        drag.tag.textContent = drag.landing ? this.#landingWords(drag.landing) : plain(drag.thing.label) || this.#kindName(drag.thing.kind);
+        drag.tag.textContent = drag.landing ? this.#landingWords(drag.landing) : drag.isLift ? `Mermaid places the shapes${this.#groups().length ? '. Drop it on a group to put it in' : ' itself'}` : plain(drag.thing.label) || this.#kindName(drag.thing.kind);
         drag.tag.classList.toggle('is-nowhere', !drag.landing);
         drag.tag.style.left = `${Math.max(4, Math.min(event.clientX - box.left + 14, this.#stage.clientWidth - drag.tag.offsetWidth - 4))}px`;
         drag.tag.style.top = `${Math.max(4, event.clientY - box.top - 34)}px`;
@@ -806,7 +867,7 @@ export class Designer extends EventTarget {
             const target = this.#target(event), end = this.#view.fromEvent(event);
             const moved = Math.hypot(end.x - drag.start.x, end.y - drag.start.y) * this.#view.zoom > 8;
             this.#dropDrag();
-            if (!moved) return;
+            if (!moved) { await this.#addAt(drag, end); return; }
             if (target) await this.connect(drag.from.id, target.id, this.#model.type === 'sequence' ? this.#messageAbove(end.y) : undefined);
             else if (this.#model.type !== 'sequence') await this.addConnected(drag.from, end);
             return;
@@ -814,6 +875,7 @@ export class Designer extends EventTarget {
         if (drag?.kind === 'move' && drag.id === event.pointerId) {
             const place = drag.moved ? this.#landingAt(event) : null;
             this.#dropDrag();
+            if (drag.isLift && place) { await this.#send({ op: 'group', id: drag.thing.id, group: place.parent?.id ?? null }); return; }
             if (place?.swap) await this.#moveTo(place.swap);
             else if (place) await this.moveInto(place.parent, place.before);
             else if (!drag.moved) this.select(drag.thing);
@@ -821,6 +883,15 @@ export class Designer extends EventTarget {
         }
         if (this.#view.panned || event.button !== 0 || this.#isOwn(event.target) || event.target.closest('.handle, .grip')) return;
         this.select(this.#thingAt(event));
+    }
+
+    // A click on a handle, where a drag would connect.
+    async #addAt({ from, before }, end) {
+        if (this.#model.type === 'sequence') {
+            const all = this.#elements();
+            await this.connect(from.id, all[(all.indexOf(from) + 1) % all.length].id, this.#messageAbove(end.y));
+        } else if (before) await this.addBefore(from);
+        else if (nextKinds[this.#model.type] !== null) await this.addConnected(from);
     }
 
     // ---- Keyboard ----
@@ -983,6 +1054,19 @@ export class Designer extends EventTarget {
         return true;
     }
 
+    /** A new element that links to this one. */
+    async addBefore(to) {
+        const kind = this.#model.kinds[0].id, known = new Set(this.#elements().map(e => e.id));
+        if (!await this.#change({ op: 'add', kind, label: this.#freshLabel(kind), group: to.group ?? undefined }, { element: true })) return false;
+        const added = this.#elements().find(e => !known.has(e.id));
+        if (!added) return false;
+        const answer = await this.#edit({ op: 'connect', from: added.id, to: to.id, ...this.#newLabel() }, () => { }, true);
+        if (answer?.error) this.#shell.toast(answer.error, true);
+        this.select(this.#elements().find(e => e.id === added.id) ?? null);
+        this.rename();
+        return true;
+    }
+
     // An entity relation must have a label in Mermaid.
     #newLabel() { return this.#model.type === 'er' ? { label: 'has' } : this.#model.type === 'sequence' ? { label: 'New message' } : {}; }
 
@@ -1091,24 +1175,24 @@ export class Designer extends EventTarget {
         this.#palette.hidden = !this.editable && !this.items;
         if (this.items && !this.#model.kinds.length) {
             this.#palette.replaceChildren(h('span', { class: 'palette-title' }, 'Add'),
-                h('button', { type: 'button', class: 'palette-item', title: 'Add behind the selection, or at the end', 'aria-label': 'Add', onclick: () => this.addAfter() }, icon('plus')));
+                h('button', { type: 'button', class: 'palette-item', title: 'Add behind the selection, or at the end', 'aria-label': 'Add', onclick: () => this.addAfter() }, icon('plus'), h('span', {}, 'Add')));
             return;
         }
         if (!this.editable && !this.items) { this.#palette.replaceChildren(); return; }
         const { kinds, type } = this.#model;
         const make = kind => {
-            const node = h('button', { type: 'button', class: `palette-item${this.items ? ' is-named' : ''}`, title: `Add: ${kind.name}`, 'aria-label': `Add ${kind.name}`, 'data-kind': kind.id }, shapePicture(kind.id, type), this.items ? h('span', {}, kind.name) : null);
+            const node = h('button', { type: 'button', class: 'palette-item', title: `Add: ${kind.name}`, 'aria-label': `Add ${kind.name}`, 'data-kind': kind.id }, shapePicture(kind.id, type), h('span', {}, kind.name));
             node.addEventListener('pointerdown', event => this.#startAdd(event, kind));
             node.addEventListener('click', event => { if (event.detail === 0 || !this.#added) this.add(kind.id, this.#place()); this.#added = false; });
             return node;
         };
         const nodes = [h('span', { class: 'palette-title' }, 'Add'), ...kinds.slice(0, paletteSize).map(make)];
         if (kinds.length > paletteSize) {
-            const more = h('button', { type: 'button', class: 'palette-item more', title: this.items ? 'More to add' : 'More shapes', 'aria-label': this.items ? 'More to add' : 'More shapes', 'aria-haspopup': 'menu' }, icon('grid'));
+            const more = h('button', { type: 'button', class: 'palette-item more', title: this.items ? 'More to add' : 'More shapes', 'aria-label': this.items ? 'More to add' : 'More shapes', 'aria-haspopup': 'menu' }, icon('grid'), h('span', {}, 'More'));
             more.addEventListener('click', () => this.#shapeMenu(more, null, kind => this.add(kind, this.#place())));
             nodes.push(more);
         }
-        if (type === 'sequence') nodes.push(h('button', { type: 'button', class: 'palette-item', title: 'Add a message', 'aria-label': 'Add a message', onclick: () => this.addMessage() }, linePicture('->>', 'sequence')));
+        if (type === 'sequence') nodes.push(h('button', { type: 'button', class: 'palette-item', title: 'Add a message', 'aria-label': 'Add a message', onclick: () => this.addMessage() }, linePicture('->>', 'sequence'), h('span', {}, 'Message')));
         this.#palette.replaceChildren(...nodes);
     }
     #added = false;
@@ -1348,7 +1432,8 @@ export class Designer extends EventTarget {
             // Beside the drawing the panel stays, also while the code has a mistake, or the drawing would jump.
             const stays = this.#shell.beside && (this.#model?.editable === true || this.#model?.items === true);
             panel.hidden = !stays;
-            panel.replaceChildren(...stays ? [h('p', { class: 'details-hint' }, this.#model.items && !this.#model.kinds.length ? 'Click something in the drawing to change it.' : 'Click something in the drawing to change it, or drag something from the bar onto it.'), ...this.#valueTable()] : []);
+            panel.classList.remove('has-thing');
+            panel.replaceChildren(...stays ? [...this.#valueTable(), this.#tips()] : []);
             keep();
             return;
         }
@@ -1383,7 +1468,20 @@ export class Designer extends EventTarget {
             this.#can('remove') ? h('button', { type: 'button', class: 'danger', onclick: () => this.remove() }, icon('trash'), 'Delete') : null));
         panel.replaceChildren(...nodes);
         panel.hidden = false;
+        panel.classList.add('has-thing');
         keep();
+    }
+
+    // What the mouse can do here, for the type at hand.
+    #tips() {
+        const { type, kinds } = this.#model, links = this.editable || this.#elements().some(e => e.actions & can.connect);
+        return h('div', { class: 'tips' }, h('strong', {}, 'In the drawing'), h('ul', {}, [
+            ['Click', 'something to change it'], ['Double-click', 'to rename'],
+            kinds.length && ['Drag', 'from the left to add'],
+            links && nextKinds[type] !== null && ['+', type === 'sequence' ? 'sends a message; drag it to choose who gets it' : 'adds a connected one; drag it to another to connect'],
+            this.items && this.#elements().some(e => e.actions & (can.into | can.up | can.down)) && ['Drag', 'something to move it'],
+            this.#isGrouped && this.#groups().length > 0 && ['Drag', 'a shape into a group or out of it'],
+        ].filter(Boolean).map(([key, what]) => h('li', {}, h('b', {}, key), ` ${what}`))));
     }
 
     // The name that the text knows it by, as F2 in the code: for those who have no such key, too.
@@ -1470,6 +1568,18 @@ const oneWay = new Set(['eventmodeling', 'sankey']);
 
 const field = (label, node) => h('label', { class: 'field' }, h('span', {}, label), node);
 const options = (list, value, empty) => [empty === undefined ? null : new Option(empty, ''), ...list.map(([id, name]) => new Option(name, id, false, id === value))];
+/** The place at a part of a line's length, and that length. */
+function along(line, part) {
+    let length = 0;
+    for (let i = 1; i < line.length; i++) length += Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y);
+    let left = length * part;
+    for (let i = 1; i < line.length; i++) {
+        const step = Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y);
+        if (left <= step && step) return { x: line[i - 1].x + (line[i].x - line[i - 1].x) * left / step, y: line[i - 1].y + (line[i].y - line[i - 1].y) * left / step, length };
+        left -= step;
+    }
+    return null;
+}
 const isNumber = (type, kind) => kind === 'value' && (type === 'xychart' || type === 'radar') || type === 'sankey' && kind === 'link';
 
 /** Where a thing stands in the text: its name, and the brackets with its label when they follow. */

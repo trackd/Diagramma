@@ -5,6 +5,8 @@ export const markup = `
       <slot name="start"></slot>
       <button id="templates" class="quiet" title="Templates"><svg data-icon="grid"></svg><span class="word">Templates</span></button>
       <button id="open" class="quiet" title="Open a file (.mmd, .mermaid, .txt, .md) or a picture with its Mermaid text (.svg, .png), or drop it on the editor. A Mermaid Live link opens when it is pasted."><svg data-icon="folder"></svg><span class="word">Open</span></button>
+      <button id="undo" class="quiet only-icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><svg data-icon="undo"></svg></button>
+      <button id="redo" class="quiet only-icon" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled><svg data-icon="redo"></svg></button>
       <span class="space"></span>
       <button id="style-open" class="quiet" aria-expanded="false" aria-controls="style" title="Theme, layout, direction and all settings"><svg data-icon="palette"></svg><span class="word">Style</span></button>
       <div id="style" class="style" role="group" aria-label="Style of the diagram">
@@ -13,6 +15,8 @@ export const markup = `
         <label>Direction <select id="direction"></select></label>
         <button type="button" id="settings-open" class="quiet" title="All settings of this diagram, to search and change"><svg data-icon="sliders"></svg>Settings</button>
       </div>
+      <button id="code-toggle" class="quiet" aria-pressed="true" aria-controls="code-pane" title="Show or hide the text of the diagram"><svg data-icon="code"></svg><span class="word">Code</span></button>
+      <button id="view" class="quiet only-icon" aria-haspopup="menu" aria-label="Arrange the editor" title="Arrange the editor: where the code, the shapes and the panel stand"><svg data-icon="view"></svg></button>
       <button id="share" class="quiet" aria-haspopup="menu" title="Share: a link, a picture with the link, or HTML" hidden><svg data-icon="link"></svg><span class="word">Share</span></button>
       <button id="export" class="main" title="Export"><svg data-icon="download"></svg><span class="word">Export</span></button>
       <button id="help" class="quiet only-icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg data-icon="keyboard"></svg></button>
@@ -33,8 +37,6 @@ export const markup = `
           </div>
           <slot name="code"></slot>
           <span class="space"></span>
-          <button id="undo" class="quiet only-icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><svg data-icon="undo"></svg></button>
-          <button id="redo" class="quiet only-icon" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled><svg data-icon="redo"></svg></button>
           <button id="find-open" class="quiet only-icon" aria-label="Find" title="Find (Ctrl+F)"><svg data-icon="search"></svg></button>
         </div>
         <form id="find" class="find" role="search" hidden>
@@ -85,10 +87,13 @@ export const markup = `
           <svg class="marks" aria-hidden="true"></svg>
           <div id="handles"></div>
           <div id="tools" class="tools" role="toolbar" aria-label="Selected element" hidden></div>
-          <p id="empty" class="empty" hidden></p>
+          <div id="empty" class="empty" hidden></div>
         </div>
         <p id="stage-hint" class="hidden-text">Arrow keys move between elements, F2 renames, Enter does too or adds one beside in a tree or a plan, Tab adds a connected element or one inside or behind, Alt with an arrow moves a line of a chart or a tree, Delete deletes, Escape lets go.</p>
-        <aside id="details" class="details" aria-label="Selected element" hidden></aside>
+        <div class="side">
+          <section id="diagram-panel" class="diagram-panel" aria-label="Diagram" hidden><strong id="diagram-type">Diagram</strong></section>
+          <aside id="details" class="details" aria-label="Selected element" hidden></aside>
+        </div>
         <div class="foot">
           <span id="status" class="status"></span>
           <span class="space"></span>
@@ -100,6 +105,7 @@ export const markup = `
           </div>
         </div>
       </section>
+      <div id="dock" class="dock" aria-hidden="true" hidden></div>
     </div>
     <div id="drop-here" class="drop-here" aria-hidden="true" hidden>Drop the file to open its diagram</div>
   </div>

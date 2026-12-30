@@ -448,12 +448,11 @@ it('something from the bar dropped on an element is linked to it, in one step', 
     await at.close();
 });
 
-it('an empty drawing says how to begin, and the bar begins it', async () => {
+it('an empty drawing offers what to begin with', async () => {
     for (const [source, first] of [['gantt\n', 'Task'], ['architecture-beta\n', 'Service'], ['flowchart LR\n', 'Box'], ['kanban\n', 'Column'], ['classDiagram\n', 'Class'], ['C4Context\n', 'Person']]) {
         const at = await site.open({ source }), { page } = at;
         await page.waitForSelector('#empty:not([hidden])');
-        assert.match(await page.locator('#empty').textContent(), new RegExp(`Click ${first}`));
-        await page.getByRole('button', { name: `Add ${first}`, exact: true }).click();
+        await page.locator('#empty').getByRole('button', { name: first, exact: true }).click();
         await page.locator('.rename').press('Enter');
         await at.drawn();
         assert.equal(await page.locator('#empty').isVisible(), false);
@@ -839,5 +838,73 @@ it('values are fields and a table in the panel, and the arrow keys change them',
     await cell.fill('soon');
     await cell.press('Enter');
     await page.waitForFunction(() => /needs a date|a length such as/.test(inside.textContent));
+    await at.close();
+});
+
+it('a click on the plus of a side adds a connected element there, after or before', async () => {
+    for (const [source, side, wanted] of [
+        ['flowchart LR\n  a[Alpha]\n', 1, /a --> New\n/], ['flowchart LR\n  a[Alpha]\n', 3, /New --> a\n/], ['flowchart TD\n  a[Alpha]\n', 0, /New --> a\n/], ['flowchart BT\n  a[Alpha]\n', 0, /a --> New\n/],
+        ['stateDiagram-v2\n  direction LR\n  Alpha\n', 3, /--> Alpha/], ['erDiagram\n  Alpha\n', 2, /Alpha .*ENTITY/], ['classDiagram\n  class Alpha\n', 2, /Alpha .*New/],
+    ]) {
+        const at = await site.open({ source }), { page } = at, { x, y } = await at.at('Alpha');
+        await page.mouse.move(x, y);
+        const box = await page.locator('.handle').nth(side).boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await page.locator('.rename').press('Enter');
+        await at.drawn();
+        assert.match(await at.source(), wanted, `${source} ${side}`);
+        await at.close();
+    }
+});
+
+it('a dark editor draws a diagram without a theme dark, and exports it as it is', async () => {
+    const at = await site.open({ source: 'flowchart LR\n  a --> b\n', colorScheme: 'dark' }), { page } = at;
+    const paper = () => page.evaluate(() => inside.querySelector('.drawing-holder').shadowRoot.querySelector('[data-paper]').dataset.paper);
+    assert.notEqual(await paper(), '#ffffff');
+    assert.match(await page.evaluate(() => document.querySelector('diagramma-editor').export('svg')), /fill="#ffffff"/);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.waitForFunction(() => inside.querySelector('.drawing-holder').shadowRoot.querySelector('[data-paper]').dataset.paper === '#ffffff');
+    await at.write('---\nconfig:\n  theme: forest\n---\nflowchart LR\n  a --> b\n');
+    const own = await paper();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await at.drawn();
+    assert.equal(await paper(), own);
+    await at.close();
+});
+
+it('the plus on a link puts a step in between, which one undo takes out', async () => {
+    const source = 'flowchart LR\n  a[Alpha] -. maybe .-> b[Beta]\n  b --> c[Gamma]\n', at = await site.open({ source }), { page } = at;
+    await page.click('#code-toggle');
+    await at.drawn();
+    await page.waitForTimeout(200);
+    const label = await at.at('maybe');
+    // Both halves of a line that its label parts are the link.
+    for (const off of [-34, 34]) {
+        await page.mouse.move(5, 500);
+        await page.mouse.move(label.x + off, label.y);
+        await page.waitForSelector('.insert');
+    }
+    await page.locator('.insert').click();
+    await page.locator('.rename').press('Escape');
+    const text = await at.source();
+    assert.match(text, /a -\.->\|"maybe"\| New\n/);
+    assert.match(text, /New -\.-> b\n/);
+    assert.match(text, /b --> c\[Gamma\]/);
+    await page.keyboard.press('Control+z');
+    await at.drawn();
+    assert.equal(await at.source(), source);
+    await at.close();
+});
+
+it('a shape is dragged into a group and out of it', async () => {
+    const source = 'flowchart LR\n  a[Alpha] --> b[Beta]\n  subgraph g[Team]\n    b\n    c[Gamma]\n  end\n', at = await site.open({ source }), { page } = at;
+    const team = await at.at('Team');
+    await at.drag(await at.at('Alpha'), team);
+    await page.waitForFunction(old => inside.getElementById('source').value !== old, source);
+    await at.drawn();
+    assert.match(await at.source(), /subgraph g\[Team\][^]*\n    a\n[^]*end/);
+    const { x, y } = await at.at('Gamma');
+    await at.drag({ x, y }, { x, y: y + 260 });
+    await page.waitForFunction(() => /end\n[^]*c\[Gamma\]|c\[Gamma\][^]*subgraph/.test(inside.getElementById('source').value));
     await at.close();
 });
