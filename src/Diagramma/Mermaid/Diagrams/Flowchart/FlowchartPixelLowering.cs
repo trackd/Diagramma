@@ -28,7 +28,8 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     private readonly List<(PixelText? Text, FlowchartEdgeStroke Stroke, EdgeMarker Start, EdgeMarker End, string Id, string Label)> _lines = [];
     private readonly List<int> _edgeRows = [];
     private readonly List<int> _drawnEdgeOfSource = [];
-    private readonly Dictionary<int, int> _boxOf = [];
+    /// <summary>The box of each row of the document, -1 for one without.</summary>
+    private int[] _boxOf = [];
     private FlowDirection _direction = FlowDirection.Down;
     private SourceSpan _directionSpan;
     private float? _wrappingWidth, _minimumNodeWidth, _flowchartPadding;
@@ -62,6 +63,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     /// <summary>A node or subgraph; its index is its item in <see cref="Graph"/>.</summary>
     internal sealed class Box : IDrawnBox {
         internal required int Row { get; init; }
+        internal required string Id { get; init; }
         internal required string Label { get; init; }
         internal required PixelText Text { get; set; }
         internal required ShapeKind Shape { get; init; }
@@ -210,7 +212,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         GridRawPlacement[]? own = null;
         for (int row = 1; row < _document.NodeCount; row++) {
             ref SyntaxRow syntax = ref _document.Row(row);
-            if (syntax.Kind != SyntaxKind.FlowchartNodeProperty || !_boxOf.TryGetValue(syntax.Parent, out int box) || _boxes[box].Row != syntax.Parent)
+            if (syntax.Kind != SyntaxKind.FlowchartNodeProperty || _boxOf[syntax.Parent] is var box && (box < 0 || _boxes[box].Row != syntax.Parent))
                 continue;
             ref readonly FlowchartPairData pair = ref Data<FlowchartPairData>(row);
             ReadOnlySpan<char> name = pair.Name(_document), value = pair.ValueText(_document);
@@ -243,6 +245,15 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     private bool Read() {
         if (_agentflowSettings is { } config)
             (_wrappingWidth, _minimumNodeWidth, _flowchartPadding) = (config.WrappingWidth, config.MinNodeWidth, config.Padding);
+        // Most graphs have as many boxes and edges as were read; a folded group has fewer.
+        int nodes = _document.Table<FlowchartNodeData>().Items.Count, edges = _document.Table<FlowchartEdgeData>().Items.Count;
+        _boxOf = new int[_document.NodeCount];
+        Array.Fill(_boxOf, -1);
+        _boxes.EnsureCapacity(nodes);
+        _lines.EnsureCapacity(edges);
+        _edgeRows.EnsureCapacity(edges);
+        Graph.ReserveNodes(nodes);
+        Graph.ReserveEdges(edges);
         var links = new List<int>();
         // Styles first: bold text is wider.
         for (int row = 1; row < _document.NodeCount; row++) {
@@ -806,7 +817,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         _boxOf[row] = _boxes.Count;
         if (assetNode)
             (_metadataAssets ??= [])[row] = asset;
-        _boxes.Add(new Box { Row = row, Label = label, Text = text, Shape = shape, Style = style, SourceStyle = sourceStyle,
+        _boxes.Add(new Box { Row = row, Id = id, Label = label, Text = text, Shape = shape, Style = style, SourceStyle = sourceStyle,
             IsCollapsed = collapsed, CardRule = cardRule, IsRefdoc = data.AgentflowRefdoc, Embedded = picture, TitlePlace = cluster ? TitlePlace(row) : GroupTitlePlace.Unset,
             ThemeStrokeWidth = cluster ? IsAgentflow ? AgentflowFrameWidth : null : _agentflowSettings is { } agentflow ? agentflow.StrokeWidth : Tokens.StrokeWidth,
             CornerRadius = collapsed ? IsAgentflow ? 10 : Tokens.Radius : picture is not null ? picture.IsFolded ? 2 : EmbeddedRadius : cluster && IsAgentflow ? AgentflowFrameRadius
@@ -983,7 +994,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
 
     private bool AddEdge(int row) {
         ref FlowchartEdgeData data = ref Data<FlowchartEdgeData>(row);
-        if (_agentflowSettings is not null && (!_boxOf.ContainsKey(data.From) || !_boxOf.ContainsKey(data.To))) {
+        if (_agentflowSettings is not null && (_boxOf[data.From] < 0 || _boxOf[data.To] < 0)) {
             _drawnEdgeOfSource.Add(-1);
             return true;
         }
@@ -1131,6 +1142,8 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
                 // Mermaid 13's TIGHT_PAD (core/src/layout/layered/index.ts): a group's padding, but not its title, which a
                 // flowchart makes taller by its margin.
                 float scale = tight ? 0.6f : 1;
+                graph.ReserveNodes(items.Length);
+                graph.ReserveEdges(edges.Length);
                 for (int i = 0; i < items.Length; i++) {
                     ref readonly LayeredGraph.Item item = ref items[i];
                     if (item.Kind == LayeredGraph.ItemKind.Cluster) {
@@ -1210,9 +1223,10 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
             deepest = Math.Max(deepest, box.Depth);
         }
         Titles.Drop();
+        Reserve(scene);
         // A box's part has its index.
         foreach (Box box in _boxes)
-            scene.Part(box.IsCluster ? ScenePartKind.Group : ScenePartKind.Node, Id(box.Row), box.Label, sourceSpan: _document.Row(box.Row).Span, ast: AstOf(box.Row));
+            scene.Part(box.IsCluster ? ScenePartKind.Group : ScenePartKind.Node, box.Id, box.Label, sourceSpan: _document.Row(box.Row).Span, ast: AstOf(box.Row));
         if (_agentflowSettings is not null) {
             var rows = new int[_boxes.Count];
             for (int i = 0; i < rows.Length; i++)
@@ -1337,6 +1351,25 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
             DrawSteps(scene, steps, shift);
         EmbeddedParts(scene, shift);
         return new Vector2(width, Graph.Height + shift.Y + shadowEnd.Y);
+    }
+
+    /// <summary>Room for about what the drawing records, so that a large one does not grow the builder's arrays step by step.</summary>
+    private void Reserve(PixelSceneBuilder scene) {
+        // A box is its shadow, fill, outline and text, an edge its line and head, and its label's frame and text.
+        int commands = 4 * _boxes.Count, points = 0, labels = _boxes.Count;
+        foreach (Box box in _boxes)
+            points += box.Outline.Length;
+        for (int e = 0; e < _lines.Count; e++) {
+            bool labeled = _lines[e].Text is not null;
+            commands += labeled ? 5 : 2;
+            labels += labeled ? 1 : 0;
+            // About three points a bend, and three of its head.
+            if (!Graph.Edges[e].Skipped)
+                points += (3 * Graph.Route(e).Length) + (labeled ? 8 : 1);
+        }
+        scene.Reserve(commands, points, labels);
+        scene.ReserveParts(_boxes.Count + _lines.Count);
+        scene.ReserveAreas(_boxes.Count + _lines.Count);
     }
 
     /// <summary>
