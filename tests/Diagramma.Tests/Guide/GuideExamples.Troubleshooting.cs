@@ -74,6 +74,16 @@ public sealed class TroubleshootingExamples {
     }
 
     [Fact]
+    public void AnUnknownTheme_IsQuotedAsTheMessageStarts() {
+        const string Start = "Theme \"Dark\" is not available; using default.";
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse("---\nconfig:\n  theme: Dark\n---\nflowchart LR\nA --> B");
+        Assert.True(MermaidDiagram.TryArrange(document, out _));
+        Assert.StartsWith(Start, Assert.Single(document.Diagnostics.ToArray()).Message);
+        Assert.Contains("`" + Start + "`", GuidePageTests.Page(PageName));
+    }
+
+    [Fact]
     public void ARefusal_IsQuotedAsItIsWritten() {
         string flow = "flowchart LR\nA --> B", text = "flowchart LR\n" + new string('A', 60_000);
         string many = "flowchart LR\n" + new StringBuilder().Insert(0, "A --> B\n", 5001);

@@ -154,7 +154,7 @@ internal static partial class ThemeReader {
             // Mermaid 13 draws a name it has no theme for with its default, and the name "null" with base, in every type and
             // with a warning (core/src/theme/registry.ts resolveThemeName, THEME_UNAVAILABLE).
             found.Theme = named == "null" ? "base" : "default";
-            found.ThemeUnavailable = true;
+            found.UnavailableTheme = named;
         }
         if (!numbers.IsEmpty)
             ConfigurationNumbers.ClampRanges(document, numbers);
@@ -193,8 +193,8 @@ internal static partial class ThemeReader {
     [ThreadStatic] private static Setting[]? t_settingScratch;
 
     internal sealed class Found {
-        /// <summary>The source names a theme Mermaid 13 has none of; <c>Theme</c> is the one that stands in for it.</summary>
-        internal bool ThemeUnavailable;
+        /// <summary>The name in the source that Mermaid 13 has no theme for; <c>Theme</c> is the one that stands in for it.</summary>
+        internal string? UnavailableTheme;
 
         /// <summary>Where the source sets its theme to something that is no name; the setting changes nothing.</summary>
         internal SourceSpan? InvalidTheme;

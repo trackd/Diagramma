@@ -26,6 +26,20 @@ internal static partial class ThemeReader {
     private static bool HasTheme(string name) => name is "default" or "dark" or "forest" or "neutral" or "base" or "classic" or "classic-dark"
         or "redux" or "redux-color" or "redux-dark" or "redux-dark-color" or "neo" or "neo-dark";
 
+    /// <summary>What to say of a theme that there is none of: the name as it is written, what is drawn, which was probably meant, and all there are.</summary>
+    private static string NoTheme(string name, string drawn) {
+        string[] known = ConfigKeySchema.Rule(ConfigKeySchema.Find(ConfigKeySchema.Root, "theme")).Choices;
+        string meant = NearWords.Nearest(name, known) is not { } near ? ""
+            : near.Equals(name, StringComparison.OrdinalIgnoreCase) ? $" Did you mean \"{near}\"? Large and small letters count." : $" Did you mean \"{near}\"?";
+        return $"Theme \"{Written(name)}\" is not available; using {drawn}.{meant} There are: {string.Join(", ", known)}.";
+
+        // Mermaid 13 too says no more than 40 letters of it.
+        static string Written(string name) => string.Create(Math.Min(name.Length, 40), name, static (span, name) => {
+            for (int i = 0; i < span.Length; i++)
+                span[i] = char.IsControl(name[i]) ? ' ' : name[i];
+        });
+    }
+
     private static string? ThemeSection(MermaidDocument document) => DiagramProfile.Of(document).ThemeSection;
 
     /// <summary>Explicit responsive SVG sizing for families without their own settings reader.</summary>
@@ -118,8 +132,8 @@ internal static partial class ThemeReader {
         LayoutSettings resolvedOptions = options;
         if (found.InvalidTheme is { } invalid)
             SequenceWarning(document, invalid);
-        if (found.ThemeUnavailable)
-            SequenceWarning(document, found.Span);
+        if (found.UnavailableTheme is { } unavailable)
+            SequenceWarning(document, found.Span, NoTheme(unavailable, found.Theme!));
         if (options.ThemeValueResolver is { } resolver) {
             foreach (string key in found.Variables.Keys.ToArray()) {
                 if (resolver.TryResolve(key, found.Variables[key], found.VariableSpans[key], out string? resolved))

@@ -62,7 +62,8 @@ The names of a pie stand in quotes: `"Open": 2`.
 ### A setting does nothing
 
 Names of settings and themes are in small letters or `camelCase`, as Mermaid writes them: `theme: dark` and not `theme: Dark`. A name that isn't known gives
-a warning, such as `Unknown config key "flowchart.rankSpacng"; ignored.` Names of classes have to be the same as well: `class A Red` doesn't
+a warning, such as `Unknown config key "flowchart.rankSpacng"; ignored.` or `Theme "Dark" is not available; using default.`, which goes on with the
+name that was probably meant and all there are. Names of classes have to be the same as well: `class A Red` doesn't
 find `classDef red`, and nothing tells you.
 
 ## Something is missing in the picture

@@ -716,6 +716,32 @@ public sealed partial class ThemeTests {
         }
     }
 
+    /// <summary>The warning has the name as it is written, what is drawn, the name that was probably meant and all there are.</summary>
+    [Theory]
+    [InlineData("Dark", "Theme \"Dark\" is not available; using default. Did you mean \"dark\"? Large and small letters count. There are: ")]
+    [InlineData("REDUX-dark", "Theme \"REDUX-dark\" is not available; using default. Did you mean \"redux-dark\"? Large and small letters count. There are: ")]
+    [InlineData("forrest", "Theme \"forrest\" is not available; using default. Did you mean \"forest\"? There are: ")]
+    [InlineData("solarized", "Theme \"solarized\" is not available; using default. There are: ")]
+    [InlineData("\"null\"", "Theme \"null\" is not available; using base. There are: ")]
+    [InlineData("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz", "Theme \"abcdefghijklmnopqrstuvwxyzabcdefghijklmn\" is not available; using default. There are: ")]
+    public void UnknownTheme_SaysWhatWasMeantAndWhatThereIs(string name, string start) {
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B");
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions()));
+        string message = Assert.Single(document.GetDiagnostics()).Message;
+        Assert.StartsWith(start, message, StringComparison.Ordinal);
+        string[] names = message[start.Length..].TrimEnd('.').Split(", ");
+        Assert.Contains("auto", names);
+        // Every name of the list is one that the drawing takes, and no theme is missing.
+        Assert.Equal(Enum.GetValues<MermaidTheme>().Length, names.Length);
+        Assert.All(names, static known => {
+            using var context = new MermaidParserContext();
+            MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {known}\n---\nflowchart LR\nA --> B");
+            Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions()));
+            Assert.Empty(document.GetDiagnostics());
+        });
+    }
+
     /// <summary>
     /// A name Mermaid 13.0.0 has no theme for draws its default theme, and the name "null" its base theme, in every type, from the
     /// root or the type's own section, with THEME_UNAVAILABLE at the name (core/src/theme/registry.ts resolveThemeName).

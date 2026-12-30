@@ -16,7 +16,7 @@ internal sealed class FixFinder : IDisposable {
     private const int MaxRead = 4_000_000;
     /// <summary>What a drawing costs, in readings of the same text.</summary>
     private const int DrawingCost = 10;
-    private const int MaxDiagnostics = 50, MaxChoices = 3, MaxWord = 32;
+    private const int MaxDiagnostics = 50, MaxChoices = 3;
 
     private static readonly SearchValues<char> s_arrow = SearchValues.Create("-=.<>→—–");
     internal static readonly string[] Directions = ["TB", "TD", "BT", "LR", "RL"];
@@ -491,21 +491,21 @@ internal sealed class FixFinder : IDisposable {
 
     /// <summary>Offers the known words that are nearest to the one that is written, when that is near.</summary>
     private bool Words(SourceSpan place, ReadOnlySpan<string> known) {
-        if (place.Length is < 2 or > MaxWord)
+        if (place.Length is < 2 or > NearWords.MaxLength)
             return false;
         ReadOnlySpan<char> written = _source.AsSpan(place.Start, place.Length);
-        int least = written.Length <= 4 ? 1 : 2, choices = 0, before = _found.Count;
+        int least = NearWords.Reach(written), choices = 0, before = _found.Count;
         foreach (string word in known) {
             // Another word than a known one would be another statement.
             if (written.SequenceEqual(word))
                 return false;
-            least = Math.Min(least, Distance(written, word));
+            least = Math.Min(least, NearWords.Distance(written, word));
         }
         FlowchartNodeShape? shape = null;
         foreach (string word in known) {
             if (choices == MaxChoices)
                 break;
-            if (Distance(written, word) != least)
+            if (NearWords.Distance(written, word) != least)
                 continue;
             if (_mistake.Code == DiagnosticCode.UnknownShape) {
                 // Two names of one shape are no choice.
@@ -517,8 +517,8 @@ internal sealed class FixFinder : IDisposable {
             _ = Try($"Change to '{word}'", At(place, word));
         }
         // `sequence` for `sequenceDiagram`: the start of one word.
-        for (int i = 0; i < known.Length && _found.Count == before && choices < MaxChoices && written.Length >= 4; i++) {
-            if (known[i].Length > written.Length + 2 && known[i].StartsWith(written, StringComparison.OrdinalIgnoreCase)) {
+        for (int i = 0; i < known.Length && _found.Count == before && choices < MaxChoices; i++) {
+            if (NearWords.IsStart(written, known[i])) {
                 choices++;
                 _ = Try($"Change to '{known[i]}'", At(place, known[i]));
             }
@@ -649,36 +649,5 @@ internal sealed class FixFinder : IDisposable {
         while (end < _source.Length && (char.IsAsciiLetterOrDigit(_source[end]) || _source[end] is '-' or '_'))
             end++;
         return SourceSpan.FromBounds(start, end);
-    }
-
-    /// <summary>How many letters to change, add, leave out or swap with the next, up to 9; a different case counts as nothing.</summary>
-    private static int Distance(ReadOnlySpan<char> written, ReadOnlySpan<char> word) {
-        if (Math.Abs(written.Length - word.Length) > 2)
-            return 9;
-        Span<byte> rows = stackalloc byte[3 * (MaxWord + 3)];
-        return Distance(written, word, rows);
-    }
-
-    private static int Distance(ReadOnlySpan<char> written, ReadOnlySpan<char> word, Span<byte> rows) {
-        const int width = MaxWord + 3;
-        Span<byte> older = rows[..width], last = rows.Slice(width, width), row = rows.Slice(2 * width, width);
-        for (int j = 0; j <= word.Length; j++)
-            last[j] = (byte)j;
-        for (int i = 1; i <= written.Length; i++) {
-            row[0] = (byte)i;
-            for (int j = 1; j <= word.Length; j++) {
-                int same = Same(written[i - 1], word[j - 1]) ? 0 : 1, least = Math.Min(Math.Min(last[j], row[j - 1]) + 1, last[j - 1] + same);
-                if (i > 1 && j > 1 && Same(written[i - 1], word[j - 2]) && Same(written[i - 2], word[j - 1]))
-                    least = Math.Min(least, older[j - 2] + 1);
-                row[j] = (byte)least;
-            }
-            Span<byte> free = older;
-            older = last;
-            last = row;
-            row = free;
-        }
-        return Math.Min((int)last[word.Length], 9);
-
-        static bool Same(char a, char b) => char.ToLowerInvariant(a) == char.ToLowerInvariant(b);
     }
 }
