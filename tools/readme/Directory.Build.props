@@ -1,0 +1,8 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <!-- DrawGuide.cs draws what the tests check, with the same code. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'DrawGuide'">
+    <Compile Include="$(MSBuildThisFileDirectory)../../tests/Diagramma.Tests/Guide/GuidePictures.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../tests/Diagramma.Tests/Guide/GuideExamples.GalleryCharts.cs" />
+  </ItemGroup>
+</Project>

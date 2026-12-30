@@ -11,5 +11,5 @@ tools/mermaid-comparison/output/
 !LICENSE*.txt
 !tests/**/Fixtures/*.txt
 !src/**/PublicAPI.*.txt
-!docs/guide/images/*.svg
+!docs/guide/images/**/*.svg
 /[Aa]rtifacts/
