@@ -10,6 +10,11 @@ namespace Diagramma.Mermaid;
 /// Builders are mutable and belong to one thread at a time, like <see cref="StringBuilder"/>. Every output can be asked for more
 /// than once, and the diagram can grow in between.
 /// </remarks>
+/// <example><code>
+/// MermaidBuilder diagram = MermaidDiagram.Flowchart().Title("Order").Path("Cart", "Pay");
+/// File.WriteAllText("order.mmd", diagram.ToMermaid());
+/// File.WriteAllText("order.svg", diagram.ToSvg());
+/// </code></example>
 public abstract class MermaidBuilder {
     [ThreadStatic] private static MermaidParserContext? t_context;
 

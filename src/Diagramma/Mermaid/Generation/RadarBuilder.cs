@@ -6,6 +6,12 @@ namespace Diagramma.Mermaid;
 
 /// <summary>Builds a radar chart: curves over axes that start in one centre. Start with <see cref="MermaidDiagram.Radar"/>.</summary>
 /// <remarks>Every curve has one value for each axis, in the order the axes were added.</remarks>
+/// <example><code>
+/// var teams = MermaidDiagram.Radar()
+///     .Axes("Code", "Tests", "Design")
+///     .Curve("Web team", 8, 6, 9);
+/// Console.WriteLine(teams.ToMermaid());
+/// </code></example>
 public sealed class RadarBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(starts: ["circle", "polygon", "true", "false", "title"], words: ["axis", "curve", "graticule", "max", "min", "ticks", "showLegend", "radar"]);
     private int _curves;

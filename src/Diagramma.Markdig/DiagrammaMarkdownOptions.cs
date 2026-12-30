@@ -3,6 +3,15 @@ using Diagramma.Layout;
 namespace Diagramma.Markdig;
 
 /// <summary>How the diagrams of a Markdown text are drawn. New options draw as Mermaid 13 does, for diagrams from strangers.</summary>
+/// <example><code>
+/// var options = new DiagrammaMarkdownOptions {
+///     Theme = DiagramTheme.Default,
+///     DarkTheme = DiagramTheme.Dark,
+///     Layout = new PixelLayoutOptions { WrapWidth = 160 },
+///     CssClass = "wide",
+/// };
+/// MarkdownPipeline pipeline = new MarkdownPipelineBuilder().UseDiagramma(options).Build();
+/// </code></example>
 public sealed record DiagrammaMarkdownOptions {
     /// <summary>The theme of every diagram, also of one that names its own. When null, a diagram has the theme that it names, or that of the <see cref="Layout"/>.</summary>
     public DiagramTheme? Theme { get; init; }

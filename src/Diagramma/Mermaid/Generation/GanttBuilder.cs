@@ -32,6 +32,12 @@ public readonly struct GanttStart {
 /// Tasks are known by their name. Each section has a builder of its own, and the one a task is added with decides where it stands;
 /// tasks that are added to the chart itself stand above all sections, because Mermaid has no end of a section.
 /// </remarks>
+/// <example><code>
+/// var plan = MermaidDiagram.Gantt()
+///     .Task("Write", new DateOnly(2026, 1, 5), TimeSpan.FromDays(5))
+///     .Task("Test", GanttStart.After("Write"), TimeSpan.FromDays(3));
+/// Console.WriteLine(plan.ToMermaid());
+/// </code></example>
 public sealed class GanttBuilder : MermaidBuilder {
     private const string TimeFormat = "yyyy-MM-dd HH:mm:ss";
     private static readonly SourceSyntax s_syntax = new(ownFirst: true, words: ["done", "active", "crit", "milestone", "vert", "after", "until"]);

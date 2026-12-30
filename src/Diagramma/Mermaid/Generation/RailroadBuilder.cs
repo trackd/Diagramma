@@ -4,6 +4,13 @@ namespace Diagramma.Mermaid;
 
 /// <summary>Builds a railroad diagram: the rules of a grammar as tracks. Start with <see cref="MermaidDiagram.Railroad"/>.</summary>
 /// <remarks>Mermaid writes a rule's name as an identifier: ASCII letters, digits, <c>_</c> and <c>-</c>. Any other name is an error.</remarks>
+/// <example><code>
+/// var number = MermaidDiagram.Railroad()
+///     .Rule("number", number =&gt; number
+///         .Optional(sign =&gt; sign.Terminal("-"))
+///         .OneOrMore(digits =&gt; digits.Rule("digit")));
+/// Console.WriteLine(number.ToMermaid());
+/// </code></example>
 public sealed class RailroadBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
     private static readonly FrozenSet<string> s_words = FrozenSet.ToFrozenSet(["nonterminal", "zeroOrMore", "oneOrMore", "sequence", "optional", "terminal", "special", "choice"], StringComparer.Ordinal);

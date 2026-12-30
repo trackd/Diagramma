@@ -4,6 +4,16 @@ namespace Diagramma.Mermaid.Syntax;
 /// A type of diagram, as <see cref="MermaidDocument.Type"/> tells it from the first line. It has the name of the call that starts one in
 /// code, such as <see cref="MermaidDiagram.PieChart"/>; <see cref="MermaidNames.GetKeywords"/> gives the words Mermaid has for it.
 /// </summary>
+/// <example><code>
+/// SecurityProfile mine = SecurityProfile.Strict with { AllowedTypes = [DiagramType.Flowchart, DiagramType.Sequence] };
+///
+/// try {
+///     MermaidDiagram.Arrange("pie\n\"open\" : 2", new PixelLayoutOptions { Security = mine });
+/// }
+/// catch (MermaidException error) {
+///     Console.WriteLine($"{error.Code}: {error.ShortMessage}");
+/// }
+/// </code></example>
 public enum DiagramType : byte {
     /// <summary><c>flowchart</c> or <c>graph</c>.</summary>
     Flowchart,

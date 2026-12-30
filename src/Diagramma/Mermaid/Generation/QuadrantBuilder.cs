@@ -4,6 +4,13 @@ namespace Diagramma.Mermaid;
 
 /// <summary>Builds a quadrant chart: points on two axes from 0 to 1, in four named quarters. Start with <see cref="MermaidDiagram.Quadrant"/>.</summary>
 /// <remarks>As in mathematics, x comes before y: x runs from left to right and y from the bottom to the top.</remarks>
+/// <example><code>
+/// var ideas = MermaidDiagram.Quadrant()
+///     .XAxis("Little effort", "Much effort")
+///     .YAxis("Little value", "Much value")
+///     .Point("Search", x: 0.25, y: 0.82);
+/// Console.WriteLine(ideas.ToMermaid());
+/// </code></example>
 public sealed class QuadrantBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
 

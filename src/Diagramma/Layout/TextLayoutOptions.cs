@@ -1,6 +1,10 @@
 namespace Diagramma.Layout;
 
 /// <summary>How a diagram is laid out as text: the columns to fit into, the culture and the trust. <see cref="PixelLayoutOptions"/> are the same for SVG and images.</summary>
+/// <example><code>
+/// var layout = new TextLayoutOptions { Width = 40, Security = SecurityProfile.Strict };
+/// Console.WriteLine(MermaidDiagram.ToText("timeline\n2004 : Facebook : Google\n2005 : YouTube", layout: layout));
+/// </code></example>
 public sealed record TextLayoutOptions {
     /// <summary>What a call without options draws with.</summary>
     internal static readonly TextLayoutOptions Default = new();

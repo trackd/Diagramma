@@ -9,6 +9,13 @@ namespace Diagramma.Mermaid;
 /// called on, so there is no checkout: the builder that <see cref="MermaidDiagram.GitGraph"/> returns stands for the first branch,
 /// and it still does after a call of <see cref="Branch"/>. To commit in turns, keep the builder that <see cref="InBranch"/> returns.
 /// </remarks>
+/// <example><code>
+/// var graph = MermaidDiagram.GitGraph()
+///     .Commit("start")
+///     .Branch("search", search =&gt; search.Commit("index"))
+///     .Merge("search");
+/// Console.WriteLine(graph.ToMermaid());
+/// </code></example>
 public sealed class GitGraphBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
 
@@ -145,6 +152,14 @@ public sealed class GitGraphBuilder : MermaidBuilder {
     /// <param name="name">Its name.</param>
     /// <param name="order">Where it is drawn among the branches; see <see cref="Branch"/>.</param>
     /// <exception cref="ArgumentException">The branch is there and has another order.</exception>
+    /// <example><code>
+    /// var main = MermaidDiagram.GitGraph().Commit("init");
+    /// var develop = main.InBranch("develop").Commit("work");
+    /// main.Commit("fix");
+    /// develop.Merge("main");
+    /// main.Merge("develop", tag: "v1.0");
+    /// Console.WriteLine(main.ToMermaid());
+    /// </code></example>
     public GitGraphBuilder InBranch(string name, int? order = null) {
         ArgumentNullException.ThrowIfNull(name);
         if (order < 0)

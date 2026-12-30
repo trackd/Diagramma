@@ -5,6 +5,13 @@ namespace Diagramma.Mermaid;
 /// States are known by their name. A transition may come before the states it names, but each of them has to be added before the
 /// diagram is written. Each composite state has a builder of its own, and the one a state is added with decides where it stands.
 /// </remarks>
+/// <example><code>
+/// var order = MermaidDiagram.StateDiagram()
+///     .Start("Open")
+///     .Path("Open", "Paid", "Sent")
+///     .End("Sent");
+/// Console.WriteLine(order.ToMermaid());
+/// </code></example>
 public sealed class StateDiagramBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "}\n", words: ["state", "as", "scale", "hide", "left", "right"]);
     private readonly StateDiagramBuilder _diagram;

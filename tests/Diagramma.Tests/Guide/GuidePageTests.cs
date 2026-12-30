@@ -36,7 +36,7 @@ public sealed partial class GuidePageTests {
     internal static string Read(string path) => File.ReadAllText(path).ReplaceLineEndings("\n");
 
     /// <summary>The examples' code by name, without the indent of the test around it.</summary>
-    private static Dictionary<string, string> Examples() => Directory.GetFiles(Path.GetDirectoryName(Here())!, "GuideExamples*.cs")
+    internal static Dictionary<string, string> Examples() => Directory.GetFiles(Path.GetDirectoryName(Here())!, "GuideExamples*.cs")
         .SelectMany(static path => Example().Matches(Read(path)))
         .ToDictionary(static match => match.Groups["name"].Value, static match => string.Join('\n', match.Groups["code"].Value.Split('\n').Select(line => line.Length == 0 ? line : line[match.Groups["indent"].Length..])));
 

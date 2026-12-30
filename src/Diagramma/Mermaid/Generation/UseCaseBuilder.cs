@@ -14,6 +14,14 @@ public enum UseCaseFigure : byte {
 
 /// <summary>Builds a use case diagram: actors, what they do with a system, and how that hangs together. Start with <see cref="MermaidDiagram.UseCase"/>.</summary>
 /// <remarks>Everything is known by its name, and a line may come before what it names.</remarks>
+/// <example><code>
+/// var uses = MermaidDiagram.UseCase()
+///     .Actor("Customer")
+///     .UseCases("Browse", "Order")
+///     .Edge("Customer", "Browse")
+///     .Edge("Customer", "Order");
+/// Console.WriteLine(uses.ToMermaid());
+/// </code></example>
 public sealed class UseCaseBuilder : MermaidBuilder {
     private const int ActorKind = -1, UseCaseKind = -2, TableKind = -3; // boundaries have numbers above zero
     private static readonly SourceSyntax s_syntax = new(foot: "end\n", words: [

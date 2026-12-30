@@ -4,6 +4,13 @@ using Microsoft.EntityFrameworkCore.Metadata;
 namespace Diagramma.EntityFrameworkCore;
 
 /// <summary>What <see cref="ModelDiagramExtensions.ToEntityDiagram"/> shows of a model.</summary>
+/// <example><code>
+/// var tables = context.Model.ToEntityDiagram(new ModelDiagramOptions {
+///     Names = ModelNames.Tables,
+///     Fields = ModelFields.Keys,
+///     Filter = entity =&gt; entity.ClrType.Namespace == "Shop.Orders",
+/// });
+/// </code></example>
 public sealed record ModelDiagramOptions {
     /// <summary>Whether the diagram shows the classes, which is the default, or the tables of the database.</summary>
     public ModelNames Names { get; init; }

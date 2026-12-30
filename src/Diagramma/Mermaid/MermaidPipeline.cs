@@ -197,6 +197,17 @@ internal sealed class MermaidPipeline {
 /// Reads Mermaid text into a <see cref="MermaidDocument"/>, for its messages, its parts or several drawings of it. A document is valid until the
 /// next call of <c>Parse</c> on the same context, which uses its memory again, or until the context is disposed. One thread at a time may use a context.
 /// </summary>
+/// <example><code>
+/// using var context = new MermaidParserContext();
+/// MermaidDocument document = context.Parse("flowchart LR\nA[Start --&gt; B");
+/// foreach (Diagnostic found in document.Diagnostics) {
+///     var (line, column) = document.GetLineColumn(found.Span.Start);
+///     Console.WriteLine($"{found.Severity} at {line}:{column}: {found.Message}");
+/// }
+///
+/// bool isDrawn = MermaidDiagram.TryArrange(document, out PixelScene? scene);
+/// Console.WriteLine(isDrawn ? "Drawn" : "Not drawn");
+/// </code></example>
 public sealed class MermaidParserContext : IDisposable {
     private readonly MermaidDocument _document = new();
     private readonly MermaidPipeline _pipeline;

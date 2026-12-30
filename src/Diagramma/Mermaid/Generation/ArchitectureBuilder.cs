@@ -20,6 +20,13 @@ public enum ArchitectureArrows : byte {
 /// Services, junctions and groups are known by their name, and an edge or a row may come before what it names. The sides that the
 /// edges join decide where the services stand: an edge from the right of one to the left of another puts them side by side.
 /// </remarks>
+/// <example><code>
+/// var cloud = MermaidDiagram.Architecture()
+///     .Service("web", "Web", "server")
+///     .Service("db", "Orders", "database")
+///     .Edge("web", "db");
+/// Console.WriteLine(cloud.ToMermaid());
+/// </code></example>
 public sealed class ArchitectureBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(starts: ["L", "R", "T", "B", "title"], words: ["architecture", "group", "service", "junction", "align", "row", "column", "in"]);
     private readonly ArchitectureBuilder _diagram;

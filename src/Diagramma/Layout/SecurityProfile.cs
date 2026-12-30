@@ -69,6 +69,14 @@ public enum ReferencePolicy : byte {
 /// refuses deep nesting sooner than the caps say; a larger stack avoids it.
 /// </para>
 /// </remarks>
+/// <example><code>
+/// string source = "flowchart LR\nA[Read me] --&gt; B";
+/// var options = new PixelLayoutOptions { Theme = DiagramTheme.Default, Security = SecurityProfile.Strict };
+///
+/// var renderer = new ImageRenderer();
+/// if (MermaidDiagram.TryArrange(source, out PixelScene? scene, options) &amp;&amp; renderer.TryRenderSvg(scene, out string? svg))
+///     File.WriteAllText("diagram.svg", svg);
+/// </code></example>
 public sealed partial record SecurityProfile {
     // Each call makes a new one: PowerShell sets an init property of any object it holds, and one set on a shared instance would
     // change the profile of everything else in the process.

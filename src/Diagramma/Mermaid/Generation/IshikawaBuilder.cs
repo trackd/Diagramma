@@ -5,6 +5,12 @@ namespace Diagramma.Mermaid;
 /// Nothing refers to a cause, so every call adds one, also when there is one with the same text. To go on with a cause later, keep
 /// the builder that <see cref="InCause"/> returns.
 /// </remarks>
+/// <example><code>
+/// var causes = MermaidDiagram.Ishikawa("Blurry photo")
+///     .Cause("User", user =&gt; user.Causes("Shaky hands", "In a hurry"))
+///     .Cause("Too dark");
+/// Console.WriteLine(causes.ToMermaid());
+/// </code></example>
 public sealed class IshikawaBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false, depth: 1, indentNests: true);
     private readonly IshikawaBuilder _diagram;

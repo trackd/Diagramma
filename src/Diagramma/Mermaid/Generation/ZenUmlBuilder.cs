@@ -8,6 +8,13 @@ namespace Diagramma.Mermaid;
 /// Whoever takes part needs no adding: a call to a new name adds it. Add participants first for their order, a label or a symbol. The
 /// calls, messages and blocks stand in the order in which they are added, inside the lambda that adds them.
 /// </remarks>
+/// <example><code>
+/// var checkout = MermaidDiagram.ZenUml()
+///     .Participants("Customer", "Shop", "Bank")
+///     .Call("Customer", "Shop", "checkout()", shop =&gt; shop
+///         .Call("Shop", "Bank", "charge()"));
+/// Console.WriteLine(checkout.ToMermaid());
+/// </code></example>
 public partial class ZenUmlBuilder : MermaidBuilder {
     private const int DeepestBlock = 250;
     private static readonly SourceSyntax s_syntax = new(foot: "}\n", namesAreIds: false);

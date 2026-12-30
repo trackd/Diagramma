@@ -8,6 +8,12 @@ namespace Diagramma.Mermaid;
 /// Each section has a builder of its own. Periods that are added to the timeline itself stand before all sections, because Mermaid
 /// has no end of a section.
 /// </remarks>
+/// <example><code>
+/// var history = MermaidDiagram.Timeline()
+///     .Period("2004", "Facebook", "Google")
+///     .Period("2005", "YouTube");
+/// Console.WriteLine(history.ToMermaid());
+/// </code></example>
 public sealed class TimelineBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false, ownFirst: true);
     private readonly TimelineBuilder _timeline;

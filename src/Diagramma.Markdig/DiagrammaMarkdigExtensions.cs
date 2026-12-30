@@ -13,6 +13,19 @@ public static class DiagrammaMarkdigExtensions {
     /// <param name="options">The themes, the limits and the rest of the drawing; the defaults when null. The options of a second call replace those of the first.</param>
     /// <returns>The same pipeline, to go on with.</returns>
     /// <exception cref="ArgumentException">The <see cref="DiagrammaMarkdownOptions.Layout"/> has a profile of its own, or <see cref="DiagrammaMarkdownOptions.Security"/> is null.</exception>
+    /// <example><code>
+    /// string markdown = """
+    ///     # Orders
+    ///
+    ///     ```mermaid
+    ///     flowchart LR
+    ///     Cart --&gt; Order --&gt; Invoice
+    ///     ```
+    ///     """;
+    ///
+    /// MarkdownPipeline pipeline = new MarkdownPipelineBuilder().UseDiagramma().Build();
+    /// string html = Markdown.ToHtml(markdown, pipeline);
+    /// </code></example>
     public static MarkdownPipelineBuilder UseDiagramma(this MarkdownPipelineBuilder pipeline, DiagrammaMarkdownOptions? options = null) {
         ArgumentNullException.ThrowIfNull(pipeline);
         options ??= new();

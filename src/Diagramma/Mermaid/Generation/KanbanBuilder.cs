@@ -18,6 +18,12 @@ public enum KanbanPriority : byte {
 
 /// <summary>Builds a Kanban board: cards in columns. Start with <see cref="MermaidDiagram.Kanban"/>.</summary>
 /// <remarks>Columns and cards are known by their name, which no two of them share.</remarks>
+/// <example><code>
+/// var board = MermaidDiagram.Kanban()
+///     .Column("To do", todo =&gt; todo.Cards("Write", "Test"))
+///     .Columns("Doing", "Done");
+/// Console.WriteLine(board.ToMermaid());
+/// </code></example>
 public sealed class KanbanBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(indentNests: true, words: ["kanban"]);
     private List<KanbanColumnBuilder?>? _columns;

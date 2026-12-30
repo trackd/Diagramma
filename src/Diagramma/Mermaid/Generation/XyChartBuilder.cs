@@ -5,6 +5,12 @@ namespace Diagramma.Mermaid;
 
 /// <summary>Builds a chart of bars and lines over one axis. Start with <see cref="MermaidDiagram.XyChart"/>.</summary>
 /// <remarks>Every bar series and line has one value for each category, in the same order.</remarks>
+/// <example><code>
+/// var orders = MermaidDiagram.XyChart()
+///     .XAxis("Month", "Jan", "Feb", "Mar")
+///     .Bar("Orders", 31, 42, 55);
+/// Console.WriteLine(orders.ToMermaid());
+/// </code></example>
 public sealed class XyChartBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
     private bool _hasXAxis, _hasYAxis, _hasSeries;

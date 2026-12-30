@@ -7,6 +7,12 @@ namespace Diagramma.Mermaid;
 /// Nothing refers to a box, so every call adds one, also when there is one with the same label. To go on with a group later, keep
 /// the builder that <see cref="InGroup"/> returns.
 /// </remarks>
+/// <example><code>
+/// var costs = MermaidDiagram.Treemap()
+///     .Group("People", people =&gt; people.Leaf("Salaries", 700).Leaf("Training", 40))
+///     .Leaf("Rent", 120);
+/// Console.WriteLine(costs.ToMermaid());
+/// </code></example>
 public sealed class TreemapBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false, indentNests: true);
     private readonly TreemapBuilder _map;

@@ -60,6 +60,14 @@ public enum MermaidCurve : byte {
 /// A theme in the settings wins over the Mermaid look that <see cref="MermaidBuilder.ToSvg"/> and the other outputs use by
 /// default; a theme given to an output wins over both.
 /// </remarks>
+/// <example><code>
+/// var settings = new MermaidSettings {
+///     Theme = MermaidTheme.Base,
+///     ThemeVariables = new Dictionary&lt;string, string&gt; { ["primaryColor"] = "#ffe0b2" },
+/// };
+/// var flow = MermaidDiagram.Flowchart(settings: settings).Node("Cart");
+/// Console.WriteLine(flow.ToMermaid());
+/// </code></example>
 public sealed record MermaidSettings {
     /// <summary>The theme: <c>theme</c>. Mermaid's default when null. Diagramma draws it in every type.</summary>
     public MermaidTheme? Theme { get; init; }

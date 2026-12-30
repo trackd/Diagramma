@@ -14,6 +14,10 @@ public static class ModelDiagramExtensions {
     /// <param name="options">What to show; every class with all its fields when null.</param>
     /// <returns>A builder that has the diagram. It is yours: the model doesn't change with it.</returns>
     /// <exception cref="InvalidOperationException">Tables were asked for, and the provider of the model has none.</exception>
+    /// <example><code>
+    /// using var context = new ShopContext();
+    /// string svg = context.Model.ToEntityDiagram().ToSvg();
+    /// </code></example>
     public static EntityDiagramBuilder ToEntityDiagram(this IModel model, ModelDiagramOptions? options = null) {
         ArgumentNullException.ThrowIfNull(model);
         options ??= new();

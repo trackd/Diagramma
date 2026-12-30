@@ -4,6 +4,10 @@ using Diagramma.Mermaid.Diagrams.Json;
 namespace Diagramma.Mermaid;
 
 /// <summary>Draws JSON as a tree. Start with <see cref="MermaidDiagram.Json"/>.</summary>
+/// <example><code>
+/// var settings = MermaidDiagram.Json("""{ "service": "checkout", "retries": 3 }""");
+/// Console.WriteLine(settings.ToMermaid());
+/// </code></example>
 public sealed class JsonBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
     private readonly DiagramDirection _direction;

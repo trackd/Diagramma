@@ -86,6 +86,18 @@ internal sealed class HostData : ChartData {
 /// A bounded history of timestamped values, for monitoring: it keeps the newest <see cref="Capacity"/> samples, and only those
 /// within <see cref="Window"/> of the newest. Adding allocates nothing, and any thread may add while another draws.
 /// </summary>
+/// <example><code>
+/// var load = new TimeSeries();
+/// load.Add(new DateTimeOffset(2026, 3, 1, 12, 0, 0, TimeSpan.Zero), 40);
+/// load.Add(new DateTimeOffset(2026, 3, 1, 12, 20, 0, TimeSpan.Zero), 70);
+///
+/// var recent = new ChartModel();
+/// ChartSeries series = recent.Add(ChartKind.Line, null, load);
+/// if (load.Latest is { } newest) {
+///     recent.XAxis.Maximum = TimeSeries.ToSeconds(newest);
+///     recent.XAxis.Minimum = TimeSeries.ToSeconds(newest.AddMinutes(-10));
+/// }
+/// </code></example>
 public sealed class TimeSeries {
     private readonly Lock _gate = new();
     private readonly double[] _seconds, _values;

@@ -4,6 +4,12 @@ using System.Numerics;
 namespace Diagramma.Mermaid;
 
 /// <summary>Builds a pie chart. Start with <see cref="MermaidDiagram.PieChart"/>.</summary>
+/// <example><code>
+/// var shares = MermaidDiagram.PieChart()
+///     .Slice("Paid", 42)
+///     .Slice("Open", 8);
+/// Console.WriteLine(shares.ToMermaid());
+/// </code></example>
 public sealed class PieChartBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
 

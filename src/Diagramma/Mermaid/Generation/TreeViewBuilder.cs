@@ -7,6 +7,12 @@ namespace Diagramma.Mermaid;
 /// Nothing refers to a file, so every call adds one, also when there is one with the same name. To go on with a folder later, keep
 /// the builder that <see cref="InFolder"/> returns.
 /// </remarks>
+/// <example><code>
+/// var files = MermaidDiagram.TreeView()
+///     .Folder("src", src =&gt; src.Files("index.ts", "app.ts"))
+///     .File("README.md");
+/// Console.WriteLine(files.ToMermaid());
+/// </code></example>
 public sealed class TreeViewBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false, indentNests: true);
     private static readonly SearchValues<char> s_iconLetters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");

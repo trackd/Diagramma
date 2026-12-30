@@ -14,6 +14,11 @@ public enum ImageProtocol : byte {
 /// How an <see cref="ImageRenderer"/> writes an image: the terminal's protocol, the scale and colours, the compression and the limits. New options
 /// have the defaults: sixel, high-resolution rasterizer, optimal PNG compression.
 /// </summary>
+/// <example><code>
+/// var options = new ImageOptions { Raster = RasterOptions.At(2), IndexedPng = true };
+/// PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nCart --&gt; Pay");
+/// File.WriteAllBytes("small.png", new ImageRenderer().RenderPng(scene, options));
+/// </code></example>
 public sealed record ImageOptions {
     /// <summary>What a call without options writes with.</summary>
     internal static readonly ImageOptions Default = new();
@@ -53,6 +58,13 @@ public sealed record ImageOptions {
 /// <see cref="MermaidDiagram.Arrange(string, PixelLayoutOptions?, CancellationToken)"/> first. A renderer keeps its memory for the next
 /// drawing, so use one again where you draw often, on one thread at a time.
 /// </summary>
+/// <example><code>
+/// var renderer = new ImageRenderer();
+/// foreach (string name in new[] { "Cart", "Order" }) {
+///     PixelScene scene = MermaidDiagram.Arrange($"flowchart LR\n{name} --&gt; Mail");
+///     File.WriteAllBytes($"{name}.png", renderer.RenderPng(scene));
+/// }
+/// </code></example>
 public sealed class ImageRenderer {
     private readonly Raster _cells = new();
     private readonly RgbaRaster _rgba = new();

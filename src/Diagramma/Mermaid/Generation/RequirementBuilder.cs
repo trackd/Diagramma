@@ -26,6 +26,13 @@ public enum RequirementMethod : byte {
 
 /// <summary>Builds a requirement diagram: requirements, the elements that meet them, and how they relate. Start with <see cref="MermaidDiagram.Requirements"/>.</summary>
 /// <remarks>Requirements and elements are known by their name, which is also what they show, and a relation may come before what it names.</remarks>
+/// <example><code>
+/// var needs = MermaidDiagram.Requirements()
+///     .Requirement("Keep orders", "No order is lost")
+///     .Element("Orders", "database")
+///     .Relation("Orders", "Keep orders", RequirementRelationKind.Satisfies);
+/// Console.WriteLine(needs.ToMermaid());
+/// </code></example>
 public sealed class RequirementBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
     private readonly DiagramDirection _direction;

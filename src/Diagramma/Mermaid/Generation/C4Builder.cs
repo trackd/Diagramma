@@ -11,6 +11,13 @@ namespace Diagramma.Mermaid;
 /// sets the boundaries under the elements around them. Name the arguments where several texts follow each other:
 /// <c>Container("web", "Web shop", technology: "C#", description: "Takes orders")</c>.
 /// </remarks>
+/// <example><code>
+/// var systems = MermaidDiagram.C4()
+///     .Person("Customer")
+///     .System("Shop", description: "Sells things")
+///     .Relation("Customer", "Shop", "orders");
+/// Console.WriteLine(systems.ToMermaid());
+/// </code></example>
 public sealed class C4Builder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "}\n");
     private readonly C4Builder _diagram;

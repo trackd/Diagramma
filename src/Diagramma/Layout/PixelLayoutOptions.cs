@@ -13,6 +13,13 @@ public enum LayoutMode : byte {
 /// Distances are pixels before <see cref="RasterOptions.Scale"/>. New ones have Mermaid's
 /// defaults: a 16 pixel sans serif, 50 pixels between nodes and between ranks.
 /// </summary>
+/// <example><code>
+/// var layout = new PixelLayoutOptions { Theme = DiagramTheme.Default, NodeSpacing = 30 };
+/// PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --&gt; B", layout);
+/// var renderer = new ImageRenderer();
+/// File.WriteAllText("diagram.svg", renderer.RenderSvg(scene));
+/// File.WriteAllBytes("diagram.png", renderer.RenderPng(scene));
+/// </code></example>
 public sealed record PixelLayoutOptions {
     /// <summary>What a call without options draws with.</summary>
     internal static readonly PixelLayoutOptions Default = new();

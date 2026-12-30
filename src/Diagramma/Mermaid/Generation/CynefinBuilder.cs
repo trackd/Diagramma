@@ -4,6 +4,12 @@ namespace Diagramma.Mermaid;
 
 /// <summary>Builds a Cynefin diagram: what stands in its five domains, and what moves between them. Start with <see cref="MermaidDiagram.Cynefin"/>.</summary>
 /// <remarks>The five domains are always drawn, and always in the same places.</remarks>
+/// <example><code>
+/// var problems = MermaidDiagram.Cynefin()
+///     .Items(CynefinDomainKind.Clear, "Disk is full")
+///     .Items(CynefinDomainKind.Complex, "Slow now and then");
+/// Console.WriteLine(problems.ToMermaid());
+/// </code></example>
 public sealed class CynefinBuilder : MermaidBuilder {
     private const int Domains = 5;
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);

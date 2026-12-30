@@ -4,6 +4,13 @@ namespace Diagramma.Mermaid;
 
 /// <summary>Builds an entity relationship diagram: entities with their fields, and how they relate. Start with <see cref="MermaidDiagram.EntityDiagram"/>.</summary>
 /// <remarks>Entities are known by their name. A relationship may come before the entities it names.</remarks>
+/// <example><code>
+/// var tables = MermaidDiagram.EntityDiagram()
+///     .Entity("Customer", customer =&gt; customer.PrimaryKey("id", "int"))
+///     .Entity("Order")
+///     .OneToMany("Customer", "Order", "places");
+/// Console.WriteLine(tables.ToMermaid());
+/// </code></example>
 public sealed partial class EntityDiagramBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "}\n", namesAreIds: false);
 

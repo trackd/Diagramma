@@ -10,6 +10,13 @@ namespace Diagramma.Mermaid;
 /// <c>.Component("Kettle", visibility: 0.43, evolution: 0.35)</c>.
 /// <para>Components and anchors are known by their name, which is also what they show. A link may come before what it names.</para>
 /// </remarks>
+/// <example><code>
+/// var tea = MermaidDiagram.Wardley()
+///     .Anchor("Guest", visibility: 0.95, evolution: 0.63)
+///     .Component("Tea", visibility: 0.79, evolution: 0.61)
+///     .Depends("Guest", "Tea");
+/// Console.WriteLine(tea.ToMermaid());
+/// </code></example>
 public sealed class WardleyBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "}\n", namesAreIds: false);
     private List<WardleyPipelineBuilder?>? _pipelines;

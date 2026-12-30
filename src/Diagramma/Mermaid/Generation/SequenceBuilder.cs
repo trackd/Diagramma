@@ -8,6 +8,13 @@ namespace Diagramma.Mermaid;
 /// Participants are known by their name and stand from left to right in the order they are added. Messages and notes stand in
 /// the order of the calls, so a step added inside the lambda of a block stands in that block, whichever variable it is added with.
 /// </remarks>
+/// <example><code>
+/// var login = MermaidDiagram.Sequence()
+///     .Participants("Browser", "Server")
+///     .Call("Browser", "Server", "log in")
+///     .Reply("Server", "Browser", "welcome");
+/// Console.WriteLine(login.ToMermaid());
+/// </code></example>
 public partial class SequenceBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "end\n");
     private readonly SequenceBuilder? _diagram;

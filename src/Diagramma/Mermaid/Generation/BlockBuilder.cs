@@ -8,6 +8,13 @@ namespace Diagramma.Mermaid;
 /// The grid is filled row by row in the order of the calls. A block, a block arrow and a group each take one column, or as many
 /// as their span says. All of them are known by their name, and an edge may come before what it connects.
 /// </remarks>
+/// <example><code>
+/// var rack = MermaidDiagram.Block(columns: 2)
+///     .Block("Router", span: 2)
+///     .Blocks("Web 1", "Web 2")
+///     .Edge("Router", "Web 1");
+/// Console.WriteLine(rack.ToMermaid());
+/// </code></example>
 public sealed class BlockBuilder : MermaidBuilder {
     private const int MaxSpan = 1000, MaxSpace = 100_000; // what Mermaid cuts off
     private static readonly SourceSyntax s_syntax = new(foot: "end\n", words: ["block", "columns", "space"]);

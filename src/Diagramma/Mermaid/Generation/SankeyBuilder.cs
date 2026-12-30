@@ -8,6 +8,12 @@ namespace Diagramma.Mermaid;
 /// There is no call for a node: naming one in a flow adds it, and the same name is the same node. A misspelled name is so a node of
 /// its own, which the drawing shows.
 /// </remarks>
+/// <example><code>
+/// var energy = MermaidDiagram.Sankey()
+///     .Flow("Sun", "House", 6)
+///     .Flow("Grid", "House", 9);
+/// Console.WriteLine(energy.ToMermaid());
+/// </code></example>
 public sealed class SankeyBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
 

@@ -169,6 +169,15 @@ internal sealed record ChartAnnotation(double X, double Y, string Text, int? Col
 /// <see cref="Arrange(ChartOptions?)"/> it to update it, point at it or draw it again.
 /// </summary>
 /// <remarks>One thread at a time may change or draw a chart. A <see cref="TimeSeries"/> in it can get samples from any thread.</remarks>
+/// <example><code>
+/// var chart = new ChartModel { Title = "Response time" };
+/// chart.XAxis.Categories = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+/// chart.YAxis.Unit = "ms";
+/// chart.Add(ChartKind.Area, "median", [48, 52, 50, 61, 55]);
+/// chart.Add(ChartKind.Line, "slowest 5 %", [120, 135, 128, 160, 142]);
+///
+/// File.WriteAllText("response.svg", chart.ToSvg(DiagramTheme.Default));
+/// </code></example>
 public sealed class ChartModel {
     /// <summary>Creates a chart without series.</summary>
     public ChartModel() {
@@ -179,6 +188,10 @@ public sealed class ChartModel {
     /// <param name="values">The values, as many as there are labels, from 0 up.</param>
     /// <param name="title">The heading, or null for none.</param>
     /// <exception cref="ArgumentException">There are not as many labels as values, or a value is negative or not a number.</exception>
+    /// <example><code>
+    /// ChartModel orders = ChartModel.Pie(["Paid", "Open", "Late"], [42, 8, 3], "Orders");
+    /// File.WriteAllBytes("orders.png", orders.ToPng(width: 600));
+    /// </code></example>
     public static ChartModel Pie(string[] labels, double[] values, string? title = null) {
         ArgumentNullException.ThrowIfNull(labels);
         ArgumentNullException.ThrowIfNull(values);
@@ -278,6 +291,17 @@ public sealed class ChartModel {
     /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/remarks"/>
     /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/returns"/>
     /// <inheritdoc cref="Add(ChartKind, string?, double[])" path="/exception"/>
+    /// <example><code>
+    /// DateTimeOffset[] days = [new(2026, 3, 1, 0, 0, 0, TimeSpan.Zero), new(2026, 3, 8, 0, 0, 0, TimeSpan.Zero), new(2026, 3, 29, 0, 0, 0, TimeSpan.Zero)];
+    ///
+    /// var visits = new ChartModel { Title = "Visits" };
+    /// visits.Add(ChartKind.Line, "site", days, [1200, 1350, 2100]);
+    /// visits.YAxis.Minimum = 0;
+    /// visits.YAxis.Format = "N0";
+    ///
+    /// var options = new ChartOptions { Width = 640, Height = 320, Theme = DiagramTheme.Dark, Culture = CultureInfo.GetCultureInfo("sv-SE") };
+    /// File.WriteAllText("visits.svg", visits.ToSvg(options: options));
+    /// </code></example>
     public ChartSeries Add(ChartKind kind, string? name, DateTimeOffset[] times, double[] values) {
         ArgumentNullException.ThrowIfNull(times);
         return Add(Engine(kind, nameof(kind)), name, null, times, values);
@@ -364,6 +388,18 @@ public sealed class ChartModel {
     /// <returns>The laid out chart.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size in the options is not from 1 to 16384.</exception>
     /// <exception cref="InvalidOperationException">The settings of the chart do not fit each other or the data; the message says how.</exception>
+    /// <example><code>
+    /// var chart = new ChartModel();
+    /// chart.XAxis.Categories = ["Mon", "Tue"];
+    /// chart.Add(ChartKind.Bars, "orders", [12, 30]);
+    /// ChartView view = chart.Arrange(new ChartOptions { Width = 400, Height = 300 });
+    ///
+    /// if (view.HitTest(new Vector2(300, 200)) is { } hit) {
+    ///     Console.WriteLine($"Series {hit.Series}, value {hit.Index}: {hit.Y}");
+    ///     Console.WriteLine(view.Describe(hit));
+    ///     view.Mark(hit);
+    /// }
+    /// </code></example>
     public ChartView Arrange(ChartOptions? options = null) => Arrange(ChartSettings.From(options));
 
     internal ChartView Arrange(in ChartSettings settings) {
@@ -379,6 +415,11 @@ public sealed class ChartModel {
     /// <returns>The SVG document.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size is not from 1 to 16384.</exception>
     /// <exception cref="InvalidOperationException">The settings of the chart do not fit each other or the data; the message says how.</exception>
+    /// <example><code>
+    /// var chart = new ChartModel { Title = "Orders" };
+    /// chart.Add(ChartKind.Bars, null, [31, 42, 55]);
+    /// File.WriteAllText("orders.svg", chart.ToSvg(DiagramTheme.Dark, width: 480, height: 240));
+    /// </code></example>
     public string ToSvg(DiagramTheme? theme = null, int? width = null, int? height = null, ChartOptions? options = null) =>
         new ImageRenderer().RenderSvg(Arrange(ChartSettings.From(options, theme, width, height)).Scene);
 
@@ -386,6 +427,11 @@ public sealed class ChartModel {
     /// <inheritdoc cref="ToSvg" path="/param"/>
     /// <returns>The bytes of the PNG file.</returns>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
+    /// <example><code>
+    /// var chart = new ChartModel { Title = "Time to answer, ms" };
+    /// chart.Add(ChartKind.Histogram, null, [48, 52, 50, 61, 55, 49, 51, 120]);
+    /// File.WriteAllBytes("times.png", chart.ToPng(width: 800));
+    /// </code></example>
     public byte[] ToPng(DiagramTheme? theme = null, int? width = null, int? height = null, ChartOptions? options = null) =>
         new ImageRenderer().RenderPng(Arrange(ChartSettings.From(options, theme, width, height)).Scene);
 
@@ -397,6 +443,11 @@ public sealed class ChartModel {
     /// <param name="options">Everything else about the drawing; the defaults when null.</param>
     /// <returns>The text to write to the terminal as it is.</returns>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
+    /// <example><code>
+    /// var chart = new ChartModel();
+    /// chart.Add(ChartKind.Line, "load", [0.2, 0.4, 0.9, 0.5]);
+    /// Console.Write(chart.ToTerminal(protocol: ImageProtocol.ITerm2));
+    /// </code></example>
     public string ToTerminal(DiagramTheme? theme = null, int? width = null, int? height = null, ImageProtocol protocol = ImageProtocol.Sixel, ChartOptions? options = null) =>
         new ImageRenderer().RenderTerminal(Arrange(ChartSettings.From(options, theme, width, height)).Scene, new ImageOptions { Protocol = protocol });
 }

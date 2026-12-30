@@ -11,6 +11,13 @@ namespace Diagramma.Mermaid;
 /// writes it. A breached limit is the primary error even when other errors come first. A source over the length limit has
 /// no frame: its message is the diagnostic's.
 /// </remarks>
+/// <example><code>
+/// try {
+///     MermaidDiagram.ArrangeText("flowchart LR\nA[Start --&gt; B");
+/// } catch (MermaidException error) {
+///     Console.WriteLine($"Line {error.Line}, column {error.Column}: {error.ShortMessage}");
+/// }
+/// </code></example>
 public sealed class MermaidException : Exception {
     /// <summary>A failure with the code <c>INTERNAL</c> and no position.</summary>
     public MermaidException() : this("Diagramma cannot draw this diagram.") { }

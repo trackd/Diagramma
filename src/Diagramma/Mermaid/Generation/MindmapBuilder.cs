@@ -8,6 +8,12 @@ namespace Diagramma.Mermaid;
 /// Nothing refers to a topic, so every call adds one, also when there is one with the same text. To go on with a topic later, keep
 /// the builder that <see cref="InTopic"/> returns.
 /// </remarks>
+/// <example><code>
+/// var map = MermaidDiagram.Mindmap("Product")
+///     .Topic("Shop", shop =&gt; shop.Topics("Search", "Cart"))
+///     .Topic("Stock");
+/// Console.WriteLine(map.ToMermaid());
+/// </code></example>
 public sealed class MindmapBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false, depth: 1, indentNests: true);
     private static readonly SearchValues<char> s_iconLetters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -_:");

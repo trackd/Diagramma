@@ -19,6 +19,11 @@ public static class DiagramResultExtensions {
     /// <param name="scale">How many times larger a PNG is: above 0 and at most 8, where 2 is right for a screen of high resolution. An SVG is sharp at every size.</param>
     /// <param name="layout">Every other setting; the defaults when null.</param>
     /// <returns>The result, for the endpoint to return.</returns>
+    /// <example><code>
+    /// WebApplication app = WebApplication.Create(args);
+    /// app.MapGet("/diagram", (string source) =&gt; Results.Extensions.Diagram(source));
+    /// app.Run();
+    /// </code></example>
     public static DiagramHttpResult Diagram(this IResultExtensions results, string source, DiagramFormat? format = null, DiagramTheme? theme = null,
         float? width = null, float scale = 1, PixelLayoutOptions? layout = null) {
         ArgumentNullException.ThrowIfNull(results);
@@ -38,6 +43,12 @@ public static class DiagramResultExtensions {
     /// <param name="scale">How many times larger a PNG is: above 0 and at most 8, where 2 is right for a screen of high resolution. An SVG is sharp at every size.</param>
     /// <param name="layout">Every other setting; the defaults when null.</param>
     /// <returns>The result, for the endpoint to return.</returns>
+    /// <example><code>
+    /// app.MapGet("/tickets.png", () =&gt; {
+    ///     PieChartBuilder tickets = MermaidDiagram.PieChart().Title("Tickets").Slice("Open", 2).Slice("Done", 5);
+    ///     return Results.Extensions.Diagram(tickets, DiagramFormat.Png);
+    /// });
+    /// </code></example>
     public static DiagramHttpResult Diagram(this IResultExtensions results, MermaidBuilder diagram, DiagramFormat? format = null, DiagramTheme? theme = null,
         float? width = null, float scale = 1, PixelLayoutOptions? layout = null) {
         ArgumentNullException.ThrowIfNull(results);

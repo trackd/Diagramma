@@ -8,6 +8,13 @@ namespace Diagramma.Mermaid;
 /// Everything is known by its name, and an edge may come before what it names. A step stands in the flow that it is added with,
 /// whatever names it elsewhere.
 /// </remarks>
+/// <example><code>
+/// var agent = MermaidDiagram.Agentflow()
+///     .Input("Question")
+///     .Tool("Search")
+///     .Path("Question", "Search", "Answer");
+/// Console.WriteLine(agent.ToMermaid());
+/// </code></example>
 public sealed class AgentflowBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "end\n", words: ["agentflow", "flow", "global", "connector", "connectors"]);
     private static readonly SearchValues<char> s_letters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");

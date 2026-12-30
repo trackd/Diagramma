@@ -13,6 +13,12 @@ namespace Diagramma.Mermaid;
 /// edges and outputs, is about the whole flowchart, whichever builder it is called on.
 /// </para>
 /// </remarks>
+/// <example><code>
+/// var steps = MermaidDiagram.Flowchart()
+///     .Path("Cart", "Pay", "Ship")
+///     .Edge("Pay", "Cart", "declined");
+/// Console.WriteLine(steps.ToMermaid());
+/// </code></example>
 public sealed class FlowchartBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(foot: "end\n", words: ["cssClass"]);
     private readonly FlowchartBuilder _flowchart;

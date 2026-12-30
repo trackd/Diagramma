@@ -501,6 +501,14 @@ public readonly record struct DiagnosticRelatedInformation {
 }
 
 /// <summary>An error or a warning about a Mermaid source: what is wrong, how bad it is, and where it stands.</summary>
+/// <example><code>
+/// string source = "flowchart LR\nCart[Cart --&gt; Pay";
+/// using var context = new MermaidParserContext();
+/// foreach (Diagnostic mistake in context.Parse(source).Diagnostics) {
+///     string where = source.Substring(mistake.Span.Start, mistake.Span.Length);
+///     Console.WriteLine($"{mistake.Severity} {mistake.Code} at \"{where}\": {mistake.Message}");
+/// }
+/// </code></example>
 public readonly record struct Diagnostic {
     internal Diagnostic(DiagnosticSeverity severity, SourceSpan span, DiagnosticCode code) => (Severity, Span, Code) = (severity, span, code);
 

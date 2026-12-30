@@ -7,6 +7,12 @@ namespace Diagramma.Mermaid;
 /// The names that Mermaid sources are written with, for an editor to offer: the same ones that the parsers read and that
 /// <see cref="MermaidDiagram.GetFixes"/> corrects to.
 /// </summary>
+/// <example><code>
+/// foreach (string shape in MermaidNames.GetValues(DiagramType.Flowchart, "shape"))
+///     Console.WriteLine(shape);
+/// foreach (MermaidSetting setting in MermaidNames.GetSettings(DiagramType.PieChart))
+///     Console.WriteLine(setting.Key);
+/// </code></example>
 public static class MermaidNames {
     private static class Built {
         internal static readonly IReadOnlyList<string> Headers = Array.AsReadOnly(AllHeaders()), Icons = Array.AsReadOnly(Parsing.Icons.Names);

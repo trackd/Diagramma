@@ -4,6 +4,12 @@ namespace Diagramma.Mermaid;
 
 /// <summary>Builds a Venn diagram: sets as circles, and what they have in common. Start with <see cref="MermaidDiagram.Venn"/>.</summary>
 /// <remarks>Sets are known by their name, and a union names sets that were added before it.</remarks>
+/// <example><code>
+/// var skills = MermaidDiagram.Venn()
+///     .Sets("Design", "Code")
+///     .Union(["Design", "Code"], "Prototypes");
+/// Console.WriteLine(skills.ToMermaid());
+/// </code></example>
 public sealed class VennBuilder : MermaidBuilder {
     private const int MaxSets = 64;
     private static readonly SourceSyntax s_syntax = new(indentNests: true, words: ["venn", "set", "union", "text"]);

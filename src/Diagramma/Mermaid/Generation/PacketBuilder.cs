@@ -2,6 +2,13 @@ namespace Diagramma.Mermaid;
 
 /// <summary>Builds a packet diagram: the fields of a message, each as wide as its bits. Start with <see cref="MermaidDiagram.Packet"/>.</summary>
 /// <remarks>The fields follow each other in the order of the calls, 32 bits in a row. Their numbers are counted, so only a width is given.</remarks>
+/// <example><code>
+/// var header = MermaidDiagram.Packet()
+///     .Field("Version", 4)
+///     .Field("Kind", 4)
+///     .Field("Length", 24);
+/// Console.WriteLine(header.ToMermaid());
+/// </code></example>
 public sealed class PacketBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
 

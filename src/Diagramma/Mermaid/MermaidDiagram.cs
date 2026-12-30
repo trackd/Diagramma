@@ -8,6 +8,11 @@ using Diagramma.Mermaid.Diagrams.Mindmap;
 namespace Diagramma.Mermaid;
 
 /// <summary>Draws Mermaid text as SVG, PNG or terminal output, and starts the diagrams that you build in code.</summary>
+/// <example><code>
+/// string source = "flowchart LR\nCart --&gt; Pay --&gt; Ship";
+/// File.WriteAllText("order.svg", MermaidDiagram.ToSvg(source));
+/// Console.WriteLine(MermaidDiagram.ToText(source));
+/// </code></example>
 public static class MermaidDiagram {
     /// <summary>Starts a flowchart.</summary>
     /// <param name="direction">The direction the edges flow in.</param>
@@ -228,6 +233,11 @@ public static class MermaidDiagram {
     /// <param name="source">The Mermaid source.</param>
     /// <param name="layout">The width to fit into and the rest of the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <example><code>
+    /// TextScene scene = MermaidDiagram.ArrangeText("flowchart LR\nA --&gt; B", new TextLayoutOptions { Width = 100 });
+    /// Console.WriteLine(scene.ToText(CellCharset.Unicode));
+    /// Console.WriteLine(scene.ToText(CellCharset.Ascii));
+    /// </code></example>
     public static TextScene ArrangeText(string source, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
@@ -257,6 +267,10 @@ public static class MermaidDiagram {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <returns>Whether the source can be drawn as text.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The width is less than 8.</exception>
+    /// <example><code>
+    /// if (MermaidDiagram.TryArrangeText("flowchart LR\nA --&gt; B", out TextScene? scene, new TextLayoutOptions { Width = 60 }))
+    ///     Console.WriteLine(scene!.ToText(CellCharset.Ascii));
+    /// </code></example>
     public static bool TryArrangeText(string source, [NotNullWhen(true)] out TextScene? scene, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
@@ -286,6 +300,13 @@ public static class MermaidDiagram {
     /// not read a long source checks its length first, or calls <see cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)"/>.
     /// </param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <example><code>
+    /// using var context = new MermaidParserContext();
+    /// MermaidDocument document = context.Parse("sequenceDiagram\nBrowser-&gt;&gt;Server: log in");
+    /// TextScene scene = MermaidDiagram.ArrangeText(document);
+    /// Console.WriteLine($"{scene.Width} columns, {scene.Height} rows");
+    /// Console.WriteLine(scene.ToText());
+    /// </code></example>
     public static TextScene ArrangeText(MermaidDocument document, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(document);
         // Until it ends, the document shows what this drawing found, and not what one on another thread did.
@@ -308,6 +329,12 @@ public static class MermaidDiagram {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <returns>Whether the document can be drawn as text.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The width is less than 8.</exception>
+    /// <example><code>
+    /// using var context = new MermaidParserContext();
+    /// MermaidDocument document = context.Parse("flowchart LR\nCart[Cart --&gt; Pay");
+    /// if (!MermaidDiagram.TryArrangeText(document, out TextScene? scene))
+    ///     Console.WriteLine(document.Diagnostics[0].Message);
+    /// </code></example>
     public static bool TryArrangeText(MermaidDocument document, [NotNullWhen(true)] out TextScene? scene, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(document);
@@ -329,6 +356,12 @@ public static class MermaidDiagram {
     /// <param name="document">What a <see cref="MermaidParserContext"/> has read.</param>
     /// <param name="layout">The layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <example><code>
+    /// using var context = new MermaidParserContext();
+    /// MermaidDocument document = context.Parse("stateDiagram-v2\n[*] --&gt; Open\nOpen --&gt; Paid");
+    /// PixelScene scene = MermaidDiagram.Arrange(document);
+    /// File.WriteAllText("states.svg", new ImageRenderer().RenderSvg(scene));
+    /// </code></example>
     public static PixelScene Arrange(MermaidDocument document, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(document);
         bool started = document.StartDraw();
@@ -350,6 +383,18 @@ public static class MermaidDiagram {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <returns>Whether the document can be drawn.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A setting of the layout is out of its range.</exception>
+    /// <example><code>
+    /// using var context = new MermaidParserContext();
+    /// MermaidDocument document = context.Parse("flowchart LR\nA --&gt; B --&gt; C");
+    ///
+    /// bool hasText = MermaidDiagram.TryArrangeText(document, out TextScene? text, new TextLayoutOptions { Width = 60 });
+    /// bool hasPicture = MermaidDiagram.TryArrange(document, out PixelScene? picture, new PixelLayoutOptions { MaxNodes = 2 });
+    ///
+    /// Console.WriteLine(hasText ? "Text" : "No text");
+    /// Console.WriteLine(hasPicture ? "Picture" : "No picture");
+    /// foreach (Diagnostic message in document.Diagnostics)
+    ///     Console.WriteLine($"{message.Severity} {message.Code}: {message.Message}");
+    /// </code></example>
     public static bool TryArrange(MermaidDocument document, [NotNullWhen(true)] out PixelScene? scene, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(document);
@@ -367,6 +412,11 @@ public static class MermaidDiagram {
     /// <param name="source">The Mermaid source.</param>
     /// <param name="layout">The layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <example><code>
+    /// var layout = new PixelLayoutOptions { Theme = DiagramTheme.Dark };
+    /// PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --&gt; B", layout);
+    /// File.WriteAllText("dark.svg", new ImageRenderer().RenderSvg(scene));
+    /// </code></example>
     public static PixelScene Arrange(string source, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         return ArrangeWith(source, layout);
@@ -392,6 +442,13 @@ public static class MermaidDiagram {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <returns>Whether the source can be drawn.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A setting of the layout is out of its range.</exception>
+    /// <example><code>
+    /// string source = "flowchart LR\nCart --&gt; Pay";
+    /// if (MermaidDiagram.TryArrange(source, out PixelScene? scene))
+    ///     File.WriteAllBytes("order.png", new ImageRenderer().RenderPng(scene));
+    /// else
+    ///     Console.WriteLine("This text cannot be drawn.");
+    /// </code></example>
     public static bool TryArrange(string source, [NotNullWhen(true)] out PixelScene? scene, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
@@ -411,6 +468,10 @@ public static class MermaidDiagram {
     /// <returns>The SVG document, from <c>&lt;svg&gt;</c> to <c>&lt;/svg&gt;</c>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The width, or a setting of the layout, is out of its range.</exception>
     /// <exception cref="MermaidException">The source has an error, breaks a limit, or cannot be drawn.</exception>
+    /// <example><code>
+    /// string svg = MermaidDiagram.ToSvg("sequenceDiagram\nBrowser-&gt;&gt;Server: log in", DiagramTheme.Dark, width: 600);
+    /// File.WriteAllText("login.svg", svg);
+    /// </code></example>
     public static string ToSvg(string source, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout));
@@ -430,6 +491,11 @@ public static class MermaidDiagram {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="ArgumentOutOfRangeException">The width, or a setting of the layout, is out of its range.</exception>
     /// <exception cref="MermaidException">The source has an error, breaks a limit, or cannot be drawn; or the SVG is longer than the profile allows, and the output then holds a part of it.</exception>
+    /// <example><code>
+    /// var output = new ArrayBufferWriter&lt;byte&gt;();
+    /// MermaidDiagram.WriteSvg("flowchart LR\nA --&gt; B", output);
+    /// Console.WriteLine(output.WrittenCount &gt; 0);
+    /// </code></example>
     public static void WriteSvg(string source, IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(output);
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
@@ -447,6 +513,10 @@ public static class MermaidDiagram {
     /// <returns>The bytes of the PNG file.</returns>
     /// <exception cref="MermaidException">The source has an error, breaks a limit, or cannot be drawn.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scale is not above 0 and at most 8, or the width or a setting of the layout is out of its range.</exception>
+    /// <example><code>
+    /// byte[] png = MermaidDiagram.ToPng("flowchart LR\nA --&gt; B", scale: 2);
+    /// File.WriteAllBytes("diagram.png", png);
+    /// </code></example>
     public static byte[] ToPng(string source, DiagramTheme? theme = null, float? width = null, float scale = 1, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         var options = new ImageOptions { Raster = RasterOptions.At(scale), Security = layout?.Security };
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
@@ -464,6 +534,11 @@ public static class MermaidDiagram {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">The source has an error, breaks a limit, or cannot be drawn.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scale is not above 0 and at most 8, or the width or a setting of the layout is out of its range.</exception>
+    /// <example><code>
+    /// var output = new ArrayBufferWriter&lt;byte&gt;();
+    /// MermaidDiagram.WritePng("pie\n\"Paid\" : 42\n\"Open\" : 8", output, scale: 2);
+    /// File.WriteAllBytes("orders.png", output.WrittenSpan.ToArray());
+    /// </code></example>
     public static void WritePng(string source, IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, float scale = 1, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(output);
         var options = new ImageOptions { Raster = RasterOptions.At(scale), Security = layout?.Security };
@@ -481,6 +556,9 @@ public static class MermaidDiagram {
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <returns>The text to write to the terminal as it is.</returns>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
+    /// <example><code>
+    /// Console.Write(MermaidDiagram.ToTerminal("flowchart LR\nCart --&gt; Paid", protocol: ImageProtocol.Kitty));
+    /// </code></example>
     public static string ToTerminal(string source, DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true });
@@ -498,6 +576,10 @@ public static class MermaidDiagram {
     /// <returns>The drawing, its rows separated by <c>\n</c>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The width is less than 8.</exception>
     /// <inheritdoc cref="ArrangeText(string, TextLayoutOptions?, CancellationToken)" path="/exception"/>
+    /// <example><code>
+    /// string text = MermaidDiagram.ToText("flowchart LR\nCart --&gt; Pay", width: 60, CellCharset.Ascii);
+    /// Console.WriteLine(text);
+    /// </code></example>
     public static string ToText(string source, int? width = null, CellCharset? charset = null, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(source);
@@ -514,6 +596,23 @@ public static class MermaidDiagram {
     /// <returns>The changes, which can be listed and drawn.</returns>
     /// <exception cref="MermaidException">One of the sources has an error or breaks a limit; the message has the line it is about.</exception>
     /// <exception cref="ArgumentException">The sources are of two types.</exception>
+    /// <example><code>
+    /// string before = """
+    ///     flowchart LR
+    ///     cart[Cart] --&gt; pay[Pay]
+    ///     pay --&gt; post[Send by post]
+    ///     """;
+    /// string after = """
+    ///     flowchart LR
+    ///     cart[Cart] --&gt; pay[Pay by card]
+    ///     pay --&gt; mail[Send a mail]
+    ///     """;
+    ///
+    /// DiagramComparison changes = MermaidDiagram.Compare(before, after);
+    /// File.WriteAllText("changes.svg", changes.ToSvg());
+    /// foreach (DiagramChange change in changes.Changes)
+    ///     Console.WriteLine($"{change.Kind} {change.Part} {change.Name}");
+    /// </code></example>
     public static DiagramComparison Compare(string before, string after, SecurityProfile? security = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         return DiagramComparison.Of(before, after, security);
@@ -529,6 +628,15 @@ public static class MermaidDiagram {
     /// <see cref="Arrange(MermaidDocument, PixelLayoutOptions?, CancellationToken)"/>.
     /// </param>
     /// <returns>The corrections; empty when there are none.</returns>
+    /// <example><code>
+    /// string source = "flowchart LR\nsubgraph Shop\nCart --&gt; Pay";
+    /// using var context = new MermaidParserContext();
+    /// MermaidDocument document = context.Parse(source);
+    /// foreach (DiagnosticFix fix in MermaidDiagram.GetFixes(document)) {
+    ///     Console.WriteLine($"{fix.Diagnostic.Message} {fix.Title}");
+    ///     Console.WriteLine(fix.Apply(source));
+    /// }
+    /// </code></example>
     public static IReadOnlyList<DiagnosticFix> GetFixes(MermaidDocument document) {
         ArgumentNullException.ThrowIfNull(document);
         return FixFinder.Find(document);
@@ -542,5 +650,12 @@ public static class MermaidDiagram {
     /// <param name="picture">All bytes of the file. An SVG is read as UTF-8.</param>
     /// <param name="source">The Mermaid source.</param>
     /// <returns>Whether the file holds a source.</returns>
+    /// <example><code>
+    /// string source = "flowchart LR\nA[Read me] --&gt; B";
+    /// byte[] png = MermaidDiagram.ToPng(source);
+    ///
+    /// if (MermaidDiagram.TryReadSource(png, out string? found))
+    ///     Console.WriteLine(found);
+    /// </code></example>
     public static bool TryReadSource(ReadOnlySpan<byte> picture, [NotNullWhen(true)] out string? source) => (source = PictureSource.Read(picture)) is not null;
 }

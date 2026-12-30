@@ -13,6 +13,17 @@ namespace Diagramma.Editor;
 /// No source and no edit makes it throw. It keeps the memory of the reader for the next call, so use one instance per thread at a time.
 /// A source longer than <see cref="SecurityProfile.Strict"/> allows is refused, as it is when it is drawn.
 /// </remarks>
+/// <example><code>
+/// string source = "flowchart LR\n%% Ask first\ncart[Cart] --&gt; paid{Paid?}";
+///
+/// using var editor = new DiagramEditor();
+/// EditResult renamed = editor.Apply(source, DiagramEdit.Rename("cart", "Basket"));
+/// EditResult added = editor.Apply(renamed.Source, DiagramEdit.Add("Ship it", from: "paid"));
+/// Console.WriteLine(added.Source);
+///
+/// EditResult wrong = editor.Apply(source, DiagramEdit.Delete("nobody"));
+/// Console.WriteLine($"{wrong.IsApplied}: {wrong.Error}");
+/// </code></example>
 public sealed class DiagramEditor : IDisposable {
     private readonly MermaidParserContext _reader = new();
 
@@ -22,6 +33,15 @@ public sealed class DiagramEditor : IDisposable {
     /// <summary>Reads a source and lists its elements, groups and links, with their places in the text. One that cannot be read, or is too long, gives an empty model.</summary>
     /// <param name="source">The Mermaid source.</param>
     /// <returns>What is in the source.</returns>
+    /// <example><code>
+    /// using var editor = new DiagramEditor();
+    /// DiagramModel model = editor.Read("flowchart LR\ncart[Cart] --&gt;|check out| paid{Paid?}");
+    ///
+    /// foreach (DiagramElement element in model.Elements)
+    ///     Console.WriteLine($"{element.Id}: {element.Label}, a {element.Kind}, at {element.Span.Start}");
+    /// foreach (DiagramLink link in model.Links)
+    ///     Console.WriteLine($"{link.From} to {link.To}: {link.Label}");
+    /// </code></example>
     public DiagramModel Read(string source) {
         ArgumentNullException.ThrowIfNull(source);
         try {
@@ -37,6 +57,12 @@ public sealed class DiagramEditor : IDisposable {
     /// <param name="source">The Mermaid source.</param>
     /// <param name="edit">The change.</param>
     /// <returns>The new source, or why the change was refused.</returns>
+    /// <example><code>
+    /// string source = "flowchart LR\ncart[Cart] --&gt; pay[Pay]";
+    /// using var editor = new DiagramEditor();
+    /// EditResult result = editor.Apply(source, DiagramEdit.Rename("pay", "Pay by card"));
+    /// Console.WriteLine(result.IsApplied ? result.Source : result.Error);
+    /// </code></example>
     public EditResult Apply(string source, DiagramEdit edit) {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(edit);
@@ -63,6 +89,12 @@ public sealed class DiagramEditor : IDisposable {
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
     /// <returns>The corrections; empty when there are none.</returns>
+    /// <example><code>
+    /// string source = "flowchart LR\nsubgraph Shop\nCart --&gt; Pay";
+    /// using var editor = new DiagramEditor();
+    /// if (editor.GetFixes(source) is [var fix, ..])
+    ///     Console.WriteLine(fix.Apply(source));
+    /// </code></example>
     public IReadOnlyList<DiagnosticFix> GetFixes(string source) {
         ArgumentNullException.ThrowIfNull(source);
         try {
@@ -84,6 +116,12 @@ public sealed class DiagramEditor : IDisposable {
     /// <param name="source">The Mermaid source as it is, with the word that is being typed.</param>
     /// <param name="position">The place of the caret.</param>
     /// <returns>The offers, and the part of the text that one of them replaces.</returns>
+    /// <example><code>
+    /// string source = "flowchart LR\nsub";
+    /// using var editor = new DiagramEditor();
+    /// foreach (Completion offer in editor.Complete(source, source.Length).Items)
+    ///     Console.WriteLine($"{offer.Text}, a {offer.Kind}");
+    /// </code></example>
     public CompletionList Complete(string source, int position) {
         ArgumentNullException.ThrowIfNull(source);
         try {
@@ -139,6 +177,11 @@ public sealed class DiagramEditor : IDisposable {
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
     /// <returns>The program.</returns>
+    /// <example><code>
+    /// using var editor = new DiagramEditor();
+    /// CSharpProgram program = editor.WriteCSharp("pie\n\"Paid\" : 42\n\"Open\" : 8");
+    /// Console.WriteLine(program.Code);
+    /// </code></example>
     public CSharpProgram WriteCSharp(string source) {
         ArgumentNullException.ThrowIfNull(source);
         var code = new CSharpCode();
@@ -214,6 +257,12 @@ public sealed class DiagramEditor : IDisposable {
     /// <param name="source">The Mermaid source.</param>
     /// <param name="settings">Each setting's name, with dots for nested ones (<c>flowchart.curve</c>), and its value.</param>
     /// <returns>The new source; <see cref="EditResult.LeftOut"/> has the settings that Mermaid does not take from a diagram's text.</returns>
+    /// <example><code>
+    /// using var editor = new DiagramEditor();
+    /// var settings = new Dictionary&lt;string, string&gt; { ["theme"] = "dark", ["flowchart.curve"] = "linear" };
+    /// EditResult result = editor.AddSettings("flowchart LR\nCart --&gt; Pay", settings);
+    /// Console.WriteLine(result.Source);
+    /// </code></example>
     public EditResult AddSettings(string source, IEnumerable<KeyValuePair<string, string>> settings) {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(settings);

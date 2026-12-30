@@ -13,6 +13,18 @@ namespace Diagramma.Blazor;
 /// The SVG stands in a <c>&lt;div&gt;</c>, which has the attributes that are no parameter here. It shrinks when that is narrower than the drawing, unless
 /// the diagram sets <c>useMaxWidth</c> to <c>false</c>. It is drawn again only when something in it has changed.
 /// </remarks>
+/// <example><code>
+/// @using Diagramma.Blazor
+///
+/// &lt;Diagram Source="@text" /&gt;
+///
+/// @code {
+///     private string text = """
+///         flowchart LR
+///         Cart --&gt; Order --&gt; Invoice
+///         """;
+/// }
+/// </code></example>
 public sealed class Diagram : ComponentBase {
     // A page can have components of the server and of WebAssembly, and each counts from 1.
     private static readonly uint s_process = (uint)Random.Shared.NextInt64(uint.MaxValue);

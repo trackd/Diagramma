@@ -8,6 +8,11 @@ namespace Diagramma.Mermaid.Syntax;
 /// <see cref="MermaidDiagram"/> draws it without reading the text again. It is valid until that context reads another text or is
 /// disposed, and so is every <see cref="SyntaxNode"/> of it.
 /// </summary>
+/// <example><code>
+/// using var context = new MermaidParserContext();
+/// MermaidDocument document = context.Parse("gantt\nWrite :2026-01-05, 5d");
+/// Console.WriteLine($"{document.Type}, {(document.HasErrors ? "with errors" : "without errors")}");
+/// </code></example>
 public sealed partial class MermaidDocument : IDisposable {
     private PooledBuffer<SyntaxRow> _rows;
     /// <summary>The sibling before each row, filled once a row far into its parent's children is unlinked. Read it through <see cref="Previous"/>.</summary>

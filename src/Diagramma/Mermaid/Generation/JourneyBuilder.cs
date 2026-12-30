@@ -7,6 +7,12 @@ namespace Diagramma.Mermaid;
 /// Each section has a builder of its own. Tasks that are added to the journey itself stand before all sections, because Mermaid has
 /// no end of a section.
 /// </remarks>
+/// <example><code>
+/// var day = MermaidDiagram.Journey()
+///     .Task("Make tea", 5, "Me")
+///     .Task("Go upstairs", 3, "Me", "Cat");
+/// Console.WriteLine(day.ToMermaid());
+/// </code></example>
 public sealed class JourneyBuilder : MermaidBuilder {
     private const double MaxScore = 5;
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false, ownFirst: true);

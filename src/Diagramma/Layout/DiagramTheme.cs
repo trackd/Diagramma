@@ -8,6 +8,14 @@ namespace Diagramma.Layout;
 /// (<see cref="RasterOptions.Foreground"/>) and fill nothing. Each of the built-in ones is a new object every time it is read. Color lists (<see cref="Pie"/>, <see cref="Scale"/> and the
 /// others) are copied into read-only lists when the theme is created, so a shared theme cannot be changed through them.
 /// </summary>
+/// <example><code>
+/// DiagramTheme shop = DiagramTheme.Default with {
+///     NodeFill = 0xFFF3E0,
+///     NodeStroke = 0xE65100,
+///     Line = 0x5D4037,
+/// };
+/// var layout = new PixelLayoutOptions { Theme = shop };
+/// </code></example>
 public sealed record DiagramTheme {
     private readonly IReadOnlyList<int> _pie = null!;
     private readonly IReadOnlyList<int> _git = null!;

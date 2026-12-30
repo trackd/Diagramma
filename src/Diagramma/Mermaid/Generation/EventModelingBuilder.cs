@@ -9,6 +9,13 @@ namespace Diagramma.Mermaid;
 /// most need no <c>from</c>. A name of two parts, such as <c>Cart.ItemAdded</c>, puts a step in a lane of its own for <c>Cart</c>.
 /// Mermaid draws only ASCII letters, digits and <c>_</c> in a name and has no labels, so any other name is an error.
 /// </remarks>
+/// <example><code>
+/// var borrow = MermaidDiagram.EventModeling()
+///     .Ui("BookPage")
+///     .Command("BorrowBook")
+///     .Event("BookBorrowed");
+/// Console.WriteLine(borrow.ToMermaid());
+/// </code></example>
 public sealed class EventModelingBuilder : MermaidBuilder {
     private const int MostSteps = 999; // a step's number has three digits
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);
