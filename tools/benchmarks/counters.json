@@ -69,8 +69,8 @@
    "linkKey": "data-part"
   },
   "sequence": {
-   "nodes": "[data-ast^=\"n:\"]",
-   "links": "[data-ast^=\"e:\"]",
+   "nodes": "[data-ast^=\"p:\"]",
+   "links": "[data-ast^=\"m:\"]",
    "nodeKey": "data-part",
    "linkKey": "data-part"
   }

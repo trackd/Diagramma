@@ -173,7 +173,10 @@ async function nativePerf(inputs) {
     for (const input of inputs) {
       const file = path.join(corpus, 'perf', input.name + '.mmd');
       const r = {input: input.name, type: input.type, size: input.size, engine: name, version: cli.version};
-      const one = exec([cli.exe, ...cli.one(file)], quick ? 2 : 7, 120);
+      // A program that hangs or fails is a row with its error; it must not end the run and lose every row after it.
+      let one;
+      try { one = exec([cli.exe, ...cli.one(file)], quick ? 2 : 7, 120); }
+      catch (error) { try { one = JSON.parse(error.stdout.trim().split('\n').at(-1)); } catch { one = {ok: false, error: String(error?.message ?? error).slice(0, 300)}; } }
       Object.assign(r, {ok: one.ok && one.stdoutLength > 0 && one.stdoutTail.includes('</svg>'), processWallMs: one.wallMs, processMedianMs: median(one.wallMs ?? [0]), peakWorkingSet: one.peakWorkingSet ? Math.max(...one.peakWorkingSet) : null, error: one.ok ? undefined : (one.error ?? one.stderr)});
       if (one.ok && name === 'mmdr') {
         const timed = spawnSync(cli.exe, ['-i', file, '--timing', '-o', path.join(tmp, 'mmdr.svg')], {encoding: 'utf8'});
