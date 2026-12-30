@@ -237,7 +237,7 @@ internal static class DrawCommand {
         };
         if (given[Config] is not { } file)
             return settings;
-        if (security is { HonourDiagramConfig: false })
+        if (security is { UseSourceConfig: false })
             throw new ToolException($"{Config} changes nothing with --security {given[Option.Security]}, which takes no settings.");
         string json = SourceFile.Read(file);
         using var editor = new Editor.DiagramEditor();

@@ -201,10 +201,10 @@ public sealed class SecurityProfileTests {
     }
 
     [Fact]
-    public void HonourDiagramConfig_False_DrawsWithTheHostsOptionsAlone() {
+    public void UseSourceConfig_False_DrawsWithTheHostsOptionsAlone() {
         const string configured = "---\nconfig:\n  theme: dark\n  flowchart:\n    nodeSpacing: 300\n---\nflowchart LR\nA --> B";
         const string plain = "---\ntitle: \n---\nflowchart LR\nA --> B";
-        var ignore = SecurityProfile.Standard with { HonourDiagramConfig = false };
+        var ignore = SecurityProfile.Standard with { UseSourceConfig = false };
         Assert.NotEqual(Svg(configured), Svg(plain));
         Assert.Equal(Svg("flowchart LR\nA --> B"), Svg(configured, ignore));
     }
@@ -300,13 +300,13 @@ public sealed class SecurityProfileTests {
         PixelScene cells = Arrange(Links, new PixelLayoutOptions { Mode = LayoutMode.Cells }).Scene!;
         Assert.NotNull(cells.Cells);
 
-        Assert.Throws<MermaidException>(() => renderer.RenderToString(pixels, low));
-        Assert.Throws<MermaidException>(() => renderer.RenderToString(cells, low));
-        Assert.Throws<MermaidException>(() => renderer.RenderToString(cells.Cells, low));
+        Assert.Throws<MermaidException>(() => renderer.RenderTerminal(pixels, low));
+        Assert.Throws<MermaidException>(() => renderer.RenderTerminal(cells, low));
+        Assert.Throws<MermaidException>(() => renderer.RenderTerminal(cells.Cells, low));
         Assert.Throws<MermaidException>(() => renderer.RenderPng(cells, low));
         Assert.Throws<MermaidException>(() => renderer.RenderPng(cells.Cells, low));
         Assert.False(renderer.TryRenderPng(cells, out _, low));
-        Assert.NotEmpty(renderer.RenderToString(cells, roomy));
+        Assert.NotEmpty(renderer.RenderTerminal(cells, roomy));
         Assert.NotEmpty(renderer.RenderPng(cells, roomy));
 
         var frames = new FrameRenderer();

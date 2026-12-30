@@ -53,7 +53,7 @@ foreach (string source in sources) {
     var raster = new RasterOptions { Background = 0x1e1e1e, Labels = RasterLabels.Bake };
     Add("png", renderer.RenderPng(scene, new ImageOptions { Compression = PngCompression.Stored, Raster = raster }));
     foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2])
-        Add(protocol.ToString().ToLowerInvariant(), Encoding.UTF8.GetBytes(renderer.RenderToString(scene, new ImageOptions { Protocol = protocol, Compression = PngCompression.Stored, Raster = raster })));
+        Add(protocol.ToString().ToLowerInvariant(), Encoding.UTF8.GetBytes(renderer.RenderTerminal(scene, new ImageOptions { Protocol = protocol, Compression = PngCompression.Stored, Raster = raster })));
     Add("svg", Encoding.UTF8.GetBytes(renderer.RenderSvg(scene)));
 }
 Console.WriteLine($"{drawn} drawn, {missing} missing, {Convert.ToHexString(hash.GetHashAndReset())[..24]}");

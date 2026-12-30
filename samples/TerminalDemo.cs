@@ -59,7 +59,7 @@ foreach ((string title, string source, int? background, int scale) in samples) {
         Console.WriteLine("  cannot draw this diagram");
         continue;
     }
-    Console.Write(renderer.RenderToString(scene, new ImageOptions {
+    Console.Write(renderer.RenderTerminal(scene, new ImageOptions {
         Protocol = protocol,
         Raster = new RasterOptions { Background = background, Matte = matte, Scale = scale, Labels = RasterLabels.Bake },
     }));

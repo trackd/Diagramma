@@ -865,7 +865,7 @@ public sealed partial class ThemeTests {
         var renderer = new ImageRenderer();
         string Draw(int? background, int foreground, bool indexed) {
             var options = new ImageOptions { Protocol = protocol ?? default, IndexedPng = indexed, Raster = new RasterOptions { Background = background, Foreground = foreground } };
-            return protocol is null ? Convert.ToBase64String(renderer.RenderPng(scene, options)) : renderer.RenderToString(scene, options);
+            return protocol is null ? Convert.ToBase64String(renderer.RenderPng(scene, options)) : renderer.RenderTerminal(scene, options);
         }
         Assert.Equal(Draw(null, 0xd4d4d4, false), Draw(0x102030, 0x405060, false));
         Assert.Equal(Draw(null, 0xd4d4d4, true), Draw(0x102030, 0x405060, true));

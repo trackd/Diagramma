@@ -60,7 +60,7 @@ public sealed partial class ProfileMemberTests {
         foreach (string source in s_sources) {
             // Without the source's configuration, what it is measured against is the source without it: a refusal the configuration
             // brought about is not a limit.
-            string yardstick = profile.HonourDiagramConfig ? source : Configuration().Replace(source, string.Empty);
+            string yardstick = profile.UseSourceConfig ? source : Configuration().Replace(source, string.Empty);
             string? text = MermaidDiagram.TryArrangeText(yardstick, out TextScene? plain) ? plain.ToText() : null;
             string? textUnder = MermaidDiagram.TryArrangeText(source, out TextScene? scene, new TextLayoutOptions { Security = profile }) ? scene.ToText() : null;
             Within(text, textUnder);

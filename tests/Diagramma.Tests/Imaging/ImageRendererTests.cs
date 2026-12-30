@@ -10,7 +10,7 @@ public sealed class ImageRendererTests {
             TextScene scene = ImagingSamples.Parse(source);
             string expected = scene.Rasterize(4, 8).ToSixel(0x123456);
             var options = new ImageOptions { Raster = new RasterOptions { Mode = RasterMode.Cells, CellWidth = 4, CellHeight = 8, Foreground = 0x123456 } };
-            Assert.Equal(expected, new ImageRenderer().RenderToString(scene, options));
+            Assert.Equal(expected, new ImageRenderer().RenderTerminal(scene, options));
         }
     }
 
@@ -19,7 +19,7 @@ public sealed class ImageRendererTests {
         TextScene scene = ImagingSamples.Parse(ImagingSamples.Pie);
         var renderer = new ImageRenderer();
         var options = new ImageOptions { Raster = new RasterOptions { CellWidth = 6, CellHeight = 12, Background = 0x202020 } };
-        string sixel = renderer.RenderToString(scene, options);
+        string sixel = renderer.RenderTerminal(scene, options);
         Raster indexed = new ColorQuantizer().Quantize(renderer.LastRgba, 0x202020);
         var palette = new SixelColor[indexed.Palette.Length];
         for (int i = 1; i < palette.Length; i++)
@@ -31,7 +31,7 @@ public sealed class ImageRendererTests {
     [Fact]
     public void Kitty_DefaultsToSceneCells() {
         TextScene scene = ImagingSamples.Parse(ImagingSamples.Flowchart);
-        string command = new ImageRenderer().RenderToString(scene, new ImageOptions {
+        string command = new ImageRenderer().RenderTerminal(scene, new ImageOptions {
             Protocol = ImageProtocol.Kitty, Kitty = new KittyOptions { ImageId = 9, ZIndex = -1 },
         });
         Assert.StartsWith($"\u001b_Ga=T,f=32,s={scene.Width * 10},v={scene.Height * 20},i=9,c={scene.Width},r={scene.Height},z=-1,q=2", command);
@@ -41,7 +41,7 @@ public sealed class ImageRendererTests {
     public void AnUnknownProtocol_IsRefused() {
         TextScene scene = ImagingSamples.Parse(ImagingSamples.Flowchart);
         var renderer = new ImageRenderer();
-        Assert.Throws<ArgumentOutOfRangeException>(() => renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2 + 1 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2 + 1 }));
     }
 
     [Fact]
@@ -142,11 +142,11 @@ public sealed class ImagingAllocationTests {
         var options = new ImageOptions { Protocol = protocol };
         TextScene cells = MermaidDiagram.ArrangeText(source);
         Assert.Equal((0, 0, ""), (cells.Width, cells.Height, cells.ToText()));
-        Assert.Equal("", renderer.RenderToString(cells, options));
-        Assert.Equal("", renderer.RenderToString(cells, options with { Raster = new RasterOptions { Scale = 2 } }));
+        Assert.Equal("", renderer.RenderTerminal(cells, options));
+        Assert.Equal("", renderer.RenderTerminal(cells, options with { Raster = new RasterOptions { Scale = 2 } }));
 
         PixelScene arranged = MermaidDiagram.Arrange(source, new PixelLayoutOptions { Mode = LayoutMode.Cells });
-        Assert.Equal("", renderer.RenderToString(arranged, options));
+        Assert.Equal("", renderer.RenderTerminal(arranged, options));
         Assert.False(renderer.TryRenderPng(arranged, out _, options));
         Assert.Contains("nothing to draw", Assert.Throws<ArgumentOutOfRangeException>(() => renderer.RenderPng(arranged, options)).Message, StringComparison.Ordinal);
         Assert.Contains("nothing to draw", Assert.Throws<ArgumentOutOfRangeException>(() => renderer.RenderPng(cells, options)).Message, StringComparison.Ordinal);

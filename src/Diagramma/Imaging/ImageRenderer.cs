@@ -149,7 +149,7 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public string RenderToString(TextScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+    public string RenderTerminal(TextScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         TextBufferWriter output = TextBufferWriter.Rent();
         try {
             WriteTerminal(scene, output, options, cancellationToken);
@@ -297,7 +297,7 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    public string RenderToString(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
+    public string RenderTerminal(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         TextBufferWriter output = TextBufferWriter.Rent();
         try {
             WriteTerminal(scene, output, options, cancellationToken);

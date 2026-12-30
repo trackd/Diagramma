@@ -151,7 +151,7 @@ internal static partial class SceneParser {
         public ProfileScope(SecurityProfile security) {
             _deadline = security.Deadline;
             _watch = WorkWatch.Begin(security.Deadline);
-            ThemeReader.t_ignoreConfiguration = _ignored || !security.HonourDiagramConfig;
+            ThemeReader.t_ignoreConfiguration = _ignored || !security.UseSourceConfig;
             if (security.Deadline is not null)
                 Layout.GraphLayout.Router.t_renderSteps = Layout.GraphLayout.Router.StrictRenderSteps;
             BidiText.t_cells = security.Bidi;

@@ -65,6 +65,30 @@ Diagramma is meant to say the same as Mermaid 13. In these places it does someth
 - **Error messages** have their own words. The place of the error is the same.
 - **`info`** shows the version of Diagramma.
 
+## A picture that should fit a width
+
+`Width` in `PixelLayoutOptions`, or the argument `width`, is a wish and no guarantee. The letters keep their size, and what the
+diagram sets itself stays, such as a spacing, a width or a direction. A drawing that can't be made that narrow is wider, never cut
+off. What each type does to get narrower:
+
+| Type | What it does |
+|---|---|
+| Flowchart, agentflow, class, state, requirement, entity relationship, JSON, use case | less room between the boxes; under 640 pixels, one that runs sideways runs downwards. The text of a class wraps; the rows of an entity's table do not |
+| C4 | fewer boxes in a row and less room between them, unless the diagram says how many; the newer `c4-beta` wraps its legend, titles and long texts too |
+| Mindmap | less room between the levels, and labels wrap earlier |
+| Swimlane | labels wrap within their lane; the lanes and the direction stay |
+| Sequence | narrower participants with less room between them; the title wraps |
+| ZenUML | narrower participants with less room between them |
+| Event modeling | less room beside the names of the lanes |
+| Gantt | drawn at exactly this width, also a larger one, up to 16,384 pixels |
+| Sankey | a narrower diagram |
+| XY chart | a narrower chart, as long as the title, the legend, the axes and all values stay readable |
+| Packet | narrower bits, with as many in a row as before |
+| Wardley map, Cynefin, treemap | a narrower drawing in which long texts wrap |
+| Timeline | narrower columns, in the same order |
+
+Every other type keeps its own size.
+
 ## Not supported yet
 
 - Math in labels. The formula is shown as you wrote it, with a warning.

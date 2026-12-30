@@ -1739,7 +1739,7 @@ public sealed class FlowchartPixelTests {
         Assert.Equal(width, renderer.LastRgba.Width);
         Assert.Equal(height, renderer.LastRgba.Height);
         foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2])
-            Assert.StartsWith("\e", renderer.RenderToString(scene, new ImageOptions { Raster = raster, Protocol = protocol }), StringComparison.Ordinal);
+            Assert.StartsWith("\e", renderer.RenderTerminal(scene, new ImageOptions { Raster = raster, Protocol = protocol }), StringComparison.Ordinal);
     }
 
     private static XDocument Parse(string svg) {
@@ -1774,7 +1774,7 @@ public sealed class FlowchartPixelTests {
             var options = new ImageOptions();
             Assert.Equal(renderer.RenderSvg(cells, options), renderer.RenderSvg(scene, options));
             Assert.Equal(renderer.RenderPng(cells, options), renderer.RenderPng(scene, options));
-            Assert.Equal(renderer.RenderToString(cells, options), renderer.RenderToString(scene, options));
+            Assert.Equal(renderer.RenderTerminal(cells, options), renderer.RenderTerminal(scene, options));
             Parse(renderer.RenderSvg(scene, options));
             count++;
         }

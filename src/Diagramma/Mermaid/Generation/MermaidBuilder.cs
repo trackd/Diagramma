@@ -122,7 +122,7 @@ public abstract class MermaidBuilder {
     /// The colours and fonts. They win over a theme in the diagram's settings; when null, the settings' theme is used, or else
     /// that of <paramref name="layout"/>, or else Mermaid's own look.
     /// </param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">Raw source is invalid, or the diagram exceeds a layout limit. The message quotes the line of the written source.</exception>
@@ -160,7 +160,7 @@ public abstract class MermaidBuilder {
     /// </summary>
     /// <param name="output">Where to write.</param>
     /// <param name="theme">The colours and fonts, as for <see cref="Arrange"/>.</param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="Arrange" path="/exception"/>
@@ -172,7 +172,7 @@ public abstract class MermaidBuilder {
 
     /// <summary>Draws the diagram as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <param name="theme">The colours and fonts, as for <see cref="Arrange"/>.</param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
@@ -187,7 +187,7 @@ public abstract class MermaidBuilder {
     /// <summary>Writes the PNG of <see cref="ToPng"/> to a buffer, as <see cref="WriteSvg"/> writes an SVG.</summary>
     /// <param name="output">Where to write.</param>
     /// <param name="theme">The colours and fonts, as for <see cref="Arrange"/>.</param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
@@ -204,14 +204,14 @@ public abstract class MermaidBuilder {
     /// The colours and fonts. They win over a theme in the diagram's settings; when null, the settings' theme is used, or else
     /// that of <paramref name="layout"/>, or else Mermaid's own look.
     /// </param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="protocol">What the terminal supports: sixel, kitty or iTerm2.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="Arrange" path="/exception"/>
     public string ToTerminal(DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true, ForPicture = true }, cancellationToken));
-        return new ImageRenderer().RenderToString(once.Scene, new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
+        return new ImageRenderer().RenderTerminal(once.Scene, new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws the diagram as terminal text: box drawing in cells, as Mermaid 13's text output.</summary>
@@ -244,6 +244,8 @@ public abstract class MermaidBuilder {
 
     /// <summary>The layout for an output: the theme and the width given here go before the options' own.</summary>
     internal static LayoutSettings Options(DiagramTheme? theme, float? width, PixelLayoutOptions? layout) {
+        if (width is { } pixels && !(float.IsFinite(pixels) && pixels > 0))
+            throw new ArgumentOutOfRangeException(nameof(width), width, LayoutSettings.WidthRule);
         LayoutSettings options = layout;
         options = options with { Width = width ?? options.Width };
         // A theme given here wins over one in the source; otherwise the source's own theme still replaces the default.

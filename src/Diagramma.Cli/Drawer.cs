@@ -177,7 +177,7 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         };
         return new(bytes, scene.AccessibleTitle, scene.AccessibleDescription);
 
-        byte[] Terminal(ImageProtocol protocol) => Shell.Utf8.GetBytes(_renderer.RenderToString(scene, options with { Protocol = protocol }, stop) + "\n");
+        byte[] Terminal(ImageProtocol protocol) => Shell.Utf8.GetBytes(_renderer.RenderTerminal(scene, options with { Protocol = protocol }, stop) + "\n");
     }
 
     /// <summary>Writes the messages; true when one of them is an error.</summary>

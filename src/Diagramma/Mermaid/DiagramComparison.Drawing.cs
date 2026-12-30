@@ -31,7 +31,7 @@ public sealed partial class DiagramComparison {
     /// The colours and fonts. They win over a theme in the newer source; when null, that one is used, or else that of
     /// <paramref name="layout"/>, or else Mermaid's own look.
     /// </param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="layout">
     /// Everything else about the layout; the defaults when null. Without a <see cref="PixelLayoutOptions.Security"/> of its own, the profile that the versions
     /// were compared with holds for the drawing too.
@@ -49,7 +49,7 @@ public sealed partial class DiagramComparison {
 
     /// <summary>Draws the changes as a PNG image, as <see cref="Arrange"/> arranges them.</summary>
     /// <param name="theme">The colours and fonts, as for <see cref="Arrange"/>.</param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
     /// <param name="layout">Everything else about the layout, as for <see cref="Arrange"/>.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
@@ -63,14 +63,14 @@ public sealed partial class DiagramComparison {
 
     /// <summary>Draws the changes as text that a terminal shows as an image, as <see cref="Arrange"/> arranges them.</summary>
     /// <param name="theme">The colours and fonts, as for <see cref="Arrange"/>.</param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="protocol">What the terminal supports: sixel, kitty or iTerm2.</param>
     /// <param name="layout">Everything else about the layout, as for <see cref="Arrange"/>.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="Arrange" path="/exception"/>
     public string ToTerminal(DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         PixelScene scene = ArrangeWith(MermaidBuilder.Options(theme, width, layout) with { ForPicture = true }, cancellationToken);
-        return new ImageRenderer().RenderToString(scene, new ImageOptions { Protocol = protocol, Security = layout?.Security ?? _security }, cancellationToken);
+        return new ImageRenderer().RenderTerminal(scene, new ImageOptions { Protocol = protocol, Security = layout?.Security ?? _security }, cancellationToken);
     }
 
     /// <summary>Draws the changes as terminal text. The signs tell them apart there, so a link without a text gets one for its sign.</summary>

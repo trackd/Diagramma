@@ -1108,7 +1108,7 @@ public sealed class SequencePixelTests {
         Assert.NotNull(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root);
         var renderer = new ImageRenderer();
         foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2])
-            Assert.StartsWith("\e", renderer.RenderToString(scene, new ImageOptions { Protocol = protocol }), StringComparison.Ordinal);
+            Assert.StartsWith("\e", renderer.RenderTerminal(scene, new ImageOptions { Protocol = protocol }), StringComparison.Ordinal);
         var raster = new RgbaRaster();
         Assert.Equal(0, Allocations.Measure(() => scene.Rasterize(raster)));
     }

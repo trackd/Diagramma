@@ -27,8 +27,8 @@ Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.PixelScene! scene,
 Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
 Diagramma.Imaging.ImageRenderer.RenderSvg(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
 Diagramma.Imaging.ImageRenderer.RenderSvg(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
-Diagramma.Imaging.ImageRenderer.RenderToString(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
-Diagramma.Imaging.ImageRenderer.RenderToString(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Imaging.ImageRenderer.RenderTerminal(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Imaging.ImageRenderer.RenderTerminal(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
 Diagramma.Imaging.ImageRenderer.TryRenderPng(Diagramma.Rendering.PixelScene! scene, out byte[]? png, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 Diagramma.Imaging.ImageRenderer.TryRenderSvg(Diagramma.Rendering.PixelScene! scene, out string? svg, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
 Diagramma.Imaging.ImageRenderer.WritePng(Diagramma.Rendering.PixelScene! scene, System.Buffers.IBufferWriter<byte>! output, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
@@ -4473,8 +4473,8 @@ Diagramma.Layout.SecurityProfile.Bidi.init -> void
 Diagramma.Layout.SecurityProfile.Deadline.get -> System.TimeSpan?
 Diagramma.Layout.SecurityProfile.Deadline.init -> void
 Diagramma.Layout.SecurityProfile.Equals(Diagramma.Layout.SecurityProfile? other) -> bool
-Diagramma.Layout.SecurityProfile.HonourDiagramConfig.get -> bool
-Diagramma.Layout.SecurityProfile.HonourDiagramConfig.init -> void
+Diagramma.Layout.SecurityProfile.UseSourceConfig.get -> bool
+Diagramma.Layout.SecurityProfile.UseSourceConfig.init -> void
 Diagramma.Layout.SecurityProfile.KeepCallbacks.get -> bool
 Diagramma.Layout.SecurityProfile.KeepCallbacks.init -> void
 Diagramma.Layout.SecurityProfile.KeepUncheckedLinks.get -> bool

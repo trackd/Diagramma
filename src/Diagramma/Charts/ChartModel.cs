@@ -394,7 +394,7 @@ public sealed class ChartModel {
     /// <param name="options">Everything else about the drawing; the defaults when null.</param>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
     public string ToTerminal(DiagramTheme? theme = null, int? width = null, int? height = null, ImageProtocol protocol = ImageProtocol.Sixel, ChartOptions? options = null) =>
-        new ImageRenderer().RenderToString(Arrange(ChartSettings.From(options, theme, width, height)).Scene, new ImageOptions { Protocol = protocol });
+        new ImageRenderer().RenderTerminal(Arrange(ChartSettings.From(options, theme, width, height)).Scene, new ImageOptions { Protocol = protocol });
 }
 
 /// <summary>Where bars have their values.</summary>

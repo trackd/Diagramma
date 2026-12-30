@@ -304,6 +304,17 @@ public sealed partial class GuideExamples : IDisposable {
     }
 
     [Fact]
+    public void ShowMermaidTextInTheTerminal() {
+        // example: ShowMermaidTextInTheTerminal
+        Console.Write(MermaidDiagram.ToTerminal("flowchart LR\nCart --> Paid", protocol: ImageProtocol.Kitty));
+        // end
+        // The page can't show the picture, so it shows no output.
+        Assert.StartsWith("\u001b_G", Console.ToString());
+        Console.GetStringBuilder().Clear();
+        OnPage("output-formats.md");
+    }
+
+    [Fact]
     public void WriteBothKindsOfText() {
         // example: WriteBothKindsOfText
         TextScene scene = MermaidDiagram.ArrangeText("flowchart LR\nA --> B", new TextLayoutOptions { Width = 100 });

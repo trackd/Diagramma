@@ -215,7 +215,7 @@ public sealed class FrameRendererTests {
         PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[one] --> B[two]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Mode = mode });
         Assert.Equal(mode == LayoutMode.Cells, scene.Cells is not null);
         ImageOptions options = Options(protocol: protocol);
-        string image = new ImageRenderer().RenderToString(scene, options);
+        string image = new ImageRenderer().RenderTerminal(scene, options);
         var output = new ArrayBufferWriter<char>();
         Assert.True(new FrameRenderer().Render(scene, 2, 3, output, options));
         Assert.Equal("\e7\e[4;3H" + image + "\e8", output.WrittenSpan.ToString());
@@ -231,7 +231,7 @@ public sealed class FrameRendererTests {
         PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA[one] --> B[two]", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal, Mode = LayoutMode.Cells });
         ImageOptions options = Options(protocol: protocol);
         options = options with { Raster = options.Raster with { Mode = RasterMode.Cells } };
-        string image = new ImageRenderer().RenderToString(scene, options);
+        string image = new ImageRenderer().RenderTerminal(scene, options);
         var renderer = new FrameRenderer();
         Assert.Equal("\e7\e[4;3H" + image + "\e8", Frame(renderer, scene, options, 2, 3));
         Assert.Equal(string.Empty, Frame(renderer, scene, options, 2, 3));
@@ -310,10 +310,10 @@ public sealed class FrameRendererTests {
         PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
         string first = Frame(renderer, scene, options, 3, 4);
         Assert.StartsWith("\e7\e[5;4H", first, StringComparison.Ordinal);
-        Assert.Contains(new ImageRenderer().RenderToString(scene, options), first, StringComparison.Ordinal);
+        Assert.Contains(new ImageRenderer().RenderTerminal(scene, options), first, StringComparison.Ordinal);
         Assert.Equal(string.Empty, Frame(renderer, scene, options, 3, 4));
         scene.MarkPart(0);
-        Assert.Contains(new ImageRenderer().RenderToString(scene, options), Frame(renderer, scene, options, 3, 4), StringComparison.Ordinal);
+        Assert.Contains(new ImageRenderer().RenderTerminal(scene, options), Frame(renderer, scene, options, 3, 4), StringComparison.Ordinal);
     }
 
     /// <summary>A transparent image only has those cells erased that lose pixels.</summary>

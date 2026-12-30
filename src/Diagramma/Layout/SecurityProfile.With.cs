@@ -5,7 +5,7 @@ namespace Diagramma.Layout;
 
 public sealed partial record SecurityProfile {
     private const string Names = $"{nameof(MaxSourceLength)}, {nameof(AllowedTypes)}, {nameof(MaxOutputLength)}, {nameof(MaxRasterPixels)}, {nameof(Deadline)}, "
-        + $"{nameof(Links)}, {nameof(AllowedHosts)}, {nameof(KeepUncheckedLinks)}, {nameof(KeepCallbacks)}, {nameof(References)}, {nameof(HonourDiagramConfig)}, {nameof(Bidi)}";
+        + $"{nameof(Links)}, {nameof(AllowedHosts)}, {nameof(KeepUncheckedLinks)}, {nameof(KeepCallbacks)}, {nameof(References)}, {nameof(UseSourceConfig)}, {nameof(Bidi)}";
 
     /// <summary>
     /// This profile with other settings, for a language without C#'s <c>with</c>. In PowerShell:
@@ -37,7 +37,7 @@ public sealed partial record SecurityProfile {
         "KEEPUNCHECKEDLINKS" => this with { KeepUncheckedLinks = Flag(nameof(KeepUncheckedLinks), value) },
         "KEEPCALLBACKS" => this with { KeepCallbacks = Flag(nameof(KeepCallbacks), value) },
         "REFERENCES" => this with { References = Choice<ReferencePolicy>(nameof(References), value) },
-        "HONOURDIAGRAMCONFIG" => this with { HonourDiagramConfig = Flag(nameof(HonourDiagramConfig), value) },
+        "USESOURCECONFIG" => this with { UseSourceConfig = Flag(nameof(UseSourceConfig), value) },
         "BIDI" => this with { Bidi = Choice<BidiPolicy>(nameof(Bidi), value) },
         _ => throw new ArgumentException($"A security profile has no setting '{name}'. It has: {Names}."),
     };

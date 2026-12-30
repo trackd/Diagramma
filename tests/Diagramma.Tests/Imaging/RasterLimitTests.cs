@@ -95,7 +95,7 @@ public sealed class RasterLimitTests {
         Assert.Contains("too wide", Assert.Throws<MermaidException>(() => renderer.RenderPng(wide, new ImageOptions { Raster = raster })).Message, StringComparison.Ordinal);
         foreach (ImageProtocol protocol in new[] { ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2 }) {
             var options = new ImageOptions { Protocol = protocol, Raster = raster };
-            Assert.Throws<MermaidException>(() => renderer.RenderToString(wide, options));
+            Assert.Throws<MermaidException>(() => renderer.RenderTerminal(wide, options));
             Assert.Throws<MermaidException>(() => new FrameRenderer().Render(wide, 0, 0, new System.Buffers.ArrayBufferWriter<char>(), options));
         }
         Assert.StartsWith("<svg", renderer.RenderSvg(wide), StringComparison.Ordinal);

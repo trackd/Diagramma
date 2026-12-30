@@ -659,7 +659,7 @@ public sealed class PixelGraphTests {
         Assert.NotNull(XDocument.Parse(FlatSvg.EncodeToString(scene, raster)).Root);
         Assert.NotNull(XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root);
         foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2])
-            Assert.StartsWith("\e", renderer.RenderToString(scene, new ImageOptions { Raster = raster, Protocol = protocol }), StringComparison.Ordinal);
+            Assert.StartsWith("\e", renderer.RenderTerminal(scene, new ImageOptions { Raster = raster, Protocol = protocol }), StringComparison.Ordinal);
         Assert.Equal((byte)'P', renderer.RenderPng(scene, new ImageOptions { Raster = raster })[1]);
     }
 

@@ -135,7 +135,14 @@ Console.Write(flow.ToTerminal(protocol: ImageProtocol.Kitty));
 The protocols are `Sixel`, `Kitty` and `ITerm2`. Diagramma doesn't find out which one your terminal knows: you choose. The wrong
 one shows nothing, or a lot of random characters.
 
-For a diagram from Mermaid text, use `ImageRenderer.RenderToString` with `ImageOptions.Protocol`.
+For a diagram from Mermaid text, use `MermaidDiagram.ToTerminal`:
+
+```csharp
+using Diagramma.Imaging;
+using Diagramma.Mermaid;
+
+Console.Write(MermaidDiagram.ToTerminal("flowchart LR\nCart --> Paid", protocol: ImageProtocol.Kitty));
+```
 
 ## Terminal text
 

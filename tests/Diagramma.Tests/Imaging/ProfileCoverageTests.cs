@@ -82,7 +82,7 @@ public sealed partial class ProfileCoverageTests {
         const string ascii = "---\nconfig:\n  ascii:\n    charset: ascii\n---\nflowchart LR\nA --> B";
         string plain = MermaidDiagram.ArrangeText("flowchart LR\nA --> B").ToText();
         Assert.NotEqual(plain, MermaidDiagram.ArrangeText(ascii).ToText());
-        Assert.Equal(plain, MermaidDiagram.ArrangeText(ascii, new TextLayoutOptions { Security = SecurityProfile.Standard with { HonourDiagramConfig = false } }).ToText());
+        Assert.Equal(plain, MermaidDiagram.ArrangeText(ascii, new TextLayoutOptions { Security = SecurityProfile.Standard with { UseSourceConfig = false } }).ToText());
         // The profile is for one call: the next one reads the configuration again.
         Assert.NotEqual(plain, MermaidDiagram.ArrangeText(ascii).ToText());
 
@@ -165,8 +165,8 @@ public sealed partial class ProfileCoverageTests {
             Refuses(() => builder.ToPng(layout: layout));
             foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2]) {
                 Refuses(() => builder.ToTerminal(protocol: protocol, layout: layout));
-                Refuses(() => renderer.RenderToString(scene, new ImageOptions { Protocol = protocol }));
-                Refuses(() => renderer.RenderToString(plain, new ImageOptions { Protocol = protocol, Security = low }));
+                Refuses(() => renderer.RenderTerminal(scene, new ImageOptions { Protocol = protocol }));
+                Refuses(() => renderer.RenderTerminal(plain, new ImageOptions { Protocol = protocol, Security = low }));
             }
         }
         Refuses(() => renderer.RenderPng(plain, new ImageOptions { Security = low }));
@@ -208,13 +208,13 @@ public sealed partial class ProfileCoverageTests {
         var small = new SecurityProfile { MaxRasterPixels = 100, MaxOutputLength = 100 };
         foreach (TextScene scene in (TextScene[])[MermaidDiagram.ArrangeText(Links, new TextLayoutOptions { Security = small }), MermaidDiagram.ArrangeText("---\nconfig:\n  ascii:\n    charset: ascii\n---\n" + Links, new TextLayoutOptions { Security = small })]) {
             Assert.Throws<MermaidException>(() => scene.Rasterize(8, 16));
-            Assert.Throws<MermaidException>(() => renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Sixel }));
-            Assert.Throws<MermaidException>(() => renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Kitty }));
+            Assert.Throws<MermaidException>(() => renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Sixel }));
+            Assert.Throws<MermaidException>(() => renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Kitty }));
             Assert.Throws<MermaidException>(() => renderer.RenderPng(scene, new ImageOptions { Security = SecurityProfile.Standard }));
             Assert.Throws<MermaidException>(() => renderer.RenderSvg(scene));
         }
         PixelScene arranged = MermaidDiagram.Arrange(Links, new PixelLayoutOptions { Mode = LayoutMode.Cells, Security = small });
-        Assert.Throws<MermaidException>(() => renderer.RenderToString(arranged, new ImageOptions { Protocol = ImageProtocol.Sixel }));
+        Assert.Throws<MermaidException>(() => renderer.RenderTerminal(arranged, new ImageOptions { Protocol = ImageProtocol.Sixel }));
         Assert.False(renderer.TryRenderSvg(arranged, out _));
     }
 

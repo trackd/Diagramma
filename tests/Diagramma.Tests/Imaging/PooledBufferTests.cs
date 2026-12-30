@@ -71,9 +71,9 @@ public sealed class PooledBufferTests {
         var security = SecurityProfile.Standard with { MaxRasterPixels = 2_000_000 };
         bool small = scene.CanRasterize(out int width, out int height) && (long)width * height <= security.MaxRasterPixels;
         return [text, renderer.RenderSvg(scene), small ? Convert.ToHexString(renderer.RenderPng(scene)) : "",
-            small ? renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Sixel }) : "",
-            small ? renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Kitty }) : "",
-            small ? renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2 }) : ""];
+            small ? renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Sixel }) : "",
+            small ? renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Kitty }) : "",
+            small ? renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2 }) : ""];
     }
 
     private static void Dirty(byte pattern) {

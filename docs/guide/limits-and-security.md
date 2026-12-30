@@ -61,7 +61,7 @@ If you set no profile, you get `Standard`.
 | `KeepUncheckedLinks` | whether your program is given links that an SVG leaves out | yes | no | no |
 | `KeepCallbacks` | whether your program is given the functions that a click names | yes | no | no |
 | `References` | which icons and images your program is asked for | `Any` | `Checked` | `None` |
-| `HonourDiagramConfig` | whether the diagram may set its own theme and settings | yes | yes | no |
+| `UseSourceConfig` | whether the diagram may set its own theme and settings | yes | yes | no |
 | `Bidi` | hidden characters that change the reading direction | `Default` | `Isolate` | `Strip` |
 
 - **Links:** `Default` keeps `http`, `https`, `mailto` and relative links. `RelativeOnly` keeps relative links alone. An SVG

@@ -145,6 +145,9 @@ internal readonly record struct LayoutSettings {
     internal LayoutSettings WithTypeDefaults(int nodes, int edges, int depth) =>
         this with { MaxNodes = _maxNodes ?? nodes, MaxEdges = _maxEdges ?? edges, MaxDepth = _maxDepth ?? depth };
 
+    /// <summary>What a width that is not allowed is told.</summary>
+    internal const string WidthRule = "The width is a positive number of pixels.";
+
     internal void Validate() {
         if (Mode > LayoutMode.Cells)
             throw new ArgumentOutOfRangeException(nameof(Mode));
@@ -157,7 +160,7 @@ internal readonly record struct LayoutSettings {
         Range(Margin, 8, 1000, nameof(Margin));
         Range(WrapWidth, 1, 1_000_000, nameof(WrapWidth));
         if (Width is float available && (!float.IsFinite(available) || available <= 0))
-            throw new ArgumentOutOfRangeException(nameof(Width));
+            throw new ArgumentOutOfRangeException(nameof(Width), available, WidthRule);
         if (Background is { } page && (page.Rgb is < 0 or > 0xffffff || page.Alpha is not (0 or 255)))
             throw new ArgumentOutOfRangeException(nameof(Background));
         Security?.Validate();

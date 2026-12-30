@@ -17,7 +17,7 @@ public sealed class ProfileWithTests {
         ["KeepUncheckedLinks"] = false,
         ["KeepCallbacks"] = false,
         ["References"] = ReferencePolicy.None,
-        ["HonourDiagramConfig"] = false,
+        ["UseSourceConfig"] = false,
         ["Bidi"] = "Strip",
     };
 

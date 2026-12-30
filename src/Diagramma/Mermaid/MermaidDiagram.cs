@@ -355,7 +355,7 @@ public static class MermaidDiagram {
     /// The colours and fonts. They win over a theme in the source; when null, the source's theme is used, or else that of
     /// <paramref name="layout"/>, or else Mermaid's own look.
     /// </param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">The source has an error, breaks a limit, or cannot be drawn.</exception>
@@ -373,7 +373,7 @@ public static class MermaidDiagram {
     /// <param name="source">The Mermaid source.</param>
     /// <param name="output">Where to write.</param>
     /// <param name="theme">The colours and fonts, as for <see cref="ToSvg"/>.</param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">The source has an error, breaks a limit, or cannot be drawn; or the SVG is longer than the profile allows, and the output then holds a part of it.</exception>
@@ -387,7 +387,7 @@ public static class MermaidDiagram {
     /// <summary>Draws Mermaid source as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <param name="source">The Mermaid source.</param>
     /// <param name="theme">The colours and fonts, as for <see cref="ToSvg"/>.</param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
@@ -404,7 +404,7 @@ public static class MermaidDiagram {
     /// <param name="source">The Mermaid source.</param>
     /// <param name="output">Where to write.</param>
     /// <param name="theme">The colours and fonts, as for <see cref="ToSvg"/>.</param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
@@ -421,7 +421,7 @@ public static class MermaidDiagram {
     /// <summary>Draws Mermaid source as text that a terminal shows as an image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <param name="source">The Mermaid source.</param>
     /// <param name="theme">The colours and fonts, as for <see cref="ToSvg"/>.</param>
-    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="protocol">What the terminal supports: sixel, kitty or iTerm2.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
@@ -429,7 +429,7 @@ public static class MermaidDiagram {
     public static string ToTerminal(string source, DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true });
-        return new ImageRenderer().RenderToString(once.Scene, new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
+        return new ImageRenderer().RenderTerminal(once.Scene, new ImageOptions { Protocol = protocol, Security = layout?.Security }, cancellationToken);
     }
 
     /// <summary>Draws Mermaid source as terminal text: box drawing in cells, as Mermaid 13's text output.</summary>

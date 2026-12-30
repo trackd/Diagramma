@@ -81,6 +81,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   `UseCase`. In PowerShell `-Type` takes them, and the short `-Type Pie` still works; the `Type` of a diagram and the file name of one without a name are the new ones.
 - `SceneStyle` and `DiagramIcon` are written with an initializer, as in `new DiagramIcon { Glyph = "★" }`, and no longer with a constructor.
   `Diagnostic`, `DiagnosticRelatedInformation` and `DiagnosticFixChange` are for reading: only the library makes them.
+- `ImageRenderer.RenderTerminal` in place of `RenderToString`, and `SecurityProfile.UseSourceConfig` in place of `HonourDiagramConfig`.
+- A `width` that is not allowed is refused by that name, and the message says what is allowed.
 
 ### Not in this version
 

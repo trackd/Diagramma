@@ -45,11 +45,11 @@ public sealed class CancellationTests {
         ["TryRenderSvg"] = token => new ImageRenderer().TryRenderSvg(s_scene, out _, cancellationToken: token),
         ["RenderPng"] = token => new ImageRenderer().RenderPng(s_scene, cancellationToken: token),
         ["TryRenderPng"] = token => new ImageRenderer().TryRenderPng(s_scene, out _, cancellationToken: token),
-        ["RenderToString"] = token => new ImageRenderer().RenderToString(s_scene, cancellationToken: token),
+        ["RenderTerminal"] = token => new ImageRenderer().RenderTerminal(s_scene, cancellationToken: token),
         ["RenderPng of text"] = token => new ImageRenderer().RenderPng(s_text, cancellationToken: token),
         ["RenderSvg of text"] = token => new ImageRenderer().RenderSvg(s_text, cancellationToken: token),
-        ["Kitty"] = token => new ImageRenderer().RenderToString(s_scene, new ImageOptions { Protocol = ImageProtocol.Kitty }, token),
-        ["ITerm2"] = token => new ImageRenderer().RenderToString(s_scene, new ImageOptions { Protocol = ImageProtocol.ITerm2 }, token),
+        ["Kitty"] = token => new ImageRenderer().RenderTerminal(s_scene, new ImageOptions { Protocol = ImageProtocol.Kitty }, token),
+        ["ITerm2"] = token => new ImageRenderer().RenderTerminal(s_scene, new ImageOptions { Protocol = ImageProtocol.ITerm2 }, token),
     };
 
     public static TheoryData<string> Calls() => [.. s_calls.Keys];
@@ -191,7 +191,7 @@ public sealed class CancellationTests {
                     : OrNull.Arrange(document, options) is not { } scene ? ""
                     : output == "svg" ? renderer.RenderSvg(scene)
                     : output == "png" ? Convert.ToBase64String(renderer.RenderPng(scene))
-                    : renderer.RenderToString(scene);
+                    : renderer.RenderTerminal(scene);
                 return drawn + string.Join('\n', document.Diagnostics.ToArray());
             }
 

@@ -105,45 +105,10 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public float? WrapWidth { get; init; }
     /// <summary>
-    /// Optional positive finite width budget in pixels before raster scaling. Flowchart, agentflow, class, state,
-    /// requirement, ER, JSON and use case pixel layouts reduce their spacing, and turn a horizontal layout downward under 640 pixels, when
-    /// they exceed this budget; Gantt rounds its budget up
-    /// to a whole pixel and caps it at 16,384 pixels. This is not a hard fit guarantee.
-    /// Mindmap uses a narrow budget to tighten default rank gaps and cap per-node wrapping without shrinking fonts
-    /// or changing branch sides; custom rank spacing remains authoritative, and long words may still overflow.
-    /// Legacy C4 grids may wrap default rows and compact implicit gaps/padding using measured node and label sizes. Authored row counts are kept;
-    /// horizontal container directions and directional relationship layouts retain their placement.
-    /// Classic connected C4 layouts with implicit directions may use the shared responsive layered layout when default
-    /// node/rank spacing is used. Direction declarations, directional ports and authored relationship offsets preserve intrinsic placement.
-    /// An ER table keeps its rows, fonts and minimum widths, so dense rows can still overflow.
-    /// Horizontal Swimlane layouts may wrap plain labels and relax implicit node minima while keeping their direction,
-    /// lanes, fonts and authored spacing/minima. Vertical Swimlanes wrap plain labels within measured lane strips/cells;
-    /// rich labels and explicit constraints may retain intrinsic overflow.
-    /// A Sankey network narrows to it from its own width. C4 beta bounds legend wrapping and may wrap oversized
-    /// card fields at grapheme boundaries or relax implicit card minima, retaining directions, fonts, explicit widths,
-    /// padding and disabled wrapping. Person heads and measured text remain geometric minima.
-    /// Long beta chart titles and boundary captions may wrap within the host budget while retaining their styled text.
-    /// Sequence titles may wrap to the host width while retaining their font and authored line breaks; explicitly
-    /// disabled wrapping and unbreakable words retain intrinsic width.
-    /// Eventmodeling may reclaim unused default lane-header reserve while keeping card sizes, fonts, chronological
-    /// placement, label clearance and source padding. Long headers and dense timelines can retain intrinsic overflow.
-    /// XY charts can tighten an implicit canvas after measuring the natural layout, preserving visible titles,
-    /// legends, axes, category labels and data. Authored widths and bar-value-label layouts retain intrinsic sizing;
-    /// an unsafe fit keeps the natural layout instead of hiding content.
-    /// Packet may tighten implicit bit-cell widths while retaining bit rows, font sizes and measured number/reference-label
-    /// room. Explicit bit widths and padding remain authored constraints; dense fields may retain intrinsic overflow.
-    /// Wardley tightens an implicit canvas width and measures stage captions without changing normalized visibility/evolution
-    /// values. Authored canvas widths and size declarations remain unchanged; captions and automatic names can wrap.
-    /// Modern Cynefin may tighten an implicit canvas, wrap domain descriptions/badges and reserve vertical centre space.
-    /// Explicit Cynefin canvases retain their measured-growth policy; classic layouts retain intrinsic sizing.
-    /// Treemap tightens an implicit canvas while keeping value proportions and wrapping long section/leaf captions;
-    /// explicit node widths stay authoritative, and genuinely tiny areas may not have room for visible labels.
-    /// Horizontal Timeline may tighten columns and implicit reserves while preserving period/event order and font sizes.
-    /// Authored downward timelines retain their orientation; many periods or large host margins may still overflow.
-    /// ZenUML may relax implicit participant minima and gaps to measured text and glyph clearance, retaining participant
-    /// order, fonts, authored participant widths, actor margins and nondefault host node spacing.
-    /// Dense interactions can retain intrinsic overflow.
-    /// Other diagram layouts may retain intrinsic sizes; cell layouts ignore it.
+    /// The width in pixels, before raster scaling, that the drawing should fit into. It is a wish and no guarantee: a type that knows it
+    /// narrows its spacing and wraps labels, but letters keep their size, what the source sets stays, and a drawing that can't be made that
+    /// narrow is wider, never cut off. Any finite number above 0; null, the default, is the diagram's own width. The guide says what each type
+    /// does with it, in docs/guide/diagram-types.md. The cell grid takes <see cref="CellColumns"/> instead.
     /// </summary>
     public float? Width { get; init; }
     /// <summary>Maximum nodes, as Mermaid 13 counts them: a flowchart's or agentflow's nodes, a class diagram's classes, a state
@@ -214,7 +179,7 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public DiagramTheme? DefaultTheme { get; init; }
     /// <summary>
-    /// The page's color, as <c>new(0xFFFFFF)</c>, in place of the theme's, also of a theme that the source names; the theme's when null.
+    /// The page's color, as <c>0xFFFFFF</c>, in place of the theme's, also of a theme that the source names; the theme's when null.
     /// <see cref="RgbaColor.Transparent"/> leaves the page out, and nothing between that and an opaque color is allowed. What is drawn on the
     /// page keeps its colors. A drawing with <see cref="DiagramTheme.Terminal"/> has no page: <see cref="RasterOptions.Background"/> gives it one.
     /// </summary>

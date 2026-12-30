@@ -89,7 +89,7 @@ static bool Drawn(Diagramma.Mermaid.Syntax.MermaidDocument document, int width) 
         return false;
     if (width == -3) {
         try {
-            new ImageRenderer().RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Sixel });
+            new ImageRenderer().RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Sixel });
             return true;
         }
         catch (MermaidException) { // more pixels than the cap; PNG's Try says false

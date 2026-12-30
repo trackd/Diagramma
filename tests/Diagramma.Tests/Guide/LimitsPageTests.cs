@@ -28,7 +28,7 @@ public sealed class LimitsPageTests {
             ["KeepUncheckedLinks"] = static p => p.KeepUncheckedLinks ? "yes" : "no",
             ["KeepCallbacks"] = static p => p.KeepCallbacks ? "yes" : "no",
             ["References"] = static p => $"`{p.References}`",
-            ["HonourDiagramConfig"] = static p => p.HonourDiagramConfig ? "yes" : "no",
+            ["UseSourceConfig"] = static p => p.UseSourceConfig ? "yes" : "no",
             ["Bidi"] = static p => $"`{p.Bidi}`",
         };
         // A setting that is added needs a row.

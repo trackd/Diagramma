@@ -111,7 +111,7 @@ public sealed class DrawnAgainTests {
         Assert.True(Draw(document, false, null));
         Diagnostic[] first = document.Diagnostics.ToArray();
         Assert.Contains(first, static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
-        Assert.True(Draw(document, false, SecurityProfile.Standard with { HonourDiagramConfig = false }));
+        Assert.True(Draw(document, false, SecurityProfile.Standard with { UseSourceConfig = false }));
         Assert.DoesNotContain(document.Diagnostics.ToArray(), static diagnostic => diagnostic.Code == DiagnosticCode.NotRendered);
         for (int i = 0; i < 2; i++) {
             Assert.True(Draw(document, false, null));

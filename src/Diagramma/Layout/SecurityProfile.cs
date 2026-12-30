@@ -16,7 +16,7 @@ public enum LinkPolicy : byte {
 /// <summary>What labels do with bidirectional controls (<see cref="SecurityProfile.Bidi"/>).</summary>
 public enum BidiPolicy : byte {
     /// <summary>
-    /// Not set, which is what each output does without a profile. Text (<c>MermaidDiagram.Render</c> and every other cell drawing)
+    /// Not set, which is what each output does without a profile. Text (<see cref="Mermaid.MermaidDiagram.ToText"/> and every other cell drawing)
     /// isolates as <see cref="Isolate"/> does, since a control in one label would reorder the rest of its row; that holds for a cell
     /// scene written as SVG too. The SVG of a pixel layout and the texts of its parts keep them as written, as <see cref="Keep"/> does,
     /// since each stands on its own there. PNG reorders nothing, whatever the policy.
@@ -49,8 +49,8 @@ public enum ReferencePolicy : byte {
 }
 
 /// <summary>
-/// How much a host trusts diagram text, for <see cref="PixelLayoutOptions.Security"/> and the <c>security</c> parameter of the text
-/// calls (what is read and laid out) and <see cref="ImageOptions.Security"/> (what is written). The levels follow Mermaid 13's <c>securityLevel</c> names;
+/// How much a host trusts diagram text, for <see cref="PixelLayoutOptions.Security"/> and <see cref="TextLayoutOptions.Security"/>
+/// (what is read and laid out) and <see cref="ImageOptions.Security"/> (what is written). The levels follow Mermaid 13's <c>securityLevel</c> names;
 /// <see cref="Standard"/>, the default, is the library's behaviour without a profile, output for output.
 /// </summary>
 /// <remarks>
@@ -104,7 +104,7 @@ public sealed partial record SecurityProfile {
         MaxOutputLength = 2_000_000,
         MaxRasterPixels = 4_194_304,
         References = ReferencePolicy.None,
-        HonourDiagramConfig = false,
+        UseSourceConfig = false,
         Deadline = TimeSpan.FromSeconds(1),
     };
 
@@ -165,7 +165,7 @@ public sealed partial record SecurityProfile {
     /// Input: whether the source's configuration (front matter <c>config</c> and <c>%%{init}%%</c>) is read: its theme, numbers,
     /// fonts and layout keys. False draws with the host's options alone.
     /// </summary>
-    public bool HonourDiagramConfig { get; init; } = true;
+    public bool UseSourceConfig { get; init; } = true;
     /// <summary>
     /// Input: how long a drawing may take to lay out. A layout that takes longer is stopped, within about a tenth of a second for the largest
     /// diagrams, and refused with <see cref="Mermaid.Syntax.DiagnosticCode.DeadlineExceeded"/>. It is no limit for the reading before it or

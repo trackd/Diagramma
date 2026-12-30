@@ -275,7 +275,7 @@ names; null is `Standard`, which draws exactly what no profile draws.
 | `MaxOutputLength` (output, SVG UTF-8 bytes) | none | 10 M | 2 M |
 | `MaxRasterPixels` (output) | 16 MP | 16 MP | 4 MP |
 | `References` (input) | Any | Checked | None |
-| `HonourDiagramConfig` (input) | true | true | false |
+| `UseSourceConfig` (input) | true | true | false |
 | `Deadline` (input) | none | 2 s | 1 s |
 | Search steps of text and other cell layouts (input), set by `Deadline` | 13,000,000 | 4,000,000 | 4,000,000 |
 | Columns, rows and cells of a graph's text (input), set by `Deadline` | 512, 2,048 and 262,144 | 240, 512 and 65,536 | 240, 512 and 65,536 |
@@ -316,7 +316,7 @@ names; null is `Standard`, which draws exactly what no profile draws.
   refused when it is drawn. `DiagramTypeNotAllowed` (MD378), a limit code: the source has no mistake, the host's setting refuses it.
 - `AllowedHosts` holds for links and images in SVG, `ScenePart.Link` (also with `KeepUncheckedLinks`) and the image resolver, under every
   `References`. The URL is read three ways, as written, as kept and as decoded, and each must name a listed host. ASCII only, no user name.
-- `HonourDiagramConfig = false` leaves the front matter `config` and `%%{init}%%` unread: theme, numbers, fonts and layout keys.
+- `UseSourceConfig = false` leaves the front matter `config` and `%%{init}%%` unread: theme, numbers, fonts and layout keys.
 - A source over `MaxSourceLength` is `SourceOverSecurityLimit` (MD372), refused before it is copied or read; an arrange or a text call past
   `Deadline` is `DeadlineExceeded` (MD373). Both are limit codes (`LIMIT`). `ArrangeText` throws them; to read the reason without an
   exception, parse with a `MermaidParserContext` and call `TryArrange`: the document has the diagnostic. The
@@ -333,7 +333,7 @@ names; null is `Standard`, which draws exactly what no profile draws.
 ### Which limits hold for which call
 
 Every public method that takes or gives a scene or a raster, with its number of overloads. A test reads this table against the
-public API, so a new one needs a row. "Reading" is `MaxSourceLength`, `HonourDiagramConfig`, `Deadline` with its search steps, and
+public API, so a new one needs a row. "Reading" is `MaxSourceLength`, `UseSourceConfig`, `Deadline` with its search steps, and
 `Bidi`; "resources" is `References`, `KeepUncheckedLinks` and `KeepCallbacks`, which text has no use for. "The scene's" is the
 profile that the scene was laid out under.
 
@@ -361,7 +361,7 @@ profile that the scene was laid out under.
 | `ImageRenderer.WriteSvg` | 2 | the scene's and `ImageOptions.Security` | `Links`, `Bidi`, `MaxOutputLength`; throws, and the SVG is then partly written |
 | `ImageRenderer.WritePng` | 2 | the scene's and `ImageOptions.Security` | `MaxRasterPixels`; throws |
 | `ImageRenderer.WriteTerminal` | 2 | the scene's and `ImageOptions.Security` | `MaxRasterPixels`; throws |
-| `ImageRenderer.RenderToString` | 2 | the scene's and `ImageOptions.Security` | `MaxRasterPixels` |
+| `ImageRenderer.RenderTerminal` | 2 | the scene's and `ImageOptions.Security` | `MaxRasterPixels` |
 | `ImageRenderer.RenderPng` | 2 | the scene's and `ImageOptions.Security` | `MaxRasterPixels`; throws |
 | `ImageRenderer.TryRenderPng` | 1 | the scene's and `ImageOptions.Security` | `MaxRasterPixels`; returns false |
 | `ImageRenderer.RenderSvg` | 2 | the scene's and `ImageOptions.Security` | `Links`, `Bidi`, `MaxOutputLength`; throws |

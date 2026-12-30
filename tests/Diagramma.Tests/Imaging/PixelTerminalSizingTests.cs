@@ -28,14 +28,14 @@ public sealed class PixelTerminalSizingTests {
         Assert.True(size.Width > 300);
         int columns = (size.Width + 9) / 10;
         var renderer = new ImageRenderer();
-        string kitty = renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Kitty, Raster = raster });
+        string kitty = renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Kitty, Raster = raster });
         string kittyHeader = kitty[..kitty.IndexOf(';')];
         Assert.Contains($",s={size.Width},v={size.Height},", kittyHeader);
         Assert.Contains($",c={columns},", kittyHeader);
-        string iterm = renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2, Raster = raster });
+        string iterm = renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2, Raster = raster });
         string itermHeader = iterm[..iterm.IndexOf(':')];
         Assert.Contains($";width={columns};height=auto;preserveAspectRatio=1", itermHeader);
-        string sixel = renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Sixel, Raster = raster });
+        string sixel = renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Sixel, Raster = raster });
         int attributes = sixel.IndexOf('"');
         Assert.True(attributes >= 0);
         Assert.StartsWith($"\"1;1;{size.Width};{size.Height}", sixel[attributes..]);
@@ -52,10 +52,10 @@ public sealed class PixelTerminalSizingTests {
         var size = scene.GetSize(raster);
         Assert.True(size.Width > 300);
         var renderer = new ImageRenderer();
-        string kitty = renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Kitty, Raster = raster, Kitty = new KittyOptions { Columns = 30 } });
+        string kitty = renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.Kitty, Raster = raster, Kitty = new KittyOptions { Columns = 30 } });
         string header = kitty[..kitty.IndexOf(';')];
         Assert.Contains($",s={size.Width},v={size.Height},c=30,", header);
-        string iterm = renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2, Raster = raster, ITerm2 = new ITerm2Options { Width = ITerm2Size.Cells(30) } });
+        string iterm = renderer.RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2, Raster = raster, ITerm2 = new ITerm2Options { Width = ITerm2Size.Cells(30) } });
         Assert.Contains(";width=30;height=auto;preserveAspectRatio=1", iterm[..iterm.IndexOf(':')]);
         Assert.Equal(size, scene.GetSize(raster));
     }

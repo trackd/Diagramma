@@ -58,7 +58,7 @@ public sealed class ITerm2EncoderTests {
     [Fact]
     public void Renderer_UsesSceneCellsByDefault() {
         TextScene scene = ImagingSamples.Parse(ImagingSamples.Flowchart);
-        string sequence = new ImageRenderer().RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2 });
+        string sequence = new ImageRenderer().RenderTerminal(scene, new ImageOptions { Protocol = ImageProtocol.ITerm2 });
         Assert.Contains($";width={scene.Width};height={scene.Height};", sequence);
     }
 }

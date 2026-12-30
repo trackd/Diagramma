@@ -42,7 +42,7 @@ internal sealed class Drawer : IDisposable {
             _chart = _chart with { Theme = chartTheme with { Background = chartPage } };
         // Mermaid's variables are more than colours: sizes and fonts too, which depend on the type of the diagram. A diagram that sets
         // them has them all, so they are written into the text that is drawn, where the profile lets that text say anything.
-        if (_theme is { Name: not null, Variables.Count: > 0 } && _layout.Security is not { HonourDiagramConfig: false })
+        if (_theme is { Name: not null, Variables.Count: > 0 } && _layout.Security is not { UseSourceConfig: false })
             _editor = new();
     }
 
@@ -56,9 +56,9 @@ internal sealed class Drawer : IDisposable {
         return format switch {
             DiagramFormat.Svg => _renderer.RenderSvg(scene, _image, stop),
             DiagramFormat.Png => _renderer.RenderPng(scene, _image, stop),
-            DiagramFormat.Sixel => _renderer.RenderToString(scene, _image with { Protocol = ImageProtocol.Sixel }, stop),
-            DiagramFormat.Kitty => _renderer.RenderToString(scene, _image with { Protocol = ImageProtocol.Kitty }, stop),
-            DiagramFormat.ITerm2 => _renderer.RenderToString(scene, _image with { Protocol = ImageProtocol.ITerm2 }, stop),
+            DiagramFormat.Sixel => _renderer.RenderTerminal(scene, _image with { Protocol = ImageProtocol.Sixel }, stop),
+            DiagramFormat.Kitty => _renderer.RenderTerminal(scene, _image with { Protocol = ImageProtocol.Kitty }, stop),
+            DiagramFormat.ITerm2 => _renderer.RenderTerminal(scene, _image with { Protocol = ImageProtocol.ITerm2 }, stop),
             _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };
     }

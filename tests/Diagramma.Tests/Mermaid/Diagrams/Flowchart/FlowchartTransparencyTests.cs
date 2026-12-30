@@ -88,7 +88,7 @@ public sealed class FlowchartTransparencyTests {
         Assert.Equal(0, soft.Pixels[^1]);
         Assert.DoesNotContain(0, soft.Registers.Keys);
 
-        SixelImage Render(int? matte) => SixelDecoder.Decode(renderer.RenderToString(scene, new ImageOptions { Raster = new RasterOptions { Matte = matte } }));
+        SixelImage Render(int? matte) => SixelDecoder.Decode(renderer.RenderTerminal(scene, new ImageOptions { Raster = new RasterOptions { Matte = matte } }));
     }
 
     [Fact]

@@ -8,8 +8,9 @@ Every drawing takes the same three steps:
 
 | You have | You want | Call |
 |---|---|---|
-| Mermaid text | terminal text | `MermaidDiagram.ArrangeText`, then `ToText` |
-| Mermaid text | SVG, PNG or a terminal image | `MermaidDiagram.Arrange`, then an `ImageRenderer` |
+| Mermaid text | SVG or PNG | `MermaidDiagram.ToSvg` or `ToPng` |
+| Mermaid text | terminal text or a terminal image | `MermaidDiagram.ToText` or `ToTerminal` |
+| Mermaid text | one layout in several formats | `MermaidDiagram.Arrange`, then an `ImageRenderer`; for text `ArrangeText`, then `ToText` |
 | Mermaid text | all messages, or several drawings | a `MermaidParserContext` first |
 | your own data | any of these | a [builder](builders.md) |
 
@@ -61,7 +62,7 @@ Settings you are most likely to need:
 |---|---|---|
 | `Theme` | the colours and the look, also of a diagram that names its own theme, see [Themes](themes.md) | the diagram's own, or else `DefaultTheme` |
 | `DefaultTheme` | the look of a diagram that names no theme | Mermaid 13's light look |
-| `Width` | the width in pixels to fit into; some types can, others keep their own size | the diagram's own size |
+| `Width` | the width in pixels to fit into, as far as [the type can](diagram-types.md#a-picture-that-should-fit-a-width) | the diagram's own size |
 | `NodeSpacing`, `RankSpacing` | room between boxes, and between their rows or columns | 50 pixels each |
 | `Margin` | room around the drawing | what Mermaid leaves for the type |
 | `Culture` | the language of dates and numbers | as Mermaid writes them, in English |

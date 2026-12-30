@@ -68,7 +68,7 @@ public sealed class ControlCharacterTests {
             Clean(name + " description", cells.AccessibleDescription);
             if (images && cells is { Width: > 0, Height: > 0 })
                 foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2])
-                    CleanImage($"{name} cells {protocol}", new ImageRenderer().RenderToString(cells, new ImageOptions { Protocol = protocol }));
+                    CleanImage($"{name} cells {protocol}", new ImageRenderer().RenderTerminal(cells, new ImageOptions { Protocol = protocol }));
         }
         ReadDiagnostics(name, source, document);
 
@@ -79,7 +79,7 @@ public sealed class ControlCharacterTests {
             _ = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
             if (images)
                 foreach (ImageProtocol protocol in (ImageProtocol[])[ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2])
-                    CleanImage($"{name} pixels {protocol}", new ImageRenderer().RenderToString(scene, new ImageOptions { Protocol = protocol }));
+                    CleanImage($"{name} pixels {protocol}", new ImageRenderer().RenderTerminal(scene, new ImageOptions { Protocol = protocol }));
         }
         ReadDiagnostics(name, source, document);
         try {
