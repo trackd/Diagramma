@@ -82,8 +82,8 @@ internal sealed partial class PixelGraph : IBoxPainter {
         foreach (Box box in _boxes) {
             if (!box.IsCluster && !box.IsNote && box.LazyOutline is null)
                 points += box.Outline.Length;
-            // A state's composite is its frame, title band, rule and title, a node its shadow, shape, outline and text.
-            commands += _state13 && box.IsCluster ? 6 : 4;
+            // A state's composite is its frame, title band, rule and title, a class has two rules, a node its shadow, shape, outline and text.
+            commands += _class13 || _state13 && box.IsCluster ? 6 : 4;
             labels++;
         }
         for (int e = 0; e < _lines.Count; e++) {

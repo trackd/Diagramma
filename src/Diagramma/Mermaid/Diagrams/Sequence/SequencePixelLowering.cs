@@ -1151,6 +1151,10 @@ internal sealed class SequencePixelLowering {
         PlaceVertically(ref state);
         PlaceAcross(ref state);
         MeasureHeight(ref state);
+        // About what is recorded: a message is its line, head and text, a participant its boxes, texts and lifeline.
+        scene.Reserve((4 * _items.Count) + (8 * _columns.Count), 8 * _items.Count, _items.Count + (2 * _columns.Count));
+        scene.ReserveParts(_items.Count + _columns.Count);
+        scene.ReserveAreas(2 * (_items.Count + _columns.Count));
         DrawShapes(scene, in state);
         DrawTexts(scene, in state);
         return new(state.Width, state.Height);
