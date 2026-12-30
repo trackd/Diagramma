@@ -29,7 +29,7 @@ public sealed class HostClassPaintTests {
 
     private sealed class Resolver : IDiagramClassResolver {
         public bool TryResolve(ReadOnlySpan<char> name, SourceSpan span, out SceneStyle style) {
-            style = new(Fill: TextColor.FromRgb(0x2468ac));
+            style = new() { Fill = TextColor.FromRgb(0x2468ac) };
             return name.SequenceEqual("accent");
         }
     }

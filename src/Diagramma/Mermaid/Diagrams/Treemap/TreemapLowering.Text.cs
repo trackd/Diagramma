@@ -129,8 +129,8 @@ internal static partial class TreemapLowering {
                 return true;
             SceneStyle own = nodes[item].Style;
             TextColor behind = Behind(nodes, entries, item);
-            var style = new SceneStyle(Fill: behind, Color: !own.Color.IsDefault ? own.Color : behind.IsDefault ? default : TextColor.Of(PixelChart.Contrast(behind.Rgb)),
-                Decoration: own.Decorate(first[item] >= 0 ? LabelDecoration.Bold : LabelDecoration.None));
+            var style = new SceneStyle { Fill = behind, Color = !own.Color.IsDefault ? own.Color : behind.IsDefault ? default : TextColor.Of(PixelChart.Contrast(behind.Rgb)),
+                Decoration = own.Decorate(first[item] >= 0 ? LabelDecoration.Bold : LabelDecoration.None) };
             if (tileWidth >= 2 && tileHeight >= 3 && TerminalCells.Measure(text) <= tileWidth - 2) {
                 labels.Add(new(x + 1, y + 1, text, style));
                 return true;
@@ -143,7 +143,7 @@ internal static partial class TreemapLowering {
             if (!Wrap(string.Concat(path.ToString(), text), keyColumns - indent, wrapped) || keys.Count + wrapped.Count > MermaidLimits.TextLimits.Rows)
                 return false;
             // A number stands in the colours of its tile.
-            SceneStyle mark = behind.IsDefault ? new(Color: areas[item].Style.Stroke) : style;
+            SceneStyle mark = behind.IsDefault ? new() { Color = areas[item].Style.Stroke } : style;
             for (int i = 0; i < wrapped.Count; i++)
                 keys.Add((i == 0 ? number + "  " + wrapped[0] : new string(' ', indent) + wrapped[i], i == 0 ? number.Length : 0, mark));
             return true;

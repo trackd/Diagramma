@@ -79,6 +79,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   `TryArrange` and `TryArrangeText` take a document too, and return false instead.
 - `DiagramType` has the names of the calls that start a diagram: `ClassDiagram`, `StateDiagram`, `EntityDiagram`, `PieChart`, `GitGraph`, `Requirements` and
   `UseCase`. In PowerShell `-Type` takes them, and the short `-Type Pie` still works; the `Type` of a diagram and the file name of one without a name are the new ones.
+- `SceneStyle` and `DiagramIcon` are written with an initializer, as in `new DiagramIcon { Glyph = "★" }`, and no longer with a constructor.
+  `Diagnostic`, `DiagnosticRelatedInformation` and `DiagnosticFixChange` are for reading: only the library makes them.
 
 ### Not in this version
 

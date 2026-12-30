@@ -1,7 +1,15 @@
 namespace Diagramma.Mermaid.Syntax;
 
-/// <summary>One place of a <see cref="DiagnosticFix"/>: what stands at <paramref name="Span"/> is replaced by <paramref name="Text"/>. An empty span is a place to insert at.</summary>
-public readonly record struct DiagnosticFixChange(SourceSpan Span, string Text);
+/// <summary>One place of a <see cref="DiagnosticFix"/>: what stands at <see cref="Span"/> is replaced by <see cref="Text"/>.</summary>
+public readonly record struct DiagnosticFixChange {
+    internal DiagnosticFixChange(SourceSpan span, string text) => (Span, Text) = (span, text);
+
+    /// <summary>The place in the source. An empty one is a place to insert at.</summary>
+    public SourceSpan Span { get; }
+
+    /// <summary>What stands there afterwards.</summary>
+    public string Text { get; }
+}
 
 /// <summary>
 /// A correction for a mistake (<see cref="MermaidDiagram.GetFixes"/>). It was tried: the text it gives no longer has the mistake, and no

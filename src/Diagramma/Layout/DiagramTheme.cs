@@ -373,7 +373,7 @@ public sealed record DiagramTheme {
         ReadOnlySpan<int> fills = [0xfdf4ff, 0xf0fdfa, 0xfff7ed, 0xecfeff, 0xf0fdf4, 0xf5f3ff, 0xfef2f2, 0xfefce8, 0xeef2ff, 0xf7fee7, 0xf0f9ff, 0xfff1f2];
         ReadOnlySpan<int> strokes = [0xe879f9, 0x2dd4bf, 0xfb923c, 0x22d3ee, 0x4ade80, 0xa78bfa, 0xf87171, 0xfacc15, 0x818cf8, 0xa3e635, 0x38bdf8, 0xfb7185];
         int i = index % fills.Length;
-        return new SceneStyle(TextColor.Of(strokes[i]), TextColor.Of(fills[i]), StrokeWidth: 2);
+        return new SceneStyle { Stroke = TextColor.Of(strokes[i]), Fill = TextColor.Of(fills[i]), StrokeWidth = 2 };
     }
 
     /// <summary>
@@ -382,7 +382,7 @@ public sealed record DiagramTheme {
     /// theme tables' slot rules over an empty <c>bkgColorArray</c> and <c>borderColorArray</c>).
     /// </summary>
     internal SceneStyle SlotStyle(int index) => MonochromeSlots
-        ? new SceneStyle(TextColor.Of(NodeStroke), TextColor.Of(NodeFill)).WithWidth(Tokens.StrokeWidth)
+        ? new SceneStyle { Stroke = TextColor.Of(NodeStroke), Fill = TextColor.Of(NodeFill) }.WithWidth(Tokens.StrokeWidth)
         : PaletteStyle(index).WithWidth(Tokens.StrokeWidth);
 
     /// <summary>
@@ -645,15 +645,15 @@ public sealed record DiagramTheme {
 
     /// <summary>What a node or cluster is drawn with where its own style says nothing. <see cref="Pixels.PixelShapes"/> draws text without a box.</summary>
     internal SceneStyle Style(ShapeKind shape) => shape switch {
-        ShapeKind.Cluster when ClusterWidth is float width => new SceneStyle(TextColor.Of(ClusterStroke), TextColor.Of(ClusterFill), TextColor.Of(Title)).WithWidth(width),
-        ShapeKind.Cluster => new(TextColor.Of(ClusterStroke), TextColor.Of(ClusterFill), TextColor.Of(Title)),
-        ShapeKind.Text => new(Color: TextColor.Of(Text)),
+        ShapeKind.Cluster when ClusterWidth is float width => new SceneStyle { Stroke = TextColor.Of(ClusterStroke), Fill = TextColor.Of(ClusterFill), Color = TextColor.Of(Title) }.WithWidth(width),
+        ShapeKind.Cluster => new() { Stroke = TextColor.Of(ClusterStroke), Fill = TextColor.Of(ClusterFill), Color = TextColor.Of(Title) },
+        ShapeKind.Text => new() { Color = TextColor.Of(Text) },
         // A figure's name is below it, on the background.
-        >= Pixels.PixelShapes.Actor and <= Pixels.PixelShapes.ActorIcon => new(TextColor.Of(NodeStroke), TextColor.Of(NodeFill), TextColor.Of(Text)),
+        >= Pixels.PixelShapes.Actor and <= Pixels.PixelShapes.ActorIcon => new() { Stroke = TextColor.Of(NodeStroke), Fill = TextColor.Of(NodeFill), Color = TextColor.Of(Text) },
         // Solid marks: their inside is their border's color.
-        ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState => new(Stroke: TextColor.Of(Line)),
-        _ => new(TextColor.Of(NodeStroke), TextColor.Of(NodeFill), TextColor.Of(NodeText)),
+        ShapeKind.InitialState or ShapeKind.FinalState or ShapeKind.ForkState or ShapeKind.JoinState => new() { Stroke = TextColor.Of(Line) },
+        _ => new() { Stroke = TextColor.Of(NodeStroke), Fill = TextColor.Of(NodeFill), Color = TextColor.Of(NodeText) },
     };
 
-    internal SceneStyle NoteStyle => new(TextColor.Of(NoteStroke), TextColor.Of(NoteFill), TextColor.Of(NoteText));
+    internal SceneStyle NoteStyle => new() { Stroke = TextColor.Of(NoteStroke), Fill = TextColor.Of(NoteFill), Color = TextColor.Of(NoteText) };
 }

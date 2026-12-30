@@ -101,14 +101,14 @@ internal sealed partial class FlowchartPixelLowering {
         }
         bool missing = false;
         if (!PixelIcons.Resolve(reference, referenceSpan, _options.IconResolver, out DiagramIcon glyph)) {
-            glyph = new("?");
+            glyph = new() { Glyph = "?" };
             missing = true;
             IconWarning(referenceSpan, DiagnosticCode.NotRendered);
         }
         var font = new LabelFont { Size = height, Face = glyph.Face };
         float width = font.Measure(glyph.Glyph);
         if (!(width > 0 && width <= 16_384)) {
-            glyph = new("?");
+            glyph = new() { Glyph = "?" };
             missing = true;
             width = (font with { Face = null }).Measure(glyph.Glyph);
             IconWarning(referenceSpan, DiagnosticCode.NotRendered);

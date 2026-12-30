@@ -552,7 +552,7 @@ internal static class StateLowering {
                     int index = _nodes.Count;
                     _nodes.Add(new Node(NoteLayout.NotePrefix + i.ToString(CultureInfo.InvariantCulture)) {
                         Label = note.Text, Parent = _nodes[target].Parent, WrapWidth = NoteWrap, SourceSpan = note.SourceSpan,
-                        Style = new(Stroke: TextColor.Of(0xb9a557), Fill: TextColor.Of(0x443a26), Color: TextColor.Of(0xffffe0))
+                        Style = new() { Stroke = TextColor.Of(0xb9a557), Fill = TextColor.Of(0x443a26), Color = TextColor.Of(0xffffe0) }
                     });
                     _edges.Add(note.Left ? new(index, target, string.Empty, false, true) : new(target, index, string.Empty, false, true));
                 }
@@ -611,8 +611,8 @@ internal static class StateLowering {
                             : dark ? StateThemeColors.ModernDarkComposite : depth % 2 == 1 ? StateThemeColors.ModernAltComposite : theme.Background;
                         // redux-color's composites take a palette slot (Palette below), which wins over a gradient.
                         int border = theme.ClusterStroke == theme.ModernDefaults.ClusterStroke ? theme.NodeStroke : theme.ClusterStroke;
-                        SceneStyle defaults = new(Stroke: theme.ReduxColorSlots && theme.Tokens.Family == ThemeFamily.Redux ? TextColor.Of(border) : theme.OutlineColor(border),
-                            Fill: TextColor.Of(body));
+                        SceneStyle defaults = new() { Stroke = theme.ReduxColorSlots && theme.Tokens.Family == ThemeFamily.Redux ? TextColor.Of(border) : theme.OutlineColor(border),
+                            Fill = TextColor.Of(body) };
                         node.Style = defaults.Merge(node.Style);
                     }
             }
@@ -626,7 +626,7 @@ internal static class StateLowering {
                         for (int parent = node.Parent; parent >= 0; parent = _nodes[parent].Parent)
                             if (_nodes[parent].Shape == ShapeKind.Cluster && !_nodes[parent].Region)
                                 depth++;
-                        SceneStyle defaults = new(Stroke: classic.OutlineColor(classic.NodeStroke), Fill: TextColor.Of(depth % 2 == 1 ? nested : classic.Background));
+                        SceneStyle defaults = new() { Stroke = classic.OutlineColor(classic.NodeStroke), Fill = TextColor.Of(depth % 2 == 1 ? nested : classic.Background) };
                         node.Style = defaults.Merge(node.Style);
                     }
             }
@@ -670,7 +670,7 @@ internal static class StateLowering {
                 if (node.Embedded is not { Block.Folded: false } embedded)
                     continue;
                 if (roles.EmbedFrameFill is int frame)
-                    node.Style = node.Style.Merge(new SceneStyle(Fill: TextColor.Of(frame))).Merge(_styles?.Resolve(node.Id) ?? default);
+                    node.Style = node.Style.Merge(new SceneStyle { Fill = TextColor.Of(frame) }).Merge(_styles?.Resolve(node.Id) ?? default);
                 else
                     node.Embedded = embedded with { FillsFrame = false };
             }
@@ -766,17 +766,17 @@ internal static class StateLowering {
                     for (int parent = node.Parent; parent >= 0; parent = _nodes[parent].Parent)
                         if (_nodes[parent].Shape == ShapeKind.Cluster && !_nodes[parent].Region)
                             depth++;
-                    role = new(Fill: Ink(depth % 2 == 1 ? roles.AltFill : roles.CompositeFill), Color: Ink(themed ? titleText : roles.CompositeTitleText ?? (classic ? roles.StateText : null)));
+                    role = new() { Fill = Ink(depth % 2 == 1 ? roles.AltFill : roles.CompositeFill), Color = Ink(themed ? titleText : roles.CompositeTitleText ?? (classic ? roles.StateText : null)) };
                 }
                 else if (node.Shape is ShapeKind.RoundedRectangle or ShapeKind.Decision or ShapeKind.FinalState)
-                    role = new(Fill: Ink(roles.StateFill), Color: Ink(themed ? stateText : roles.StateText));
+                    role = new() { Fill = Ink(roles.StateFill), Color = Ink(themed ? stateText : roles.StateText) };
                 if (role == default)
                     continue;
                 node.Style = node.Style.Merge(role).Merge(authored);
             }
             if (roles.TransitionLine is int line) {
                 for (int i = 0; i < _edges.Count; i++)
-                    _edges[i] = _edges[i] with { Style = new SceneStyle(Stroke: TextColor.Of(line)).Merge(_edges[i].Style), HeadColor = TextColor.Of(theme.Arrowhead ?? theme.Line) };
+                    _edges[i] = _edges[i] with { Style = new SceneStyle { Stroke = TextColor.Of(line) }.Merge(_edges[i].Style), HeadColor = TextColor.Of(theme.Arrowhead ?? theme.Line) };
                 // A note's line is drawn among the transitions, in their colour.
                 for (int i = 0; i < _notes.Count; i++)
                     _notes[i] = _notes[i] with { Line = TextColor.Of(line) };

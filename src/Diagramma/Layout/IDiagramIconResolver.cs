@@ -1,13 +1,17 @@
 namespace Diagramma.Layout;
 
 /// <summary>A font-based icon shared by SVG and CPU rendering.</summary>
-/// <param name="Glyph">One Unicode scalar identifying the glyph in the icon font.</param>
-/// <param name="Face">The immutable host icon face, or null for the embedded sans font.</param>
 /// <remarks>
 /// The face must remain usable for the lifetime of every scene arranged with it.
 /// CPU output uses the face's rasterizer; SVG names its font family, which the viewing host supplies.
 /// </remarks>
-public readonly record struct DiagramIcon(string Glyph, ILabelFontFace? Face = null);
+public readonly record struct DiagramIcon {
+    /// <summary>One Unicode scalar identifying the glyph in the icon font.</summary>
+    public required string Glyph { get; init; }
+
+    /// <summary>The immutable host icon face, or null for the embedded sans font.</summary>
+    public ILabelFontFace? Face { get; init; }
+}
 
 /// <summary>Resolves external icon-font references for Flowchart-family metadata, Mindmap, Kanban, Architecture and TreeView pixel layouts.</summary>
 public interface IDiagramIconResolver {

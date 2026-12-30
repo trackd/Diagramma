@@ -96,11 +96,11 @@ internal static class C4BetaLowering {
             // what lies under it. Every c4-beta boundary, a deployment node's too, is framed in 7 7 dashes (render/render.ts: only the
             // legacy Deployment_Node carries the solid nodeKind frame).
             SceneStyle style = element.IsBoundary
-                ? new SceneStyle(Stroke: TextColor.Of(0x687385), Fill: TextColor.Of(backdrop)) { StrokeDash = (7, 7) }
-                : new(Stroke: TextColor.Of(ink), Fill: TextColor.Of(page), Color: TextColor.Of(ink));
+                ? new SceneStyle { Stroke = TextColor.Of(0x687385), Fill = TextColor.Of(backdrop), StrokeDash = (7, 7) }
+                : new() { Stroke = TextColor.Of(ink), Fill = TextColor.Of(page), Color = TextColor.Of(ink) };
             style = style.Merge(element.IsBoundary
-                ? new SceneStyle(Stroke: colors[C4BetaThemeColors.Role.Boundary], Color: colors[C4BetaThemeColors.Role.Boundary])
-                : new SceneStyle(Stroke: colors.Border(element.Kind, external), Color: colors.Text(element.Kind, external)));
+                ? new SceneStyle { Stroke = colors[C4BetaThemeColors.Role.Boundary], Color = colors[C4BetaThemeColors.Role.Boundary] }
+                : new SceneStyle { Stroke = colors.Border(element.Kind, external), Color = colors.Text(element.Kind, external) });
             C4BetaStyles.Keys keys = styles.Of(element.Node, element.KindSpan);
             SceneStyle authored = ResolveStyle(document, keys, false, backdrop, style.Fill.IsDefault ? backdrop : style.Fill.Rgb);
             style = style.Merge(authored);
@@ -146,7 +146,7 @@ internal static class C4BetaLowering {
             edges.Add(new Edge(rows[from], rows[to], label, relation.Kind != C4BetaRelationKind.Undirected, false) {
                 SourceSpan = relation.Node.Span, FromArrow = relation.Kind == C4BetaRelationKind.Bidirectional,
                 FromGroup = nodes[rows[from]].Shape == ShapeKind.Cluster, ToGroup = nodes[rows[to]].Shape == ShapeKind.Cluster,
-                Style = new SceneStyle(Stroke: colors[C4BetaThemeColors.Role.Relation], Color: colors[C4BetaThemeColors.Role.EdgeLabel])
+                Style = new SceneStyle { Stroke = colors[C4BetaThemeColors.Role.Relation], Color = colors[C4BetaThemeColors.Role.EdgeLabel] }
                     .Merge(relationStyle) with { Fill = labelBackground },
                 // A style's stroke paints the arrowheads too; c4RelationColor paints only the line (beta/paint.ts:211-218).
                 HeadColor = relationStyle.Stroke.IsDefault && options.Theme is { } theme ? TextColor.Of(theme.Text) : relationStyle.Stroke,
@@ -338,7 +338,7 @@ internal static class C4BetaLowering {
                 C4BetaElementKind.Component => 0x216ec8, C4BetaElementKind.InfrastructureNode => 0x6b6b6b, _ => 0x296eb8,
             };
             TextColor border = palette.Border(element.Kind, external);
-            style = new SceneStyle(Stroke: border.IsDefault ? TextColor.Of(stroke) : border).Merge(style);
+            style = new SceneStyle { Stroke = border.IsDefault ? TextColor.Of(stroke) : border }.Merge(style);
             entries.Add(new(external ? string.Concat("External ", KindName(element.Kind)) : KindName(element.Kind), style));
         }
         var tags = new HashSet<string>(StringComparer.Ordinal);
@@ -521,7 +521,7 @@ internal static class C4BetaLowering {
             Report(document, keys.Color, DiagnosticCode.NotRendered);
             textColor = default;
         }
-        SceneStyle result = new(Stroke: strokeColor, Fill: fillColor, Color: textColor);
+        SceneStyle result = new() { Stroke = strokeColor, Fill = fillColor, Color = textColor };
         if (relation)
             result = result with { StrokeDash = document.Text(keys.Line) switch { "dotted" => (2, 2), "dashed" => (3, 3), _ => (0, 0) } };
         return result;

@@ -342,7 +342,7 @@ internal sealed partial class JsonLowering : IDisposable {
         bool boxed = Boxed(box, value);
         SceneStyle own = boxed ? default : _styles.For(value, false);
         SceneStyle parent = _styles.For(box.Value, true);
-        SceneStyle inherited = new(Color: parent.Color, Decoration: parent.Decoration);
+        SceneStyle inherited = new() { Color = parent.Color, Decoration = parent.Decoration };
         return inherited.Merge(own);
     }
 

@@ -379,7 +379,7 @@ internal static class C4Lowering {
                         if (extra || C4Arguments.HasValue(document, fields, Role.Sprite) || C4Arguments.HasValue(document, fields, Role.Tags)
                             || C4Arguments.HasValue(document, fields, Role.Link) || C4Arguments.HasValue(document, fields, Role.Shape))
                             Omitted(document, row);
-                        authored = new SceneStyle(Color: EffectiveColor(document, fields[(int)Role.TextColor], words: true), Stroke: EffectiveColor(document, fields[(int)Role.LineColor]));
+                        authored = new SceneStyle { Color = EffectiveColor(document, fields[(int)Role.TextColor], words: true), Stroke = EffectiveColor(document, fields[(int)Role.LineColor]) };
                     }
                     else {
                         // The text path reads the arguments by role too, as Mermaid 13 does: a named one (`$techn`) fills its slot,
@@ -450,7 +450,7 @@ internal static class C4Lowering {
                         ReverseRanking = pixels ? kind == C4RelationKind.Back : fromPort is 'T' or 'L', SourceSpan = current.Span,
                         PixelFont = C4Fonts.Resolve(C4Configuration.C4MessageFontIndex, fontSizes, fontFamilies, fontWeights, fonts),
                         Style = pixels
-                            ? new SceneStyle(Stroke: TextColor.Of(inks.Relation), Color: TextColor.Of(inks.Label)).Merge(authored) with { Fill = inks.Tag }
+                            ? new SceneStyle { Stroke = TextColor.Of(inks.Relation), Color = TextColor.Of(inks.Label) }.Merge(authored) with { Fill = inks.Tag }
                             : authored,
                         HeadColor = pixels ? inks.Head : default,
                     });
@@ -538,8 +538,8 @@ internal static class C4Lowering {
                 || ((block || !shapeOverride.HasValue) && (C4Arguments.HasValue(document, fields, Role.Shape)
                     || C4Arguments.HasValue(document, fields, Role.Sprite) || C4Arguments.HasValue(document, fields, Role.Tags))))
                 Omitted(document, row);
-            authored = new SceneStyle(Fill: EffectiveColor(document, fields[(int)Role.BackgroundColor]),
-                Color: EffectiveColor(document, fields[(int)Role.FontColor], words: true), Stroke: EffectiveColor(document, fields[(int)Role.BorderColor]));
+            authored = new SceneStyle { Fill = EffectiveColor(document, fields[(int)Role.BackgroundColor]),
+                Color = EffectiveColor(document, fields[(int)Role.FontColor], words: true), Stroke = EffectiveColor(document, fields[(int)Role.BorderColor]) };
         }
         else {
             // The text path reads the arguments by role too, as Mermaid 13 does: a named one (`$descr`) fills its slot, a
@@ -631,9 +631,9 @@ internal static class C4Lowering {
             kind = PixelShapes.Mermaid13Cylinder;
         nodeOfRow[row] = nodes.Count;
         SceneStyle style = block ? pixels
-            ? new SceneStyle(Stroke: TextColor.Of(inks.Boundary), Color: TextColor.Of(inks.Boundary), StrokeWidth: 1) { StrokeDash = deployment ? null : (7, 7) }
-            : new(Stroke: TextColor.Of(0x888888))
-            : new(Stroke: TextColor.Of(stroke), Fill: TextColor.Of(fill), Color: TextColor.Of(pixels ? PixelChart.ReadableContrast(fill) : fill == 0x85bbf0 ? 0x000000 : 0xffffff));
+            ? new SceneStyle { Stroke = TextColor.Of(inks.Boundary), Color = TextColor.Of(inks.Boundary), StrokeWidth = 1, StrokeDash = deployment ? null : (7, 7) }
+            : new() { Stroke = TextColor.Of(0x888888) }
+            : new() { Stroke = TextColor.Of(stroke), Fill = TextColor.Of(fill), Color = TextColor.Of(pixels ? PixelChart.ReadableContrast(fill) : fill == 0x85bbf0 ? 0x000000 : 0xffffff) };
         SceneStyle configured = pixels && !block && (int)semanticKind < colors.Length ? colors[(int)semanticKind] : default;
         style = style.Merge(configured).Merge(authored);
         if (pixels && !block && authored.Color.IsDefault)

@@ -173,11 +173,11 @@ public sealed class MindmapNarrowLayoutTests {
     private sealed class HostAssets : IDiagramClassResolver, IDiagramIconResolver {
         internal readonly IconFace Face = new();
         public bool TryResolve(ReadOnlySpan<char> name, SourceSpan span, out SceneStyle style) {
-            style = new(Decoration: LabelDecoration.Bold);
+            style = new() { Decoration = LabelDecoration.Bold };
             return name.SequenceEqual("emphasis");
         }
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out DiagramIcon icon) {
-            icon = new("+", Face);
+            icon = new() { Glyph = "+", Face = Face };
             return reference.SequenceEqual("host logo");
         }
     }

@@ -229,11 +229,11 @@ public sealed class HostIconResolverTests {
             Calls.Add((reference.ToString(), span));
             icon = Invalid switch {
                 "empty" => default,
-                "multiple" => new("ab", Face),
-                "control" => new("\n", Face),
-                "unpaired" => new("\ud800", Face),
-                "missing-font" => new("\ue001"),
-                _ => new(Glyph ?? (reference.SequenceEqual("custom first") ? "\ue002" : "\ue001"), Face),
+                "multiple" => new() { Glyph = "ab", Face = Face },
+                "control" => new() { Glyph = "\n", Face = Face },
+                "unpaired" => new() { Glyph = "\ud800", Face = Face },
+                "missing-font" => new() { Glyph = "\ue001" },
+                _ => new() { Glyph = Glyph ?? (reference.SequenceEqual("custom first") ? "\ue002" : "\ue001"), Face = Face },
             };
             return Available;
         }
@@ -242,7 +242,7 @@ public sealed class HostIconResolverTests {
     private sealed class FixedResolver : IDiagramIconResolver {
         internal readonly string Glyph = "+";
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out DiagramIcon icon) {
-            icon = new(Glyph);
+            icon = new() { Glyph = Glyph };
             return reference.SequenceEqual("custom logo");
         }
     }

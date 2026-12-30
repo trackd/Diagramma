@@ -173,7 +173,7 @@ public sealed class C4FontWeightTests {
     public void SharedGraphEdges_KeepDeclaredBoldStyleInMeasurementAndPaint() {
         var options = new PixelLayoutOptions();
         var graph = PixelGraph.Arrange([new GraphLayout.Node("a") { Label = "A" }, new GraphLayout.Node("b") { Label = "B" }],
-            [new GraphLayout.Edge(0, 1, "Calls", true, false) { Style = new SceneStyle(Decoration: LabelDecoration.Bold) }], [], "LR", options);
+            [new GraphLayout.Edge(0, 1, "Calls", true, false) { Style = new SceneStyle { Decoration = LabelDecoration.Bold } }], [], "LR", options);
         Assert.NotNull(graph);
         var builder = new PixelSceneBuilder();
         graph.Draw(builder, null);

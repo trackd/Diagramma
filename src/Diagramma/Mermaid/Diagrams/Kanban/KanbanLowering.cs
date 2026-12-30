@@ -179,7 +179,7 @@ internal static partial class KanbanLowering {
                         if (value is not ("Very High" or "High" or "Medium" or "Low" or "Very Low"))
                             document.Report(DiagnosticSeverity.Warning, data.Value, DiagnosticCode.InvalidValue);
                         if (chart is null && value is "Very High" or "High" or "Low" or "Very Low")
-                            item!.Style = new(Stroke: TextColor.Of(value is "Very High" or "High" ? 0xe45756 : 0x54a24b));
+                            item!.Style = new() { Stroke = TextColor.Of(value is "Very High" or "High" ? 0xe45756 : 0x54a24b) };
                     }
 
                     item!.Label += "\n" + document.Text(data.Key).ToString() + ": " + value;

@@ -60,11 +60,11 @@ public sealed class HostIconPaintTests {
     private sealed class Resolver : IDiagramIconResolver, IDiagramClassResolver {
         internal readonly Face Face = new();
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out DiagramIcon icon) {
-            icon = new("\ue001", Face);
+            icon = new() { Glyph = "\ue001", Face = Face };
             return reference.SequenceEqual("custom logo");
         }
         public bool TryResolve(ReadOnlySpan<char> name, SourceSpan span, out SceneStyle style) {
-            style = new(Color: TextColor.FromRgb(0xa12345));
+            style = new() { Color = TextColor.FromRgb(0xa12345) };
             return name.SequenceEqual("ink");
         }
     }

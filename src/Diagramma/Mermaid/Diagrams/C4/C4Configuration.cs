@@ -128,8 +128,8 @@ internal static class C4Configuration {
             if (i < fontWeights.Length)
                 fontWeights[i] = weight;
             if (i < colors.Length && fontOptions.ReadsSourceTheme)
-                colors[i] = new(Stroke: C4Color(document, values[(int)Key.C4PersonBorder + i]),
-                    Fill: C4Color(document, values[(int)Key.C4PersonBackground + i]));
+                colors[i] = new() { Stroke = C4Color(document, values[(int)Key.C4PersonBorder + i]),
+                    Fill = C4Color(document, values[(int)Key.C4PersonBackground + i]) };
         }
         return new(C4RowCount(document, values[(int)Key.C4ShapesPerRow]), C4RowCount(document, values[(int)Key.C4BoundariesPerRow]),
             values[(int)Key.C4ShapesPerRow].Span, values[(int)Key.C4BoundariesPerRow].Span) {

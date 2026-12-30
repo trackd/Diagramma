@@ -42,12 +42,12 @@ public sealed partial class EditorEngine : IDisposable {
         string type = "";
         PixelScene? scene = null;
         MermaidDocument? document = null;
-        Diagnostic? refused = null;
+        bool isTooLong = false;
         string? failure = null;
         try {
             (DiagramTheme theme, float? width, SecurityProfile security, bool includeSource) = ReadOptions(options);
             if (security.MaxSourceLength > 0 && source.Length > security.MaxSourceLength)
-                refused = new Diagnostic(DiagnosticSeverity.Error, SourceSpan.Empty, DiagnosticCode.SourceTooLarge);
+                isTooLong = true;
             else {
                 (_drawnSource, _drawn) = (null, null);
                 document = _reader.Parse(source);
@@ -68,8 +68,8 @@ public sealed partial class EditorEngine : IDisposable {
         json.Number("width", size.Width);
         json.Number("height", size.Height);
         json.StartArray("diagnostics");
-        if (refused is { } limit)
-            WriteDiagnostic(json, limit.Severity, limit.Code, default, 1, 1, limit.Message);
+        if (isTooLong)
+            WriteDiagnostic(json, DiagnosticSeverity.Error, DiagnosticCode.SourceTooLarge, default, 1, 1, "Source is too large to render.");
         if (document is not null) {
             int written = 0;
             foreach (Diagnostic diagnostic in document.Diagnostics) {

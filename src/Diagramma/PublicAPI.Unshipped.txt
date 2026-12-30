@@ -855,9 +855,7 @@ Diagramma.Imaging.SvgOptions.RelativeLinksOnly.get -> bool
 Diagramma.Imaging.SvgOptions.RelativeLinksOnly.init -> void
 Diagramma.Imaging.SvgOptions.SvgOptions() -> void
 Diagramma.Layout.DiagramIcon
-Diagramma.Layout.DiagramIcon.Deconstruct(out string! Glyph, out Diagramma.Text.ILabelFontFace? Face) -> void
 Diagramma.Layout.DiagramIcon.DiagramIcon() -> void
-Diagramma.Layout.DiagramIcon.DiagramIcon(string! Glyph, Diagramma.Text.ILabelFontFace? Face = null) -> void
 Diagramma.Layout.DiagramIcon.Equals(Diagramma.Layout.DiagramIcon other) -> bool
 Diagramma.Layout.DiagramIcon.Face.get -> Diagramma.Text.ILabelFontFace?
 Diagramma.Layout.DiagramIcon.Face.init -> void
@@ -3381,17 +3379,12 @@ Diagramma.Mermaid.StateDiagramBuilder.Transitions<T>(System.Collections.Generic.
 [DIAGRAMMA001]Diagramma.Mermaid.Syntax.ClickAction.Link = 0 -> Diagramma.Mermaid.Syntax.ClickAction
 Diagramma.Mermaid.Syntax.Diagnostic
 Diagramma.Mermaid.Syntax.Diagnostic.Code.get -> Diagramma.Mermaid.Syntax.DiagnosticCode
-Diagramma.Mermaid.Syntax.Diagnostic.Code.init -> void
-Diagramma.Mermaid.Syntax.Diagnostic.Deconstruct(out Diagramma.Mermaid.Syntax.DiagnosticSeverity Severity, out Diagramma.Mermaid.Syntax.SourceSpan Span, out Diagramma.Mermaid.Syntax.DiagnosticCode Code) -> void
 Diagramma.Mermaid.Syntax.Diagnostic.Diagnostic() -> void
-Diagramma.Mermaid.Syntax.Diagnostic.Diagnostic(Diagramma.Mermaid.Syntax.DiagnosticSeverity Severity, Diagramma.Mermaid.Syntax.SourceSpan Span, Diagramma.Mermaid.Syntax.DiagnosticCode Code) -> void
 Diagramma.Mermaid.Syntax.Diagnostic.Equals(Diagramma.Mermaid.Syntax.Diagnostic other) -> bool
 Diagramma.Mermaid.Syntax.Diagnostic.Message.get -> string!
 Diagramma.Mermaid.Syntax.Diagnostic.Related.get -> System.ReadOnlyMemory<Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation>
 Diagramma.Mermaid.Syntax.Diagnostic.Severity.get -> Diagramma.Mermaid.Syntax.DiagnosticSeverity
-Diagramma.Mermaid.Syntax.Diagnostic.Severity.init -> void
 Diagramma.Mermaid.Syntax.Diagnostic.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
-Diagramma.Mermaid.Syntax.Diagnostic.Span.init -> void
 Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.AgentflowConfigInvalid = 318 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.AgentflowConnectorReplaced = 255 -> Diagramma.Mermaid.Syntax.DiagnosticCode
@@ -3557,14 +3550,10 @@ Diagramma.Mermaid.Syntax.DiagnosticCode.ZenUmlParticipantLimit = 282 -> Diagramm
 Diagramma.Mermaid.Syntax.DiagnosticCode.ZenUmlUnclosedBlock = 280 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticCode.ZenUmlUnterminatedComment = 283 -> Diagramma.Mermaid.Syntax.DiagnosticCode
 Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation
-Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation.Deconstruct(out Diagramma.Mermaid.Syntax.SourceSpan Span, out string! Message) -> void
 Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation.DiagnosticRelatedInformation() -> void
-Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation.DiagnosticRelatedInformation(Diagramma.Mermaid.Syntax.SourceSpan Span, string! Message) -> void
 Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation.Equals(Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation other) -> bool
 Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation.Message.get -> string!
-Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation.Message.init -> void
 Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
-Diagramma.Mermaid.Syntax.DiagnosticRelatedInformation.Span.init -> void
 Diagramma.Mermaid.Syntax.DiagnosticSeverity
 Diagramma.Mermaid.Syntax.DiagnosticSeverity.Error = 2 -> Diagramma.Mermaid.Syntax.DiagnosticSeverity
 Diagramma.Mermaid.Syntax.DiagnosticSeverity.Info = 0 -> Diagramma.Mermaid.Syntax.DiagnosticSeverity
@@ -4158,14 +4147,12 @@ Diagramma.Rendering.ScenePartKind.Note = 3 -> Diagramma.Rendering.ScenePartKind
 Diagramma.Rendering.SceneStyle
 Diagramma.Rendering.SceneStyle.Color.get -> Diagramma.Text.TextColor
 Diagramma.Rendering.SceneStyle.Color.init -> void
-Diagramma.Rendering.SceneStyle.Deconstruct(out Diagramma.Text.TextColor Stroke, out Diagramma.Text.TextColor Fill, out Diagramma.Text.TextColor Color, out Diagramma.Text.LabelDecoration? Decoration, out byte? StrokeWidth) -> void
 Diagramma.Rendering.SceneStyle.Decoration.get -> Diagramma.Text.LabelDecoration?
 Diagramma.Rendering.SceneStyle.Decoration.init -> void
 Diagramma.Rendering.SceneStyle.Equals(Diagramma.Rendering.SceneStyle other) -> bool
 Diagramma.Rendering.SceneStyle.Fill.get -> Diagramma.Text.TextColor
 Diagramma.Rendering.SceneStyle.Fill.init -> void
 Diagramma.Rendering.SceneStyle.SceneStyle() -> void
-Diagramma.Rendering.SceneStyle.SceneStyle(Diagramma.Text.TextColor Stroke = default(Diagramma.Text.TextColor), Diagramma.Text.TextColor Fill = default(Diagramma.Text.TextColor), Diagramma.Text.TextColor Color = default(Diagramma.Text.TextColor), Diagramma.Text.LabelDecoration? Decoration = null, byte? StrokeWidth = null) -> void
 Diagramma.Rendering.SceneStyle.Stroke.get -> Diagramma.Text.TextColor
 Diagramma.Rendering.SceneStyle.Stroke.init -> void
 Diagramma.Rendering.SceneStyle.StrokeDash.get -> Diagramma.Rendering.StrokePattern?
@@ -4690,14 +4677,10 @@ Diagramma.Mermaid.Syntax.DiagnosticFix.Changes.get -> System.ReadOnlySpan<Diagra
 Diagramma.Mermaid.Syntax.DiagnosticFix.Diagnostic.get -> Diagramma.Mermaid.Syntax.Diagnostic
 Diagramma.Mermaid.Syntax.DiagnosticFix.Title.get -> string!
 Diagramma.Mermaid.Syntax.DiagnosticFixChange
-Diagramma.Mermaid.Syntax.DiagnosticFixChange.Deconstruct(out Diagramma.Mermaid.Syntax.SourceSpan Span, out string! Text) -> void
 Diagramma.Mermaid.Syntax.DiagnosticFixChange.DiagnosticFixChange() -> void
-Diagramma.Mermaid.Syntax.DiagnosticFixChange.DiagnosticFixChange(Diagramma.Mermaid.Syntax.SourceSpan Span, string! Text) -> void
 Diagramma.Mermaid.Syntax.DiagnosticFixChange.Equals(Diagramma.Mermaid.Syntax.DiagnosticFixChange other) -> bool
 Diagramma.Mermaid.Syntax.DiagnosticFixChange.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
-Diagramma.Mermaid.Syntax.DiagnosticFixChange.Span.init -> void
 Diagramma.Mermaid.Syntax.DiagnosticFixChange.Text.get -> string!
-Diagramma.Mermaid.Syntax.DiagnosticFixChange.Text.init -> void
 override Diagramma.Mermaid.Syntax.DiagnosticFixChange.GetHashCode() -> int
 static Diagramma.Mermaid.MermaidDiagram.GetFixes(Diagramma.Mermaid.Syntax.MermaidDocument! document) -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.Syntax.DiagnosticFix!>!
 static Diagramma.Mermaid.Syntax.DiagnosticFixChange.operator !=(Diagramma.Mermaid.Syntax.DiagnosticFixChange left, Diagramma.Mermaid.Syntax.DiagnosticFixChange right) -> bool

@@ -345,8 +345,8 @@ internal static partial class BlockLowering {
         SceneStyle cluster = theme.Style(ShapeKind.Cluster);
         SceneStyle paint = theme.ReduxColorSlots ? cluster.Merge(theme.SlotStyle(slot) with { StrokeWidth = null })
             : theme.BlockCompositeClusterPaint switch {
-                true => cluster.Merge(new SceneStyle(TextColor.Of(ThemeVariables.Mix(theme.ClusterStroke, theme.Background, 0.2)),
-                    TextColor.Of(theme.ClusterFill)) { FillOpacity = 128 }),
+                true => cluster.Merge(new SceneStyle { Stroke = TextColor.Of(ThemeVariables.Mix(theme.ClusterStroke, theme.Background, 0.2)),
+                    Fill = TextColor.Of(theme.ClusterFill), FillOpacity = 128 }),
                 false => cluster.Merge(theme.Style(ShapeKind.Rectangle) with { Color = default, Decoration = null }),
                 null => cluster,
             };

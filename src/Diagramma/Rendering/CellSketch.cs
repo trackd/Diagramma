@@ -276,7 +276,7 @@ internal sealed class CellSketch(bool ascii) {
                 bool label = x < _width && (row[x].Label || (row[x].Continuation && start >= 0));
                 // A run ends where the colour changes.
                 if (label && start >= 0 && !row[x].Continuation && row[x].Color != color) {
-                    canvas.LabelAsDrawn(start, y, run.ToString(), color.IsDefault ? default : new(Color: color));
+                    canvas.LabelAsDrawn(start, y, run.ToString(), color.IsDefault ? default : new() { Color = color });
                     run.Clear();
                     start = -1;
                 }
@@ -294,7 +294,7 @@ internal sealed class CellSketch(bool ascii) {
                     continue;
                 }
                 if (start >= 0) {
-                    canvas.LabelAsDrawn(start, y, run.ToString(), color.IsDefault ? default : new(Color: color));
+                    canvas.LabelAsDrawn(start, y, run.ToString(), color.IsDefault ? default : new() { Color = color });
                     run.Clear();
                     start = -1;
                 }

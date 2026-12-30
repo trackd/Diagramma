@@ -153,7 +153,7 @@ public sealed class SvgEncoderTests {
 
     [Fact]
     public void Labels_PositionStyleAndFont() {
-        var style = new SceneStyle(Color: TextColor.FromRgb(0xff8800), Fill: TextColor.FromRgb(0x202020), Decoration: LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline);
+        var style = new SceneStyle { Color = TextColor.FromRgb(0xff8800), Fill = TextColor.FromRgb(0x202020), Decoration = LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline };
         TextScene scene = Build(labels: [new SceneLabel(3, 2, "AB", style), new SceneLabel(5, 4, "plain")]);
         XElement root = Parse(FlatSvg.EncodeToString(scene, Options with { Labels = RasterLabels.Overlay }, new SvgOptions { FontFamily = "Fira Code, \"Mono\"" })).Root!;
         XElement group = root.Elements(Svg + "g").Last();
@@ -208,7 +208,7 @@ public sealed class SvgEncoderTests {
 
     [Fact]
     public void Strokes_DashesWidthsAndColors() {
-        var shape = new SceneShape(2, 2, 6, 3, ShapeKind.Rectangle, "a") { Style = new SceneStyle(Stroke: TextColor.FromRgb(0x00ff00), Fill: TextColor.FromRgb(0x0000ff), StrokeWidth: 2) };
+        var shape = new SceneShape(2, 2, 6, 3, ShapeKind.Rectangle, "a") { Style = new SceneStyle { Stroke = TextColor.FromRgb(0x00ff00), Fill = TextColor.FromRgb(0x0000ff), StrokeWidth = 2 } };
         TextScene scene = Build(strokes: [new SceneStroke(10, 1, 18, 1, true)], shapes: [shape]);
         XElement root = Parse(FlatSvg.EncodeToString(scene, Options with { LineWidth = 1.25f, Scale = 2 })).Root!;
         XElement line = root.Descendants(Svg + "line").Single();

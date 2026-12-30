@@ -207,7 +207,7 @@ public sealed class TreeViewHostIconTests {
         internal string Glyph = "\ue001";
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out DiagramIcon icon) {
             Calls.Add((reference.ToString(), span));
-            icon = new(Invalid ? "invalid" : Glyph, Face);
+            icon = new() { Glyph = Invalid ? "invalid" : Glyph, Face = Face };
             return Available && (AllNames || reference.StartsWith("pack:"));
         }
     }

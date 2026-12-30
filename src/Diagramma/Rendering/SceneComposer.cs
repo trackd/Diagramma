@@ -51,7 +51,7 @@ internal static class SceneComposer {
             return false;
         var canvas = new Canvas(canvasWidth, height);
         for (int i = 0; i < lines.Count; i++)
-            canvas.Label(0, i, lines[i], new(Decoration: LabelDecoration.Bold));
+            canvas.Label(0, i, lines[i], new() { Decoration = LabelDecoration.Bold });
         if (original is not null)
             canvas.Include(original, 0, lines.Count + 1);
         if (!canvas.TryBuild(out string text))

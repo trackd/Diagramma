@@ -86,7 +86,7 @@ public sealed class HighResolutionTests {
     [MemberData(nameof(Kinds))]
     public void EveryShapeKind_Renders(string kindCase) {
         var kind = Enum.Parse<ShapeKind>(kindCase);
-        var shape = new SceneShape(2, 1, 12, 7, kind, "s") { Style = new SceneStyle(Fill: TextColor.FromRgb(0xff0000)), HeaderRows = 1 };
+        var shape = new SceneShape(2, 1, 12, 7, kind, "s") { Style = new SceneStyle { Fill = TextColor.FromRgb(0xff0000) }, HeaderRows = 1 };
         RgbaRaster raster = Draw(Build(shapes: [shape]));
         (int partial, int full) = CountAlpha(raster);
         if (kind == ShapeKind.Text) {
@@ -114,10 +114,10 @@ public sealed class HighResolutionTests {
     [Fact]
     public void Sector_Area_Path_AndArrow_Render() {
         var sector = new Sector(1, 1, 9, 8, 0, Math.PI / 2, TextColor.FromRgb(0x00ff00), "a", 1);
-        var area = new Area(11, 1, 6, 3, "a", "a", 1, new SceneStyle(Fill: TextColor.FromRgb(0x0000ff)));
+        var area = new Area(11, 1, 6, 3, "a", "a", 1, new SceneStyle { Fill = TextColor.FromRgb(0x0000ff) });
         ScenePoint[] triangle = [new(11, 5), new(17, 5), new(14, 9)];
-        var path = new ScenePath(triangle, new SceneStyle(Stroke: TextColor.FromRgb(0xffff00), Fill: TextColor.FromRgb(0xff00ff)), Closed: true);
-        var open = new ScenePath(new ScenePoint[] { new(1, 9.5), new(9, 9.2) }, new SceneStyle(Stroke: TextColor.FromRgb(0x00ffff)));
+        var path = new ScenePath(triangle, new SceneStyle { Stroke = TextColor.FromRgb(0xffff00), Fill = TextColor.FromRgb(0xff00ff) }, Closed: true);
+        var open = new ScenePath(new ScenePoint[] { new(1, 9.5), new(9, 9.2) }, new SceneStyle { Stroke = TextColor.FromRgb(0x00ffff) });
         RgbaRaster raster = Draw(Build(sectors: [sector], areas: [area], paths: [path, open], arrows: [new Arrow(18, 2, '▼')], height: 11));
         // Sector from 0 to 90 degrees covers the lower-right quarter of its ellipse (screen y grows down).
         float cx = (1.5f + 4) * 8, cy = (1.5f + 3.5f) * 16;
@@ -207,7 +207,7 @@ public sealed class HighResolutionTests {
 
     [Fact]
     public void Labels_ReserveOverlayAndBake() {
-        var shape = new SceneShape(1, 1, 10, 3, ShapeKind.Rectangle, "s") { Style = new SceneStyle(Fill: TextColor.FromRgb(0x0000ff)) };
+        var shape = new SceneShape(1, 1, 10, 3, ShapeKind.Rectangle, "s") { Style = new SceneStyle { Fill = TextColor.FromRgb(0x0000ff) } };
         var label = new SceneLabel(3, 2, "AB");
         TextScene scene = Build(shapes: [shape], labels: [label]);
         int x0 = 3 * 8, y0 = 2 * 16;

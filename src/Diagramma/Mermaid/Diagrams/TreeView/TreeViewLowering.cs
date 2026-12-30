@@ -100,7 +100,7 @@ internal static class TreeViewLowering {
                         // TreeView attaches external classes to the name label, not the row or description.
                         if (!resolved.Fill.IsDefault || !resolved.Stroke.IsDefault || resolved.StrokeWidth.HasValue || resolved.StrokeDash.HasValue)
                             HostClassStyles.Unresolved(document, span);
-                        var labelStyle = new SceneStyle(Color: resolved.Color, Decoration: resolved.Decoration);
+                        var labelStyle = new SceneStyle { Color = resolved.Color, Decoration = resolved.Decoration };
                         if (!labelStyle.Color.IsDefault || (labelStyle.Decoration ?? LabelDecoration.None) != LabelDecoration.None) {
                             labelStyles ??= new(rows.Count);
                             while (labelStyles.Count <= owner)

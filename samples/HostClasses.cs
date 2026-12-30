@@ -65,8 +65,8 @@ sealed class HostClasses : IDiagramClassResolver, IDiagramIconResolver, IDiagram
         // These glyphs use the embedded face. Supply DiagramIcon.Face for an icon font
         // that the host measures and rasterizes through ILabelFontFace.
         icon = reference switch {
-            "host attention" or "host:attention" => new("!"),
-            "host star" or "host:star" => new("*"),
+            "host attention" or "host:attention" => new() { Glyph = "!" },
+            "host star" or "host:star" => new() { Glyph = "*" },
             _ => default,
         };
         return reference is "host attention" or "host:attention" or "host star" or "host:star";
@@ -76,9 +76,15 @@ sealed class HostClasses : IDiagramClassResolver, IDiagramIconResolver, IDiagram
         // A real host can consult its own CSS context or reuse a cached class registry.
         // The resolver receives the original span and need not allocate a name string.
         style = name switch {
-            "active" => new(TextColor.FromRgb(0x2563eb), TextColor.FromRgb(0xdbeafe), TextColor.FromRgb(0x1e3a8a), LabelDecoration.Bold, 2),
-            "done" => new(TextColor.FromRgb(0x15803d), TextColor.FromRgb(0xdcfce7), TextColor.FromRgb(0x14532d)),
-            "entry" => new(Color: TextColor.FromRgb(0x2563eb), Decoration: LabelDecoration.Bold),
+            "active" => new() {
+                Stroke = TextColor.FromRgb(0x2563eb),
+                Fill = TextColor.FromRgb(0xdbeafe),
+                Color = TextColor.FromRgb(0x1e3a8a),
+                Decoration = LabelDecoration.Bold,
+                StrokeWidth = 2,
+            },
+            "done" => new() { Stroke = TextColor.FromRgb(0x15803d), Fill = TextColor.FromRgb(0xdcfce7), Color = TextColor.FromRgb(0x14532d) },
+            "entry" => new() { Color = TextColor.FromRgb(0x2563eb), Decoration = LabelDecoration.Bold },
             _ => default,
         };
         return name is "active" or "done" or "entry";

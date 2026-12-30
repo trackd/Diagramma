@@ -192,7 +192,7 @@ internal static partial class SankeyLowering {
                 points[33 - i] = new(x, y + size);
             }
 
-            canvas.Path(new(points, new(Fill: TextColor.Of(ChartColors[flow.From % ChartColors.Length])), true,
+            canvas.Path(new(points, new() { Fill = TextColor.Of(ChartColors[flow.From % ChartColors.Length]) }, true,
                 From: Shown(from), To: Shown(to), Value: flow.Value));
             from.Output += size;
             to.Input += size;
@@ -201,7 +201,7 @@ internal static partial class SankeyLowering {
         for (int i = 0; i < nodes.Count; i++) {
             Node node = nodes[i];
             var color = TextColor.Of(ChartColors[i % ChartColors.Length]);
-            canvas.Area(new(node.X, node.Y, 2, node.Total / maximum * scale, Shown(node), Shown(node), node.Total, new(Stroke: color, Fill: color)));
+            canvas.Area(new(node.X, node.Y, 2, node.Total / maximum * scale, Shown(node), Shown(node), node.Total, new() { Stroke = color, Fill = color }));
         }
 
         for (int i = 0; i < legend.Count; i++)
@@ -216,7 +216,7 @@ internal static partial class SankeyLowering {
             if (!Wrap(text, columns, wrapped))
                 return false;
             foreach (string part in wrapped)
-                legend.Add((part, new(Color: TextColor.Of(ChartColors[color % ChartColors.Length]))));
+                legend.Add((part, new() { Color = TextColor.Of(ChartColors[color % ChartColors.Length]) }));
             return true;
         }
     }

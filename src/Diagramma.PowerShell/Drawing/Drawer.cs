@@ -110,7 +110,9 @@ internal sealed class Drawer : IDisposable {
         MermaidDocument document = context.Parse(source);
         bool isDrawn = MermaidDiagram.TryArrange(document, out _, _layout, stop);
         Diagnostic[] found = document.Diagnostics.ToArray();
-        return !isDrawn && !Array.Exists(found, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
-            ? (source, [.. found, new Diagnostic(DiagnosticSeverity.Error, default, DiagnosticCode.NotRendered)]) : (source, found);
+        // Refused without an error of its own: the exception says so.
+        if (!isDrawn && !Array.Exists(found, static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error))
+            _ = MermaidDiagram.Arrange(document, _layout, stop);
+        return (source, found);
     }
 }

@@ -305,13 +305,13 @@ public sealed class TreeViewThemeTests {
     }
     private sealed class LabelClasses : IDiagramClassResolver {
         public bool TryResolve(ReadOnlySpan<char> name, SourceSpan span, out SceneStyle style) {
-            style = name is "colored" ? new(Color: TextColor.FromRgb(0x123456)) : new(Decoration: LabelDecoration.Bold);
+            style = name is "colored" ? new() { Color = TextColor.FromRgb(0x123456) } : new() { Decoration = LabelDecoration.Bold };
             return true;
         }
     }
     private sealed class HostIcon : IDiagramIconResolver {
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out DiagramIcon icon) {
-            icon = new("*");
+            icon = new() { Glyph = "*" };
             return reference.SequenceEqual("host:star");
         }
     }

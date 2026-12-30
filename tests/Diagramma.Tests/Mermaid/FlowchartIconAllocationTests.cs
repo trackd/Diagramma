@@ -53,7 +53,7 @@ public sealed class FlowchartIconAllocationTests {
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out DiagramIcon icon) {
             Calls++;
             SourceBacked = source.AsSpan(span.Start, span.Length).Overlaps(reference, out int offset) && offset == 0 && reference.Length == span.Length;
-            icon = new(Glyph);
+            icon = new() { Glyph = Glyph };
             return true;
         }
     }

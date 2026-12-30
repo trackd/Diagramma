@@ -490,13 +490,26 @@ public enum DiagnosticCode : ushort {
 }
 
 /// <summary>Additional information associated with a diagnostic.</summary>
-public readonly record struct DiagnosticRelatedInformation(SourceSpan Span, string Message) {
+public readonly record struct DiagnosticRelatedInformation {
+    internal DiagnosticRelatedInformation(SourceSpan span, string message) => (Span, Message) = (span, message);
+
+    /// <summary>The place in the source.</summary>
+    public SourceSpan Span { get; internal init; }
+
     /// <summary>What the place has to do with it. Control characters quoted from the source are visible ones, as in <see cref="Diagnostic.Message"/>.</summary>
-    public string Message { get => ControlText.Visible(field); init; } = Message;
+    public string Message => ControlText.Visible(field);
 }
 
 /// <summary>A parse or lowering problem located in the source.</summary>
-public readonly record struct Diagnostic(DiagnosticSeverity Severity, SourceSpan Span, DiagnosticCode Code) {
+public readonly record struct Diagnostic {
+    internal Diagnostic(DiagnosticSeverity severity, SourceSpan span, DiagnosticCode code) => (Severity, Span, Code) = (severity, span, code);
+
+    /// <summary>Whether it stops the drawing.</summary>
+    public DiagnosticSeverity Severity { get; }
+    /// <summary>The place in the source; empty at the start for one that is about the whole diagram.</summary>
+    public SourceSpan Span { get; internal init; }
+    /// <summary>What kind of problem it is.</summary>
+    public DiagnosticCode Code { get; }
     /// <summary>The message when it is not the code's own, as written: what it quotes from the source is untrusted text (<see cref="Message"/>).</summary>
     internal string? SpecificMessage { get; init; }
     /// <summary>Other source locations and descriptions associated with this diagnostic.</summary>

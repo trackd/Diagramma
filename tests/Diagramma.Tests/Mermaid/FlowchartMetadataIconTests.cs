@@ -426,11 +426,11 @@ public sealed class FlowchartMetadataIconTests {
             Calls.Add((reference.ToString(), span));
             icon = Invalid switch {
                 "empty" => default,
-                "multiple" => new("ab", Face),
-                "control" => new("\n", Face),
-                "unpaired" => new("\ud800", Face),
-                "missing-font" => new("\ue001"),
-                _ => new(Glyph, Face),
+                "multiple" => new() { Glyph = "ab", Face = Face },
+                "control" => new() { Glyph = "\n", Face = Face },
+                "unpaired" => new() { Glyph = "\ud800", Face = Face },
+                "missing-font" => new() { Glyph = "\ue001" },
+                _ => new() { Glyph = Glyph, Face = Face },
             };
             return Available;
         }

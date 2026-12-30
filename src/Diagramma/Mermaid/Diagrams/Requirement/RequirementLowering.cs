@@ -85,7 +85,7 @@ internal static class RequirementLowering {
         }
         if (bordered.Theme is { } theme) {
             for (int i = 0; i < edges.Count; i++)
-                edges[i] = edges[i] with { Style = new SceneStyle(Stroke: TextColor.Of(paints.Line ?? theme.Line), Color: TextColor.Of(theme.EdgeLabelText ?? theme.Text)).Merge(edges[i].Style) };
+                edges[i] = edges[i] with { Style = new SceneStyle { Stroke = TextColor.Of(paints.Line ?? theme.Line), Color = TextColor.Of(theme.EdgeLabelText ?? theme.Text) }.Merge(edges[i].Style) };
         }
         caption = title ?? caption;
         (EdgeCurve? curve, EdgeRouting routing) = ThemeReader.TypeRouting(document, curvedByDefault: false);
@@ -113,7 +113,7 @@ internal static class RequirementLowering {
         if (variables.Count == 0)
             return default;
         int? fill = Color("requirementBackground"), stroke = Color("requirementBorderColor"), text = Color("requirementTextColor");
-        var box = new SceneStyle(stroke is { } s ? TextColor.Of(s) : default, fill is { } f ? TextColor.Of(f) : default, text is { } t ? TextColor.Of(t) : default);
+        var box = new SceneStyle { Stroke = stroke is { } s ? TextColor.Of(s) : default, Fill = fill is { } f ? TextColor.Of(f) : default, Color = text is { } t ? TextColor.Of(t) : default };
         return new(box, Color("relationColor") ?? Color("canvasLineColor"), Length("relationStrokeWidth", 100), Length("relationArrowScale", 100), Color("relationLabelBackground"), Color("relationLabelColor"));
 
         int? Color(string key) {

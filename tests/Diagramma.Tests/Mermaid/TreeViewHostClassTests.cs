@@ -173,10 +173,10 @@ public sealed class TreeViewHostClassTests {
         public bool TryResolve(ReadOnlySpan<char> name, SourceSpan span, out SceneStyle style) {
             Calls.Add((name.ToString(), span));
             style = name switch {
-                "accent" => new(Color: TextColor.FromRgb(Color), Decoration: LabelDecoration.Bold | LabelDecoration.Italic),
-                "quiet" => new(Color: TextColor.FromRgb(0xa12345), Decoration: LabelDecoration.Underline),
-                "loud" => new(Color: TextColor.FromRgb(0xa12345), Decoration: LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline),
-                "box" => new(Fill: TextColor.FromRgb(0xabcdef), Color: TextColor.FromRgb(Color)),
+                "accent" => new() { Color = TextColor.FromRgb(Color), Decoration = LabelDecoration.Bold | LabelDecoration.Italic },
+                "quiet" => new() { Color = TextColor.FromRgb(0xa12345), Decoration = LabelDecoration.Underline },
+                "loud" => new() { Color = TextColor.FromRgb(0xa12345), Decoration = LabelDecoration.Bold | LabelDecoration.Italic | LabelDecoration.Underline },
+                "box" => new() { Fill = TextColor.FromRgb(0xabcdef), Color = TextColor.FromRgb(Color) },
                 _ => default,
             };
             if (Invalid)

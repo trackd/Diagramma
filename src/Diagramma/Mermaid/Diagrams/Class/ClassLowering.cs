@@ -1008,7 +1008,7 @@ internal static class ClassLowering {
                     int index = _nodes.Count;
                     _nodes.Add(new Node(NoteLayout.NotePrefix + i.ToString(CultureInfo.InvariantCulture)) {
                         Label = note.Text, Parent = _noteParents?[i] ?? -1, Shape = ShapeKind.RoundedRectangle, SourceSpan = note.SourceSpan,
-                        Style = new(Stroke: TextColor.Of(0xb9a557), Fill: TextColor.Of(0x443a26), Color: TextColor.Of(0xffffe0))
+                        Style = new() { Stroke = TextColor.Of(0xb9a557), Fill = TextColor.Of(0x443a26), Color = TextColor.Of(0xffffe0) }
                     });
                     if (target >= 0)
                         _edges.Add(new(index, target, string.Empty, false, true));
@@ -1056,7 +1056,7 @@ internal static class ClassLowering {
                 int slot = 0;
                 foreach (Node node in _nodes) {
                     if (node.Shape == ShapeKind.Class) {
-                        SceneStyle defaults = new(Color: TextColor.Of(theme.ClassText ?? theme.NodeText));
+                        SceneStyle defaults = new() { Color = TextColor.Of(theme.ClassText ?? theme.NodeText) };
                         defaults = defaults.Merge(theme.NodeSlot(slot++));
                         node.Style = defaults.Merge(PixelClusters.Ink(node.Style, theme));
                     }
@@ -1064,12 +1064,12 @@ internal static class ClassLowering {
                         node.Style = PixelClusters.TitleInk(node.Style, theme);
                     // A lollipop's interface name is class text too (render/render.ts classText).
                     else if (theme.ClassText is int ink && node.Shape == ShapeKind.Text && node.Id.StartsWith(InterfacePrefix, StringComparison.Ordinal))
-                        node.Style = new SceneStyle(Color: TextColor.Of(ink)).Merge(node.Style);
+                        node.Style = new SceneStyle { Color = TextColor.Of(ink) }.Merge(node.Style);
                 }
                 // A relation label is inked in classEdgeLabelColor, which falls back to textColor, not classText (theme/table.ts).
                 for (int i = 0; i < _edges.Count; i++)
                     // Multiplicities are class text (render/render.ts classText).
-                    _edges[i] = _edges[i] with { Style = new SceneStyle(Color: TextColor.Of(theme.EdgeLabelText ?? theme.Text)).Merge(_edges[i].Style),
+                    _edges[i] = _edges[i] with { Style = new SceneStyle { Color = TextColor.Of(theme.EdgeLabelText ?? theme.Text) }.Merge(_edges[i].Style),
                         EndColor = TextColor.Of(theme.ClassText ?? theme.NodeText) };
             }
             List<Note> notes = _notes.ConvertAll(static note => note with { Left = true });

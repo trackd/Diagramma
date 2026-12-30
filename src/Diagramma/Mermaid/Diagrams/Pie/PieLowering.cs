@@ -150,7 +150,7 @@ internal static partial class PieLowering {
                 }
             }
 
-            canvas.Label(legendX, row, "■", new(Color: color));
+            canvas.Label(legendX, row, "■", new() { Color = color });
             foreach (string line in legends[i])
                 canvas.Label(legendX + 2, row++, line);
             row++;

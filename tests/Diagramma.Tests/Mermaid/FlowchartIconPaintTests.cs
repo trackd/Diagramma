@@ -41,7 +41,7 @@ public sealed class FlowchartIconPaintTests {
     private sealed class Resolver : IDiagramIconResolver {
         internal readonly Face Face = new();
         public bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out DiagramIcon icon) {
-            icon = new("\ue001", Face);
+            icon = new() { Glyph = "\ue001", Face = Face };
             return true;
         }
     }

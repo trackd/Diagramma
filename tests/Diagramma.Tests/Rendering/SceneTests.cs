@@ -25,7 +25,7 @@ public sealed class SceneTests {
         points[teeth * 2] = new(teeth, 0.25);
         points[(teeth * 2) + 1] = new(teeth, 3.5);
         points[(teeth * 2) + 2] = new(0, 3.5);
-        var path = new ScenePath(points, new SceneStyle(Fill: TextColor.FromRgb(0x336699)), true);
+        var path = new ScenePath(points, new SceneStyle { Fill = TextColor.FromRgb(0x336699) }, true);
 
         for (int tooth = 1; tooth < teeth; tooth++) {
             Assert.True(path.Contains(tooth + 0.05, 1), $"at tooth {tooth}");

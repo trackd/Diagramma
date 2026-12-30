@@ -389,15 +389,15 @@ internal static class MindmapLowering {
         if (look.Tinted) {
             // The root: mainBkg in a lineColor ring mindmapRootStrokeWidth wide (D909); redux, without an item palette, outlines
             // it as any node, in nodeBorder (render/paint.ts outlinedNode).
-            root = new SceneStyle(TextColor.Of(theme.MonochromeSlots ? theme.NodeStroke : theme.Line), TextColor.Of(theme.NodeFill),
-                TextColor.Of(boxInk), StrokeWidth: Width(theme.MonochromeSlots ? theme.Tokens.StrokeWidth : look.RootStrokeWidth), Decoration: look.RootBold ? LabelDecoration.Bold : null);
+            root = new SceneStyle { Stroke = TextColor.Of(theme.MonochromeSlots ? theme.NodeStroke : theme.Line), Fill = TextColor.Of(theme.NodeFill),
+                Color = TextColor.Of(boxInk), StrokeWidth = Width(theme.MonochromeSlots ? theme.Tokens.StrokeWidth : look.RootStrokeWidth), Decoration = look.RootBold ? LabelDecoration.Bold : null };
         }
         else if (look.Outlined) {
             // An outlined root: mainBkg with nodeBorder text where plain nodes are rounded, else git0; outlined in cScale0.
             int ring = theme.MonochromeSlots ? theme.NodeStroke : theme.Scale[0];
             root = look.Rounded
-                ? new SceneStyle(TextColor.Of(ring), TextColor.Of(theme.NodeFill), TextColor.Of(theme.NodeStroke)).WithWidth(theme.Tokens.StrokeWidth)
-                : new SceneStyle(TextColor.Of(ring), TextColor.Of(rootFill), TextColor.Of(rootInk)).WithWidth(theme.Tokens.StrokeWidth);
+                ? new SceneStyle { Stroke = TextColor.Of(ring), Fill = TextColor.Of(theme.NodeFill), Color = TextColor.Of(theme.NodeStroke) }.WithWidth(theme.Tokens.StrokeWidth)
+                : new SceneStyle { Stroke = TextColor.Of(ring), Fill = TextColor.Of(rootFill), Color = TextColor.Of(rootInk) }.WithWidth(theme.Tokens.StrokeWidth);
             if (theme.Gradient is not null)
                 root = root with { Stroke = TextColor.GradientOutline, Fill = TextColor.Of(theme.NodeFill), Color = TextColor.Of(boxInk) };
             if (look.RootBold)
@@ -471,7 +471,7 @@ internal static class MindmapLowering {
             child.Style = style;
             int stroke = look.Tinted && !theme.MonochromeSlots ? theme.Line : look.BorderEdges ? theme.NodeStroke : theme.Scale[index];
             int width = EdgeWidth(look.Outlined, levels[edge.From] + 1);
-            edges[i] = edge with { Style = new SceneStyle(Stroke: TextColor.Of(stroke), StrokeWidth: (byte)width) };
+            edges[i] = edge with { Style = new SceneStyle { Stroke = TextColor.Of(stroke), StrokeWidth = (byte)width } };
         }
 
         static byte Width(float width) => (byte)Math.Clamp(MathF.Round(width), 0, 255);
@@ -503,7 +503,7 @@ internal static class MindmapLowering {
         // Mermaid's default palette explicitly uses white for these two labels, irrespective of contrast.
         if (fill == DiagramTheme.Mermaid12.Scale[0] || fill == DiagramTheme.Mermaid12.Scale[3])
             color = 0xffffff;
-        return new SceneStyle(TextColor.Of(fill), TextColor.Of(fill), TextColor.Of(color));
+        return new SceneStyle { Stroke = TextColor.Of(fill), Fill = TextColor.Of(fill), Color = TextColor.Of(color) };
     }
 
     private static bool Read(MermaidDocument document, List<Node> nodes, List<Edge> edges, out SourceSpan keyword, List<PixelRichLabel>? rich = null, bool classic = false, int maxNodes = MermaidLimits.MaxNodes, int maxEdges = MermaidLimits.MaxEdges, bool host = false, IDiagramIconResolver? iconResolver = null, List<List<PixelTextLine>?>? lists = null) {

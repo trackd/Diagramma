@@ -1,7 +1,22 @@
 namespace Diagramma.Rendering;
 
-public readonly record struct SceneStyle(TextColor Stroke = default, TextColor Fill = default,
-    TextColor Color = default, LabelDecoration? Decoration = null, byte? StrokeWidth = null) {
+/// <summary>How a shape, a line or a label is drawn where it is not drawn as the theme says. What is not set is the theme's.</summary>
+public readonly record struct SceneStyle {
+    /// <summary>The outline's or the line's color; unset by default.</summary>
+    public TextColor Stroke { get; init; }
+
+    /// <summary>The color inside the outline; unset by default.</summary>
+    public TextColor Fill { get; init; }
+
+    /// <summary>The text's color; unset by default.</summary>
+    public TextColor Color { get; init; }
+
+    /// <summary>Bold, italic and the lines on the text, or null when unspecified.</summary>
+    public LabelDecoration? Decoration { get; init; }
+
+    /// <summary>The outline's or the line's width in whole pixels, or null when unspecified.</summary>
+    public byte? StrokeWidth { get; init; }
+
     /// <summary>The dash pattern (<c>stroke-dasharray</c>), or null when unspecified. One that adds up to nothing (<see cref="StrokePattern.IsSolid"/>) selects a solid border.</summary>
     public StrokePattern? StrokeDash { get; init; }
 
@@ -64,12 +79,12 @@ public readonly record struct SceneStyle(TextColor Stroke = default, TextColor F
 
     internal LabelDecoration Decorate(LabelDecoration inherited) => (inherited & ~DecorationReset) | (Decoration ?? LabelDecoration.None);
 
-    internal SceneStyle Merge(in SceneStyle other) => new(
-        other.Stroke.IsDefault ? Stroke : other.Stroke,
-        other.Fill.IsDefault ? Fill : other.Fill,
-        other.Color.IsDefault ? Color : other.Color,
-        Decoration is null && other.Decoration is null && other.DecorationReset == LabelDecoration.None ? null : other.Decorate(Decoration ?? LabelDecoration.None),
-        other.StrokeWidth ?? StrokeWidth) {
+    internal SceneStyle Merge(in SceneStyle other) => new() {
+            Stroke = other.Stroke.IsDefault ? Stroke : other.Stroke,
+            Fill = other.Fill.IsDefault ? Fill : other.Fill,
+            Color = other.Color.IsDefault ? Color : other.Color,
+            Decoration = Decoration is null && other.Decoration is null && other.DecorationReset == LabelDecoration.None ? null : other.Decorate(Decoration ?? LabelDecoration.None),
+            StrokeWidth = other.StrokeWidth ?? StrokeWidth,
             StrokeDash = (other.DashOffset ?? DashOffset) is { } offset ? (other.StrokeDash ?? StrokeDash)?.WithOffset(offset) : other.StrokeDash ?? StrokeDash,
             More = StyleExtras.Merge(More, other.More, (((other.Decoration ?? LabelDecoration.None) | other.DecorationReset) & LabelDecoration.Bold) != 0),
             LineCap = other.LineCap ?? LineCap,

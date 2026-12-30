@@ -176,9 +176,9 @@ public sealed class HostClassStylesTests {
         public bool TryResolve(ReadOnlySpan<char> name, SourceSpan span, out SceneStyle style) {
             Calls.Add((name.ToString(), span));
             style = name switch {
-                "column" => new(Fill: TextColor.FromRgb(0xc5d6e7)),
-                "accent" => new(TextColor.FromRgb(0x1a2b3c), TextColor.FromRgb(0xdacbad), StrokeWidth: 3) { StrokeDash = (4, 2) },
-                "quiet" => new(Fill: TextColor.FromRgb(Fill), Color: TextColor.FromRgb(0xa12345), Decoration: LabelDecoration.Bold),
+                "column" => new() { Fill = TextColor.FromRgb(0xc5d6e7) },
+                "accent" => new() { Stroke = TextColor.FromRgb(0x1a2b3c), Fill = TextColor.FromRgb(0xdacbad), StrokeWidth = 3, StrokeDash = (4, 2) },
+                "quiet" => new() { Fill = TextColor.FromRgb(Fill), Color = TextColor.FromRgb(0xa12345), Decoration = LabelDecoration.Bold },
                 _ => default,
             };
             if (InvalidDash)
@@ -189,7 +189,7 @@ public sealed class HostClassStylesTests {
 
     private sealed class FixedResolver : IDiagramClassResolver {
         public bool TryResolve(ReadOnlySpan<char> name, SourceSpan span, out SceneStyle style) {
-            style = new(Fill: TextColor.FromRgb(0x2468ac));
+            style = new() { Fill = TextColor.FromRgb(0x2468ac) };
             return name.SequenceEqual("accent");
         }
     }

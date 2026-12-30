@@ -164,9 +164,9 @@ internal sealed class UsecaseLowering {
                 _ => (null, null),
             };
             if (role.Text is { } ink && symbol.Kind is Kind.Actor or Kind.UseCase or Kind.Json)
-                style = new SceneStyle(Color: TextColor.Of(ink)).Merge(style);
+                style = new SceneStyle { Color = TextColor.Of(ink) }.Merge(style);
             if (roleFill is not null || roleStroke is not null)
-                style = new SceneStyle(Stroke: roleStroke is { } s ? TextColor.Of(s) : default, Fill: roleFill is { } f ? TextColor.Of(f) : default).Merge(style);
+                style = new SceneStyle { Stroke = roleStroke is { } s ? TextColor.Of(s) : default, Fill = roleFill is { } f ? TextColor.Of(f) : default }.Merge(style);
             // Role colours from palette slots only where the theme writes a palette (diagram-usecase theme/table.ts slot()).
             if (rotate || options.Theme is { ReduxColorSlots: true }) {
                 SceneStyle defaults = rotate ? Slot(options.Theme, nodes.Count) : symbol.Kind switch {
@@ -177,7 +177,7 @@ internal sealed class UsecaseLowering {
                     _ => default,
                 };
                 if (rotate && options.Theme?.ReduxColorSlots != true)
-                    defaults = new(Stroke: defaults.Stroke);
+                    defaults = new() { Stroke = defaults.Stroke };
                 style = defaults.Merge(style);
             }
             nodes.Add(new Node(symbol.Id) {
@@ -569,8 +569,8 @@ internal sealed class UsecaseLowering {
         // usecaseIncludeLine and usecaseExtendLine draw their lines, unless a style sets the stroke; `classDef default` styles every line too
         // (diagram-usecase render/edges.ts).
         SceneStyle style = (relation.Kind switch {
-            UsecaseRelationKind.Include when role.IncludeLine is { } line => new SceneStyle(Stroke: TextColor.Of(line)),
-            UsecaseRelationKind.Extend when role.ExtendLine is { } line => new SceneStyle(Stroke: TextColor.Of(line)),
+            UsecaseRelationKind.Include when role.IncludeLine is { } line => new SceneStyle { Stroke = TextColor.Of(line) },
+            UsecaseRelationKind.Extend when role.ExtendLine is { } line => new SceneStyle { Stroke = TextColor.Of(line) },
             _ => default,
         }).Merge(styles.Resolve(relation.IdSpan.IsEmpty ? string.Empty : relation.Id.ToString()));
         bool dotted = !association && relation.Kind != UsecaseRelationKind.Generalization;

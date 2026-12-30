@@ -23,7 +23,7 @@ internal static class PixelIcons {
             "fa-warning" or "fa-triangle-exclamation" => "!",
             _ => Icons.Find(name[start..]),
         };
-        icon = new(glyph!);
+        icon = new() { Glyph = glyph! };
         return glyph is not null && Supported(icon);
     }
 

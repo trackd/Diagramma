@@ -19,7 +19,7 @@ internal enum TreeStyle : byte {
 /// <param name="Value">Its own size, without its parts'. Not negative.</param>
 /// <param name="Color">0xRRGGBB, or null for one by what it is in or called.</param>
 internal sealed record TreeItem(string Name, int Parent, double Value, int? Color = null) {
-    internal SceneStyle Style { get; init; } = Color is { } rgb ? new(Fill: TextColor.Of(rgb)) : default;
+    internal SceneStyle Style { get; init; } = Color is { } rgb ? new() { Fill = TextColor.Of(rgb) } : default;
     /// <summary>The name's styled lines, when its source styles it or breaks it.</summary>
     internal IReadOnlyList<PixelTextLine>? Runs { get; init; }
     /// <summary>The name as written, when it reads otherwise: Mermaid keys a section's colour by it (layout.ts sectionOf colorKey).</summary>
