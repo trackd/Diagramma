@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Diagramma.Tests.AspNetCore;
 
@@ -147,6 +148,27 @@ public sealed class DiagramResultTests {
                 Assert.False(root.TryGetProperty("line", out _));
         }
     }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("image/png", false)]
+    public async Task TheAppsOwnProblemDetails_AreUsedWhenTheClientTakesThem(string? accept, bool isTheApps) => await Server.Ask(
+        static app => app.MapGet("/", static () => Results.Extensions.Diagram("flowchart LR\nA -->")),
+        async client => {
+            Answer answer = await Send(client, HttpMethod.Get, accept);
+            Assert.Equal((HttpStatusCode.UnprocessableEntity, "application/problem+json"), (answer.Status, answer["Content-Type"]));
+            using JsonDocument problem = JsonDocument.Parse(answer.Body);
+            Assert.Equal(("SYNTAX", 2), (problem.RootElement.GetProperty("code").GetString(), problem.RootElement.GetProperty("line").GetInt32()));
+            Assert.Equal(isTheApps, problem.RootElement.TryGetProperty("app", out _));
+        },
+        static services => services.AddProblemDetails(static options => options.CustomizeProblemDetails = static context => context.ProblemDetails.Extensions["app"] = "shop"));
+
+    [Fact]
+    public async Task AProblem_NeedsNoJsonSettings() => await Server.Ask(
+        static app => app.MapGet("/", static () => Results.Extensions.Diagram("flowchart LR\nA -->")),
+        static async client => Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Send(client, HttpMethod.Get)).Status),
+        // As in an app of native code.
+        static services => services.ConfigureHttpJsonOptions(static options => options.SerializerOptions.TypeInfoResolver = System.Text.Json.Serialization.Metadata.JsonTypeInfoResolver.Combine()));
 
     [Fact]
     public async Task ThePageShowsTheProblemAsItIs() {

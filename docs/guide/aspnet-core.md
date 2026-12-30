@@ -84,7 +84,8 @@ The answer has status 422 and a body of type `application/problem+json`:
 }
 ```
 
-`code` is `LIMIT` when the diagram is too large, and `line` and `column` are only there for a mistake in the text.
+`code` is `LIMIT` when the diagram is too large, and `line` and `column` are only there for a mistake in the text. If your
+program calls `AddProblemDetails`, its own additions to such answers are there too.
 
 ## Diagrams from strangers
 
@@ -142,3 +143,7 @@ app.Run();
 
 The picture holds [the Mermaid text that it was drawn from](output-formats.md#a-picture-that-holds-its-diagram), with its comments (`%%`). Set
 `IncludeSource = false` in `layout` to leave it out.
+
+## Native AOT
+
+A minimal API with this package can be published as native code, with `PublishAot`.

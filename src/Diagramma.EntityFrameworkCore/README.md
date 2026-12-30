@@ -5,7 +5,9 @@ Makes an entity relationship diagram of your [Entity Framework Core](https://lea
 ```csharp
 using Diagramma.EntityFrameworkCore;
 
+using var context = new ShopContext(); // your own DbContext
 string svg = context.Model.ToEntityDiagram().ToSvg();
+File.WriteAllText("model.svg", svg);
 ```
 
 It shows your classes or the tables of the database, all of them or those you choose. The database need not exist.

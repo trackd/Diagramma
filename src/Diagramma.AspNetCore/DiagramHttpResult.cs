@@ -3,13 +3,14 @@ using System.Buffers.Text;
 using System.IO.Pipelines;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.Json;
 using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 
@@ -24,7 +25,7 @@ namespace Diagramma.AspNetCore;
 /// Drawing stops when the client goes away. <c>Cache-Control</c> and <c>Content-Security-Policy</c> stay as the app has set them.
 /// </remarks>
 public sealed class DiagramHttpResult : IResult, IEndpointMetadataProvider {
-    private const string Svg = "image/svg+xml", Png = "image/png";
+    private const string Svg = "image/svg+xml", Png = "image/png", ProblemJson = "application/problem+json";
 
     // Strict's own limit is 64 MB of memory for one request.
     private static readonly SecurityProfile s_text = SecurityProfile.Strict with { MaxRasterPixels = 4_194_304 };
@@ -71,7 +72,7 @@ public sealed class DiagramHttpResult : IResult, IEndpointMetadataProvider {
             mistake = exception;
         }
         if (mistake is not null) {
-            await Problem(mistake).ExecuteAsync(httpContext).ConfigureAwait(false);
+            await Refuse(httpContext, mistake).ConfigureAwait(false);
             return;
         }
 
@@ -142,15 +143,38 @@ public sealed class DiagramHttpResult : IResult, IEndpointMetadataProvider {
         return false;
     }
 
-    private static ProblemHttpResult Problem(MermaidException mistake) {
-        var problem = new ProblemDetails { Status = StatusCodes.Status422UnprocessableEntity, Detail = mistake.ShortMessage };
-        problem.Extensions["code"] = mistake.Code;
+    /// <summary>Problem details as the app writes them, or else our own: .NET's need a JSON setting in an app of native code.</summary>
+    private static async Task Refuse(HttpContext context, MermaidException mistake) {
+        HttpResponse response = context.Response;
+        response.StatusCode = StatusCodes.Status422UnprocessableEntity;
         // The other codes are about the text as a whole, such as its length.
-        if (mistake.Code is "SYNTAX" or "SEMANTIC") {
-            problem.Extensions["line"] = mistake.Line;
-            problem.Extensions["column"] = mistake.Column;
+        bool hasPlace = mistake.Code is "SYNTAX" or "SEMANTIC";
+        if (context.RequestServices?.GetService<IProblemDetailsService>() is { } service) {
+            var problem = new ProblemDetails { Status = response.StatusCode, Detail = mistake.ShortMessage };
+            problem.Extensions["code"] = mistake.Code;
+            if (hasPlace) {
+                problem.Extensions["line"] = mistake.Line;
+                problem.Extensions["column"] = mistake.Column;
+            }
+            if (await service.TryWriteAsync(new() { HttpContext = context, ProblemDetails = problem }).ConfigureAwait(false))
+                return;
         }
-        return TypedResults.Problem(problem);
+        response.ContentType = ProblemJson;
+        var json = new Utf8JsonWriter(response.BodyWriter);
+        await using (json.ConfigureAwait(false)) {
+            json.WriteStartObject();
+            json.WriteString("type"u8, "https://tools.ietf.org/html/rfc4918#section-11.2"u8);
+            json.WriteString("title"u8, "Unprocessable Entity"u8);
+            json.WriteNumber("status"u8, response.StatusCode);
+            json.WriteString("detail"u8, mistake.ShortMessage);
+            json.WriteString("code"u8, mistake.Code);
+            if (hasPlace) {
+                json.WriteNumber("line"u8, mistake.Line);
+                json.WriteNumber("column"u8, mistake.Column);
+            }
+            json.WriteEndObject();
+        }
+        await response.BodyWriter.FlushAsync(context.RequestAborted).ConfigureAwait(false);
     }
 
     /// <summary>Tells the description of the API which answers there are.</summary>
@@ -158,6 +182,6 @@ public sealed class DiagramHttpResult : IResult, IEndpointMetadataProvider {
         ArgumentNullException.ThrowIfNull(builder);
         builder.Metadata.Add(new ProducesResponseTypeMetadata(StatusCodes.Status200OK, typeof(Stream), [Svg, Png]));
         builder.Metadata.Add(new ProducesResponseTypeMetadata(StatusCodes.Status304NotModified));
-        builder.Metadata.Add(new ProducesResponseTypeMetadata(StatusCodes.Status422UnprocessableEntity, typeof(ProblemDetails), ["application/problem+json"]));
+        builder.Metadata.Add(new ProducesResponseTypeMetadata(StatusCodes.Status422UnprocessableEntity, typeof(ProblemDetails), [ProblemJson]));
     }
 }

@@ -119,5 +119,6 @@ queries that entities are mapped to are not among the `Tables`.
 
 ## Trimming and Native AOT
 
-The package itself can be trimmed. EF Core has [limits of its own](https://learn.microsoft.com/ef/core/performance/nativeaot-and-precompiled-queries)
-there, which this package doesn't change.
+The package itself can be trimmed, but EF Core can't build a model in a fully trimmed app: the diagram is empty, or the app stops with an exception.
+Publish with `PublishTrimmed` and `<TrimMode>partial</TrimMode>` in the project, which leaves EF Core whole. For Native AOT, EF Core has
+[limits of its own](https://learn.microsoft.com/ef/core/performance/nativeaot-and-precompiled-queries).
