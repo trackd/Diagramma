@@ -69,7 +69,8 @@ The names of a pie stand in quotes: `"Open": 2`.
 Names of settings and themes are in small letters or `camelCase`, as Mermaid writes them. A name that isn't known gives
 a warning, such as `Unknown config key "flowchart.rankSpacng"; ignored.` or `Theme "drak" is not available; using default.`, which goes on with the
 name that was probably meant and all there are. Names of classes have to be the same as well: `class A Red` doesn't
-find `classDef red`, and nothing tells you.
+find `classDef red`, and the warning is `No classDef defines the class "Red". Did you mean "red"? Large and small letters count.` Nothing tells you
+of a class that is like none of yours, since the style sheet of your page may define it.
 
 ## Something is missing in the picture
 

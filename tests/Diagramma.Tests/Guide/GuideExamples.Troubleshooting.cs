@@ -82,6 +82,13 @@ public sealed class TroubleshootingExamples {
     }
 
     [Fact]
+    public void AClassInAnotherCase_IsQuotedAsItIsWritten() {
+        using var context = new MermaidParserContext();
+        Diagnostic said = Assert.Single(context.Parse("flowchart LR\nA --> B\nclass A Red\nclassDef red fill:#f00").Diagnostics.ToArray());
+        Assert.Contains("`" + said.Message + "`", GuidePageTests.Page(PageName));
+    }
+
+    [Fact]
     public void ARefusal_IsQuotedAsItIsWritten() {
         string flow = "flowchart LR\nA --> B", text = "flowchart LR\n" + new string('A', 60_000);
         string many = "flowchart LR\n" + new StringBuilder().Insert(0, "A --> B\n", 5001);

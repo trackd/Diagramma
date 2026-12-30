@@ -330,6 +330,7 @@ public sealed class MermaidParserContext : IDisposable {
             document.NestsTooDeeply(parsing: true);
         }
         document.Parsed = true;
+        UnknownClasses.Report(document);
         ThemeReader.ReportConfigKeys(document);
     }
 
