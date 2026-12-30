@@ -75,25 +75,22 @@ True
 
 ## PNG
 
-`Scale` makes the picture larger, for sharp text on a high-resolution screen. It is a whole number from 1 to 8.
+`scale` makes the picture larger, for sharp text on a high-resolution screen. It is a number above 0 and at most 8, such as 1.5 or 2.
 
 ```csharp
-using Diagramma.Imaging;
-using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Rendering;
 
-PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Default });
-var options = new ImageOptions { Raster = new RasterOptions { Scale = 2 } };
-File.WriteAllBytes("diagram.png", new ImageRenderer().RenderPng(scene, options));
+byte[] png = MermaidDiagram.ToPng("flowchart LR\nA --> B", scale: 2);
+File.WriteAllBytes("diagram.png", png);
 ```
 
 - The built-in font has Latin, Greek and Cyrillic letters and common symbols. Other characters, such as Chinese or emoji, need a
   font from your program (`FontResolver`). Without one, each is drawn as an empty box. An SVG doesn't have this problem.
 - ZenUML's emoji words, such as `[rocket]`, are emoji in an SVG. `ToPng` and `ToTerminal` keep the word if the font has no such emoji.
   If you call `Arrange` for a picture, set `ForPicture = true` in its options for the same.
-- A picture can have at most 16 million pixels. `RenderPng` throws an exception for a larger one, and `TryRenderPng` returns
-  `false`.
+- A picture can have at most 16 million pixels, counted at its scale. `ToPng` throws an exception for a larger one.
+- An `ImageRenderer` draws a scene that you have arranged. Its scale is that of `RasterOptions`, and its `TryRenderPng` returns `false` for a picture
+  that is too large.
 
 ## A picture that holds its diagram
 

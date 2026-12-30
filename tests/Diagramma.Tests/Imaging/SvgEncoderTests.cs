@@ -57,7 +57,7 @@ public sealed class SvgEncoderTests {
                 continue;
             foreach (RasterOptions options in (RasterOptions[])[Options with { Labels = labels }, Options with { Labels = labels, Background = 0x1e1e1e, Scale = 2 }]) {
                 XElement root = Parse(SvgEncoder.EncodeToString(scene, options)).Root!;
-                int width = scene.Width * options.CellWidth * options.Scale, height = scene.Height * options.CellHeight * options.Scale;
+                int width = scene.Width * options.CellWidth * (int)options.Scale, height = scene.Height * options.CellHeight * (int)options.Scale;
                 Assert.Equal(Svg + "svg", root.Name);
                 Assert.Equal(width.ToString(CultureInfo.InvariantCulture), (string?)root.Attribute("width"));
                 Assert.Equal(height.ToString(CultureInfo.InvariantCulture), (string?)root.Attribute("height"));

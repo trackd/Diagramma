@@ -62,6 +62,8 @@ public sealed class DiagramResultTests {
         Answer answer = await Get(() => TypedResults.Extensions.Diagram(pie, DiagramFormat.Png, width: 300, layout: new() { IncludeSource = false }));
         Assert.Equal("image/png", answer["Content-Type"]);
         Assert.Equal(pie.ToPng(width: 300, layout: new() { IncludeSource = false }), answer.Body);
+        Assert.Equal(pie.ToPng(scale: 2), (await Get(() => Results.Extensions.Diagram(pie, DiagramFormat.Png, scale: 2))).Body);
+        Assert.Equal(MermaidDiagram.ToPng(Flow, scale: 2), (await Get(static () => Results.Extensions.Diagram(Flow, DiagramFormat.Png, scale: 2))).Body);
         Assert.Equal("nosniff", answer["X-Content-Type-Options"]);
         Assert.Null(answer["Content-Security-Policy"]);
         Assert.False(MermaidDiagram.TryReadSource(answer.Body, out _));
@@ -188,6 +190,10 @@ public sealed class DiagramResultTests {
         Assert.Equal(HttpStatusCode.OK, (await Get(static () => Results.Extensions.Diagram(large, DiagramFormat.Png, layout: new() { Security = SecurityProfile.Strict }))).Status);
         Answer png = await Get(static () => Results.Extensions.Diagram(large, DiagramFormat.Png));
         Assert.Equal((HttpStatusCode.UnprocessableEntity, true), (png.Status, png.Text.Contains("\"code\":\"LIMIT\"", StringComparison.Ordinal)));
+        // A scale makes no way around it.
+        const string middling = "%%{init: {\"flowchart\": {\"diagramPadding\": 700}}}%%\nflowchart LR\nA --> B";
+        Assert.Equal(HttpStatusCode.OK, (await Get(static () => Results.Extensions.Diagram(middling, DiagramFormat.Png))).Status);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Get(static () => Results.Extensions.Diagram(middling, DiagramFormat.Png, scale: 2))).Status);
     }
 
     [Fact]
@@ -221,6 +227,13 @@ public sealed class DiagramResultTests {
     [InlineData(float.PositiveInfinity)]
     public void AWidthThatIsNone_IsRefusedAtOnce(float width) =>
         Assert.Throws<ArgumentOutOfRangeException>(nameof(width), () => Results.Extensions.Diagram(Flow, width: width));
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(8.5f)]
+    [InlineData(float.NaN)]
+    public void AScaleThatIsNone_IsRefusedAtOnce(float scale) =>
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(scale), () => Results.Extensions.Diagram(Flow, scale: scale));
 
     [Fact]
     public async Task AClientThatLeaves_StopsTheDrawing() {

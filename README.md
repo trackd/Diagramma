@@ -42,12 +42,12 @@ string svg = MermaidDiagram.Flowchart()
 | Output | From Mermaid source | From a builder |
 |---|---|---|
 | SVG | `MermaidDiagram.ToSvg(source, theme, width)` | `ToSvg(theme, width)` |
-| PNG | `MermaidDiagram.ToPng(source, theme, width)` | `ToPng(theme, width)` |
+| PNG | `MermaidDiagram.ToPng(source, theme, width, scale)` | `ToPng(theme, width, scale)` |
 | Terminal image | `MermaidDiagram.ToTerminal(source, theme, width, protocol)` | `ToTerminal(theme, width, protocol)` |
 | Terminal text | `MermaidDiagram.ToText(source, width, charset)` | `ToText(width, charset)` |
 | Mermaid source | | `ToMermaid()`, `WriteTo(writer)` |
 
-`MermaidDiagram.WriteSvg` and `WritePng` write into an `IBufferWriter<byte>` instead, such as an ASP.NET `Response.BodyWriter`. Every call
+`WriteSvg` and `WritePng`, of `MermaidDiagram` and of every builder, write into an `IBufferWriter<byte>` instead, such as an ASP.NET `Response.BodyWriter`. Every call
 that lays out or draws takes a `CancellationToken` last.
 
 `Arrange` returns a `PixelScene` for an `ImageRenderer`, and throws a

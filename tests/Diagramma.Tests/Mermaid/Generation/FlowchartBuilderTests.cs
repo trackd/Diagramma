@@ -252,6 +252,13 @@ public sealed class FlowchartBuilderTests {
         DiagramTheme theme = DiagramTheme.Dark;
         Assert.Equal(flow.ToSvg(theme, 300), MermaidDiagram.ToSvg(source, theme, 300));
         Assert.Equal(flow.ToPng(theme, 300), MermaidDiagram.ToPng(source, theme, 300));
+        Assert.Equal(flow.ToPng(theme, 300, 1.5f), MermaidDiagram.ToPng(source, theme, 300, 1.5f));
+        var output = new ArrayBufferWriter<byte>();
+        flow.WriteSvg(output, theme, 300);
+        Assert.Equal(flow.ToSvg(theme, 300), System.Text.Encoding.UTF8.GetString(output.WrittenSpan));
+        output.ResetWrittenCount();
+        flow.WritePng(output, theme, 300, 2);
+        Assert.Equal(flow.ToPng(theme, 300, 2), output.WrittenSpan);
         Assert.Equal(flow.ToTerminal(protocol: ImageProtocol.Kitty), MermaidDiagram.ToTerminal(source, protocol: ImageProtocol.Kitty));
         Assert.Equal(flow.ToText(60, CellCharset.Ascii), MermaidDiagram.ToText(source, 60, CellCharset.Ascii));
         Assert.True(MermaidDiagram.TryArrange(source, out PixelScene? scene));

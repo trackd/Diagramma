@@ -37,15 +37,19 @@ public sealed class DiagramHttpResult : IResult, IEndpointMetadataProvider {
     private readonly DiagramFormat? _format;
     private readonly DiagramTheme? _theme;
     private readonly float? _width;
+    private readonly float _scale;
     private readonly PixelLayoutOptions _layout;
 
-    internal DiagramHttpResult(string source, bool isBuilt, DiagramFormat? format, DiagramTheme? theme, float? width, PixelLayoutOptions? layout) {
+    internal DiagramHttpResult(string source, bool isBuilt, DiagramFormat? format, DiagramTheme? theme, float? width, float scale, PixelLayoutOptions? layout) {
         if (width is { } pixels && !(pixels > 0 && float.IsFinite(pixels)))
             throw new ArgumentOutOfRangeException(nameof(width), width, "The width is a positive number of pixels.");
+        if (scale is not (> 0 and <= 8))
+            throw new ArgumentOutOfRangeException(nameof(scale), scale, "The scale is a number above 0 and at most 8.");
         _source = source;
         _format = format;
         _theme = theme;
         _width = width;
+        _scale = scale;
         layout ??= new();
         _layout = layout.Security is null ? layout with { Security = isBuilt ? s_built : s_text } : layout;
     }
@@ -64,7 +68,7 @@ public sealed class DiagramHttpResult : IResult, IEndpointMetadataProvider {
         MermaidException? mistake = null;
         try {
             if (format == DiagramFormat.Png)
-                MermaidDiagram.WritePng(_source, picture, _theme, _width, _layout, stop);
+                MermaidDiagram.WritePng(_source, picture, _theme, _width, _scale, _layout, stop);
             else
                 MermaidDiagram.WriteSvg(_source, picture, _theme, _width, _layout, stop);
         }

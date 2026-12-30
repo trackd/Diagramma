@@ -31,7 +31,7 @@ internal readonly record struct RasterSettings {
     public RasterMode Mode { get; init; } = RasterMode.HighResolution;
     public int CellWidth { get; init; } = 10;
     public int CellHeight { get; init; } = 20;
-    public int Scale { get; init; } = 1;
+    public float Scale { get; init; } = 1;
     public float LineWidth { get; init; } = 1.25f;
     public RasterLabels Labels { get; init; }
     public int Foreground { get; init; } = 0xd4d4d4;
@@ -39,16 +39,22 @@ internal readonly record struct RasterSettings {
     public int Matte { get; init; } = -1;
 
     internal int QuantizerMatte => Background >= 0 ? Background : Matte;
-    internal int PixelCellWidth => CellWidth * Scale;
-    internal int PixelCellHeight => CellHeight * Scale;
+    internal int PixelCellWidth => Pixels(CellWidth);
+    internal int PixelCellHeight => Pixels(CellHeight);
+
+    private int Pixels(int side) => Math.Max(1, (int)MathF.Round(side * Scale));
+
+    internal const string ScaleRange = "The scale is a number above 0 and at most 8.";
+
+    internal static bool IsScale(float scale) => scale is > 0 and <= 8;
 
     internal void Validate() {
         if (CellWidth is < 1 or > 128)
             throw new ArgumentOutOfRangeException(nameof(CellWidth));
         if (CellHeight is < 1 or > 256)
             throw new ArgumentOutOfRangeException(nameof(CellHeight));
-        if (Scale is < 1 or > 8)
-            throw new ArgumentOutOfRangeException(nameof(Scale));
+        if (!IsScale(Scale))
+            throw new ArgumentOutOfRangeException(nameof(Scale), Scale, ScaleRange);
         if (Mode == RasterMode.Cells && (PixelCellWidth > 128 || PixelCellHeight > 256))
             throw new ArgumentOutOfRangeException(nameof(Scale), "Cell mode supports at most 128×256 pixel cells.");
         if (!(LineWidth is > 0 and <= 64))

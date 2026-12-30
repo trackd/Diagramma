@@ -26,14 +26,21 @@ public sealed record RasterOptions {
     /// <summary>What a call without options draws with.</summary>
     internal static readonly RasterOptions Default = new();
 
+    /// <summary>The defaults at a scale, which is checked here, before anything is laid out.</summary>
+    internal static RasterOptions At(float scale) => scale == 1 ? Default : RasterSettings.IsScale(scale) ? new() { Scale = scale }
+        : throw new ArgumentOutOfRangeException(nameof(scale), scale, RasterSettings.ScaleRange);
+
     /// <summary>Cell or high-resolution rasterizer.</summary>
     public RasterMode Mode { get; init; } = RasterMode.HighResolution;
     /// <summary>Width of one scene cell in pixels before <see cref="Scale"/>, 1–128.</summary>
     public int CellWidth { get; init; } = 10;
     /// <summary>Height of one scene cell in pixels before <see cref="Scale"/>, 1–256.</summary>
     public int CellHeight { get; init; } = 20;
-    /// <summary>Integer pixel multiplier, 1–8. A cell is <c>CellWidth × Scale</c> pixels wide.</summary>
-    public int Scale { get; init; } = 1;
+    /// <summary>
+    /// How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. A cell is
+    /// <c>CellWidth × Scale</c> pixels wide, rounded to a whole pixel.
+    /// </summary>
+    public float Scale { get; init; } = 1;
     /// <summary>Stroke width in pixels before <see cref="Scale"/> for unstyled geometry (high resolution only).</summary>
     public float LineWidth { get; init; } = 1.25f;
     /// <summary>Label treatment.</summary>

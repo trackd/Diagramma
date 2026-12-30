@@ -520,12 +520,14 @@ var agents = MermaidDiagram.Agentflow()
 |---|---|
 | `ToSvg()` | an SVG, as a string |
 | `ToPng()` | a PNG, as bytes |
+| `WriteSvg(output)`, `WritePng(output)` | the same, written into a buffer of your own |
 | `ToTerminal()` | a picture for a terminal, sixel if you don't say otherwise |
 | `ToText()` | a drawing in characters |
 | `ToMermaid()` | the Mermaid text |
 
 `ToSvg`, `ToPng` and `ToTerminal` take a [theme](themes.md) and a width in pixels:
 `flow.ToSvg(DiagramTheme.Dark, width: 800)`. The width counts only for the types that can fit one.
+`ToPng` also takes a scale: `flow.ToPng(scale: 2)` is twice as large, for a screen of high resolution.
 
 You can add more after a call and write the diagram again.
 

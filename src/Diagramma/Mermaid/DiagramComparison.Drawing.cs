@@ -48,11 +48,17 @@ public sealed partial class DiagramComparison {
         new ImageRenderer().RenderSvg(Arrange(theme, width, layout, cancellationToken), new ImageOptions { Security = layout?.Security ?? _security }, cancellationToken);
 
     /// <summary>Draws the changes as a PNG image, as <see cref="Arrange"/> arranges them.</summary>
-    /// <inheritdoc cref="Arrange" path="/param"/>
+    /// <param name="theme">The colours and fonts, as for <see cref="Arrange"/>.</param>
+    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
+    /// <param name="layout">Everything else about the layout, as for <see cref="Arrange"/>.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="Arrange" path="/exception"/>
-    public byte[] ToPng(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+    /// <exception cref="ArgumentOutOfRangeException">The scale is out of its range.</exception>
+    public byte[] ToPng(DiagramTheme? theme = null, float? width = null, float scale = 1, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        var options = new ImageOptions { Raster = RasterOptions.At(scale), Security = layout?.Security ?? _security };
         PixelScene scene = ArrangeWith(MermaidBuilder.Options(theme, width, layout) with { ForPicture = true }, cancellationToken);
-        return new ImageRenderer().RenderPng(scene, new ImageOptions { Security = layout?.Security ?? _security }, cancellationToken);
+        return new ImageRenderer().RenderPng(scene, options, cancellationToken);
     }
 
     /// <summary>Draws the changes as text that a terminal shows as an image, as <see cref="Arrange"/> arranges them.</summary>

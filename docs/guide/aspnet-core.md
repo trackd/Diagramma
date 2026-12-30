@@ -32,8 +32,8 @@ app.MapGet("/tickets.png", () => {
 });
 ```
 
-The other arguments are those of `MermaidDiagram.ToSvg`: `theme`, `width` and `layout`. The width has to be a positive number. Check it when it comes from
-the request.
+The other arguments are those of `MermaidDiagram.ToPng`: `theme`, `width`, `scale` and `layout`. The width has to be a positive number, and the scale of a PNG
+one above 0 and at most 8. Check them when they come from the request.
 
 ## SVG or PNG
 

@@ -153,12 +153,50 @@ public abstract class MermaidBuilder {
         return new ImageRenderer().RenderSvg(once.Scene, new ImageOptions { Security = layout?.Security }, cancellationToken);
     }
 
-    /// <summary>Draws the diagram as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
-    /// <inheritdoc cref="Arrange" path="/param"/>
+    /// <summary>
+    /// Writes the SVG of <see cref="ToSvg"/> as UTF-8 to a buffer, such as an <see cref="ArrayBufferWriter{T}"/>, without a string in between. A diagram that
+    /// cannot be drawn throws before anything is written, but an SVG that turns out longer than the profile allows, or a cancellation, throws halfway: the
+    /// output then holds a part of the SVG. A buffer can be cleared. The pipe of a web response can't take it back, so fill a buffer first there.
+    /// </summary>
+    /// <param name="output">Where to write.</param>
+    /// <param name="theme">The colours and fonts, as for <see cref="Arrange"/>.</param>
+    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="Arrange" path="/exception"/>
-    public byte[] ToPng(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+    public void WriteSvg(IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        ArgumentNullException.ThrowIfNull(output);
+        using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true }, cancellationToken));
+        new ImageRenderer().WriteSvg(once.Scene, output, new ImageOptions { Security = layout?.Security }, cancellationToken);
+    }
+
+    /// <summary>Draws the diagram as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
+    /// <param name="theme">The colours and fonts, as for <see cref="Arrange"/>.</param>
+    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
+    /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <inheritdoc cref="Arrange" path="/exception"/>
+    /// <exception cref="ArgumentOutOfRangeException">The scale is out of its range.</exception>
+    public byte[] ToPng(DiagramTheme? theme = null, float? width = null, float scale = 1, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        var options = new ImageOptions { Raster = RasterOptions.At(scale), Security = layout?.Security };
         using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true, ForPicture = true }, cancellationToken));
-        return new ImageRenderer().RenderPng(once.Scene, new ImageOptions { Security = layout?.Security }, cancellationToken);
+        return new ImageRenderer().RenderPng(once.Scene, options, cancellationToken);
+    }
+
+    /// <summary>Writes the PNG of <see cref="ToPng"/> to a buffer, as <see cref="WriteSvg"/> writes an SVG.</summary>
+    /// <param name="output">Where to write.</param>
+    /// <param name="theme">The colours and fonts, as for <see cref="Arrange"/>.</param>
+    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
+    /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <inheritdoc cref="ToPng" path="/exception"/>
+    public void WritePng(IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, float scale = 1, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        ArgumentNullException.ThrowIfNull(output);
+        var options = new ImageOptions { Raster = RasterOptions.At(scale), Security = layout?.Security };
+        using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true, ForPicture = true }, cancellationToken));
+        new ImageRenderer().WritePng(once.Scene, output, options, cancellationToken);
     }
 
     /// <summary>Draws the diagram as text that a terminal shows as an image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>

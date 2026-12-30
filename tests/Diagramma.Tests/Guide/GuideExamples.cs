@@ -285,9 +285,8 @@ public sealed partial class GuideExamples : IDisposable {
     [Fact]
     public void WriteALargerPng() {
         // example: WriteALargerPng
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Default });
-        var options = new ImageOptions { Raster = new RasterOptions { Scale = 2 } };
-        File.WriteAllBytes("diagram.png", new ImageRenderer().RenderPng(scene, options));
+        byte[] png = MermaidDiagram.ToPng("flowchart LR\nA --> B", scale: 2);
+        File.WriteAllBytes("diagram.png", png);
         // end
         OnPage("output-formats.md");
     }

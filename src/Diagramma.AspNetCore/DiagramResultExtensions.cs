@@ -16,12 +16,13 @@ public static class DiagramResultExtensions {
     /// <param name="format">SVG or PNG. When null the <c>Accept</c> header of the request says it: SVG, unless it prefers PNG.</param>
     /// <param name="theme">The theme, which wins over the one that the diagram names.</param>
     /// <param name="width">The width in pixels to fit into, for the types of diagram that can; a positive number.</param>
+    /// <param name="scale">How many times larger a PNG is: above 0 and at most 8, where 2 is right for a screen of high resolution. An SVG is sharp at every size.</param>
     /// <param name="layout">Every other setting; the defaults when null.</param>
     public static DiagramHttpResult Diagram(this IResultExtensions results, string source, DiagramFormat? format = null, DiagramTheme? theme = null,
-        float? width = null, PixelLayoutOptions? layout = null) {
+        float? width = null, float scale = 1, PixelLayoutOptions? layout = null) {
         ArgumentNullException.ThrowIfNull(results);
         ArgumentNullException.ThrowIfNull(source);
-        return new(source, isBuilt: false, format, theme, width, layout);
+        return new(source, isBuilt: false, format, theme, width, scale, layout);
     }
 
     /// <summary>
@@ -33,11 +34,12 @@ public static class DiagramResultExtensions {
     /// <param name="format">SVG or PNG. When null the <c>Accept</c> header of the request says it: SVG, unless it prefers PNG.</param>
     /// <param name="theme">The theme, which wins over the one that the diagram names.</param>
     /// <param name="width">The width in pixels to fit into, for the types of diagram that can; a positive number.</param>
+    /// <param name="scale">How many times larger a PNG is: above 0 and at most 8, where 2 is right for a screen of high resolution. An SVG is sharp at every size.</param>
     /// <param name="layout">Every other setting; the defaults when null.</param>
     public static DiagramHttpResult Diagram(this IResultExtensions results, MermaidBuilder diagram, DiagramFormat? format = null, DiagramTheme? theme = null,
-        float? width = null, PixelLayoutOptions? layout = null) {
+        float? width = null, float scale = 1, PixelLayoutOptions? layout = null) {
         ArgumentNullException.ThrowIfNull(results);
         ArgumentNullException.ThrowIfNull(diagram);
-        return new(diagram.ToMermaid(), isBuilt: true, format, theme, width, layout);
+        return new(diagram.ToMermaid(), isBuilt: true, format, theme, width, scale, layout);
     }
 }

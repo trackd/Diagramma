@@ -34,6 +34,8 @@ public sealed class CancellationTests {
         ["TryArrangeText"] = token => MermaidDiagram.TryArrangeText(Source, out _, cancellationToken: token),
         ["builder ToSvg"] = token => Built().ToSvg(cancellationToken: token),
         ["builder ToPng"] = token => Built().ToPng(cancellationToken: token),
+        ["builder WriteSvg"] = token => Built().WriteSvg(new ArrayBufferWriter<byte>(), cancellationToken: token),
+        ["builder WritePng"] = token => Built().WritePng(new ArrayBufferWriter<byte>(), cancellationToken: token),
         ["builder ToTerminal"] = token => Built().ToTerminal(cancellationToken: token),
         ["builder ToText"] = token => Built().ToText(cancellationToken: token),
         ["builder Arrange"] = token => Built().Arrange(cancellationToken: token),
@@ -258,5 +260,11 @@ public sealed class CancellationTests {
         Assert.Equal(0, buffer.WrittenCount);
         Assert.Throws<ArgumentNullException>(() => MermaidDiagram.WriteSvg(Source, null!));
         Assert.Throws<ArgumentNullException>(() => MermaidDiagram.WritePng(Source, null!));
+        FlowchartBuilder faulty = MermaidDiagram.Flowchart().Raw("a[");
+        Assert.Throws<MermaidException>(() => faulty.WriteSvg(buffer));
+        Assert.Throws<MermaidException>(() => faulty.WritePng(buffer));
+        Assert.Equal(0, buffer.WrittenCount);
+        Assert.Throws<ArgumentNullException>(() => Built().WriteSvg(null!));
+        Assert.Throws<ArgumentNullException>(() => Built().WritePng(null!));
     }
 }

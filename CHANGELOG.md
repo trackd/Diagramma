@@ -73,6 +73,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   `UseSourceTheme` is gone.
 - `DiagramTheme.Default`, `Dark` and `Terminal` in place of `Mermaid13`, `Mermaid13Dark` and null, and `LinkPolicy.Default` in place of `LinkPolicy.Mermaid13`.
   A built-in theme is a new object each time it is read, so a change to one, which PowerShell allows, reaches no other drawing.
+- `ToPng` and `WritePng` take a `scale` before the `layout`, and so does `Results.Extensions.Diagram`. The limits hold for the scaled picture.
+  `RasterOptions.Scale` can be a fraction now, such as 1.5. The builders have `WriteSvg` and `WritePng` too.
 
 ### Not in this version
 

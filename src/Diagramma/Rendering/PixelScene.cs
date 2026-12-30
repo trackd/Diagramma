@@ -203,8 +203,8 @@ public sealed partial class PixelScene {
             (width, height) = (0, 0);
             return false;
         }
-        double w = Cells is null ? Math.Max(1, Math.Ceiling(_width * (double)options.Scale)) : (double)Cells.Width * options.PixelCellWidth;
-        double h = Cells is null ? Math.Max(1, Math.Ceiling(_height * (double)options.Scale)) : (double)Cells.Height * options.PixelCellHeight;
+        double w = Cells is null ? Math.Max(1, Math.Ceiling((double)(_width * options.Scale))) : (double)Cells.Width * options.PixelCellWidth;
+        double h = Cells is null ? Math.Max(1, Math.Ceiling((double)(_height * options.Scale))) : (double)Cells.Height * options.PixelCellHeight;
         if (!(w * h <= SecurityProfile.RasterCap(Security))) {
             (width, height) = (0, 0);
             return false;

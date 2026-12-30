@@ -122,7 +122,7 @@ public sealed class FrameRendererTests {
         var fresh = new RgbaRaster();
         scene.Rasterize(fresh, options.Raster);
         Assert.True(fresh.Pixels.Span.SequenceEqual(renderer.LastRgba.Pixels.Span), "what was repainted is not what drawing everything makes");
-        var expected = new Screen(width, height, (options.Raster.CellWidth * options.Raster.Scale), (options.Raster.CellHeight * options.Raster.Scale));
+        var expected = new Screen(width, height, options.Raster.CellWidth * (int)options.Raster.Scale, options.Raster.CellHeight * (int)options.Raster.Scale);
         expected.Write(Frame(new FrameRenderer(), scene, options, column, row));
         Near(expected.Pixels, screen.Pixels);
     }
@@ -156,7 +156,7 @@ public sealed class FrameRendererTests {
             PixelScene scene = MermaidDiagram.Arrange(source, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Terminal });
             (int width, int height) = scene.GetSize(options.Raster);
             (width, height) = (width + 200, height + 200);
-            var screen = new Screen(width, height, (options.Raster.CellWidth * options.Raster.Scale), (options.Raster.CellHeight * options.Raster.Scale));
+            var screen = new Screen(width, height, options.Raster.CellWidth * (int)options.Raster.Scale, options.Raster.CellHeight * (int)options.Raster.Scale);
             var renderer = new FrameRenderer();
             for (int part = -1; part < scene.Parts.Count; part++) {
                 scene.MarkPart(part);

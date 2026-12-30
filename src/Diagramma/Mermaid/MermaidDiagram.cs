@@ -340,22 +340,37 @@ public static class MermaidDiagram {
     }
 
     /// <summary>Draws Mermaid source as a PNG image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
-    /// <inheritdoc cref="ToSvg" path="/param"/>
+    /// <param name="source">The Mermaid source.</param>
+    /// <param name="theme">The colours and fonts, as for <see cref="ToSvg"/>.</param>
+    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
+    /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
-    public static byte[] ToPng(string source, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+    /// <exception cref="ArgumentOutOfRangeException">The scale is out of its range.</exception>
+    public static byte[] ToPng(string source, DiagramTheme? theme = null, float? width = null, float scale = 1, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+        var options = new ImageOptions { Raster = RasterOptions.At(scale), Security = layout?.Security };
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true });
-        return new ImageRenderer().RenderPng(once.Scene, new ImageOptions { Security = layout?.Security }, cancellationToken);
+        return new ImageRenderer().RenderPng(once.Scene, options, cancellationToken);
     }
 
     /// <summary>Writes the PNG of <see cref="ToPng"/> to a buffer, as <see cref="WriteSvg"/> writes an SVG.</summary>
-    /// <inheritdoc cref="WriteSvg" path="/param"/>
+    /// <param name="source">The Mermaid source.</param>
+    /// <param name="output">Where to write.</param>
+    /// <param name="theme">The colours and fonts, as for <see cref="ToSvg"/>.</param>
+    /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
+    /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
+    /// <param name="layout">Everything else about the layout; the defaults when null.</param>
+    /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
-    public static void WritePng(string source, IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
+    /// <exception cref="ArgumentOutOfRangeException">The scale is out of its range.</exception>
+    public static void WritePng(string source, IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, float scale = 1, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(output);
+        var options = new ImageOptions { Raster = RasterOptions.At(scale), Security = layout?.Security };
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         using PixelScene.Once once = ArrangeOnce(source, MermaidBuilder.Options(theme, width, layout) with { ForPicture = true });
-        new ImageRenderer().WritePng(once.Scene, output, new ImageOptions { Security = layout?.Security }, cancellationToken);
+        new ImageRenderer().WritePng(once.Scene, output, options, cancellationToken);
     }
 
     /// <summary>Draws Mermaid source as text that a terminal shows as an image, no larger than the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
