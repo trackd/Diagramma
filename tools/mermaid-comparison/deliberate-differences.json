@@ -1105,6 +1105,11 @@
           "mermaid": "keeps the straight line, through the boxes in its way"
         },
         {
+          "output": "the root size with `useMaxWidth`",
+          "ruling": "`width` and `height` have the drawing's own size, and the style says `max-width`, `width:100%` and `height:auto`. A browser shows the same as with Mermaid's; where a page's policy drops inline styles, the drawing keeps its size.",
+          "mermaid": "writes `width=\"100%\"` and only `max-width` in the style, so without the style the drawing grows to the width of the page"
+        },
+        {
           "output": "the root size without `useMaxWidth`",
           "ruling": "A document that does not set the key, or sets it to null, gets the drawing's own width and height, so that an `<img>`, a file viewer and a converter show it at its size. A written `useMaxWidth` is read as Mermaid reads it, a wrong kind of value included: all but `false` give `width=\"100%\"` with the drawing's width as `max-width`.",
           "mermaid": "writes `width=\"100%\"` and a `max-width` by default"

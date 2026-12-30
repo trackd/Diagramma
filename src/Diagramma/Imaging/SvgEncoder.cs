@@ -21,8 +21,8 @@ public readonly record struct SvgOptions {
     /// The id of the root <c>&lt;svg&gt;</c>, which also prefixes every other id the SVG writes (the label mask and the
     /// gradients), as Mermaid 13's <c>render(id)</c> does; give each SVG inlined in one HTML page its own. An id that is not a
     /// letter or <c>_</c> followed by up to 63 letters, digits, <c>_</c> and <c>-</c> prefixes the other ids as
-    /// <c>p-</c> and its FNV-1a hash in base 36, as Mermaid's does. Null or empty writes no root id and the
-    /// <c>diagramma-</c> prefix.
+    /// <c>p-</c> and its FNV-1a hash in base 36, as Mermaid's does. Null or empty takes <see cref="Layout.PixelLayoutOptions.IdPrefix"/>; without that
+    /// the root has no id, and the others start with <c>diagramma-</c> and name what they hold, so that two drawings share only what is the same.
     /// </summary>
     public string? IdPrefix { get; init; }
     /// <summary>

@@ -20,7 +20,7 @@ public sealed class RasterLimitTests {
         var renderer = new ImageRenderer();
         Assert.False(renderer.TryRenderPng(scene, out byte[]? png));
         Assert.Null(png);
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderPng(scene));
+        Assert.Throws<MermaidException>(() => renderer.RenderPng(scene));
         Assert.StartsWith("<svg", renderer.RenderSvg(scene), StringComparison.Ordinal);
     }
 
@@ -63,7 +63,7 @@ public sealed class RasterLimitTests {
         PixelScene over = Of(most + 1);
         Assert.False(over.CanRasterize(out width, out height, options));
         Assert.Equal((0, 0), (width, height));
-        Assert.Throws<InvalidOperationException>(() => over.Rasterize(new RgbaRaster(), options));
+        Assert.Throws<MermaidException>(() => over.Rasterize(new RgbaRaster(), options));
 
         PixelScene Of(int count) {
             var builder = new PixelSceneBuilder();
@@ -92,11 +92,11 @@ public sealed class RasterLimitTests {
         var renderer = new ImageRenderer();
         Assert.False(renderer.TryRenderPng(wide, out byte[]? png, new ImageOptions { Raster = raster }));
         Assert.Null(png);
-        Assert.Contains("too wide", Assert.Throws<InvalidOperationException>(() => renderer.RenderPng(wide, new ImageOptions { Raster = raster })).Message, StringComparison.Ordinal);
+        Assert.Contains("too wide", Assert.Throws<MermaidException>(() => renderer.RenderPng(wide, new ImageOptions { Raster = raster })).Message, StringComparison.Ordinal);
         foreach (ImageProtocol protocol in new[] { ImageProtocol.Sixel, ImageProtocol.Kitty, ImageProtocol.ITerm2 }) {
             var options = new ImageOptions { Protocol = protocol, Raster = raster };
-            Assert.Throws<InvalidOperationException>(() => renderer.RenderToString(wide, options));
-            Assert.Throws<InvalidOperationException>(() => new FrameRenderer().Render(wide, 0, 0, new System.Buffers.ArrayBufferWriter<char>(), options));
+            Assert.Throws<MermaidException>(() => renderer.RenderToString(wide, options));
+            Assert.Throws<MermaidException>(() => new FrameRenderer().Render(wide, 0, 0, new System.Buffers.ArrayBufferWriter<char>(), options));
         }
         Assert.StartsWith("<svg", renderer.RenderSvg(wide), StringComparison.Ordinal);
     }

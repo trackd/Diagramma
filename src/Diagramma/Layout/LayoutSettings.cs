@@ -20,6 +20,7 @@ internal readonly record struct LayoutSettings {
         DataAst = options.DataAst;
         IncludeSource = options.IncludeSource;
         Security = options.Security;
+        IdPrefix = options.IdPrefix;
         NodeSpacing = options.NodeSpacing;
         RankSpacing = options.RankSpacing;
         EdgeSpacing = options.EdgeSpacing;
@@ -47,6 +48,7 @@ internal readonly record struct LayoutSettings {
     /// <summary>The host's options, or the defaults for null. A limit the host left null stays the type's own.</summary>
     public static implicit operator LayoutSettings(PixelLayoutOptions? host) => new(host ?? PixelLayoutOptions.Default);
 
+    public string? IdPrefix { get; init; }
     public LayoutMode Mode { get; init; } = LayoutMode.Pixels;
     public LabelFont Font { get; init; } = new();
     public ILabelFontResolver? FontResolver { get; init; }

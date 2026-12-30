@@ -233,6 +233,41 @@ public sealed class SvgEncoderTests {
     }
 
     [Fact]
+    public void LayoutIdPrefix_NamesTheSvgOfEveryCall() {
+        const string source = "flowchart LR\nA --> B";
+        var layout = new PixelLayoutOptions { IdPrefix = "cart" };
+        var written = new System.Buffers.ArrayBufferWriter<byte>();
+        MermaidDiagram.WriteSvg(source, written, layout: layout);
+        FlowchartBuilder chart = MermaidDiagram.Flowchart().Node("A");
+        foreach (string svg in (string[])[MermaidDiagram.ToSvg(source, layout: layout), System.Text.Encoding.UTF8.GetString(written.WrittenSpan), chart.ToSvg(layout: layout),
+            MermaidDiagram.ToSvg(source, layout: layout with { Mode = LayoutMode.Cells }), MermaidDiagram.ToSvg(source, layout: layout with { Security = SecurityProfile.Strict })])
+            Assert.Equal("cart", (string?)Parse(svg).Root!.Attribute("id"));
+        // The writer's own name wins.
+        Assert.Equal("own", (string?)Parse(new ImageRenderer().RenderSvg(MermaidDiagram.Arrange(source, layout), new ImageOptions { Svg = new() { IdPrefix = "own" } })).Root!.Attribute("id"));
+    }
+
+    [Fact]
+    public void WithoutAPrefix_DrawingsShareAnIdOnlyForTheSame() {
+        TextScene Cells(int x, string text) => Build(strokes: [new SceneStroke(1, 2, 18, 2, false)], labels: [new SceneLabel(x, 2, text)]);
+        string first = SvgEncoder.EncodeToString(Cells(3, "AB"), Options), moved = SvgEncoder.EncodeToString(Cells(5, "AB"), Options), longer = SvgEncoder.EncodeToString(Cells(3, "ABC"), Options);
+        Assert.NotEmpty(Ids(first).References);
+        Assert.Empty(Ids(first).Ids.Intersect(Ids(moved).Ids));
+        Assert.Empty(Ids(first).Ids.Intersect(Ids(longer).Ids));
+        Assert.Equal(first, SvgEncoder.EncodeToString(Cells(3, "AB"), Options));
+        // A box in the colour of a page that is not known is erased through a mask too.
+        string Boxes(string label) => MermaidDiagram.ToSvg($"sequenceDiagram\nA->>B: {label}");
+        Assert.Empty(Ids(Boxes("x")).Ids.Intersect(Ids(Boxes("much longer than that")).Ids));
+    }
+
+    [Fact]
+    public void Root_KeepsItsSizeWithoutTheStyle_AndIsAnImage() {
+        XElement root = Parse(MermaidDiagram.ToSvg("%%{init: {'flowchart': {'useMaxWidth': true}}}%%\nflowchart LR\nA --> B")).Root!;
+        string[] box = ((string)root.Attribute("viewBox")!).Split(' ');
+        Assert.Equal((box[2], box[3], "img"), ((string)root.Attribute("width")!, (string)root.Attribute("height")!, (string)root.Attribute("role")!));
+        Assert.Equal($"max-width:{box[2]}px;width:100%;height:auto", (string?)root.Attribute("style"));
+    }
+
+    [Fact]
     public void IdPrefix_KeepsTwoInlinedDrawingsApart() {
         // A masked label and a gradient: the cell scene's mask and the sankey's gradient are every kind of id the writer has.
         TextScene cells = Build(strokes: [new SceneStroke(1, 2, 18, 2, false)], labels: [new SceneLabel(3, 2, "AB")]);

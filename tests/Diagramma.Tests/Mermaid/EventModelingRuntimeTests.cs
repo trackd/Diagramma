@@ -406,7 +406,7 @@ public sealed class EventModelingRuntimeTests {
         byte[] first = target.Pixels.Span[..16].ToArray(), last = target.Pixels.Span[^16..].ToArray();
         Assert.Equal(new byte[] { 0x13, 0x57, 0x9b, 255 }, first[..4]);
         PixelScene beyond = Assert.IsType<PixelScene>(MermaidDiagram.Arrange("%%{init: {'eventmodeling': {'padding': 2048.5}}}%%\neventmodeling", new PixelLayoutOptions { Theme = null }));
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => beyond.Rasterize(target));
+        MermaidException error = Assert.Throws<MermaidException>(() => beyond.Rasterize(target));
         Assert.Contains("16 megapixels", error.Message);
         Assert.Equal(4096, target.Width);
         Assert.Equal(4096, target.Height);

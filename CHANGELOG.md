@@ -14,6 +14,9 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   `PixelLayoutOptions.IncludeSource = false` leaves it out, on the command line `--no-source`, in the editor's export a box and in VS Code a setting.
   The command line and the editor open such a picture as its diagram. Terminal pictures, charts and `Diagramma.Markdig` never write it.
   [A picture that holds its diagram](docs/guide/output-formats.md#a-picture-that-holds-its-diagram)
+- `PixelLayoutOptions.IdPrefix` names an SVG in a web page. Without it, several drawings in one page share an id only for what is the same in them.
+  A drawing keeps its size where a page's policy drops inline styles, and every SVG says `role="img"`.
+- One exception for everything that can't be drawn: `MermaidException`, also when an SVG or a PNG is too large.
 - Mermaid 13's themes and layouts (layered, swimlane, compass, tidy-tree and grid), its configuration, and its front matter and directives.
 - Builders that make flowchart, sequence, class, state, entity relationship, Gantt, pie and XY diagrams from C#. `TypesFrom` draws a C# type
   with all types that it leads to, as classes or as tables.

@@ -321,8 +321,9 @@ public static class MermaidDiagram {
     }
 
     /// <summary>
-    /// Writes the SVG of <see cref="ToSvg"/> as UTF-8 to a buffer, such as an <see cref="ArrayBufferWriter{T}"/> or the pipe of a web response, without a string
-    /// in between. A source that cannot be drawn throws before anything is written.
+    /// Writes the SVG of <see cref="ToSvg"/> as UTF-8 to a buffer, such as an <see cref="ArrayBufferWriter{T}"/>, without a string in between. A source that
+    /// cannot be drawn throws before anything is written, but an SVG that turns out longer than the profile allows, or a cancellation, throws halfway: the
+    /// output then holds a part of the SVG. A buffer can be cleared. The pipe of a web response can't take it back, so fill a buffer first there.
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
     /// <param name="output">Where to write.</param>
@@ -330,8 +331,7 @@ public static class MermaidDiagram {
     /// <param name="width">The width in pixels to fit into, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    /// <inheritdoc cref="ToSvg" path="/exception"/>
-    /// <exception cref="InvalidOperationException">The SVG is longer than the profile allows. The output then holds a part of it, as it does after a cancellation: discard it.</exception>
+    /// <exception cref="MermaidException">The source has an error, breaks a limit, or cannot be drawn; or the SVG is longer than the profile allows, and the output then holds a part of it.</exception>
     public static void WriteSvg(string source, IBufferWriter<byte> output, DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(output);
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);

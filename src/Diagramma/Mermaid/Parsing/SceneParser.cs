@@ -503,6 +503,8 @@ internal static partial class SceneParser {
             // A diagram inside a label is a part of the source around it.
             if (options.IncludeSource && options.Embedding is null && scene is not null && !Imaging.PictureSource.IsLeftOut)
                 scene.Source = document.Source;
+            if (options.IdPrefix is { } id && scene is not null)
+                scene.IdPrefix = id;
             return scene;
         }
         catch (OperationCanceledException) {

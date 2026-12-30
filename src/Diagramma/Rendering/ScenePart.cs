@@ -585,6 +585,9 @@ public sealed partial class PixelScene {
         });
     }
 
+    /// <summary>The <see cref="Layout.PixelLayoutOptions.IdPrefix"/> it was laid out with.</summary>
+    internal string? IdPrefix { get; set; }
+
     /// <summary>The profile this was laid out under; what writes it applies its output limits too.</summary>
     internal SecurityProfile? Security {
         get;

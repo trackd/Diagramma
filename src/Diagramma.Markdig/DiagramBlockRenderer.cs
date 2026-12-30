@@ -3,10 +3,8 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
-using Diagramma.Imaging;
 using Diagramma.Layout;
 using Diagramma.Mermaid;
-using Diagramma.Rendering;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
@@ -22,7 +20,6 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
     private const int DeadlinesPerText = 10;
 
     private readonly PixelLayoutOptions _layout = (options.Layout ?? new()) with { Security = options.Security, IncludeSource = false }; // a page gives away no comments
-    private readonly ImageRenderer _images = new();
     private ArrayBufferWriter<byte> _svg = new();
 
     // The text that is being written. Weak, for Markdig keeps its renderers.
@@ -151,19 +148,13 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
         if (_spent > limit)
             return "The diagrams before this one took all the time that a text may take.";
         long start = Stopwatch.GetTimestamp();
-        PixelScene? scene = null;
         try {
-            PixelLayoutOptions layout = theme is null ? _layout : _layout with { Theme = theme, UseSourceTheme = false };
-            scene = MermaidDiagram.Arrange(source, layout);
-            _images.WriteSvg(scene, _svg, new ImageOptions { Svg = new() { IdPrefix = id }, Security = options.Security });
+            MermaidDiagram.WriteSvg(source, _svg, theme, layout: _layout with { IdPrefix = id });
             return null;
         }
         catch (MermaidException mistake) {
             // The other codes are about the text as a whole, such as its length.
             return mistake.Code is "SYNTAX" or "SEMANTIC" ? string.Create(CultureInfo.InvariantCulture, $"Line {mistake.Line}: {mistake.ShortMessage}") : mistake.ShortMessage;
-        }
-        catch (InvalidOperationException) when (scene is not null && options.Security.MaxOutputLength > 0) {
-            return "The drawing is larger than it may be.";
         }
         catch (Exception exception) when (exception is not OutOfMemoryException) {
             // The message may be about the host, which is no reader's business.

@@ -293,7 +293,7 @@ public sealed class RailroadWardleyTests {
     // 13.0.0 writes width="100%" and a max-width over the same view box for railroad.useMaxWidth true, and the intrinsic
     // width and height for false; nothing else moves.
     [Theory]
-    [InlineData("true", "width=\"100%\" viewBox=\"0 0 123 87\" style=\"max-width:123px\"")]
+    [InlineData("true", "width=\"123\" height=\"87\" viewBox=\"0 0 123 87\" style=\"max-width:123px;width:100%;height:auto\"")]
     [InlineData("false", "width=\"123\" height=\"87\" viewBox=\"0 0 123 87\"")]
     public void Mermaid13_UseMaxWidth_KeepsTheViewBox(string value, string root) {
         const string body = "railroad-ebnf-beta\na = b ;";

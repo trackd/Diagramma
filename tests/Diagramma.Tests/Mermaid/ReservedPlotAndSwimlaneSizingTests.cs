@@ -95,7 +95,7 @@ public sealed class ReservedPlotAndSwimlaneSizingTests {
         var baseline = Render(Lanes, modern);
         var scene = Render("%%{init:{\"swimlane\":{\"useMaxWidth\":" + (responsive ? "true" : "false") + "}}}%%\n" + Lanes, modern);
         Assert.Equal(responsive, scene.UseMaxWidth);
-        Assert.Equal(responsive, (string?)Xml(scene).Root!.Attribute("width") == "100%");
+        Assert.Equal(responsive, ((string?)Xml(scene).Root!.Attribute("style"))?.Contains("width:100%", StringComparison.Ordinal) == true);
         Assert.Equal(baseline.GetSize(), scene.GetSize());
         for (int i = 0; i < baseline.Parts.Count; i++)
             Assert.Equal(baseline.PartBounds(i), scene.PartBounds(i));

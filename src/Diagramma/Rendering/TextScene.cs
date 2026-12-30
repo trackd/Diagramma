@@ -392,7 +392,7 @@ public sealed partial class TextScene {
         int width = checked(Width * cellWidth);
         int height = checked(Height * cellHeight);
         if ((long)width * height > SecurityProfile.RasterCap(Security))
-            throw new InvalidOperationException("Diagram raster exceeds 16 megapixels, or the security profile's pixel cap.");
+            throw MermaidException.TooLarge("Diagram raster exceeds 16 megapixels, or the security profile's pixel cap.");
         byte[] pixels = target.Reset(width, height);
         byte ink = 1;
         int thickness = 1;

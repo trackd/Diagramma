@@ -76,7 +76,7 @@ public sealed class SequenceConfigurationTests {
                 Assert.Equal(theme.Tokens.Family != ThemeFamily.Classic ? DiagramTheme.Mermaid13Dark.Background : DiagramTheme.ClassicDark.Background, scene.Theme!.Background);
             if (presentation.UseMaxWidth.HasValue) {
                 var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
-                Assert.Equal(presentation.UseMaxWidth.Value, svg.Root!.Attribute("width")!.Value == "100%");
+                Assert.Equal(presentation.UseMaxWidth.Value, svg.Root!.Attribute("style")?.Value.Contains("width:100%", StringComparison.Ordinal) == true);
             }
         }
     }

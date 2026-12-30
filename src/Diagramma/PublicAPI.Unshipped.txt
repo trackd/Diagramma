@@ -903,6 +903,8 @@ Diagramma.Layout.PixelLayoutOptions.DataAst.get -> bool
 Diagramma.Layout.PixelLayoutOptions.DataAst.init -> void
 Diagramma.Layout.PixelLayoutOptions.ImageResolver.get -> Diagramma.Layout.IDiagramImageResolver?
 Diagramma.Layout.PixelLayoutOptions.ImageResolver.init -> void
+Diagramma.Layout.PixelLayoutOptions.IdPrefix.get -> string?
+Diagramma.Layout.PixelLayoutOptions.IdPrefix.init -> void
 Diagramma.Layout.PixelLayoutOptions.ImageLabels.get -> bool
 Diagramma.Layout.PixelLayoutOptions.ImageLabels.init -> void
 Diagramma.Layout.PixelLayoutOptions.Margin.init -> void

@@ -7,7 +7,7 @@ internal sealed class LimitedBufferWriter(IBufferWriter<byte> output, long limit
     /// <inheritdoc/>
     public void Advance(int count) {
         if (count > _left)
-            throw new InvalidOperationException(SecurityProfile.SvgTooLong);
+            throw MermaidException.TooLarge(SecurityProfile.SvgTooLong);
         output.Advance(count);
         _left -= count;
     }

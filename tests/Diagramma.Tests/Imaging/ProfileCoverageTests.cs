@@ -121,8 +121,8 @@ public sealed partial class ProfileCoverageTests {
         PixelScene small = Under(new SecurityProfile { MaxRasterPixels = 100 });
         Assert.False(small.CanRasterize(out _, out _));
         Assert.False(renderer.TryRenderPng(small, out _, none));
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderPng(small, none with { Security = SecurityProfile.Standard }));
-        Assert.Throws<InvalidOperationException>(() => new FrameRenderer().Render(small, 0, 0, new System.Buffers.ArrayBufferWriter<char>(), none));
+        Assert.Throws<MermaidException>(() => renderer.RenderPng(small, none with { Security = SecurityProfile.Standard }));
+        Assert.Throws<MermaidException>(() => new FrameRenderer().Render(small, 0, 0, new System.Buffers.ArrayBufferWriter<char>(), none));
 
         const string over = "flowchart LR\nA[\"x \u202Ey\"]";
         PixelScene isolated = Under(new SecurityProfile { Bidi = BidiPolicy.Isolate }, over);
@@ -177,7 +177,7 @@ public sealed partial class ProfileCoverageTests {
         Refuses(() => cells.Rasterize(new RgbaRaster()));
         Refuses(() => renderer.RenderPng(cells));
 
-        static void Refuses(Action draw) => Assert.Throws<InvalidOperationException>(draw);
+        static void Refuses(Action draw) => Assert.Throws<MermaidException>(draw);
     }
 
     /// <summary>Without a profile, and under one that asks for more, a raster has at most 16 megapixels: the largest scale within it is drawn, the next refused.</summary>
@@ -197,7 +197,7 @@ public sealed partial class ProfileCoverageTests {
             of.Rasterize(target, new RasterOptions { Scale = low });
             (int width, int height) = of.GetSize(new RasterOptions { Scale = low });
             Assert.Equal((width, height), (target.Width, target.Height));
-            Assert.Throws<InvalidOperationException>(() => of.Rasterize(new RgbaRaster(), new RasterOptions { Scale = low + 1 }));
+            Assert.Throws<MermaidException>(() => of.Rasterize(new RgbaRaster(), new RasterOptions { Scale = low + 1 }));
         }
     }
 
@@ -207,14 +207,14 @@ public sealed partial class ProfileCoverageTests {
         var renderer = new ImageRenderer();
         var small = new SecurityProfile { MaxRasterPixels = 100, MaxOutputLength = 100 };
         foreach (TextScene scene in (TextScene[])[MermaidDiagram.ArrangeText(Links, new TextLayoutOptions { Security = small }), MermaidDiagram.ArrangeText("---\nconfig:\n  ascii:\n    charset: ascii\n---\n" + Links, new TextLayoutOptions { Security = small })]) {
-            Assert.Throws<InvalidOperationException>(() => scene.Rasterize(8, 16));
-            Assert.Throws<InvalidOperationException>(() => renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Sixel }));
-            Assert.Throws<InvalidOperationException>(() => renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Kitty }));
-            Assert.Throws<InvalidOperationException>(() => renderer.RenderPng(scene, new ImageOptions { Security = SecurityProfile.Standard }));
-            Assert.Throws<InvalidOperationException>(() => renderer.RenderSvg(scene));
+            Assert.Throws<MermaidException>(() => scene.Rasterize(8, 16));
+            Assert.Throws<MermaidException>(() => renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Sixel }));
+            Assert.Throws<MermaidException>(() => renderer.RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Kitty }));
+            Assert.Throws<MermaidException>(() => renderer.RenderPng(scene, new ImageOptions { Security = SecurityProfile.Standard }));
+            Assert.Throws<MermaidException>(() => renderer.RenderSvg(scene));
         }
         PixelScene arranged = MermaidDiagram.Arrange(Links, new PixelLayoutOptions { Mode = LayoutMode.Cells, Security = small });
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderToString(arranged, new ImageOptions { Protocol = ImageProtocol.Sixel }));
+        Assert.Throws<MermaidException>(() => renderer.RenderToString(arranged, new ImageOptions { Protocol = ImageProtocol.Sixel }));
         Assert.False(renderer.TryRenderSvg(arranged, out _));
     }
 

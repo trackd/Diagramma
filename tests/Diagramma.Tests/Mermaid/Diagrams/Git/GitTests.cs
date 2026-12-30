@@ -684,23 +684,23 @@ public sealed class GitTests {
     }
 
     /// <summary>
-    /// <c>gitGraph.useMaxWidth</c> is read without a warning and changes no geometry. As 13.0.0 does, <c>true</c> writes the
-    /// root's <c>width="100%"</c> with a <c>max-width</c> of the intrinsic width over the same view box, and <c>false</c> the
-    /// intrinsic width, which is also what a source that does not set it gets here.
+    /// <c>gitGraph.useMaxWidth</c> is read without a warning and changes no geometry. As 13.0.0 does, <c>true</c> gives the
+    /// root the full width with a <c>max-width</c> of the intrinsic width over the same view box, and <c>false</c> the
+    /// intrinsic width alone, which is also what a source that does not set it gets here.
     /// </summary>
     [Theory]
-    [InlineData("true", "100%")]
-    [InlineData("false", "203")]
-    public void Mermaid13_UseMaxWidth_KeepsTheViewBox(string value, string width) {
+    [InlineData("true", "max-width:203px;width:100%;height:auto")]
+    [InlineData("false", null)]
+    public void Mermaid13_UseMaxWidth_KeepsTheViewBox(string value, string? style) {
         const string body = "gitGraph\ncommit id: \"a\"\nbranch dev\ncommit id: \"b\"";
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse("%%{init: {\"gitGraph\": {\"useMaxWidth\": " + value + "}}}%%\n" + body);
         PixelScene scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 })!;
         Assert.Empty(document.Diagnostics.ToArray());
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
-        Assert.Equal(width, (string?)root.Attribute("width"));
+        Assert.Equal("203", (string?)root.Attribute("width"));
         Assert.Equal((string?)Render(body).Attribute("viewBox"), (string?)root.Attribute("viewBox"));
-        Assert.Equal(value == "true", ((string?)root.Attribute("style"))?.Contains("max-width:203px", StringComparison.Ordinal) ?? false);
+        Assert.Equal(style, (string?)root.Attribute("style"));
     }
 
     /// <summary>The LR probe of the neo and view checks: two commits on two branches.</summary>

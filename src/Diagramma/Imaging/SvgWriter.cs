@@ -114,9 +114,9 @@ internal ref struct SvgWriter : IGeometrySink {
 
     /// <summary>FNV-1a (32-bit) over UTF-16 code units, as Mermaid 13's <c>hash36</c> computes it.</summary>
     internal static uint Fnv1a(ReadOnlySpan<char> text) {
-        uint hash = 0x811c9dc5;
+        uint hash = Fnv.Start;
         foreach (char c in text)
-            hash = unchecked((hash ^ c) * 0x01000193);
+            hash = Fnv.Add(hash, c);
         return hash;
     }
 
@@ -225,21 +225,18 @@ internal ref struct SvgWriter : IGeometrySink {
             Write('"');
         }
         Write(" width=\""u8);
-        if (_useMaxWidth)
-            Write("100%"u8);
-        else {
-            Write(frame.Width);
-            Write("\" height=\""u8);
-            Write(frame.Height);
-        }
+        Write(frame.Width);
+        Write("\" height=\""u8);
+        Write(frame.Height);
         Write("\" viewBox=\"0 0 "u8);
         Write(frame.Width);
         Write(' ');
         Write(frame.Height);
+        // Mermaid writes width="100%" with this max-width. The attributes above keep the size where a page's policy drops the style.
         if (_useMaxWidth) {
             Write("\" style=\"max-width:"u8);
             Write(frame.Width);
-            Write("px"u8);
+            Write("px;width:100%;height:auto"u8);
         }
         Write('"');
         if (_classes is not null) {
@@ -247,9 +244,7 @@ internal ref struct SvgWriter : IGeometrySink {
             WriteEscaped(_classes.Root);
             Write('"');
         }
-        if (!string.IsNullOrEmpty(_accessibleTitle) || !string.IsNullOrEmpty(_accessibleDescription))
-            Write(" role=\"img\""u8);
-        Write(">\n"u8);
+        Write(" role=\"img\">\n"u8);
         if (!string.IsNullOrEmpty(_accessibleTitle)) {
             Write("<title>"u8);
             WriteEscaped(_accessibleTitle);
@@ -937,8 +932,8 @@ internal ref struct SvgWriter : IGeometrySink {
             // paint is an inline style, which a host's `.node rect { fill: … }` does not override, so the region stays clear.
             if (classes)
                 Write(area.Line
-                    ? " style=\"fill:none;stroke:transparent;stroke-width:12px\" pointer-events=\"stroke\"/>"u8
-                    : " style=\"fill:transparent;stroke:none\" pointer-events=\"all\"/>"u8);
+                    ? " fill=\"none\" style=\"fill:none;stroke:transparent;stroke-width:12px\" pointer-events=\"stroke\"/>"u8
+                    : " fill=\"none\" style=\"fill:transparent;stroke:none\" pointer-events=\"all\"/>"u8);
             else
                 Write(area.Line
                     ? " fill=\"none\" stroke=\"transparent\" stroke-width=\"12\" pointer-events=\"stroke\"/>"u8
@@ -985,8 +980,8 @@ internal ref struct SvgWriter : IGeometrySink {
         LeaveShapes();
         _shapes.Start(SvgShapePaint.Root);
         Write("</g>\n<mask id=\""u8);
-        WriteScope();
-        Write("-labels\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\""u8);
+        WriteMaskId();
+        Write("\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\""u8);
         Write(_frame.Width);
         Write("\" height=\""u8);
         Write(_frame.Height);
@@ -1283,8 +1278,8 @@ internal ref struct SvgWriter : IGeometrySink {
         Write("<g"u8);
         if (_masked) {
             Write(" mask=\"url(#"u8);
-            WriteScope();
-            Write("-labels)\""u8);
+            WriteMaskId();
+            Write(")\""u8);
         }
         // Round is the drawing's own cap.
         Write(" fill-rule=\"evenodd\" stroke-linecap=\"round\""u8);
@@ -1337,6 +1332,14 @@ internal ref struct SvgWriter : IGeometrySink {
             Write(ink.Alpha / 255f);
         }
         Write("\"/>"u8);
+    }
+
+    /// <summary>As a gradient's, the mask's id says what is in it, so that SVGs in one page share it only for the same.</summary>
+    private void WriteMaskId() {
+        WriteScope();
+        Write("-labels-"u8);
+        WriteHex(Reserve(8), _frame.ClearedKey);
+        _used += 8;
     }
 
     private void WriteOutlineId(Layout.OutlineGradient gradient) {

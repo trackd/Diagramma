@@ -274,7 +274,7 @@ public sealed class UsecaseSyntaxRowTests {
     /// width and height for false; nothing else moves.
     /// </summary>
     [Theory]
-    [InlineData("true", "width=\"100%\" viewBox=\"0 0 391 162\" style=\"max-width:391px\"")]
+    [InlineData("true", "width=\"391\" height=\"162\" viewBox=\"0 0 391 162\" style=\"max-width:391px;width:100%;height:auto\"")]
     [InlineData("false", "width=\"391\" height=\"162\" viewBox=\"0 0 391 162\"")]
     public void Mermaid13_UseMaxWidth_KeepsTheViewBox(string value, string root) {
         const string body = "usecase-beta\nactor Customer\nsystemBoundary Shop\n Browse(\"Browse\")\nend\nCustomer --> Browse";

@@ -20,7 +20,7 @@ public sealed class SvgConfigurationTests {
     private static PixelLayoutOptions Options(DiagramTheme theme) => new() { Theme = theme, Now = new DateTime(2026, 1, 7) };
     private static (bool Responsive, string? Style) Root(PixelScene scene) {
         var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
-        return (svg.Root!.Attribute("width")!.Value == "100%", svg.Root.Attribute("style")?.Value);
+        return (svg.Root!.Attribute("style")?.Value.Contains("width:100%", StringComparison.Ordinal) == true, svg.Root.Attribute("style")?.Value);
     }
     public static TheoryData<string, bool> ReferenceCases {
         get {

@@ -92,7 +92,7 @@ static bool Drawn(Diagramma.Mermaid.Syntax.MermaidDocument document, int width) 
             new ImageRenderer().RenderToString(scene, new ImageOptions { Protocol = ImageProtocol.Sixel });
             return true;
         }
-        catch (InvalidOperationException) { // more pixels than the cap; PNG's Try says false
+        catch (MermaidException) { // more pixels than the cap; PNG's Try says false
             return false;
         }
     }

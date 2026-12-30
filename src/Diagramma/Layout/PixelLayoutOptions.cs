@@ -53,6 +53,12 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public bool ImageLabels { get; init; }
     /// <summary>
+    /// The id of the SVG, and what the ids inside it start with, as <see cref="Imaging.SvgOptions.IdPrefix"/>, which wins when both are set: a letter
+    /// or <c>_</c>, then letters, digits, <c>_</c> and <c>-</c>. Give each SVG in a web page its own when scripts or style sheets look for it.
+    /// Without one the SVG has no id, and two drawings in one page share an id inside only for what is the same in both. A PNG has no ids.
+    /// </summary>
+    public string? IdPrefix { get; init; }
+    /// <summary>
     /// Says that the scene becomes a PNG or a terminal image, not an SVG: a ZenUML shortcode such as <c>[rocket]</c> then stays a word
     /// where the font has no such emoji (<see cref="ILabelFontFace.HasGlyph"/>; the built-in font has none) and would draw an empty box.
     /// <c>ToPng</c> and <c>ToTerminal</c> do so themselves.

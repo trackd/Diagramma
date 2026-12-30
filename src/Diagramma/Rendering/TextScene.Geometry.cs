@@ -23,10 +23,18 @@ public sealed partial class TextScene {
 
     private void DrawFrame<TSink>(ref TSink sink, in RasterSettings options, int cellWidth, int cellHeight) where TSink : IGeometrySink, allows ref struct {
         bool clearsToTransparent = options.Labels == RasterLabels.Reserve && options.Background < 0 && !Labels.IsEmpty;
-        sink.BeginFrame(new GeometryFrame(Width * cellWidth, Height * cellHeight, options.Background, clearsToTransparent));
+        sink.BeginFrame(new GeometryFrame(Width * cellWidth, Height * cellHeight, options.Background, clearsToTransparent, clearsToTransparent ? ClearedKey(cellWidth, cellHeight) : 0));
         DrawGeometry(ref sink, options, cellWidth, cellHeight);
         DrawLabels(ref sink, options, cellWidth, cellHeight);
         sink.EndFrame();
+    }
+
+    /// <summary>A hash of the cells that <see cref="DrawLabels"/> clears (<see cref="GeometryFrame.ClearedKey"/>).</summary>
+    private uint ClearedKey(int cellWidth, int cellHeight) {
+        uint key = Fnv.Add(Fnv.Add(Fnv.Add(Fnv.Add(Fnv.Start, (uint)Width), (uint)Height), (uint)cellWidth), (uint)cellHeight);
+        foreach (SceneLabel label in Labels.Span)
+            key = Fnv.Add(Fnv.Add(Fnv.Add(key, (uint)label.X), (uint)label.Y), (uint)TerminalCells.Measure(label.Text));
+        return key;
     }
 
     /// <summary>Label commands: under <see cref="RasterLabels.Reserve"/> every label's cells are cleared first; then every label's text.</summary>

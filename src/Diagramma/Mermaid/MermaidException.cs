@@ -60,6 +60,9 @@ public sealed class MermaidException : Exception {
     /// <summary>The error diagnostics, the primary one first; empty when the failure has none.</summary>
     public ReadOnlyMemory<Diagnostic> Diagnostics { get; }
 
+    /// <summary>A valid diagram whose picture is larger than an image can be or a profile allows: the code <c>LIMIT</c>, and no position.</summary>
+    internal static MermaidException TooLarge(string message) => new("LIMIT", message, message, 1, 1, default, []);
+
     /// <summary>The exception for a source whose <paramref name="diagnostics"/> have errors, or that cannot be drawn.</summary>
     internal static MermaidException From(string source, ReadOnlySpan<Diagnostic> diagnostics) {
         int count = 0, limit = -1;

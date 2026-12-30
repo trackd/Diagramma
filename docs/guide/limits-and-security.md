@@ -182,6 +182,18 @@ drawn
 In a web server, pass the token of the request, so that nothing is drawn for a visitor who has left. If the call was writing into
 your own buffer, throw that away.
 
+## The headers of a web response
+
+An SVG at an address of its own is a document that a visitor can open, so send these with it:
+
+| Header | Value | Why |
+|---|---|---|
+| `Content-Type` | `image/svg+xml`, or `image/png` | |
+| `X-Content-Type-Options` | `nosniff` | the browser takes it for nothing else |
+| `Content-Security-Policy` | `default-src 'none'; style-src 'unsafe-inline'; img-src data:` | nothing in it runs or loads. Name the hosts of your images behind `data:` if labels show any |
+
+Draw into a buffer first and send it when it is whole: an SVG that turns out too long throws halfway, and what a response has sent can't be taken back.
+
 ## How large a diagram may get
 
 Every diagram has limits, with or without a profile. For pictures, these are settings of `PixelLayoutOptions` that you can raise
@@ -219,7 +231,8 @@ A PNG or a terminal image is also refused when it needs too much painting, as wi
 
 ## When a limit is passed
 
-Nothing is drawn, and a message says which limit it was. The [C# API page](csharp-api.md#messages) shows how to read messages.
+Nothing is drawn, and a message says which limit it was. Every limit, also that on the length of an SVG or the pixels of a PNG, is a `MermaidException` with the
+`Code` `LIMIT`. The [C# API page](csharp-api.md#messages) shows how to read messages.
 `IsLimit` tells a limit from a mistake in the diagram:
 
 ```csharp

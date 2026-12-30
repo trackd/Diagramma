@@ -2171,16 +2171,8 @@ public sealed class EventModelingTests {
         Assert.Equal(responsive, scene.UseMaxWidth);
         Assert.Empty(document.Diagnostics.ToArray());
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(scene, new RasterOptions())).Root!;
-        if (responsive) {
-            Assert.Equal("100%", (string?)root.Attribute("width"));
-            Assert.Null(root.Attribute("height"));
-            Assert.StartsWith("max-width:", (string)root.Attribute("style")!);
-        }
-        else {
-            Assert.NotEqual("100%", (string?)root.Attribute("width"));
-            Assert.NotNull(root.Attribute("height"));
-            Assert.Null(root.Attribute("style"));
-        }
+        Assert.Equal(responsive ? $"max-width:{(string?)root.Attribute("width")}px;width:100%;height:auto" : null, (string?)root.Attribute("style"));
+        Assert.NotNull(root.Attribute("height"));
     }
 
     [Fact]

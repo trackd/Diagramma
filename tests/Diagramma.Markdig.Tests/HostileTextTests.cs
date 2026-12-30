@@ -43,7 +43,7 @@ public sealed class HostileTextTests {
     [Fact]
     public void TooLargeADrawing_IsShownAsText() {
         MarkdownPipeline small = new MarkdownPipelineBuilder().UseDiagramma(new() { Security = SecurityProfile.Strict with { MaxOutputLength = 200 } }).Build();
-        Assert.StartsWith("<div class=\"diagramma-error\">\n<p>The drawing is larger than it may be.</p>\n<pre>", Markdown.ToHtml(Block("flowchart LR\nA --> B"), small));
+        Assert.StartsWith("<div class=\"diagramma-error\">\n<p>The SVG is longer than the security profile allows.</p>\n<pre>", Markdown.ToHtml(Block("flowchart LR\nA --> B"), small));
     }
 
     [Fact]

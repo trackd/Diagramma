@@ -125,7 +125,8 @@ internal interface IGeometrySink {
 /// <param name="Height">Height in pixels.</param>
 /// <param name="Background">Opaque RGB background, or -1 for a transparent one. The rasterizer has filled it before <c>BeginFrame</c>.</param>
 /// <param name="ClearsToTransparent">True when transparent <see cref="IGeometrySink.ClearRectangle"/> calls follow the geometry, so a backend that cannot erase pixels (SVG) masks it instead.</param>
-internal readonly record struct GeometryFrame(int Width, int Height, int Background, bool ClearsToTransparent);
+/// <param name="ClearedKey">A hash of what is cleared, the same in every run: two frames with one key clear the same places. 0 when nothing is.</param>
+internal readonly record struct GeometryFrame(int Width, int Height, int Background, bool ClearsToTransparent, uint ClearedKey = 0);
 
 /// <summary>A linear gradient, clamped outside its endpoints and interpolated in sRGB.</summary>
 /// <param name="Start">Start point in frame coordinates.</param>

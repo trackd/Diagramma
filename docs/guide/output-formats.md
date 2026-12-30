@@ -31,6 +31,22 @@ File.WriteAllText("cart.svg", new ImageRenderer().RenderSvg(scene, options));
 | `DisableInteractions` | leaves out links and tooltips |
 | `RelativeLinksOnly` | keeps only links to the same site |
 
+### SVG inside a web page
+
+The text of an SVG can stand in the HTML of a page as it is, and several can stand in one page: they don't disturb each other. Give one an id of
+its own when a script or a style sheet has to find it:
+
+```csharp
+string svg = MermaidDiagram.ToSvg("flowchart LR\nA --> B", layout: new PixelLayoutOptions { IdPrefix = "cart" });
+string page = $"<h1>Cart</h1>{svg}";
+```
+
+`IdPrefix` also starts every id inside the drawing. A drawing has its own size on the page. To let it shrink on a narrow one, put
+`svg { max-width: 100%; height: auto; }` into the style sheet. A content security policy that forbids inline styles changes neither its size nor its colours,
+except where shapes are blended over each other, as in a Sankey diagram.
+
+### SVG into a buffer
+
 To write an SVG without a string in between, give `MermaidDiagram.WriteSvg` a buffer of your own. It writes UTF-8, and nothing
 at all when the diagram has a mistake:
 

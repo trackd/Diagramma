@@ -155,7 +155,7 @@ public sealed class ControlCharacterTests {
             try {
                 draw();
             }
-            catch (InvalidOperationException exception) {
+            catch (MermaidException exception) {
                 Clean(name + " exception", exception.Message, message: true);
             }
         }

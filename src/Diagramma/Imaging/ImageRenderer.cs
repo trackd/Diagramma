@@ -104,7 +104,7 @@ public sealed class ImageRenderer {
     /// <param name="output">Where to write.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>. An output then holds a part of the drawing: discard it.</param>
-    /// <exception cref="InvalidOperationException">
+    /// <exception cref="MermaidException">
     /// The SVG is longer than the <see cref="SecurityProfile.MaxOutputLength"/> of <see cref="ImageOptions.Security"/> or of the profile
     /// the scene was laid out under. The output then holds a part of the document: discard it.
     /// </exception>
@@ -253,7 +253,7 @@ public sealed class ImageRenderer {
     /// <param name="output">Where to write.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>. An output then holds a part of the drawing: discard it.</param>
-    /// <exception cref="InvalidOperationException">
+    /// <exception cref="MermaidException">
     /// The SVG is longer than the <see cref="SecurityProfile.MaxOutputLength"/> of <see cref="ImageOptions.Security"/> or of the profile
     /// the scene was laid out under. The output then holds a part of the document: discard it.
     /// </exception>
@@ -265,7 +265,7 @@ public sealed class ImageRenderer {
         options ??= ImageOptions.Default;
         if (scene.Cells is { } cells) {
             // As every other path of an arranged diagram: with its theme's colors, if it has a theme.
-            EncodeSvg(cells, options, scene.Themed(options.Raster), Limited(output, cells.Security, options.Security), scene.Source);
+            EncodeSvg(cells, options, scene.Themed(options.Raster), Limited(output, cells.Security, options.Security), scene.IdPrefix, scene.Source);
             return;
         }
         EncodeSvg(scene, options, options.Raster, Limited(output, scene.Security, options.Security));
@@ -312,7 +312,7 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    /// <exception cref="InvalidOperationException">
+    /// <exception cref="MermaidException">
     /// The raster would exceed <see cref="PixelScene.MaxRasterPixels"/>. A diagram from text a host does not trust can ask for that
     /// (its arrange reports <see cref="Mermaid.Syntax.DiagnosticCode.RasterTooLarge"/>); <see cref="TryRenderPng"/> does not throw.
     /// </exception>
@@ -348,12 +348,12 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
-    /// <exception cref="InvalidOperationException">
+    /// <exception cref="MermaidException">
     /// The SVG is longer than <see cref="ImageOptions.Security"/>'s <see cref="SecurityProfile.MaxOutputLength"/>; <see cref="TryRenderSvg"/>
     /// returns false instead.
     /// </exception>
     public string RenderSvg(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
-        return TryRenderSvg(scene, out string? svg, options, cancellationToken) ? svg : throw new InvalidOperationException(SecurityProfile.SvgTooLong);
+        return TryRenderSvg(scene, out string? svg, options, cancellationToken) ? svg : throw MermaidException.TooLarge(SecurityProfile.SvgTooLong);
     }
 
     /// <summary>
@@ -371,7 +371,7 @@ public sealed class ImageRenderer {
         options ??= ImageOptions.Default;
         using var output = new Utf8Chunks();
         if (scene.Cells is { } cells)
-            EncodeSvg(cells, options, scene.Themed(options.Raster), output, scene.Source);
+            EncodeSvg(cells, options, scene.Themed(options.Raster), output, scene.IdPrefix, scene.Source);
         else
             EncodeSvg(scene, options, options.Raster, output);
         if (output.Length > SecurityProfile.OutputCap(scene.Security, options.Security)) {
@@ -382,11 +382,17 @@ public sealed class ImageRenderer {
         return true;
     }
 
-    private static void EncodeSvg(TextScene scene, ImageOptions options, in RasterSettings raster, IBufferWriter<byte> output, string? source = null) =>
-        SvgEncoder.Encode(output, scene, raster, options.Security is { } security ? security.Apply(options.Svg) : options.Svg, source);
+    private static void EncodeSvg(TextScene scene, ImageOptions options, in RasterSettings raster, IBufferWriter<byte> output, string? id = null, string? source = null) =>
+        SvgEncoder.Encode(output, scene, raster, Svg(options, id), source);
 
     private static void EncodeSvg(PixelScene scene, ImageOptions options, in RasterSettings raster, IBufferWriter<byte> output) =>
-        SvgEncoder.Encode(output, scene, raster, options.Security is { } security ? security.Apply(options.Svg) : options.Svg);
+        SvgEncoder.Encode(output, scene, raster, Svg(options, scene.IdPrefix));
+
+    /// <summary>The SVG options under the writer's profile, with the id that the layout named when they name none.</summary>
+    private static SvgOptions Svg(ImageOptions options, string? id) {
+        SvgOptions svg = options.Security is { } security ? security.Apply(options.Svg) : options.Svg;
+        return id is null || !string.IsNullOrEmpty(svg.IdPrefix) ? svg : svg with { IdPrefix = id };
+    }
 
     /// <summary>The host's writer itself when no profile limits the SVG, so that an unlimited one costs nothing more.</summary>
     private static IBufferWriter<byte> Limited(IBufferWriter<byte> output, SecurityProfile? scene, SecurityProfile? writer) =>
@@ -397,7 +403,7 @@ public sealed class ImageRenderer {
         if (options.Security is not { } security || security.MaxRasterPixels >= PixelScene.MaxRasterPixels)
             return;
         if (scene.CanRasterize(raster, out int width, out int height) && (long)width * height > security.MaxRasterPixels)
-            throw new InvalidOperationException("Diagram raster exceeds the security profile's pixel cap.");
+            throw MermaidException.TooLarge("Diagram raster exceeds the security profile's pixel cap.");
     }
 
     /// <summary>The same for a cell scene, whose raster is its cells times the cell size in every mode.</summary>
@@ -405,7 +411,7 @@ public sealed class ImageRenderer {
         if (options.Security is not { } security || security.MaxRasterPixels >= PixelScene.MaxRasterPixels)
             return;
         if ((long)scene.Width * raster.PixelCellWidth * ((long)scene.Height * raster.PixelCellHeight) > security.MaxRasterPixels)
-            throw new InvalidOperationException("Diagram raster exceeds the security profile's pixel cap.");
+            throw MermaidException.TooLarge("Diagram raster exceeds the security profile's pixel cap.");
     }
 
     /// <summary>Writes a cell raster as iTerm2's image: its indexed PNG, on the scene's columns and rows unless the options name a size.</summary>

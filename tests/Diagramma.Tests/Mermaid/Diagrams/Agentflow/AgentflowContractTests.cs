@@ -81,8 +81,8 @@ public sealed class AgentflowContractTests {
         PixelScene fixedWidth = Arrange("%%{init: {'agentflow': {'useMaxWidth': false}}}%%\n" + body);
         XElement fluid = XDocument.Parse(FlatSvg.EncodeToString(baseline, new RasterOptions())).Root!;
         XElement fixedRoot = XDocument.Parse(FlatSvg.EncodeToString(fixedWidth, new RasterOptions())).Root!;
-        Assert.Equal("100%", (string?)fluid.Attribute("width"));
-        Assert.NotEqual("100%", (string?)fixedRoot.Attribute("width"));
+        Assert.Contains("width:100%", (string?)fluid.Attribute("style"));
+        Assert.Null(fixedRoot.Attribute("style"));
     }
 
     [Theory]
@@ -259,7 +259,7 @@ public sealed class AgentflowContractTests {
         byte[] before = target.Pixels.ToArray();
         var size = (target.Width, target.Height);
         PixelScene huge = Arrange("%%{init: {'agentflow': {'diagramPadding': 3000}}}%%\nagentflow-beta\nA");
-        Assert.Throws<InvalidOperationException>(() => huge.Rasterize(target));
+        Assert.Throws<MermaidException>(() => huge.Rasterize(target));
         Assert.Equal(size, (target.Width, target.Height));
         Assert.Equal(before, target.Pixels.ToArray());
     }
@@ -329,8 +329,8 @@ public sealed class AgentflowContractTests {
     public void Geometry_ViewAndNodeBoxesAreMermaid13s(string source, int width, int height, string boxes) {
         XElement root = XDocument.Parse(FlatSvg.EncodeToString(Arrange(source), new RasterOptions())).Root!;
         Assert.Equal($"0 0 {width} {height}", (string?)root.Attribute("viewBox"));
-        Assert.Equal(source.Contains("useMaxWidth: false", StringComparison.Ordinal) ? width.ToString(System.Globalization.CultureInfo.InvariantCulture) : "100%",
-            (string?)root.Attribute("width"));
+        Assert.Equal(source.Contains("useMaxWidth: false", StringComparison.Ordinal) ? null : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"max-width:{width}px;width:100%;height:auto"),
+            (string?)root.Attribute("style"));
         // Compared as a set: the two write their nodes in different orders.
         string drawn = string.Join(';', root.Descendants().Where(static element => element.Name.LocalName == "rect" && (string?)element.Attribute("rx") == "12")
             .Select(static element => string.Join(' ', new[] { "x", "y", "width", "height" }.Select(name => Math.Round((double)element.Attribute(name)!, 1, MidpointRounding.AwayFromZero)

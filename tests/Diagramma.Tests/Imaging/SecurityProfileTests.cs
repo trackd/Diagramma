@@ -84,7 +84,7 @@ public sealed class SecurityProfileTests {
         }
         Assert.Equal(Draw(null), Draw(SecurityProfile.Standard));
         SecurityProfile small = SecurityProfile.Standard with { MaxOutputLength = 100, MaxRasterPixels = 100 };
-        Assert.Throws<InvalidOperationException>(() => Draw(small));
+        Assert.Throws<MermaidException>(() => Draw(small));
     }
 
     [Theory]
@@ -228,7 +228,7 @@ public sealed class SecurityProfileTests {
         var options = new ImageOptions { Security = SecurityProfile.Standard with { MaxOutputLength = 100 } };
         Assert.False(renderer.TryRenderSvg(scene, out string? svg, options));
         Assert.Null(svg);
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderSvg(scene, options));
+        Assert.Throws<MermaidException>(() => renderer.RenderSvg(scene, options));
         Assert.True(renderer.TryRenderSvg(scene, out svg, new ImageOptions { Security = SecurityProfile.Strict }));
         Assert.Equal(renderer.RenderSvg(scene), svg);
     }
@@ -266,7 +266,7 @@ public sealed class SecurityProfileTests {
         }
         void Refused(Action<System.Buffers.ArrayBufferWriter<byte>> write) {
             var output = new System.Buffers.ArrayBufferWriter<byte>();
-            Assert.Throws<InvalidOperationException>(() => write(output));
+            Assert.Throws<MermaidException>(() => write(output));
             Assert.True(output.WrittenCount < whole.WrittenCount);
             Assert.True(whole.WrittenSpan.StartsWith(output.WrittenSpan));
         }
@@ -278,7 +278,7 @@ public sealed class SecurityProfileTests {
         PixelScene small = Arrange(Links, new PixelLayoutOptions()).Scene!;
         var low = new ImageOptions { Security = SecurityProfile.Standard with { MaxRasterPixels = 100 } };
         Assert.False(renderer.TryRenderPng(small, out _, low));
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderPng(small, low));
+        Assert.Throws<MermaidException>(() => renderer.RenderPng(small, low));
         Assert.True(renderer.TryRenderPng(small, out _, new ImageOptions { Security = SecurityProfile.Stricter }));
 
         var raised = SecurityProfile.Standard with { MaxRasterPixels = long.MaxValue };
@@ -300,19 +300,19 @@ public sealed class SecurityProfileTests {
         PixelScene cells = Arrange(Links, new PixelLayoutOptions { Mode = LayoutMode.Cells }).Scene!;
         Assert.NotNull(cells.Cells);
 
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderToString(pixels, low));
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderToString(cells, low));
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderToString(cells.Cells, low));
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderPng(cells, low));
-        Assert.Throws<InvalidOperationException>(() => renderer.RenderPng(cells.Cells, low));
+        Assert.Throws<MermaidException>(() => renderer.RenderToString(pixels, low));
+        Assert.Throws<MermaidException>(() => renderer.RenderToString(cells, low));
+        Assert.Throws<MermaidException>(() => renderer.RenderToString(cells.Cells, low));
+        Assert.Throws<MermaidException>(() => renderer.RenderPng(cells, low));
+        Assert.Throws<MermaidException>(() => renderer.RenderPng(cells.Cells, low));
         Assert.False(renderer.TryRenderPng(cells, out _, low));
         Assert.NotEmpty(renderer.RenderToString(cells, roomy));
         Assert.NotEmpty(renderer.RenderPng(cells, roomy));
 
         var frames = new FrameRenderer();
         var output = new System.Buffers.ArrayBufferWriter<char>();
-        Assert.Throws<InvalidOperationException>(() => frames.Render(pixels, 0, 0, output, low));
-        Assert.Throws<InvalidOperationException>(() => frames.Render(cells, 0, 0, output, low));
+        Assert.Throws<MermaidException>(() => frames.Render(pixels, 0, 0, output, low));
+        Assert.Throws<MermaidException>(() => frames.Render(cells, 0, 0, output, low));
         Assert.Equal(0, output.WrittenCount);
         Assert.True(frames.Render(pixels, 0, 0, output, roomy));
         Assert.True(frames.Render(cells, 0, 0, output, roomy));

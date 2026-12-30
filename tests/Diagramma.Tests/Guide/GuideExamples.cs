@@ -239,6 +239,16 @@ public sealed partial class GuideExamples : IDisposable {
     }
 
     [Fact]
+    public void AnSvgInsideAWebPage() {
+        // example: AnSvgInsideAWebPage
+        string svg = MermaidDiagram.ToSvg("flowchart LR\nA --> B", layout: new PixelLayoutOptions { IdPrefix = "cart" });
+        string page = $"<h1>Cart</h1>{svg}";
+        // end
+        OnPage("output-formats.md");
+        Assert.StartsWith("<h1>Cart</h1><svg xmlns=\"http://www.w3.org/2000/svg\" id=\"cart\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void WriteAnSvgWithItsOwnId() {
         // example: WriteAnSvgWithItsOwnId
         PixelScene scene = MermaidDiagram.Arrange("flowchart LR\nA --> B", new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13 });

@@ -232,9 +232,21 @@ public sealed partial class PixelScene {
         // Most drawings have too few shapes for that, whatever their size.
         && (double)WideDashWork * (2 + _dashes.Length + _markDashes.Length) * (_count + _markCount) * width * height > MaxPaintWork && PaintWork(options, width, height) > MaxPaintWork;
 
+    /// <summary>A hash of the boxes that <see cref="Erase"/> clears (<see cref="GeometryFrame.ClearedKey"/>).</summary>
+    private uint ClearedKey(int width, int height, float scale) {
+        uint key = Fnv.Add(Fnv.Add(Fnv.Add(Fnv.Start, (uint)width), (uint)height), BitConverter.SingleToUInt32Bits(scale));
+        foreach (ref readonly PixelCommand command in _commands.AsSpan(0, _count)) {
+            if (!IsBackdrop(command))
+                continue;
+            key = Fnv.Add(Fnv.Add(key, BitConverter.SingleToUInt32Bits(command.A.X)), BitConverter.SingleToUInt32Bits(command.A.Y));
+            key = Fnv.Add(Fnv.Add(key, BitConverter.SingleToUInt32Bits(command.B.X)), BitConverter.SingleToUInt32Bits(command.B.Y));
+        }
+        return key;
+    }
+
     private void ThrowIfPaintsTooMuch(in RasterSettings options, int width, int height) {
         if (PaintsTooMuch(options, width, height))
-            throw new InvalidOperationException("The diagram paints too many pixels: its lines are too wide, or too many large shapes lie over each other.");
+            throw MermaidException.TooLarge("The diagram paints too many pixels: its lines are too wide, or too many large shapes lie over each other.");
     }
 
     /// <summary>What painting the shapes and lines takes at most, inside the image, in filled pixels. Labels are not counted.</summary>
@@ -297,7 +309,7 @@ public sealed partial class PixelScene {
     }
 
     /// <summary>The image size in pixels under these options.</summary>
-    /// <exception cref="InvalidOperationException">A side is past what an <see cref="int"/> holds; <see cref="CanRasterize(out int, out int, RasterOptions?)"/> says so without throwing.</exception>
+    /// <exception cref="MermaidException">A side is past what an <see cref="int"/> holds; <see cref="CanRasterize(out int, out int, RasterOptions?)"/> says so without throwing.</exception>
     public (int Width, int Height) GetSize(RasterOptions? options = null) => GetSize((RasterSettings)options);
 
     internal (int Width, int Height) GetSize(in RasterSettings options) => Cells is null
@@ -305,7 +317,7 @@ public sealed partial class PixelScene {
         : (checked(Cells.Width * options.PixelCellWidth), checked(Cells.Height * options.PixelCellHeight));
 
     private static int Pixels(float length) => MathF.Ceiling(length) is var pixels and < 2147483648f ? Math.Max(1, (int)pixels)
-        : throw new InvalidOperationException("The diagram is larger than any image can be.");
+        : throw MermaidException.TooLarge("The diagram is larger than any image can be.");
 
     /// <summary>
     /// Sends the drawing to <paramref name="sink"/>. A pixel layout uses the scale, line width and colors of
@@ -330,7 +342,7 @@ public sealed partial class PixelScene {
         // geometry and before the text, the only order in which every sink can erase.
         bool erase = backdrop < 0 && _hasBackdrop;
         bool? supportsGradientFills = null, supportsMultiplyBlend = null, supportsImages = null;
-        sink.BeginFrame(new GeometryFrame(width, height, options.Background, erase));
+        sink.BeginFrame(new GeometryFrame(width, height, options.Background, erase, erase ? ClearedKey(width, height, scale) : 0));
         PointBuffer stackBuffer = default;
         Span<Vector2> stack = stackBuffer;
         // An SVG sink writes a shadow as Mermaid 13's filter on the shape after it, one element where its fill and outline agree.
@@ -734,7 +746,7 @@ public sealed partial class PixelScene {
     /// Rasterizes into a caller-owned RGBA target. Pixel layouts are always drawn anti-aliased with their labels baked: there
     /// are no label cells for a host's own text. A cell scene follows <paramref name="options"/> as <see cref="TextScene"/> does.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The raster would exceed <see cref="MaxRasterPixels"/>, or the cap of the profile this was laid out under, or its shapes would paint too many pixels; <see cref="CanRasterize(out int, out int, RasterOptions?)"/> tells first.</exception>
+    /// <exception cref="MermaidException">The raster would exceed <see cref="MaxRasterPixels"/>, or the cap of the profile this was laid out under, or its shapes would paint too many pixels; <see cref="CanRasterize(out int, out int, RasterOptions?)"/> tells first.</exception>
     public void Rasterize(RgbaRaster target, RasterOptions? options = null) => Paint(options, target);
 
     internal void Paint(in RasterSettings host, RgbaRaster target) {
@@ -747,7 +759,7 @@ public sealed partial class PixelScene {
         options.Validate();
         (int width, int height) = GetSize(options);
         if ((long)width * height > SecurityProfile.RasterCap(Security))
-            throw new InvalidOperationException("Diagram raster exceeds 16 megapixels, or the security profile's pixel cap.");
+            throw MermaidException.TooLarge("Diagram raster exceeds 16 megapixels, or the security profile's pixel cap.");
         ThrowIfPaintsTooMuch(options, width, height);
         Span<Vector2> scratch = stackalloc Vector2[512];
         var painter = new PixelPainter(target.Reset(width, height, options.Background), width, height, target.Coverage);

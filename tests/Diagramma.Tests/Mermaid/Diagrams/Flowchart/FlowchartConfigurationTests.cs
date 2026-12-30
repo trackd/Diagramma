@@ -74,7 +74,7 @@ public sealed class FlowchartConfigurationTests {
             if (config.UseMaxWidth.HasValue) {
                 Assert.Equal(expected.GetProperty("useMaxWidth").GetBoolean(), scene.UseMaxWidth);
                 var svg = XDocument.Parse(SvgEncoder.EncodeToString(scene, new RasterOptions()));
-                Assert.Equal(config.UseMaxWidth == true, svg.Root!.Attribute("width")!.Value == "100%");
+                Assert.Equal(config.UseMaxWidth == true, svg.Root!.Attribute("style")?.Value.Contains("width:100%", StringComparison.Ordinal) == true);
             }
         }
     }
