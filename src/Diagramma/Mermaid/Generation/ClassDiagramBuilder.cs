@@ -243,6 +243,13 @@ public sealed partial class ClassDiagramBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Style(MermaidStyle, ReadOnlySpan{string})"/>
+    public ClassDiagramBuilder Style(MermaidStyle style, params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Style(style, new ReadOnlySpan<string>(names));
+    }
+
     internal SourceText Member(int container) => Source.Containers.Line(container);
 
     private protected override string Missing => "with Class, Interface or Enumeration.";

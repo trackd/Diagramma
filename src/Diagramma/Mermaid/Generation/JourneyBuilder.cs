@@ -42,6 +42,13 @@ public sealed class JourneyBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Task(MermaidLabel, double, ReadOnlySpan{string})"/>
+    public JourneyBuilder Task(MermaidLabel text, double score, params string[] people) {
+        ArgumentNullException.ThrowIfNull(people);
+        return Task(text, score, new ReadOnlySpan<string>(people));
+    }
+
     /// <summary>Adds a task for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="text">What is done.</param>

@@ -23,6 +23,13 @@ public sealed class CynefinBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Items(CynefinDomainKind, ReadOnlySpan{string})"/>
+    public CynefinBuilder Items(CynefinDomainKind domain, params string[] items) {
+        ArgumentNullException.ThrowIfNull(items);
+        return Items(domain, new ReadOnlySpan<string>(items));
+    }
+
     /// <summary>Adds an item for each of some data, each to its domain.</summary>
     /// <param name="items">The data.</param>
     /// <param name="domain">The domain an item stands in.</param>

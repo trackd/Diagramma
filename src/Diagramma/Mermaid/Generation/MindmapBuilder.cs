@@ -79,6 +79,13 @@ public sealed class MindmapBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Topics(ReadOnlySpan{string})"/>
+    public MindmapBuilder Topics(params string[] texts) {
+        ArgumentNullException.ThrowIfNull(texts);
+        return Topics(new ReadOnlySpan<string>(texts));
+    }
+
     /// <summary>Adds a topic for each item, and for the items below it if there are any.</summary>
     /// <param name="items">The items.</param>
     /// <param name="text">What an item's topic shows.</param>

@@ -508,6 +508,15 @@ Describe 'New-Diagram -Process' {
         { New-Diagram Pie { } -Begin { throw 'early' } } | Should -Throw 'early'
     }
 
+    It 'can call what takes a list' {
+        $made = New-Diagram Flowchart { $diagram.Path('a', 'b').Path([string[]] ('b', 'c')) }
+        $made.Source | Should -Match '(?s)a --> b.*b --> c'
+        [Diagramma.Mermaid.MermaidDiagram]::Mindmap('m').Topics('x', 'y').ToMermaid() | Should -Match 'x\r?\n +y'
+        [Diagramma.Mermaid.MermaidDiagram]::Kanban().Columns('Todo', 'Done').ToMermaid() | Should -Match 'Done'
+        [Diagramma.Mermaid.MermaidDiagram]::GitGraph().Commit('a', [string[]] ('v1', 'v2')).ToMermaid() | Should -Match 'tag: "v1" tag: "v2"'
+        [Diagramma.Mermaid.MermaidDiagram]::EventModeling().Ui('Cart').ToMermaid() | Should -Match 'ui Cart'
+    }
+
     It 'uses the builder that -Begin outputs' {
         $made = New-Diagram -Begin { [Diagramma.Mermaid.MermaidDiagram]::C4('Container') } -Process { $diagram.Person('u', 'User') } -Title 'C'
         $made.Source | Should -Match 'C4Container'

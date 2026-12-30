@@ -161,6 +161,8 @@ Cart --> Paid
 ```
 
 If the names are in a variable, write `$flow.Nodes([string[]]$names)`. Without `[string[]]`, PowerShell makes one node of them all.
+Every builder call that takes a list works like this: `$flow.Path('Cart', 'Paid')`, or `$flow.Path([string[]]$names)`. Two lists in one call, and
+the tags of a commit, always need the type: `$git.Commit('one', [string[]]('v1', 'latest'))`.
 
 ## Mistakes in a diagram
 

@@ -37,6 +37,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
     /// <param name="names">The names.</param>
     public AgentflowBuilder Inputs(params ReadOnlySpan<string> names) => Nodes("input", names);
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Inputs(ReadOnlySpan{string})"/>
+    public AgentflowBuilder Inputs(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Inputs(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds an input for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's input, which must be its own.</param>
@@ -53,6 +60,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
     /// <summary>Adds several tasks that show their names.</summary>
     /// <param name="names">The names.</param>
     public AgentflowBuilder Tasks(params ReadOnlySpan<string> names) => Nodes("task", names);
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Tasks(ReadOnlySpan{string})"/>
+    public AgentflowBuilder Tasks(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Tasks(new ReadOnlySpan<string>(names));
+    }
 
     /// <summary>Adds a task for each item.</summary>
     /// <param name="items">The items.</param>
@@ -74,6 +88,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
     /// <param name="names">The names.</param>
     public AgentflowBuilder Tools(params ReadOnlySpan<string> names) => Nodes("tool", names);
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Tools(ReadOnlySpan{string})"/>
+    public AgentflowBuilder Tools(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Tools(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a tool for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's tool, which must be its own.</param>
@@ -90,6 +111,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
     /// <summary>Adds several decisions that show their names.</summary>
     /// <param name="names">The names.</param>
     public AgentflowBuilder Decisions(params ReadOnlySpan<string> names) => Nodes("decision", names);
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Decisions(ReadOnlySpan{string})"/>
+    public AgentflowBuilder Decisions(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Decisions(new ReadOnlySpan<string>(names));
+    }
 
     /// <summary>Adds a decision for each item.</summary>
     /// <param name="items">The items.</param>
@@ -108,6 +136,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
     /// <param name="names">The names.</param>
     public AgentflowBuilder References(params ReadOnlySpan<string> names) => Nodes("refdoc", names);
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="References(ReadOnlySpan{string})"/>
+    public AgentflowBuilder References(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return References(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a reference for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's reference, which must be its own.</param>
@@ -125,6 +160,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
     /// <summary>Adds several actions that show their names.</summary>
     /// <param name="names">The names.</param>
     public AgentflowBuilder Actions(params ReadOnlySpan<string> names) => Nodes("action", names);
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Actions(ReadOnlySpan{string})"/>
+    public AgentflowBuilder Actions(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Actions(new ReadOnlySpan<string>(names));
+    }
 
     /// <summary>Adds an action for each item.</summary>
     /// <param name="items">The items.</param>
@@ -218,6 +260,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Collapse(ReadOnlySpan{string})"/>
+    public AgentflowBuilder Collapse(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Collapse(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>
     /// Says more of a step, a connector or a flow, for example the <c>model</c> and the <c>instruction</c> of an agent. It is not
     /// drawn; programs that read the diagram find it.
@@ -245,6 +294,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
         Data(output, null, values!);
         output.Write('\n');
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Metadata(string, ReadOnlySpan{ValueTuple{string, string}})"/>
+    public AgentflowBuilder Metadata(string name, params (string Key, string Value)[] values) {
+        ArgumentNullException.ThrowIfNull(values);
+        return Metadata(name, new ReadOnlySpan<(string Key, string Value)>(values));
     }
 
     /// <summary>Adds an edge: control or data goes from one to the other.</summary>
@@ -284,6 +340,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Path(ReadOnlySpan{string})"/>
+    public AgentflowBuilder Path(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Path(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds an edge for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="from">The name of what an item's edge leaves.</param>
@@ -304,6 +367,13 @@ public sealed class AgentflowBuilder : MermaidBuilder {
     public AgentflowBuilder Style(MermaidStyle style, params ReadOnlySpan<string> names) {
         BuilderParts.Style(Source, style, names);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Style(MermaidStyle, ReadOnlySpan{string})"/>
+    public AgentflowBuilder Style(MermaidStyle style, params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Style(style, new ReadOnlySpan<string>(names));
     }
 
     /// <summary>Makes a step or a connector a link.</summary>

@@ -147,6 +147,13 @@ public sealed class FlowchartBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Path(ReadOnlySpan{string})"/>
+    public FlowchartBuilder Path(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Path(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds an edge for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="from">The name of the node an item's edge leaves.</param>

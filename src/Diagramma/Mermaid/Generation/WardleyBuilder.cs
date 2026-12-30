@@ -254,6 +254,13 @@ public sealed class WardleyBuilder : MermaidBuilder {
     /// <param name="names">Two or more names.</param>
     public WardleyBuilder Stages(params ReadOnlySpan<string> names) => Stages(names, []);
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Stages(ReadOnlySpan{string})"/>
+    public WardleyBuilder Stages(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Stages(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Names the stages of evolution, and says where each one ends. The last call counts.</summary>
     /// <param name="names">Two or more names, from left to right.</param>
     /// <param name="ends">The evolution at which each of them ends, from 0 to 1: as many as there are names.</param>
@@ -284,6 +291,14 @@ public sealed class WardleyBuilder : MermaidBuilder {
         }
         output.Write('\n');
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Stages(ReadOnlySpan{string}, ReadOnlySpan{double})"/>
+    public WardleyBuilder Stages(string[] names, double[] ends) {
+        ArgumentNullException.ThrowIfNull(names);
+        ArgumentNullException.ThrowIfNull(ends);
+        return Stages(new ReadOnlySpan<string>(names), new ReadOnlySpan<double>(ends));
     }
 
     /// <summary>Sets the size of the map in pixels; 1100 by 600 when it is not called. The last call counts.</summary>

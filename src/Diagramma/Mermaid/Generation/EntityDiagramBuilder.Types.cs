@@ -20,6 +20,14 @@ public sealed partial class EntityDiagramBuilder {
     [RequiresUnreferencedCode(Trimmed)]
     public EntityDiagramBuilder TypesFrom(params ReadOnlySpan<Type> types) => Types(TypeGraph.From(types));
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="TypesFrom(ReadOnlySpan{Type})"/>
+    [RequiresUnreferencedCode(Trimmed)]
+    public EntityDiagramBuilder TypesFrom(params Type[] types) {
+        ArgumentNullException.ThrowIfNull(types);
+        return TypesFrom(new ReadOnlySpan<Type>(types));
+    }
+
     /// <summary>
     /// Adds an entity for each C# type, with its properties and fields. One that holds another of these types, also in a list, becomes a line
     /// between the two with its name. The key is the property with a <c>[Key]</c> attribute, or else <c>Id</c> or the type's name and

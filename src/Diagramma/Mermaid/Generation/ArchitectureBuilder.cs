@@ -61,6 +61,13 @@ public sealed class ArchitectureBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Services(ReadOnlySpan{string})"/>
+    public ArchitectureBuilder Services(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Services(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a service for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's service, which must be its own.</param>
@@ -208,9 +215,23 @@ public sealed class ArchitectureBuilder : MermaidBuilder {
     /// <param name="names">Two or more names, each once. Their order must not contradict the edges between them.</param>
     public ArchitectureBuilder AlignRow(params ReadOnlySpan<string> names) => Align("align row", names);
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="AlignRow(ReadOnlySpan{string})"/>
+    public ArchitectureBuilder AlignRow(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return AlignRow(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Puts services and junctions under each other, from top to bottom.</summary>
     /// <param name="names">Two or more names, each once. Their order must not contradict the edges between them.</param>
     public ArchitectureBuilder AlignColumn(params ReadOnlySpan<string> names) => Align("align column", names);
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="AlignColumn(ReadOnlySpan{string})"/>
+    public ArchitectureBuilder AlignColumn(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return AlignColumn(new ReadOnlySpan<string>(names));
+    }
 
     private protected override string Missing => "with Service, Junction or Group.";
 

@@ -20,6 +20,7 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - Mermaid 13's themes and layouts (layered, swimlane, compass, tidy-tree and grid), its configuration, and its front matter and directives.
 - Builders that make flowchart, sequence, class, state, entity relationship, Gantt, pie and XY diagrams from C#. `TypesFrom` draws a C# type
   with all types that it leads to, as classes or as tables.
+  Every call that takes a list of values takes an array too, so PowerShell can call it: `$flow.Path('Cart', 'Paid')`.
 - Charts of your own data without Mermaid: lines, areas, bars, steps, points, histograms and pies, with updates, live histories and hit testing
   ([Charts from data](docs/guide/charts.md)).
 - `MermaidDiagram.Compare(before, after)` says what changed between two versions of a diagram and draws it: what was added, removed, changed or moved, each with

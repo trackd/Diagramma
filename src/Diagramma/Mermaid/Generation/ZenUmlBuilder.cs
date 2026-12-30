@@ -80,6 +80,13 @@ public partial class ZenUmlBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Participants(ReadOnlySpan{string})"/>
+    public ZenUmlBuilder Participants(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Participants(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Draws a titled box around participants.</summary>
     /// <param name="title">The title.</param>
     /// <param name="content">Adds the participants in it.</param>
@@ -202,6 +209,13 @@ public partial class ZenUmlBuilder : MermaidBuilder {
         }
         output.Write(")\n");
         return Diagram;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Reference(string, ReadOnlySpan{string})"/>
+    public ZenUmlBuilder Reference(string text, params string[] participants) {
+        ArgumentNullException.ThrowIfNull(participants);
+        return Reference(text, new ReadOnlySpan<string>(participants));
     }
 
     private protected override void WriteRaw(string source) => SourceWriter.Raw(Source.Steps, source);

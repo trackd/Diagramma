@@ -118,6 +118,13 @@ public sealed class RequirementBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Elements(ReadOnlySpan{string})"/>
+    public RequirementBuilder Elements(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Elements(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds an element for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's element, which must be its own.</param>
@@ -184,6 +191,13 @@ public sealed class RequirementBuilder : MermaidBuilder {
             style.WriteTo(output, dashes: "5"); // Mermaid drops blanks here, so that `5 5` would be 55
         }
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Style(MermaidStyle, ReadOnlySpan{string})"/>
+    public RequirementBuilder Style(MermaidStyle style, params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Style(style, new ReadOnlySpan<string>(names));
     }
 
     private protected override string Missing => "with Requirement or Element.";

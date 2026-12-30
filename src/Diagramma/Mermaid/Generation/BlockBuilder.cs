@@ -50,6 +50,13 @@ public sealed class BlockBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Blocks(ReadOnlySpan{string})"/>
+    public BlockBuilder Blocks(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Blocks(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a block for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's block, which must be its own.</param>
@@ -230,6 +237,13 @@ public sealed class BlockBuilder : MermaidBuilder {
     public BlockBuilder Style(MermaidStyle style, params ReadOnlySpan<string> names) {
         BuilderParts.Style(Source, style, names);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Style(MermaidStyle, ReadOnlySpan{string})"/>
+    public BlockBuilder Style(MermaidStyle style, params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Style(style, new ReadOnlySpan<string>(names));
     }
 
     private protected override string Missing => "with Block, Arrow or Group.";

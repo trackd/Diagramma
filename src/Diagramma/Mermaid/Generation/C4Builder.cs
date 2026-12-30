@@ -44,6 +44,13 @@ public sealed class C4Builder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="People(ReadOnlySpan{string})"/>
+    public C4Builder People(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return People(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a person for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's person, which must be its own.</param>
@@ -70,6 +77,13 @@ public sealed class C4Builder : MermaidBuilder {
         foreach (string name in names)
             System(name);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Systems(ReadOnlySpan{string})"/>
+    public C4Builder Systems(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Systems(new ReadOnlySpan<string>(names));
     }
 
     /// <summary>Adds a software system for each item.</summary>
@@ -108,6 +122,13 @@ public sealed class C4Builder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Containers(ReadOnlySpan{string})"/>
+    public C4Builder Containers(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Containers(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a container for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's container, which must be its own.</param>
@@ -138,6 +159,13 @@ public sealed class C4Builder : MermaidBuilder {
         foreach (string name in names)
             Component(name);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Components(ReadOnlySpan{string})"/>
+    public C4Builder Components(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Components(new ReadOnlySpan<string>(names));
     }
 
     /// <summary>Adds a component for each item.</summary>
@@ -280,6 +308,13 @@ public sealed class C4Builder : MermaidBuilder {
             output.Write(")\n");
         }
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Style(MermaidStyle, ReadOnlySpan{string})"/>
+    public C4Builder Style(MermaidStyle style, params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Style(style, new ReadOnlySpan<string>(names));
     }
 
     /// <summary>Changes how the relations from one element to another look.</summary>

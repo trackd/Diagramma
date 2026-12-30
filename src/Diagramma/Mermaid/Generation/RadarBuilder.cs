@@ -38,6 +38,13 @@ public sealed class RadarBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Axes(ReadOnlySpan{string})"/>
+    public RadarBuilder Axes(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Axes(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds an axis for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's axis.</param>
@@ -74,6 +81,13 @@ public sealed class RadarBuilder : MermaidBuilder {
         }
         output.Write("}\n");
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Curve(string, ReadOnlySpan{double})"/>
+    public RadarBuilder Curve(string label, params double[] values) {
+        ArgumentNullException.ThrowIfNull(values);
+        return Curve(label, new ReadOnlySpan<double>(values));
     }
 
     /// <summary>Adds a curve through the values of some items.</summary>

@@ -20,7 +20,9 @@ Diagramma.Charts.ChartHit.Equals(Diagramma.Charts.ChartHit other) -> bool
 Diagramma.Layout.PixelLayoutOptions.Background.get -> Diagramma.Rendering.RgbaColor?
 Diagramma.Layout.PixelLayoutOptions.Background.init -> void
 Diagramma.Mermaid.AgentflowBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Path(params string![]! names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params string![]! names) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
 Diagramma.Imaging.ImageRenderer.RenderPng(Diagramma.Rendering.TextScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
 Diagramma.Imaging.ImageRenderer.RenderSvg(Diagramma.Rendering.PixelScene! scene, Diagramma.Imaging.ImageOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
@@ -41,9 +43,12 @@ Diagramma.Mermaid.ClassDiagramBuilder.Type(System.Type! type, System.Func<System
 Diagramma.Mermaid.ClassDiagramBuilder.Type<T>(System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types, System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Types(params System.ReadOnlySpan<System.Type!> types) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Types(params System.Type![]! types) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.TypesFrom(params System.ReadOnlySpan<System.Type!> types) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.TypesFrom(params System.Type![]! types) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.CynefinBuilder
 Diagramma.Mermaid.CynefinBuilder.Items(Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind domain, params System.ReadOnlySpan<string!> items) -> Diagramma.Mermaid.CynefinBuilder!
+Diagramma.Mermaid.CynefinBuilder.Items(Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind domain, params string![]! items) -> Diagramma.Mermaid.CynefinBuilder!
 Diagramma.Mermaid.CynefinBuilder.Items<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind>! domain, System.Func<T, string!>! text) -> Diagramma.Mermaid.CynefinBuilder!
 Diagramma.Mermaid.CynefinBuilder.Transition(Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind from, Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind to, string? label = null) -> Diagramma.Mermaid.CynefinBuilder!
 Diagramma.Mermaid.DiagramChange
@@ -95,12 +100,15 @@ Diagramma.Mermaid.Diagrams.Git.GitCommitType.Reverse = 1 -> Diagramma.Mermaid.Di
 Diagramma.Mermaid.AgentflowBuilder
 Diagramma.Mermaid.AgentflowBuilder.Action(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? connector = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Actions(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Actions(params string![]! names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Actions<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Collapse(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Collapse(params string![]! names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Connector(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? protocol = null, string? endpoint = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Consults(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int length = 1, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Decision(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Decisions(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Decisions(params string![]! names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Decisions<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Edge(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int length = 1, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Edges<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
@@ -111,18 +119,24 @@ Diagramma.Mermaid.AgentflowBuilder.Flows<T>(System.Collections.Generic.IEnumerab
 Diagramma.Mermaid.AgentflowBuilder.InFlow(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Input(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? value = null, string? example = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Inputs(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Inputs(params string![]! names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Inputs<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Link(string! name, string! url, string? tooltip = null, Diagramma.Mermaid.MermaidLinkTarget target = Diagramma.Mermaid.MermaidLinkTarget.Default) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Metadata(string! name, params System.ReadOnlySpan<(string! Key, string! Value)> values) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Metadata(string! name, params (string! Key, string! Value)[]! values) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Reference(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.References(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.References(params string![]! names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.References<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params string![]! names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Task(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Tasks(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Tasks(params string![]! names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Tasks<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Tool(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? parameters = null, string? returns = null, string? connector = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Tools(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.AgentflowBuilder!
+Diagramma.Mermaid.AgentflowBuilder.Tools(params string![]! names) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.AgentflowBuilder.Tools<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.AgentflowBuilder!
 Diagramma.Mermaid.ArchitectureArrows
 Diagramma.Mermaid.ArchitectureArrows.Both = Diagramma.Mermaid.ArchitectureArrows.Start | Diagramma.Mermaid.ArchitectureArrows.End -> Diagramma.Mermaid.ArchitectureArrows
@@ -131,7 +145,9 @@ Diagramma.Mermaid.ArchitectureArrows.None = 0 -> Diagramma.Mermaid.ArchitectureA
 Diagramma.Mermaid.ArchitectureArrows.Start = 1 -> Diagramma.Mermaid.ArchitectureArrows
 Diagramma.Mermaid.ArchitectureBuilder
 Diagramma.Mermaid.ArchitectureBuilder.AlignColumn(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.AlignColumn(params string![]! names) -> Diagramma.Mermaid.ArchitectureBuilder!
 Diagramma.Mermaid.ArchitectureBuilder.AlignRow(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.AlignRow(params string![]! names) -> Diagramma.Mermaid.ArchitectureBuilder!
 Diagramma.Mermaid.ArchitectureBuilder.Edge(string! from, Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort fromPort, string! to, Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort toPort, Diagramma.Mermaid.ArchitectureArrows arrows = Diagramma.Mermaid.ArchitectureArrows.None, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), bool fromGroup = false, bool toGroup = false) -> Diagramma.Mermaid.ArchitectureBuilder!
 Diagramma.Mermaid.ArchitectureBuilder.Edges<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort fromPort = Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Right, Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort toPort = Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Left, Diagramma.Mermaid.ArchitectureArrows arrows = Diagramma.Mermaid.ArchitectureArrows.None, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.ArchitectureBuilder!
 Diagramma.Mermaid.ArchitectureBuilder.Group(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.ArchitectureBuilder!>! content) -> Diagramma.Mermaid.ArchitectureBuilder!
@@ -142,11 +158,13 @@ Diagramma.Mermaid.ArchitectureBuilder.InGroup(string! name, Diagramma.Mermaid.Me
 Diagramma.Mermaid.ArchitectureBuilder.Junction(string! name) -> Diagramma.Mermaid.ArchitectureBuilder!
 Diagramma.Mermaid.ArchitectureBuilder.Service(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? icon = null, Diagramma.Mermaid.MermaidLabel iconText = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.ArchitectureBuilder!
 Diagramma.Mermaid.ArchitectureBuilder.Services(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ArchitectureBuilder!
+Diagramma.Mermaid.ArchitectureBuilder.Services(params string![]! names) -> Diagramma.Mermaid.ArchitectureBuilder!
 Diagramma.Mermaid.ArchitectureBuilder.Services<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? icon = null) -> Diagramma.Mermaid.ArchitectureBuilder!
 Diagramma.Mermaid.BlockBuilder
 Diagramma.Mermaid.BlockBuilder.Arrow(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection direction = Diagramma.Mermaid.Diagrams.Block.BlockArrowDirection.Right, int span = 1) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Block(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Diagrams.Block.BlockShape shape = Diagramma.Mermaid.Diagrams.Block.BlockShape.Rectangle, int span = 1) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Blocks(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Blocks(params string![]! names) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Blocks<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, Diagramma.Mermaid.Diagrams.Block.BlockShape>? shape = null, System.Func<T, int>? span = null) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Edge(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.FlowchartArrow arrow = default(Diagramma.Mermaid.FlowchartArrow)) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Edges<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, string?>? label = null, System.Func<T, Diagramma.Mermaid.FlowchartArrow>? arrow = null) -> Diagramma.Mermaid.BlockBuilder!
@@ -156,6 +174,7 @@ Diagramma.Mermaid.BlockBuilder.Groups<T>(System.Collections.Generic.IEnumerable<
 Diagramma.Mermaid.BlockBuilder.InGroup(string! name, int columns = 0, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int span = 1) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Space(int columns = 1) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params string![]! names) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.C4Builder
 Diagramma.Mermaid.C4Builder.Boundaries<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.C4Builder!, T>! content) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Boundary(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.C4Builder!>! content, Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.C4Builder!
@@ -164,27 +183,32 @@ Diagramma.Mermaid.C4Builder.Component(string! name, Diagramma.Mermaid.MermaidLab
 Diagramma.Mermaid.C4Builder.ComponentDatabase(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.ComponentQueue(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Components(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Components(params string![]! names) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Components<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? technology = null, System.Func<T, string?>? description = null) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Container(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.ContainerDatabase(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.ContainerQueue(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Containers(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Containers(params string![]! names) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Containers<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? technology = null, System.Func<T, string?>? description = null) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.DeploymentNode(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.C4Builder!>! content, Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.DeploymentNode(string! name, System.Action<Diagramma.Mermaid.C4Builder!>! content) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.InBoundary(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.InDeploymentNode(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Syntax.DiagramDirection? direction = null) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.People(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.People(params string![]! names) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.People<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? description = null) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Person(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Relation(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel technology = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.Diagrams.C4.C4RelationKind kind = Diagramma.Mermaid.Diagrams.C4.C4RelationKind.OneWay) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.RelationStyle(string! from, string! to, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle), int moveX = 0, int moveY = 0) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Relations<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, string?>? label = null, System.Func<T, string?>? technology = null, Diagramma.Mermaid.Diagrams.C4.C4RelationKind kind = Diagramma.Mermaid.Diagrams.C4.C4RelationKind.OneWay) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Style(Diagramma.Mermaid.MermaidStyle style, params string![]! names) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.System(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.SystemDatabase(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.SystemQueue(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel description = default(Diagramma.Mermaid.MermaidLabel), bool external = false) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Systems(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.C4Builder!
+Diagramma.Mermaid.C4Builder.Systems(params string![]! names) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.C4Builder.Systems<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? description = null) -> Diagramma.Mermaid.C4Builder!
 Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
 Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort.Bottom = 3 -> Diagramma.Mermaid.Diagrams.Architecture.ArchitecturePort
@@ -263,14 +287,21 @@ Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind.Queue = 7 -> Diagramma.M
 Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind.Starter = 8 -> Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind
 Diagramma.Mermaid.EntityDiagramBuilder.Types(System.Collections.Generic.IEnumerable<System.Type!>! types, System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> Diagramma.Mermaid.EntityDiagramBuilder!
 Diagramma.Mermaid.EntityDiagramBuilder.TypesFrom(params System.ReadOnlySpan<System.Type!> types) -> Diagramma.Mermaid.EntityDiagramBuilder!
+Diagramma.Mermaid.EntityDiagramBuilder.TypesFrom(params System.Type![]! types) -> Diagramma.Mermaid.EntityDiagramBuilder!
 Diagramma.Mermaid.EventModelingBuilder
 Diagramma.Mermaid.EventModelingBuilder.Command(string! step, string? data = null, string? name = null, params System.ReadOnlySpan<string!> from) -> Diagramma.Mermaid.EventModelingBuilder!
+Diagramma.Mermaid.EventModelingBuilder.Command(string! step, string? data = null, string? name = null, string![]? from = null) -> Diagramma.Mermaid.EventModelingBuilder!
 Diagramma.Mermaid.EventModelingBuilder.Event(string! step, string? data = null, string? name = null, params System.ReadOnlySpan<string!> from) -> Diagramma.Mermaid.EventModelingBuilder!
+Diagramma.Mermaid.EventModelingBuilder.Event(string! step, string? data = null, string? name = null, string![]? from = null) -> Diagramma.Mermaid.EventModelingBuilder!
 Diagramma.Mermaid.EventModelingBuilder.NewFlow() -> Diagramma.Mermaid.EventModelingBuilder!
 Diagramma.Mermaid.EventModelingBuilder.Processor(string! step, string? data = null, string? name = null, params System.ReadOnlySpan<string!> from) -> Diagramma.Mermaid.EventModelingBuilder!
+Diagramma.Mermaid.EventModelingBuilder.Processor(string! step, string? data = null, string? name = null, string![]? from = null) -> Diagramma.Mermaid.EventModelingBuilder!
 Diagramma.Mermaid.EventModelingBuilder.ReadModel(string! step, string? data = null, string? name = null, params System.ReadOnlySpan<string!> from) -> Diagramma.Mermaid.EventModelingBuilder!
+Diagramma.Mermaid.EventModelingBuilder.ReadModel(string! step, string? data = null, string? name = null, string![]? from = null) -> Diagramma.Mermaid.EventModelingBuilder!
 Diagramma.Mermaid.EventModelingBuilder.Ui(string! step, string? data = null, string? name = null, params System.ReadOnlySpan<string!> from) -> Diagramma.Mermaid.EventModelingBuilder!
+Diagramma.Mermaid.EventModelingBuilder.Ui(string! step, string? data = null, string? name = null, string![]? from = null) -> Diagramma.Mermaid.EventModelingBuilder!
 Diagramma.Mermaid.FlowchartBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.FlowchartBuilder!
+Diagramma.Mermaid.FlowchartBuilder.Path(params string![]! names) -> Diagramma.Mermaid.FlowchartBuilder!
 Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
 Diagramma.Mermaid.Diagrams.Radar.RadarGraticule.Circle = 0 -> Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
 Diagramma.Mermaid.Diagrams.Radar.RadarGraticule.Polygon = 1 -> Diagramma.Mermaid.Diagrams.Radar.RadarGraticule
@@ -288,14 +319,18 @@ Diagramma.Mermaid.Diagrams.Wardley.WardleyStrategy.Outsource = 3 -> Diagramma.Me
 Diagramma.Mermaid.GitGraphBuilder
 Diagramma.Mermaid.GitGraphBuilder.Branch(string! name, System.Action<Diagramma.Mermaid.GitGraphBuilder!>! commits, int? order = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.CherryPick(string! id, System.ReadOnlySpan<string!> tags, string? parent = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.CherryPick(string! id, string![]! tags, string? parent = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.CherryPick(string! id, string? tag = null, string? parent = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.Commit(string? id = null, string? tag = null, Diagramma.Mermaid.Diagrams.Git.GitCommitType kind = Diagramma.Mermaid.Diagrams.Git.GitCommitType.Normal, string? message = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.Commit(string? id, System.ReadOnlySpan<string!> tags, Diagramma.Mermaid.Diagrams.Git.GitCommitType kind = Diagramma.Mermaid.Diagrams.Git.GitCommitType.Normal, string? message = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.Commit(string? id, string![]! tags, Diagramma.Mermaid.Diagrams.Git.GitCommitType kind = Diagramma.Mermaid.Diagrams.Git.GitCommitType.Normal, string? message = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.Commits(params System.ReadOnlySpan<string!> ids) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.Commits(params string![]! ids) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.Commits<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string?>! id, System.Func<T, string?>? tag = null, System.Func<T, Diagramma.Mermaid.Diagrams.Git.GitCommitType>? kind = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.InBranch(string! name, int? order = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.Merge(string! branch, string? id = null, string? tag = null, Diagramma.Mermaid.Diagrams.Git.GitCommitType? kind = null) -> Diagramma.Mermaid.GitGraphBuilder!
 Diagramma.Mermaid.GitGraphBuilder.Merge(string! branch, string? id, System.ReadOnlySpan<string!> tags, Diagramma.Mermaid.Diagrams.Git.GitCommitType? kind = null) -> Diagramma.Mermaid.GitGraphBuilder!
+Diagramma.Mermaid.GitGraphBuilder.Merge(string! branch, string? id, string![]! tags, Diagramma.Mermaid.Diagrams.Git.GitCommitType? kind = null) -> Diagramma.Mermaid.GitGraphBuilder!
 
 Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
 Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.DesignConstraint = 5 -> Diagramma.Mermaid.Diagrams.Requirement.RequirementKind
@@ -317,6 +352,7 @@ Diagramma.Mermaid.IshikawaBuilder
 Diagramma.Mermaid.IshikawaBuilder.Cause(string! text) -> Diagramma.Mermaid.IshikawaBuilder!
 Diagramma.Mermaid.IshikawaBuilder.Cause(string! text, System.Action<Diagramma.Mermaid.IshikawaBuilder!>! causes) -> Diagramma.Mermaid.IshikawaBuilder!
 Diagramma.Mermaid.IshikawaBuilder.Causes(params System.ReadOnlySpan<string!> texts) -> Diagramma.Mermaid.IshikawaBuilder!
+Diagramma.Mermaid.IshikawaBuilder.Causes(params string![]! texts) -> Diagramma.Mermaid.IshikawaBuilder!
 Diagramma.Mermaid.IshikawaBuilder.Causes<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! text, System.Func<T, System.Collections.Generic.IEnumerable<T>?>? children = null) -> Diagramma.Mermaid.IshikawaBuilder!
 Diagramma.Mermaid.IshikawaBuilder.InCause(string! text) -> Diagramma.Mermaid.IshikawaBuilder!
 Diagramma.Mermaid.JourneyBuilder
@@ -324,19 +360,24 @@ Diagramma.Mermaid.JourneyBuilder.InSection(string! title) -> Diagramma.Mermaid.J
 Diagramma.Mermaid.JourneyBuilder.Section(string! title, System.Action<Diagramma.Mermaid.JourneyBuilder!>! content) -> Diagramma.Mermaid.JourneyBuilder!
 Diagramma.Mermaid.JourneyBuilder.Sections<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! title, System.Action<Diagramma.Mermaid.JourneyBuilder!, T>! content) -> Diagramma.Mermaid.JourneyBuilder!
 Diagramma.Mermaid.JourneyBuilder.Task(Diagramma.Mermaid.MermaidLabel text, double score, params System.ReadOnlySpan<string!> people) -> Diagramma.Mermaid.JourneyBuilder!
+Diagramma.Mermaid.JourneyBuilder.Task(Diagramma.Mermaid.MermaidLabel text, double score, params string![]! people) -> Diagramma.Mermaid.JourneyBuilder!
 Diagramma.Mermaid.JourneyBuilder.Tasks<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! text, System.Func<T, double>! score, System.Func<T, System.Collections.Generic.IEnumerable<string!>!>? people = null) -> Diagramma.Mermaid.JourneyBuilder!
 Diagramma.Mermaid.JsonBuilder
 Diagramma.Mermaid.JsonBuilder.Collapse(params System.ReadOnlySpan<string!> paths) -> Diagramma.Mermaid.JsonBuilder!
+Diagramma.Mermaid.JsonBuilder.Collapse(params string![]! paths) -> Diagramma.Mermaid.JsonBuilder!
 Diagramma.Mermaid.JsonBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> paths) -> Diagramma.Mermaid.JsonBuilder!
+Diagramma.Mermaid.JsonBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params string![]! paths) -> Diagramma.Mermaid.JsonBuilder!
 Diagramma.Mermaid.KanbanBuilder
 Diagramma.Mermaid.KanbanBuilder.Column(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.KanbanColumnBuilder!>! cards) -> Diagramma.Mermaid.KanbanBuilder!
 Diagramma.Mermaid.KanbanBuilder.Column(string! name, System.Action<Diagramma.Mermaid.KanbanColumnBuilder!>! cards) -> Diagramma.Mermaid.KanbanBuilder!
 Diagramma.Mermaid.KanbanBuilder.Columns(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.KanbanBuilder!
+Diagramma.Mermaid.KanbanBuilder.Columns(params string![]! names) -> Diagramma.Mermaid.KanbanBuilder!
 Diagramma.Mermaid.KanbanBuilder.Columns<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.KanbanColumnBuilder!, T>! cards) -> Diagramma.Mermaid.KanbanBuilder!
 Diagramma.Mermaid.KanbanBuilder.InColumn(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.KanbanColumnBuilder!
 Diagramma.Mermaid.KanbanColumnBuilder
 Diagramma.Mermaid.KanbanColumnBuilder.Card(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? assigned = null, string? ticket = null, Diagramma.Mermaid.KanbanPriority priority = Diagramma.Mermaid.KanbanPriority.None) -> Diagramma.Mermaid.KanbanColumnBuilder!
 Diagramma.Mermaid.KanbanColumnBuilder.Cards(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.KanbanColumnBuilder!
+Diagramma.Mermaid.KanbanColumnBuilder.Cards(params string![]! names) -> Diagramma.Mermaid.KanbanColumnBuilder!
 Diagramma.Mermaid.KanbanColumnBuilder.Cards<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, string?>? assigned = null, System.Func<T, string?>? ticket = null, System.Func<T, Diagramma.Mermaid.KanbanPriority>? priority = null) -> Diagramma.Mermaid.KanbanColumnBuilder!
 Diagramma.Mermaid.KanbanPriority
 Diagramma.Mermaid.KanbanPriority.High = 4 -> Diagramma.Mermaid.KanbanPriority
@@ -356,6 +397,7 @@ Diagramma.Mermaid.MindmapBuilder.Topic(Diagramma.Mermaid.MermaidLabel text, Diag
 Diagramma.Mermaid.MindmapBuilder.Topic(Diagramma.Mermaid.MermaidLabel text, Diagramma.Mermaid.Diagrams.Mindmap.MindmapNodeShape shape, System.Action<Diagramma.Mermaid.MindmapBuilder!>! topics, string? icon = null) -> Diagramma.Mermaid.MindmapBuilder!
 Diagramma.Mermaid.MindmapBuilder.Topic(Diagramma.Mermaid.MermaidLabel text, System.Action<Diagramma.Mermaid.MindmapBuilder!>! topics, string? icon = null) -> Diagramma.Mermaid.MindmapBuilder!
 Diagramma.Mermaid.MindmapBuilder.Topics(params System.ReadOnlySpan<string!> texts) -> Diagramma.Mermaid.MindmapBuilder!
+Diagramma.Mermaid.MindmapBuilder.Topics(params string![]! texts) -> Diagramma.Mermaid.MindmapBuilder!
 Diagramma.Mermaid.MindmapBuilder.Topics<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! text, System.Func<T, System.Collections.Generic.IEnumerable<T>?>? children = null) -> Diagramma.Mermaid.MindmapBuilder!
 Diagramma.Mermaid.RailroadBuilder
 Diagramma.Mermaid.RailroadBuilder.Rule(string! name, System.Action<Diagramma.Mermaid.RailroadPartBuilder!>! parts) -> Diagramma.Mermaid.RailroadBuilder!
@@ -365,14 +407,17 @@ Diagramma.Mermaid.RailroadPartBuilder.OneOrMore(System.Action<Diagramma.Mermaid.
 Diagramma.Mermaid.RailroadPartBuilder.Optional(System.Action<Diagramma.Mermaid.RailroadPartBuilder!>! parts) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.Rule(string! name) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.Rules(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.RailroadPartBuilder!
+Diagramma.Mermaid.RailroadPartBuilder.Rules(params string![]! names) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.Sequence(System.Action<Diagramma.Mermaid.RailroadPartBuilder!>! parts) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.Special(string! text) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.Terminal(string! text) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.Terminals(params System.ReadOnlySpan<string!> texts) -> Diagramma.Mermaid.RailroadPartBuilder!
+Diagramma.Mermaid.RailroadPartBuilder.Terminals(params string![]! texts) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.RailroadPartBuilder.ZeroOrMore(System.Action<Diagramma.Mermaid.RailroadPartBuilder!>! parts) -> Diagramma.Mermaid.RailroadPartBuilder!
 Diagramma.Mermaid.SequenceBuilder.AutoNumber() -> Diagramma.Mermaid.SequenceBuilder!
 Diagramma.Mermaid.SequenceBuilder.AutoNumber(int start, int step = 1) -> Diagramma.Mermaid.SequenceBuilder!
 Diagramma.Mermaid.StateDiagramBuilder.Path(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.StateDiagramBuilder!
+Diagramma.Mermaid.StateDiagramBuilder.Path(params string![]! names) -> Diagramma.Mermaid.StateDiagramBuilder!
 Diagramma.Mermaid.PacketBuilder
 Diagramma.Mermaid.PacketBuilder.Field(string! label, int bits) -> Diagramma.Mermaid.PacketBuilder!
 Diagramma.Mermaid.PacketBuilder.Fields<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! label, System.Func<T, int>! bits) -> Diagramma.Mermaid.PacketBuilder!
@@ -384,9 +429,11 @@ Diagramma.Mermaid.QuadrantBuilder.XAxis(string! low, string? high = null) -> Dia
 Diagramma.Mermaid.QuadrantBuilder.YAxis(string! low, string? high = null) -> Diagramma.Mermaid.QuadrantBuilder!
 Diagramma.Mermaid.RadarBuilder
 Diagramma.Mermaid.RadarBuilder.Axes(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.RadarBuilder.Axes(params string![]! names) -> Diagramma.Mermaid.RadarBuilder!
 Diagramma.Mermaid.RadarBuilder.Axes<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.RadarBuilder!
 Diagramma.Mermaid.RadarBuilder.Axis(string! name, string? label = null) -> Diagramma.Mermaid.RadarBuilder!
 Diagramma.Mermaid.RadarBuilder.Curve(string! label, params System.ReadOnlySpan<double> values) -> Diagramma.Mermaid.RadarBuilder!
+Diagramma.Mermaid.RadarBuilder.Curve(string! label, params double[]! values) -> Diagramma.Mermaid.RadarBuilder!
 Diagramma.Mermaid.RadarBuilder.Curve<T, TValue>(string! label, System.Collections.Generic.IEnumerable<T>! items, System.Func<T, TValue>! value) -> Diagramma.Mermaid.RadarBuilder!
 Diagramma.Mermaid.RadarBuilder.Graticule(Diagramma.Mermaid.Diagrams.Radar.RadarGraticule shape = Diagramma.Mermaid.Diagrams.Radar.RadarGraticule.Circle, int? ticks = null) -> Diagramma.Mermaid.RadarBuilder!
 Diagramma.Mermaid.RadarBuilder.HideLegend() -> Diagramma.Mermaid.RadarBuilder!
@@ -398,12 +445,14 @@ Diagramma.Mermaid.SankeyBuilder.Flows<T, TValue>(System.Collections.Generic.IEnu
 Diagramma.Mermaid.RequirementBuilder
 Diagramma.Mermaid.RequirementBuilder.Element(string! name, Diagramma.Mermaid.MermaidLabel type = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel document = default(Diagramma.Mermaid.MermaidLabel)) -> Diagramma.Mermaid.RequirementBuilder!
 Diagramma.Mermaid.RequirementBuilder.Elements(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementBuilder.Elements(params string![]! names) -> Diagramma.Mermaid.RequirementBuilder!
 Diagramma.Mermaid.RequirementBuilder.Elements<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? type = null, System.Func<T, string?>? document = null) -> Diagramma.Mermaid.RequirementBuilder!
 Diagramma.Mermaid.RequirementBuilder.Relation(string! from, string! to, Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind kind) -> Diagramma.Mermaid.RequirementBuilder!
 Diagramma.Mermaid.RequirementBuilder.Relations<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, Diagramma.Mermaid.Diagrams.Requirement.RequirementRelationKind kind) -> Diagramma.Mermaid.RequirementBuilder!
 Diagramma.Mermaid.RequirementBuilder.Requirement(string! name, Diagramma.Mermaid.MermaidLabel text = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.MermaidLabel id = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.RequirementRisk? risk = null, Diagramma.Mermaid.RequirementMethod? verify = null, Diagramma.Mermaid.Diagrams.Requirement.RequirementKind kind = Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.Requirement) -> Diagramma.Mermaid.RequirementBuilder!
 Diagramma.Mermaid.RequirementBuilder.Requirements<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? text = null, System.Func<T, string?>? id = null, System.Func<T, Diagramma.Mermaid.RequirementRisk?>? risk = null, System.Func<T, Diagramma.Mermaid.RequirementMethod?>? verify = null, Diagramma.Mermaid.Diagrams.Requirement.RequirementKind kind = Diagramma.Mermaid.Diagrams.Requirement.RequirementKind.Requirement) -> Diagramma.Mermaid.RequirementBuilder!
 Diagramma.Mermaid.RequirementBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.RequirementBuilder!
+Diagramma.Mermaid.RequirementBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params string![]! names) -> Diagramma.Mermaid.RequirementBuilder!
 Diagramma.Mermaid.RequirementMethod
 Diagramma.Mermaid.RequirementMethod.Analysis = 0 -> Diagramma.Mermaid.RequirementMethod
 Diagramma.Mermaid.RequirementMethod.Demonstration = 1 -> Diagramma.Mermaid.RequirementMethod
@@ -414,10 +463,13 @@ Diagramma.Mermaid.RequirementRisk.High = 2 -> Diagramma.Mermaid.RequirementRisk
 Diagramma.Mermaid.RequirementRisk.Low = 0 -> Diagramma.Mermaid.RequirementRisk
 Diagramma.Mermaid.RequirementRisk.Medium = 1 -> Diagramma.Mermaid.RequirementRisk
 Diagramma.Mermaid.StateDiagramBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.StateDiagramBuilder!
+Diagramma.Mermaid.StateDiagramBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params string![]! names) -> Diagramma.Mermaid.StateDiagramBuilder!
 Diagramma.Mermaid.TimelineBuilder
 Diagramma.Mermaid.TimelineBuilder.InSection(string! title) -> Diagramma.Mermaid.TimelineBuilder!
 Diagramma.Mermaid.TimelineBuilder.Period(Diagramma.Mermaid.MermaidLabel name, params System.ReadOnlySpan<Diagramma.Mermaid.MermaidLabel> events) -> Diagramma.Mermaid.TimelineBuilder!
+Diagramma.Mermaid.TimelineBuilder.Period(Diagramma.Mermaid.MermaidLabel name, params Diagramma.Mermaid.MermaidLabel[]! events) -> Diagramma.Mermaid.TimelineBuilder!
 Diagramma.Mermaid.TimelineBuilder.Period(Diagramma.Mermaid.MermaidLabel name, params System.ReadOnlySpan<string!> events) -> Diagramma.Mermaid.TimelineBuilder!
+Diagramma.Mermaid.TimelineBuilder.Period(Diagramma.Mermaid.MermaidLabel name, params string![]! events) -> Diagramma.Mermaid.TimelineBuilder!
 Diagramma.Mermaid.TimelineBuilder.Periods<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, System.Collections.Generic.IEnumerable<string!>!>! events) -> Diagramma.Mermaid.TimelineBuilder!
 Diagramma.Mermaid.TimelineBuilder.Section(string! title, System.Action<Diagramma.Mermaid.TimelineBuilder!>! content) -> Diagramma.Mermaid.TimelineBuilder!
 Diagramma.Mermaid.TimelineBuilder.Sections<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! title, System.Action<Diagramma.Mermaid.TimelineBuilder!, T>! content) -> Diagramma.Mermaid.TimelineBuilder!
@@ -426,6 +478,7 @@ Diagramma.Mermaid.TreeViewBuilder.Entries<T>(System.Collections.Generic.IEnumera
 Diagramma.Mermaid.TreeViewBuilder.Entry(string! name, System.Action<Diagramma.Mermaid.TreeViewBuilder!>! content, string? description = null, string? icon = null, bool highlight = false) -> Diagramma.Mermaid.TreeViewBuilder!
 Diagramma.Mermaid.TreeViewBuilder.File(string! name, string? description = null, string? icon = null, bool highlight = false) -> Diagramma.Mermaid.TreeViewBuilder!
 Diagramma.Mermaid.TreeViewBuilder.Files(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.TreeViewBuilder!
+Diagramma.Mermaid.TreeViewBuilder.Files(params string![]! names) -> Diagramma.Mermaid.TreeViewBuilder!
 Diagramma.Mermaid.TreeViewBuilder.Folder(string! name, System.Action<Diagramma.Mermaid.TreeViewBuilder!>! content, string? description = null, string? icon = null, bool highlight = false) -> Diagramma.Mermaid.TreeViewBuilder!
 Diagramma.Mermaid.TreeViewBuilder.InEntry(string! name, string? description = null, string? icon = null, bool highlight = false) -> Diagramma.Mermaid.TreeViewBuilder!
 Diagramma.Mermaid.TreeViewBuilder.InFolder(string! name, string? description = null, string? icon = null, bool highlight = false) -> Diagramma.Mermaid.TreeViewBuilder!
@@ -453,8 +506,10 @@ Diagramma.Mermaid.ZenUmlBuilder.Opt(string! text, System.Action<Diagramma.Mermai
 Diagramma.Mermaid.ZenUmlBuilder.Par(string! text, System.Action<Diagramma.Mermaid.ZenUmlBuilder!>! body) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Participant(string! name, string? label = null, Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind kind = Diagramma.Mermaid.Diagrams.ZenUml.ZenUmlParticipantKind.Participant, string? stereotype = null, Diagramma.Rendering.RgbaColor? fill = null) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Participants(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.ZenUmlBuilder!
+Diagramma.Mermaid.ZenUmlBuilder.Participants(params string![]! names) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Queue(string! name, string? label = null) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Reference(string! text, params System.ReadOnlySpan<string!> participants) -> Diagramma.Mermaid.ZenUmlBuilder!
+Diagramma.Mermaid.ZenUmlBuilder.Reference(string! text, params string![]! participants) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Reply(string! from, string! to, string! text) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Return(string! value) -> Diagramma.Mermaid.ZenUmlBuilder!
 Diagramma.Mermaid.ZenUmlBuilder.Section(string! text, System.Action<Diagramma.Mermaid.ZenUmlBuilder!>! body) -> Diagramma.Mermaid.ZenUmlBuilder!
@@ -470,15 +525,20 @@ Diagramma.Mermaid.ZenUmlTryBuilder.Finally(System.Action<Diagramma.Mermaid.ZenUm
 Diagramma.Mermaid.VennBuilder
 Diagramma.Mermaid.VennBuilder.InSet(string! name, string? label = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennPartBuilder!
 Diagramma.Mermaid.VennBuilder.InUnion(System.ReadOnlySpan<string!> sets, string? label = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennPartBuilder!
+Diagramma.Mermaid.VennBuilder.InUnion(string![]! sets, string? label = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennPartBuilder!
 Diagramma.Mermaid.VennBuilder.Set(string! name, System.Action<Diagramma.Mermaid.VennPartBuilder!>! content) -> Diagramma.Mermaid.VennBuilder!
 Diagramma.Mermaid.VennBuilder.Set(string! name, string? label = null, System.Action<Diagramma.Mermaid.VennPartBuilder!>? content = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennBuilder!
 Diagramma.Mermaid.VennBuilder.Sets(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.VennBuilder!
+Diagramma.Mermaid.VennBuilder.Sets(params string![]! names) -> Diagramma.Mermaid.VennBuilder!
 Diagramma.Mermaid.VennBuilder.Sets<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, TValue>! size, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.VennBuilder!
 Diagramma.Mermaid.VennBuilder.Union(System.ReadOnlySpan<string!> sets, System.Action<Diagramma.Mermaid.VennPartBuilder!>! content) -> Diagramma.Mermaid.VennBuilder!
+Diagramma.Mermaid.VennBuilder.Union(string![]! sets, System.Action<Diagramma.Mermaid.VennPartBuilder!>! content) -> Diagramma.Mermaid.VennBuilder!
 Diagramma.Mermaid.VennBuilder.Union(System.ReadOnlySpan<string!> sets, string? label = null, System.Action<Diagramma.Mermaid.VennPartBuilder!>? content = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennBuilder!
+Diagramma.Mermaid.VennBuilder.Union(string![]! sets, string? label = null, System.Action<Diagramma.Mermaid.VennPartBuilder!>? content = null, double? size = null, Diagramma.Mermaid.MermaidStyle style = default(Diagramma.Mermaid.MermaidStyle)) -> Diagramma.Mermaid.VennBuilder!
 Diagramma.Mermaid.VennPartBuilder
 Diagramma.Mermaid.VennPartBuilder.Text(string! text, int? color = null) -> Diagramma.Mermaid.VennPartBuilder!
 Diagramma.Mermaid.VennPartBuilder.Texts(params System.ReadOnlySpan<string!> texts) -> Diagramma.Mermaid.VennPartBuilder!
+Diagramma.Mermaid.VennPartBuilder.Texts(params string![]! texts) -> Diagramma.Mermaid.VennPartBuilder!
 Diagramma.Mermaid.VennPartBuilder.Texts<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! text) -> Diagramma.Mermaid.VennPartBuilder!
 Diagramma.Mermaid.WardleyBuilder
 Diagramma.Mermaid.WardleyBuilder.Accelerator(string! text, double visibility, double evolution) -> Diagramma.Mermaid.WardleyBuilder!
@@ -498,7 +558,9 @@ Diagramma.Mermaid.WardleyBuilder.Pipeline(string! name, System.Action<Diagramma.
 Diagramma.Mermaid.WardleyBuilder.Pipeline(string! name, double visibility, double evolution, System.Action<Diagramma.Mermaid.WardleyPipelineBuilder!>! components) -> Diagramma.Mermaid.WardleyBuilder!
 Diagramma.Mermaid.WardleyBuilder.Size(int width, int height) -> Diagramma.Mermaid.WardleyBuilder!
 Diagramma.Mermaid.WardleyBuilder.Stages(System.ReadOnlySpan<string!> names, System.ReadOnlySpan<double> ends) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Stages(string![]! names, double[]! ends) -> Diagramma.Mermaid.WardleyBuilder!
 Diagramma.Mermaid.WardleyBuilder.Stages(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.WardleyBuilder!
+Diagramma.Mermaid.WardleyBuilder.Stages(params string![]! names) -> Diagramma.Mermaid.WardleyBuilder!
 Diagramma.Mermaid.WardleyPipelineBuilder
 Diagramma.Mermaid.WardleyPipelineBuilder.Component(string! name, double evolution, (int X, int Y)? labelOffset = null) -> Diagramma.Mermaid.WardleyPipelineBuilder!
 Diagramma.Mermaid.WardleyPipelineBuilder.Components<T, TValue>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, TValue>! evolution) -> Diagramma.Mermaid.WardleyPipelineBuilder!
@@ -506,6 +568,7 @@ Diagramma.Mermaid.WardleyPipelineBuilder.Components<T, TValue>(System.Collection
 Diagramma.Mermaid.UseCaseBuilder
 Diagramma.Mermaid.UseCaseBuilder.Actor(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.UseCaseFigure figure = Diagramma.Mermaid.UseCaseFigure.Stick, string? icon = null, string? stereotype = null, bool business = false) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.Actors(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Actors(params string![]! names) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.Actors<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.Boundaries<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.UseCaseBuilder!, T>! content) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.Boundary(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.UseCaseBuilder!>! content, bool package = false) -> Diagramma.Mermaid.UseCaseBuilder!
@@ -518,10 +581,13 @@ Diagramma.Mermaid.UseCaseBuilder.Include(string! useCase, string! part) -> Diagr
 Diagramma.Mermaid.UseCaseBuilder.Inherits(string! child, string! parent) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.Note(string! name, Diagramma.Mermaid.MermaidLabel text) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params string![]! names) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.Table(string! name, params System.ReadOnlySpan<(string! Key, string! Value)> rows) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.Table(string! name, params (string! Key, string! Value)[]! rows) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.Table<T>(string! name, System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! key, System.Func<T, string?>! value) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.UseCase(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), string? stereotype = null, bool rectangle = false, bool business = false) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.UseCases(params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.UseCaseBuilder!
+Diagramma.Mermaid.UseCaseBuilder.UseCases(params string![]! names) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseBuilder.UseCases<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.UseCaseBuilder!
 Diagramma.Mermaid.UseCaseFigure
 Diagramma.Mermaid.UseCaseFigure.Filled = 2 -> Diagramma.Mermaid.UseCaseFigure
@@ -675,6 +741,7 @@ static Diagramma.Mermaid.MermaidDiagram.UseCase(Diagramma.Mermaid.Syntax.Diagram
 static Diagramma.Rendering.RgbaColor.Transparent.get -> Diagramma.Rendering.RgbaColor
 static Diagramma.Mermaid.TypeGraph.From(System.Collections.Generic.IEnumerable<System.Type!>! types, int? depth = null, System.Func<System.Reflection.MemberInfo!, bool>? members = null, bool nonPublic = false) -> System.Collections.Generic.IEnumerable<System.Type!>!
 static Diagramma.Mermaid.TypeGraph.From(params System.ReadOnlySpan<System.Type!> types) -> System.Collections.Generic.IEnumerable<System.Type!>!
+static Diagramma.Mermaid.TypeGraph.From(params System.Type![]! types) -> System.Collections.Generic.IEnumerable<System.Type!>!
 ~override Diagramma.Charts.ChartHit.Equals(object obj) -> bool
 ~override Diagramma.Charts.ChartHit.ToString() -> string
 Diagramma.Imaging.FrameRenderer

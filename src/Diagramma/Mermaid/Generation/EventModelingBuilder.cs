@@ -29,21 +29,41 @@ public sealed class EventModelingBuilder : MermaidBuilder {
     /// <exception cref="ArgumentException">Mermaid cannot draw the name, or there is no such step to come from.</exception>
     public EventModelingBuilder Ui(string step, string? data = null, string? name = null, params ReadOnlySpan<string> from) => Add("ui", step, data, name, from);
 
+    /// <summary>The same with an array or without an origin, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Ui(string, string?, string?, ReadOnlySpan{string})"/>
+    public EventModelingBuilder Ui(string step, string? data = null, string? name = null, string[]? from = null) => Ui(step, data, name, new ReadOnlySpan<string>(from));
+
     /// <summary>Adds an automation: a program that acts by itself.</summary>
-    /// <inheritdoc cref="Ui"/>
+    /// <inheritdoc cref="Ui(string, string?, string?, ReadOnlySpan{string})"/>
     public EventModelingBuilder Processor(string step, string? data = null, string? name = null, params ReadOnlySpan<string> from) => Add("pcr", step, data, name, from);
 
+    /// <summary>The same with an array or without an origin, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Processor(string, string?, string?, ReadOnlySpan{string})"/>
+    public EventModelingBuilder Processor(string step, string? data = null, string? name = null, string[]? from = null) => Processor(step, data, name, new ReadOnlySpan<string>(from));
+
     /// <summary>Adds a command: what somebody wants to be done.</summary>
-    /// <inheritdoc cref="Ui"/>
+    /// <inheritdoc cref="Ui(string, string?, string?, ReadOnlySpan{string})"/>
     public EventModelingBuilder Command(string step, string? data = null, string? name = null, params ReadOnlySpan<string> from) => Add("cmd", step, data, name, from);
 
+    /// <summary>The same with an array or without an origin, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Command(string, string?, string?, ReadOnlySpan{string})"/>
+    public EventModelingBuilder Command(string step, string? data = null, string? name = null, string[]? from = null) => Command(step, data, name, new ReadOnlySpan<string>(from));
+
     /// <summary>Adds a read model: what somebody can look up.</summary>
-    /// <inheritdoc cref="Ui"/>
+    /// <inheritdoc cref="Ui(string, string?, string?, ReadOnlySpan{string})"/>
     public EventModelingBuilder ReadModel(string step, string? data = null, string? name = null, params ReadOnlySpan<string> from) => Add("rmo", step, data, name, from);
 
+    /// <summary>The same with an array or without an origin, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="ReadModel(string, string?, string?, ReadOnlySpan{string})"/>
+    public EventModelingBuilder ReadModel(string step, string? data = null, string? name = null, string[]? from = null) => ReadModel(step, data, name, new ReadOnlySpan<string>(from));
+
     /// <summary>Adds an event: what has happened.</summary>
-    /// <inheritdoc cref="Ui"/>
+    /// <inheritdoc cref="Ui(string, string?, string?, ReadOnlySpan{string})"/>
     public EventModelingBuilder Event(string step, string? data = null, string? name = null, params ReadOnlySpan<string> from) => Add("evt", step, data, name, from);
+
+    /// <summary>The same with an array or without an origin, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Event(string, string?, string?, ReadOnlySpan{string})"/>
+    public EventModelingBuilder Event(string step, string? data = null, string? name = null, string[]? from = null) => Event(step, data, name, new ReadOnlySpan<string>(from));
 
     /// <summary>Begins another flow: no arrow comes to the next step from those before, unless it says so with <c>from</c>.</summary>
     public EventModelingBuilder NewFlow() {

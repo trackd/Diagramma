@@ -66,6 +66,14 @@ public sealed partial class ClassDiagramBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Types(ReadOnlySpan{Type})"/>
+    [RequiresUnreferencedCode("Trimming cannot see which members of these types to keep. Use Type<T>() for each type.")]
+    public ClassDiagramBuilder Types(params Type[] types) {
+        ArgumentNullException.ThrowIfNull(types);
+        return Types(new ReadOnlySpan<Type>(types));
+    }
+
     /// <summary>Adds a class for each C# type, as <see cref="Type{T}(Func{MemberInfo, bool}, bool)"/> does.</summary>
     /// <param name="types">The types, for example those of a namespace: <c>assembly.GetTypes().Where(type => type.Namespace == "Shop")</c>.</param>
     /// <param name="members">Which members to show, for example <c>member => member.Name != "Id"</c>; all without it. Lines to the types of the others are left out too.</param>
@@ -85,6 +93,14 @@ public sealed partial class ClassDiagramBuilder {
     /// <param name="types">The types to start at. A type may come once in a diagram, so give them all in one call.</param>
     [RequiresUnreferencedCode("Trimming cannot see which members of these types to keep. Use Type<T>() for each type.")]
     public ClassDiagramBuilder TypesFrom(params ReadOnlySpan<Type> types) => Types(TypeGraph.From(types));
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="TypesFrom(ReadOnlySpan{Type})"/>
+    [RequiresUnreferencedCode("Trimming cannot see which members of these types to keep. Use Type<T>() for each type.")]
+    public ClassDiagramBuilder TypesFrom(params Type[] types) {
+        ArgumentNullException.ThrowIfNull(types);
+        return TypesFrom(new ReadOnlySpan<Type>(types));
+    }
 
     /// <summary>One line to each type that fields and properties hold, however many of them do.</summary>
     private void Holds(string name, [DynamicallyAccessedMembers(Shown)] Type type, TypeMembers choice) {

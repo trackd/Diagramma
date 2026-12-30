@@ -39,6 +39,13 @@ public sealed class TimelineBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Period(MermaidLabel, ReadOnlySpan{string})"/>
+    public TimelineBuilder Period(MermaidLabel name, params string[] events) {
+        ArgumentNullException.ThrowIfNull(events);
+        return Period(name, new ReadOnlySpan<string>(events));
+    }
+
     /// <summary>Adds a period where markdown stands in an event.</summary>
     /// <param name="name">What it is called, such as a year. Another period may have the same name.</param>
     /// <param name="events">What happened in it, in order: texts or <see cref="MermaidLabel.Markdown"/>.</param>
@@ -51,6 +58,13 @@ public sealed class TimelineBuilder : MermaidBuilder {
             Event(output, text);
         output.Write('\n');
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Period(MermaidLabel, ReadOnlySpan{MermaidLabel})"/>
+    public TimelineBuilder Period(MermaidLabel name, params MermaidLabel[] events) {
+        ArgumentNullException.ThrowIfNull(events);
+        return Period(name, new ReadOnlySpan<MermaidLabel>(events));
     }
 
     /// <summary>Adds a period for each item, for example for each group of a <c>GroupBy</c>.</summary>

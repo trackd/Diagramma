@@ -178,6 +178,13 @@ public sealed class StateDiagramBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Path(ReadOnlySpan{string})"/>
+    public StateDiagramBuilder Path(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Path(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a transition for each item.</summary>
     /// <param name="items">The items, for example the rows of a transition table.</param>
     /// <param name="from">The name of the state an item's transition leaves.</param>
@@ -236,6 +243,13 @@ public sealed class StateDiagramBuilder : MermaidBuilder {
     public StateDiagramBuilder Style(MermaidStyle style, params ReadOnlySpan<string> names) {
         BuilderParts.Style(Source, style, names);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Style(MermaidStyle, ReadOnlySpan{string})"/>
+    public StateDiagramBuilder Style(MermaidStyle style, params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Style(style, new ReadOnlySpan<string>(names));
     }
 
     private protected override string Missing => "with State, Path, Choice, Fork, Join or Composite.";

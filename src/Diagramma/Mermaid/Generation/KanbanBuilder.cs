@@ -47,6 +47,13 @@ public sealed class KanbanBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Columns(ReadOnlySpan{string})"/>
+    public KanbanBuilder Columns(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Columns(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a column for each item, for example for each group of a <c>GroupBy</c>.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's column.</param>
@@ -126,6 +133,13 @@ public sealed class KanbanColumnBuilder : MermaidBuilder {
         foreach (string name in names)
             Card(name);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Cards(ReadOnlySpan{string})"/>
+    public KanbanColumnBuilder Cards(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Cards(new ReadOnlySpan<string>(names));
     }
 
     /// <summary>Adds a card for each item.</summary>

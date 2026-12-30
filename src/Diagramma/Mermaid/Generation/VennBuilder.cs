@@ -45,6 +45,13 @@ public sealed class VennBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Sets(ReadOnlySpan{string})"/>
+    public VennBuilder Sets(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Sets(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a set for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's set.</param>
@@ -105,6 +112,13 @@ public sealed class VennBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Union(ReadOnlySpan{string}, string?, Action{VennPartBuilder}?, double?, MermaidStyle)"/>
+    public VennBuilder Union(string[] sets, string? label = null, Action<VennPartBuilder>? content = null, double? size = null, MermaidStyle style = default) {
+        ArgumentNullException.ThrowIfNull(sets);
+        return Union(new ReadOnlySpan<string>(sets), label, content, size, style);
+    }
+
     /// <summary>Adds what some sets have in common without a text of its own for it, or goes on with it.</summary>
     /// <param name="sets">The names of two or more sets that were added before, in any order.</param>
     /// <param name="content">Adds texts in it.</param>
@@ -112,6 +126,13 @@ public sealed class VennBuilder : MermaidBuilder {
         ArgumentNullException.ThrowIfNull(content);
         content(InUnion(sets));
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Union(ReadOnlySpan{string}, Action{VennPartBuilder})"/>
+    public VennBuilder Union(string[] sets, Action<VennPartBuilder> content) {
+        ArgumentNullException.ThrowIfNull(sets);
+        return Union(new ReadOnlySpan<string>(sets), content);
     }
 
     /// <summary>The builder of what some sets have in common, which is added if it is not there.</summary>
@@ -152,6 +173,13 @@ public sealed class VennBuilder : MermaidBuilder {
         return Part(part);
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="InUnion(ReadOnlySpan{string}, string?, double?, MermaidStyle)"/>
+    public VennPartBuilder InUnion(string[] sets, string? label = null, double? size = null, MermaidStyle style = default) {
+        ArgumentNullException.ThrowIfNull(sets);
+        return InUnion(new ReadOnlySpan<string>(sets), label, size, style);
+    }
+
     private protected override void Start() {
         _unions.Clear();
         _sets = Texts = 0;
@@ -190,7 +218,7 @@ public sealed class VennBuilder : MermaidBuilder {
     private VennPartBuilder Part(int part) => BuilderParts.Open(ref _parts, this, part, static (diagram, part) => new VennPartBuilder(diagram, diagram.Source, part));
 }
 
-/// <summary>Adds texts in a part of a Venn diagram. <see cref="VennBuilder.InSet"/> and <see cref="VennBuilder.InUnion"/> return it.</summary>
+/// <summary>Adds texts in a part of a Venn diagram. <see cref="VennBuilder.InSet"/> and <see cref="VennBuilder.InUnion(ReadOnlySpan{string}, string?, double?, MermaidStyle)"/> return it.</summary>
 public sealed class VennPartBuilder : MermaidBuilder {
     private readonly VennBuilder _diagram;
 
@@ -225,6 +253,13 @@ public sealed class VennPartBuilder : MermaidBuilder {
         foreach (string text in texts)
             Text(text);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Texts(ReadOnlySpan{string})"/>
+    public VennPartBuilder Texts(params string[] texts) {
+        ArgumentNullException.ThrowIfNull(texts);
+        return Texts(new ReadOnlySpan<string>(texts));
     }
 
     /// <summary>Adds a text for each item.</summary>

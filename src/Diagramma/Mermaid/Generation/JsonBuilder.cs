@@ -26,6 +26,13 @@ public sealed class JsonBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Collapse(ReadOnlySpan{string})"/>
+    public JsonBuilder Collapse(params string[] paths) {
+        ArgumentNullException.ThrowIfNull(paths);
+        return Collapse(new ReadOnlySpan<string>(paths));
+    }
+
     /// <summary>Gives parts of the tree colours.</summary>
     /// <param name="style">The colours and lines.</param>
     /// <param name="paths">Where they stand, such as <c>database</c>, <c>regions[0]</c>, <c>jobs.build</c> or <c>["a key"]</c>.</param>
@@ -37,6 +44,13 @@ public sealed class JsonBuilder : MermaidBuilder {
             style.WriteTo(Source.Tail);
         }
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Style(MermaidStyle, ReadOnlySpan{string})"/>
+    public JsonBuilder Style(MermaidStyle style, params string[] paths) {
+        ArgumentNullException.ThrowIfNull(paths);
+        return Style(style, new ReadOnlySpan<string>(paths));
     }
 
     private void Path(string path, string before = "") {

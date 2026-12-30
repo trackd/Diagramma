@@ -12,6 +12,14 @@ public static class TypeGraph {
     [RequiresUnreferencedCode(Trimmed)]
     public static IEnumerable<Type> From(params ReadOnlySpan<Type> types) => Walk(types.ToArray(), null, default);
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="From(ReadOnlySpan{Type})"/>
+    [RequiresUnreferencedCode(Trimmed)]
+    public static IEnumerable<Type> From(params Type[] types) {
+        ArgumentNullException.ThrowIfNull(types);
+        return From(new ReadOnlySpan<Type>(types));
+    }
+
     /// <summary>
     /// These types and those that they lead to: the types of their properties and fields, also in arrays, lists, dictionaries and other generic
     /// types of .NET, their base classes and the interfaces that they name.

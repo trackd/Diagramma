@@ -39,6 +39,13 @@ public sealed class TreeViewBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Files(ReadOnlySpan{string})"/>
+    public TreeViewBuilder Files(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Files(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a folder or a file for each item, and what stands in the folders.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item.</param>

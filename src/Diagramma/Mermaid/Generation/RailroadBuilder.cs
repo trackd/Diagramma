@@ -56,6 +56,13 @@ public sealed class RailroadPartBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Terminals(ReadOnlySpan{string})"/>
+    public RailroadPartBuilder Terminals(params string[] texts) {
+        ArgumentNullException.ThrowIfNull(texts);
+        return Terminals(new ReadOnlySpan<string>(texts));
+    }
+
     /// <summary>Adds what a rule stands for, in a square box.</summary>
     /// <param name="name">The rule's name. It may be one that the diagram does not have.</param>
     public RailroadPartBuilder Rule(string name) => Leaf("nonterminal(", name);
@@ -66,6 +73,13 @@ public sealed class RailroadPartBuilder {
         foreach (string name in names)
             Rule(name);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Rules(ReadOnlySpan{string})"/>
+    public RailroadPartBuilder Rules(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Rules(new ReadOnlySpan<string>(names));
     }
 
     /// <summary>Adds a description in words, in a dashed box.</summary>

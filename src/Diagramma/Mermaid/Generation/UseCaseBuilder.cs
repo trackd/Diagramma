@@ -87,6 +87,13 @@ public sealed class UseCaseBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Actors(ReadOnlySpan{string})"/>
+    public UseCaseBuilder Actors(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Actors(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds an actor for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's actor, which must be its own.</param>
@@ -126,6 +133,13 @@ public sealed class UseCaseBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="UseCases(ReadOnlySpan{string})"/>
+    public UseCaseBuilder UseCases(params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return UseCases(new ReadOnlySpan<string>(names));
+    }
+
     /// <summary>Adds a use case for each item.</summary>
     /// <param name="items">The items.</param>
     /// <param name="name">The name of an item's use case, which must be its own.</param>
@@ -148,6 +162,13 @@ public sealed class UseCaseBuilder : MermaidBuilder {
             table.Add(key, value);
         table.Close();
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Table(string, ReadOnlySpan{ValueTuple{string, string}})"/>
+    public UseCaseBuilder Table(string name, params (string Key, string Value)[] rows) {
+        ArgumentNullException.ThrowIfNull(rows);
+        return Table(name, new ReadOnlySpan<(string Key, string Value)>(rows));
     }
 
     /// <summary>Adds a table with a row for each item.</summary>
@@ -329,6 +350,13 @@ public sealed class UseCaseBuilder : MermaidBuilder {
     public UseCaseBuilder Style(MermaidStyle style, params ReadOnlySpan<string> names) {
         BuilderParts.Style(Source, style, names);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Style(MermaidStyle, ReadOnlySpan{string})"/>
+    public UseCaseBuilder Style(MermaidStyle style, params string[] names) {
+        ArgumentNullException.ThrowIfNull(names);
+        return Style(style, new ReadOnlySpan<string>(names));
     }
 
     private protected override string Missing => "with Actor, UseCase, Table or Boundary.";

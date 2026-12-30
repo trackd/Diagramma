@@ -47,6 +47,13 @@ public sealed class IshikawaBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Causes(ReadOnlySpan{string})"/>
+    public IshikawaBuilder Causes(params string[] texts) {
+        ArgumentNullException.ThrowIfNull(texts);
+        return Causes(new ReadOnlySpan<string>(texts));
+    }
+
     /// <summary>Adds a cause for each item, and for the items below it if there are any.</summary>
     /// <param name="items">The items.</param>
     /// <param name="text">What an item's cause shows.</param>

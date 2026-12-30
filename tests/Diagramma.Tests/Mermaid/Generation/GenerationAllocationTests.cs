@@ -1,6 +1,7 @@
 using Diagramma.Mermaid.Diagrams.Requirement;
 using System.Buffers;
 using System.Globalization;
+using System.Reflection;
 using Diagramma.Mermaid.Diagrams.Cynefin;
 using Diagramma.Mermaid.Diagrams.Radar;
 using Diagramma.Mermaid.Diagrams.Wardley;
@@ -20,6 +21,43 @@ public sealed class GenerationAllocationTests {
         FlowchartBuilder flow = MermaidDiagram.Flowchart();
         Assert.Equal(0, Allocations.Measure(() => flow.Style(default, "a", "b")));
         Assert.Equal(0, Allocations.Measure(() => flow.Nodes()));
+    }
+
+    [Fact]
+    public void AListWrittenOut_NeedsNoArray() {
+        FlowchartBuilder flow = MermaidDiagram.Flowchart().Nodes("a", "b");
+        GitGraphBuilder git = MermaidDiagram.GitGraph();
+        VennBuilder venn = MermaidDiagram.Venn().Sets("A", "B");
+        TimelineBuilder timeline = MermaidDiagram.Timeline();
+        EventModelingBuilder events = MermaidDiagram.EventModeling();
+        Assert.Equal(0, Allocations.Measure(() => { flow.Clear(); flow.Path("a", "b").Path(["b", "a"]); }, warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => { git.Clear(); git.Commit("one", ["v1", "v2"]); }, warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => { venn.Clear(); venn.Sets("A", "B").Union(["A", "B"], "both"); }, warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => { timeline.Clear(); timeline.Period("2020").Period("2021", "a", "b"); }, warmup: 256));
+        Assert.Equal(0, Allocations.Measure(() => { events.Clear(); events.Ui("Cart").Command("Add", from: ["Cart"]).Event("Added", null, null, "Add"); }, warmup: 256));
+    }
+
+    /// <summary>PowerShell cannot call a method that takes a span, so each has a twin that takes an array.</summary>
+    [Fact]
+    public void EveryCallThatTakesAList_AlsoTakesAnArray() {
+        const BindingFlags Public = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        int found = 0;
+        List<string> missing = [];
+        foreach (Type type in typeof(MermaidBuilder).Assembly.GetExportedTypes().Where(static type => type.Namespace == typeof(MermaidBuilder).Namespace)) {
+            foreach (MethodInfo method in type.GetMethods(Public)) {
+                Type[] parameters = [.. method.GetParameters().Select(static parameter => parameter.ParameterType)];
+                if ((type.Name.EndsWith("Builder", StringComparison.Ordinal) || type == typeof(TypeGraph)) && parameters.Any(IsList)) {
+                    found++;
+                    Type[] twin = [.. parameters.Select(static parameter => IsList(parameter) ? parameter.GetGenericArguments()[0].MakeArrayType() : parameter)];
+                    if (type.GetMethod(method.Name, Public, twin) is not { } other || other.ReturnType != method.ReturnType)
+                        missing.Add(type.Name + "." + method);
+                }
+            }
+        }
+        Assert.Empty(missing);
+        Assert.InRange(found, 60, int.MaxValue);
+
+        static bool IsList(Type type) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ReadOnlySpan<>) && type != typeof(ReadOnlySpan<char>);
     }
 
     [Fact]

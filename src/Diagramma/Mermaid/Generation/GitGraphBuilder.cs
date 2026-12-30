@@ -100,12 +100,26 @@ public sealed class GitGraphBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Commit(string?, ReadOnlySpan{string}, GitCommitType, string?)"/>
+    public GitGraphBuilder Commit(string? id, string[] tags, GitCommitType kind = GitCommitType.Normal, string? message = null) {
+        ArgumentNullException.ThrowIfNull(tags);
+        return Commit(id, new ReadOnlySpan<string>(tags), kind, message);
+    }
+
     /// <summary>Adds a commit for each id to this branch.</summary>
     /// <param name="ids">What the commits show.</param>
     public GitGraphBuilder Commits(params ReadOnlySpan<string> ids) {
         foreach (string id in ids)
             Commit(id);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Commits(ReadOnlySpan{string})"/>
+    public GitGraphBuilder Commits(params string[] ids) {
+        ArgumentNullException.ThrowIfNull(ids);
+        return Commits(new ReadOnlySpan<string>(ids));
     }
 
     /// <summary>Adds a commit for each item to this branch, the first item first.</summary>
@@ -210,6 +224,13 @@ public sealed class GitGraphBuilder : MermaidBuilder {
         return this;
     }
 
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="Merge(string, string?, ReadOnlySpan{string}, GitCommitType?)"/>
+    public GitGraphBuilder Merge(string branch, string? id, string[] tags, GitCommitType? kind = null) {
+        ArgumentNullException.ThrowIfNull(tags);
+        return Merge(branch, id, new ReadOnlySpan<string>(tags), kind);
+    }
+
     /// <summary>Copies a commit of another branch to this one.</summary>
     /// <param name="id">The id of that commit.</param>
     /// <param name="tag">A tag for the copy; when left out, it says which commit was picked. Empty for none.</param>
@@ -249,6 +270,13 @@ public sealed class GitGraphBuilder : MermaidBuilder {
         output.Write('\n');
         Add(null, commit, isMerge: false);
         return this;
+    }
+
+    /// <summary>The same from an array, for languages without spans, such as PowerShell.</summary>
+    /// <inheritdoc cref="CherryPick(string, ReadOnlySpan{string}, string?)"/>
+    public GitGraphBuilder CherryPick(string id, string[] tags, string? parent = null) {
+        ArgumentNullException.ThrowIfNull(tags);
+        return CherryPick(id, new ReadOnlySpan<string>(tags), parent);
     }
 
     private protected override void Start() {
