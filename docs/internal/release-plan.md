@@ -150,8 +150,8 @@ Asked for by the owner on 2026-12-30, to start when the public calls are final (
 - [x] A gallery: every diagram type and chart with its picture, light and dark, its Mermaid text and its C# (`gallery.md` and four pages; `tools/readme/DrawGuide.cs` draws them).
 - [ ] When the editor is online: links into it from the gallery, `https://x64.se/diagramma/editor/#d=<source, deflate-raw, base64url>`.
 - [x] Options shown, not only listed: themes, layouts, line curves, limits and formats side by side.
-- [ ] Guides and help: first steps for C#, PowerShell, ASP.NET Core, Blazor, Markdown, EF Core, VS Code and the command line; common mistakes.
-- [ ] Rewind recordings of the terminal: pictures as sixel, text drawings, the PowerShell module, `diagramma compare`. The site has the way
+- [x] Guides and help: first steps for C#, PowerShell, ASP.NET Core, Blazor, Markdown, EF Core, VS Code and the command line; common mistakes.
+- [ ] Rewind recordings of the terminal (the scripts are ready in `docs/internal/recordings`; recorded at release, from the published module): pictures as sixel, text drawings, the PowerShell module, `diagramma compare`. The site has the way
       for it already (`input/<module>/examples`, `docs/add-module.md` in trackd/web), which records a published module.
 - [ ] Nothing goes to trackd/web before the owner says so.
 
