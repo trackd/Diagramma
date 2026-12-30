@@ -33,7 +33,7 @@ string svg = MermaidDiagram.Flowchart()
 ```
 
 - **Every type of Mermaid 13**, with the same meaning as mermaid.js: the same elements, text, order and links, though not the same pixels.
-- **Fast:** a flowchart of 200 boxes takes about 1 ms.
+- **Fast:** a flowchart of 200 boxes takes under 1 ms.
 - **For .NET 10 and newer**, trimming and Native AOT included.
 - **Safe with other people's sources:** nothing is ever fetched or run, sizes are limited, and `SecurityProfile` narrows it further.
 - **An editor too:** [an extension for VS Code](https://github.com/trackd/diagramma/blob/main/docs/guide/vscode.md) and [`<diagramma-editor>` for your own page](https://github.com/trackd/diagramma/blob/main/docs/guide/editor.md), where diagrams are changed with the mouse and turned into C#.
@@ -95,20 +95,21 @@ front matter so mermaid.js shows the same look. See
 
 ## Compared with the others
 
-The .NET libraries that draw Mermaid, each in its newest version on 2026-12-29:
+The .NET libraries that draw Mermaid, each in its newest version on 2026-12-30:
 
 | | Diagramma | ChartForgeX | Meziantou | Mermaider | CanvasNet |
 |---|---|---|---|---|---|
-| Draws, of 231 valid sources | **229** | 166 | 155 | 138 | 82 |
-| Flowchart of 200 boxes, SVG | **1.0 ms** | 58.0 ms | 2.0 ms | 8.6 ms | not measured |
+| Draws, of 231 valid sources | **230** | 166 | 155 | 138 | 82 |
+| Flowchart of 200 boxes, SVG | **0.7 ms** | 47.5 ms | 2.0 ms | 8.5 ms | not measured |
 
-152 of the 231 sources are our own test files, which favours us. On 48 examples by others, ChartForgeX draws 47 and Diagramma 46: it
-refuses the two that Mermaid 13 refuses.
+152 of the 231 sources are our own test files, which favours us. On 48 examples by others, Diagramma
+and ChartForgeX both draw 47.
 
 Where another choice may suit you better:
 
-- **In a web page that can run JavaScript**, use Mermaid itself. It is a quarter of the size of Diagramma as WebAssembly, and faster on most flowcharts.
-- **For the smallest Native AOT program**, Meziantou's library is about half the size, and as fast on small diagrams.
+- **In a web page that can run JavaScript**, use Mermaid itself. It is under a third of the size of Diagramma as WebAssembly, and faster when it draws the same text again.
+- **For the smallest Native AOT program**, Meziantou's library is a little over half the size, and nearly as fast on small diagrams.
+- **For a short-lived program without Native AOT**, Meziantou's library and Mermaider have their first drawing sooner on most diagrams.
 - **Math labels and the hand-drawn look** are not there yet.
 
 [All results](https://github.com/trackd/diagramma/tree/main/docs/internal/benchmarks), with what was measured and how to repeat it.

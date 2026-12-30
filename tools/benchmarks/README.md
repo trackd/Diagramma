@@ -5,7 +5,7 @@ and hold what Mermaid 13's does), **speed** and **memory**. Every row starts fro
 that engine's default SVG. CanvasNet.Mermaid itself only rasterises (`canvasnet`); its SVG comes from the public Viewer
 package beside it (`canvasnet-svg`). Nothing here is part of the solution, the library or its tests. `src/Diagramma` keeps no external
 dependencies, and the competitors are referenced only from these projects. The dated results are in
-`docs/internal/benchmarks/benchmarks-2026-12-29-2.md`.
+`docs/internal/benchmarks/benchmarks-2026-12-30.md`.
 
 | Path | What |
 |---|---|

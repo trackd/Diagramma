@@ -136,7 +136,7 @@ layout. A narrow host that shrinks text is the host's decision.
 - [ ] Docs: a benchmark summary for the guide if one is wanted. Nothing goes to trackd/web before the owner's word, for that
       repository is public and this one is not. (h 4183)
 - [x] Run the comparisons with one command that gives one summary: `npm run check` in `tools/mermaid-comparison`. CI later. (h 387)
-- [ ] Re-run the benchmark after each round of work and refresh `docs/internal/benchmarks/`. Last: 2026-12-29, at `aab1324aa`. (h 4084)
+- [ ] Re-run the benchmark after each round of work and refresh `docs/internal/benchmarks/`. Last: 2026-12-30, at `f896ee344`. (h 4084)
 
 ## Documentation
 
