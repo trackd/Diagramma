@@ -157,6 +157,8 @@ export function faults(drawing, near = false) {
       const deep = Math.abs(text.uy) * (x1 - x0) + Math.abs(text.ux) * (y1 - y0);
       // An area without a border and far higher than the text is a band behind the drawing.
       if (!(item.strokeAlpha > 0.05) && deep > 6 * text.size) continue;
+      // Nor is a see-through one with a long curved outline, a sankey's band: a label beside its bar starts on one.
+      if (!(item.strokeAlpha > 0.05) && item.fillAlpha < 0.6 && item.lines[0].points.length > 100) continue;
       // A smaller shape under a later one is not its box: a number's disc covers the activation bar it stands on.
       if (size < least && deep >= text.up + text.down && !hidden(drawing, i, text.index, cx, cy)) { own = item; least = size; }
     }

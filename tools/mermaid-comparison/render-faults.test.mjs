@@ -41,6 +41,10 @@ test('text over a line, but not over one hidden by its background or its underli
 
 test('text wider than its box, covered, small or faint', () => {
   assert.deepEqual(kinds(shape([25, 10, 55, 10, 55, 40, 25, 40], { fill: [240, 240, 240], fillAlpha: 1 }), text()), ['wide']);
+  // A see-through band with a curved outline and no border is no box.
+  const band = [...Array(33).keys()].map(i => [25 + i, 10]).concat([...Array(33).keys()].map(i => [57 - i, 40])).flat();
+  assert.deepEqual(kinds(shape(band, { fill: [240, 240, 240], fillAlpha: 0.4 }), text()), []);
+  assert.deepEqual(kinds(shape(band, { fill: [240, 240, 240], fillAlpha: 1 }), text()), ['wide']);
   // A disc over a narrower bar is the box, not the bar it covers.
   assert.deepEqual(kinds(shape([35, 0, 45, 0, 45, 59, 35, 59], { ...white, strokeAlpha: 0 }), shape([10, 10, 70, 10, 70, 50, 10, 50], white), text()), []);
   assert.deepEqual(kinds(text(), shape([0, 0, 99, 0, 99, 59, 0, 59], white)), ['covered']);

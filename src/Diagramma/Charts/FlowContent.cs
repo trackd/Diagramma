@@ -440,6 +440,8 @@ internal sealed class FlowContent : ChartContent {
         }
         // On a light page crossing ribbons darken each other, as Mermaid's do; on a dark one that would hide them.
         bool multiply = chart.Options.Theme is not { DarkPage: true };
+        // Fainter there: several bands over each other would be too bright for the light labels.
+        byte alpha = multiply ? (byte)128 : (byte)102;
         for (int f = 0; f < Flows.Count; f++) {
             ChartFlow flow = Flows[f];
             float size = (float)(flow.Value / maximum * scale), left = margin + columns[ranks[flow.From]] + bar, right = margin + columns[ranks[flow.To]];
@@ -459,13 +461,13 @@ internal sealed class FlowContent : ChartContent {
                     point.Y = top + height;
             }
             if (Look is { LinkColor: SankeyLinkColor.Gradient })
-                chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), new(Color(flow.From), 128), new(Color(flow.To), 128)), multiply);
+                chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), new(Color(flow.From), alpha), new(Color(flow.To), alpha)), multiply);
             else if (HasLook)
                 chart.Scene.FillPolygon(points, new RgbaColor(Look?.LinkColor switch {
                     SankeyLinkColor.Source => Color(flow.From),
                     SankeyLinkColor.Target => Color(flow.To),
                     _ => Look?.FixedLinkColor ?? 0,
-                }, 128), multiply);
+                }, alpha), multiply);
             else
                 chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), Tint(flow.From), Tint(flow.To)), multiply);
             canvas.Add(points, f, flow.Value);
