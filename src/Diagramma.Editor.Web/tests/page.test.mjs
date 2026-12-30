@@ -210,7 +210,7 @@ it('C# with colours', async () => {
     await at.close();
 });
 
-it('theme, look and direction are written into the source, and undone', async () => {
+it('theme and direction are written into the source, and undone', async () => {
     const at = await site.open({ source: flow }), { page } = at;
     await page.selectOption('#direction', 'TB');
     await page.waitForFunction(() => /flowchart T[BD]/.test(inside.getElementById('source').value));

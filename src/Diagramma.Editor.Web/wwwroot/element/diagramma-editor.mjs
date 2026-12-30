@@ -13,14 +13,11 @@ import { fillIcons } from './icons.mjs';
 import { markup } from './markup.mjs';
 import { isLiveLink } from './live.mjs';
 import { isSvg, Opener } from './open.mjs';
+import { fillChoices, SettingsDialog } from './settings.mjs';
 import { DrawingView, readSvg } from './view.mjs';
 
 export { Engine };
 
-const themes = [['', 'Default'], ['redux', 'Redux'], ['redux-dark', 'Redux dark'], ['redux-color', 'Redux colour'], ['redux-dark-color', 'Redux dark colour'], ['neo', 'Neo'], ['neo-dark', 'Neo dark'],
-    ['classic', 'Classic'], ['classic-dark', 'Classic dark'], ['default', 'Lavender'], ['dark', 'Dark'], ['forest', 'Forest'], ['neutral', 'Neutral'], ['base', 'Base']];
-const looks = [['', 'Default'], ['classic', 'Classic'], ['neo', 'Neo']];
-const layouts = [['', 'Default'], ['dagre', 'Dagre'], ['elk', 'ELK'], ['tidy-tree', 'Tidy tree'], ['grid', 'Grid'], ['cose-bilkent', 'Cose']];
 const directions = [['TB', 'Down'], ['BT', 'Up'], ['LR', 'Right'], ['RL', 'Left']];
 const allPanels = ['code', 'csharp', 'designer', 'templates', 'open', 'export'];
 const codeViews = ['mermaid', 'csharp', 'both'];
@@ -52,11 +49,11 @@ function placeOf(text, offset) {
 export class DiagrammaEditor extends HTMLElement {
     static observedAttributes = ['value', 'panels', 'readonly', 'no-undo', 'base', 'code-width', 'code-view'];
 
-    #shell; #$; #code; #newId; #view; #designer; #gallery; #exporting; #opener; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
+    #shell; #$; #code; #newId; #view; #designer; #gallery; #exporting; #settings; #opener; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
     // Of this editor alone: a page may share one engine between several.
-    #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp'), fixes: Symbol('fixes'), complete: Symbol('complete') };
+    #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp'), fixes: Symbol('fixes'), settings: Symbol('settings'), complete: Symbol('complete') };
     #engine = null; #own = null; #link = null; #live = false; #globals = null;
-    #value = ''; #outside = false; #drawn = null; #answer = null; #model = null; #typeNames = new Map(); #wanted = null;
+    #value = ''; #outside = false; #drawn = null; #answer = null; #model = null; #choices = new Map(); #choicesOf = null; #typeNames = new Map(); #wanted = null;
     #drawTimer = 0; #turn = 0; #busy = false; #drawing = Promise.resolve(); #linking = false; #editing = Promise.resolve(); #found = []; #foundAt = 0;
 
     constructor() {
@@ -83,6 +80,7 @@ export class DiagrammaEditor extends HTMLElement {
         this.#exporting = new ExportDialog(this.#shell, () => ({
             source: this.value, name: this.name, broken: !this.#current, engine: this.engine, toLink: this.#link,
         }));
+        this.#settings = new SettingsDialog(this.#shell, change => this.#applyEdit(change));
         this.#csharp = new CSharpPane(this.#shell, () => this.#writeCSharp(), () => this.name);
         closeButtons(this.#$('keys'));
         this.#listen(root);
@@ -407,6 +405,7 @@ export class DiagrammaEditor extends HTMLElement {
             this.#showFirst();
             this.#showStyle(model);
             this.#showWanted();
+            await this.#readSettings(source, model.type);
         } else if (isEmpty) {
             // Mermaid takes an empty class diagram for a mistake. Somebody who builds one with the mouse has to begin somewhere.
             this.#view.clear();
@@ -414,8 +413,10 @@ export class DiagrammaEditor extends HTMLElement {
             this.#model = model;
             this.#designer.update(model, [], source);
             this.#showFirst();
+            await this.#readSettings(source, model.type);
         } else {
             this.#designer.pause();
+            if (this.#settings.isOpen) await this.#readSettings(source, answer.type);
             if (!this.#view.svg) this.#showEmpty(`The code has a mistake. ${this.#has('code') ? 'The list under the code shows where.' : answer.diagnostics.find(d => d.severity === 'error')?.message ?? ''}`);
         }
         this.#showStatus(answer);
@@ -634,24 +635,39 @@ export class DiagrammaEditor extends HTMLElement {
         });
     }
 
-    // ---- Theme, look, layout, direction ----
+    // ---- Theme, layout, direction, and the list of all settings ----
+
+    // Both the bar and the list offer what C# says the type has: asked once for a type, and after each change while the list is open.
+    async #readSettings(source, type, force = this.#settings.isOpen) {
+        if (!this.#designs || !force && type === this.#choicesOf) return;
+        let settings;
+        try { settings = await this.engine.settings(source, { urgency: Urgent, key: this.#keys.settings }); } catch { return; }
+        if (this.value !== source) return;
+        if (settings.length) {
+            this.#choicesOf = type;
+            this.#choices = new Map(settings.map(setting => [setting.key, setting]));
+            this.#showStyle(this.#model);
+        }
+        this.#settings.show(settings, this.#typeNames.get(type) ?? type);
+    }
+
+    async #openSettings() {
+        this.#closeStyle();
+        this.#showTab('drawing');
+        this.#settings.open();
+        await this.#readSettings(this.value, this.#answer?.type ?? '', true);
+    }
 
     // The C# side writes these; reading one plain key is enough to show it.
     #showStyle(model) {
         for (const select of this.shadowRoot.querySelectorAll('[data-config]')) {
-            const value = model?.[select.dataset.config] ?? configured(this.value, select.dataset.config);
-            select.querySelector('[data-own]')?.remove();
-            if (![...select.options].some(option => option.value === value)) {
-                const option = new Option(value, value);
-                option.dataset.own = '';
-                select.append(option);
-            }
-            select.value = value;
+            const key = select.dataset.config, setting = this.#choices.get(key);
+            fillChoices(select, setting, model?.[key] ?? configured(this.value, key));
+            select.disabled = !setting;
         }
         const direction = this.#$('direction'), turns = model?.editable && ['flowchart', 'class', 'state', 'er', 'swimlane'].includes(model.type);
         direction.disabled = !turns;
         direction.value = turns ? { TD: 'TB', '': 'TB' }[model.direction] ?? model.direction : 'TB';
-        this.#$('layout').disabled = !['flowchart', 'class', 'state', 'er', 'mindmap', 'requirement', 'agentflow', 'swimlane', 'usecase'].includes(model?.type);
     }
 
     async #restyle(change) {
@@ -678,7 +694,11 @@ export class DiagrammaEditor extends HTMLElement {
         const $ = this.#$, code = this.#code, designer = this.#designer, view = this.#view;
         const on = (id, name, does) => $(id).addEventListener(name, does);
 
-        for (const [id, all] of [['theme', themes], ['look', looks], ['layout', layouts], ['direction', directions]]) $(id).replaceChildren(...all.map(([value, name]) => new Option(name, value)));
+        $('direction').replaceChildren(...directions.map(([value, name]) => new Option(name, value)));
+        this.#showStyle(null);
+        on('settings-open', 'click', () => { void this.#openSettings(); });
+        // The button is in a group that a narrow editor shows only when asked.
+        on('settings', 'close', () => { if (!this.#shell.focused?.offsetParent) (($('settings-open').offsetParent ? $('settings-open') : $('style-open')).focus()); });
         for (const select of root.querySelectorAll('[data-config]')) select.addEventListener('change', () => this.#restyle({ op: 'config', key: select.dataset.config, value: select.value || null }));
         on('direction', 'change', () => this.#restyle({ op: 'direction', direction: $('direction').value }));
         on('style-open', 'click', () => { if ($('style').classList.contains('is-open')) this.#closeStyle(); else this.#openStyle(); });

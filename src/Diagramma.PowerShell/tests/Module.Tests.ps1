@@ -79,6 +79,8 @@ Describe 'The library' {
             'Editor.DiagramEditor.Complete'   = 'suggestions at a cursor, for a program with a text editor'
             'Editor.DiagramEditor.FindId'     = 'the id at a cursor, for a program with a text editor'
             'Editor.DiagramEdit.RenameId'     = 'takes a place in the text, which a text editor knows'
+            'Editor.DiagramEditor.GetSettings' = 'the list for a settings window; -Config changes one by its name'
+            'Editor.DiagramEdit.ChangeSetting' = 'a field of a settings window; -Config changes one by its name'
             'Mermaid.MermaidNames'            = 'the words that Mermaid knows, for the suggestions of a text editor'
         }
         $reader = [System.Reflection.PortableExecutable.PEReader]::new([System.IO.File]::OpenRead([Diagramma.PowerShell.Diagram].Assembly.Location))

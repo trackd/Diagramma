@@ -124,4 +124,18 @@ public sealed class MermaidNamesTests {
         }
         Assert.Equal("", string.Join(' ', wrong));
     }
+
+    /// <summary>No layout is offered that a drawing would only warn of, and the default is the type's own.</summary>
+    [Theory]
+    [InlineData(DiagramType.Flowchart, "layered", "layered tidy-tree grid compass swimlane dagre")]
+    [InlineData(DiagramType.Mindmap, "tree", "layered tidy-tree grid compass swimlane tree dagre")]
+    [InlineData(DiagramType.Architecture, "compass", "layered tidy-tree grid compass swimlane dagre")]
+    [InlineData(DiagramType.EventModeling, null, "swimlane")]
+    [InlineData(DiagramType.Pie, null, "")]
+    public void GetSettings_HasTheLayoutsOfTheType(DiagramType type, string? usual, string layouts) {
+        IReadOnlyList<MermaidSetting> settings = MermaidNames.GetSettings(type);
+        MermaidSetting? layout = settings.FirstOrDefault(static setting => setting.Key == "layout");
+        Assert.Equal((usual, layouts), (layout?.Default, string.Join(' ', layout?.Values ?? [])));
+        Assert.DoesNotContain(settings, static setting => setting.Key == "look");
+    }
 }

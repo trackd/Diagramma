@@ -32,6 +32,19 @@ is used, and in no label or message. A name that would make another diagram of i
 In C#, `DiagramEditor.Complete(source, position)` gives the suggestions, `FindId(source, position)` an id with all its uses, and
 `Apply(source, DiagramEdit.RenameId(position, id))` renames it.
 
+## Theme, layout and other settings
+
+Theme, layout and direction are in the bar above the diagram; in a narrow editor they are under **Style**. They offer what the type at hand can have.
+
+**Settings** beside them lists every setting that changes a diagram of this type: write in the search field to find one, such as `spacing`, and change
+it. The drawing beside the list shows the change at once. The arrow behind a setting gives it its default again, and
+**Only those that are set** shows what the diagram sets itself. A value that a setting can't have is refused, with what it takes.
+
+The settings stand in the diagram's own text, in the front matter, so they go wherever the diagram goes. Undo takes a change back. A setting that
+Mermaid 13 removed, such as `look`, or a layout that Diagramma does not have, such as `elk`, stays in your text until you change it, with a message.
+
+In C#, `DiagramEditor.GetSettings(source)` gives the settings with their values, and `Apply(source, DiagramEdit.ChangeSetting(key, value))` changes one.
+
 ## Change a diagram in the drawing
 
 Click a part to select it. Its text and what you can do with it are in the panel beside the drawing, and in the small toolbar at the part.

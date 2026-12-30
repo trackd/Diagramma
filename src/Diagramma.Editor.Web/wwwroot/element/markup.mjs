@@ -6,12 +6,12 @@ export const markup = `
       <button id="templates" class="quiet" title="Templates"><svg data-icon="grid"></svg><span class="word">Templates</span></button>
       <button id="open" class="quiet" title="Open a file (.mmd, .mermaid, .txt, .md) or a picture with its Mermaid text (.svg, .png), or drop it on the editor. A Mermaid Live link opens when it is pasted."><svg data-icon="folder"></svg><span class="word">Open</span></button>
       <span class="space"></span>
-      <button id="style-open" class="quiet" aria-expanded="false" aria-controls="style" title="Theme, look, layout"><svg data-icon="palette"></svg><span class="word">Style</span></button>
+      <button id="style-open" class="quiet" aria-expanded="false" aria-controls="style" title="Theme, layout, direction and all settings"><svg data-icon="palette"></svg><span class="word">Style</span></button>
       <div id="style" class="style" role="group" aria-label="Style of the diagram">
         <label>Theme <select id="theme" data-config="theme"></select></label>
-        <label>Look <select id="look" data-config="look"></select></label>
         <label>Layout <select id="layout" data-config="layout"></select></label>
         <label>Direction <select id="direction"></select></label>
+        <button type="button" id="settings-open" class="quiet" title="All settings of this diagram, to search and change"><svg data-icon="sliders"></svg>Settings</button>
       </div>
       <button id="share" class="quiet" title="Copy a link that holds the diagram" hidden><svg data-icon="link"></svg><span class="word">Share</span></button>
       <button id="export" class="main" title="Export"><svg data-icon="download"></svg><span class="word">Export</span></button>
@@ -129,6 +129,16 @@ export const markup = `
       <div id="export-kinds" class="export-kinds" role="tablist" aria-label="Format" aria-orientation="vertical"></div>
       <div id="export-panel" class="export-panel" role="tabpanel"></div>
     </div>
+  </dialog>
+
+  <dialog id="settings" class="settings" aria-labelledby="settings-title">
+    <div class="dialog-head">
+      <h2 id="settings-title">Settings</h2>
+      <input id="settings-search" type="search" placeholder="Search" aria-label="Search settings" autocomplete="off">
+      <button class="quiet only-icon" data-close aria-label="Close"><svg data-icon="close"></svg></button>
+    </div>
+    <label class="settings-only"><input type="checkbox" id="settings-changed"><span>Only those that are set</span><output id="settings-count" class="faint"></output></label>
+    <div id="settings-list" class="settings-list"></div>
   </dialog>
 
   <dialog id="keys" class="keys" aria-labelledby="keys-title">

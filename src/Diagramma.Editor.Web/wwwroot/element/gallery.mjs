@@ -109,7 +109,7 @@ export class Gallery {
     #key(event) {
         const steps = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 'row', ArrowUp: '-row' }, step = steps[event.key];
         if (!step) return;
-        const cards = [...$('gallery-list').querySelectorAll('.card')], here = cards.indexOf(this.#shell.focused);
+        const cards = [...this.#$('gallery-list').querySelectorAll('.card')], here = cards.indexOf(this.#shell.focused);
         if (here < 0) return;
         event.preventDefault();
         const row = Math.max(1, cards.filter(card => card.offsetTop === cards[0].offsetTop && card.getBoundingClientRect().top === cards[0].getBoundingClientRect().top).length);

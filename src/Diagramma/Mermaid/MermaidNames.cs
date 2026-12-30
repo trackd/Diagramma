@@ -72,6 +72,7 @@ public static class MermaidNames {
                 settings.Add(new(path, MermaidSettingType.List, [], double.NegativeInfinity, double.PositiveInfinity, null));
             else if (entry.Kind == ConfigKeyKind.Leaf && ConfigKeySchema.Rule(entry) is { IsRead: true } rule && (all || IsUsed(type, path))) {
                 string[] values = rule.Choices.Length > 0 ? rule.Choices : entry.Key switch {
+                    "layout" when type == DiagramType.EventModeling => ["swimlane"],
                     "layout" => type is null or DiagramType.Mindmap ? LayoutEngines.Names : Array.FindAll(LayoutEngines.Names, static name => name != "tree"),
                     "curve" => ThemeReader.CurveNames,
                     "horizontalAlign" => ["left", "center", "right"],
@@ -79,9 +80,17 @@ public static class MermaidNames {
                     "orientation" => LayoutEngines.TidyTreeOrientations,
                     _ => [],
                 };
-                settings.Add(new(path, rule.Type == MermaidSettingType.Any && values.Length > 0 ? MermaidSettingType.Choice : rule.Type, values, rule.Min, rule.Max, entry.Default));
+                settings.Add(new(path, rule.Type == MermaidSettingType.Any && values.Length > 0 ? MermaidSettingType.Choice : rule.Type, values, rule.Min, rule.Max, Usual(entry, path)));
             }
         }
+
+        // A section's own theme and layout are first those of the whole diagram.
+        string? Usual(in ConfigKeySchema.Entry entry, string path) => entry.Key is not ("theme" or "layout") ? entry.Default : path.Contains('.') ? null : entry.Key == "theme" ? entry.Default : type switch {
+            DiagramType.Mindmap => "tree",
+            DiagramType.Architecture => "compass",
+            DiagramType.EventModeling => null,
+            _ => entry.Default,
+        };
     }
 
     /// <summary>Whether a type reads a section of the settings: its own, and those of the text drawing and the layouts for all.</summary>

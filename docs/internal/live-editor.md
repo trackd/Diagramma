@@ -64,6 +64,7 @@ Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in Ja
 | `fixes(source)` | `{fixes: [{code, start, length, title, changes: [{start, length, text}]}]}`: the corrections for the mistakes of `render`; several with the same `code` and `start` are a choice |
 | `complete(source, position)` | `{start, length, choice, items: [{kind, text, name?, insert?}]}`: what may be written there in place of the word before the caret, the likeliest first. `choice`: one of a few has to stand there, so the list helps before a letter is typed |
 | `findId(source, position)` | `{id, start, length, uses: [{start, length}]}`, or `{}` where there is no id |
+| `settings(source)` | `{settings: [{key, type, values?, minimum?, maximum?, usual?, value?}]}`: the settings that change a diagram of this type. `type` is `choice`, `boolean`, `number` or `text`; `usual` the default, `value` what the source says. None for a source without a type |
 | `csharp(source)` | `{code, notes}`: the program, and what the builders have no call for |
 
 The edit `{op: 'settings', settings: {…}}` takes over the settings of a Mermaid Live link; its answer has `leftOut`, the names of those that were not.
@@ -85,6 +86,7 @@ An edit is `{op, …}`, with these fields:
 | `delete` | `id`; a group's own boxes stay, but the starts and ends of a state go with it |
 | `direction` | `direction`: TB, LR, RL or BT |
 | `config` | `key` (dots for nested ones), `value` (null or empty takes it out) |
+| `setting` | as `config`, but only a key and a value that `settings` has |
 
 `model`, `edit` and `csharp` refuse a source longer than the 50,000 characters that are drawn. No call throws, whatever it gets.
 
@@ -105,6 +107,10 @@ parsers (`IDiagramParser.Values`, `Properties`) stand by hand; `MermaidNamesTest
 In the page, `element/suggest.mjs` shows the list and `element/new-id.mjs` the field of F2. The focus stays in the code (`aria-activedescendant`), and `complete` is asked with the least
 urgency, so a drawing goes first. VS Code asks by itself after a letter and `: - . > "`, never after a blank or a brace: Enter there means a new line, and VS Code would take the first
 suggestion.
+
+`element/settings.mjs` is the list of the settings. The bar's theme and layout take their choices from the same call, which the page makes once for each type and after every change
+while the list is open. `MermaidNames.GetSettings` has only what a drawing of ours uses: `MermaidSettingsTests` draws with every setting of every type. The names of the
+themes in the page (`themeNames`) are the page's own; every other value has Mermaid's word.
 
 Labels in a model are as they are read, with line breaks for `<br>`; those in an edit are taken literally, and a line break becomes a `<br/>`.
 Mermaid writes every start and end of a state diagram as `[*]`; in `model`, in the parts of `render` and in edits each has its own id: `[*]start`

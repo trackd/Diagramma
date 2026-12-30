@@ -30,6 +30,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - Suggestions while typing in the editor and in VS Code: keywords, arrows, shapes, icons, settings with their values, and the ids of the diagram.
   `F2` renames an id wherever it is used. For your own editor: `DiagramEditor.Complete`, `FindId` and `DiagramEdit.RenameId`, and `MermaidNames` with the
   words and settings that Mermaid knows. [Suggestions while you type](docs/guide/editor.md#suggestions-while-you-type)
+- The settings of a diagram as a list in the editor: every one that changes a diagram of its type, to search, change and check. In C# `DiagramEditor.GetSettings`
+  and `DiagramEdit.ChangeSetting`. [Theme, layout and other settings](docs/guide/editor.md#theme-layout-and-other-settings)
 - Limits on every input, and `SecurityProfile` for diagrams from strangers. `With` changes one from a hashtable, for PowerShell, and
   `AllowedHosts` keeps links and images to the hosts you list, and `AllowedTypes` draws the types you list. Nothing is ever loaded from the network.
 - Trimming and Native AOT.
