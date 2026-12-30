@@ -54,12 +54,13 @@ jobs:
       - run: dotnet pack src/Diagramma.Blazor -c Release -o package
       - run: dotnet pack src/Diagramma.AspNetCore -c Release -o package
       - run: dotnet pack src/Diagramma.Cli -c Release -o package
-      - name: The version is the one that was asked for
+      - name: The version is the one that was asked for, and the XML docs are in
         env:
           VERSION: ${{ inputs.version }}
         run: |
           for name in Diagramma Diagramma.Editor Diagramma.Markdig Diagramma.EntityFrameworkCore Diagramma.Blazor Diagramma.AspNetCore; do
             test -f "package/$name.$VERSION.nupkg" && test -f "package/$name.$VERSION.snupkg"
+            unzip -l "package/$name.$VERSION.nupkg" "lib/net10.0/$name.xml"
           done
           test -f "package/Diagramma.Cli.$VERSION.nupkg"
       - run: dotnet test tests/Diagramma.Tests

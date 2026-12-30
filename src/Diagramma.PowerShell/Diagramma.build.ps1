@@ -33,8 +33,9 @@ task Assemblies {
         dotnet publish $project --configuration $Configuration --output $published "-p:Version=$version" --nologo --verbosity quiet
     }
     $null = New-Item -ItemType Directory -Path $module -Force
-    foreach ($assembly in 'Diagramma.PowerShell.dll', 'Diagramma.dll', 'Diagramma.Editor.dll') {
-        Copy-Item -LiteralPath (Join-Path $published $assembly) -Destination $module
+    # With the docs of each library, which an editor shows to those who call it from a script.
+    foreach ($assembly in 'Diagramma.PowerShell', 'Diagramma', 'Diagramma.Editor') {
+        Copy-Item -LiteralPath (Join-Path $published "$assembly.dll"), (Join-Path $published "$assembly.xml") -Destination $module
     }
     # Whatever else is published would be a dependency that nobody decided on.
     $others = Get-ChildItem -LiteralPath $published -Filter '*.dll' | Where-Object Name -NotLike 'Diagramma*'

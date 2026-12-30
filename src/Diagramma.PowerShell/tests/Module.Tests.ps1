@@ -23,6 +23,11 @@ Describe 'The module' {
         [Diagramma.PowerShell.Diagram].Assembly.GetName().Version.ToString(3) | Should -Be $manifest.ModuleVersion
     }
 
+    It 'has the XML docs of <_> beside it' -ForEach 'Diagramma', 'Diagramma.Editor', 'Diagramma.PowerShell' {
+        $file = Join-Path (Split-Path -Path $modulePath) "$_.xml"
+        ([xml] (Get-Content -LiteralPath $file -Raw)).doc.assembly.name | Should -Be $_
+    }
+
     It 'refers to PowerShell, .NET and its own two libraries only' {
         [Diagramma.PowerShell.Diagram].Assembly.GetReferencedAssemblies().Name |
             Where-Object { $_ -notlike 'System.*' -and $_ -notin 'Diagramma', 'Diagramma.Editor', 'Microsoft.Win32.Primitives' } | Should -BeNullOrEmpty

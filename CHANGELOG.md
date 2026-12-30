@@ -17,6 +17,7 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - `PixelLayoutOptions.IdPrefix` names an SVG in a web page. Without it, several drawings in one page share an id only for what is the same in them.
   A drawing keeps its size where a page's policy drops inline styles, and every SVG says `role="img"`.
 - One exception for everything that can't be drawn: `MermaidException`, also when an SVG or a PNG is too large.
+- XML docs with examples for the main calls, in every package and beside the DLLs of the PowerShell module.
 - Mermaid 13's themes and layouts (layered, swimlane, compass, tidy-tree and grid), its configuration, and its front matter and directives.
 - Builders that make flowchart, sequence, class, state, entity relationship, Gantt, pie and XY diagrams from C#. `TypesFrom` draws a C# type
   with all types that it leads to, as classes or as tables.
