@@ -191,3 +191,5 @@ The references come from the diagram's text. If you didn't write that text, chec
 - `MermaidDiagram`'s own methods can be called from any thread.
 - A `CancellationToken`, the last argument of every call that lays out or draws, [stops the call](limits-and-security.md#stop-a-drawing-yourself).
 - The library works with trimming and Native AOT.
+- A program that runs for a moment has its first diagram two to three times sooner when it is compiled ahead: publish it for a platform
+  with `<PublishReadyToRun>true</PublishReadyToRun>` in its project, as in `dotnet publish -r win-x64`. `Diagramma.dll` is about 11 MB larger then.
