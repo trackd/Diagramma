@@ -157,7 +157,7 @@ public sealed class SceneTests {
         Assert.Throws<ArgumentOutOfRangeException>(() => scene.Rasterize(0, 10));
         Assert.Throws<ArgumentOutOfRangeException>(() => scene.Rasterize(10, 257));
         TextScene large = MermaidDiagram.ArrangeText("flowchart TD\nA[Long node label] --> B --> C --> D --> E --> F --> G --> H")!;
-        Assert.Throws<InvalidOperationException>(() => large.Rasterize(128, 256));
+        Assert.Throws<MermaidException>(() => large.Rasterize(128, 256));
         Assert.Throws<ArgumentOutOfRangeException>(() => scene.Rasterize(2, 2).ToSixel(-1));
     }
 
