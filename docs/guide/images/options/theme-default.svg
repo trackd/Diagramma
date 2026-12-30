@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="271" height="617" viewBox="0 0 271 617" role="img">
+<metadata><source xmlns="urn:diagramma">---
+config:
+  theme: default
+---
+flowchart TB
+  order([Order]) --&gt; stock{In stock?}
+  subgraph Warehouse
+    stock --&gt; pack[Pack]
+  end
+  subgraph Maker
+    stock --&gt; build[Build]
+    build --&gt; pack
+  end</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#fdf4ff" stroke="#e879f9" stroke-width="1">
+<rect x="8" y="98.1" width="254.55" height="348.3" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="15.05" y="496.4" width="192" height="112.2" fill="#f0fdfa" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<path d="M111.05,48.1 C111.05,78.1 111.05,108.11 111.05,138.11" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="111.05,147.61 117.44,137.11 104.66,137.11" fill="#1f2240" stroke="none"/>
+<path d="M120.88,306.47 C120.88,321.91 120.88,337.36 120.88,352.8" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="120.88,362.3 127.27,351.8 114.49,351.8" fill="#1f2240" stroke="none"/>
+<path d="M101.22,306.47 C101.22,316.41 101.22,326.36 101.22,336.3 101.22,339.06 98.98,341.3 96.22,341.3 84.33,341.3 72.44,341.3 60.55,341.3 57.79,341.3 55.55,343.54 55.55,346.3 55.55,386.33 55.55,426.37 55.55,466.4 55.55,469.16 57.79,471.4 60.55,471.4 72.38,471.4 84.22,471.4 96.05,471.4 98.81,471.4 101.05,473.64 101.05,476.4 101.05,495.93 101.05,515.47 101.05,535" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="101.05,544.5 107.44,534 94.66,534" fill="#1f2240" stroke="none"/>
+<path d="M166.55,548.5 C166.55,505.63 166.55,462.77 166.55,419.9" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="166.55,410.4 160.16,420.9 172.94,420.9" fill="#1f2240" stroke="none"/>
+<rect x="26.04" y="8" width="170.02" height="40.1" rx="20.05" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<polygon points="108.22,153.03 109.64,151.97 111.05,151.61 112.46,151.97 113.88,153.03 191.27,230.42 192.33,231.84 192.69,233.25 192.33,234.66 191.27,236.08 113.88,313.47 112.46,314.53 111.05,314.89 109.64,314.53 108.22,313.47 30.83,236.08 29.77,234.66 29.41,233.25 29.77,231.84 30.83,230.42" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<g fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2">
+<rect x="90.55" y="366.3" width="152" height="40.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="35.05" y="548.5" width="152" height="40.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="113.05" y="108.1" width="79.58" height="12.1" fill="#fdf4ff" stroke="none"/>
+<rect x="103.05" y="506.4" width="46.89" height="12.1" fill="#f0fdfa" stroke="none"/>
+</g>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="111.05" y="28.05">Order</text>
+<text x="111.05" y="233.25">In stock?</text>
+<text x="152.84" y="114.15">Warehouse</text>
+<text x="166.55" y="386.35">Pack</text>
+<text x="126.5" y="512.45">Maker</text>
+<text x="111.05" y="568.55">Build</text>
+</g>
+</svg>

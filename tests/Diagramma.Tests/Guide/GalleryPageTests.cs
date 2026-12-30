@@ -20,7 +20,7 @@ public sealed partial class GalleryPageTests {
 
     private static string Anchor(string heading) => string.Concat(heading.ToLowerInvariant().Where(static c => char.IsLetterOrDigit(c) || c is ' ' or '-')).Replace(' ', '-');
 
-    /// <summary>To renew the files: <c>dotnet run --file tools/readme/DrawGuide.cs</c>.</summary>
+    /// <summary>To renew the files: <c>dotnet run --no-cache --file tools/readme/DrawGuide.cs</c>.</summary>
     [Fact]
     public void EveryPicture_IsWhatItsSourceDraws() {
         SortedDictionary<string, byte[]> pictures = GuidePictures.Draw(GuidePageTests.Folder);
@@ -63,6 +63,38 @@ public sealed partial class GalleryPageTests {
             .SelectMany(static path => Heading().Matches(GuidePageTests.Read(path)).Select(heading => $"{Path.GetFileName(path)}#{Anchor(heading.Groups["name"].Value)}"))];
         HashSet<string> links = [.. GalleryLink().Matches(GuidePageTests.Page("gallery.md")).Select(static link => $"{link.Groups["page"].Value}#{link.Groups["anchor"].Value}")];
         Assert.Equal(places.Order(), links.Order());
+    }
+
+    /// <summary>Mermaid's themes and layouts; <c>auto</c> is one of two others, and is named below the pictures' heading.</summary>
+    [Fact]
+    public void EveryThemeLayoutAndCurve_IsOnTheOptionsPage() {
+        string page = GuidePageTests.Page("options.md");
+        string[] settings = [.. GuidePictures.Options(page).Select(static option => option.Setting)];
+        foreach (MermaidTheme theme in Enum.GetValues<MermaidTheme>().Where(static theme => theme != MermaidTheme.Auto))
+            Assert.Contains($"theme: {SourceSettings.NameOf(theme)}", settings);
+        Assert.Contains("`auto`", page, StringComparison.Ordinal);
+        foreach (string layout in new[] { "layered", "swimlane", "compass", "tidy-tree", "grid" })
+            Assert.Contains($"layout: {layout}", settings);
+        foreach (MermaidCurve curve in Enum.GetValues<MermaidCurve>())
+            Assert.Contains($"flowchart: {{ curve: {curve.ToString().ToLowerInvariant()} }}", settings);
+    }
+
+    /// <summary>Each setting does something, and is one that Diagramma knows. What the picture shows by default may be there once.</summary>
+    [Fact]
+    public void EveryOption_ChangesThePicture() {
+        var plain = new PixelLayoutOptions { IncludeSource = false };
+        foreach (IGrouping<string, (string File, string Setting, string Source)> group in GuidePictures.Options(GuidePageTests.Page("options.md")).GroupBy(static option => option.Source)) {
+            string[] pictures = [.. group.Select(option => Convert.ToHexString(GuidePictures.DrawOption(option.Setting, option.Source, plain)))];
+            // Two sections of a flowchart each show the default: round corners, and from top to bottom.
+            int defaults = group.Count(static option => option.Setting is "flowchart: { curve: rounded }" or "flowchart TB");
+            Assert.Equal(pictures.Length - Math.Max(0, defaults - 1), pictures.Distinct().Count());
+            foreach ((_, string setting, string source) in group.Where(static option => option.Setting.Contains(": ", StringComparison.Ordinal) && !option.Setting.StartsWith("scale: ", StringComparison.Ordinal))) {
+                using var context = new MermaidParserContext();
+                MermaidDocument document = context.Parse(GuidePictures.With(setting, source));
+                Assert.NotNull(MermaidDiagram.Arrange(document));
+                Assert.True(document.Diagnostics.IsEmpty, $"{setting}: {(document.Diagnostics.IsEmpty ? "" : document.Diagnostics[0].Message)}");
+            }
+        }
     }
 
     /// <summary>The code of the charts is on the page as it is in <see cref="GalleryCharts"/>.</summary>

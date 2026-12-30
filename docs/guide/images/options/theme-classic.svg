@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="299" height="634" viewBox="0 0 299 634" role="img">
+<metadata><source xmlns="urn:diagramma">---
+config:
+  theme: classic
+---
+flowchart TB
+  order([Order]) --&gt; stock{In stock?}
+  subgraph Warehouse
+    stock --&gt; pack[Pack]
+  end
+  subgraph Maker
+    stock --&gt; build[Build]
+    build --&gt; pack
+  end</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#ffffde">
+<rect x="13.8" y="91.4" width="276.7" height="361.2"/>
+<rect x="13.8" y="91.4" width="276.7" height="361.2" fill="none" stroke="#aaaa33" stroke-width="1"/>
+<rect x="8" y="502.6" width="220" height="122.8"/>
+<rect x="8" y="502.6" width="220" height="122.8" fill="none" stroke="#aaaa33" stroke-width="1"/>
+<path d="M118,41.4 C118,73.87 118,106.33 118,138.8" fill="none" stroke="#333333" stroke-width="1"/>
+<polygon points="118,145.8 122,137.8 114,137.8" fill="#333333"/>
+<path d="M128.52,303.68 C128.52,321.52 128.52,339.36 128.52,357.2" fill="none" stroke="#333333" stroke-width="1"/>
+<polygon points="128.52,364.2 132.52,356.2 124.52,356.2" fill="#333333"/>
+<g fill="none" stroke="#aaaa33" stroke-width="1">
+<path d="M107.48,303.68 C107.48,313.85 107.48,324.03 107.48,334.2 107.48,336.96 105.24,339.2 102.48,339.2 88.49,339.2 74.49,339.2 60.5,339.2 57.74,339.2 55.5,341.44 55.5,344.2 55.5,387 55.5,429.8 55.5,472.6 55.5,475.36 57.74,477.6 60.5,477.6 74.67,477.6 88.83,477.6 103,477.6 105.76,477.6 108,479.84 108,482.6 108,505.07 108,527.53 108,550" stroke="#333333"/>
+<polygon points="108,557 112,549 104,549" fill="#333333" stroke="none"/>
+<path d="M180.5,557 C180.5,511.2 180.5,465.4 180.5,419.6" stroke="#333333"/>
+<polygon points="180.5,412.6 176.5,420.6 184.5,420.6" fill="#333333" stroke="none"/>
+</g>
+<rect x="46.33" y="8" width="143.35" height="33.4" rx="16.7" fill="#ececff"/>
+<rect x="46.33" y="8" width="143.35" height="33.4" rx="16.7" fill="none" stroke="#9370db" stroke-width="1"/>
+<polygon points="118,145.8 202.2,230 118,314.2 33.8,230" fill="#ececff"/>
+<polygon points="118,145.8 202.2,230 118,314.2 33.8,230" fill="none" stroke="#9370db" stroke-width="1"/>
+<rect x="90.5" y="364.2" width="180" height="48.4" fill="#ececff"/>
+<rect x="90.5" y="364.2" width="180" height="48.4" fill="none" stroke="#9370db" stroke-width="1"/>
+<rect x="28" y="557" width="180" height="48.4" fill="#ececff"/>
+<rect x="28" y="557" width="180" height="48.4" fill="none" stroke="#9370db" stroke-width="1"/>
+<rect x="120" y="101.4" width="89.81" height="14.4"/>
+<rect x="110" y="512.6" width="52.45" height="14.4"/>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="16" fill="#333333">
+<text x="118" y="24.7">Order</text>
+<text x="118" y="230">In stock?</text>
+<text x="164.9" y="108.6">Warehouse</text>
+<text x="180.5" y="388.4">Pack</text>
+<text x="136.22" y="519.8">Maker</text>
+<text x="118" y="581.2">Build</text>
+</g>
+</svg>

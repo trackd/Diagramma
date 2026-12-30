@@ -9,7 +9,7 @@ namespace Diagramma.Tests.Guide;
 
 /// <summary>
 /// The pictures of the gallery and of the options page, each drawn from the source that the page shows. The tests compare them with the
-/// files, and <c>dotnet run --file tools/readme/DrawGuide.cs</c> writes the files.
+/// files, and <c>dotnet run --no-cache --file tools/readme/DrawGuide.cs</c> writes the files.
 /// </summary>
 /// <remarks>
 /// In a gallery, a picture's source is the first <c>text</c> block below it, before the next heading; without one, it is the chart of its name in
@@ -26,14 +26,12 @@ internal static partial class GuidePictures {
     private static readonly Dictionary<string, PixelLayoutOptions> s_options = new(StringComparer.Ordinal);
 
     static GuidePictures() {
-        Add(new() { Theme = DiagramTheme.Terminal, Background = 0x1E1E1E });
         Add(new() { Background = 0xFFF8E1 });
         Add(new() { NodeSpacing = 20 });
         Add(new() { NodeSpacing = 100 });
         Add(new() { RankSpacing = 25 });
         Add(new() { RankSpacing = 100 });
-        Add(new() { WrapWidth = 90 });
-        Add(new() { Margin = 40 });
+        Add(new() { WrapWidth = 70 });
         Add(new() { Width = 700 });
         Add(new() { Width = 400 });
 
@@ -60,7 +58,7 @@ internal static partial class GuidePictures {
         string options = Path.Combine(guide, "options.md");
         if (File.Exists(options)) {
             foreach ((string file, string setting, string source) in Options(File.ReadAllText(options).ReplaceLineEndings("\n")))
-                pictures.Add(file, DrawOption(setting, source));
+                pictures.Add(file, DrawOption(setting, source, new()));
         }
         return pictures;
     }
@@ -106,12 +104,13 @@ internal static partial class GuidePictures {
         static string[] Cells(string row) => row.Split('|', StringSplitOptions.TrimEntries);
     }
 
-    private static byte[] DrawOption(string setting, string source) {
+    /// <summary>The diagram with the setting; <paramref name="layout"/> is for what a setting of the diagram leaves open.</summary>
+    internal static byte[] DrawOption(string setting, string source, PixelLayoutOptions layout) {
         if (setting.StartsWith("scale: ", StringComparison.Ordinal))
             return MermaidDiagram.ToPng(source, scale: int.Parse(setting.AsSpan("scale: ".Length), System.Globalization.CultureInfo.InvariantCulture));
-        return Encoding.UTF8.GetBytes(s_options.TryGetValue(setting, out PixelLayoutOptions? options)
-            ? MermaidDiagram.ToSvg(source, layout: options)
-            : MermaidDiagram.ToSvg(With(setting, source)));
+        return Encoding.UTF8.GetBytes(setting.Contains(" = ", StringComparison.Ordinal)
+            ? MermaidDiagram.ToSvg(source, layout: s_options[setting] with { IncludeSource = layout.IncludeSource })
+            : MermaidDiagram.ToSvg(With(setting, source), layout: layout));
     }
 
     /// <summary>The source with one line more: another first line, a title, or a line of its <c>config</c>.</summary>

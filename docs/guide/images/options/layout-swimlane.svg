@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="791" height="309" viewBox="0 0 791 309" role="img">
+<metadata><source xmlns="urn:diagramma">---
+config:
+  layout: swimlane
+---
+flowchart TB
+  subgraph Shop
+    order[Order] --&gt; pay[Pay]
+  end
+  subgraph Stock
+    pick[Pick] --&gt; pack[Pack]
+  end
+  pay --&gt; pick
+  pay --&gt; bill[Send the bill]
+  pack --&gt; ship([Ship])</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#fff7ed">
+<rect x="8" y="8" width="270.02" height="292.3"/>
+<rect x="8" y="8" width="270.02" height="292.3" fill="none" stroke="#fb923c" stroke-width="1"/>
+<line x1="8" y1="29" x2="278.02" y2="29" stroke="#fb923c" stroke-width="1"/>
+<rect x="278.03" y="8" width="252" height="292.3" fill="#fdf4ff"/>
+<rect x="278.03" y="8" width="252" height="292.3" fill="none" stroke="#e879f9" stroke-width="1"/>
+<g fill="none" stroke="#fb923c" stroke-width="1">
+<line x1="278.02" y1="29" x2="530.03" y2="29" stroke="#e879f9"/>
+<rect x="530.03" y="8" width="252" height="292.3" fill="#f0fdfa" stroke="none"/>
+<rect x="530.03" y="8" width="252" height="292.3" stroke="#2dd4bf"/>
+<line x1="530.03" y1="29" x2="782.03" y2="29" stroke="#2dd4bf"/>
+<polygon points="404.02,130.1 410.42,119.6 397.63,119.6" fill="#1f2240" stroke="none"/>
+<path d="M404.02,84.1 C404.02,96.27 404.02,108.43 404.02,120.6" stroke="#1f2240" stroke-width="2"/>
+<polygon points="656.03,220.2 662.42,209.7 649.64,209.7" fill="#1f2240" stroke="none"/>
+<path d="M656.03,174.2 C656.03,186.37 656.03,198.53 656.03,210.7" stroke="#1f2240" stroke-width="2"/>
+</g>
+<polygon points="576.03,154.15 565.53,147.76 565.53,160.54" fill="#1f2240"/>
+<path d="M480.02,154.15 C508.86,154.15 537.69,154.15 566.53,154.15" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="223.01,154.15 233.51,160.54 233.51,147.76" fill="#1f2240"/>
+<path d="M328.02,154.15 C296.19,154.15 264.35,154.15 232.51,154.15" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="232.02,244.25 242.52,250.64 242.52,237.86" fill="#1f2240"/>
+<path d="M580.03,244.25 C467.19,244.25 354.36,244.25 241.52,244.25" fill="none" stroke="#1f2240" stroke-width="2"/>
+<rect x="328.02" y="44" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="328.02" y="134.1" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="580.03" y="134.1" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<g fill="none" stroke="#1f2240" stroke-width="2">
+<rect x="580.03" y="224.2" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="67.01" y="134.1" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="58" y="224.2" width="170.02" height="40.1" rx="20.05" fill="#f0f1fe" stroke="#6a6fdc" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+</g>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="404.03" y="18.5">Shop</text>
+<text x="404.02" y="64.05">Order</text>
+<text x="404.02" y="154.15">Pay</text>
+<text x="656.03" y="18.5">Stock</text>
+<text x="656.03" y="154.15">Pick</text>
+<text x="656.03" y="244.25">Pack</text>
+<text x="143.01" y="154.15">Send the bill</text>
+<text x="143.01" y="244.25">Ship</text>
+</g>
+</svg>

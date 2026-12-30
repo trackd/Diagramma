@@ -1,7 +1,8 @@
 #:project ../../src/Diagramma/Diagramma.csproj
 #:property PublishAot=false
 // Draws the pictures of docs/guide/gallery*.md and docs/guide/options.md again, into docs/guide/images:
-//   dotnet run --file tools/readme/DrawGuide.cs
+//   dotnet run --no-cache --file tools/readme/DrawGuide.cs
+// Without --no-cache, a change of the library or of the files that this program shares with the tests is not seen.
 // The pages hold the sources, so change a diagram there. Pictures that no page shows are deleted from the two folders.
 using System.Runtime.CompilerServices;
 using Diagramma.Tests.Guide;

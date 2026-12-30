@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="253" viewBox="0 0 700 253" role="img">
+<metadata><source xmlns="urn:diagramma">timeline
+  title A parcel
+  Mon : Ordered : Paid
+  Tue : Packed
+  Wed : On its way
+  Thu : At the door</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="none" stroke="#1f2240" stroke-width="2">
+<path d="M89.5,99.5 C89.5,147.77 89.5,196.03 89.5,244.3" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polygon points="89.5,246.3 85.5,234.3 93.5,234.3" fill="#1f2240" stroke="none"/>
+<rect x="8" y="48.2" width="163" height="51.3" fill="#fdf4ff" stroke="#e879f9" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="8" y="125.1" width="163" height="50" fill="#fdf4ff" stroke="#e879f9" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<g fill="#fdf4ff" stroke="#e879f9">
+<rect x="8" y="181.5" width="163" height="50" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<path d="M258.9,99.5 C258.9,147.77 258.9,196.03 258.9,244.3" fill="none" stroke="#1f2240" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polygon points="258.9,246.3 254.9,234.3 262.9,234.3" fill="#1f2240" stroke="none"/>
+<rect x="177.4" y="48.2" width="163" height="51.3" fill="#f0fdfa" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="177.4" y="125.1" width="163" height="50" fill="#f0fdfa" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+</g>
+<path d="M428.3,99.5 C428.3,147.77 428.3,196.03 428.3,244.3" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polygon points="428.3,246.3 424.3,234.3 432.3,234.3" fill="#1f2240" stroke="none"/>
+<rect x="346.8" y="48.2" width="163" height="51.3" fill="#fff7ed" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="346.8" y="125.1" width="163" height="50" fill="#fff7ed" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<path d="M597.7,99.5 C597.7,147.77 597.7,196.03 597.7,244.3" stroke-dasharray="5 5" stroke-linecap="butt"/>
+<polygon points="597.7,246.3 593.7,234.3 601.7,234.3" fill="#1f2240" stroke="none"/>
+<rect x="516.2" y="48.2" width="163" height="51.3" fill="#ecfeff" stroke="#22d3ee" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="516.2" y="125.1" width="163" height="50" fill="#ecfeff" stroke="#22d3ee" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<line x1="8" y1="112.3" x2="692" y2="112.3"/>
+<polygon points="694,112.3 682,108.3 682,116.3" fill="#1f2240" stroke="none"/>
+</g>
+<g dominant-baseline="central" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="75.11" y="73.85" font-weight="bold">Mon</text>
+<text x="62.27" y="150.1" font-weight="bold">Ordered</text>
+<text x="74.72" y="206.5" font-weight="bold">Paid</text>
+<g font-weight="bold">
+<text x="246.45" y="73.85">Tue</text>
+<text x="234.39" y="150.1">Packed</text>
+<text x="413.52" y="73.85">Wed</text>
+<text x="393.29" y="150.1">On its way</text>
+<text x="584.87" y="73.85">Thu</text>
+<text x="560.37" y="150.1">At the door</text>
+<text x="294.76" y="24.1" font-size="28">A parcel</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="291" viewBox="0 0 650 291" role="img">
+<metadata><source xmlns="urn:diagramma">---
+config:
+  sequence: { mirrorActors: false }
+---
+sequenceDiagram
+  actor Customer
+  Customer-&gt;&gt;Shop: Order a lamp
+  Shop-&gt;&gt;Bank: Charge 40
+  Bank--&gt;&gt;Shop: Paid
+  Shop--&gt;&gt;Customer: On its way</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" stroke="#1f2240" stroke-width="2">
+<line x1="125" y1="82.1" x2="125" y2="270.9"/>
+<line x1="325" y1="82.1" x2="325" y2="270.9"/>
+<line x1="525" y1="82.1" x2="525" y2="270.9"/>
+<line x1="126" y1="124.3" x2="318" y2="124.3" stroke-width="1.5"/>
+<polygon points="310.1,119.3 320.1,124.3 310.1,129.3" fill="#1f2240" stroke="none"/>
+<polygon points="310.1,119.3 320.1,124.3 310.1,129.3" fill="none" stroke-width="1"/>
+<line x1="326" y1="166.5" x2="518" y2="166.5" stroke-width="1.5"/>
+<polygon points="510.1,161.5 520.1,166.5 510.1,171.5" fill="#1f2240" stroke="none"/>
+<polygon points="510.1,161.5 520.1,166.5 510.1,171.5" fill="none" stroke-width="1"/>
+<path d="M524,208.7 C460,208.7 396,208.7 332,208.7" fill="none" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="butt"/>
+<polygon points="339.9,213.7 329.9,208.7 339.9,203.7" fill="#1f2240" stroke="none"/>
+<g fill="none" stroke-width="1">
+<polygon points="339.9,213.7 329.9,208.7 339.9,203.7"/>
+<path d="M324,250.9 C260,250.9 196,250.9 132,250.9" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="butt"/>
+<polygon points="139.9,255.9 129.9,250.9 139.9,245.9" fill="#1f2240" stroke="none"/>
+<polygon points="139.9,255.9 129.9,250.9 139.9,245.9"/>
+<line x1="125" y1="30.31" x2="125" y2="43.85" stroke="#e879f9" stroke-width="2"/>
+</g>
+<g stroke="#e879f9">
+<line x1="112.82" y1="35.72" x2="137.18" y2="35.72"/>
+<line x1="112.82" y1="54" x2="125" y2="43.85"/>
+<line x1="125" y1="43.85" x2="135.83" y2="54"/>
+<circle cx="125" cy="20.15" r="10.15" fill="#fdf4ff" stroke="none"/>
+<circle cx="125" cy="20.15" r="10.15" fill="none"/>
+<rect x="250" y="10" width="150" height="72.1" rx="6" fill="#f0fdfa" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="450" y="10" width="150" height="72.1" rx="6" fill="#fff7ed" stroke="#fb923c" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+</g>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="125" y="68.05">Customer</text>
+<text x="325" y="46.05">Shop</text>
+<text x="525" y="46.05">Bank</text>
+<text x="222" y="110.68">Order a lamp</text>
+<text x="422" y="152.88">Charge 40</text>
+<text x="428" y="195.08">Paid</text>
+<text x="228" y="237.28">On its way</text>
+</g>
+</svg>

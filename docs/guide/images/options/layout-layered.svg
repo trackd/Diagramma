@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="581" viewBox="0 0 410 581" role="img">
+<metadata><source xmlns="urn:diagramma">---
+config:
+  layout: layered
+---
+flowchart TB
+  subgraph Shop
+    order[Order] --&gt; pay[Pay]
+  end
+  subgraph Stock
+    pick[Pick] --&gt; pack[Pack]
+  end
+  pay --&gt; pick
+  pay --&gt; bill[Send the bill]
+  pack --&gt; ship([Ship])</source></metadata>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#fdf4ff" stroke="#e879f9" stroke-width="1">
+<rect x="169.5" y="8" width="192" height="202.3" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="8" y="260.3" width="192" height="222.3" fill="#f0fdfa" stroke="#2dd4bf" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<path d="M265.5,80.2 C265.5,92.37 265.5,104.53 265.5,116.7" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="265.5,126.2 271.89,115.7 259.11,115.7" fill="#1f2240" stroke="none"/>
+<path d="M104,352.5 C104,364.67 104,376.83 104,389" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="104,398.5 110.39,388 97.61,388" fill="#1f2240" stroke="none"/>
+<path d="M255.5,170.3 C255.5,190.3 255.5,210.3 255.5,230.3 255.5,233.06 253.26,235.3 250.5,235.3 203.33,235.3 156.17,235.3 109,235.3 106.24,235.3 104,237.54 104,240.3 104,259.83 104,279.37 104,298.9" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="104,308.4 110.39,297.9 97.61,297.9" fill="#1f2240" stroke="none"/>
+<path d="M275.5,170.3 C275.5,226.17 275.5,282.03 275.5,337.9" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="275.5,347.4 281.89,336.9 269.11,336.9" fill="#1f2240" stroke="none"/>
+<path d="M104,442.6 C104,468.1 104,493.6 104,519.1" fill="none" stroke="#1f2240" stroke-width="2"/>
+<polygon points="104,528.6 110.39,518.1 97.61,518.1" fill="#1f2240" stroke="none"/>
+<rect x="189.5" y="40.1" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="189.5" y="130.2" width="152" height="40.1" fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<g fill="#f0f1fe" stroke="#6a6fdc" stroke-width="2">
+<rect x="28" y="312.4" width="152" height="40.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="28" y="402.5" width="152" height="40.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="250" y="351.4" width="152" height="40.1" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="18.99" y="532.6" width="170.02" height="40.1" rx="20.05" filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>
+<rect x="245.15" y="18" width="40.69" height="12.1" fill="#fdf4ff" stroke="none"/>
+<rect x="58.99" y="270.3" width="43.01" height="12.1" fill="#f0fdfa" stroke="none"/>
+</g>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#1f2240">
+<text x="265.5" y="24.05">Shop</text>
+<text x="265.5" y="60.15">Order</text>
+<text x="265.5" y="150.25">Pay</text>
+<text x="80.49" y="276.35">Stock</text>
+<text x="104" y="332.45">Pick</text>
+<text x="104" y="422.55">Pack</text>
+<text x="326" y="371.45">Send the bill</text>
+<text x="104" y="552.65">Ship</text>
+</g>
+</svg>

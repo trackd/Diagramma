@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="271" height="621" viewBox="0 0 271 621" role="img">
+<metadata><source xmlns="urn:diagramma">---
+config:
+  theme: redux-dark
+---
+flowchart TB
+  order([Order]) --&gt; stock{In stock?}
+  subgraph Warehouse
+    stock --&gt; pack[Pack]
+  end
+  subgraph Maker
+    stock --&gt; build[Build]
+    build --&gt; pack
+  end</source></metadata>
+<rect width="100%" height="100%" fill="#333333"/>
+<g fill-rule="evenodd" stroke-linecap="round" fill="#1e1a2e" stroke="#bdbccc" stroke-width="1">
+<rect x="8" y="98.8" width="254.9" height="350.4" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="15.4" y="499.2" width="192" height="113.6" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<path d="M111.4,48.8 C111.4,78.57 111.4,108.33 111.4,138.1" fill="none" stroke="#cccccc" stroke-width="2"/>
+<polygon points="111.4,147.6 117.79,137.1 105.01,137.1" fill="#cccccc" stroke="none"/>
+<path d="M121.44,308.36 C121.44,323.87 121.44,339.39 121.44,354.9" fill="none" stroke="#cccccc" stroke-width="2"/>
+<polygon points="121.44,364.4 127.83,353.9 115.05,353.9" fill="#cccccc" stroke="none"/>
+<path d="M101.36,308.36 C101.36,318.37 101.36,328.39 101.36,338.4 101.36,341.16 99.12,343.4 96.36,343.4 84.54,343.4 72.72,343.4 60.9,343.4 58.14,343.4 55.9,345.64 55.9,348.4 55.9,388.67 55.9,428.93 55.9,469.2 55.9,471.96 58.14,474.2 60.9,474.2 72.73,474.2 84.57,474.2 96.4,474.2 99.16,474.2 101.4,476.44 101.4,479.2 101.4,498.97 101.4,518.73 101.4,538.5" fill="none" stroke="#cccccc" stroke-width="2"/>
+<polygon points="101.4,548 107.79,537.5 95.01,537.5" fill="#cccccc" stroke="none"/>
+<path d="M166.9,552 C166.9,508.9 166.9,465.8 166.9,422.7" fill="none" stroke="#cccccc" stroke-width="2"/>
+<polygon points="166.9,413.2 160.51,423.7 173.29,423.7" fill="#cccccc" stroke="none"/>
+<rect x="26.3" y="8" width="170.2" height="40.8" rx="20.4" fill="#111113" stroke="#ffffff" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<polygon points="111.4,151.6 194.8,235 111.4,318.4 28,235" fill="#111113" stroke="#ffffff" stroke-width="2" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<g fill="#111113" stroke="#ffffff" stroke-width="2">
+<rect x="90.9" y="368.4" width="152" height="40.8" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="35.4" y="552" width="152" height="40.8" filter="drop-shadow(4px 4px 0 rgb(255 255 255 / 0.06))"/>
+<rect x="113.4" y="108.8" width="85.7" height="12.8" fill="#1e1a2e" stroke="none"/>
+</g>
+<g stroke="none">
+<rect x="103.4" y="509.2" width="50.7" height="12.8"/>
+</g>
+</g>
+<g dominant-baseline="central" text-anchor="middle" font-family="&quot;Recursive Variable&quot;, Recursive, Arimo, Arial, &quot;Liberation Sans&quot;, Helvetica, sans-serif" font-size="14" fill="#e0dfdf">
+<text x="111.4" y="28.4">Order</text>
+<text x="111.4" y="235">In stock?</text>
+<text x="156.25" y="115.2" fill="#dfe0e0">Warehouse</text>
+<text x="166.9" y="388.8">Pack</text>
+<text x="128.75" y="515.6" fill="#dfe0e0">Maker</text>
+<text x="111.4" y="572.4">Build</text>
+</g>
+</svg>
