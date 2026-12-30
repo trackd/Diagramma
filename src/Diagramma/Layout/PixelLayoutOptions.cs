@@ -9,7 +9,8 @@ public enum LayoutMode : byte {
 }
 
 /// <summary>
-/// Options for <c>MermaidDiagram.Arrange</c>. Distances are pixels before <see cref="RasterOptions.Scale"/>. New ones have Mermaid's
+/// How a diagram is laid out for SVG and images: its theme, distances, limits and trust. Every call that draws them takes these options.
+/// Distances are pixels before <see cref="RasterOptions.Scale"/>. New ones have Mermaid's
 /// defaults: a 16 pixel sans serif, 50 pixels between nodes and between ranks.
 /// </summary>
 public sealed record PixelLayoutOptions {

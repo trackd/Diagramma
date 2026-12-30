@@ -18,6 +18,7 @@ public static class DiagramResultExtensions {
     /// <param name="width">The width in pixels to fit into, for the types of diagram that can; a positive number.</param>
     /// <param name="scale">How many times larger a PNG is: above 0 and at most 8, where 2 is right for a screen of high resolution. An SVG is sharp at every size.</param>
     /// <param name="layout">Every other setting; the defaults when null.</param>
+    /// <returns>The result, for the endpoint to return.</returns>
     public static DiagramHttpResult Diagram(this IResultExtensions results, string source, DiagramFormat? format = null, DiagramTheme? theme = null,
         float? width = null, float scale = 1, PixelLayoutOptions? layout = null) {
         ArgumentNullException.ThrowIfNull(results);
@@ -36,6 +37,7 @@ public static class DiagramResultExtensions {
     /// <param name="width">The width in pixels to fit into, for the types of diagram that can; a positive number.</param>
     /// <param name="scale">How many times larger a PNG is: above 0 and at most 8, where 2 is right for a screen of high resolution. An SVG is sharp at every size.</param>
     /// <param name="layout">Every other setting; the defaults when null.</param>
+    /// <returns>The result, for the endpoint to return.</returns>
     public static DiagramHttpResult Diagram(this IResultExtensions results, MermaidBuilder diagram, DiagramFormat? format = null, DiagramTheme? theme = null,
         float? width = null, float scale = 1, PixelLayoutOptions? layout = null) {
         ArgumentNullException.ThrowIfNull(results);

@@ -1,7 +1,7 @@
 namespace Diagramma.Mermaid;
 
 /// <summary>
-/// A Mermaid source that cannot be drawn, shaped as Mermaid 13's <c>MermaidError</c>: a code for the kind of failure, the
+/// Thrown when a Mermaid source cannot be drawn, shaped as Mermaid 13's <c>MermaidError</c>: a code for the kind of failure, the
 /// full message, a one-line <see cref="ShortMessage"/>, the 1-based position, and the error diagnostics with the primary one
 /// first.
 /// </summary>

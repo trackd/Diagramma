@@ -194,9 +194,8 @@ internal sealed class MermaidPipeline {
 }
 
 /// <summary>
-/// Reusable parse state. The document is created once and reset on every parse, so repeated parses allocate nothing once
-/// its pooled tables have grown to fit. Not thread-safe. A returned document, and every handle into it, stays valid until
-/// the next parse on this context or until the context is disposed.
+/// Reads Mermaid text into a <see cref="MermaidDocument"/>, for its messages, its parts or several drawings of it. A document is valid until the
+/// next call of <c>Parse</c> on the same context, which uses its memory again, or until the context is disposed. One thread at a time may use a context.
 /// </summary>
 public sealed class MermaidParserContext : IDisposable {
     private readonly MermaidDocument _document = new();

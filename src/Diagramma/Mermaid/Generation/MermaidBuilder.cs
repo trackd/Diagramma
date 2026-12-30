@@ -5,7 +5,7 @@ using Diagramma.Text;
 
 namespace Diagramma.Mermaid;
 
-/// <summary>The outputs every diagram builder shares. Text given to a builder is literal: it can never become Mermaid syntax.</summary>
+/// <summary>Draws and writes the diagram that a builder holds. Every builder has these calls. Text given to one is literal: it can never become Mermaid syntax.</summary>
 /// <remarks>
 /// Builders are mutable and belong to one thread at a time, like <see cref="StringBuilder"/>. Every output can be asked for more
 /// than once, and the diagram can grow in between.
@@ -80,7 +80,8 @@ public abstract class MermaidBuilder {
         Start();
     }
 
-    /// <summary>The Mermaid source.</summary>
+    /// <summary>Writes the diagram as Mermaid text.</summary>
+    /// <returns>The Mermaid text.</returns>
     /// <exception cref="InvalidOperationException">An edge, a link or a style names something that was never added, a group is empty, or a block is still open. The message says which.</exception>
     public string ToMermaid() {
         ThrowIfIncomplete();
@@ -92,6 +93,7 @@ public abstract class MermaidBuilder {
     public override string ToString() => ToMermaid();
 
     /// <summary>Writes the Mermaid source to a buffer, without creating a string.</summary>
+    /// <param name="destination">Where to write.</param>
     /// <inheritdoc cref="ToMermaid" path="/exception"/>
     public void WriteTo(IBufferWriter<char> destination) {
         ArgumentNullException.ThrowIfNull(destination);
@@ -105,6 +107,7 @@ public abstract class MermaidBuilder {
     }
 
     /// <summary>Writes the Mermaid source to a file, the console or another writer, without creating a string.</summary>
+    /// <param name="destination">Where to write.</param>
     /// <inheritdoc cref="ToMermaid" path="/exception"/>
     public void WriteTo(TextWriter destination) {
         ArgumentNullException.ThrowIfNull(destination);
@@ -117,7 +120,7 @@ public abstract class MermaidBuilder {
         }
     }
 
-    /// <summary>Arranges the diagram for drawing.</summary>
+    /// <summary>Lays out the diagram for images and SVG, to draw it more than once or to find its parts.</summary>
     /// <param name="theme">
     /// The colours and fonts. They win over a theme in the diagram's settings; when null, the settings' theme is used, or else
     /// that of <paramref name="layout"/>, or else Mermaid's own look.
@@ -125,6 +128,7 @@ public abstract class MermaidBuilder {
     /// <param name="width">The width in pixels to fit into, above 0, for the types that can; when null, that of <paramref name="layout"/>.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The laid out drawing, which an <see cref="ImageRenderer"/> writes as a file.</returns>
     /// <exception cref="MermaidException">Raw source is invalid, or the diagram exceeds a layout limit. The message quotes the line of the written source.</exception>
     /// <exception cref="InvalidOperationException">An edge, a link or a style names something that was never added, a group is empty, or a block is still open. The message says which.</exception>
     public PixelScene Arrange(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) =>
@@ -147,6 +151,7 @@ public abstract class MermaidBuilder {
 
     /// <summary>Draws the diagram as an SVG document, within the links and the length that the <see cref="PixelLayoutOptions.Security"/> of <paramref name="layout"/> allows.</summary>
     /// <inheritdoc cref="Arrange" path="/param"/>
+    /// <returns>The SVG document.</returns>
     /// <inheritdoc cref="Arrange" path="/exception"/>
     public string ToSvg(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true }, cancellationToken));
@@ -176,8 +181,9 @@ public abstract class MermaidBuilder {
     /// <param name="scale">How many times larger the picture is: above 0 and at most 8, where 2 is right for a screen of high resolution. The limits on its size hold for the picture at this scale.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The bytes of the PNG file.</returns>
     /// <inheritdoc cref="Arrange" path="/exception"/>
-    /// <exception cref="ArgumentOutOfRangeException">The scale is out of its range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The scale is not above 0 and at most 8.</exception>
     public byte[] ToPng(DiagramTheme? theme = null, float? width = null, float scale = 1, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         var options = new ImageOptions { Raster = RasterOptions.At(scale), Security = layout?.Security };
         using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true, ForPicture = true }, cancellationToken));
@@ -208,6 +214,7 @@ public abstract class MermaidBuilder {
     /// <param name="protocol">What the terminal supports: sixel, kitty or iTerm2.</param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The text to write to the terminal as it is.</returns>
     /// <inheritdoc cref="Arrange" path="/exception"/>
     public string ToTerminal(DiagramTheme? theme = null, float? width = null, ImageProtocol protocol = ImageProtocol.Sixel, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using PixelScene.Once once = new(ArrangeWith(Options(theme, width, layout) with { DrawnOnce = true, ForPicture = true }, cancellationToken));
@@ -221,6 +228,8 @@ public abstract class MermaidBuilder {
     /// </param>
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The drawing, its rows separated by <c>\n</c>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The width is less than 8.</exception>
     /// <exception cref="MermaidException">Raw source is invalid, over a limit, or Diagramma cannot draw it as cells.</exception>
     /// <inheritdoc cref="ToMermaid" path="/exception"/>
     public string ToText(int? width = null, CellCharset? charset = null, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {

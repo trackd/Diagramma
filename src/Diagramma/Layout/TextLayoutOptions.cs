@@ -1,6 +1,6 @@
 namespace Diagramma.Layout;
 
-/// <summary>Options for <c>MermaidDiagram.ArrangeText</c>, as <see cref="PixelLayoutOptions"/> are for images.</summary>
+/// <summary>How a diagram is laid out as text: the columns to fit into, the culture and the trust. <see cref="PixelLayoutOptions"/> are the same for SVG and images.</summary>
 public sealed record TextLayoutOptions {
     /// <summary>What a call without options draws with.</summary>
     internal static readonly TextLayoutOptions Default = new();

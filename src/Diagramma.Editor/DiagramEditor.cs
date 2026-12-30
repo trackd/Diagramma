@@ -19,8 +19,9 @@ public sealed class DiagramEditor : IDisposable {
     /// <summary>Gives the reader's memory back.</summary>
     public void Dispose() => _reader.Dispose();
 
-    /// <summary>What is in a source. One that cannot be read, or is too long, gives an empty model.</summary>
+    /// <summary>Reads a source and lists its elements, groups and links, with their places in the text. One that cannot be read, or is too long, gives an empty model.</summary>
     /// <param name="source">The Mermaid source.</param>
+    /// <returns>What is in the source.</returns>
     public DiagramModel Read(string source) {
         ArgumentNullException.ThrowIfNull(source);
         try {
@@ -35,6 +36,7 @@ public sealed class DiagramEditor : IDisposable {
     /// <summary>Makes one change. It is refused when the new source would have a mistake that the old one had not.</summary>
     /// <param name="source">The Mermaid source.</param>
     /// <param name="edit">The change.</param>
+    /// <returns>The new source, or why the change was refused.</returns>
     public EditResult Apply(string source, DiagramEdit edit) {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(edit);
@@ -60,6 +62,7 @@ public sealed class DiagramEditor : IDisposable {
     /// also for what only the drawing finds, such as a layout that nobody knows. None for a source that is too long.
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
+    /// <returns>The corrections; empty when there are none.</returns>
     public IReadOnlyList<DiagnosticFix> GetFixes(string source) {
         ArgumentNullException.ThrowIfNull(source);
         try {
@@ -80,6 +83,7 @@ public sealed class DiagramEditor : IDisposable {
     /// </summary>
     /// <param name="source">The Mermaid source as it is, with the word that is being typed.</param>
     /// <param name="position">The place of the caret.</param>
+    /// <returns>The offers, and the part of the text that one of them replaces.</returns>
     public CompletionList Complete(string source, int position) {
         ArgumentNullException.ThrowIfNull(source);
         try {
@@ -134,6 +138,7 @@ public sealed class DiagramEditor : IDisposable {
     /// Writes a C# program that builds the same diagram. A type without a builder gets one that draws the source.
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
+    /// <returns>The program.</returns>
     public CSharpProgram WriteCSharp(string source) {
         ArgumentNullException.ThrowIfNull(source);
         var code = new CSharpCode();

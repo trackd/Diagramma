@@ -361,6 +361,7 @@ public sealed class ChartModel {
 
     /// <summary>Lays the chart out once, for drawing it often, updating it and finding what is at a place.</summary>
     /// <param name="options">The size, colours and font; the chart's own when null.</param>
+    /// <returns>The laid out chart.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size in the options is not from 1 to 16384.</exception>
     /// <exception cref="InvalidOperationException">The settings of the chart do not fit each other or the data; the message says how.</exception>
     public ChartView Arrange(ChartOptions? options = null) => Arrange(ChartSettings.From(options));
@@ -375,6 +376,7 @@ public sealed class ChartModel {
     /// <param name="width">The width of the image in pixels; when null, that of <paramref name="options"/>, or else what the chart needs.</param>
     /// <param name="height">The height of the image in pixels; when null, that of <paramref name="options"/>, or else what the chart needs.</param>
     /// <param name="options">Everything else about the drawing; the defaults when null.</param>
+    /// <returns>The SVG document.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A size is not from 1 to 16384.</exception>
     /// <exception cref="InvalidOperationException">The settings of the chart do not fit each other or the data; the message says how.</exception>
     public string ToSvg(DiagramTheme? theme = null, int? width = null, int? height = null, ChartOptions? options = null) =>
@@ -382,6 +384,7 @@ public sealed class ChartModel {
 
     /// <summary>Draws the chart as a PNG image.</summary>
     /// <inheritdoc cref="ToSvg" path="/param"/>
+    /// <returns>The bytes of the PNG file.</returns>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
     public byte[] ToPng(DiagramTheme? theme = null, int? width = null, int? height = null, ChartOptions? options = null) =>
         new ImageRenderer().RenderPng(Arrange(ChartSettings.From(options, theme, width, height)).Scene);
@@ -392,6 +395,7 @@ public sealed class ChartModel {
     /// <param name="height">The height of the image in pixels; when null, that of <paramref name="options"/>, or else what the chart needs.</param>
     /// <param name="protocol">What the terminal supports: sixel, kitty or iTerm2.</param>
     /// <param name="options">Everything else about the drawing; the defaults when null.</param>
+    /// <returns>The text to write to the terminal as it is.</returns>
     /// <inheritdoc cref="ToSvg" path="/exception"/>
     public string ToTerminal(DiagramTheme? theme = null, int? width = null, int? height = null, ImageProtocol protocol = ImageProtocol.Sixel, ChartOptions? options = null) =>
         new ImageRenderer().RenderTerminal(Arrange(ChartSettings.From(options, theme, width, height)).Scene, new ImageOptions { Protocol = protocol });

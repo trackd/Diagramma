@@ -4,11 +4,9 @@ using System.Runtime.InteropServices;
 namespace Diagramma.Mermaid.Syntax;
 
 /// <summary>
-/// A parsed Mermaid diagram, stored like <c>JsonDocument</c>: one flat table of <see cref="SyntaxRow"/>s for every node of
-/// every diagram type, plus pooled side tables for type-specific data. Rows hold <see cref="SourceSpan"/>s into
-/// <see cref="Source"/>, never strings. Read it through struct handles (<see cref="SyntaxNode"/>, <c>FlowchartNode</c>, …).
-/// <see cref="Dispose"/> returns every rental; a document handed out by a <see cref="MermaidParserContext"/> is reset and
-/// reused by that context's next parse, which invalidates earlier handles.
+/// A Mermaid text that has been read: its type, its errors and warnings, and its parts. A <see cref="MermaidParserContext"/> makes it, and
+/// <see cref="MermaidDiagram"/> draws it without reading the text again. It is valid until that context reads another text or is
+/// disposed, and so is every <see cref="SyntaxNode"/> of it.
 /// </summary>
 public sealed partial class MermaidDocument : IDisposable {
     private PooledBuffer<SyntaxRow> _rows;

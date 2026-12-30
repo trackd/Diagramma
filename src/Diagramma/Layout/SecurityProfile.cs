@@ -74,7 +74,7 @@ public sealed partial record SecurityProfile {
     // change the profile of everything else in the process.
 
     /// <summary>
-    /// Today's behaviour: Mermaid 13's links, every reference, the source's configuration, no caps beyond the library's. A cell layout
+    /// The default: Mermaid 13's links, every reference, the source's configuration, no caps beyond the library's. A cell layout
     /// (<see cref="LayoutMode.Cells"/>) takes at most 13,000,000 steps to route its links.
     /// </summary>
     public static SecurityProfile Standard => new();

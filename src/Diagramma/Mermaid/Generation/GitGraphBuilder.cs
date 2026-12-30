@@ -8,13 +8,6 @@ namespace Diagramma.Mermaid;
 /// The order of the calls is the order of the commits. Each branch has a builder of its own, and a commit goes to the branch it is
 /// called on, so there is no checkout: the builder that <see cref="MermaidDiagram.GitGraph"/> returns stands for the first branch,
 /// and it still does after a call of <see cref="Branch"/>. To commit in turns, keep the builder that <see cref="InBranch"/> returns.
-/// <code>
-/// var main = MermaidDiagram.GitGraph().Commit("init");
-/// var develop = main.InBranch("develop").Commit("work");
-/// main.Commit("fix");
-/// develop.Merge("main");
-/// main.Merge("develop", tag: "v1.0");
-/// </code>
 /// </remarks>
 public sealed class GitGraphBuilder : MermaidBuilder {
     private static readonly SourceSyntax s_syntax = new(namesAreIds: false);

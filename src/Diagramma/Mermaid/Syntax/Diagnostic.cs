@@ -500,7 +500,7 @@ public readonly record struct DiagnosticRelatedInformation {
     public string Message => ControlText.Visible(field);
 }
 
-/// <summary>A parse or lowering problem located in the source.</summary>
+/// <summary>An error or a warning about a Mermaid source: what is wrong, how bad it is, and where it stands.</summary>
 public readonly record struct Diagnostic {
     internal Diagnostic(DiagnosticSeverity severity, SourceSpan span, DiagnosticCode code) => (Severity, Span, Code) = (severity, span, code);
 

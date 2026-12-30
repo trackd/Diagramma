@@ -11,7 +11,7 @@ public enum ImageProtocol : byte {
 }
 
 /// <summary>
-/// Everything <see cref="ImageRenderer"/> needs to turn a <see cref="PixelScene"/> or a <see cref="TextScene"/> into an image. New options
+/// How an <see cref="ImageRenderer"/> writes an image: the terminal's protocol, the scale and colours, the compression and the limits. New options
 /// have the defaults: sixel, high-resolution rasterizer, optimal PNG compression.
 /// </summary>
 public sealed record ImageOptions {
@@ -49,10 +49,9 @@ public sealed record ImageOptions {
 }
 
 /// <summary>
-/// The one entry point from a <see cref="TextScene"/> (for example from <c>MermaidDiagram.ArrangeText</c>) to sixel, kitty,
-/// iTerm2, PNG or SVG. Owns and reuses every intermediate (cell raster, RGBA raster, quantizer, PNG buffer), so a host
-/// keeps one instance per output and redraws allocate nothing in steady state, except compressed PNG and kitty
-/// <c>o=z</c>, which allocate the compressor. Not thread-safe.
+/// Writes a laid out diagram as SVG, PNG or a terminal image (sixel, kitty, iTerm2). Lay one out with
+/// <see cref="MermaidDiagram.Arrange(string, PixelLayoutOptions?, CancellationToken)"/> first. A renderer keeps its memory for the next
+/// drawing, so use one again where you draw often, on one thread at a time.
 /// </summary>
 public sealed class ImageRenderer {
     private readonly Raster _cells = new();
@@ -149,6 +148,7 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The text to write to the terminal as it is.</returns>
     public string RenderTerminal(TextScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         TextBufferWriter output = TextBufferWriter.Rent();
         try {
@@ -164,6 +164,7 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The bytes of the PNG file.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The scene has no cells: there is nothing to draw, and a PNG has at least one pixel.</exception>
     public byte[] RenderPng(TextScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         var output = new ByteBuffer(4096);
@@ -175,6 +176,7 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The SVG document.</returns>
     public string RenderSvg(TextScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         using var output = new Utf8Chunks();
         WriteSvg(scene, output, options, cancellationToken);
@@ -297,6 +299,7 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The text to write to the terminal as it is.</returns>
     public string RenderTerminal(PixelScene scene, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         TextBufferWriter output = TextBufferWriter.Rent();
         try {
@@ -312,6 +315,7 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The bytes of the PNG file.</returns>
     /// <exception cref="MermaidException">
     /// The raster would exceed <see cref="PixelScene.MaxRasterPixels"/>. A diagram from text a host does not trust can ask for that
     /// (its arrange reports <see cref="Mermaid.Syntax.DiagnosticCode.RasterTooLarge"/>); <see cref="TryRenderPng"/> does not throw.
@@ -332,6 +336,7 @@ public sealed class ImageRenderer {
     /// <param name="png">The PNG file.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>Whether there is a PNG.</returns>
     public bool TryRenderPng(PixelScene scene, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? png, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);
         ArgumentNullException.ThrowIfNull(scene);
@@ -348,6 +353,7 @@ public sealed class ImageRenderer {
     /// <param name="scene">The arranged diagram.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The SVG document.</returns>
     /// <exception cref="MermaidException">
     /// The SVG is longer than <see cref="ImageOptions.Security"/>'s <see cref="SecurityProfile.MaxOutputLength"/>; <see cref="TryRenderSvg"/>
     /// returns false instead.
@@ -364,6 +370,7 @@ public sealed class ImageRenderer {
     /// <param name="svg">The document.</param>
     /// <param name="options">The size, the colours and the rest of the image; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>Whether there is an SVG.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "A renderer's calls are all instance calls.")]
     public bool TryRenderSvg(PixelScene scene, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? svg, ImageOptions? options = null, CancellationToken cancellationToken = default) {
         using WorkWatch.Scope watch = WorkWatch.Begin(cancellationToken);

@@ -20,10 +20,12 @@ public static class MermaidNames {
 
     /// <summary>The words that a line of a type may start with. <c>accTitle</c> and <c>accDescr</c>, which all have, are left out.</summary>
     /// <param name="type">The type.</param>
+    /// <returns>The words.</returns>
     public static IReadOnlyList<string> GetKeywords(DiagramType type) => Parser(type)?.Keywords ?? [];
 
     /// <summary>What <c>@{ … }</c> behind an element of a type may set: <c>shape</c>, <c>icon</c>, … None for a type without it.</summary>
     /// <param name="type">The type.</param>
+    /// <returns>The names of the properties.</returns>
     public static IReadOnlyList<string> GetProperties(DiagramType type) => Parser(type)?.Properties ?? [];
 
     /// <summary>
@@ -32,6 +34,7 @@ public static class MermaidNames {
     /// </summary>
     /// <param name="type">The type.</param>
     /// <param name="word">The header, keyword or property.</param>
+    /// <returns>The words; empty where anything may follow.</returns>
     public static IReadOnlyList<string> GetValues(DiagramType type, string word) {
         ArgumentNullException.ThrowIfNull(word);
         if (Parser(type) is { } parser) {
@@ -48,6 +51,7 @@ public static class MermaidNames {
     /// or Diagramma ignores, and those that only a host sets, are left out. The <c>themeVariables</c> have the names of <see cref="DiagramTheme.VariableNames"/>.
     /// </summary>
     /// <param name="type">The type; null for the settings of all.</param>
+    /// <returns>The settings, with their type, values and default.</returns>
     public static IReadOnlyList<MermaidSetting> GetSettings(DiagramType? type) => Settings(type, false);
 
     /// <summary>The settings of a type; with <paramref name="all"/> those as well that Mermaid reads and Diagramma does not.</summary>
