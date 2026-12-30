@@ -77,7 +77,6 @@ internal sealed partial class PixelGraph {
         internal ref readonly SceneStyle Style => ref SharedStyle.Value;
         /// <summary>The label, or the header of a class or entity.</summary>
         internal required PixelText Text { get; init; }
-        internal PixelText? Description { get; init; }
         // What few boxes have lives apart, so that a box is no larger for it: a large state diagram is thousands of boxes
         // with none of it.
         private BoxExtras? _extras;
@@ -99,6 +98,8 @@ internal sealed partial class PixelGraph {
         internal Mermaid.Parsing.EmbeddedPicture? Picture { get => _extras?.Picture; set { if (value is not null || _extras is not null) Extras.Picture = value; } }
         /// <summary>The cells of a use case diagram's JSON table.</summary>
         internal JsonTable? Json { get => _extras?.Json; set => Extras.Json = value; }
+        /// <summary>A state's description, under its title.</summary>
+        internal PixelText? Description { get => _extras?.Description; init { if (value is not null) Extras.Description = value; } }
         /// <summary>The room between a state's title and its description, with the rule in the middle.</summary>
         internal float DescriptionGap { get => _extras?.DescriptionGap ?? 0; init { if (value > 0) Extras.DescriptionGap = value; } }
         internal Vector2 LabelSize {
@@ -151,7 +152,7 @@ internal sealed partial class PixelGraph {
         internal JsonTable? Json;
         internal Vector2 IconSize;
         internal float DescriptionGap;
-        internal PixelText? IconText;
+        internal PixelText? IconText, Description;
         internal Vector3? ArcFrame;
         internal C4Label? C4Text;
         internal float[] Columns = [];
