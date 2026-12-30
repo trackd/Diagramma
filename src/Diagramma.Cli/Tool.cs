@@ -21,6 +21,7 @@ internal static class Tool {
             string command = args is [var first, ..] ? first : "";
             ReadOnlySpan<string> rest = args.AsSpan(Math.Min(1, args.Length));
             return command switch {
+                "compare" => CompareCommand.Run(rest, shell),
                 "docs" => DocsCommand.Run(rest, shell),
                 "mcp" => McpCommand.Run(rest, shell),
                 "projects" => ProjectsCommand.Run(rest, shell),

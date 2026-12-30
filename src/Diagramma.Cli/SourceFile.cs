@@ -12,6 +12,8 @@ internal sealed record SourceText(string Name, string Text, MarkdownBlock? Block
     internal bool IsGenerated { get; init; }
     /// <summary>Whether it was read from a picture, so that the text itself is something to write.</summary>
     internal bool IsFromPicture { get; init; }
+    /// <summary>The older version, when what is drawn is what changed since.</summary>
+    internal SourceText? Before { get; init; }
 
     /// <summary>The line and the column of a place in the diagram, in its file, both from 1.</summary>
     internal (int Line, int Column) Place(int offset) {

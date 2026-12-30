@@ -12,6 +12,7 @@ Without installing it, the SDK runs it once: `dnx Diagramma.Cli flow.mmd`.
 | Command | What it does |
 |---|---|
 | `diagramma flow.mmd` | draws a diagram in the terminal or to a file |
+| `diagramma compare old.mmd new.mmd` | says or draws what changed between two versions |
 | `diagramma docs docs/` | keeps the pictures of Markdown files up to date with their diagrams |
 | `diagramma projects My.slnx` | draws the projects of a solution and what they refer to |
 | `diagramma mcp` | lets an AI assistant check and draw diagrams |
@@ -65,6 +66,24 @@ diagramma flow.png -o flow.mmd
 ```
 
 Everybody who gets the picture can read the text, comments too. Settings from `-c` are part of it. `--no-source` leaves it out.
+
+## Compare two versions
+
+```sh
+diagramma compare old.mmd new.mmd
+diagramma compare old.mmd new.mmd -o changes.svg
+diagramma compare old.mmd new.mmd -e txt
+```
+
+The first prints a line for each change, with the place to look at: `new.mmd(2,10): Changed Element Paid by card`. The others draw the newer diagram
+with the changes marked and the removed parts still in it. Some types, such as pie charts, can't show what was removed. Then a warning
+names it. [What changed between two versions](compare.md) explains the marks.
+
+With git, compare a file with its last commit:
+
+```text
+git show HEAD:flow.mmd | diagramma compare - flow.mmd -o changes.svg
+```
 
 ## Mistakes
 

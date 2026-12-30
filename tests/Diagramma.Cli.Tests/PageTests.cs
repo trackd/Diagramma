@@ -26,6 +26,8 @@ public sealed partial class PageTests {
         using Folder folder = new();
         folder.Write("flow.mmd", Flow);
         folder.Write("readme.md", Document().Match(page).Groups["text"].Value);
+        folder.Write("old.mmd", Flow);
+        folder.Write("new.mmd", "flowchart LR\nCart --> Sent\n");
         folder.Write("docs/a.md", "text\n");
         folder.Write("src/App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\" />");
         folder.Write("My.slnx", "<Solution><Project Path=\"src/App.csproj\" /></Solution>");
@@ -48,7 +50,7 @@ public sealed partial class PageTests {
             Directory.SetCurrentDirectory(back);
         }
         Assert.True(count > 10);
-        Assert.All(["flow.svg", "flow.png", "out.md", "images/out-1.svg", "images/order-flow.svg", "projects.svg", "projects.mmd"], name => Assert.True(folder.Has(name), name));
+        Assert.All(["flow.svg", "flow.png", "out.md", "images/out-1.svg", "images/order-flow.svg", "projects.svg", "projects.mmd", "changes.svg"], name => Assert.True(folder.Has(name), name));
     }
 
     [Fact]

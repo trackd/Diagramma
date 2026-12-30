@@ -61,6 +61,7 @@ Describe 'The library' {
             'Mermaid.MermaidLabel'            = 'used from New-Diagram -Process'
             'Mermaid.MermaidBuilder'          = 'New-Diagram gives a diagram, which the other commands draw'
             'Mermaid.MermaidBuilderExtensions' = '-Title and -Setting; AddRaw is there in -Process'
+            'Mermaid.DiagramComparison'       = 'comparing two versions; the guide has MermaidDiagram.Compare for a script, and a command may come later'
             'Mermaid.MermaidDiagram'          = 'other forms of what the commands call: buffers, and Try... in place of errors'
             'Mermaid.MermaidText'             = 'reads labels for a program that has a syntax tree'
             'Imaging.FrameRenderer'           = 'draws frames that change, which is for a later version'

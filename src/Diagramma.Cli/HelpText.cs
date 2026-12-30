@@ -1,6 +1,21 @@
 namespace Diagramma.Cli;
 
 internal static class HelpText {
+    internal const string Compare = """
+        Says or draws what changed between two versions of a diagram.
+
+          diagramma compare old.mmd new.mmd                  a line for each change, with its place
+          diagramma compare old.mmd new.mmd -o changes.svg   the newer diagram with the changes marked; also .png and .txt
+          diagramma compare old.mmd new.mmd -e txt           the same in the terminal
+
+        In the drawing, what was added has a green line and a +, what was removed a dashed red line and a −, and what was changed or
+        moved a dotted amber line, a ~ and the older text. Where removed parts can't be drawn, as in a pie chart, a warning names them.
+
+          -h, --help
+
+        -o, -e, -t, -b, -c, -w, --size, -s, -I, -q, --charset and --security are those of diagramma --help.
+
+        """;
     internal const string Docs = """
         Keeps the pictures of Markdown files up to date with their Mermaid diagrams.
 
@@ -64,6 +79,7 @@ internal static class HelpText {
           diagramma readme.md -o out.md       Markdown, with a picture for each diagram
           diagramma -                         what is piped in
           diagramma flow.png -o flow.mmd      the Mermaid text in a picture that was drawn before
+          diagramma compare old.mmd new.mmd   what changed between two versions; diagramma compare --help
           diagramma docs README.md docs/      the pictures of Markdown files; diagramma docs --help
           diagramma projects My.slnx          the projects of a solution; diagramma projects --help
           diagramma mcp                       a server for AI assistants; diagramma mcp --help

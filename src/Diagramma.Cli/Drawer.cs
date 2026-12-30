@@ -57,15 +57,10 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
     internal Drawing? Draw(SourceText source, Format format, CancellationToken stop = default) {
         if (format == Format.Mermaid)
             return new(Shell.Utf8.GetBytes(source.Text), null, null);
-        string text = source.Text;
-        if (settings.Config is { } config) {
-            EditResult changed = _editor.Apply(text, DiagramEdit.AddConfig(config));
-            if (!changed.IsApplied) {
-                Fail(source, changed.Error);
-                return null;
-            }
-            text = changed.Source;
-        }
+        if (source.Before is not null)
+            return Changes(source, format, stop);
+        if (Configured(source) is not { } text)
+            return null;
         try {
             if (settings.Layout.Security is { MaxSourceLength: > 0 } security && text.Length > security.MaxSourceLength)
                 _ = MermaidDiagram.Arrange(text, settings.Layout, stop); // refused, and not even read
@@ -90,6 +85,74 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
         }
     }
 
+    /// <summary>The diagram's text with the settings of the run; null after a message.</summary>
+    private string? Configured(SourceText source) {
+        if (settings.Config is not { } config)
+            return source.Text;
+        EditResult changed = _editor.Apply(source.Text, DiagramEdit.AddConfig(config));
+        if (changed.IsApplied)
+            return changed.Source;
+        Fail(source, changed.Error);
+        return null;
+    }
+
+    /// <summary>What changed since the older version of a diagram; null after messages about what is wrong in one of them.</summary>
+    internal DiagramComparison? Compare(SourceText source, string? before = null, string? after = null) {
+        SourceText older = source.Before!;
+        (before, after) = (before ?? older.Text, after ?? source.Text);
+        try {
+            return MermaidDiagram.Compare(before, after, settings.Layout.Security);
+        }
+        catch (MermaidException exception) {
+            // It is about the first of the two with a mistake.
+            bool isOlder = IsRefused(before);
+            if (!Tell(isOlder ? older : source, isOlder ? before : after, exception.Diagnostics.Span, true))
+                Fail(isOlder ? older : source, exception.ShortMessage);
+        }
+        catch (ArgumentException) {
+            Fail(source, $"This is another type of diagram than '{older.Name}'. Only two of one type can be compared.");
+        }
+        return null;
+    }
+
+    private bool IsRefused(string text) {
+        try {
+            _ = MermaidDiagram.Compare(text, text, settings.Layout.Security);
+            return false;
+        }
+        catch (MermaidException) {
+            return true;
+        }
+    }
+
+    private Drawing? Changes(SourceText source, Format format, CancellationToken stop) {
+        if (Configured(source.Before!) is not { } before || Configured(source) is not { } after || Compare(source, before, after) is not { } comparison)
+            return null;
+        try {
+            Drawing drawing;
+            if (format == Format.Text) {
+                string text = comparison.ToText(settings.Columns, settings.Charset, new TextLayoutOptions { Security = settings.Layout.Security }, stop);
+                drawing = new(Shell.Utf8.GetBytes(text.TrimEnd('\n') + "\n"), null, null);
+            }
+            else
+                drawing = Picture(comparison.Arrange(layout: settings.Layout with { ForPicture = format != Format.Svg }, cancellationToken: stop), format, stop);
+            if (!comparison.ShowsRemovedParts) {
+                string[] gone = [.. comparison.Changes.Where(static change => change is { Kind: DiagramChangeKind.Removed, Part: not DiagramPartKind.Member }).Select(static change => change.Name)];
+                say(new(source.Name, 0, 0, false, null, Names.Clean($"What was removed is not in the picture: {string.Join("; ", gone.Take(10))}{(gone.Length > 10 ? $"; and {gone.Length - 10} more" : "")}")));
+            }
+            return drawing;
+        }
+        catch (MermaidException exception) {
+            if (!Tell(source, after, exception.Diagnostics.Span, true))
+                Fail(source, exception.ShortMessage);
+            return null;
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException) {
+            Fail(source, exception.Message);
+            return null;
+        }
+    }
+
     private Drawing? Characters(MermaidDocument document, CancellationToken stop) {
         var options = new TextLayoutOptions { Security = settings.Layout.Security };
         if (settings.Columns is { } columns)
@@ -98,9 +161,10 @@ internal sealed class Drawer(DrawSettings settings, Action<Finding> say) : IDisp
             ? new(Shell.Utf8.GetBytes((settings.Charset is { } charset ? scene.ToText(charset) : scene.ToText()).TrimEnd('\n') + "\n"), scene.AccessibleTitle, scene.AccessibleDescription) : null;
     }
 
-    private Drawing? Picture(MermaidDocument document, Format format, CancellationToken stop) {
-        if (MermaidDiagram.Arrange(document, settings.Layout with { ForPicture = format != Format.Svg }, stop) is not { } scene)
-            return null;
+    private Drawing? Picture(MermaidDocument document, Format format, CancellationToken stop) =>
+        MermaidDiagram.Arrange(document, settings.Layout with { ForPicture = format != Format.Svg }, stop) is { } scene ? Picture(scene, format, stop) : null;
+
+    private Drawing Picture(PixelScene scene, Format format, CancellationToken stop) {
         int scale = settings.Scale ?? (settings.Size is { } size && scene.CanRasterize(out int width, out int height) ? Math.Clamp(size / Math.Max(1, Math.Max(width, height)), 1, 8) : 1);
         var options = new ImageOptions { Raster = new() { Scale = scale }, Security = settings.Layout.Security, Svg = new() { IdPrefix = settings.SvgId } };
         byte[] bytes = format switch {

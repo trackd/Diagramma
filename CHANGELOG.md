@@ -22,6 +22,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   with all types that it leads to, as classes or as tables.
 - Charts of your own data without Mermaid: lines, areas, bars, steps, points, histograms and pies, with updates, live histories and hit testing
   ([Charts from data](docs/guide/charts.md)).
+- `MermaidDiagram.Compare(before, after)` says what changed between two versions of a diagram and draws it: what was added, removed, changed or moved, each with
+  a sign, a colour and a kind of line. On the command line `diagramma compare old.mmd new.mmd`. [What changed between two versions](docs/guide/compare.md)
 - A syntax tree with source positions, and a message with a code and a place for every mistake and limit.
 - Corrections for many mistakes, such as "Add 'end'" or "Change to 'flowchart'": `MermaidDiagram.GetFixes`, a button at the message in the editor, and
   the light bulb in VS Code. Each was tried before it is offered, and none is made by itself. [Correct a mistake](docs/guide/getting-started.md#correct-a-mistake)

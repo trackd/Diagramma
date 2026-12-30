@@ -41,6 +41,7 @@ Not supported yet: math in labels, and the hand-drawn look.
 - [Charts from data](charts.md): lines, bars, points, histograms and pies of your numbers, also live.
 - [Themes](themes.md): colours, dark pages, and your own look.
 - [Output formats](output-formats.md): SVG, PNG, pictures in a terminal, and text.
+- [What changed between two versions](compare.md): a list and a picture of the changes.
 - [Diagram types](diagram-types.md): what is supported, and what differs from Mermaid.
 - [Limits and security](limits-and-security.md): how large a diagram may get, and diagrams from strangers.
 - [Diagrams in Markdown](markdown.md): draw the diagrams of a Markdown text with Markdig, also on a web site.
