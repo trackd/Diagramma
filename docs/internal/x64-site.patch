@@ -1,3 +1,92 @@
+diff --git a/.github/workflows/site.yml b/.github/workflows/site.yml
+index 6fbdfbd..b456675 100644
+--- a/.github/workflows/site.yml
++++ b/.github/workflows/site.yml
+@@ -15,6 +15,7 @@ permissions:
+   contents: read
+ env:
+   FULLSCREEN_DESIGNER_REF: 79218eaa5b8181a89766dc1ab0d500ba1df4f828 # fullscreen v0.6.0
++  DIAGRAMMA_REF: v0.1.0 # Its docs and live editor on the site are made from this version. Use the commit of the tag.
+ concurrency:
+   # Publishing must not cancel the push/PR checks for the same commit.
+   group: docs-${{ github.ref }}-${{ (github.event_name == 'workflow_dispatch' && inputs.publish || github.event_name == 'repository_dispatch') && 'publish' || 'check' }}
+@@ -82,8 +83,43 @@ jobs:
+           name: fullscreen-designer
+           path: src/fullscreen.Designer.Web/bin/Release/net10.0-netwasm/publish/wwwroot
+           if-no-files-found: error
++  # The guide, the API reference from the XML docs in the source, and the live editor. None of them is kept in this repository.
++  diagramma:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
++        with:
++          persist-credentials: false
++      - name: Check out Diagramma
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
++        with:
++          repository: trackd/Diagramma
++          ref: ${{ env.DIAGRAMMA_REF }}
++          path: .sources/Diagramma
++          persist-credentials: false
++      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
++        with:
++          dotnet-version: '10.0.4xx'
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
++        with:
++          node-version: '24.22.3'
++      - name: Make the documentation
++        run: node tools/sync-library.mjs diagramma .sources/Diagramma
++      - name: Build the live editor
++        working-directory: .sources/Diagramma
++        run: dotnet publish src/Diagramma.Editor.Web -c Release
++      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
++        with:
++          name: diagramma-docs
++          path: content/diagramma
++          if-no-files-found: error
++      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
++        with:
++          name: diagramma-editor
++          path: .sources/Diagramma/src/Diagramma.Editor.Web/bin/Release/net10.0-netwasm/publish/wwwroot
++          if-no-files-found: error
+   build:
+-    needs: designer
++    needs: [designer, diagramma]
+     runs-on: ubuntu-latest
+     steps:
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+@@ -110,6 +146,18 @@ jobs:
+         run: |
+           npm ci --no-audit --no-fund
+           if ($LASTEXITCODE -ne 0) { throw 'Dependency restore failed.' }
++      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
++        with:
++          name: diagramma-docs
++          path: content/diagramma
++      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
++        with:
++          name: diagramma-editor
++          path: .local/diagramma-editor
++      - name: Select the Diagramma editor
++        shell: pwsh -NoProfile -File {0}
++        run: |
++          "DIAGRAMMA_EDITOR_DIST=$((Resolve-Path .local/diagramma-editor).Path)" >> $env:GITHUB_ENV
+       - name: Test portable content inputs
+         env:
+           DOCS_SOURCE_PREVIEW: ${{ github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.publish) }}
+diff --git a/.gitignore b/.gitignore
+index f99b981..cdba320 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -9,6 +9,8 @@
+ !tools/**
+ !tests/**
+ !content/**
++# Made by tools/sync-library.mjs.
++/content/diagramma/
+ !.github/**
+ dist/
+ preview/
 diff --git a/assets/site.css b/assets/site.css
 index 75898e4..e36dd11 100644
 --- a/assets/site.css
@@ -120,10 +209,10 @@ index 0000000..afa2429
 +}
 diff --git a/docs/add-library.md b/docs/add-library.md
 new file mode 100644
-index 0000000..59aeb83
+index 0000000..8aeb1f0
 --- /dev/null
 +++ b/docs/add-library.md
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,34 @@
 +# Add a .NET library
 +
 +A library has an overview, a guide and an API reference, in the frame that the modules have. All of them come from one JSON file and from Markdown in the library's own repository; no page is written here.
@@ -154,6 +243,8 @@ index 0000000..59aeb83
 +   node --test tests/library.test.mjs
 +   npm run dev
 +   ```
++
++4. Add a job like `diagramma` to `.github/workflows/site.yml`, and the content's folder to `.gitignore`. The site then makes the docs from the library's source at each build, and a new version is a new `ref`.
 +
 +A page that is missing from the menu, or in it twice, stops the build and is named.
 diff --git a/src/components/library/LibraryGuide.astro b/src/components/library/LibraryGuide.astro

@@ -213,17 +213,18 @@ namespace with a page for each public type. Diagramma is its first library, from
 its pages in search and sitemap. The PowerShell module is not part of it: it goes the way of the site's other modules (`docs/add-module.md` there). It was
 made and tried with the whole site, editor included, on 4f28443 (2026-12-30).
 
+The site makes the docs itself. The job `diagramma` in its `site.yml` checks this repository out at `DIAGRAMMA_REF`, copies `docs/guide`, writes the API
+reference from the XML docs in `src` (`tools/reference/MakeReference.cs`), and publishes the editor. None of it is kept in trackd/web: a new version on
+the site is a new `DIAGRAMMA_REF`. The job needs this repository to be public, and has not run on GitHub yet.
+
 In a checkout of trackd/web:
 
 1. `git apply x64-site.patch`.
-2. `node tools/sync-library.mjs diagramma <this checkout>`, also after each later change of the docs. It copies `docs/guide` and makes the reference in
-   `content/diagramma/reference` with `tools/reference/MakeReference.cs`, which needs the .NET 10 SDK. The pages are not kept in this
-   repository: they come from the XML docs in `src`, and `ReferencePageTests` tests them.
-3. A new page of the guide also goes into a group of `content/libraries/diagramma.json`; the build names one that is missing.
-4. `npm test`, `npm run build`, and commit there, `content/diagramma` too.
+2. Set `DIAGRAMMA_REF` in `.github/workflows/site.yml` to the commit of the release.
+3. To look at it there: `node tools/sync-library.mjs diagramma <this checkout>` (needs the .NET 10 SDK), `npm test`, `npm run dev`.
 
-The site's workflow then needs a step that publishes `src/Diagramma.Editor.Web` and sets `DIAGRAMMA_EDITOR_DIST`, like the one for the
-fullscreen Designer; that can only be done once this repository is public. The patch goes away when it is applied.
+A new page of the guide also goes into a group of `content/libraries/diagramma.json` there; the build names one that is missing. The patch goes away when
+it is applied.
 
 ## Tests
 
