@@ -97,14 +97,14 @@ public sealed class BoxBuilderTests {
     [Fact]
     public void Architecture_NamesTheGroupOfEachThing() {
         var cloud = MermaidDiagram.Architecture()
-            .Edge("web", ArchitecturePort.Right, "db", ArchitecturePort.Left, ArchitectureArrows.End, "asks \"it\"")
+            .Edge("web", "db", "asks \"it\"", arrows: ArchitectureArrows.End)
             .Group("API", "The API", "cloud", api => api
                 .Service("db", "Data", "database")
                 .Group("in", inner => inner.Junction("title x"))
                 .Services("web", "Backend"))
             .Service("T", "", iconText: "txt")
-            .Edge("Backend", ArchitecturePort.Bottom, "T", ArchitecturePort.Top, ArchitectureArrows.Both, fromGroup: true)
-            .Edge("title x", ArchitecturePort.Left, "web", ArchitecturePort.Bottom, ArchitectureArrows.Start)
+            .Edge("Backend", "T", fromPort: ArchitecturePort.Bottom, toPort: ArchitecturePort.Top, arrows: ArchitectureArrows.Both, fromGroup: true)
+            .Edge("title x", "web", fromPort: ArchitecturePort.Left, toPort: ArchitecturePort.Bottom, arrows: ArchitectureArrows.Start)
             .AlignRow("web", "db").AlignColumn("Backend", "T");
         cloud.InGroup("API").InGroup("in").Service("more", icon: "logos:aws");
         Assert.Equal("""
@@ -146,13 +146,13 @@ public sealed class BoxBuilderTests {
         Assert.Throws<ArgumentException>(() => cloud.InGroup("g", icon: "cloud"));
         Assert.Throws<ArgumentException>(() => cloud.AlignRow("a"));
         Assert.Throws<ArgumentException>(() => cloud.AlignRow("a", "b", "a"));
-        Assert.Throws<ArgumentOutOfRangeException>(() => cloud.Edge("a", (ArchitecturePort)9, "b", ArchitecturePort.Left));
-        Assert.Throws<ArgumentOutOfRangeException>(() => cloud.Edge("a", ArchitecturePort.Left, "b", ArchitecturePort.Left, (ArchitectureArrows)4));
-        Assert.Contains("'g' is a group", Fault(diagram => diagram.Edge("a", ArchitecturePort.Left, "g", ArchitecturePort.Left)), StringComparison.Ordinal);
+        Assert.Throws<ArgumentOutOfRangeException>(() => cloud.Edge("a", "b", fromPort: (ArchitecturePort)9, toPort: ArchitecturePort.Left));
+        Assert.Throws<ArgumentOutOfRangeException>(() => cloud.Edge("a", "b", fromPort: ArchitecturePort.Left, toPort: ArchitecturePort.Left, arrows: (ArchitectureArrows)4));
+        Assert.Contains("'g' is a group", Fault(diagram => diagram.Edge("a", "g", fromPort: ArchitecturePort.Left, toPort: ArchitecturePort.Left)), StringComparison.Ordinal);
         Assert.Contains("'g' is a group", Fault(diagram => diagram.AlignRow("a", "g")), StringComparison.Ordinal);
-        Assert.Contains("same group", Fault(diagram => diagram.Edge("c", ArchitecturePort.Left, "d", ArchitecturePort.Left, toGroup: true)), StringComparison.Ordinal);
-        Assert.Contains("'a' stands in no group", Fault(diagram => diagram.Edge("a", ArchitecturePort.Left, "d", ArchitecturePort.Left, fromGroup: true)), StringComparison.Ordinal);
-        Assert.Contains("did you mean 'a'", Fault(diagram => diagram.Edge("A", ArchitecturePort.Left, "d", ArchitecturePort.Left)), StringComparison.Ordinal);
+        Assert.Contains("same group", Fault(diagram => diagram.Edge("c", "d", fromPort: ArchitecturePort.Left, toPort: ArchitecturePort.Left, toGroup: true)), StringComparison.Ordinal);
+        Assert.Contains("'a' stands in no group", Fault(diagram => diagram.Edge("a", "d", fromPort: ArchitecturePort.Left, toPort: ArchitecturePort.Left, fromGroup: true)), StringComparison.Ordinal);
+        Assert.Contains("did you mean 'a'", Fault(diagram => diagram.Edge("A", "d", fromPort: ArchitecturePort.Left, toPort: ArchitecturePort.Left)), StringComparison.Ordinal);
 
         static string Fault(Action<ArchitectureBuilder> add) {
             var diagram = MermaidDiagram.Architecture().Services("a", "b").Group("g", group => group.Services("c", "d"));

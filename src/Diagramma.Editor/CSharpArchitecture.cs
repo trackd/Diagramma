@@ -100,9 +100,12 @@ internal sealed class CSharpArchitecture(SourceModel model, CSharpCode code) : C
         ArchitectureArrows arrows = (edge.FromEnd == FlowchartArrowHead.None ? 0 : ArchitectureArrows.Start) | (edge.ToEnd == FlowchartArrowHead.None ? 0 : ArchitectureArrows.End);
         if (IsMarkup(edge.Title))
             Code.Lost("A title has tags, an icon or a formula, which the builder writes as text.");
-        string label = edge.TitleSpan.IsEmpty ? "" : Label(edge.Title, edge.TitleForm), ends = arrows == 0 ? "" : Of(arrows);
-        Code.Call(CSharpNames.Edge, Text(edge.From.ToString()), Of(edge.FromPort), Text(edge.To.ToString()), Of(edge.ToPort), ends,
-            ends.Length == 0 ? Named(CSharpNames.LabelArgument, label) : label,
+        string label = edge.TitleSpan.IsEmpty ? "" : Label(edge.Title, edge.TitleForm);
+        bool isSideways = edge.FromPort == ArchitecturePort.Right && edge.ToPort == ArchitecturePort.Left; // as the builder draws it unasked
+        bool isNamed = isSideways || label.Length == 0;
+        string? from = isSideways ? null : Of(edge.FromPort), to = isSideways ? null : Of(edge.ToPort), ends = arrows == 0 ? null : Of(arrows);
+        Code.Call(CSharpNames.Edge, Text(edge.From.ToString()), Text(edge.To.ToString()), label,
+            isNamed ? Named(CSharpNames.FromPortArgument, from) : from, isNamed ? Named(CSharpNames.ToPortArgument, to) : to, isNamed ? Named(CSharpNames.ArrowsArgument, ends) : ends,
             edge.IsFromGroup && IsGrouped(edge.From) ? $"{CSharpNames.FromGroupArgument}: true" : null, edge.IsToGroup && IsGrouped(edge.To) ? $"{CSharpNames.ToGroupArgument}: true" : null);
     }
 

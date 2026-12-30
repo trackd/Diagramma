@@ -99,7 +99,7 @@ MermaidBuilder[] builders = [
     MermaidDiagram.Architecture()
         .Service("web", "Web", "server")
         .Service("db", "Orders", "database")
-        .Edge("web", ArchitecturePort.Right, "db", ArchitecturePort.Left),
+        .Edge("web", "db"),
     MermaidDiagram.C4()
         .Person("Customer")
         .System("Shop", description: "Sells things")

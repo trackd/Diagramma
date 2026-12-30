@@ -14,9 +14,9 @@ using Diagramma.Mermaid.Diagrams.Architecture;
 var diagram = MermaidDiagram.Architecture()
     .Groups(services.GroupBy(service => service.Network), network => network.Key, (group, network) =>
         group.Services(network, service => service.Name, icon: service => service.Icon))
-    .Edge("Gateway", ArchitecturePort.Right, "Shop", ArchitecturePort.Left, ArchitectureArrows.End)
-    .Edge("Shop", ArchitecturePort.Right, "Orders", ArchitecturePort.Left, ArchitectureArrows.Both)
-    .Edge("Orders", ArchitecturePort.Bottom, "Backup", ArchitecturePort.Top, ArchitectureArrows.End, "nightly");
+    .Edge("Gateway", "Shop", arrows: ArchitectureArrows.End)
+    .Edge("Shop", "Orders", arrows: ArchitectureArrows.Both)
+    .Edge("Orders", "Backup", "nightly", ArchitecturePort.Bottom, ArchitecturePort.Top, ArchitectureArrows.End);
 
 File.WriteAllText(args.Length > 0 ? args[0] : "architecture.svg", diagram.ToSvg());
 Console.WriteLine(diagram.ToMermaid());

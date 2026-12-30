@@ -102,7 +102,7 @@ public sealed class LiteralTextTests {
         yield return ("service", MermaidDiagram.Architecture().Service(text));
         yield return ("icon text", MermaidDiagram.Architecture().Service("a", iconText: text));
         yield return ("architecture group", MermaidDiagram.Architecture().Group(text, group => group.Service(text + "1")));
-        yield return ("architecture edge", MermaidDiagram.Architecture().Services("a", "b").Edge("a", ArchitecturePort.Right, "b", ArchitecturePort.Left, label: text));
+        yield return ("architecture edge", MermaidDiagram.Architecture().Services("a", "b").Edge("a", "b", text));
         yield return ("requirement", MermaidDiagram.Requirements().Requirement(text));
         yield return ("requirement text", MermaidDiagram.Requirements().Requirement("a", text));
         yield return ("requirement id", MermaidDiagram.Requirements().Requirement("a", id: text));

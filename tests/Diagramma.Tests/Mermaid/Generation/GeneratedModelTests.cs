@@ -422,7 +422,8 @@ public class GeneratedModelTests {
                     int other = random.Next(i);
                     // The drawing says that a line leads to its only arrowhead.
                     _ = arrows == ArchitectureArrows.Start ? Line(i, other) : Line(other, i);
-                    _ = chart.Edge(Name(other), sides[random.Next(4)], Name(i), sides[random.Next(4)], arrows, random.Next(2) == 0 ? default : (MermaidLabel)$"edge {i}");
+                    (ArchitecturePort fromPort, ArchitecturePort toPort) = (sides[random.Next(4)], sides[random.Next(4)]);
+                    _ = chart.Edge(Name(other), Name(i), random.Next(2) == 0 ? default : (MermaidLabel)$"edge {i}", fromPort, toPort, arrows);
                 }
                 return (chart, parts);
             }
@@ -655,7 +656,7 @@ public class GeneratedModelTests {
                     .Group(Name(3), group => group.Block(Name(4), "d" + Label()), "e" + Label()).Edge(Name(0), Name(1), "f" + Label()), labels);
             case "architecture":
                 return (MermaidDiagram.Architecture().Service(Name(0), "a" + Label()).Service(Name(1), "b" + Label(), "server").Service(Name(2), "c" + Label(), iconText: "d" + Label())
-                    .Group(Name(3), "e" + Label(), group => group.Service(Name(4), "f" + Label())).Edge(Name(0), ArchitecturePort.Right, Name(1), ArchitecturePort.Left, label: "g" + Label()), labels);
+                    .Group(Name(3), "e" + Label(), group => group.Service(Name(4), "f" + Label())).Edge(Name(0), Name(1), "g" + Label()), labels);
             case "requirement":
                 return (MermaidDiagram.Requirements().Requirement("a" + Label(), "b" + Label(), "c" + Label()).Element("d" + Label(), "e" + Label(), "f" + Label())
                     .Relation("a" + labels[0], "d" + labels[3], RequirementRelationKind.Traces), labels);

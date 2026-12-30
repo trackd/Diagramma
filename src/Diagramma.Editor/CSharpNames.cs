@@ -167,7 +167,7 @@ internal static class CSharpNames {
     public const string Action = nameof(AgentflowBuilder.Action), Actions = nameof(AgentflowBuilder.Actions), References = nameof(AgentflowBuilder.References), Connector = nameof(AgentflowBuilder.Connector);
     public const string Failure = nameof(AgentflowBuilder.Failure), Consults = nameof(AgentflowBuilder.Consults), Metadata = nameof(AgentflowBuilder.Metadata);
     public const string AlignRow = nameof(ArchitectureBuilder.AlignRow), AlignColumn = nameof(ArchitectureBuilder.AlignColumn);
-    public const string IconTextArgument = "iconText", FromGroupArgument = "fromGroup", ToGroupArgument = "toGroup";
+    public const string IconTextArgument = "iconText", FromPortArgument = "fromPort", ToPortArgument = "toPort", ArrowsArgument = "arrows", FromGroupArgument = "fromGroup", ToGroupArgument = "toGroup";
 
     // By hand: WebAssembly knows a type's name only from a file beside it, which may not have come.
     private static readonly Dictionary<Type, (string Name, string Namespace)> s_types = new() {

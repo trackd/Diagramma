@@ -156,7 +156,7 @@ public sealed partial class GuideExamples {
         var cloud = MermaidDiagram.Architecture()
             .Service("web", "Web", "server")
             .Service("db", "Orders", "database")
-            .Edge("web", ArchitecturePort.Right, "db", ArchitecturePort.Left);
+            .Edge("web", "db");
         Console.WriteLine(cloud.ToMermaid());
         // end
         OnPage("builder-examples.md");

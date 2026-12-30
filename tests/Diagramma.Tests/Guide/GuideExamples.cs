@@ -633,7 +633,7 @@ public sealed partial class GuideExamples : IDisposable {
             .Group("API", api => api
                 .Service("web", "Web", "server")
                 .Service("db", "Orders", "database"))
-            .Edge("web", ArchitecturePort.Right, "db", ArchitecturePort.Left, ArchitectureArrows.End);
+            .Edge("web", "db", arrows: ArchitectureArrows.End);
 
         var needs = MermaidDiagram.Requirements()
             .Requirement("Keep orders", "No order is lost", id: "1.1", risk: RequirementRisk.High, verify: RequirementMethod.Test)

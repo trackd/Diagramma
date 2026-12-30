@@ -230,7 +230,7 @@ public sealed class GenerationAllocationTests {
             UseCaseBuilder desk = uses.Actor("clerk", "A clerk", UseCaseFigure.Hollow).InBoundary("desk", "The desk");
             C4Builder shop = systems.InBoundary("shop", "A shop", type: "SYSTEM");
             foreach (string name in s_names) {
-                cloud.Service(name, "A service", "server").Edge(name, ArchitecturePort.Right, "middle", ArchitecturePort.Left, ArchitectureArrows.End, "goes");
+                cloud.Service(name, "A service", "server").Edge(name, "middle", "goes", arrows: ArchitectureArrows.End);
                 requirements.Requirement(name, "What it says", "1.1", RequirementRisk.High, RequirementMethod.Test).Relation(name, "n1", RequirementRelationKind.Traces);
                 shop.Container(name, "A container", technology: "C#", description: "Does things").Relation(name, "n1", "calls", "HTTPS");
                 agent.Tool(name, "Does it", parameters: "a :: B", connector: "api.call").Edge("ask", name, "does", style: new MermaidStyle { Stroke = 0xff }).Metadata(name, ("retry", "2"));

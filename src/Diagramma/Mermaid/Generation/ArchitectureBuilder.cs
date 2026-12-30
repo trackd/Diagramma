@@ -157,17 +157,17 @@ public sealed class ArchitectureBuilder : MermaidBuilder {
         return BuilderParts.Open(ref _diagram._groups, _diagram, entry.Number, static (diagram, part) => new ArchitectureBuilder(diagram, part));
     }
 
-    /// <summary>Joins a side of one service or junction with a side of another.</summary>
+    /// <summary>Joins two services or junctions. The sides also say where they stand: here <paramref name="to"/> stands to the right of <paramref name="from"/>.</summary>
     /// <param name="from">The name of the service or junction it leaves.</param>
-    /// <param name="fromPort">The side it leaves at.</param>
     /// <param name="to">The name of the service or junction it enters.</param>
+    /// <param name="label">The text on it.</param>
+    /// <param name="fromPort">The side it leaves at.</param>
     /// <param name="toPort">The side it enters at.</param>
     /// <param name="arrows">The ends that have an arrowhead.</param>
-    /// <param name="label">The text on it.</param>
     /// <param name="fromGroup">Whether it leaves the box of the group that <paramref name="from"/> stands in, not the service itself.</param>
     /// <param name="toGroup">Whether it enters the box of the group that <paramref name="to"/> stands in, not the service itself.</param>
-    public ArchitectureBuilder Edge(string from, ArchitecturePort fromPort, string to, ArchitecturePort toPort, ArchitectureArrows arrows = ArchitectureArrows.None,
-        MermaidLabel label = default, bool fromGroup = false, bool toGroup = false) {
+    public ArchitectureBuilder Edge(string from, string to, MermaidLabel label = default, ArchitecturePort fromPort = ArchitecturePort.Right,
+        ArchitecturePort toPort = ArchitecturePort.Left, ArchitectureArrows arrows = ArchitectureArrows.None, bool fromGroup = false, bool toGroup = false) {
         char start = Side(fromPort, nameof(fromPort)), end = Side(toPort, nameof(toPort));
         if (arrows > ArchitectureArrows.Both)
             throw new ArgumentOutOfRangeException(nameof(arrows));
@@ -197,17 +197,17 @@ public sealed class ArchitectureBuilder : MermaidBuilder {
     /// <param name="items">The items.</param>
     /// <param name="from">The name of the service an item's edge leaves.</param>
     /// <param name="to">The name of the service it enters.</param>
+    /// <param name="label">The text on an item's edge; null for none.</param>
     /// <param name="fromPort">The side they leave at.</param>
     /// <param name="toPort">The side they enter at.</param>
     /// <param name="arrows">The ends that have an arrowhead.</param>
-    /// <param name="label">The text on an item's edge; null for none.</param>
-    public ArchitectureBuilder Edges<T>(IEnumerable<T> items, Func<T, string> from, Func<T, string> to, ArchitecturePort fromPort = ArchitecturePort.Right,
-        ArchitecturePort toPort = ArchitecturePort.Left, ArchitectureArrows arrows = ArchitectureArrows.None, Func<T, string?>? label = null) {
+    public ArchitectureBuilder Edges<T>(IEnumerable<T> items, Func<T, string> from, Func<T, string> to, Func<T, string?>? label = null,
+        ArchitecturePort fromPort = ArchitecturePort.Right, ArchitecturePort toPort = ArchitecturePort.Left, ArchitectureArrows arrows = ArchitectureArrows.None) {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(from);
         ArgumentNullException.ThrowIfNull(to);
         foreach (T item in items)
-            Edge(from(item), fromPort, to(item), toPort, arrows, label?.Invoke(item));
+            Edge(from(item), to(item), label?.Invoke(item), fromPort, toPort, arrows);
         return this;
     }
 
