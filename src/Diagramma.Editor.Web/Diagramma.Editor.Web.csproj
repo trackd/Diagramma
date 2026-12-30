@@ -20,6 +20,9 @@
     <!-- Without copies of methods for arguments that a caller passes as constants: 9 % less to download (brotli), and no input is measurably slower.
          docs/internal/live-editor.md has the figures of this switch and of those that are left as they are. -->
     <NetWasmManagedKnownArgumentSpecialization>Disabled</NetWasmManagedKnownArgumentSpecialization>
+    <!-- What Program.cs gives LazyModule.LoadAsync is in a file of its own, which the first call that needs it loads. One part takes no more memory to
+         build than none (4.7 GB); two took 8.3 GB, and with five the compiler had not ended after 13 GB and 19 minutes. -->
+    <NetWasmCodeSplitting>true</NetWasmCodeSplitting>
     <!-- The names of the exceptions are enough for a failure's report. The file with all of them was fetched at every start: 163 KB (brotli). -->
     <NetWasmTypeNames>ExceptionTypeNamesOnly</NetWasmTypeNames>
   </PropertyGroup>

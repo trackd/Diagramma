@@ -14,7 +14,39 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
   and their JSON are in its `EditorEngine.cs`.
 - **NetWasm 0.18.1**, as the site's other app: about a tenth of the time per drawing of the interpreted `browser-wasm` build. It is a build tool; the
   library still has no dependency.
-  - **The module's size** (2026-12-30): 13.6 MB, 2.94 MB with brotli 11, 4.09 with gzip 9. All its code is ours or .NET's own, compiled ahead of time.
+  - **What a visitor fetches** (2026-12-30), all files of our page together:
+
+    | | Raw | Brotli 11 | Gzip 9 |
+    |---|---|---|---|
+    | Until the first drawing | 12.42 MB | 2.74 MB | 3.76 MB |
+    | of it `Editor.wasm` | 11.73 MB | 2.57 MB | 3.57 MB |
+    | At the first typing, change or export: `Editor.later.lazy.wasm` | 2.00 MB | 0.40 MB | 0.57 MB |
+
+  - **What `Editor.wasm` is made of**: what brotli saves without each group (in KB, so the sum is less than the whole). All of it is ours or .NET's own code,
+    compiled ahead of time.
+
+    | Group | Raw | Brotli |
+    |---|---|---|
+    | The 35 diagram types | 4,059 | 977 |
+    | Layout and themes | 2,032 | 489 |
+    | .NET: numbers, dates, strings, runtime | 966 | 220 |
+    | Reading: syntax, labels, configuration | 1,025 | 193 |
+    | Data: texts, tables, fonts | | 168 |
+    | Charts | 432 | 117 |
+    | .NET: collections and sorting | 939 | 115 |
+    | Layout of drawings in letters | 356 | 91 |
+    | The designer's model and settings | 337 | 68 |
+    | SVG, pictures, measured text | 288 | 65 |
+    | Static initialisers | 300 | 40 |
+    | .NET: LINQ and JSON | 195 | 37 |
+
+  - **The part that loads later** (`NetWasmCodeSplitting`): `Program.cs` calls edits, suggestions, corrections, the C# view, PNG, text and terminal pictures
+    through `LazyModule.LoadAsync`. Such a call gives a promise, and its first use fetches the file. `Engine` lets the other calls go on meanwhile, so a drawing
+    never waits for it. A file that does not come rejects the call with a message, and the next call asks for it again. In the extension the file is in the package.
+    It is one part: the compiler's memory grows with their number (4.7 GB for one, 8.3 for two, more than 13 for five, which did not end).
+  - What is cut off is what nothing else reaches. Drawings in letters stay for the most part: a type's `Read` goes on to pixels or to letters in the same
+    method. Without them `Editor.wasm` would be 232 KB smaller (brotli).
+  - `NetWasmTypeNames` is `ExceptionTypeNamesOnly`: the names of all types were 152 KB (brotli) at every start, and only a crash's report reads one.
     `NetWasmManagedKnownArgumentSpecialization` is off: its 2,164 copies of methods for constant arguments were 310 KB of brotli, and without them no input
     of the benchmark was slower by more than 1 %. The library has no `Regex`, which with its engine was 68 KB.
   - Left off, as they save raw bytes and nothing that is downloaded: `NetWasmOptimizerMergeSimilarFunctions` (-6 % raw, -0.2 % brotli, and it needs a browser
@@ -60,7 +92,8 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
 ## Calls between the page and C#
 
 Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in JavaScript. From the module, JSON and SVG come as UTF-8 bytes, which
-`element/answer.mjs` decodes: a .NET string is copied letter by letter, 0.5 ms for 200 KB.
+`element/answer.mjs` decodes: a .NET string is copied letter by letter, 0.5 ms for 200 KB. `render`, `model`, `settings`, `findId` and `readSource` answer at
+once, the others with a promise (the part that loads later).
 
 | Call | Gives |
 |---|---|

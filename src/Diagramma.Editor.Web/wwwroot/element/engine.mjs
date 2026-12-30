@@ -1,7 +1,7 @@
 // The calls to C#: the WebAssembly module in a worker, so that typing never waits for a drawing, or on the page's own thread where a worker
 // can't start. docs/internal/live-editor.md has the contract.
 
-import { answerOf } from './answer.mjs';
+import { ask } from './answer.mjs';
 
 // One call at a time, the most urgent first. A newer call with the same key takes the place of the one that still waits.
 export const Urgent = 0, Normal = 1, Idle = 2;
@@ -18,6 +18,8 @@ function readDrawing(answer) {
 
 export class Engine {
     #base; #call; #waiting = []; #running = false; #run = null; #end = null; #turn = 0;
+    // The first call of a name may have to load a part of the module: the other calls go on meanwhile.
+    #known = new Set(); #loading = new Set();
 
     /**
      * `base` is the address of the folder with `worker.mjs` and `browser/`; this module's own when it is left out.
@@ -48,6 +50,8 @@ export class Engine {
     close() {
         this.#turn++;
         this.#run = null;
+        this.#known.clear();
+        this.#loading.clear();
         this.#end?.();
         this.#end = null;
         for (const item of this.#waiting.splice(0)) item.reject(new StaleError());
@@ -68,21 +72,41 @@ export class Engine {
 
     async #next() {
         const waiting = this.#waiting;
-        if (this.#running || waiting.length === 0) return;
+        if (this.#running) return;
+        let best = -1;
+        for (let i = 0; i < waiting.length; i++) {
+            if (!this.#loading.has(waiting[i].name) && (best < 0 || waiting[i].urgency < waiting[best].urgency)) best = i;
+        }
+        if (best < 0) return;
         this.#running = true;
-        let best = 0;
-        for (let i = 1; i < waiting.length; i++) if (waiting[i].urgency < waiting[best].urgency) best = i;
         const item = waiting.splice(best, 1)[0], turn = this.#turn;
         try {
             const run = this.#run ?? await this.#open(turn);
             if (turn !== this.#turn) throw new StaleError();
             this.#run = run;
-            item.resolve(await run(item.name, item.args));
+            if (this.#known.has(item.name)) item.resolve(await run(item.name, item.args));
+            else void this.#first(run, item, turn);
         } catch (error) {
             item.reject(turn === this.#turn ? error : new StaleError());
         } finally {
             this.#running = false;
             this.#next();
+        }
+    }
+
+    async #first(run, item, turn) {
+        const { name } = item;
+        this.#loading.add(name);
+        try {
+            item.resolve(await run(name, item.args));
+            if (turn === this.#turn) this.#known.add(name);
+        } catch (error) {
+            item.reject(turn === this.#turn ? error : new StaleError());
+        } finally {
+            if (turn === this.#turn) {
+                this.#loading.delete(name);
+                this.#next();
+            }
         }
     }
 
@@ -96,7 +120,7 @@ export class Engine {
             const editor = await (await import(new URL('./browser/Editor.mjs', this.#base).href)).open();
             const end = () => { Promise.resolve(editor.close()).catch(() => { }); };
             if (turn === this.#turn) this.#end = end; else end();
-            return async (name, args) => answerOf(name, editor[name](...args));
+            return (name, args) => ask(editor, name, args);
         }
     }
 
@@ -116,6 +140,7 @@ export class Engine {
                 event.preventDefault();
                 // A worker that broke is gone: the next call starts a new one.
                 this.#run = null;
+                this.#known.clear();
                 fail(new Error(event.message || 'The engine did not start.'));
             };
             worker.onmessage = ({ data }) => {

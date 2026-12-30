@@ -1,11 +1,11 @@
 // Runs the WebAssembly module off the page's thread; engine.mjs talks to it.
-import { answerOf } from './answer.mjs';
+import { ask } from './answer.mjs';
 
 try {
     const editor = await (await import('./browser/Editor.mjs')).open();
-    self.onmessage = ({ data: { id, name, args } }) => {
+    self.onmessage = async ({ data: { id, name, args } }) => {
         try {
-            const value = answerOf(name, editor[name](...args));
+            const value = await ask(editor, name, args);
             self.postMessage({ id, value }, value instanceof Uint8Array ? [value.buffer] : []);
         } catch (error) {
             self.postMessage({ id, error: String(error?.message ?? error) });

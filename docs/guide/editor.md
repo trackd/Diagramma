@@ -218,8 +218,9 @@ editor.value = await loadPlan();
 editor.addEventListener('change', event => savePlan(event.detail.value));
 ```
 
-It needs a browser from the middle of 2025 or later: Chrome or Edge 137, Firefox 131, or Safari 18.4. The WebAssembly file is about 15 MB, and
-compresses well: let your server send it compressed, as `application/wasm`, and `.mjs` files as `text/javascript`.
+It needs a browser from the middle of 2025 or later: Chrome or Edge 137, Firefox 131, or Safari 18.4. The WebAssembly file is about 12 MB, and
+compresses well: let your server send it compressed, as `application/wasm`, and `.mjs` files as `text/javascript`. A second one of 2 MB, for changes, suggestions
+and exports, loads when it is first needed.
 
 ### Attributes
 

@@ -47,7 +47,7 @@ try {
     }
     Copy-Item -LiteralPath (Join-Path $repoRoot 'src/Diagramma.Editor.Web/wwwroot/element') -Destination $media -Recurse
     $engine = New-Item -ItemType Directory -Path (Join-Path $media 'engine')
-    foreach ($file in 'Editor.node.mjs', 'netwasm.node.mjs', 'Editor.raw-adapter.mjs', 'Editor.wasm', 'interop.json', 'runtime-layout.json', 'deployment.json') {
+    foreach ($file in 'Editor.node.mjs', 'netwasm.node.mjs', 'Editor.raw-adapter.mjs', 'Editor.wasm', 'Editor.later.lazy.wasm', 'interop.json', 'runtime-layout.json', 'deployment.json') {
         Copy-Item -LiteralPath (Join-Path $EditorPath $file) -Destination $engine
     }
 

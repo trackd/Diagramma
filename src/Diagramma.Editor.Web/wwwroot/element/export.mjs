@@ -174,7 +174,11 @@ export class ExportDialog {
     _terminal(panel, state) {
         const get = async action => {
             const [, name, ending] = protocols.find(p => p[0] === this.#protocol);
-            const sequence = await state.engine.terminal(state.source, this.#protocol);
+            let sequence;
+            try { sequence = await state.engine.terminal(state.source, this.#protocol); } catch (error) {
+                if (!(error instanceof StaleError)) this.#shell.toast(`This did not work: ${error.message}`, true);
+                return;
+            }
             if (sequence) action(sequence, name, ending); else this.#shell.toast('The picture would be too large for a terminal.', true);
         };
         panel.replaceChildren(h('div', { class: 'options' }, this.#choice('Terminal', protocols.map(([id, name]) => [id, name]), this.#protocol, value => { this.#protocol = value; })),

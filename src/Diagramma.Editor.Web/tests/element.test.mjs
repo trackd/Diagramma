@@ -265,6 +265,36 @@ it('without a worker the drawing is made on the page’s own thread, under the s
     await at.close();
 });
 
+for (const where of ['in a worker', 'on the page’s own thread']) {
+    it(`a part of the module loads at its first use, ${where}: the drawing goes on meanwhile, and a part that does not come is asked for again`, { skip: !wasm && 'needs WebAssembly' }, async () => {
+        const at = await site.embed(one, { before: where === 'in a worker' ? null : () => { delete window.Worker; } }), { page } = at;
+        const asked = [];
+        let come;
+        const wait = new Promise(resolve => { come = resolve; });
+        await page.context().route('**/*.lazy.wasm', async route => {
+            asked.push(new URL(route.request().url()).pathname);
+            if (asked.length === 1) return route.abort();
+            await wait;
+            return route.continue();
+        });
+        assert.deepEqual(await texts(page), ['Alpha', 'Beta']);
+        assert.match(await page.evaluate(() => document.getElementById('one').export('text').catch(error => error.message)), /a part of the editor could not be loaded\. Try again/);
+        await page.evaluate(() => { window.late = document.getElementById('one').export('text'); });
+        for (const end = Date.now() + 6000; asked.length < 2 && Date.now() < end;) await page.waitForTimeout(20);
+        assert.equal(asked.length, 2, 'the part is asked for again');
+        await page.evaluate(() => { const editor = document.getElementById('one'); editor.value = 'flowchart LR\n  c[Gamma]\n'; return editor.settled(); });
+        assert.deepEqual(await texts(page), ['Gamma']);
+        come();
+        assert.match(await page.evaluate(() => window.late), /Alpha/);
+        assert.match(await page.evaluate(() => document.getElementById('one').export('text')), /Gamma/);
+        assert.equal(asked.length, 2);
+        // The browser itself writes the file that did not come.
+        assert.ok(at.wrong.every(text => /Failed to load resource/.test(text)), at.wrong.join('\n'));
+        at.wrong.length = 0;
+        await at.close();
+    });
+}
+
 it('its files can lie at another address', { skip: !wasm && 'needs WebAssembly' }, async () => {
     const at = await site.embed(one.replace('id="one"', 'id="one" base="/elsewhere/"'), {
         // The same files under a second name.
