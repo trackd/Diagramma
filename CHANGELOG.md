@@ -34,6 +34,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   and `DiagramEdit.ChangeSetting`. [Theme, layout and other settings](docs/guide/editor.md#theme-layout-and-other-settings)
 - Earlier versions of a diagram in the editor on the site: one a minute while you change it, and those you name. Going back can be undone.
   [Your diagrams and their versions](docs/guide/editor.md#your-diagrams-and-their-versions)
+- Share in the editor is a menu: the link, the picture with the link behind it, and HTML for your own page, as an `<img>` or as an editor.
+  [Share a diagram](docs/guide/editor.md#share-a-diagram)
 - Limits on every input, and `SecurityProfile` for diagrams from strangers. `With` changes one from a hashtable, for PowerShell, and
   `AllowedHosts` keeps links and images to the hosts you list, and `AllowedTypes` draws the types you list. Nothing is ever loaded from the network.
 - Trimming and Native AOT.

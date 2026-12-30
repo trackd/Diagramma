@@ -13,7 +13,7 @@ export const markup = `
         <label>Direction <select id="direction"></select></label>
         <button type="button" id="settings-open" class="quiet" title="All settings of this diagram, to search and change"><svg data-icon="sliders"></svg>Settings</button>
       </div>
-      <button id="share" class="quiet" title="Copy a link that holds the diagram" hidden><svg data-icon="link"></svg><span class="word">Share</span></button>
+      <button id="share" class="quiet" aria-haspopup="menu" title="Share: a link, a picture with the link, or HTML" hidden><svg data-icon="link"></svg><span class="word">Share</span></button>
       <button id="export" class="main" title="Export"><svg data-icon="download"></svg><span class="word">Export</span></button>
       <button id="help" class="quiet only-icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg data-icon="keyboard"></svg></button>
     </header>

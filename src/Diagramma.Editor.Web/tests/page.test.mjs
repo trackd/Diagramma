@@ -140,6 +140,7 @@ it('a link holds the diagram and opens beside the reader’s own', async () => {
     const text = 'flowchart LR\n  a["Grüße, 漢字 & <b>"] --> b\n';
     const at = await site.open({ source: text, permissions: ['clipboard-read', 'clipboard-write'] }), { page } = at;
     await page.click('#share');
+    await page.getByRole('menuitem', { name: 'Copy link' }).click();
     await page.waitForSelector('#toast:not([hidden])');
     const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
     assert.match(link.hash, /^#d=[\w-]+$/);

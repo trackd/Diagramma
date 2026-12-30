@@ -163,6 +163,19 @@ What the builders have no call for stays Mermaid text in a `Raw` call. Those lin
 
 The C# is read only: change the text or the drawing, not the program.
 
+## Share a diagram
+
+**Share** copies, and sends nothing:
+
+| | What you get |
+|---|---|
+| **Copy link** (`Ctrl+S`) | A link that holds the whole diagram and opens it in the editor |
+| **Copy picture with link** | The picture. A click on it opens the diagram, where the program you paste it into keeps links on pictures; one that takes only text gets the link |
+| **Copy as a picture** | An HTML `<img>` that holds the drawing itself, for your own page. It has the Mermaid text too, unless you switched that off at the export |
+| **Copy as an editor** | A `<diagramma-editor>` with this diagram, for a page [that has the editor's files](#on-your-own-page) |
+
+A page whose content policy has no `data:` for `img-src` does not show the `<img>`: save the SVG as a file there.
+
 ## Your diagrams and their versions
 
 The editor on the Diagramma site keeps your diagrams in your browser and nowhere else. Its menu with the name of the diagram has all of them.
@@ -224,7 +237,7 @@ Each has a property too, named in brackets where the name differs.
 
 Only as properties:
 
-- `toLink`: your function that takes the text and gives a link to it, now or as a promise. With it the editor has a Share button.
+- `toLink`: your function that takes the text and gives a link to it, now or as a promise. With it the editor has the **Share** menu.
 - `engine`: an `Engine` to share between several editors on one page, so that WebAssembly starts only once. Make it with
   `new Engine()`; `diagramma-editor.mjs` exports it. Call its `close()` when you no longer need it.
 - `openCSharp`: your function that takes the C# program, to open it in an editor of your own. With it the C# view has a button for that.

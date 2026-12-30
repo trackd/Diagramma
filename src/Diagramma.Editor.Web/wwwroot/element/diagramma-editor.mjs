@@ -14,6 +14,7 @@ import { markup } from './markup.mjs';
 import { isLiveLink } from './live.mjs';
 import { isSvg, Opener } from './open.mjs';
 import { fillChoices, SettingsDialog } from './settings.mjs';
+import { ShareMenu } from './share.mjs';
 import { DrawingView, readSvg } from './view.mjs';
 
 export { Engine };
@@ -49,7 +50,7 @@ function placeOf(text, offset) {
 export class DiagrammaEditor extends HTMLElement {
     static observedAttributes = ['value', 'panels', 'readonly', 'no-undo', 'base', 'code-width', 'code-view'];
 
-    #shell; #$; #code; #newId; #view; #designer; #gallery; #exporting; #settings; #opener; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
+    #shell; #$; #code; #newId; #view; #designer; #gallery; #exporting; #settings; #share; #opener; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
     // Of this editor alone: a page may share one engine between several.
     #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp'), fixes: Symbol('fixes'), settings: Symbol('settings'), complete: Symbol('complete') };
     #engine = null; #own = null; #link = null; #live = false; #globals = null;
@@ -80,6 +81,12 @@ export class DiagrammaEditor extends HTMLElement {
         this.#exporting = new ExportDialog(this.#shell, () => ({
             source: this.value, name: this.name, broken: !this.#current, engine: this.engine, toLink: this.#link,
         }));
+        this.#share = new ShareMenu(this.#shell, async () => {
+            // A name that is being typed and the last letters belong to it.
+            await this.finish();
+            if (this.#drawn?.source !== this.value) await this.#draw();
+            return { source: this.value, name: this.name, drawn: this.#current ? this.#drawn : null, engine: this.engine, toLink: this.#link, includeSource: this.includeSource };
+        });
         this.#settings = new SettingsDialog(this.#shell, change => this.#applyEdit(change));
         this.#csharp = new CSharpPane(this.#shell, () => this.#writeCSharp(), () => this.name);
         closeButtons(this.#$('keys'));
@@ -234,7 +241,7 @@ export class DiagrammaEditor extends HTMLElement {
         const inField = target instanceof Element && target.matches('input, textarea');
         if (command && key === 'k' && this.#hasTemplates) this.#gallery.open();
         else if (command && key === 'e' && this.#has('export')) this.#openExport();
-        else if (command && key === 's' && this.#link) void this.finish().then(() => this.#copyLink());
+        else if (command && key === 's' && this.#link) void this.#share.copyLink();
         else if (command && key === 'f' && this.#has('code')) this.#openFind();
         else if (command && (key === 'z' || key === 'y') && !inField && !this.noUndo) { if (key === 'y' || event.shiftKey) this.redo(); else this.undo(); }
         else if (event.key === 'F6' && this.#hasCode) { if (this.#$('drawing-pane').contains(this.#shell.focused)) this.focus(); else this.show('drawing'); }
@@ -759,7 +766,7 @@ export class DiagrammaEditor extends HTMLElement {
             void (pictures.length ? this.#opener.files(pictures) : this.#opener.link(text));
         }, true);
         on('export', 'click', () => this.#openExport());
-        on('share', 'click', () => this.#copyLink());
+        on('share', 'click', () => this.#share.open($('share')));
         on('help', 'click', () => $('keys').showModal());
         root.addEventListener('keydown', event => this.handleKey(event));
         root.querySelector('slot[name=start]').addEventListener('slotchange', () => this.#showPanels());
@@ -831,8 +838,6 @@ export class DiagrammaEditor extends HTMLElement {
             this.#$(`tab-${tab}`).tabIndex = tab === now ? 0 : -1;
         }
     }
-
-    async #copyLink() { this.#shell.copy(await this.#link(this.value), 'Link copied. It holds the whole diagram.'); }
 
     async #openExport() {
         // What was typed last may still wait to be drawn.
