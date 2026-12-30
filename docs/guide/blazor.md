@@ -3,11 +3,17 @@
 `Diagramma.Blazor` has one component, `<Diagram>`. It draws a Mermaid diagram as SVG in the page. It needs no JavaScript, and it works on
 the server, in WebAssembly and in pages without interactivity.
 
-```
+```text
+dotnet new blazor -o shop
+cd shop
 dotnet add package Diagramma.Blazor
 ```
 
+In an app that you have, only the last line is needed.
+
 ## Draw a text
+
+Put this into a page, such as `Components/Pages/Home.razor`, under its line with `@page`:
 
 ```razor
 @using Diagramma.Blazor
@@ -58,7 +64,8 @@ You can add to the builder later. The component looks at its text each time the 
 ## A diagram with a mistake
 
 Without more, the line and the message stand in place of the drawing, in a `<pre class="diagramma-error">`. `ErrorContent` shows what you want
-instead. This page draws while somebody types:
+instead. This page draws while somebody types. It has to be interactive, so it needs a render mode, such as `@rendermode InteractiveServer` under its
+`@page`:
 
 ```razor
 @using Diagramma.Blazor

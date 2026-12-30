@@ -1,20 +1,46 @@
 # Getting started
 
-You need the .NET 10 SDK or a newer one.
+You need the .NET 10 SDK or a newer one. `dotnet --version` shows yours.
 
-## Add the library
+## Draw your first picture
 
-In the folder of your project:
+Make a project and add the library:
 
-```
+```text
+dotnet new console -o shop
+cd shop
 dotnet add package Diagramma
 ```
 
-## Draw a diagram as text
+Put this into `Program.cs`, in place of what is there:
 
 ```csharp
 using Diagramma.Mermaid;
-using Diagramma.Rendering;
+
+string source = "flowchart LR\nA[Start] --> B{Ready?}";
+
+string svg = MermaidDiagram.ToSvg(source);
+File.WriteAllText("diagram.svg", svg);
+```
+
+Run it with `dotnet run`, and open `diagram.svg` in a browser. It looks as Mermaid 13 draws it, on white. For other colours, or a dark page,
+see [Themes](themes.md).
+
+For a PNG, call `ToPng`, which gives you the bytes of the file. A `scale` of 2 makes it sharp on a screen of high resolution:
+
+```csharp
+using Diagramma.Mermaid;
+
+byte[] png = MermaidDiagram.ToPng("flowchart LR\nA[Start] --> B{Ready?}", scale: 2);
+File.WriteAllBytes("diagram.png", png);
+```
+
+More in [Output formats](output-formats.md).
+
+## Draw it as text
+
+```csharp
+using Diagramma.Mermaid;
 
 string source = """
     flowchart LR
@@ -22,8 +48,7 @@ string source = """
     B -->|yes| C[Go]
     """;
 
-TextScene scene = MermaidDiagram.ArrangeText(source);
-Console.WriteLine(scene.ToText(CellCharset.Unicode));
+Console.WriteLine(MermaidDiagram.ToText(source));
 ```
 
 It prints:
@@ -34,29 +59,11 @@ It prints:
 └───────┘      ◇────────◇             └────┘
 ```
 
-If some characters come out as question marks on Windows, set `Console.OutputEncoding = System.Text.Encoding.UTF8` first, or use
-`CellCharset.Ascii`, which draws with `+`, `-` and `|`.
+If you see question marks in place of the lines, put `Console.OutputEncoding = System.Text.Encoding.UTF8;` before it. For a terminal
+that has no such characters, `ToText(source, charset: CellCharset.Ascii)` draws with `+`, `-` and `|`. `CellCharset` is in
+`Diagramma.Rendering`.
 
-`ArrangeText` fits the drawing into 80 columns where it can. Give another number to change that:
-`MermaidDiagram.ToText(source, width: 120)`, or `ArrangeText(source, new TextLayoutOptions { Width = 120 })`.
-
-## Save a diagram as SVG
-
-```csharp
-using Diagramma.Imaging;
-using Diagramma.Mermaid;
-using Diagramma.Rendering;
-
-string source = "flowchart LR\nA[Start] --> B{Ready?}";
-
-string svg = MermaidDiagram.ToSvg(source);
-File.WriteAllText("diagram.svg", svg);
-```
-
-`ToSvg` places everything in pixels. It throws a `MermaidException` when the diagram has a mistake or can't be drawn. The
-picture looks as Mermaid 13 draws it, on white. For other colours, or a dark page, see [Themes](themes.md).
-
-For a PNG, call `RenderPng` instead. It returns the bytes of the file. More in [Output formats](output-formats.md).
+The drawing fits into 80 columns where it can. `ToText(source, width: 120)` gives it more room.
 
 ## Build a diagram in C#
 
@@ -85,13 +92,13 @@ It prints:
 
 ## When a diagram has a mistake
 
-`ArrangeText` throws a `MermaidException` that says where the mistake is:
+Every call that draws throws a `MermaidException`, which says where the mistake is:
 
 ```csharp
 using Diagramma.Mermaid;
 
 try {
-    MermaidDiagram.ArrangeText("flowchart LR\nA[Start --> B");
+    MermaidDiagram.ToSvg("flowchart LR\nA[Start --> B");
 } catch (MermaidException error) {
     Console.WriteLine($"Line {error.Line}, column {error.Column}: {error.ShortMessage}");
 }
@@ -103,8 +110,8 @@ It prints:
 Line 2, column 2: Unbalanced bracket.
 ```
 
-If you don't want an exception, `MermaidDiagram.TryArrangeText` returns `false` instead. `Arrange` and `TryArrange` do the same
-for pictures.
+If you don't want an exception, `MermaidDiagram.TryArrange` returns `false` instead, and `TryArrangeText` does so for text. What they give
+you to draw is in [the C# API](csharp-api.md).
 
 To see every message, warnings too, read the diagram with a `MermaidParserContext`:
 

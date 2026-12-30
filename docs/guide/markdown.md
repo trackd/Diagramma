@@ -27,6 +27,8 @@ MarkdownPipeline pipeline = new MarkdownPipelineBuilder().UseDiagramma().Build()
 string html = Markdown.ToHtml(markdown, pipeline);
 ```
 
+Write `html` to a file that ends in `.html` and open it in a browser. The drawing is in the page.
+
 Build the pipeline once and use it for every text, from any thread.
 
 A block is a diagram when its fence says `mermaid`, `{.mermaid}` or `{mermaid}`. All other code goes where it went before, so a
@@ -34,7 +36,8 @@ highlighter for code keeps working. The order of the extensions doesn't matter.
 
 ## On a web site
 
-With ASP.NET Core, a page from a Markdown file:
+With ASP.NET Core, a page from a Markdown file. Make a project with `dotnet new web`, add the package, put your text into `index.md`, and this
+into `Program.cs`:
 
 ```csharp
 using Markdig;
@@ -47,6 +50,8 @@ app.MapGet("/", async () => {
     return Results.Content(Markdown.ToHtml(markdown, pipeline), "text/html; charset=utf-8");
 });
 ```
+
+End the file with `app.Run();`, as every web app. `dotnet run` then shows the address to open.
 
 In Razor, write `@Html.Raw(Markdown.ToHtml(text, pipeline))`.
 

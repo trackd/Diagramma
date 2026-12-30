@@ -10,6 +10,14 @@ The extension sends nothing anywhere, and works without a network.
 
 ## Preview
 
+In VS Code, open **Extensions** (`Ctrl+Shift+X`, or `Cmd+Shift+X` on a Mac), look for `Diagramma`, and press **Install**. Then make a file `flow.mmd`
+with a first diagram:
+
+```text
+flowchart LR
+Cart --> Paid
+```
+
 Open a `.mmd` or `.mermaid` file and press the preview button at the top right, or run **Diagramma: Preview Diagram** from the command palette
 (`Ctrl+Shift+P`, or `Cmd+Shift+P` on a Mac).
 

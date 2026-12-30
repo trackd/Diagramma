@@ -3,7 +3,9 @@
 `Diagramma.EntityFrameworkCore` makes an entity relationship diagram of the model of an Entity Framework Core context. It reads the model
 only, so the database need not exist.
 
-```
+In the project of your context:
+
+```text
 dotnet add package Diagramma.EntityFrameworkCore
 ```
 
@@ -40,6 +42,9 @@ erDiagram
 "Customer" ||..o{ "Order" : "Orders"
 "Order" }o--o{ "Product" : "Products"
 ```
+
+`ShopContext` stands for your own `DbContext`. Write `svg` to a file such as `model.svg` and open it in a browser. In a web app, where the app makes the
+context, take it as a parameter and [answer with the diagram](aspnet-core.md#answer-with-a-diagram).
 
 `ToEntityDiagram()` gives [a builder like every other](builders.md), so `ToPng()`, `ToText()`, `ToMermaid()`, `Title` and `Settings` are there too.
 

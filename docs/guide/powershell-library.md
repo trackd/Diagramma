@@ -7,11 +7,21 @@ show 10 or a higher number. The examples here were run on PowerShell 7.6 and 7.7
 
 ## Load the library
 
-The module loads it. Without the module:
+The module loads it. Without the module, load the file `Diagramma.dll`. It is in the module's folder, and in the package `Diagramma` under
+`lib/net10.0`:
 
 ```powershell
 Add-Type -Path ./Diagramma.dll
 ```
+
+## Draw a picture
+
+```powershell
+$svg = [Diagramma.Mermaid.MermaidDiagram]::ToSvg("flowchart LR`nCart --> Paid")
+Set-Content -Path cart.svg -Value $svg
+```
+
+`Invoke-Item ./cart.svg` opens it.
 
 ## Draw text
 
@@ -33,9 +43,9 @@ It prints:
 
 If some characters come out as question marks, run this first: `[Console]::OutputEncoding = [Text.Encoding]::UTF8`.
 
-## Save SVG and PNG
+## More control over SVG and PNG
 
-Options for `Arrange` come after the source:
+`Arrange` lays the diagram out once, and a renderer writes it in each format. The options come after the source:
 
 ```powershell
 $layout = [Diagramma.Layout.PixelLayoutOptions]@{ Theme = [Diagramma.Layout.DiagramTheme]::Dark }

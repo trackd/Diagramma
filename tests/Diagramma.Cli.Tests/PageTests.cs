@@ -36,9 +36,9 @@ public sealed partial class PageTests {
         try {
             foreach (Match block in Commands().Matches(page)) {
                 foreach (string line in block.Groups["code"].Value.Split('\n', StringSplitOptions.RemoveEmptyEntries)) {
-                    string[] words = line.Split(" < ")[0].Split(' ');
+                    string[] sides = line.Split(" | "), words = sides[^1].Split(' ');
                     Assert.Equal("diagramma", words[0]);
-                    Result run = Folder.RunWith(line.Contains(" < ", StringComparison.Ordinal) ? Flow : null, false, words[1..]);
+                    Result run = Folder.RunWith(sides.Length > 1 ? sides[0]["echo '".Length..^1] : null, false, words[1..]);
                     Assert.True(run.Code == 0 && run.Error.Length == 0, $"{line}: {run.Code} {run.Error}");
                     if (block.Groups["output"].Success)
                         Assert.Equal(block.Groups["output"].Value.TrimEnd(), run.Output.ReplaceLineEndings("\n").TrimEnd());

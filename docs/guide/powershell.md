@@ -17,19 +17,7 @@ cd diagramma/src/Diagramma.PowerShell
 Import-Module ./output/Diagramma/Diagramma.psd1
 ```
 
-| Command | What it does |
-|---|---|
-| `Show-Diagram` | draws a diagram in the terminal |
-| `Export-Diagram` | writes diagrams to files |
-| `Convert-Diagram` | gives you SVG, PNG, text, Mermaid text or C# |
-| `Import-Diagram` | reads diagrams from Mermaid and Markdown files, and from pictures |
-| `New-Diagram` | makes a diagram of objects, types, files or processes |
-| `New-DiagramChart` | makes a chart of numbers |
-| `Get-DiagramElement` | lists the boxes and links of a diagram |
-| `Edit-Diagram` | outputs a changed copy of a diagram |
-| `Test-Diagram` | says what is wrong with a diagram |
-
-`Get-Help New-Diagram -Full` has all parameters and more examples.
+In a new window, run the last line again, with the full path.
 
 ## Draw a diagram
 
@@ -48,7 +36,29 @@ It prints:
 Without `-As`, kitty, Ghostty, WezTerm and iTerm2 get a picture, and every other terminal gets text. If yours shows sixel images, as
 Windows Terminal does, ask for them with `-As Sixel`.
 
-A diagram is one string. For a file, use `Import-Diagram`, or `Get-Content -Raw`.
+A diagram is one string. For a file, use `Import-Diagram`, or `Get-Content -Raw`: without `-Raw`, each line would be a diagram of its own.
+
+This writes a picture, and `Invoke-Item ./cart.svg` opens it:
+
+```powershell
+'flowchart LR; Cart --> Paid; Paid --> Sent' | Export-Diagram -Path ./cart.svg
+```
+
+## The commands
+
+| Command | What it does |
+|---|---|
+| `Show-Diagram` | draws a diagram in the terminal |
+| `Export-Diagram` | writes diagrams to files |
+| `Convert-Diagram` | gives you SVG, PNG, text, Mermaid text or C# |
+| `Import-Diagram` | reads diagrams from Mermaid and Markdown files, and from pictures |
+| `New-Diagram` | makes a diagram of objects, types, files or processes |
+| `New-DiagramChart` | makes a chart of numbers |
+| `Get-DiagramElement` | lists the boxes and links of a diagram |
+| `Edit-Diagram` | outputs a changed copy of a diagram |
+| `Test-Diagram` | says what is wrong with a diagram |
+
+`Get-Help New-Diagram -Full` has all parameters and more examples.
 
 ## Write files
 

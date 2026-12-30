@@ -2,13 +2,17 @@
 
 `Diagramma.AspNetCore` answers a request with the picture of a diagram, as SVG or PNG. It works in minimal APIs and in controllers.
 
-```
+```text
+dotnet new web -o shop
+cd shop
 dotnet add package Diagramma.AspNetCore
 ```
 
-To draw a diagram inside an HTML page, use [the Blazor component](blazor.md) or [Markdown](markdown.md) instead.
+In a web app that you have, only the last line is needed.
 
 ## Answer with a diagram
+
+This is a whole `Program.cs`:
 
 ```csharp
 using Diagramma.AspNetCore;
@@ -18,7 +22,10 @@ app.MapGet("/diagram", (string source) => Results.Extensions.Diagram(source));
 app.Run();
 ```
 
-Open `/diagram?source=pie%0A"Open":2%0A"Done":5` to see one, or name such an address in an `<img>`.
+Run it with `dotnet run`, which shows an address such as `http://localhost:5000`. Open it with `/diagram?source=pie%0A"Open":2%0A"Done":5` behind it
+to see a pie, or name such an address in an `<img>`. `%0A` is a new line.
+
+To draw a diagram inside an HTML page, use [the Blazor component](blazor.md) or [Markdown](markdown.md) instead.
 
 A [builder](builders.md) can stand in place of the text, and so can [the diagram of an EF Core model](entity-framework.md):
 

@@ -7,7 +7,20 @@ needs no browser and no Node.js. It is a .NET tool and needs the .NET 10 SDK:
 dotnet tool install --global Diagramma.Cli
 ```
 
-Without installing it, the SDK runs it once: `dnx Diagramma.Cli flow.mmd`.
+Then draw something, in PowerShell or a shell of Linux or macOS:
+
+```sh
+echo 'flowchart LR; Cart --> Paid' | diagramma -
+```
+
+```text
+┌──────┐      ┌──────┐
+│ Cart │─────▶│ Paid │
+└──────┘      └──────┘
+```
+
+If `diagramma` is not found, open a new terminal window: the first .NET tool on a computer needs that. Without installing it, the SDK runs it
+once: `dnx Diagramma.Cli flow.mmd`.
 
 | Command | What it does |
 |---|---|
@@ -21,7 +34,7 @@ Without installing it, the SDK runs it once: `dnx Diagramma.Cli flow.mmd`.
 
 ## Draw a diagram
 
-With the file `flow.mmd`:
+With this in the file `flow.mmd`:
 
 ```text
 flowchart LR
@@ -47,10 +60,9 @@ The ending of the output file says what to write: `.svg`, `.png` or `.txt`.
 diagramma flow.mmd -o flow.svg
 diagramma flow.mmd -o flow.png -s 2 -t dark
 diagramma flow.mmd -o - -e svg -b transparent
-diagramma - -e txt < flow.mmd
 ```
 
-`-` stands for what is piped in or out. A Markdown file gets a picture for each of its diagrams, and a copy of the text that shows
+`-` stands for what is piped in or out. PowerShell has no `<`: write `Get-Content -Raw flow.mmd | diagramma -`. A Markdown file gets a picture for each of its diagrams, and a copy of the text that shows
 them:
 
 ```sh
@@ -90,7 +102,7 @@ git show HEAD:flow.mmd | diagramma compare - flow.mmd -o changes.svg
 A mistake is written in the form that build tools and editors know, with the file, the line and the column:
 
 ```text
-flow.mmd(2,5): error MD102: …
+flow.mmd(2,2): error MD102: Unbalanced bracket.
 ```
 
 | Exit code | Meaning |

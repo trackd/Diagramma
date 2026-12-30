@@ -72,8 +72,7 @@ public sealed partial class GuideExamples : IDisposable {
             B -->|yes| C[Go]
             """;
 
-        TextScene scene = MermaidDiagram.ArrangeText(source);
-        Console.WriteLine(scene.ToText(CellCharset.Unicode));
+        Console.WriteLine(MermaidDiagram.ToText(source));
         // end
         OnPage("getting-started.md");
         GuidePageTests.Shows("index.md", Console.ToString());
@@ -90,6 +89,15 @@ public sealed partial class GuideExamples : IDisposable {
 
         string svg = MermaidDiagram.ToSvg(source);
         File.WriteAllText("diagram.svg", svg);
+        // end
+        OnPage("getting-started.md");
+    }
+
+    [Fact]
+    public void WritePng() {
+        // example: WritePng
+        byte[] png = MermaidDiagram.ToPng("flowchart LR\nA[Start] --> B{Ready?}", scale: 2);
+        File.WriteAllBytes("diagram.png", png);
         // end
         OnPage("getting-started.md");
     }
@@ -112,7 +120,7 @@ public sealed partial class GuideExamples : IDisposable {
     public void CatchAnError() {
         // example: CatchAnError
         try {
-            MermaidDiagram.ArrangeText("flowchart LR\nA[Start --> B");
+            MermaidDiagram.ToSvg("flowchart LR\nA[Start --> B");
         } catch (MermaidException error) {
             Console.WriteLine($"Line {error.Line}, column {error.Column}: {error.ShortMessage}");
         }
