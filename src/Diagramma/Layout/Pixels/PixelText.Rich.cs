@@ -99,12 +99,13 @@ internal readonly record struct PixelRichLabel(int Node, List<PixelTextLine>? He
 }
 
 internal sealed partial class PixelText {
-    private readonly List<List<PixelTextRun>>? _styledLines;
-    private readonly bool _baseBold;
-    private readonly List<float>? _styledOffsets;
-    // Each line's height, when an image makes one taller than the others; null when every line is one line height tall.
-    private readonly List<float>? _styledHeights;
-    private readonly bool _leftAligned;
+    private readonly List<StyledLine>? _styledLines;
+    // An image makes a line taller than the others; else every line is one line height tall.
+    private readonly bool _baseBold, _leftAligned, _tallLines;
+
+    /// <summary>A line's runs, how far it is indented and how tall it is.</summary>
+    private readonly record struct StyledLine(List<PixelTextRun> Runs, float Offset, float Height);
+
     internal bool IsStyled => _styledLines is not null;
     /// <summary>Its runs say which words are bold, so a box that draws bold leaves them.</summary>
     internal bool OwnsWeight => IsStyled && !_baseBold;
@@ -112,8 +113,8 @@ internal sealed partial class PixelText {
     internal bool HasImages {
         get {
             if (_styledLines is not null)
-                foreach (List<PixelTextRun> line in _styledLines)
-                    foreach (PixelTextRun run in line)
+                foreach (StyledLine line in _styledLines)
+                    foreach (PixelTextRun run in line.Runs)
                         if (run.Image is not null)
                             return true;
             return false;
@@ -125,8 +126,8 @@ internal sealed partial class PixelText {
         if (_leftAligned)
             return this;
         var lines = new List<PixelTextLine>(_styledLines!.Count);
-        foreach (List<PixelTextRun> line in _styledLines)
-            lines.Add(new(line));
+        foreach (StyledLine line in _styledLines)
+            lines.Add(new(line.Runs));
         return new(lines, _font, wrap, _baseBold, _lineHeight);
     }
 
@@ -134,8 +135,8 @@ internal sealed partial class PixelText {
     internal float MinimumFontSize {
         get {
             if (_styledLines is not null)
-                foreach (List<PixelTextRun> line in _styledLines)
-                    foreach (PixelTextRun run in line)
+                foreach (StyledLine line in _styledLines)
+                    foreach (PixelTextRun run in line.Runs)
                         if (run.Script != PixelTextScript.None)
                             return FontOf(run).Size;
             return _font.Size;
@@ -151,12 +152,11 @@ internal sealed partial class PixelText {
         List<(string Text, float Width)> flat = [];
         _lines = new(flat);
         _styledLines = [];
-        _styledOffsets = [];
         _leftAligned = false;
         for (int lineIndex = 0; lineIndex < lines.Count; lineIndex++)
             _leftAligned |= lines[lineIndex].Bullet >= 0;
         float widest = 0, height = 0;
-        List<float>? heights = null;
+        bool tallLines = false;
         // Mermaid 13 keeps every line of a label one line height tall and only shifts a sub- or superscript run
         // (core text measuredBox: height = lines × lineHeight), so a script run does not grow the lines.
         for (int lineIndex = 0; lineIndex < lines.Count; lineIndex++) {
@@ -342,15 +342,9 @@ internal sealed partial class PixelText {
                 foreach (PixelTextRun run in current)
                     if (run.Image is { } image)
                         tall = MathF.Max(tall, image.Size(_font.Size).Y);
-                if (tall > _lineHeight && heights is null) {
-                    heights = new(_styledLines.Count + 1);
-                    for (int index = 0; index < _styledLines.Count; index++)
-                        heights.Add(_lineHeight);
-                }
-                heights?.Add(tall);
+                tallLines |= tall > _lineHeight;
                 height += tall;
-                _styledLines.Add(current);
-                _styledOffsets.Add(offset);
+                _styledLines.Add(new(current, offset, tall));
                 string text = PixelTextLine.Concat(current);
                 flat.Add((text, width));
                 widest = MathF.Max(widest, offset + width);
@@ -359,8 +353,8 @@ internal sealed partial class PixelText {
                 first = false;
             }
         }
-        _styledHeights = heights;
-        Size = new(widest, heights is null ? _lines.Count * _lineHeight : height);
+        _tallLines = tallLines;
+        Size = new(widest, tallLines ? height : _lines.Count * _lineHeight);
     }
 
     private static void Append(List<PixelTextRun> runs, PixelTextRun run) {
@@ -461,13 +455,14 @@ internal sealed partial class PixelText {
     private void DrawStyled(PixelSceneBuilder? scene, Vector2 center, int color, LabelDecoration decoration, bool leftAligned, List<GeometryLabel>? target = null, byte? alpha = null, bool rightAligned = false) {
         float y = center.Y - ((_lines.Count - 1) * _lineHeight / 2), top = center.Y - (Size.Y / 2);
         for (int line = 0; line < _styledLines!.Count; line++) {
+            StyledLine styled = _styledLines[line];
             float x = rightAligned ? center.X + (Size.X / 2) - _lines[line].Width
-                : _leftAligned || leftAligned ? center.X - (Size.X / 2) + _styledOffsets![line] : center.X - (_lines[line].Width / 2);
-            if (_styledHeights is not null) {
-                y = top + (_styledHeights[line] / 2);
-                top += _styledHeights[line];
+                : _leftAligned || leftAligned ? center.X - (Size.X / 2) + styled.Offset : center.X - (_lines[line].Width / 2);
+            if (_tallLines) {
+                y = top + (styled.Height / 2);
+                top += styled.Height;
             }
-            foreach (PixelTextRun run in _styledLines[line]) {
+            foreach (PixelTextRun run in styled.Runs) {
                 if (run.Image is { } image) {
                     Vector2 size = image.Size(_font.Size);
                     // Deferred chart labels hold text only, so a chart's image goes to its scene at once.
@@ -488,7 +483,7 @@ internal sealed partial class PixelText {
                     target.Add(label);
                 x += width;
             }
-            if (_styledHeights is null)
+            if (!_tallLines)
                 y += _lineHeight;
         }
     }
