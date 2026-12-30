@@ -845,6 +845,11 @@
           "mermaid": "writes the tag itself, `one<br>two`"
         },
         {
+          "output": "sankey bands on a dark page",
+          "ruling": "On a dark page the bands lie over it half transparent, so they can be seen; on a light one they darken each other, as Mermaid's do.",
+          "mermaid": "multiplies them with the page in every theme, which all but hides them on a dark one"
+        },
+        {
           "output": "long xychart title",
           "ruling": "A title wider than the chart wraps to the chart's width.",
           "mermaid": "keeps one line and widens the canvas to both sides"

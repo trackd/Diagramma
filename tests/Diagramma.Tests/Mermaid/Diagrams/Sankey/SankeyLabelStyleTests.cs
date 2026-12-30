@@ -136,6 +136,17 @@ public sealed class SankeyLabelStyleTests {
         Assert.Equal(0, Plates(Source, DiagramTheme.Default));
     }
 
+    /// <summary>Bands darken each other on a light page, as Mermaid's do; multiplied with a dark one they could hardly be seen.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("---\nconfig:\n  sankey:\n    linkColor: source\n---\n")]
+    public void Bands_AreNotMultipliedWithADarkPage(string config) {
+        static bool Multiplies(string source, DiagramTheme theme) => MermaidDiagram.ToSvg(source, theme).Contains("mix-blend-mode", StringComparison.Ordinal);
+        string source = config + "sankey\na,b,10\nb,c,4\n";
+        Assert.True(Multiplies(source, DiagramTheme.Default));
+        Assert.False(Multiplies(source, DiagramTheme.Dark));
+    }
+
     /// <summary>The links' outlines as the SVG has them: the upper edge from left to right, then the lower one back.</summary>
     private static Vector2[][] Bands(XElement svg) => [.. svg.Descendants().Where(static element => element.Name.LocalName == "polygon")
         .Select(static element => element.Attribute("points")!.Value.Split(' ').Select(static point => point.Split(',')).Select(static point =>

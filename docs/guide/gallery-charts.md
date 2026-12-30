@@ -155,9 +155,11 @@ var diagram = MermaidDiagram.Radar()
 
 ### Sankey
 
-How much goes from where to where. Pick a light theme: on a dark page the bands can hardly be seen.
+How much goes from where to where.
 
-![Energy from solar and grid through a battery and a house to its uses](images/gallery/sankey-light.svg)
+| Light | Dark |
+|---|---|
+| ![Energy from solar and grid through a battery and a house to its uses](images/gallery/sankey-light.svg) | ![The same, dark](images/gallery/sankey-dark.svg) |
 
 ```text
 sankey-beta

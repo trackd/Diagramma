@@ -438,6 +438,8 @@ internal sealed class FlowContent : ChartContent {
                 return true;
             }
         }
+        // On a light page crossing ribbons darken each other, as Mermaid's do; on a dark one that would hide them.
+        bool multiply = chart.Options.Theme is not { DarkPage: true };
         for (int f = 0; f < Flows.Count; f++) {
             ChartFlow flow = Flows[f];
             float size = (float)(flow.Value / maximum * scale), left = margin + columns[ranks[flow.From]] + bar, right = margin + columns[ranks[flow.To]];
@@ -457,16 +459,15 @@ internal sealed class FlowContent : ChartContent {
                     point.Y = top + height;
             }
             if (Look is { LinkColor: SankeyLinkColor.Gradient })
-                chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), new(Color(flow.From), 128), new(Color(flow.To), 128)), multiply: true);
+                chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), new(Color(flow.From), 128), new(Color(flow.To), 128)), multiply);
             else if (HasLook)
                 chart.Scene.FillPolygon(points, new RgbaColor(Look?.LinkColor switch {
                     SankeyLinkColor.Source => Color(flow.From),
                     SankeyLinkColor.Target => Color(flow.To),
                     _ => Look?.FixedLinkColor ?? 0,
-                }, 128), multiply: true);
+                }, 128), multiply);
             else
-                // On a light page crossing ribbons darken each other, as Mermaid's do; on a dark one that would hide them.
-                chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), Tint(flow.From), Tint(flow.To)), multiply: chart.Options.Theme is { IsDark: not true });
+                chart.Scene.FillGradientPolygon(points, new GeometryGradient(new(left, 0), new(right, 0), Tint(flow.From), Tint(flow.To)), multiply);
             canvas.Add(points, f, flow.Value);
             if (!HasLook) {
                 outputs[flow.From] += size;
