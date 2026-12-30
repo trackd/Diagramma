@@ -13,7 +13,7 @@ namespace Diagramma.Mermaid;
 /// </remarks>
 /// <example><code>
 /// try {
-///     MermaidDiagram.ArrangeText("flowchart LR\nA[Start --&gt; B");
+///     MermaidDiagram.ToSvg("flowchart LR\nA[Start --&gt; B");
 /// } catch (MermaidException error) {
 ///     Console.WriteLine($"Line {error.Line}, column {error.Column}: {error.ShortMessage}");
 /// }
