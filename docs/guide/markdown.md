@@ -52,7 +52,8 @@ In Razor, write `@Html.Raw(Markdown.ToHtml(text, pipeline))`.
 
 Markdig itself lets HTML in the text through. If the text comes from somebody you don't know, call `DisableHtml()` on the pipeline too.
 
-Each diagram stands in a `<div class="diagramma">`. This keeps a wide one inside the page:
+Each diagram stands in a `<div class="diagramma">`. One that is wider than its place shrinks to fit, unless it sets `useMaxWidth` to `false`. If the
+page's `Content-Security-Policy` forbids inline styles, put this in its style sheet instead:
 
 ```css
 .diagramma svg { max-width: 100%; height: auto; }

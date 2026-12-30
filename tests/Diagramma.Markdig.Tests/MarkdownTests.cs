@@ -207,4 +207,19 @@ public sealed partial class MarkdownTests {
         Assert.Throws<ArgumentException>(() => builder.UseDiagramma(new() { Security = null! }));
         Assert.Throws<ArgumentNullException>(() => DiagrammaMarkdigExtensions.UseDiagramma(null!));
     }
+
+    [Theory]
+    [InlineData("", " style=\"max-width:100%;height:auto\"")]
+    [InlineData("%%{init: {\"flowchart\": {\"useMaxWidth\": true}}}%%\n", "width:100%;height:auto\"")]
+    [InlineData("%%{init: {\"flowchart\": {\"useMaxWidth\": false}}}%%\n", null)]
+    public void AWideDiagram_ShrinksWithItsPlaceUnlessItSaysOtherwise(string config, string? style) {
+        string html = Html(Flow.Replace("mermaid\n", "mermaid\n" + config, StringComparison.Ordinal));
+        int start = html.IndexOf("<svg ", StringComparison.Ordinal);
+        string root = html[start..html.IndexOf('>', start)];
+        if (style is null)
+            Assert.DoesNotContain("style=", root);
+        else
+            Assert.Contains(style, root);
+        Assert.True(root.Split("style=").Length <= 2);
+    }
 }

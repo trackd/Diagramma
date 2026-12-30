@@ -3,8 +3,10 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
+using Diagramma.Imaging;
 using Diagramma.Layout;
 using Diagramma.Mermaid;
+using Diagramma.Rendering;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
@@ -20,7 +22,9 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
     private const int DeadlinesPerText = 10;
 
     private readonly PixelLayoutOptions _layout = (options.Layout ?? new()) with { Security = options.Security, IncludeSource = false }; // a page gives away no comments
+    private readonly ImageRenderer _encoder = new();
     private ArrayBufferWriter<byte> _svg = new();
+    private bool _shrinks;
 
     // The text that is being written. Weak, for Markdig keeps its renderers.
     private readonly WeakReference<Block?> _text = new(null), _first = new(null);
@@ -51,12 +55,12 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
         else {
             WriteStart(renderer, block, "diagramma", options.CssClass);
             if (options.DarkTheme is null)
-                WriteSvg(renderer, _svg.WrittenSpan);
+                WriteSvg(renderer, _svg.WrittenSpan, _shrinks);
             else {
                 renderer.WriteLine("<div class=\"diagramma-light\">");
-                WriteSvg(renderer, _svg.WrittenSpan[..light]);
+                WriteSvg(renderer, _svg.WrittenSpan[..light], _shrinks);
                 renderer.WriteLine("</div>").WriteLine("<div class=\"diagramma-dark\" hidden>");
-                WriteSvg(renderer, _svg.WrittenSpan[light..]);
+                WriteSvg(renderer, _svg.WrittenSpan[light..], _shrinks);
                 renderer.WriteLine("</div>");
             }
             renderer.WriteLine("</div>");
@@ -149,7 +153,10 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
             return "The diagrams before this one took all the time that a text may take.";
         long start = Stopwatch.GetTimestamp();
         try {
-            MermaidDiagram.WriteSvg(source, _svg, theme, layout: _layout with { IdPrefix = id });
+            PixelScene scene = MermaidDiagram.Arrange(source, _layout with { IdPrefix = id, Theme = theme ?? _layout.Theme, UseSourceTheme = theme is null && _layout.UseSourceTheme });
+            _encoder.WriteSvg(scene, _svg);
+            // An SVG of its own has a fixed size unless the diagram says useMaxWidth. In a page it shrinks with its place, as Mermaid's does.
+            _shrinks = scene.UseMaxWidth is null;
             return null;
         }
         catch (MermaidException mistake) {
@@ -196,7 +203,11 @@ internal sealed class DiagramBlockRenderer(DiagrammaMarkdownOptions options, str
         renderer.WriteLine("</code></pre>").WriteLine("</div>");
     }
 
-    private static void WriteSvg(HtmlRenderer renderer, ReadOnlySpan<byte> svg) {
+    private static void WriteSvg(HtmlRenderer renderer, ReadOnlySpan<byte> svg, bool shrinks) {
+        if (shrinks) {
+            renderer.Write("<svg style=\"max-width:100%;height:auto\"");
+            svg = svg["<svg".Length..];
+        }
         char[] chars = ArrayPool<char>.Shared.Rent(Encoding.UTF8.GetCharCount(svg));
         renderer.Write(chars.AsSpan(0, Encoding.UTF8.GetChars(svg, chars)));
         ArrayPool<char>.Shared.Return(chars);
