@@ -97,6 +97,12 @@ public sealed partial class GalleryPageTests {
         }
     }
 
+    /// <summary>The site takes its menu from these lines, and fails for a page that has none.</summary>
+    [Theory]
+    [MemberData(nameof(GuidePageTests.Pages), MemberType = typeof(GuidePageTests))]
+    public void TheGuidesIndex_ListsEveryPage(string page) =>
+        Assert.True(page == "index.md" || Regex.IsMatch(GuidePageTests.Page("index.md"), $@"^- \[[^\]]+\]\({Regex.Escape(page)}\): .+$", RegexOptions.Multiline), $"index.md does not list {page}");
+
     /// <summary>The code of the charts is on the page as it is in <see cref="GalleryCharts"/>.</summary>
     [Theory]
     [InlineData("GalleryLine")]

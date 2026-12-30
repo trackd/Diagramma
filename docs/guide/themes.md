@@ -1,6 +1,6 @@
 # Themes
 
-A theme sets the colours, the lines and the look of the boxes.
+A theme sets the colours, the lines and the look of the boxes. [Options in pictures](options.md#themes) shows them side by side.
 
 ## Pick a theme
 

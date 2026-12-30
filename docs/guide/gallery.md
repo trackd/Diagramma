@@ -5,7 +5,8 @@ Every type of diagram and every kind of chart, drawn by Diagramma. Choose a pict
 The pictures of Mermaid text are what `MermaidDiagram.ToSvg(source, theme, width: 760)` gives. Each has [its source inside](output-formats.md#a-picture-that-holds-its-diagram):
 open the file, or paste the text, in [the editor](editor.md) to change it.
 
-What each type can do is under [Diagram types](diagram-types.md).
+What you can set, such as themes, layouts and lines, is under [Options in pictures](options.md). What each type can do is under
+[Diagram types](diagram-types.md).
 
 ## Steps and calls
 

@@ -1,6 +1,7 @@
 # Diagram types
 
 Diagramma draws all types in this table, as pictures and as terminal text. The first line of a diagram names its type.
+The [gallery](gallery.md) has a picture of each.
 
 "Complete" means that every feature of the type in Mermaid 13 works. A **preview** type is new in Mermaid 13 and can still change
 there, so its syntax and its look can change here too.

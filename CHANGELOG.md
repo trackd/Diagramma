@@ -27,6 +27,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   `Relation` relates two entities as it does classes. A group of a block diagram has its label before its content, and `span` and `columns` after it.
 - Charts of your own data without Mermaid: lines, areas, bars, steps, points, histograms and pies, with updates, live histories and hit testing
   ([Charts from data](docs/guide/charts.md)).
+- A [gallery](docs/guide/gallery.md) of every diagram type and every kind of chart, light and dark, with its Mermaid text and its C#, and the
+  [options in pictures](docs/guide/options.md): themes, layouts, lines, spacing and more, side by side.
 - `MermaidDiagram.Compare(before, after)` says what changed between two versions of a diagram and draws it: what was added, removed, changed or moved, each with
   a sign, a colour and a kind of line. On the command line `diagramma compare old.mmd new.mmd`. [What changed between two versions](docs/guide/compare.md)
 - A syntax tree with source positions, and a message with a code and a place for every mistake and limit.

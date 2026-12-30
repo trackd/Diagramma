@@ -4,6 +4,9 @@ Mermaid diagrams in .NET, as SVG, PNG or in the terminal. No browser, no Node.js
 
 ![Twelve diagrams drawn by Diagramma: flowchart, sequence, class, state, entity relationship, architecture, Sankey, mindmap, Git, radar, XY chart and use case](https://raw.githubusercontent.com/trackd/diagramma/main/docs/guide/images/gallery.png)
 
+[The gallery](https://github.com/trackd/diagramma/blob/main/docs/guide/gallery.md) has every type, light and dark, with its source and its C#.
+[Options in pictures](https://github.com/trackd/diagramma/blob/main/docs/guide/options.md) shows themes, layouts and lines side by side.
+
 ```
 dotnet add package Diagramma
 ```

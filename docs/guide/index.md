@@ -34,15 +34,21 @@ Not supported yet: math in labels, and the hand-drawn look.
 
 ## Pages
 
+- [Gallery](gallery.md): a picture of every type of diagram and every kind of chart.
 - [Getting started](getting-started.md): draw your first diagram and read its errors.
 - [The C# API](csharp-api.md): the calls, their settings, and messages.
 - [Build diagrams in C#](builders.md): make a diagram from your own code and data.
 - [A short example of each type](builder-examples.md): copy a few lines of C# and go on from there.
 - [Charts from data](charts.md): lines, bars, points, histograms and pies of your numbers, also live.
+- [Options in pictures](options.md): themes, layouts, lines, spacing and more, side by side.
 - [Themes](themes.md): colours, dark pages, and your own look.
 - [Output formats](output-formats.md): SVG, PNG, pictures in a terminal, and text.
 - [What changed between two versions](compare.md): a list and a picture of the changes.
 - [Diagram types](diagram-types.md): what is supported, and what differs from Mermaid.
+- [Gallery: steps and calls](gallery-steps.md): flowchart, swimlane, state, sequence and their like, with their Mermaid text and C#.
+- [Gallery: software and data](gallery-software.md): class, entity relationship, architecture, C4 and their like.
+- [Gallery: plans, ideas and maps](gallery-plans.md): Gantt, timeline, Git, mindmap and their like.
+- [Gallery: charts](gallery-charts.md): pie, XY, radar, Sankey and their like, and charts of your own data.
 - [Limits and security](limits-and-security.md): how large a diagram may get, and diagrams from strangers.
 - [Diagrams in Markdown](markdown.md): draw the diagrams of a Markdown text with Markdig, also on a web site.
 - [Diagrams in Blazor](blazor.md): the component `<Diagram>`, on the server and in WebAssembly.
