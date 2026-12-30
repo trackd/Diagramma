@@ -273,15 +273,17 @@ static class Acceptance {
             try {
                 MermaidDocument document = context.Parse(entry.GetProperty("source").GetString() ?? string.Empty);
                 ReadOnlySpan<Diagnostic> diagnostics = document.Diagnostics;
-                WriteCodes(writer, "errors"u8, diagnostics, DiagnosticSeverity.Error);
+                WriteCodes(writer, "errors"u8, diagnostics, refused: true);
+                bool refused = false;
                 foreach (ref readonly Diagnostic diagnostic in diagnostics) {
-                    if (diagnostic.Severity != DiagnosticSeverity.Error)
+                    if (!IsRefused(diagnostic))
                         continue;
                     writer.WriteNumber("firstError"u8, diagnostic.Span.Start);
+                    refused = true;
                     break;
                 }
-                WriteCodes(writer, "warnings"u8, diagnostics, DiagnosticSeverity.Warning);
-                if (!document.HasErrors)
+                WriteCodes(writer, "warnings"u8, diagnostics, refused: false);
+                if (!refused)
                     writer.WriteBoolean("arranged"u8, MermaidDiagram.TryArrange(document, out _));
             } catch (Exception exception) {
                 writer.WriteString("crash"u8, exception.GetType().Name + ": " + exception.Message);
@@ -292,10 +294,14 @@ static class Acceptance {
         return 0;
     }
 
-    private static void WriteCodes(Utf8JsonWriter writer, ReadOnlySpan<byte> name, ReadOnlySpan<Diagnostic> diagnostics, DiagnosticSeverity severity) {
+    /// <summary>An error, or the warning that a type is drawn here in other large and small letters than Mermaid 13 takes: it says that Mermaid refuses the source.</summary>
+    private static bool IsRefused(in Diagnostic diagnostic) => diagnostic.Severity == DiagnosticSeverity.Error
+        || diagnostic.Code == DiagnosticCode.NotInMermaid && diagnostic.Message.StartsWith("This is drawn as '", StringComparison.Ordinal);
+
+    private static void WriteCodes(Utf8JsonWriter writer, ReadOnlySpan<byte> name, ReadOnlySpan<Diagnostic> diagnostics, bool refused) {
         writer.WriteStartArray(name);
         foreach (ref readonly Diagnostic diagnostic in diagnostics)
-            if (diagnostic.Severity == severity)
+            if (refused ? IsRefused(diagnostic) : diagnostic.Severity == DiagnosticSeverity.Warning && !IsRefused(diagnostic))
                 writer.WriteStringValue(diagnostic.Code.ToString());
         writer.WriteEndArray();
     }
