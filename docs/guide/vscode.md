@@ -47,6 +47,9 @@ type. While a block has a mistake, the last good drawing stays, with the mistake
 Mistakes and warnings are underlined in the text and listed in the Problems panel, for Markdown blocks too. You don't need to open a preview for
 that. Each has a number, such as `MD102`, that stays the same between versions.
 
+Many have a correction: put the cursor on the underlined text and press Ctrl+. (⌘. on a Mac), or click the light bulb. The menu says what each
+one does, such as **Add 'end'**.
+
 ## Designer
 
 Press the pencil at the top right of a `.mmd` file, or run **Diagramma: Open in the Designer**. You get the code and the drawing side by side, and

@@ -23,6 +23,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
 - Charts of your own data without Mermaid: lines, areas, bars, steps, points, histograms and pies, with updates, live histories and hit testing
   ([Charts from data](docs/guide/charts.md)).
 - A syntax tree with source positions, and a message with a code and a place for every mistake and limit.
+- Corrections for many mistakes, such as "Add 'end'" or "Change to 'flowchart'": `MermaidDiagram.GetFixes`, a button at the message in the editor, and
+  the light bulb in VS Code. Each was tried before it is offered, and none is made by itself. [Correct a mistake](docs/guide/getting-started.md#correct-a-mistake)
 - Limits on every input, and `SecurityProfile` for diagrams from strangers. `With` changes one from a hashtable, for PowerShell, and
   `AllowedHosts` keeps links and images to the hosts you list, and `AllowedTypes` draws the types you list. Nothing is ever loaded from the network.
 - Trimming and Native AOT.

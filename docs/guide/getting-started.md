@@ -133,3 +133,34 @@ Not drawn
 
 Messages can also come from the drawing step, for example when a diagram is too large. Look at `document.Diagnostics` again
 after `Arrange` to see them.
+
+### Correct a mistake
+
+For many mistakes `GetFixes` has a correction, with a short title for a button. `Apply` gives the corrected text; nothing changes by itself:
+
+```csharp
+using Diagramma.Mermaid;
+using Diagramma.Mermaid.Syntax;
+
+string source = "flowchart LR\nsubgraph Shop\nCart --> Pay";
+using var context = new MermaidParserContext();
+MermaidDocument document = context.Parse(source);
+foreach (DiagnosticFix fix in MermaidDiagram.GetFixes(document)) {
+    Console.WriteLine($"{fix.Diagnostic.Message} {fix.Title}");
+    Console.WriteLine(fix.Apply(source));
+}
+```
+
+It prints:
+
+```text
+Subgraph is not closed with 'end'. Add 'end'
+flowchart LR
+subgraph Shop
+Cart --> Pay
+end
+```
+
+Each correction was tried: with it that mistake is gone and no new one has come. Several with the same `Diagnostic` are a choice, the
+likeliest first. Many mistakes have none, because only you know what was meant. A correction is for the text it was found in, so after one
+is made, parse the new text and ask again.

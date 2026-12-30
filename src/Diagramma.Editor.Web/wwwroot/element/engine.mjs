@@ -36,6 +36,8 @@ export class Engine {
     png(source, scale, background, includeSource = false) { return this.#ask('png', [source, scale, background, includeSource]); }
     /** The Mermaid text inside the bytes of an SVG or PNG file, or null when it holds none. */
     async readSource(picture) { return (await this.#json('readSource', [picture])).source ?? null; }
+    /** The corrections for the mistakes that `render` gives, each `{code, start, length, title, changes}`. */
+    async fixes(source, options) { return (await this.#json('fixes', [source], options)).fixes; }
     csharp(source, options) { return this.#json('csharp', [source], options); }
 
     /** Stops the module and gives its memory back; what waits fails with a StaleError. The next call starts it again. */

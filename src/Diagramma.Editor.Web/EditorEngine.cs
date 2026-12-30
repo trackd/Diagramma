@@ -407,6 +407,34 @@ public sealed partial class EditorEngine : IDisposable {
         return json.Finish();
     }
 
+    /// <summary>
+    /// The corrections for the mistakes that <see cref="Render"/> gives: <c>{fixes: [{code, start, length, title, changes: [{start, length, text}]}]}</c>. The first
+    /// three are those of the mistake; several with the same ones are a choice.
+    /// </summary>
+    public byte[] Fixes(string source) {
+        IReadOnlyList<DiagnosticFix> fixes = _editor.GetFixes(source);
+        JsonOutput json = _json;
+        json.Start();
+        json.StartArray("fixes");
+        foreach (DiagnosticFix fix in fixes) {
+            json.StartObject();
+            json.Text("code", fix.Diagnostic.Code.ToString());
+            json.Range(fix.Diagnostic.Span);
+            json.Text("title", fix.Title);
+            json.StartArray("changes");
+            foreach (DiagnosticFixChange change in fix.Changes) {
+                json.StartObject();
+                json.Range(change.Span);
+                json.Text("text", change.Text);
+                json.EndObject();
+            }
+            json.EndArray();
+            json.EndObject();
+        }
+        json.EndArray();
+        return json.Finish();
+    }
+
     /// <summary>The C# program that builds the diagram, with notes on what the builders have no call for: <c>{code, notes}</c>.</summary>
     public byte[] CSharp(string source) {
         CSharpProgram program = _editor.WriteCSharp(source);

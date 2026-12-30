@@ -49,6 +49,7 @@ static object? Answer(EditorEngine engine, string call, JsonElement a) => call s
     "terminal" => engine.Terminal(a[0].GetString()!, a[1].GetString()!),
     "png" => engine.Png(a[0].GetString()!, a[1].GetInt32(), a[2].GetString() ?? "", a.GetArrayLength() > 3 && a[3].GetBoolean()),
     "readSource" => engine.ReadSource([.. a[0].EnumerateArray().Select(value => value.GetByte())]),
+    "fixes" => engine.Fixes(a[0].GetString()!),
     "csharp" => engine.CSharp(a[0].GetString()!),
     _ => null,
 };

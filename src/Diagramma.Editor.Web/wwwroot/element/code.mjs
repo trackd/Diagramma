@@ -7,7 +7,7 @@ const maxUndoLength = 20_000_000;
 
 export class CodePane extends EventTarget {
     #area; #ink; #gutter; #lines = ['']; #starts = [0]; #states = ['top']; #problems = []; #marks = []; #lineHeight = 20;
-    #ownUndo = true; #undo = []; #redo = []; #last = null; #lastKind = ''; #lastTime = 0; #composing = false; #focused = null; #tip;
+    #ownUndo = true; #undo = []; #redo = []; #last = null; #lastKind = ''; #lastTime = 0; #composing = false; #focused = null; #tip; #fixes = []; #fixBox;
 
     constructor(root) {
         super();
@@ -15,6 +15,11 @@ export class CodePane extends EventTarget {
         this.#ink = root.querySelector('.ink-lines');
         this.#gutter = root.querySelector('.gutter-lines');
         this.#tip = root.querySelector('.code-tip');
+        this.#fixBox = root.querySelector('.code-fixes');
+        // A press on a button leaves the caret where it is.
+        this.#fixBox.addEventListener('mousedown', event => event.preventDefault());
+        this.#fixBox.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); this.focus(); } });
+        this.#fixBox.addEventListener('focusout', () => requestAnimationFrame(() => this.#draw()));
         const area = this.#area;
         this.#last = { text: area.value, start: 0, end: 0 };
         area.addEventListener('beforeinput', event => {
@@ -138,6 +143,9 @@ export class CodePane extends EventTarget {
         } else if (command && !event.altKey && event.key.toLowerCase() === 'y') {
             event.preventDefault();
             this.redo();
+        } else if (command && event.key === '.' && !this.#fixBox.hidden) {
+            event.preventDefault();
+            this.#fixBox.firstElementChild.focus();
         } else if (command && event.key === '/') {
             event.preventDefault();
             this.#eachLine(lines => lines.every(line => !line.trim() || /^\s*%%/.test(line))
@@ -199,6 +207,7 @@ export class CodePane extends EventTarget {
             if (state !== 'body') state = nextState(state, lines[i]);
         }
         this.#problems = [];
+        this.#fixes = [];
         this.#marks = [];
         this.#draw();
     }
@@ -212,7 +221,9 @@ export class CodePane extends EventTarget {
         return low;
     }
 
-    set problems(all) { this.#problems = all; this.#draw(); }
+    set problems(all) { this.#problems = all; this.#fixes = []; this.#draw(); }
+    /** The corrections of the text as it is, each with its `button()`; they show while the caret is in the line of the mistake. */
+    set fixes(all) { this.#fixes = all; this.#draw(); }
     /** What the find box found. */
     set marks(all) { this.#marks = all; this.#draw(); }
     /** The part of the text that belongs to what is selected or under the pointer in the drawing. */
@@ -265,10 +276,36 @@ export class CodePane extends EventTarget {
             numbers.push(number);
         }
         this.#ink.replaceChildren(...ink);
+        this.#showFixes(caret);
         this.#gutter.replaceChildren(...numbers);
         this.#ink.style.transform = `translate(${-area.scrollLeft}px, ${-area.scrollTop}px)`;
         this.#gutter.style.transform = `translateY(${-area.scrollTop}px)`;
         this.#gutter.parentElement.style.width = `${Math.max(2, String(this.#lines.length).length) + 2.5}ch`;
+    }
+
+    // At the right end of the caret's line, or under it where the text would lie below.
+    #showFixes(caret) {
+        const box = this.#fixBox, isIn = box.contains(box.getRootNode().activeElement);
+        // Somebody is on a button: the caret's line is still the same.
+        if (isIn && this.#fixes.length) return;
+        const here = caret < 0 || this.#area.readOnly ? [] : this.#fixes.filter(fix => this.lineOf(fix.start) === caret);
+        box.hidden = here.length === 0;
+        if (box.hidden) { box.replaceChildren(); return; }
+        const shown = here.slice(0, 3);
+        if (shown.length !== box.childElementCount || shown.some((fix, i) => box.children[i].fix !== fix))
+            box.replaceChildren(...shown.map(fix => Object.assign(fix.button(), { fix })));
+        const area = this.#area, pane = box.parentElement;
+        const top = 8 + caret * this.#lineHeight - area.scrollTop, isTight = pane.clientWidth - box.offsetWidth - 24 < 60 + this.#widthOf(caret);
+        const below = top + this.#lineHeight;
+        box.style.top = `${!isTight ? top - 2 : below + box.offsetHeight + 4 > pane.clientHeight ? top - box.offsetHeight - 2 : below + 2}px`;
+    }
+
+    #widthOf(line) {
+        const row = this.#ink.querySelector(`[data-line="${line}"]`);
+        if (!row) return 0;
+        const range = document.createRange();
+        range.selectNodeContents(row);
+        return range.getBoundingClientRect().width;
     }
 
     // Cuts the line at every border of a colour, a mistake, a mark or the focus, so that they can lie over each other.

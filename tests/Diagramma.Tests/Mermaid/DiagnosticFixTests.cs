@@ -47,7 +47,7 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     [InlineData("usecase\nactr Ann\nactor Bob", "Change to 'actor'", "usecase\nactor Ann\nactor Bob")]
     [InlineData("wardley\ntitle Tea\ncomponnt Cup [0.5, 0.5]", "Change to 'component'", "wardley\ntitle Tea\ncomponent Cup [0.5, 0.5]")]
     [InlineData("architecture-beta\nservce db(database)[DB]", "Change to 'service'", "architecture-beta\nservice db(database)[DB]")]
-    [InlineData("erDiagram\nA --> B : has", "Change to '||--o{'", "erDiagram\nA ||--o{ B : has")]
+    [InlineData("erDiagram\nA --> B : has", "Change to '||--o{', one to many", "erDiagram\nA ||--o{ B : has")]
     [InlineData("sequence\nA->>B: hi", "Change to 'sequenceDiagram'", "sequenceDiagram\nA->>B: hi")]
     [InlineData("radar-beta\naxis a, b, c\ncurv x{1,2,3}", "Change to 'curve'", "radar-beta\naxis a, b, c\ncurve x{1,2,3}")]
     [InlineData("%%{init: {\"theme\": \"dark\"}%%\nflowchart LR\nA --> B", "Add the missing }", "%%{init: {\"theme\": \"dark\"}}%%\nflowchart LR\nA --> B")]

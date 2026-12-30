@@ -2,7 +2,7 @@
 // docs/internal/live-editor.md has the calls.
 const { MessageChannel, receiveMessageOnPort, Worker } = require('node:worker_threads');
 
-const calls = new Set(['render', 'model', 'edit', 'text', 'terminal', 'png', 'readSource', 'csharp']);
+const calls = new Set(['render', 'model', 'edit', 'text', 'terminal', 'png', 'readSource', 'fixes', 'csharp']);
 
 /** The answer to `render` is the SVG as it is, and the JSON on the last line. */
 const drawingOf = answer => {
@@ -55,6 +55,9 @@ class Engine {
     }
 
     async render(source, settings = {}) { return drawingOf(await this.call('render', [source, JSON.stringify(settings)])); }
+
+    /** The corrections for the mistakes that render() gives, each `{code, start, length, title, changes}`. */
+    async fixes(source) { return JSON.parse(await this.call('fixes', [source])).fixes; }
 
     dispose() { this.#end(this.#worker, new Error('The engine has stopped.')); }
 

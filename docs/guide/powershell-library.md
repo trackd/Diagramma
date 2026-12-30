@@ -195,5 +195,26 @@ Error: Unbalanced bracket.
 
 Use `GetDiagnostics()` here. The property `Diagnostics` is always empty in PowerShell.
 
+For many mistakes there is a correction:
+
+```powershell
+$source = "flowchart LR`nsubgraph Shop`nCart --> Pay"
+$context = [Diagramma.Mermaid.MermaidParserContext]::new()
+$fixes = [Diagramma.Mermaid.MermaidDiagram]::GetFixes($context.Parse($source))
+$fixes | ForEach-Object { "$($_.Diagnostic.Message) $($_.Title)" }
+$fixes[0].Apply($source)
+$context.Dispose()
+```
+
+It prints:
+
+```text
+Subgraph is not closed with 'end'. Add 'end'
+flowchart LR
+subgraph Shop
+Cart --> Pay
+end
+```
+
 The document's syntax tree (`$document.Root` and what is under it) is experimental: it can change in any version. The C# compiler warns
 about that, but PowerShell shows no warning.

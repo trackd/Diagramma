@@ -8,6 +8,7 @@ Diagramma.Editor.DiagramEditor.AddSettings(string! source, System.Collections.Ge
 Diagramma.Editor.DiagramEditor.Apply(string! source, Diagramma.Editor.DiagramEdit! edit) -> Diagramma.Editor.EditResult!
 Diagramma.Editor.DiagramEditor.DiagramEditor() -> void
 Diagramma.Editor.DiagramEditor.Dispose() -> void
+Diagramma.Editor.DiagramEditor.GetFixes(string! source) -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.Syntax.DiagnosticFix!>!
 Diagramma.Editor.DiagramEditor.Read(string! source) -> Diagramma.Editor.DiagramModel!
 Diagramma.Editor.DiagramEditor.WriteCSharp(string! source) -> Diagramma.Editor.CSharpProgram!
 Diagramma.Editor.DiagramElement

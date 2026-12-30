@@ -31,6 +31,24 @@ it('shows mistakes at their places, in files and in Markdown blocks', async () =
     assert.equal(problems(file), undefined);
 });
 
+it('offers corrections in the menu of a mistake, and makes none by itself', async () => {
+    at = await openExtension();
+    const actions = async (document, problem) => (await at.actions[0].provideCodeActions(document, problem.range, { diagnostics: [problem] }, {}))
+        .map(({ title, kind, isPreferred, diagnostics, edit }) => ({ title, kind, isPreferred, own: diagnostics[0] === problem, edits: edit.edits.map(({ range: { start, end }, text }) => [start.line, start.character, end.line, end.character, text]) }));
+    const text = 'flowchart LR\r\nsubgraph Shop\r\n  A --> B', file = at.open('plan.mmd', text);
+    const [open] = await until(() => problems(file), 'The list of mistakes');
+    assert.deepEqual(await actions(file, open), [{ title: "Add 'end'", kind: 'quickfix', isPreferred: true, own: true, edits: [[2, 9, 2, 9, '\nend']] }]);
+    assert.equal(file.getText(), text);
+
+    // In a quote every new line has its mark, and a choice has no favourite.
+    const notes = at.open('notes.md', '> ```mermaid\n> flowchart LR\n> subgraph Shop\n>   A --> B\n> ```\n\n```mermaid\nerDiagram\nA --> B : has\n```\n');
+    const [quoted, relation] = await until(() => problems(notes), 'The list for Markdown');
+    assert.deepEqual((await actions(notes, quoted))[0].edits, [[3, 11, 3, 11, '\n> end']]);
+    assert.deepEqual((await actions(notes, relation)).map(({ title, isPreferred, edits }) => [title, isPreferred, edits[0]]),
+        [['||--o{', 'one to many'], ['||--||', 'one to one'], ['}o--o{', 'many to many']].map(([arrow, words]) => [`Change to '${arrow}', ${words}`, false, [8, 2, 8, 5, arrow]]));
+    assert.deepEqual(await at.actions[0].provideCodeActions(file, open.range, { diagnostics: [] }, {}), []);
+});
+
 it('leaves other texts, and texts that nobody can change, alone', async () => {
     at = await openExtension();
     const old = at.open('plan.mmd', 'flowchart LR\n  A[open', { scheme: 'git' }), code = at.open('a.js', '```mermaid\nnothing\n```'), last = at.open('last.mmd', 'flowchart LR\n  A[open');

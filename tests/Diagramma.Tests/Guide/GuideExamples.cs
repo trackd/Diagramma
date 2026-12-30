@@ -121,6 +121,20 @@ public sealed partial class GuideExamples : IDisposable {
     }
 
     [Fact]
+    public void CorrectAMistake() {
+        // example: CorrectAMistake
+        string source = "flowchart LR\nsubgraph Shop\nCart --> Pay";
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse(source);
+        foreach (DiagnosticFix fix in MermaidDiagram.GetFixes(document)) {
+            Console.WriteLine($"{fix.Diagnostic.Message} {fix.Title}");
+            Console.WriteLine(fix.Apply(source));
+        }
+        // end
+        OnPage("getting-started.md");
+    }
+
+    [Fact]
     public void ListAllMessages() {
         // example: ListAllMessages
         using var context = new MermaidParserContext();

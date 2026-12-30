@@ -6,6 +6,13 @@ You can put it on your own web page as one element, `<diagramma-editor>`. It run
 The part that reads and changes the text of a diagram is a .NET library of its own, `Diagramma.Editor`. Use it when you build an
 editor that is not a web page, or when a program should change diagrams that people wrote.
 
+## Correct a mistake
+
+A mistake is underlined in the code and listed below it with its line. Where the editor knows a correction, a button beside the message makes it,
+such as **Add 'end'**. The same button stands in the line with the mistake while the cursor is there; Ctrl+. (⌘. on a Mac) goes to it. When there are
+several, choose the one you meant. Undo takes it back. In C# they come from `DiagramEditor.GetFixes(source)`, or without the editor from
+[`MermaidDiagram.GetFixes`](getting-started.md#correct-a-mistake).
+
 ## Change a diagram in the drawing
 
 Click a part to select it. Its text and what you can do with it are in the panel beside the drawing, and in the small toolbar at the part.

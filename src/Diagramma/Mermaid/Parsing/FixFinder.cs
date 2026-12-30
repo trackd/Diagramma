@@ -371,7 +371,12 @@ internal sealed class FixFinder : IDisposable {
             at += length - 1;
         }
         if (changes.Count > 0)
-            _ = Try(changes.Count == 1 ? $"Change to '{changes[0].Text}'" : "Correct the arrows", [.. changes]);
+            _ = Try(changes.Count > 1 ? "Correct the arrows" : usual switch {
+                "||--o{" => "Change to '||--o{', one to many",
+                "||--||" => "Change to '||--||', one to one",
+                "}o--o{" => "Change to '}o--o{', many to many",
+                _ => $"Change to '{changes[0].Text}'",
+            }, [.. changes]);
     }
 
     private string Arrow(ReadOnlySpan<char> written, string usual) => _type switch {

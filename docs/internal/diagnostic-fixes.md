@@ -25,7 +25,7 @@ ever gets one. A new code needs a row here.
 | 202 | InvalidIdentifier | one | Change to '-->' | `classDiagram\nA -> B` |
 | 203 | ReservedIdentifier | one | Change to 'End' | `flowchart LR\nA --> end` |
 | 204 | UnexpectedToken | one | Change to 'bar' | `xychart-beta\nx-axis [a, b]\nbr [1, 2]` |
-| 205 | InvalidEdge | several | Change to '\|\|--o{' | `erDiagram\nA --> B : has` |
+| 205 | InvalidEdge | several | Change to '\|\|--o{', one to many | `erDiagram\nA --> B : has` |
 | 206 | InvalidEdgeLabel | one | Add ':' | `erDiagram\nA \|\|--o{ B has` |
 | 207 | UnterminatedShape | one | Add the missing ] | `architecture-beta\ngroup a(cloud)[A\nservice b(server)[B]` |
 | 208 | InvalidShapeLabel | one | Put the text in quotes | `flowchart LR\nA[Pay (later)] --> B` |

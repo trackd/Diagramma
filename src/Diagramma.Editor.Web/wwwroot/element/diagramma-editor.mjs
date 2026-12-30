@@ -53,7 +53,7 @@ export class DiagrammaEditor extends HTMLElement {
 
     #shell; #$; #code; #view; #designer; #gallery; #exporting; #opener; #csharp; #codeView = 'mermaid'; #sheet; #styled; #atStyled;
     // Of this editor alone: a page may share one engine between several.
-    #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp') };
+    #keys = { draw: Symbol('draw'), model: Symbol('model'), csharp: Symbol('csharp'), fixes: Symbol('fixes') };
     #engine = null; #own = null; #link = null; #live = false; #globals = null;
     #value = ''; #outside = false; #drawn = null; #answer = null; #model = null; #typeNames = new Map(); #wanted = null;
     #drawTimer = 0; #turn = 0; #busy = false; #drawing = Promise.resolve(); #linking = false; #editing = Promise.resolve(); #found = []; #foundAt = 0;
@@ -412,6 +412,7 @@ export class DiagrammaEditor extends HTMLElement {
         }
         this.#showStatus(answer);
         this.#tell('diagnostics', { value: source, diagnostics: answer.diagnostics });
+        if (this.#has('code') && !this.readOnly && answer.diagnostics.some(d => d.severity !== 'info')) void this.#findFixes(source, answer.diagnostics, mine);
         void this.#writeCSharp(true);
     }
 
@@ -498,6 +499,37 @@ export class DiagrammaEditor extends HTMLElement {
         this.#$('problem-count').textContent = parts.join(', ');
         this.#$('problem-list').replaceChildren(...all.slice(0, maxShownProblems).map(problem => h('li', {}, h('button', { type: 'button', class: `problem is-${problem.severity}`, onclick: () => { this.#showTab('code'); this.#code.select(problem.start, problem.length); } },
             h('span', { class: 'place' }, `Line ${problem.line}`), h('span', {}, problem.message)))));
+    }
+
+    // Corrections come after the drawing, which nobody should wait for: each becomes a button at its message and in its line. Nothing is made without a press.
+    async #findFixes(source, problems, mine) {
+        let fixes;
+        try { fixes = await this.engine.fixes(source, { urgency: Idle, key: this.#keys.fixes }); } catch { return; }
+        if (mine !== this.#turn || this.value !== source || !fixes.length) return;
+        const button = fix => h('button', { type: 'button', class: 'fix', title: 'Make this correction', onclick: () => this.#applyFix(source, fix) }, fix.title);
+        this.#code.fixes = fixes.map(fix => ({ ...fix, button: () => button(fix) }));
+        const rows = this.#$('problem-list').children;
+        problems.slice(0, maxShownProblems).forEach((problem, i) => {
+            const own = fixes.filter(fix => fix.code === problem.code && fix.start === problem.start);
+            if (own.length) rows[i]?.append(h('div', { class: 'fixes', role: 'group', 'aria-label': `Corrections for line ${problem.line}` }, own.map(button)));
+        });
+    }
+
+    #applyFix(source, { title, changes }) {
+        if (this.value !== source || this.readOnly) return;
+        let text = '', at = 0;
+        for (const { start, length, text: put } of changes) {
+            text += source.slice(at, start) + put;
+            at = start + length;
+        }
+        const first = changes[0];
+        // The other corrections are for the text as it was; the next drawing brings theirs.
+        for (const row of this.#$('problem-list').querySelectorAll('.fixes')) row.remove();
+        this.#code.replace(text + source.slice(at), { start: first.start + first.text.length, length: 0 });
+        this.#code.reveal(first.start);
+        this.#code.focus();
+        void this.#draw();
+        this.#shell.toast(`Done: ${title}`);
     }
 
     // ---- Changes by mouse ----
@@ -813,7 +845,7 @@ export class DiagrammaEditor extends HTMLElement {
         const shortcuts = [
             ['Everywhere', [this.#hasTemplates && [`${control} K`, 'Templates'], this.#has('export') && [`${control} E`, 'Export'], this.#link && [`${control} S`, 'Copy a link'], code && [`${control} F`, 'Find in the code'],
                 undo && [`${control} Z`, 'Undo'], undo && [`${control} Shift Z`, 'Redo'], this.#hasCode && ['F6', 'Between code and drawing'], ['?', 'This list, in the drawing']]],
-            ['Code', code && !this.readOnly && [['Tab', 'Indent'], ['Shift Tab', 'Less indent'], [`${control} /`, 'Comment on or off'], ['Esc, then Tab', 'Leave the code']]],
+            ['Code', code && !this.readOnly && [['Tab', 'Indent'], ['Shift Tab', 'Less indent'], [`${control} /`, 'Comment on or off'], [`${control} .`, 'Correct the mistake in this line'], ['Esc, then Tab', 'Leave the code']]],
             ['Drawing', [['Arrows', 'Next element that way'], ...this.#designs ? [['Enter', 'Rename'], ['Tab', 'Add a connected element, or one behind'], ['N', 'Add an element'], ['C', 'Connect to…'], ['V, then arrows', 'Change a value, such as the end of a bar'], ['Alt ↑  Alt ↓', 'Move a line of a chart, tree or plan'], ['Shift F10', 'Tools of the selection'], ['Delete', 'Delete']] : [],
                 ['Esc', 'Let go'], ['Shift arrows', 'Move the drawing'], ['+  -', 'Zoom'], ['0  1', 'Full size, fit']]],
         ];

@@ -55,6 +55,41 @@ it('a mistake is marked at its place, listed, and keeps the last good drawing', 
     await at.close();
 });
 
+it('offers a correction at the message and in the line, and makes it in one step', async () => {
+    const at = await site.open({ source: flow }), { page } = at, wrong = 'flowchart LR\nsubgraph Shop\n  A --> B\n  B -> C\n';
+    const text = () => page.evaluate(() => inside.getElementById('source').value);
+    await at.write(wrong);
+    await page.locator('#problem-list .fix').first().waitFor();
+    assert.deepEqual((await page.locator('#problem-list .fix').allTextContents()).sort(), ["Add 'end'", "Change to '-->'"]);
+    assert.equal(await text(), wrong);
+
+    // By key: the caret goes to the line with the mistake, and to the button beside it.
+    await page.evaluate(() => { const s = inside.getElementById('source'); s.focus(); s.setSelectionRange(45, 45); });
+    await page.locator('.code-fixes .fix').waitFor();
+    await page.keyboard.press('Control+.');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => inside.activeElement.id), 'source');
+    await page.keyboard.press('Control+.');
+    await page.keyboard.press('Enter');
+    assert.equal(await text(), wrong.replace('B -> C', 'B --> C'));
+    await page.locator('#undo').click();
+    assert.equal(await text(), wrong);
+
+    // By mouse, at the message.
+    await page.locator('#problem-list .fix', { hasText: "Add 'end'" }).click();
+    assert.equal(await text(), 'flowchart LR\nsubgraph Shop\n  A --> B\n  B -> C\nend\n');
+    await page.locator('#problem-list .fix', { hasText: '-->' }).click();
+    await page.waitForFunction(() => inside.querySelectorAll('.fix').length === 0 && !inside.querySelector('#stage.is-stale'));
+    await at.at('Shop');
+
+    // A choice, and nothing to press where the text is only read.
+    await at.write('erDiagram\n  Customer --> Order : places\n');
+    await page.waitForFunction(() => inside.querySelectorAll('#problem-list .fix').length === 3);
+    await page.evaluate(() => { inside.host.readOnly = true; });
+    await page.waitForFunction(() => inside.querySelectorAll('.fix').length === 0);
+    await at.close();
+});
+
 it('each template of every type draws without a remark', async () => {
     const index = JSON.parse(await readFile(`${root}wwwroot/element/templates/index.json`, 'utf8')), wrong = [];
     const at = await site.open(), { page } = at;

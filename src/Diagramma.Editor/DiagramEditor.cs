@@ -56,6 +56,25 @@ public sealed class DiagramEditor : IDisposable {
     }
 
     /// <summary>
+    /// Corrections for the mistakes of a source, for buttons beside their messages; none is made by itself. As <see cref="MermaidDiagram.GetFixes"/>, and
+    /// also for what only the drawing finds, such as a layout that nobody knows. None for a source that is too long.
+    /// </summary>
+    /// <param name="source">The Mermaid source.</param>
+    public IReadOnlyList<DiagnosticFix> GetFixes(string source) {
+        ArgumentNullException.ThrowIfNull(source);
+        try {
+            Limit(source);
+            MermaidDocument document = _reader.Parse(source);
+            if (Errors(document) == 0)
+                _ = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Security = SecurityProfile.Strict, IncludeSource = false });
+            return MermaidDiagram.GetFixes(document);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException) {
+            return [];
+        }
+    }
+
+    /// <summary>
     /// Writes a C# program that builds the same diagram. A type without a builder gets one that draws the source.
     /// </summary>
     /// <param name="source">The Mermaid source.</param>

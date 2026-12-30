@@ -29,6 +29,9 @@ public static partial class Program {
     [JSExport("readSource")]
     public static byte[] ReadSource(byte[] picture) => Engine.ReadSource(picture);
 
+    [JSExport("fixes")]
+    public static byte[] Fixes(string source) => Engine.Fixes(source);
+
     [JSExport("csharp")]
     public static byte[] CSharp(string source) => Engine.CSharp(source);
 }

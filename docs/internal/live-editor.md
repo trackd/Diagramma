@@ -61,6 +61,7 @@ Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in Ja
 | `terminal(source, protocol)` | the sixel, kitty or iTerm2 sequence |
 | `png(source, scale, background, includeSource)` | the PNG's bytes |
 | `readSource(bytes)` | `{source}`, the Mermaid text inside an SVG or PNG file, or `{}` |
+| `fixes(source)` | `{fixes: [{code, start, length, title, changes: [{start, length, text}]}]}`: the corrections for the mistakes of `render`; several with the same `code` and `start` are a choice |
 | `csharp(source)` | `{code, notes}`: the program, and what the builders have no call for |
 
 The edit `{op: 'settings', settings: {…}}` takes over the settings of a Mermaid Live link; its answer has `leftOut`, the names of those that were not.

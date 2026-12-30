@@ -76,6 +76,16 @@ it('lists mistakes without a panel of its own', async () => {
     await until(async () => (await problems()).some(row => /Unbalanced bracket/.test(row) && /MD102/.test(row)), 'The mistake in the list');
 });
 
+it('corrects a mistake from the menu of the light bulb', async () => {
+    await open('broken.mmd');
+    await run('Go to Next Problem in Files (Error, Warning, Info)');
+    await page.keyboard.press('Escape');
+    await run('Quick Fix...');
+    await page.locator('.action-widget .monaco-list-row', { hasText: 'Add the missing ]' }).first().click();
+    await run('File: Save');
+    await until(async () => (await text('broken.mmd')).includes('a[Alpha] --> b'), 'The corrected file');
+});
+
 it('designs a file: one change by mouse, undo, save', async () => {
     await open('plan.mmd');
     await run('Diagramma: Open in the Designer');

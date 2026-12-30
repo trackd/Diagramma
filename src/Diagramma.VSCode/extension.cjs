@@ -83,6 +83,34 @@ class Problems {
     }
 }
 
+/** The corrections in VS Code's own menu for a mistake (Ctrl+.), for a Mermaid file and for the blocks of a Markdown file. */
+const corrections = engine => ({
+    async provideCodeActions(document, range, { diagnostics }, cancel) {
+        const ours = diagnostics.filter(problem => problem.source === 'Diagramma'), actions = [];
+        if (!ours.length) return actions;
+        const { version } = document;
+        for (const diagram of diagramsOf(document)) {
+            const mistakes = ours.filter(problem => diagram.holds(problem.range.start.line));
+            if (!mistakes.length) continue;
+            const fixes = await engine.fixes(diagram.source);
+            if (cancel.isCancellationRequested || document.version !== version) return [];
+            for (const problem of mistakes) {
+                const own = fixes.filter(fix => String(problem.code).endsWith(` ${fix.code}`) && rangeOf(diagram, fix.start, fix.length).isEqual(problem.range));
+                for (const { title, changes } of own) {
+                    const action = new vscode.CodeAction(title, vscode.CodeActionKind.QuickFix);
+                    action.diagnostics = [problem];
+                    // A choice is for the person to make.
+                    action.isPreferred = own.length === 1;
+                    action.edit = new vscode.WorkspaceEdit();
+                    for (const { start, length, text } of changes) action.edit.replace(document.uri, rangeOf(diagram, start, length), diagram.write(text));
+                    actions.push(action);
+                }
+            }
+        }
+        return actions;
+    },
+});
+
 // ---- The page in a panel ----
 
 /** Puts the editor's page in a webview and answers its calls to C#; what else it says goes to `heard`. */
@@ -499,6 +527,7 @@ function activate(context) {
             const { document, index } = await find(...args);
             preview.show(document, index);
         }),
+        vscode.languages.registerCodeActionsProvider([{ language: 'mermaid' }, { language: 'markdown' }], corrections(engine), { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }),
         vscode.languages.registerCodeLensProvider({ language: 'markdown' }, previewLenses),
         vscode.languages.registerHoverProvider({ language: 'markdown' }, drawingHover(engine)),
         ...['designer', 'blockDesigner'].map(name => vscode.window.registerCustomEditorProvider(`diagramma.${name}`, designer, { webviewOptions: { retainContextWhenHidden: true } })),

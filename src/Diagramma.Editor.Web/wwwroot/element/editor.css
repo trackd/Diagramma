@@ -135,6 +135,11 @@ select:disabled { color: var(--muted); }
 .problems.has-errors summary { color: var(--bad); }
 .problems ol { list-style: none; margin: 0; padding: 0 6px 6px; }
 .problem { width: 100%; justify-content: flex-start; align-items: baseline; gap: 10px; text-align: left; border-color: transparent; background: transparent; padding: 4px 8px; }
+.fixes { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 8px 6px 66px; }
+.fix { padding: 2px 10px; min-height: 24px; font: 600 12px/16px system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: var(--panel); }
+.fix:hover { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.code-fixes { position: absolute; right: 12px; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100% - 24px); }
+.code-fixes[hidden] { display: none; }
 .problem .place { flex: none; min-width: 48px; color: var(--muted); font-size: 12px; }
 
 .drawing-pane { position: relative; display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--bg); }

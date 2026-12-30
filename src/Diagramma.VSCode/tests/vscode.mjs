@@ -82,12 +82,13 @@ export async function openExtension({ browser = null, dark = false, extensions =
     }
     const events = Object.fromEntries(['open', 'close', 'change', 'select', 'active', 'tabs', 'settings', 'theme'].map(name => [name, new Event()]));
     const it = {
-        folder: path.join(folder, 'extension'), documents: [], problems: new Map(), commands: new Map(), panels: [], errors: [], customEditors: new Map(), lenses: [], hovers: [], settings: {}, clipboard: '', messages: [], picks: [], saveAs: null, written: new Map(),
+        folder: path.join(folder, 'extension'), documents: [], problems: new Map(), commands: new Map(), panels: [], errors: [], customEditors: new Map(), lenses: [], hovers: [], actions: [], settings: {}, clipboard: '', messages: [], picks: [], saveAs: null, written: new Map(),
         events, tokens: [], opened: [], refuseEdits: false, wrong: [],
     };
     const vscode = {
         Uri, Position, Range, Selection, Diagnostic, WorkspaceEdit,
         MarkdownString: class { value = ''; }, Hover: class { constructor(contents, range) { Object.assign(this, { contents, range }); } }, ColorThemeKind: { Light: 1, Dark: 2, HighContrast: 3, HighContrastLight: 4 },
+        CodeAction: class { constructor(title, kind) { Object.assign(this, { title, kind }); } }, CodeActionKind: { QuickFix: 'quickfix' },
         CodeLens: class { constructor(range, command) { Object.assign(this, { range, command }); } },
         SemanticTokensLegend: class { constructor(types) { this.types = types; } },
         SemanticTokensBuilder: class { found = []; push(...token) { this.found.push(token); } build() { return this.found; } },
@@ -99,6 +100,7 @@ export async function openExtension({ browser = null, dark = false, extensions =
         languages: {
             createDiagnosticCollection: () => ({ set: (uri, list) => it.problems.set(uri.toString(), list), delete: uri => it.problems.delete(uri.toString()), dispose() { } }),
             registerHoverProvider: (_, provider) => { it.hovers.push(provider); return { dispose() { } }; },
+            registerCodeActionsProvider: (_, provider) => { it.actions.push(provider); return { dispose() { } }; },
             registerCodeLensProvider: (_, provider) => { it.lenses.push(provider); return { dispose() { } }; },
             registerDocumentSemanticTokensProvider: (_, provider, legend) => { it.tokens.push({ provider, legend }); return { dispose() { } }; },
         },
