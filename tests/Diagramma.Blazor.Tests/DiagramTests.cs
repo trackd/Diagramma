@@ -43,7 +43,20 @@ public sealed partial class DiagramTests {
         PieChartBuilder pie = MermaidDiagram.PieChart().Slice("a", 1);
         string html = await Html(new() { ["Builder"] = pie, ["Theme"] = DiagramTheme.Mermaid13Dark, ["Width"] = 300f, ["Id"] = "pie" });
         string svg = pie.ToSvg(DiagramTheme.Mermaid13Dark, 300, new() { IdPrefix = "pie", IncludeSource = false, Security = SecurityProfile.Strict });
-        Assert.Equal($"<div>{svg}</div>", html);
+        Assert.Equal($"<div>{svg.Replace("<svg", "<svg style=\"max-width:100%;height:auto\"", StringComparison.Ordinal)}</div>", html);
+    }
+
+    [Theory]
+    [InlineData("", "max-width:100%;height:auto")]
+    [InlineData("%%{init: {\"flowchart\": {\"useMaxWidth\": true}}}%%\n", "max-width:[0-9.]+px;width:100%;height:auto")]
+    [InlineData("%%{init: {\"flowchart\": {\"useMaxWidth\": false}}}%%\n", null)]
+    public async Task AWideDiagram_ShrinksWithItsPlaceUnlessItSaysOtherwise(string config, string? style) {
+        string root = Root().Match(await Html(new() { ["Source"] = config + Flow })).Value;
+        Assert.Matches(" width=\"[0-9.]+\" height=\"[0-9.]+\" viewBox=", root);
+        if (style is null)
+            Assert.DoesNotContain("style=", root);
+        else
+            Assert.Single(Regex.Matches(root, $" style=\"{style}\""));
     }
 
     [Theory]
@@ -157,6 +170,9 @@ public sealed partial class DiagramTests {
 
     [GeneratedRegex("(?<=<svg [^>]*)id=\"[^\"]+\"")]
     private static partial Regex SvgId();
+
+    [GeneratedRegex("<svg [^>]*>")]
+    private static partial Regex Root();
 
     private static ServiceProvider Services() => new ServiceCollection().AddLogging().BuildServiceProvider();
 

@@ -1,6 +1,8 @@
 using System.Globalization;
+using Diagramma.Imaging;
 using Diagramma.Layout;
 using Diagramma.Mermaid;
+using Diagramma.Rendering;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 
@@ -8,7 +10,8 @@ namespace Diagramma.Blazor;
 
 /// <summary>Draws a Mermaid diagram as SVG in the page: <c>&lt;Diagram Source="@text" /&gt;</c>. It needs no JavaScript.</summary>
 /// <remarks>
-/// The SVG stands in a <c>&lt;div&gt;</c>, which has the attributes that are no parameter here. It is drawn again only when something in it has changed.
+/// The SVG stands in a <c>&lt;div&gt;</c>, which has the attributes that are no parameter here. It shrinks when that is narrower than the drawing, unless
+/// the diagram sets <c>useMaxWidth</c> to <c>false</c>. It is drawn again only when something in it has changed.
 /// </remarks>
 public sealed class Diagram : ComponentBase {
     // A page can have components of the server and of WebAssembly, and each counts from 1.
@@ -83,7 +86,12 @@ public sealed class Diagram : ComponentBase {
         if (drawn is null)
             return;
         try {
-            _svg = MermaidDiagram.ToSvg(drawn.Text, Theme, Width, (Layout ?? new()) with { IdPrefix = Id ?? _id, IncludeSource = false, Security = Security() });
+            PixelLayoutOptions layout = (Layout ?? new()) with { IdPrefix = Id ?? _id, IncludeSource = false, Security = Security() };
+            layout = layout with { Theme = Theme ?? layout.Theme, UseSourceTheme = Theme is null && layout.UseSourceTheme, AvailableWidth = Width ?? layout.AvailableWidth };
+            PixelScene scene = MermaidDiagram.Arrange(drawn.Text, layout);
+            string svg = new ImageRenderer().RenderSvg(scene);
+            // An SVG of its own has a fixed size unless the diagram says useMaxWidth. In a page it shrinks with its place, as Mermaid's does.
+            _svg = scene.UseMaxWidth is null ? string.Concat("<svg style=\"max-width:100%;height:auto\"", svg.AsSpan("<svg".Length)) : svg;
         }
         catch (MermaidException mistake) {
             _mistake = mistake;

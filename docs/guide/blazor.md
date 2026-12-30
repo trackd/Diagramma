@@ -24,10 +24,14 @@ dotnet add package Diagramma.Blazor
 
 Around the SVG is a `<div>`. It gets the attributes that the component doesn't know itself, such as `class` and `style`.
 
-To let a wide diagram shrink with its page, add this to your style sheet, with the class that you gave the component:
+A diagram that is wider than its place on the page shrinks to fit. To keep the size of a diagram, set
+`useMaxWidth` in its text, such as `%%{init: {"flowchart": {"useMaxWidth": false}}}%%`, and give the component `style="overflow-x: auto"` so that it scrolls.
+
+A page whose content security policy forbids inline styles keeps every drawing at its own size. Put this in the page's style sheet, with the class
+that you gave the component:
 
 ```css
-.wide svg { max-width: 100%; height: auto; }
+.shop svg { max-width: 100%; height: auto; }
 ```
 
 ## Draw what your program built
@@ -39,7 +43,7 @@ To let a wide diagram shrink with its page, add this to your style sheet, with t
 @using Diagramma.Layout
 @using Diagramma.Mermaid
 
-<Diagram Builder="@shop" Theme="DiagramTheme.Mermaid13Dark" class="wide" />
+<Diagram Builder="@shop" Theme="DiagramTheme.Mermaid13Dark" class="shop" />
 
 @code {
     private MermaidBuilder shop = MermaidDiagram.EntityDiagram()
