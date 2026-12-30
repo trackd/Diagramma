@@ -50,12 +50,16 @@ public sealed class PngEncoderTests {
     [Theory]
     [MemberData(nameof(Compressions))]
     public void Rgba_RoundTripsPixels(PngCompression compression) {
-        var raster = new RgbaRaster();
-        ImagingSamples.Parse(ImagingSamples.Pie).Rasterize(raster, new RasterOptions { CellWidth = 6, CellHeight = 12 });
-        PngReader reader = PngReader.Read(PngEncoder.Encode(raster, new PngOptions { Compression = compression }));
-        Assert.Equal((raster.Width, raster.Height, 8, 6), (reader.Width, reader.Height, reader.BitDepth, reader.ColorType));
-        Assert.DoesNotContain("PLTE", reader.ChunkOrder);
-        Assert.True(raster.Pixels.Span.SequenceEqual(reader.Pixels));
+        foreach (bool opaque in new[] { false, true }) {
+            var raster = new RgbaRaster();
+            ImagingSamples.Parse(ImagingSamples.Pie).Rasterize(raster, new RasterOptions { CellWidth = 6, CellHeight = 12, Background = opaque ? new RgbaColor(0xffffff) : null });
+            Assert.Equal(opaque, raster.IsOpaque);
+            PngReader reader = PngReader.Read(PngEncoder.Encode(raster, new PngOptions { Compression = compression }));
+            // Opaque pixels are written without their alpha, but for stored data.
+            Assert.Equal((raster.Width, raster.Height, 8, opaque && compression != PngCompression.Stored ? 2 : 6), (reader.Width, reader.Height, reader.BitDepth, reader.ColorType));
+            Assert.DoesNotContain("PLTE", reader.ChunkOrder);
+            Assert.True(raster.Pixels.Span.SequenceEqual(reader.Pixels));
+        }
     }
 
     [Fact]
@@ -79,11 +83,14 @@ public sealed class PngEncoderTests {
     }
 
     [Fact]
-    public void Filters_AreSkippedForUnfilteredIndexedAndStored() {
+    public void Filters_AreSkippedForFlatRowsUnfilteredIndexedAndStored() {
         var raster = new RgbaRaster();
         ImagingSamples.Parse(ImagingSamples.Pie).Rasterize(raster, new RasterOptions { CellWidth = 6, CellHeight = 12 });
         PngReader adaptive = PngReader.Read(PngEncoder.Encode(raster));
-        Assert.Contains(adaptive.Filters, filter => filter != 0);
+        // Up only where a row is the one above again.
+        int stride = raster.Width * 4;
+        for (int y = 1; y < raster.Height; y++)
+            Assert.Equal(raster.Pixels.Span.Slice(y * stride, stride).SequenceEqual(raster.Pixels.Span.Slice((y - 1) * stride, stride)) ? 2 : 0, adaptive.Filters[y]);
         Assert.True(raster.Pixels.Span.SequenceEqual(adaptive.Pixels));
         Assert.All(PngReader.Read(PngEncoder.Encode(raster, new PngOptions { Filter = PngFilter.Unfiltered })).Filters, filter => Assert.Equal(0, filter));
         Assert.All(PngReader.Read(PngEncoder.Encode(raster, new PngOptions { Compression = PngCompression.Stored })).Filters, filter => Assert.Equal(0, filter));

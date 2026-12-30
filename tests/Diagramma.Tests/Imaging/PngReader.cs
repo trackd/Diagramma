@@ -60,7 +60,7 @@ internal sealed class PngReader {
             offset += length + 12;
         }
         Assert.Equal(png.Length, offset);
-        int bytesPerPixel = reader.ColorType == 6 ? 4 : 1;
+        int bytesPerPixel = reader.ColorType switch { 6 => 4, 2 => 3, _ => 1 };
         int stride = reader.Width * bytesPerPixel;
         idat.Position = 0;
         using var zlib = new ZLibStream(idat, CompressionMode.Decompress);
@@ -88,6 +88,13 @@ internal sealed class PngReader {
                 };
                 pixels[(y * stride) + x] = (byte)value;
             }
+        }
+        // Colors without an alpha are opaque pixels.
+        if (reader.ColorType == 2) {
+            byte[] opaque = new byte[reader.Width * reader.Height * 4];
+            for (int i = 0; i < opaque.Length; i++)
+                opaque[i] = i % 4 == 3 ? (byte)255 : pixels[(i / 4 * 3) + (i % 4)];
+            pixels = opaque;
         }
         reader.Pixels = pixels;
         return reader;

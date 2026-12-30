@@ -334,7 +334,7 @@ public sealed class BlockPixelReadabilityTests {
         int width = int.Parse(svg.Attribute("width")!.Value, CultureInfo.InvariantCulture) * scale, height = int.Parse(svg.Attribute("height")!.Value, CultureInfo.InvariantCulture) * scale;
         Assert.InRange(png.Width, width - scale + 1, width);
         Assert.InRange(png.Height, height - scale + 1, height);
-        int bytes = png.ColorType == 6 ? 4 : 3, heads = 0;
+        int bytes = 4, heads = 0;
         foreach (System.Xml.Linq.XElement head in svg.Descendants().Where(static mark => mark.Name.LocalName == "polygon")) {
             Vector2[] corners = [.. head.Attribute("points")!.Value.Split(' ').Select(static point => new Vector2(float.Parse(point.Split(',')[0], CultureInfo.InvariantCulture), float.Parse(point.Split(',')[1], CultureInfo.InvariantCulture)))];
             Assert.Equal(3, corners.Length);

@@ -8,11 +8,32 @@ namespace Diagramma.Imaging;
 /// zeroes almost everything, and scoring all five per byte cost about ten times the deflate time.
 /// </summary>
 internal static class Filters {
-    /// <summary>Returns None, Sub or Up, whichever leaves the smallest sum of absolute signed residuals.</summary>
+    /// <summary>
+    /// Whether at least half the bytes of a row are those of the pixel before. Deflate finds such runs itself, and text drawn on them
+    /// again and again, which a filter would make differ from row to row: most drawings are 10 to 25 % smaller unfiltered.
+    /// </summary>
+    private static bool IsFlat(ReadOnlySpan<byte> row, int bpp) {
+        int same = 0, i = bpp, width = Vector<byte>.Count;
+        while (Vector.IsHardwareAccelerated && row.Length - i >= width) {
+            // A lane counts to 255.
+            Vector<byte> counts = Vector<byte>.Zero;
+            for (int batch = 0; batch < 255 && row.Length - i >= width; batch++, i += width)
+                counts -= Vector.Equals(new Vector<byte>(row[i..]), new Vector<byte>(row[(i - bpp)..]));
+            Vector.Widen(counts, out Vector<ushort> low, out Vector<ushort> high);
+            same += (int)Total(low + high);
+        }
+        for (; i < row.Length; i++)
+            same += row[i] == row[i - bpp] ? 1 : 0;
+        return same * 2 >= row.Length;
+    }
+
+    /// <summary>Returns None for a flat row, else None, Sub or Up, whichever leaves the smallest sum of absolute signed residuals.</summary>
     internal static byte Choose(ReadOnlySpan<byte> row, ReadOnlySpan<byte> previous, int bpp) {
         // Repeated rows (backgrounds, vertical strokes) are the common case: Up leaves only zeros.
         if (row.SequenceEqual(previous))
             return 2;
+        if (IsFlat(row, bpp))
+            return 0;
         long none = 0, sub = 0, up = 0;
         int i = 0;
         for (; i < bpp && i < row.Length; i++) {

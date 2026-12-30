@@ -1,11 +1,12 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Runtime.Intrinsics;
 
 namespace Diagramma.Imaging;
 
 /// <summary>How PNG image data is deflated.</summary>
 public enum PngCompression : byte {
-    /// <summary><c>ZLibStream</c> at <see cref="CompressionLevel.Optimal"/>. Allocates the compressor's state per image.</summary>
+    /// <summary><c>ZLibStream</c> at the level that is best for drawings. Allocates the compressor's state per image.</summary>
     Optimal,
     /// <summary><c>ZLibStream</c> at <see cref="CompressionLevel.Fastest"/>. Allocates the compressor's state per image.</summary>
     Fastest,
@@ -18,8 +19,8 @@ public enum PngCompression : byte {
 /// <summary>Scanline filtering before deflate.</summary>
 public enum PngFilter : byte {
     /// <summary>
-    /// Per RGBA row, the filter type (None, Sub or Up) with the smallest sum of absolute signed
-    /// residuals, the libpng heuristic. Indexed rows stay unfiltered, as the PNG specification recommends, and
+    /// A row like the one above is Up, nothing but zeros. Another whose colors are mostly those of the pixel before, as a drawing's are,
+    /// stays as it is. The rest get the filter type (None, Sub or Up) with the smallest sum of absolute signed residuals, the libpng heuristic. Indexed rows stay unfiltered, as the PNG specification recommends, and
     /// <see cref="PngCompression.Stored"/> output is never filtered, because filtering cannot shrink stored data.
     /// </summary>
     Adaptive,
@@ -74,22 +75,29 @@ internal static class PngEncoder {
         EncodeIndexed(output, raster.Pixels.Span, raster.Width, raster.Height, raster.Palette.Span, options);
     }
 
-    /// <summary>Encodes an RGBA raster as color type 6.</summary>
+    /// <summary>Encodes an RGBA raster as color type 6, or as type 2 when it is opaque.</summary>
     public static void Encode(IBufferWriter<byte> output, RgbaRaster raster, in PngOptions options = default) {
         ArgumentNullException.ThrowIfNull(raster);
-        EncodeRgba(output, raster.Pixels.Span, raster.Width, raster.Height, options);
+        EncodeRgba(output, raster.Pixels.Span, raster.Width, raster.Height, options, raster.IsOpaque);
     }
 
-    /// <summary>Encodes straight-alpha RGBA bytes (R, G, B, A per pixel) as color type 6.</summary>
-    public static void EncodeRgba(IBufferWriter<byte> output, ReadOnlySpan<byte> rgba, int width, int height, in PngOptions options = default) {
+    /// <summary>
+    /// Encodes straight-alpha RGBA bytes (R, G, B, A per pixel) as color type 6, or without their alpha as type 2 when they are
+    /// <paramref name="opaque"/> and compressed: a quarter less to compress.
+    /// </summary>
+    public static void EncodeRgba(IBufferWriter<byte> output, ReadOnlySpan<byte> rgba, int width, int height, in PngOptions options = default, bool opaque = false) {
         ArgumentNullException.ThrowIfNull(output);
         Check(width, height);
         if (rgba.Length != checked(width * height * 4))
             throw new ArgumentException("The pixel buffer does not match width × height × 4.", nameof(rgba));
-        WriteHeader(output, width, height, 6);
+        opaque &= options.Compression != PngCompression.Stored;
+        WriteHeader(output, width, height, opaque ? (byte)2 : (byte)6);
         if (options.Source is not null)
             PictureSource.WritePng(output, options.Source, options.Compression);
-        WriteImage(output, new RgbaRows(rgba, width), height, width * 4, 4, options.Compression, options.Filter);
+        if (opaque)
+            WriteImage(output, new RgbRows(rgba, width), height, width * 3, 3, options.Compression, options.Filter);
+        else
+            WriteImage(output, new RgbaRows(rgba, width), height, width * 4, 4, options.Compression, options.Filter);
         WriteChunk(output, "IEND"u8, []);
     }
 
@@ -165,13 +173,14 @@ internal static class PngEncoder {
             WriteStored(output, rows, height, rowBytes);
             return;
         }
-        CompressionLevel level = compression switch {
-            PngCompression.Fastest => CompressionLevel.Fastest,
-            PngCompression.SmallestSize => CompressionLevel.SmallestSize,
-            PngCompression.Optimal => CompressionLevel.Optimal,
+        int level = compression switch {
+            PngCompression.Fastest => 1,
+            PngCompression.SmallestSize => 9,
+            // The runs of a drawing are 2 % larger at level 4 than at 6, in a third less time; an indexed raster is small already.
+            PngCompression.Optimal => bytesPerPixel > 1 ? 4 : 6,
             _ => throw new ArgumentOutOfRangeException(nameof(compression)),
         };
-        // Raw current and previous rows plus the filtered scanline; only RGBA rows are filtered adaptively.
+        // Raw current and previous rows plus the filtered scanline; only rows of colors are filtered adaptively.
         bool adaptive = filter == PngFilter.Adaptive && bytesPerPixel > 1;
         // Larger than the 8 KiB that the zlib stream rents meanwhile: the pool keeps one array of a type and size for each thread.
         byte[] rented = ArrayPool<byte>.Shared.Rent(Math.Max((rowBytes * 2) + scanline, 8193));
@@ -180,7 +189,7 @@ internal static class PngEncoder {
             Span<byte> previous = rented.AsSpan(rowBytes, rowBytes);
             Span<byte> line = rented.AsSpan(rowBytes * 2, scanline);
             previous.Clear();
-            using (var zlib = new ZLibStream(new IdatStream(output), level, leaveOpen: false)) {
+            using (var zlib = new ZLibStream(new IdatStream(output), new ZLibCompressionOptions { CompressionLevel = level }, leaveOpen: false)) {
                 for (int y = 0; y < height; y++) {
                     Layout.WorkWatch.Check();
                     rows.Fill(y, current);
@@ -268,6 +277,26 @@ internal static class PngEncoder {
         private readonly int _stride = width * 4;
         public void Fill(int y, Span<byte> row) => _rgba.Slice(y * _stride, _stride).CopyTo(row);
         public void Fill(int y, int offset, Span<byte> part) => _rgba.Slice((y * _stride) + offset, part.Length).CopyTo(part);
+    }
+
+    /// <summary>The colors of opaque RGBA pixels.</summary>
+    private readonly ref struct RgbRows(ReadOnlySpan<byte> rgba, int width) : IRowSource {
+        private readonly ReadOnlySpan<byte> _rgba = rgba;
+        private readonly int _stride = width * 4;
+        public void Fill(int y, Span<byte> row) {
+            ReadOnlySpan<byte> pixels = _rgba.Slice(y * _stride, _stride);
+            int from = 0, to = 0;
+            if (Vector128.IsHardwareAccelerated) {
+                // Four pixels at a time; the four bytes left over are written again by the next.
+                Vector128<byte> colors = Vector128.Create((byte)0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 255, 255, 255, 255);
+                for (; to + 16 <= row.Length; from += 16, to += 12)
+                    Vector128.Shuffle(Vector128.Create(pixels.Slice(from, 16)), colors).CopyTo(row[to..]);
+            }
+            for (; to < row.Length; from += 4, to += 3)
+                (row[to], row[to + 1], row[to + 2]) = (pixels[from], pixels[from + 1], pixels[from + 2]);
+        }
+        // Only stored data is written in parts, and that keeps its alpha.
+        public void Fill(int y, int offset, Span<byte> part) => throw new NotSupportedException();
     }
 
     private readonly ref struct IndexedRows(ReadOnlySpan<byte> pixels, int width, int entries, bool mask) : IRowSource {
