@@ -219,6 +219,11 @@ Asked for by the owner on 2026-12-30, to start when the public calls are final (
 - [x] The triage of the known text differences (200 of 8,979 drawings): each names a ruling, and `text-causes.test.mjs` fails on one that does not. A
       treemap has 13's outlined tiles and numbered list; nine still differ, by a written 0 or a name used twice. Run `GeneratedTextTests` after
       each change of a text layout. (h 3315)
+- [ ] Before the release, low priority (owner, 2026-12-30): a better `src/Shared/Terminal.cs`, with which `diagramma` and `Show-Diagram` choose how to
+      show a picture. It reads environment variables only and knows kitty, Ghostty, iTerm2 and WezTerm. It never finds sixel, so Windows Terminal and
+      other sixel terminals get text unless asked otherwise, and tmux and screen always do. To do: ask the terminal (device attributes, kitty's query, cell size
+      in pixels) with a short deadline, never when input or output is redirected, and fall back to the variables; one shared choice for
+      both programs; tests, of which it has none. trackd/fullscreen's `TerminalFeatureProbe` shows the way, through XenoAtom; ours has no packages.
 
 ## Code health and tests
 
