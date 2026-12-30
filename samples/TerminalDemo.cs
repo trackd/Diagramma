@@ -55,7 +55,7 @@ foreach ((string title, string source, int? background, int scale) in samples) {
         continue;
     }
     // No theme: the drawing takes the terminal's own colours, as asked for below.
-    if (!MermaidDiagram.TryArrange(source, out PixelScene? scene, new PixelLayoutOptions { Theme = null })) {
+    if (!MermaidDiagram.TryArrange(source, out PixelScene? scene, new PixelLayoutOptions { Theme = DiagramTheme.Terminal })) {
         Console.WriteLine("  cannot draw this diagram");
         continue;
     }

@@ -70,7 +70,7 @@ public sealed class ColorTests {
 
     [Fact]
     public void ABackgroundOfAPicture_IsOpaqueOrNone() {
-        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\na", new PixelLayoutOptions { Theme = null });
+        PixelScene scene = MermaidDiagram.Arrange("flowchart LR\na", new PixelLayoutOptions { Theme = DiagramTheme.Terminal });
         var renderer = new Diagramma.Imaging.ImageRenderer();
         byte[] Png(RasterOptions raster) => renderer.RenderPng(scene, new Diagramma.Imaging.ImageOptions { Raster = raster });
         Assert.Equal(Png(new()), Png(new() { Background = RgbaColor.Transparent }));
