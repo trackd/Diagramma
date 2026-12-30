@@ -38,7 +38,7 @@ public sealed class AuditProbeTests {
                     differences.Add($"{probe.Id}: Mermaid 13 accepts it, Diagramma {(document.HasErrors ? "rejects" : "draws nothing for")} it ({string.Join(", ", document.Diagnostics.ToArray().Select(static d => d.Code))})");
                 continue;
             }
-            Diagnostic? first = document.Diagnostics.ToArray().Where(static d => d.Severity == DiagnosticSeverity.Error).Cast<Diagnostic?>().FirstOrDefault();
+            Diagnostic? first = document.Diagnostics.ToArray().Where(Refusal.IsOne).Cast<Diagnostic?>().FirstOrDefault();
             if (first is not { } error)
                 differences.Add($"{probe.Id}: Mermaid 13 rejects it, Diagramma accepts it");
             else if (probe.ErrorLine > 0 && Line(probe.Source, error.Span.Start) != probe.ErrorLine)

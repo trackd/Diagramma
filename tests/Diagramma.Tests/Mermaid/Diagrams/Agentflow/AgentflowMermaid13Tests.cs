@@ -29,7 +29,7 @@ public sealed partial class AgentflowMermaid13Tests {
         PixelScene? scene = document.HasErrors ? null : OrNull.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default });
         if (entry.GetProperty("error").GetBoolean()) {
             // Read here alone: a `;` ends a style with a `#` colour too (deliberate-differences.json).
-            Assert.Equal(id != "cl11", document.HasErrors);
+            Assert.Equal(id != "cl11", Refusal.In(document));
             return;
         }
         Assert.NotNull(scene);

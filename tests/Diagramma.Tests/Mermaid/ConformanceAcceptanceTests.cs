@@ -61,7 +61,7 @@ public sealed class ConformanceAcceptanceTests {
         } catch (Exception) {
             return "crash";
         }
-        bool errors = document.HasErrors;
+        bool errors = Refusal.In(document);
         if (entry.Accepted && errors)
             return "rejects-valid";
         if (!entry.Accepted && !errors)

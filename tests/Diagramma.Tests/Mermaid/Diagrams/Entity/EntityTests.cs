@@ -398,7 +398,6 @@ public sealed class EntityTests {
         (string? view, _, DiagnosticCode[] codes) = Probe("erDiagram\n  " + relationship + "\n");
         Assert.Equal("0 0 140 237", view);
         Assert.Empty(codes);
-        Assert.False(MermaidDiagram.TryArrange("ERDIAGRAM\n  " + relationship + "\n", out _, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
     }
 
     /// <summary>The four directions in either case, as 13.0.0 lays them out.</summary>

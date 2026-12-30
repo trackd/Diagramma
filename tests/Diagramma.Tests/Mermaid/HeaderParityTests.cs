@@ -32,7 +32,7 @@ public sealed class HeaderParityTests {
         var document = context.Parse(entry.GetProperty("source").GetString()!);
         bool accepted = true;
         foreach (var diagnostic in document.Diagnostics)
-            accepted &= diagnostic.Severity != DiagnosticSeverity.Error;
+            accepted &= !Refusal.IsOne(diagnostic);
 
         Assert.True(expected == accepted, $"{id}: Mermaid 13 {(expected ? "accepts" : "rejects")} it, Diagramma {(accepted ? "accepts" : "rejects")} it.");
         if (accepted)

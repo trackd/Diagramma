@@ -92,7 +92,7 @@ public sealed class ErrorPositionTests {
 
     private static int? FirstError(MermaidDocument document) {
         foreach (ref readonly Diagnostic diagnostic in document.Diagnostics)
-            if (diagnostic.Severity == DiagnosticSeverity.Error)
+            if (Refusal.IsOne(diagnostic))
                 return diagnostic.Span.Start;
         return null;
     }

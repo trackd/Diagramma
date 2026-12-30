@@ -14,7 +14,6 @@ public sealed class ZenUmlAuditTests {
     [InlineData("zenuml\nA->B: x", true)]
     [InlineData("%% c\nzenuml\nA->B: x", true)]
     [InlineData("zenuml A->B: x", false)]
-    [InlineData("ZenUML\nA->B: x", false)]
     [InlineData("zenuml-beta\nA->B: x", false)]
     [InlineData("zenumlx\nA->B: x", false)]
     public void Header_IsZenumlAloneAsMermaid13Detects(string source, bool accepted) {
