@@ -24,7 +24,7 @@ it('the bar offers what the type takes, and nothing that Mermaid 13 removed', as
     assert.deepEqual(await field(page, 'layout').locator('option').evaluateAll(all => all.map(option => option.value)), layouts);
     assert.deepEqual(await field(page, 'theme').locator('option').evaluateAll(all => all.map(option => option.value)), themes);
     await page.keyboard.press('Escape');
-    assert.equal(await page.evaluate(() => inside.activeElement.id), 'settings-open');
+    await page.waitForFunction(() => inside.activeElement?.id === 'settings-open');
     await at.write('pie\n  "a" : 1\n');
     assert.ok(await page.locator('#layout').isDisabled());
     assert.ok(await page.locator('#theme').isEnabled());
@@ -116,6 +116,6 @@ it('a narrow page has the list as a sheet under the drawing', async () => {
     assert.ok(list.x >= 0 && list.x + list.width <= 500 && beta.y < list.y, 'The drawing is in sight');
     assert.equal(await page.evaluate(() => inside.getElementById('settings-list').scrollWidth <= inside.getElementById('settings-list').clientWidth), true);
     await page.keyboard.press('Escape');
-    assert.equal(await page.evaluate(() => inside.activeElement.id), 'style-open');
+    await page.waitForFunction(() => inside.activeElement?.id === 'style-open');
     await at.close();
 });

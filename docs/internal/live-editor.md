@@ -45,7 +45,10 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
   small diagram and writes only those that Mermaid reads there without a remark; what the source says itself stays. The others are named in a message.
 - **Take away**: SVG, PNG (1x to 4x), terminal text (Unicode or ASCII, any width), sixel, kitty and iTerm2, the Mermaid source, C# that
   builds the same diagram with the fluent API, a link that holds the diagram, and the same as a Mermaid Live link: that one is only copied, never opened.
-- Drafts are kept in the browser. Light and dark follow the site. Everything can be done by keyboard, and it works on a phone.
+- Drafts are kept in the browser (`drafts.mjs`), with a version of the text before a change, at most one a minute (`versions.mjs`). What is bounded: 20 versions without a name and 20
+  with one for each draft, 500,000 characters for those of a draft and 1,500,000 for all, and 20 drafts or 500,000 characters that only came from links.
+  Room is made for the present text only: automatic versions go first, the oldest of any draft; a link's text takes none away. What the browser does not take
+  stays in the page's memory, which is read before the storage (`storage.mjs`), and the page says so. `tests/drafts.test.mjs` runs without a browser. Light and dark follow the site. Everything can be done by keyboard, and it works on a phone.
 
 ## Calls between the page and C#
 

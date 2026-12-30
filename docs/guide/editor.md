@@ -163,6 +163,20 @@ What the builders have no call for stays Mermaid text in a `Raw` call. Those lin
 
 The C# is read only: change the text or the drawing, not the program.
 
+## Your diagrams and their versions
+
+The editor on the Diagramma site keeps your diagrams in your browser and nowhere else. Its menu with the name of the diagram has all of them.
+
+**Earlier versions** in that menu shows what the diagram at hand was before. While you change it, a version is kept at most once a minute; the last 20 of a diagram
+stay, and the oldest go first. Give a version a name to keep it until you delete it. Going back to one is a change like any other: Undo takes it back, and
+the text you had is in the list too.
+
+- When the browser has no room left, versions without a name give up theirs first. If that is not enough, the editor says that the diagram is not saved. It is
+  in the editor until you close the page.
+- A diagram that you opened from a link and did not change makes room for later ones: the last 20 stay. The link still has it. One that you changed or renamed is yours and stays.
+
+Your own page decides itself what it keeps: the element stores nothing.
+
 ## On your own page
 
 Download `diagramma-editor-<version>.zip` from the [releases](https://github.com/trackd/diagramma/releases) and put its folder on your

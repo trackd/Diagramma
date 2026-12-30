@@ -15,10 +15,10 @@ function choiceName(path, value) {
     return value;
 }
 
-/** Fills a select with what a setting takes, and "Default" for none. A value that is not among them stands there as the text has it. */
-export function fillChoices(select, setting, value) {
+/** Fills a select with what a setting takes, and "Default" for none; `namesUsual` says which that is, where there is room. A value that is not among them stands there as the text has it. */
+export function fillChoices(select, setting, value, namesUsual = false) {
     const { key = '', type, values = [], usual } = setting ?? {}, all = type === 'boolean' ? ['true', 'false', ...values] : values;
-    const options = [['', usual ? `Default (${choiceName(key, usual)})` : 'Default'], ...all.map(word => [word, choiceName(key, word)])];
+    const options = [['', usual && namesUsual ? `Default (${choiceName(key, usual)})` : 'Default'], ...all.map(word => [word, choiceName(key, word)])];
     if (!options.some(([word]) => word === value)) options.push([value, value]);
     if (select.options.length !== options.length || options.some(([word, name], i) => select.options[i].value !== word || select.options[i].text !== name)) {
         select.replaceChildren(...options.map(([word, name]) => new Option(name, word)));
@@ -106,7 +106,7 @@ export class SettingsDialog {
                 row.value = value;
                 node.classList.toggle('is-set', value !== '');
                 back.style.visibility = value === '' ? 'hidden' : '';
-                if (isChoice) fillChoices(field, setting, value);
+                if (isChoice) fillChoices(field, setting, value, true);
                 // What was refused stays for its writer to correct, and what is being typed is not taken away.
                 else if (isNew || this.#shell.focused !== field && error.hidden) field.value = value;
             },
