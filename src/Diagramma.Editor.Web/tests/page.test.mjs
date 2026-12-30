@@ -320,3 +320,17 @@ it('every control has a name, and text has a contrast of 4.5 in light and dark',
         await at.close();
     }
 });
+
+it('the bar fits at every width, with a long name too', async () => {
+    const at = await site.open(), { page } = at, over = [];
+    for (const name of ['My first diagram', 'A very long name of a diagram that goes on and on']) {
+        await page.evaluate(name => { document.getElementById('draft-name').textContent = name; }, name);
+        for (const width of [360, 760, 761, 840, 841, 1100, 1101, 1240, 1280, 1340, 1341, 1366, 1920]) {
+            await page.setViewportSize({ width, height: 820 });
+            const wide = await page.evaluate(() => inside.querySelector('.bar').scrollWidth);
+            if (wide > width) over.push(`${width}: ${wide} (${name})`);
+        }
+    }
+    assert.deepEqual(over, []);
+    await at.close();
+});

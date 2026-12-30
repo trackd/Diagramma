@@ -208,7 +208,7 @@ What the designer still leaves to the code, on purpose for 0.1:
 
 `x64-site.patch` beside this page is the change to trackd/web, not published there: the guide as pages under `/diagramma/`, the API reference at
 `/diagramma/reference/` with its own menu, the editor at `/diagramma/editor/` (the guide's page about it is `/diagramma/editor-guide/`), a card on
-the home page, search and sitemap. It was made on 44528cb and tried with the whole site; it still applies on 4f28443 (2026-12-30).
+the home page, search and sitemap. It was made and tried with the whole site, editor included, on 4f28443 (2026-12-30).
 
 In a checkout of trackd/web:
 

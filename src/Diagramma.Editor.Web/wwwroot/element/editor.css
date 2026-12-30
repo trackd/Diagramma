@@ -383,7 +383,8 @@ kbd { font: 12px var(--mono); white-space: nowrap; }
     .narrow-only { display: inline-flex; }
     .foot { grid-area: 3 / 1 / auto / -1; }
 }
-@container (max-width: 1240px) {
+/* The whole bar takes 1324px beside a name of usual length; a longer name gives way. */
+@container (max-width: 1340px) {
     #style-open { display: inline-flex; }
     .style { display: none; position: absolute; right: 12px; top: calc(100% + 6px); width: 260px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); box-shadow: var(--shadow); margin: 0; }
     .style.is-open { display: grid; }
@@ -391,9 +392,9 @@ kbd { font: 12px var(--mono); white-space: nowrap; }
     .style select { max-width: none; width: 160px; }
     #settings-open { border-color: var(--line); }
 }
+@container (max-width: 840px) { .bar .word { display: none; } }
 @container (max-width: 760px) {
     .bar { padding: 5px 8px; }
-    .bar .word { display: none; }
     .bar > button { width: 36px; min-height: 36px; padding: 0; }
     #help { display: none; }
     .tabs { display: flex; grid-row: 2; border-bottom: 1px solid var(--line); background: var(--panel); }
