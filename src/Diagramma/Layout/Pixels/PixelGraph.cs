@@ -59,10 +59,16 @@ internal sealed partial class PixelGraph {
 
     /// <summary>A node, cluster or note; its index is its item in <see cref="Graph"/>.</summary>
     internal sealed class Box : IDrawnBox {
-        internal SourceSpan? SourceSpan { get; init; }
-        internal required string Id { get; init; }
+        /// <summary>What the lowering says of it; a note has a node of its own.</summary>
+        internal required GraphLayout.Node Node { private get; init; }
+        internal SourceSpan? SourceSpan => Node.SourceSpan;
+        internal string Id => Node.Id;
         /// <summary>All that is written on it, as it was given.</summary>
-        internal string Label { get; init; } = string.Empty;
+        internal string Label => Node.Label;
+        internal int Parent => Node.Parent;
+        internal bool Slash => Node.Slash;
+        internal bool Tab => Node.Tab;
+        internal bool EntityGrid => Node.EntityGrid;
         /// <summary>For a note, the box it is on, or -1.</summary>
         internal int Target { get; init; } = -1;
         internal required ShapeKind Shape { get; init; }
@@ -77,12 +83,11 @@ internal sealed partial class PixelGraph {
         private BoxExtras? _extras;
         private BoxExtras Extras => _extras ??= new();
         /// <summary>Its <c>data-ast</c> name, where its id does not say it.</summary>
-        internal AstName? Ast { get => AstNames.Of(_ast); init => _ast = AstNames.Keep(value); }
-        private readonly int _ast;
+        internal AstName? Ast => Node.Ast;
         /// <summary>The id <c>grid.placements</c> names it by, where it is not <see cref="Id"/>.</summary>
-        internal string? GridKey { get => _extras?.GridKey; init { if (value is not null) Extras.GridKey = value; } }
-        internal string? IconGlyph { get => _extras?.IconGlyph; init { if (value is not null) Extras.IconGlyph = value; } }
-        internal ILabelFontFace? IconFace { get => _extras?.IconFace; init { if (value is not null) Extras.IconFace = value; } }
+        internal string? GridKey => Node.GridKey;
+        internal string? IconGlyph => Node.IconGlyph;
+        internal ILabelFontFace? IconFace => Node.IconFace;
         internal Vector2 IconSize { get => _extras?.IconSize ?? default; init { if (value != default) Extras.IconSize = value; } }
         /// <summary>An icon reference shown as written in a slot beside the label, when no glyph was found for it.</summary>
         internal PixelText? IconText { get => _extras?.IconText; init { if (value is not null) Extras.IconText = value; } }
@@ -117,11 +122,7 @@ internal sealed partial class PixelGraph {
         /// <summary>The styled runs of one cell of a table row, or null when it is drawn as plain text.</summary>
         internal List<PixelTextRun>? CellRuns(string[] row, int column) =>
             _extras?.CellRuns is { } runs && runs.TryGetValue(row, out var cells) && column < cells.Length ? cells[column] : null;
-        internal bool Slash { get; init; }
-        internal bool Tab { get; init; }
-        internal bool EntityGrid { get; init; }
         internal bool IsNote { get; init; }
-        internal int Parent { get; init; } = -1;
         /// <summary>Whether an embedded diagram's frame takes the theme's background.</summary>
         internal bool FillsFrame { get; init; }
         /// <summary>Whether the node carries a fill of its own (an author's or a palette slot's), not only the theme's.</summary>
@@ -148,8 +149,6 @@ internal sealed partial class PixelGraph {
     /// <summary>A <see cref="Box"/>'s rarely set members.</summary>
     private sealed class BoxExtras {
         internal JsonTable? Json;
-        internal string? GridKey, IconGlyph;
-        internal ILabelFontFace? IconFace;
         internal Vector2 IconSize;
         internal float DescriptionGap;
         internal PixelText? IconText;

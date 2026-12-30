@@ -81,7 +81,7 @@ internal sealed partial class PixelGraph {
             if (_stateDiagram && _options.Theme?.Gradient is not null)
                 noteStyle = noteStyle with { Stroke = TextColor.GradientOutline };
             noteStyle = noteStyle.Merge(note.Style);
-            AddBox(new Box { Id = string.Empty, Label = note.Text, Target = target, Shape = ShapeKind.Rectangle, SharedStyle = Share(noteStyle), Text = text, IsNote = true, Parent = parent, SourceSpan = note.SourceSpan }, noteSize);
+            AddBox(new Box { Node = new(string.Empty) { Label = note.Text, Parent = parent, SourceSpan = note.SourceSpan }, Target = target, Shape = ShapeKind.Rectangle, SharedStyle = Share(noteStyle), Text = text, IsNote = true }, noteSize);
         }
         // A node can be adopted by a cluster declared after it, so parents come last.
         for (int i = 0; i < _boxes.Count; i++) {
@@ -426,8 +426,8 @@ internal sealed partial class PixelGraph {
         // State, class, requirement and ER boxes and their groups are outlined in the theme's gradient; a palette slot is in the node's style.
         if (_options.Theme?.Gradient is not null && node.Style.Stroke.IsDefault && (_state13 || (!_options.Theme.ReduxColorSlots || node.Shape == ShapeKind.Cluster) && (_class13 || _requirement13 || _entityLines13)))
             style = style with { Stroke = TextColor.GradientOutline };
-        var box = new Box { Id = node.Id, Ast = node.Ast, GridKey = node.GridKey, Label = node.Label, Shape = node.Shape, SharedStyle = Share(style), Text = text, Description = description, DescriptionGap = description is null ? 0 : StatePad(8), C4Text = c4Text, Parent = node.Parent, Slash = node.Slash, Tab = node.Tab, EntityGrid = node.EntityGrid, SourceSpan = node.SourceSpan,
-            IconGlyph = node.IconGlyph, IconFace = node.IconFace, IconSize = PixelIcons.Size(node.IconGlyph, node.IconFace, font), IconText = rich?.IconText is { IsEmpty: false } reference ? PixelIcons.Text(reference, _options.Font) : null, FillsFrame = node.Embedded?.FillsFrame == true && node.Style.Fill.IsDefault, OwnFill = OwnFill(node.Style.Fill), OwnColor = !node.Style.Color.IsDefault };
+        var box = new Box { Node = node, Shape = node.Shape, SharedStyle = Share(style), Text = text, Description = description, DescriptionGap = description is null ? 0 : StatePad(8), C4Text = c4Text,
+            IconSize = PixelIcons.Size(node.IconGlyph, node.IconFace, font), IconText = rich?.IconText is { IsEmpty: false } reference ? PixelIcons.Text(reference, _options.Font) : null, FillsFrame = node.Embedded?.FillsFrame == true && node.Style.Fill.IsDefault, OwnFill = OwnFill(node.Style.Fill), OwnColor = !node.Style.Color.IsDefault };
         if (node.Embedded is { } embedded && Mermaid.Parsing.EmbeddedPicture.TryCreate(embedded.Host, embedded.Block, _options, node.Label.Length > 0 ? text : null, out var picture)) {
             box.Picture = picture;
             AddBox(box, picture.Size);
