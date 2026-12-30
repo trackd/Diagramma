@@ -173,8 +173,9 @@ public sealed class GraphStepTests {
     /// <summary>A goal in a closed room is given up after a few steps, on however large a grid, and not looked for in a wider window.</summary>
     [Fact]
     public void GoalShutIn_IsGivenUpEarly() {
-        var router = new Router(400, 400, 50);
+        // First, for a router takes its budget from what the render has left.
         Router.StartRender();
+        var router = new Router(400, 400, 50);
         try {
             router.Wall(300, 300, 21, 1);
             router.Wall(300, 320, 21, 1);

@@ -268,7 +268,7 @@ public sealed partial class CSharpTests {
     /// </summary>
     [Fact]
     public void FallbackPage_IsCurrent() {
-        string path = Path.Combine(Folder(), "..", "..", "docs", "internal", "csharp-fallbacks.md");
+        string path = Path.Combine(Folder(), "..", "..", "..", "docs", "internal", "csharp-fallbacks.md");
         string page = File.ReadAllText(path).ReplaceLineEndings("\n");
         var table = new StringBuilder();
         foreach (IGrouping<string, Program> type in Programs.Value.GroupBy(program => program.Type).OrderBy(type => type.Key, StringComparer.Ordinal)) {
