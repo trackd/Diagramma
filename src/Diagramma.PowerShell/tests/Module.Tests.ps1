@@ -73,6 +73,7 @@ Describe 'The library' {
             'Charts.ChartView'                = 'hit testing and updates of a program with a window'
             'Editor.DiagramModel'             = 'finds what is at a place on the screen'
             'Editor.DiagramEdit.AddConfig'    = 'settings from outside a diagram, for a tool; -Config changes its own'
+            'Editor.DiagramEditor.AddSettings' = 'settings that came with a link of Mermaid Live, for a page that opens one'
         }
         $reader = [System.Reflection.PortableExecutable.PEReader]::new([System.IO.File]::OpenRead([Diagramma.PowerShell.Diagram].Assembly.Location))
         $called = [System.Collections.Generic.HashSet[string]]::new()
