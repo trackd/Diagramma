@@ -157,7 +157,7 @@ public sealed partial class DiagramComparison {
         var ids = new Dictionary<ulong, int>();
         // The first name of a relation can begin where the relation does.
         var places = new Dictionary<(int, bool), int>();
-        Dictionary<(ulong, ulong), Queue<int>>? links = Type == DiagramType.Usecase ? [] : null;
+        Dictionary<(ulong, ulong), Queue<int>>? links = Type == DiagramType.UseCase ? [] : null;
         VersionPart[] parts = _new.Parts;
         for (int i = parts.Length - 1; i >= 0; i--) {
             if (parts[i].Kind != DiagramPartKind.Link && !parts[i].Id.IsEmpty)

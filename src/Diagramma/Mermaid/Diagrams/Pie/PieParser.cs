@@ -16,7 +16,7 @@ internal sealed class PieParser : IDiagramParser, IConfiguredDiagram, ISceneLowe
     DiagramProfile IConfiguredDiagram.Profile(MermaidDocument document) => ConfigurationProfile;
 
     /// <inheritdoc/>
-    public DiagramType Type => DiagramType.Pie;
+    public DiagramType Type => DiagramType.PieChart;
 
     string[] IDiagramParser.Headers => ["pie"];
     string[] IDiagramParser.Keywords => ["title", "showData"];

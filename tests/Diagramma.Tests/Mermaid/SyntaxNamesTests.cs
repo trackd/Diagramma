@@ -161,11 +161,11 @@ public sealed class SyntaxNamesTests {
     [Theory]
     [InlineData(DiagramType.Flowchart, "flowchart", "graph")]
     [InlineData(DiagramType.Sequence, "sequenceDiagram")]
-    [InlineData(DiagramType.Class, "classDiagram")]
-    [InlineData(DiagramType.State, "stateDiagram-v2", "stateDiagram")]
-    [InlineData(DiagramType.Entity, "erDiagram")]
+    [InlineData(DiagramType.ClassDiagram, "classDiagram")]
+    [InlineData(DiagramType.StateDiagram, "stateDiagram-v2", "stateDiagram")]
+    [InlineData(DiagramType.EntityDiagram, "erDiagram")]
     [InlineData(DiagramType.Gantt, "gantt")]
-    [InlineData(DiagramType.Pie, "pie")]
+    [InlineData(DiagramType.PieChart, "pie")]
     [InlineData(DiagramType.XyChart, "xychart", "xychart-beta")]
     [InlineData(DiagramType.Quadrant, "quadrantChart")]
     [InlineData(DiagramType.Radar, "radar-beta")]
@@ -175,8 +175,8 @@ public sealed class SyntaxNamesTests {
     [InlineData(DiagramType.Journey, "journey")]
     [InlineData(DiagramType.Kanban, "kanban")]
     [InlineData(DiagramType.Mindmap, "mindmap")]
-    [InlineData(DiagramType.Git, "gitGraph")]
-    [InlineData(DiagramType.Requirement, "requirementDiagram")]
+    [InlineData(DiagramType.GitGraph, "gitGraph")]
+    [InlineData(DiagramType.Requirements, "requirementDiagram")]
     [InlineData(DiagramType.Architecture, "architecture-beta")]
     [InlineData(DiagramType.Block, "block", "block-beta")]
     [InlineData(DiagramType.C4, "C4Context", "C4Container", "C4Component", "C4Dynamic", "C4Deployment", "c4-beta")]
@@ -190,7 +190,7 @@ public sealed class SyntaxNamesTests {
     [InlineData(DiagramType.Railroad, "railroad-beta", "railroad-ebnf-beta", "railroad-abnf-beta", "railroad-peg-beta")]
     [InlineData(DiagramType.Swimlane, "swimlane-beta")]
     [InlineData(DiagramType.TreeView, "treeView-beta")]
-    [InlineData(DiagramType.Usecase, "usecase-beta")]
+    [InlineData(DiagramType.UseCase, "usecase-beta")]
     [InlineData(DiagramType.Venn, "venn-beta")]
     [InlineData(DiagramType.Wardley, "wardley-beta")]
     [InlineData(DiagramType.ZenUml, "zenuml")]
@@ -202,6 +202,13 @@ public sealed class SyntaxNamesTests {
         }
         Assert.Null(context.Parse("nothing").Type);
         Assert.Null(context.Parse("").Type);
+    }
+
+    /// <summary>A type has the name of the call that starts it in code. Mermaid's `info` has nothing to build.</summary>
+    [Fact]
+    public void DiagramType_HasTheNamesOfTheCalls() {
+        string[] calls = [.. typeof(MermaidDiagram).GetMethods().Where(static m => m.IsStatic && m.ReturnType.IsAssignableTo(typeof(MermaidBuilder))).Select(static m => m.Name).Distinct()];
+        Assert.Equal(Enum.GetNames<DiagramType>().Where(static name => name != nameof(DiagramType.Info)).Order(StringComparer.Ordinal), calls.Order(StringComparer.Ordinal));
     }
 
     [Theory]

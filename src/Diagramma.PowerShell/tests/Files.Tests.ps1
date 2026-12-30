@@ -55,7 +55,7 @@ A --> [
     It 'reads every mermaid block of a Markdown file, with its line' {
         $read = Import-Diagram $markdown
         $read | Should -HaveCount 3
-        $read.Type | Should -Be @('Pie', 'Flowchart', 'Flowchart')
+        $read.Type | Should -Be @('PieChart', 'Flowchart', 'Flowchart')
         $lines = Get-Content -LiteralPath $markdown
         foreach ($one in $read) {
             $lines[$one.Line - 1] | Should -BeLike "*$($one.Source.Split("`n")[0])"
@@ -66,8 +66,8 @@ A --> [
     It 'takes wildcards in -Path, and characters as they are in -LiteralPath and from the pipeline' {
         (Import-Diagram (Join-Path $folder '*.mmd')) | Should -HaveCount 2
         Import-Diagram $odd -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
-        (Import-Diagram -LiteralPath $odd).Type | Should -Be 'Pie'
-        (Get-Item -LiteralPath $odd | Import-Diagram).Type | Should -Be 'Pie'
+        (Import-Diagram -LiteralPath $odd).Type | Should -Be 'PieChart'
+        (Get-Item -LiteralPath $odd | Import-Diagram).Type | Should -Be 'PieChart'
         ($mermaid | Import-Diagram).Name | Should -Be 'flow'
     }
 
@@ -101,7 +101,7 @@ A --> [
 
     It 'keeps out what -Security does not allow' {
         $found = @()
-        Import-Diagram $markdown -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') } -ErrorAction SilentlyContinue -ErrorVariable found | Should -HaveCount 1
+        Import-Diagram $markdown -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } -ErrorAction SilentlyContinue -ErrorVariable found | Should -HaveCount 1
         $found | Should -HaveCount 2
     }
 }
@@ -142,7 +142,7 @@ Describe 'Export-Diagram' {
         $names.DirectoryName | Select-Object -Unique | Should -Be $out
         $names.Name | Should -Contain '_CON.svg'
         $names.Name | Should -Contain '.._up.svg'
-        $names.Name | Should -Contain 'Pie.svg'
+        $names.Name | Should -Contain 'PieChart.svg'
     }
 
     It 'writes nothing with -WhatIf' {
@@ -308,7 +308,7 @@ Describe 'The Mermaid text in a picture' {
 
     It 'is tested by Test-Diagram' {
         Get-Item -LiteralPath $svg, $png | Test-Diagram | Should -Be @($true, $true)
-        (Test-Diagram -Path $svg -Detailed -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') }).Path | Should -Be $svg
+        (Test-Diagram -Path $svg -Detailed -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') }).Path | Should -Be $svg
     }
 
     It 'has the theme of a hashtable in it, so it draws the same again' {
@@ -321,7 +321,7 @@ Describe 'The Mermaid text in a picture' {
 
     It 'has to be what -Security allows' {
         $found = @()
-        Import-Diagram $svg -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') } -ErrorAction SilentlyContinue -ErrorVariable found | Should -BeNullOrEmpty
+        Import-Diagram $svg -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } -ErrorAction SilentlyContinue -ErrorVariable found | Should -BeNullOrEmpty
         $found | Should -HaveCount 1
     }
 
@@ -366,7 +366,7 @@ Describe 'Test-Diagram' {
     }
 
     It 'fails for what -Security does not allow' {
-        $flow | Test-Diagram -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') } | Should -BeFalse
+        $flow | Test-Diagram -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } | Should -BeFalse
         $flow | Test-Diagram -Security @{ Base = 'Strict'; MaxSourceLength = 5 } | Should -BeFalse
         ($flow | Test-Diagram -Detailed -Security @{ Base = 'Strict'; MaxSourceLength = 5 }).Code | Should -Match '^MD\d+$'
     }

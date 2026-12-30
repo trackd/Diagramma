@@ -1,6 +1,9 @@
 namespace Diagramma.Mermaid.Syntax;
 
-/// <summary>A type of diagram, as <see cref="MermaidDocument.Type"/> tells it from the first line.</summary>
+/// <summary>
+/// A type of diagram, as <see cref="MermaidDocument.Type"/> tells it from the first line. It has the name of the call that starts one in
+/// code, such as <see cref="MermaidDiagram.PieChart"/>; <see cref="MermaidNames.GetKeywords"/> gives the words Mermaid has for it.
+/// </summary>
 public enum DiagramType : byte {
     /// <summary><c>flowchart</c> or <c>graph</c>.</summary>
     Flowchart,
@@ -9,15 +12,15 @@ public enum DiagramType : byte {
     /// <summary><c>sequenceDiagram</c>.</summary>
     Sequence,
     /// <summary><c>classDiagram</c>.</summary>
-    Class,
+    ClassDiagram,
     /// <summary><c>stateDiagram</c>.</summary>
-    State,
+    StateDiagram,
     /// <summary><c>erDiagram</c>.</summary>
-    Entity,
+    EntityDiagram,
     /// <summary><c>gantt</c>.</summary>
     Gantt,
     /// <summary><c>pie</c>.</summary>
-    Pie,
+    PieChart,
     /// <summary><c>xychart</c>.</summary>
     XyChart,
     /// <summary><c>quadrantChart</c>.</summary>
@@ -37,9 +40,9 @@ public enum DiagramType : byte {
     /// <summary><c>mindmap</c>.</summary>
     Mindmap,
     /// <summary><c>gitGraph</c>.</summary>
-    Git,
+    GitGraph,
     /// <summary><c>requirementDiagram</c>.</summary>
-    Requirement,
+    Requirements,
     /// <summary><c>architecture-beta</c>.</summary>
     Architecture,
     /// <summary><c>block</c>.</summary>
@@ -65,7 +68,7 @@ public enum DiagramType : byte {
     /// <summary><c>treeView-beta</c>.</summary>
     TreeView,
     /// <summary><c>usecase-beta</c>.</summary>
-    Usecase,
+    UseCase,
     /// <summary><c>venn-beta</c>.</summary>
     Venn,
     /// <summary><c>wardley-beta</c>.</summary>

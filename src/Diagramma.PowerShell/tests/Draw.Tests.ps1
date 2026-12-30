@@ -181,8 +181,8 @@ Describe '-Security' {
         $written = Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Svg -Security @{ Base = 'Strict'; MaxSourceLength = 5 } }
         $written | Get-ErrorId | Should -Match '^MD\d+$'
         $written.CategoryInfo.Category | Should -Be 'LimitsExceeded'
-        Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Svg -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') } } | Get-ErrorId | Should -Match '^MD\d+$'
-        Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Text -Security @{ Base = 'Strict'; AllowedTypes = @('Pie') } } | Get-ErrorId | Should -Match '^MD\d+$'
+        Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Svg -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } } | Get-ErrorId | Should -Match '^MD\d+$'
+        Get-WrittenError { [CmdletBinding()]param() $flow | Convert-Diagram Text -Security @{ Base = 'Strict'; AllowedTypes = @('PieChart') } } | Get-ErrorId | Should -Match '^MD\d+$'
     }
 
     It 'refuses <Id>' -ForEach @(

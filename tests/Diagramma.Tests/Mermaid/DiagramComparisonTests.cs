@@ -127,7 +127,7 @@ public sealed class DiagramComparisonTests {
     [Fact]
     public void TwoTypes_AreRefused() {
         ArgumentException refused = Assert.Throws<ArgumentException>(() => MermaidDiagram.Compare("pie\n\"a\": 1", "flowchart LR\nA"));
-        Assert.StartsWith("The diagrams are of two types, Pie and Flowchart.", refused.Message, StringComparison.Ordinal);
+        Assert.StartsWith("The diagrams are of two types, PieChart and Flowchart.", refused.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -147,7 +147,7 @@ public sealed class DiagramComparisonTests {
         const string small = "flowchart LR\nA", large = "flowchart LR\nA --> B";
         var length = new SecurityProfile { MaxSourceLength = small.Length };
         Assert.Contains(nameof(SecurityProfile.MaxSourceLength), Assert.Throws<MermaidException>(() => MermaidDiagram.Compare(older ? large : small, older ? small : large, length)).Message, StringComparison.Ordinal);
-        var types = new SecurityProfile { AllowedTypes = [DiagramType.Pie] };
+        var types = new SecurityProfile { AllowedTypes = [DiagramType.PieChart] };
         Assert.Contains(nameof(SecurityProfile.AllowedTypes), Assert.Throws<MermaidException>(() => MermaidDiagram.Compare(small, small, types)).Message, StringComparison.Ordinal);
     }
 

@@ -188,7 +188,7 @@ Owner --> "#42;" Pet
 Being <|-- Pet
 ```
 
-An object of such a class gives the same diagram. `-Type Entity` makes an entity relationship diagram of it. `hidden` members are shown
+An object of such a class gives the same diagram. `-Type EntityDiagram` makes an entity relationship diagram of it. `hidden` members are shown
 with `-Force`.
 
 Types of .NET are drawn if you name them, as in `[System.IO.FileInfo] | New-Diagram`, or with `-Depth 1`, which goes one step from your
@@ -221,7 +221,7 @@ Publish --> Test
 `Select-Object` does. Where the property has the name that the diagram needs, you can leave the parameter out, as for the groups here:
 
 ```powershell
-'open', 'open', 'paid' | Group-Object | New-Diagram -Type Pie -Title Orders | Convert-Diagram -To Mermaid
+'open', 'open', 'paid' | Group-Object | New-Diagram -Type PieChart -Title Orders | Convert-Diagram -To Mermaid
 ```
 
 It prints:

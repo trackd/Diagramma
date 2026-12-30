@@ -18,7 +18,7 @@ internal sealed class EntityParser : IDiagramParser, IConfiguredDiagram, ISceneL
     DiagramProfile IConfiguredDiagram.Profile(MermaidDocument document) => ConfigurationProfile;
 
     /// <inheritdoc/>
-    public DiagramType Type => DiagramType.Entity;
+    public DiagramType Type => DiagramType.EntityDiagram;
 
     string[] IDiagramParser.Headers => ["erDiagram"];
     string[] IDiagramParser.Keywords => ["direction", "subgraph", "end", "style", "classDef", "class"];

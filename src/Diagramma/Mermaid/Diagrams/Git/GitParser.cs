@@ -16,7 +16,7 @@ internal sealed class GitParser : IDiagramParser, IConfiguredDiagram, ISceneLowe
     DiagramProfile IConfiguredDiagram.Profile(MermaidDocument document) => ConfigurationProfile;
 
     /// <inheritdoc/>
-    public DiagramType Type => DiagramType.Git;
+    public DiagramType Type => DiagramType.GitGraph;
 
     string[] IDiagramParser.Headers => ["gitGraph"];
     string[] IDiagramParser.Keywords => ["commit", "branch", "merge", "checkout", "switch", "cherry-pick"];

@@ -147,7 +147,7 @@ catch (MermaidException error) {
 It prints:
 
 ```text
-LIMIT: The security profile does not allow diagrams of the type Pie (SecurityProfile.AllowedTypes).
+LIMIT: The security profile does not allow diagrams of the type PieChart (SecurityProfile.AllowedTypes).
 ```
 
 - All names of a type count: `Flowchart` is `flowchart` and `graph`. A swimlane diagram has a type of its own, `Swimlane`.

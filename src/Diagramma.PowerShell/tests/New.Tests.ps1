@@ -10,7 +10,7 @@ BeforeAll {
 Describe 'New-Diagram of .NET types' {
     It 'draws classes with their members and the lines between them' {
         $made = [System.IO.FileInfo], [System.IO.FileSystemInfo] | New-Diagram
-        $made.Type | Should -Be 'Class'
+        $made.Type | Should -Be 'ClassDiagram'
         $made.Source | Should -Match 'FileSystemInfo <\|-- FileInfo'
         $made.Source | Should -Match '\+Length : long'
         $made | Test-Diagram | Should -BeTrue
@@ -61,8 +61,17 @@ Describe 'New-Diagram of types and what they lead to' {
         ([Toy] | New-Diagram -Force).Source | Should -Match 'Secret'
     }
 
-    It 'makes tables with -Type Entity' {
-        $made = [Owner] | New-Diagram -Type Entity
+    It 'takes the start of a type''s name: <Short>' -ForEach @(
+        @{ Short = 'Class'; Type = 'ClassDiagram' }, @{ Short = 'Entity'; Type = 'EntityDiagram' }, @{ Short = 'State'; Type = 'StateDiagram' }
+        @{ Short = 'Pie'; Type = 'PieChart' }, @{ Short = 'Git'; Type = 'GitGraph' }, @{ Short = 'Requirement'; Type = 'Requirements' }, @{ Short = 'usecase'; Type = 'UseCase' }
+    ) {
+        $script:builder = $null
+        $null = New-Diagram -Type $Short { $script:builder = $diagram } -Title 'T' -ErrorAction SilentlyContinue
+        $script:builder.GetType().Name | Should -Match "^$Type".TrimEnd('s')
+    }
+
+    It 'makes tables with -Type EntityDiagram' {
+        $made = [Owner] | New-Diagram -Type EntityDiagram
         $made.Source | Should -Match '"Owner" \|\|--o\{ "Pet" : "Pets"'
         $made.Source | Should -Match '"Pet" \|o--\|\| "Being" : "is a"'
         $made.Source | Should -Match 'int Id PK'
@@ -70,8 +79,8 @@ Describe 'New-Diagram of types and what they lead to' {
     }
 
     It 'draws an object as its class, with <Setting>' -ForEach @(
-        @{ Setting = @{} }, @{ Setting = @{ Type = 'Entity' } }, @{ Setting = @{ Depth = 0 } }, @{ Setting = @{ Depth = 1 } }, @{ Setting = @{ Force = $true } }
-        @{ Setting = @{ Member = 'N*', 'Pets' } }, @{ Setting = @{ Type = 'Entity'; Member = 'N*', 'Pets' } }
+        @{ Setting = @{} }, @{ Setting = @{ Type = 'EntityDiagram' } }, @{ Setting = @{ Depth = 0 } }, @{ Setting = @{ Depth = 1 } }, @{ Setting = @{ Force = $true } }
+        @{ Setting = @{ Member = 'N*', 'Pets' } }, @{ Setting = @{ Type = 'EntityDiagram'; Member = 'N*', 'Pets' } }
     ) {
         ([Owner]::new() | New-Diagram @Setting).Source | Should -BeExactly ([Owner] | New-Diagram @Setting).Source
     }
@@ -102,7 +111,7 @@ Describe 'New-Diagram of how objects look' {
 
     It 'has a class for each thing that an object holds' {
         $made = $order, [pscustomobject] @{ Id = 'x'; Paid = [datetime] '2026-01-02' } | New-Diagram
-        $made.Type | Should -Be 'Class'
+        $made.Type | Should -Be 'ClassDiagram'
         ($made | Get-DiagramElement).Id | Should -Be @('Object', 'Customer', 'Lines')
         foreach ($line in 'Id : int | string', 'Customer : Customer?', 'Lines : Lines[]?', 'Tags : string[]?', 'Paid : DateTime?', 'Price : double | int', 'Note : string?') {
             $made.Source | Should -BeLike "*+$([WildcardPattern]::Escape($line))`n*"
@@ -141,7 +150,7 @@ Describe 'New-Diagram of how objects look' {
     It 'draws deserialized objects as live ones' {
         $process = Get-Process -Id $PID | Copy-Object
         ($process | New-Diagram).Source | Should -Match "p$PID"
-        ($process | New-Diagram -Type Class).Source | Should -Match '(?s)class Process.*\+Id : int'
+        ($process | New-Diagram -Type ClassDiagram).Source | Should -Match '(?s)class Process.*\+Id : int'
         $files = Get-Item -LiteralPath $PSHOME, (Join-Path $PSHOME 'pwsh.dll') | Copy-Object | New-Diagram
         $files.Type | Should -Be 'TreeView'
         $files.Source | Should -Match '(?m)^  "pwsh\.dll"$'
@@ -169,7 +178,7 @@ Describe 'New-Diagram of how objects look' {
     It 'keeps names from anywhere as they are' {
         $table = [ordered] @{}
         foreach ($name in $hostileNames) { $table[$name] = [pscustomobject] @{ $name = $name } }
-        foreach ($type in 'Class', 'Entity', 'TreeView', 'Mindmap') {
+        foreach ($type in 'ClassDiagram', 'EntityDiagram', 'TreeView', 'Mindmap') {
             $made = [pscustomobject] $table | New-Diagram -Type $type -Title 'T'
             $made | Test-Diagram -Strict | Should -BeTrue
             $svg = $made | Convert-Diagram Svg
@@ -241,7 +250,7 @@ Describe 'Calculated properties' {
     It 'are taken with <_>' -ForEach @(
         @{ Name = 'x'; Expression = { $_.V } }, @{ N = 'x'; E = 'V' }, @{ Label = 'x'; Expression = 'V' }, @{ L = 'x'; E = { $_.V } }
     ) {
-        ([pscustomobject] @{ V = 'a'; Value = 1 } | New-Diagram -Type Pie -Name $_).Source | Should -Match '"a" : 1'
+        ([pscustomobject] @{ V = 'a'; Value = 1 } | New-Diagram -Type PieChart -Name $_).Source | Should -Match '"a" : 1'
     }
 
     It 'name the series of a chart' {
@@ -249,7 +258,7 @@ Describe 'Calculated properties' {
     }
 
     It 'say which key is wrong' {
-        Get-ThrownId { 1 | New-Diagram -Type Pie -Name @{ N = 'x'; F = 'N2' } } | Should -Be 'InvalidProperty'
+        Get-ThrownId { 1 | New-Diagram -Type PieChart -Name @{ N = 'x'; F = 'N2' } } | Should -Be 'InvalidProperty'
     }
 }
 
@@ -427,7 +436,7 @@ Describe 'New-Diagram of rows' {
     }
 }
 
-Describe 'New-Diagram with names from anywhere: <_>' -ForEach 'Flowchart', 'Swimlane', 'State', 'Class', 'Entity', 'Sequence' {
+Describe 'New-Diagram with names from anywhere: <_>' -ForEach 'Flowchart', 'Swimlane', 'StateDiagram', 'ClassDiagram', 'EntityDiagram', 'Sequence' {
     It 'keeps every name as it is' {
         $made = $hostileNames | New-Diagram $_ -Name { $_ } -To { 'hub' } -Label { $_ }
         $made | Test-Diagram -Strict | Should -BeTrue
@@ -440,12 +449,12 @@ Describe 'New-Diagram with names from anywhere: <_>' -ForEach 'Flowchart', 'Swim
     }
 }
 
-Describe 'New-Diagram with names from anywhere, in lists: <_>' -ForEach 'Pie', 'XyChart', 'Treemap', 'Sankey', 'Timeline', 'Kanban', 'Mindmap', 'TreeView', 'Gantt' {
+Describe 'New-Diagram with names from anywhere, in lists: <_>' -ForEach 'PieChart', 'XyChart', 'Treemap', 'Sankey', 'Timeline', 'Kanban', 'Mindmap', 'TreeView', 'Gantt' {
     It 'keeps every name as it is' {
         $type = $_
         $rest = switch ($type) {
             'Sankey' { @{ From = { $_ }; To = { 'hub' }; Value = { 1 } } }
-            { $_ -in 'Pie', 'XyChart', 'Treemap' } { @{ Name = { $_ }; Value = { 1 } } }
+            { $_ -in 'PieChart', 'XyChart', 'Treemap' } { @{ Name = { $_ }; Value = { 1 } } }
             'Gantt' { @{ Name = { $_ }; Start = { '2026-01-01' }; Finish = { '2026-01-02' }; Group = { "g $_" } } }
             default { @{ Name = { $_ }; Group = { "g $_" }; Label = { $_ } } }
         }

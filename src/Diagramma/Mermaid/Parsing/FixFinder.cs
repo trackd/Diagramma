@@ -156,7 +156,7 @@ internal sealed class FixFinder : IDisposable {
             case DiagnosticCode.ControlCharacter:
                 _ = Try("Remove the control character", At(_mistake.Span, ""));
                 return;
-            case DiagnosticCode.InvalidValue when _type == DiagramType.Requirement:
+            case DiagnosticCode.InvalidValue when _type == DiagramType.Requirements:
                 Words(WordAt(_mistake.Span), ["low", "medium", "high", "analysis", "demonstration", "inspection", "test"]);
                 return;
         }
@@ -247,7 +247,7 @@ internal sealed class FixFinder : IDisposable {
         ReadOnlySpan<char> text = _source.AsSpan(line.Start, line.Length).TrimEnd();
         if (text.Contains(':'))
             return false;
-        if (_type is DiagramType.Entity or DiagramType.Pie or DiagramType.Packet or DiagramType.Treemap or DiagramType.Requirement)
+        if (_type is DiagramType.EntityDiagram or DiagramType.PieChart or DiagramType.Packet or DiagramType.Treemap or DiagramType.Requirements)
             return _mistake.Span.Start > line.Start && _mistake.Span.Start < line.End && Try("Add ':'", At(new(_mistake.Span.Start, 0), ": "));
         int name = _type is not DiagramType.Sequence ? 0
             : _mistake.Code is not DiagnosticCode.InvalidNote ? text.LastIndexOf('>') + 1
@@ -311,15 +311,15 @@ internal sealed class FixFinder : IDisposable {
     /// <summary>Writes every arrow of the line that its type does not know as the nearest one that it does.</summary>
     private bool Arrows() {
         ReadOnlySpan<string> usual = _type switch {
-            DiagramType.Flowchart or DiagramType.Swimlane or DiagramType.State or DiagramType.Class or DiagramType.Block or DiagramType.Architecture
-                or DiagramType.Usecase or DiagramType.Agentflow => ["-->"],
+            DiagramType.Flowchart or DiagramType.Swimlane or DiagramType.StateDiagram or DiagramType.ClassDiagram or DiagramType.Block or DiagramType.Architecture
+                or DiagramType.UseCase or DiagramType.Agentflow => ["-->"],
             DiagramType.Sequence => ["->>"],
-            DiagramType.ZenUml or DiagramType.Wardley or DiagramType.Requirement => ["->"],
+            DiagramType.ZenUml or DiagramType.Wardley or DiagramType.Requirements => ["->"],
             // Which of them is meant only its author knows.
-            DiagramType.Entity => ["||--o{", "||--||", "}o--o{"],
+            DiagramType.EntityDiagram => ["||--o{", "||--||", "}o--o{"],
             _ => [],
         };
-        if (_type == DiagramType.Entity && Cardinality())
+        if (_type == DiagramType.EntityDiagram && Cardinality())
             return true;
         foreach (string arrow in usual)
             Arrows(arrow);
@@ -359,7 +359,7 @@ internal sealed class FixFinder : IDisposable {
             if (_type == DiagramType.Sequence && length > 2 && text[at + length - 1] == '-' && text[at + length - 2] == '>')
                 length--;
             ReadOnlySpan<char> arrow = text.Slice(at, length);
-            if ((arrow.IndexOfAny('>', '→') >= 0 || _type == DiagramType.Requirement && arrow is "--") && !IsArrow(arrow, _type))
+            if ((arrow.IndexOfAny('>', '→') >= 0 || _type == DiagramType.Requirements && arrow is "--") && !IsArrow(arrow, _type))
                 changes.Add(new(new(line.Start + at, length), Arrow(arrow, usual)));
             at += length - 1;
         }
@@ -373,19 +373,19 @@ internal sealed class FixFinder : IDisposable {
     }
 
     private string Arrow(ReadOnlySpan<char> written, string usual) => _type switch {
-        DiagramType.Requirement when written is "--" => "-",
+        DiagramType.Requirements when written is "--" => "-",
         DiagramType.Flowchart or DiagramType.Swimlane or DiagramType.Block when written.Contains('=') => "==>",
         DiagramType.Flowchart or DiagramType.Swimlane or DiagramType.Block when written.Contains('.') => "-.->",
-        DiagramType.Class when written.Contains('.') => "..>",
+        DiagramType.ClassDiagram when written.Contains('.') => "..>",
         DiagramType.Sequence when written.StartsWith("--") => "-->>",
         _ => usual,
     };
 
     private static bool IsArrow(ReadOnlySpan<char> arrow, DiagramType? type) => type switch {
         DiagramType.Sequence => arrow is "->" or "-->" or "->>" or "-->>" or "<<->>" or "<<-->>",
-        DiagramType.State => arrow is "-->",
-        DiagramType.Requirement or DiagramType.Wardley or DiagramType.ZenUml => arrow is "->",
-        DiagramType.Entity => false,
+        DiagramType.StateDiagram => arrow is "-->",
+        DiagramType.Requirements or DiagramType.Wardley or DiagramType.ZenUml => arrow is "->",
+        DiagramType.EntityDiagram => false,
         _ => arrow is "-->" or "==>" or "-.->" or "..>",
     };
 
@@ -447,7 +447,7 @@ internal sealed class FixFinder : IDisposable {
 
     /// <summary>Puts the text of a shape in quotes, when it has brackets or other signs that end it too early.</summary>
     private bool Quotes() {
-        if (_type is DiagramType.Pie) {
+        if (_type is DiagramType.PieChart) {
             SourceSpan slice = LineAt(_mistake.Span.Start);
             int from = slice.Start + Indent(slice), colon = _source.AsSpan(from, slice.End - from).LastIndexOf(':');
             ReadOnlySpan<char> name = colon < 0 ? default : _source.AsSpan(from, colon).TrimEnd();

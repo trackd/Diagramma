@@ -95,8 +95,12 @@ public static class MermaidNames {
 
     /// <summary>Whether a type reads a section of the settings: its own, and those of the text drawing and the layouts for all.</summary>
     private static bool Has(DiagramType type, string section) => section is "ascii" or "grid" or "tidyTree" || type switch {
-        DiagramType.Entity => section is "er",
-        DiagramType.Git => section is "gitGraph",
+        DiagramType.ClassDiagram => section is "class",
+        DiagramType.StateDiagram => section is "state",
+        DiagramType.EntityDiagram => section is "er",
+        DiagramType.PieChart => section is "pie",
+        DiagramType.Requirements => section is "requirement",
+        DiagramType.GitGraph => section is "gitGraph",
         DiagramType.Quadrant => section is "quadrantChart",
         DiagramType.Wardley => section is "wardley-beta",
         DiagramType.C4 => section is "c4" or "c4beta",
@@ -116,21 +120,21 @@ public static class MermaidNames {
         if (type is not { } own)
             return true;
         bool isFlowchart = own is DiagramType.Flowchart or DiagramType.Swimlane;
-        bool isGraph = isFlowchart || own is DiagramType.Agentflow or DiagramType.Class or DiagramType.State;
-        bool hasLayout = isGraph || own is DiagramType.Entity or DiagramType.Requirement or DiagramType.Usecase or DiagramType.Architecture or DiagramType.Json or DiagramType.Mindmap;
+        bool isGraph = isFlowchart || own is DiagramType.Agentflow or DiagramType.ClassDiagram or DiagramType.StateDiagram;
+        bool hasLayout = isGraph || own is DiagramType.EntityDiagram or DiagramType.Requirements or DiagramType.UseCase or DiagramType.Architecture or DiagramType.Json or DiagramType.Mindmap;
         return path switch {
             "flowchart.inheritDir" => own != DiagramType.Swimlane,
             "layout" => hasLayout || own == DiagramType.EventModeling,
-            "curve" => isGraph || own is DiagramType.Requirement or DiagramType.Usecase or DiagramType.EventModeling,
-            "lineHops" => isGraph || own is DiagramType.Entity or DiagramType.Requirement,
-            "groupTitlePosition" => isGraph || own == DiagramType.Entity,
+            "curve" => isGraph || own is DiagramType.Requirements or DiagramType.UseCase or DiagramType.EventModeling,
+            "lineHops" => isGraph || own is DiagramType.EntityDiagram or DiagramType.Requirements,
+            "groupTitlePosition" => isGraph || own == DiagramType.EntityDiagram,
             "wrap" => own is DiagramType.Sequence or DiagramType.C4,
             "fontSize" => own == DiagramType.Sequence,
             "markdownAutoWrap" => isFlowchart,
-            "markdownAlwaysOn" => own is not (DiagramType.EventModeling or DiagramType.Git or DiagramType.Info or DiagramType.Json),
+            "markdownAlwaysOn" => own is not (DiagramType.EventModeling or DiagramType.GitGraph or DiagramType.Info or DiagramType.Json),
             "ascii.charset" => own != DiagramType.Info,
-            "ascii.padding" => hasLayout && own != DiagramType.State || own is DiagramType.C4 or DiagramType.EventModeling or DiagramType.TreeView,
-            "ascii.maxWidth" => own is not (DiagramType.Architecture or DiagramType.EventModeling or DiagramType.Git or DiagramType.Info or DiagramType.Ishikawa
+            "ascii.padding" => hasLayout && own != DiagramType.StateDiagram || own is DiagramType.C4 or DiagramType.EventModeling or DiagramType.TreeView,
+            "ascii.maxWidth" => own is not (DiagramType.Architecture or DiagramType.EventModeling or DiagramType.GitGraph or DiagramType.Info or DiagramType.Ishikawa
                 or DiagramType.Railroad or DiagramType.TreeView or DiagramType.Venn),
             "grid.curve" or "grid.edgeCornerRadius" => hasLayout && own is not (DiagramType.Architecture or DiagramType.Json),
             _ => path.StartsWith("grid.") || path.StartsWith("tidyTree.") || path.EndsWith(".layout") ? hasLayout : true,

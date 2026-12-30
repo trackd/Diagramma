@@ -139,4 +139,15 @@ public sealed class DrawingTests {
         // Half of a pair is no text that a JSON reader for .NET gives back; JavaScript's does.
         Assert.Contains("a\\\\ \\u0001\\u0009<é日本> 😀 \\ud83d", answer, StringComparison.Ordinal);
     }
+
+    /// <summary>The page knows each type by a name of its own, whatever <see cref="DiagramType"/> calls it.</summary>
+    [Fact]
+    public void Type_IsThePagesNameForEveryType() {
+        var seen = new HashSet<string>();
+        foreach ((string name, string type, string source) in Corpus.All) {
+            if (type.Length > 0 && seen.Add(type))
+                Assert.Equal((name, type), (name, Page.Model(source).Text("type")));
+        }
+        Assert.Superset(new HashSet<string> { "class", "state", "er", "pie", "git", "requirement", "usecase", "eventmodeling", "zenuml" }, seen);
+    }
 }

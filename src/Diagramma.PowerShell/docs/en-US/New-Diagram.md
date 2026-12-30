@@ -51,7 +51,7 @@ This cmdlet has no aliases.
 
 Without parameters, objects and types become a class diagram of their properties, with lines to what those hold. Files and folders become a tree view, and processes a flowchart of which started which.
 
-With -Type Entity, objects and types become an entity relationship diagram. With -Type TreeView, Mindmap or Json you see the values of the objects.
+With -Type EntityDiagram, objects and types become an entity relationship diagram. With -Type TreeView, Mindmap or Json you see the values of the objects.
 
 For a class diagram, an object of your own class is drawn like the class. One of .NET shows the properties that PowerShell shows of it, and -Member * shows all. Objects made in PowerShell, hashtables, imported JSON and CSV, and objects from Import-Clixml or another computer show the types of their values: a ? marks what some of them do not have.
 
@@ -70,7 +70,7 @@ Links in the file system are shown but not followed. If objects are left out bec
 ### Example 1: Count things in a pie
 
 ```powershell
-'open', 'open', 'paid' | Group-Object | New-Diagram -Type Pie -Title Orders | Convert-Diagram -To Text
+'open', 'open', 'paid' | Group-Object | New-Diagram -Type PieChart -Title Orders | Convert-Diagram -To Text
 ```
 
 Group-Object outputs Name and Count, which are used for the names and values.
@@ -113,7 +113,7 @@ Leave -Type out to see the types of the properties in place of the values.
 ```powershell
 class Owner { [string] $Name; [Pet[]] $Pets }
 class Pet { [string] $Name; [Owner] $Owner }
-[Owner] | New-Diagram -Type Entity | Show-Diagram -As Text
+[Owner] | New-Diagram -Type EntityDiagram | Show-Diagram -As Text
 ```
 
 Owner leads to Pet, so both are drawn, with a line between them.

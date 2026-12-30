@@ -158,7 +158,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
         if (ParameterSetName == AutoSet) {
             Kind kind = KindOf(item!);
             if (_kind is null && kind == Kind.Rows && !Has(nameof(Type))) {
-                Fail("NoType", ErrorCategory.InvalidType, $"A {TypeNames.Of(item!.BaseObject.GetType())} has no diagram of its own. Say with -Type which one to make, for example 'a', 'b' | New-Diagram -Type Flowchart, or count them first with Group-Object for -Type Pie.", item);
+                Fail("NoType", ErrorCategory.InvalidType, $"A {TypeNames.Of(item!.BaseObject.GetType())} has no diagram of its own. Say with -Type which one to make, for example 'a', 'b' | New-Diagram -Type Flowchart, or count them first with Group-Object for -Type PieChart.", item);
                 return;
             }
             // Texts among objects are entries of the same tree.
@@ -184,7 +184,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
 
     /// <summary>What an object is on its own, if the type that was asked for can show that.</summary>
     private Kind KindOf(PSObject item) {
-        bool isFree = !Has(nameof(Type)), isShape = isFree || Type is DiagramType.Class or DiagramType.Entity;
+        bool isFree = !Has(nameof(Type)), isShape = isFree || Type is DiagramType.ClassDiagram or DiagramType.EntityDiagram;
         return item.BaseObject switch {
             System.Type when isShape => Kind.Types,
             FileSystemInfo when isFree || Type is DiagramType.TreeView or DiagramType.Treemap => Kind.Files,
@@ -292,7 +292,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
 
     private MermaidBuilder Classes(PSObject[] items) {
         (Func<System.Reflection.MemberInfo, bool>? shows, bool isAll) = Reader.Choice;
-        MermaidBuilder builder = Builders.Create(Has(nameof(Type)) ? Type : DiagramType.Class, Flow, Title, _settings);
+        MermaidBuilder builder = Builders.Create(Has(nameof(Type)) ? Type : DiagramType.ClassDiagram, Flow, Title, _settings);
         IEnumerable<System.Type> all = TypeGraph.From(items.Select(item => (System.Type)item.BaseObject), Steps, shows, isAll);
         var types = new List<System.Type>();
         foreach (System.Type type in all) {
@@ -311,7 +311,7 @@ public sealed class NewDiagramCommand : DiagramCommand {
     }
 
     private MermaidBuilder Shape(PSObject[] items) {
-        MermaidBuilder builder = Builders.Create(Has(nameof(Type)) ? Type : DiagramType.Class, Flow, Title, _settings);
+        MermaidBuilder builder = Builders.Create(Has(nameof(Type)) ? Type : DiagramType.ClassDiagram, Flow, Title, _settings);
         var shapes = new Shapes(Reader, builder is EntityDiagramBuilder, Steps, Limit, Stopped);
         shapes.Add(items);
         _leftOut = shapes.LeftOut;

@@ -77,6 +77,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   `RasterOptions.Scale` can be a fraction now, such as 1.5. The builders have `WriteSvg` and `WritePng` too.
 - `MermaidDiagram.Arrange` and `ArrangeText` throw a `MermaidException` for a parsed document that can't be drawn, as they do for a text, and never return null.
   `TryArrange` and `TryArrangeText` take a document too, and return false instead.
+- `DiagramType` has the names of the calls that start a diagram: `ClassDiagram`, `StateDiagram`, `EntityDiagram`, `PieChart`, `GitGraph`, `Requirements` and
+  `UseCase`. In PowerShell `-Type` takes them, and the short `-Type Pie` still works; the `Type` of a diagram and the file name of one without a name are the new ones.
 
 ### Not in this version
 

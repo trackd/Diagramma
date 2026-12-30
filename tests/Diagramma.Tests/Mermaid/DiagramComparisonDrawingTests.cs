@@ -223,9 +223,9 @@ public sealed class DiagramComparisonDrawingTests {
 
     [Fact]
     public void Samples_AreDrawnWithEachLineTakenAway() {
-        DiagramType[] drawn = [DiagramType.Flowchart, DiagramType.Swimlane, DiagramType.Class, DiagramType.State, DiagramType.Entity, DiagramType.Block, DiagramType.Architecture, DiagramType.Requirement,
-            DiagramType.C4, DiagramType.Usecase, DiagramType.Mindmap, DiagramType.TreeView, DiagramType.Ishikawa, DiagramType.Treemap, DiagramType.Agentflow, DiagramType.Sequence, DiagramType.Journey,
-            DiagramType.Timeline, DiagramType.Kanban, DiagramType.Quadrant, DiagramType.Cynefin, DiagramType.Pie, DiagramType.XyChart, DiagramType.Radar, DiagramType.Packet, DiagramType.Venn, DiagramType.Gantt];
+        DiagramType[] drawn = [DiagramType.Flowchart, DiagramType.Swimlane, DiagramType.ClassDiagram, DiagramType.StateDiagram, DiagramType.EntityDiagram, DiagramType.Block, DiagramType.Architecture, DiagramType.Requirements,
+            DiagramType.C4, DiagramType.UseCase, DiagramType.Mindmap, DiagramType.TreeView, DiagramType.Ishikawa, DiagramType.Treemap, DiagramType.Agentflow, DiagramType.Sequence, DiagramType.Journey,
+            DiagramType.Timeline, DiagramType.Kanban, DiagramType.Quadrant, DiagramType.Cynefin, DiagramType.PieChart, DiagramType.XyChart, DiagramType.Radar, DiagramType.Packet, DiagramType.Venn, DiagramType.Gantt];
         var seen = new HashSet<DiagramType>();
         foreach (string file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Comparison"), "*.mmd")) {
             string source = File.ReadAllText(file).ReplaceLineEndings("\n");

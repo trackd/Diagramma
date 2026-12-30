@@ -90,7 +90,7 @@ internal sealed class Grips {
             case DiagramType.Radar:
                 _isOff = !TryRadar(out _centre);
                 break;
-            case DiagramType.Pie:
+            case DiagramType.PieChart:
                 // The first slice begins at the top, and all of them are the circle.
                 float top = float.MaxValue, bottom = 0, left = float.MaxValue;
                 foreach ((_, Vector2 min, Vector2 max) in _placed)
@@ -107,7 +107,7 @@ internal sealed class Grips {
 
     /// <summary>The grips of a drawing; null for a type that has no values.</summary>
     public static Grips? Read(PixelScene scene, MermaidDocument document) =>
-        document.Type is DiagramType.Gantt or DiagramType.XyChart or DiagramType.Quadrant or DiagramType.Wardley or DiagramType.Journey or DiagramType.Packet or DiagramType.Radar or DiagramType.Pie
+        document.Type is DiagramType.Gantt or DiagramType.XyChart or DiagramType.Quadrant or DiagramType.Wardley or DiagramType.Journey or DiagramType.Packet or DiagramType.Radar or DiagramType.PieChart
             or DiagramType.Sankey or DiagramType.Treemap or DiagramType.Venn ? new Grips(scene, document) : null;
 
     private DiagramElement? Of(int part) => _scene.Parts[part].SourceSpan is { Length: > 0 } span && _elements.TryGetValue(span.Start, out DiagramElement? element) ? element : null;
@@ -164,7 +164,7 @@ internal sealed class Grips {
                 }
                 break;
             }
-            case DiagramType.Pie: {
+            case DiagramType.PieChart: {
                 double sum = 0, before = 0;
                 foreach (DiagramElement slice in _model.Elements) {
                     if (slice.Id == element.Id)

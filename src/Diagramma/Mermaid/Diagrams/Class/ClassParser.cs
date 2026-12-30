@@ -19,7 +19,7 @@ internal sealed class ClassParser : IDiagramParser, IConfiguredDiagram, ISceneLo
     DiagramProfile IConfiguredDiagram.Profile(MermaidDocument document) => ConfigurationProfile;
 
     /// <inheritdoc/>
-    public DiagramType Type => DiagramType.Class;
+    public DiagramType Type => DiagramType.ClassDiagram;
 
     string[] IDiagramParser.Headers => ["classDiagram", "classDiagram-v2"];
     string[] IDiagramParser.Keywords => ["class", "namespace", "direction", "note", "classDef", "style", "click", "link", "callback", "cssClass"];

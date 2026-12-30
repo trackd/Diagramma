@@ -54,14 +54,14 @@ internal sealed partial class UnionSource {
     /// <summary>
     /// Whether the texts of a type can have a sign: in the others they are names or values that other statements go by, or are drawn as what was written.
     /// </summary>
-    public static bool CanSign(DiagramType type) => type is not (DiagramType.Git or DiagramType.ZenUml or DiagramType.Json or DiagramType.Sankey or DiagramType.Wardley
+    public static bool CanSign(DiagramType type) => type is not (DiagramType.GitGraph or DiagramType.ZenUml or DiagramType.Json or DiagramType.Sankey or DiagramType.Wardley
         or DiagramType.EventModeling or DiagramType.Railroad);
 
     /// <summary>
     /// Whether removed parts can be put back into a type without the others meaning something else: a slice that is gone would take its share of
     /// a pie, and a task would move those that begin after it.
     /// </summary>
-    public static bool CanPutBack(DiagramType type) => CanSign(type) && type is not (DiagramType.Pie or DiagramType.Treemap or DiagramType.XyChart or DiagramType.Radar
+    public static bool CanPutBack(DiagramType type) => CanSign(type) && type is not (DiagramType.PieChart or DiagramType.Treemap or DiagramType.XyChart or DiagramType.Radar
         or DiagramType.Packet or DiagramType.Venn or DiagramType.Gantt);
 
     private UnionSource(DiagramType type, DiagramVersion old, DiagramVersion @new, VersionMatcher match, List<MemberChange> members, bool signLinks) {
@@ -174,7 +174,7 @@ internal sealed partial class UnionSource {
         for (int i = 0; i < parts.Length; i++) {
             ref readonly VersionPart part = ref parts[i];
             // The name of a requirement is what it shows: it changes wherever it is written.
-            if (_type == DiagramType.Requirement && part.Kind == DiagramPartKind.Link) {
+            if (_type == DiagramType.Requirements && part.Kind == DiagramPartKind.Link) {
                 if (part.FromPart >= 0 && SignOf(part.FromPart) is { } first)
                     SignName(part.From, first);
                 if (part.ToPart >= 0 && SignOf(part.ToPart) is { } second)
@@ -222,7 +222,7 @@ internal sealed partial class UnionSource {
     /// <summary>What a part of a chart says beside its text, such as the share of a slice; empty for the types where that is not a value.</summary>
     private string Value(DiagramVersion version, in VersionPart part) {
         SourceSpan name = part.Label.IsEmpty ? part.Id : part.Label;
-        if (part.Kind == DiagramPartKind.Link || name.IsEmpty || _type is not (DiagramType.Pie or DiagramType.Treemap or DiagramType.XyChart or DiagramType.Radar or DiagramType.Packet
+        if (part.Kind == DiagramPartKind.Link || name.IsEmpty || _type is not (DiagramType.PieChart or DiagramType.Treemap or DiagramType.XyChart or DiagramType.Radar or DiagramType.Packet
             or DiagramType.Venn or DiagramType.Gantt or DiagramType.Journey or DiagramType.Quadrant) || (part.Kind == DiagramPartKind.Group && _type != DiagramType.XyChart))
             return "";
         ReadOnlySpan<char> statement = version.Text(part.Statement);
@@ -257,7 +257,7 @@ internal sealed partial class UnionSource {
     }
 
     /// <summary>Whether a text without quotes has to be plain here.</summary>
-    private bool NeedsQuotes => _type is DiagramType.Architecture or DiagramType.TreeView or DiagramType.Usecase or DiagramType.Block or DiagramType.Entity
+    private bool NeedsQuotes => _type is DiagramType.Architecture or DiagramType.TreeView or DiagramType.UseCase or DiagramType.Block or DiagramType.EntityDiagram
         or DiagramType.Quadrant or DiagramType.XyChart;
 
     /// <summary>Whether a text is that of a <c>label:</c> in <c>@{ }</c>.</summary>
@@ -279,7 +279,7 @@ internal sealed partial class UnionSource {
 
     private void SignLink(in VersionPart link, string sign, string was) {
         if (!link.Label.IsEmpty) {
-            if (_type != DiagramType.Requirement)
+            if (_type != DiagramType.Requirements)
                 SignText(link, sign, was);
             return;
         }
@@ -290,10 +290,10 @@ internal sealed partial class UnionSource {
             case DiagramType.Flowchart or DiagramType.Swimlane or DiagramType.Agentflow:
                 Put(link.Operator.End, $"|{text}|");
                 break;
-            case DiagramType.Entity:
+            case DiagramType.EntityDiagram:
                 Put(link.Statement.End, " : " + text);
                 break;
-            case DiagramType.Class or DiagramType.State:
+            case DiagramType.ClassDiagram or DiagramType.StateDiagram:
                 Put(link.Statement.End, " : " + text.Trim('"'));
                 break;
             case DiagramType.Sequence:
@@ -303,9 +303,9 @@ internal sealed partial class UnionSource {
     }
 
     private void SignBox(in VersionPart part, string sign, string was) {
-        if (_type == DiagramType.State && part.Kind == DiagramPartKind.Element && part.Form != (byte)StateNodeKind.State && part.Syntax == SyntaxKind.StateNode)
+        if (_type == DiagramType.StateDiagram && part.Kind == DiagramPartKind.Element && part.Form != (byte)StateNodeKind.State && part.Syntax == SyntaxKind.StateNode)
             return;
-        if (_type == DiagramType.Requirement) {
+        if (_type == DiagramType.Requirements) {
             SignName(part.Id, sign);
             return;
         }
@@ -400,7 +400,7 @@ internal sealed partial class UnionSource {
 
     private bool IsTree => _type is DiagramType.Mindmap or DiagramType.TreeView or DiagramType.Ishikawa or DiagramType.Kanban;
 
-    private bool LinksAreInside => _type is DiagramType.State or DiagramType.Sequence;
+    private bool LinksAreInside => _type is DiagramType.StateDiagram or DiagramType.Sequence;
 
     /// <summary>Whether a part goes back only once those it can name are there. The notes and blocks of a sequence diagram are in one order with its messages.</summary>
     private bool IsSecond(in VersionPart part) =>
@@ -427,13 +427,13 @@ internal sealed partial class UnionSource {
             Put(link, (_type == DiagramType.Block && link == behind ? " " : "\n") + text, removed: true);
             return;
         }
-        if (part.Group is >= 0 and var group && _match.ToNew[group] is >= 0 and var home && (part.Kind != DiagramPartKind.Link || _type == DiagramType.State) && _type != DiagramType.Architecture) {
+        if (part.Group is >= 0 and var group && _match.ToNew[group] is >= 0 and var home && (part.Kind != DiagramPartKind.Link || _type == DiagramType.StateDiagram) && _type != DiagramType.Architecture) {
             SourceSpan around = _new.Parts[home].Statement;
             ReadOnlySpan<char> inside = _new.Text(around);
             int end = inside.EndsWith("end", StringComparison.OrdinalIgnoreCase) ? 3 : inside.EndsWith('}') ? 1 : 0;
             if (end > 0) {
                 // The regions of a state have starts of their own, so a transition goes back beside the one it stood behind.
-                if (_type == DiagramType.State && Behind(old, home, around) is >= 0 and var place) {
+                if (_type == DiagramType.StateDiagram && Behind(old, home, around) is >= 0 and var place) {
                     Put(place, $"\n{text}\n", removed: true);
                     return;
                 }
@@ -604,7 +604,7 @@ internal sealed partial class UnionSource {
     }
 
     /// <summary>Whether a removed group has nothing left to hold, in a type where that is an error.</summary>
-    private bool IsLeftOut(int old) => old >= 0 && (_type is DiagramType.C4 or DiagramType.Class) && _old.Parts[old].Kind == DiagramPartKind.Group && _match.ToNew[old] < 0 && !_holds[old];
+    private bool IsLeftOut(int old) => old >= 0 && (_type is DiagramType.C4 or DiagramType.ClassDiagram) && _old.Parts[old].Kind == DiagramPartKind.Group && _match.ToNew[old] < 0 && !_holds[old];
 
     private void WriteInside(StringBuilder output, int old) {
         // The boxes first, so that a transition has its ends.
@@ -636,7 +636,7 @@ internal sealed partial class UnionSource {
     /// <summary>A statement of the older source with the names that the union has, and the sign in its text.</summary>
     private void Copy(StringBuilder output, int old, SourceSpan span) {
         ref readonly VersionPart part = ref _old.Parts[old];
-        bool link = part.Kind == DiagramPartKind.Link, requirement = _type == DiagramType.Requirement;
+        bool link = part.Kind == DiagramPartKind.Link, requirement = _type == DiagramType.Requirements;
         var changes = new List<(SourceSpan Span, string Text)>(4);
         if (!part.Id.IsEmpty) {
             bool labelled = !part.Label.IsEmpty || requirement || part.Syntax is SyntaxKind.ArchitectureJunction;
@@ -667,14 +667,14 @@ internal sealed partial class UnionSource {
             from = place.End;
         }
         output.Append(_old.Text(SourceSpan.FromBounds(from, span.End)));
-        if (link && part.Label.IsEmpty && _signLinks && (_type is DiagramType.Class or DiagramType.State))
+        if (link && part.Label.IsEmpty && _signLinks && (_type is DiagramType.ClassDiagram or DiagramType.StateDiagram))
             output.Append(" : ").Append(Removed.AsSpan().TrimEnd());
     }
 
     // A use case can be written with its text where a relation names it.
     private SourceSpan WithLabel(SourceSpan name) {
         SourceSpan raw = Raw(_old, name);
-        return _type == DiagramType.Usecase && raw.End < _old.Source.Length && (_old.Source[raw.End] is '(' or '[')
+        return _type == DiagramType.UseCase && raw.End < _old.Source.Length && (_old.Source[raw.End] is '(' or '[')
             && _old.Source.AsSpan(raw.End).IndexOfAny(")]\n") is > 0 and var end && _old.Source[raw.End + end] != '\n' ? SourceSpan.FromBounds(raw.Start, raw.End + end + 1) : raw;
     }
 
@@ -683,12 +683,12 @@ internal sealed partial class UnionSource {
             return _old.Text(Raw(_old, written)).ToString();
         if (_match.ToNew[part] is >= 0 and var known)
             return _new.Parts[known].Id.IsEmpty ? Nameless(written)
-                : _type == DiagramType.Requirement && SignOf(known) is { } sign ? $"\"{sign}{_new.Text(_new.Parts[known].Id)}\"" : Name(_new, _new.Parts[known].Id);
-        return _old.Parts[part].Id.IsEmpty && _old.Parts[part].Kind != DiagramPartKind.Group ? Nameless(written) : _type == DiagramType.Requirement ? $"\"{Removed}{_old.Text(_old.Parts[part].Id)}\"" : Fresh(part);
+                : _type == DiagramType.Requirements && SignOf(known) is { } sign ? $"\"{sign}{_new.Text(_new.Parts[known].Id)}\"" : Name(_new, _new.Parts[known].Id);
+        return _old.Parts[part].Id.IsEmpty && _old.Parts[part].Kind != DiagramPartKind.Group ? Nameless(written) : _type == DiagramType.Requirements ? $"\"{Removed}{_old.Text(_old.Parts[part].Id)}\"" : Fresh(part);
     }
 
     // A start or an end of a state diagram, or a subgraph with a name that Mermaid gives it.
-    private string Nameless(SourceSpan written) => _type == DiagramType.State ? "[*]" : _old.Text(written).ToString();
+    private string Nameless(SourceSpan written) => _type == DiagramType.StateDiagram ? "[*]" : _old.Text(written).ToString();
 
     private string Fresh(int old) => _type == DiagramType.Cynefin ? _old.Text(_old.Parts[old].Id).ToString() : string.Create(CultureInfo.InvariantCulture, $"{_fresh}{old + 1}");
 

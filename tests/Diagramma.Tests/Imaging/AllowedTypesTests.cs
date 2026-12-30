@@ -37,10 +37,10 @@ public sealed class AllowedTypesTests {
     [InlineData("graph LR\nA --> B", DiagramType.Flowchart)]
     [InlineData("---\ntitle: t\n---\n%% c\n%%{init: {}}%%\ngraph LR\nA --> B", DiagramType.Flowchart)]
     [InlineData("swimlane-beta LR\nsubgraph a\nA --> B\nend", DiagramType.Swimlane)]
-    [InlineData("stateDiagram\n[*] --> A", DiagramType.State)]
-    [InlineData("stateDiagram-v2\n[*] --> A", DiagramType.State)]
+    [InlineData("stateDiagram\n[*] --> A", DiagramType.StateDiagram)]
+    [InlineData("stateDiagram-v2\n[*] --> A", DiagramType.StateDiagram)]
     [InlineData("sequenceDiagram\nA->>B: x", DiagramType.Sequence)]
-    [InlineData("pie\n\"a\" : 1", DiagramType.Pie)]
+    [InlineData("pie\n\"a\" : 1", DiagramType.PieChart)]
     public void AType_IsDrawnUnderEachOfItsNames_WhenItIsListed(string source, DiagramType type) {
         Assert.True(Draws(source, Only(type, DiagramType.Info)));
         Assert.True(Draws(source, new SecurityProfile()));
@@ -63,9 +63,9 @@ public sealed class AllowedTypesTests {
     public void AnEmbeddedDiagram_NeedsItsTypeToo() {
         const string source = "flowchart LR\nmermaid a {\nflowchart TD\nmermaid b {\npie\n\"a\" : 1\n}\n}\nX --> Y";
         Assert.True(Draws(source, new SecurityProfile()));
-        Assert.True(Draws(source, Only(DiagramType.Flowchart, DiagramType.Pie)));
+        Assert.True(Draws(source, Only(DiagramType.Flowchart, DiagramType.PieChart)));
         Assert.False(Draws(source, Only(DiagramType.Flowchart)));
-        Assert.False(Draws(source, Only(DiagramType.Pie)));
+        Assert.False(Draws(source, Only(DiagramType.PieChart)));
     }
 
     [Fact]
@@ -74,17 +74,17 @@ public sealed class AllowedTypesTests {
 
     [Fact]
     public void Lists_AreCopiedAndComparedByValue() {
-        DiagramType[] given = [DiagramType.Pie, DiagramType.Flowchart, DiagramType.Pie];
-        SecurityProfile profile = Only(given), same = Only(DiagramType.Flowchart, DiagramType.Pie);
+        DiagramType[] given = [DiagramType.PieChart, DiagramType.Flowchart, DiagramType.PieChart];
+        SecurityProfile profile = Only(given), same = Only(DiagramType.Flowchart, DiagramType.PieChart);
         given[0] = DiagramType.Gantt;
-        Assert.Equal([DiagramType.Flowchart, DiagramType.Pie], profile.AllowedTypes!);
+        Assert.Equal([DiagramType.Flowchart, DiagramType.PieChart], profile.AllowedTypes!);
         Assert.Equal(same, profile);
         Assert.Equal(same.GetHashCode(), profile.GetHashCode());
         Assert.NotEqual(Only(), new SecurityProfile());
-        Assert.Contains("AllowedTypes = [Flowchart, Pie]", profile.ToString(), StringComparison.Ordinal);
+        Assert.Contains("AllowedTypes = [Flowchart, PieChart]", profile.ToString(), StringComparison.Ordinal);
         Assert.Throws<ArgumentException>(static () => Only((DiagramType)200));
-        Assert.Equal(same, SecurityProfile.Standard.With(new Hashtable { ["AllowedTypes"] = new object[] { "pie", DiagramType.Flowchart } }));
-        Assert.Equal(Only(DiagramType.Pie), SecurityProfile.Standard.With(new Hashtable { ["AllowedTypes"] = DiagramType.Pie }));
+        Assert.Equal(same, SecurityProfile.Standard.With(new Hashtable { ["AllowedTypes"] = new object[] { "piechart", DiagramType.Flowchart } }));
+        Assert.Equal(Only(DiagramType.PieChart), SecurityProfile.Standard.With(new Hashtable { ["AllowedTypes"] = DiagramType.PieChart }));
         Assert.Throws<ArgumentException>(static () => SecurityProfile.Standard.With(new Hashtable { ["AllowedTypes"] = "graph" }));
         Assert.Throws<ArgumentException>(static () => SecurityProfile.Standard.With(new Hashtable { ["AllowedTypes"] = new object[] { 1 } }));
     }

@@ -19,7 +19,7 @@ internal sealed class StateParser : IDiagramParser, IConfiguredDiagram, ISceneLo
     DiagramProfile IConfiguredDiagram.Profile(MermaidDocument document) => ConfigurationProfile;
 
     /// <inheritdoc/>
-    public DiagramType Type => DiagramType.State;
+    public DiagramType Type => DiagramType.StateDiagram;
 
     string[] IDiagramParser.Headers => ["stateDiagram-v2", "stateDiagram"];
     string[] IDiagramParser.Keywords => ["state", "direction", "note", "classDef", "class", "style", "click", "end", "scale"];

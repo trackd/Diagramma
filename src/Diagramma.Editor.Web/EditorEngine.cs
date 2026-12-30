@@ -226,7 +226,12 @@ public sealed partial class EditorEngine : IDisposable {
     /// <summary>The name the page knows a type by.</summary>
     private static string Name(DiagramType? type) => type switch {
         null => "",
-        DiagramType.Entity => "er",
+        DiagramType.ClassDiagram => "class",
+        DiagramType.StateDiagram => "state",
+        DiagramType.EntityDiagram => "er",
+        DiagramType.PieChart => "pie",
+        DiagramType.GitGraph => "git",
+        DiagramType.Requirements => "requirement",
         _ => type.Value.ToString().ToLowerInvariant(),
     };
 

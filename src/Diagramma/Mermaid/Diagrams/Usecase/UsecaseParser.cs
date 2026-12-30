@@ -17,7 +17,7 @@ internal sealed class UsecaseParser : IDiagramParser, IConfiguredDiagram, IScene
     DiagramProfile IConfiguredDiagram.Profile(MermaidDocument document) => ConfigurationProfile;
 
     /// <inheritdoc/>
-    public DiagramType Type => DiagramType.Usecase;
+    public DiagramType Type => DiagramType.UseCase;
 
     string[] IDiagramParser.Headers => ["usecase", "usecase-beta"];
     string[] IDiagramParser.Keywords => ["actor", "usecase", "package", "rectangle", "systemBoundary", "note", "direction", "classDef", "class", "style", "end"];

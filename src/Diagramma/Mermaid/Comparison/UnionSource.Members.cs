@@ -33,7 +33,7 @@ internal sealed partial class UnionSource {
                 PutMember(owner.Length > 0 ? LineStart(first.Text.Start) : first.Text.Start, owner, text, "\n", note);
             }
             else {
-                body ??= new StringBuilder(_type == DiagramType.Class ? "\nclass " : "\n").Append(Name(_new, _new.Parts[change.Part].Id)).Append(" {");
+                body ??= new StringBuilder(_type == DiagramType.ClassDiagram ? "\nclass " : "\n").Append(Name(_new, _new.Parts[change.Part].Id)).Append(" {");
                 places.Add((body.Append('\n').Length, note));
                 body.Append(text);
                 if (i + 1 < _members.Count && _members[i + 1].Part == change.Part)

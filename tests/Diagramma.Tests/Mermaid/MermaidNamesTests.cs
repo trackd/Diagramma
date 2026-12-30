@@ -22,13 +22,13 @@ public sealed class MermaidNamesTests {
         (DiagramType.Agentflow, "direction", "agentflow-beta\nflow s\ndirection ¦\nA --> B\nend"),
         (DiagramType.Agentflow, "shape", "agentflow-beta\nA@{ shape: ¦ }"),
         (DiagramType.Architecture, "icon", "architecture-beta\nservice a(¦)[A]"),
-        (DiagramType.Class, "direction", "classDiagram\ndirection ¦\nA --> B"),
-        (DiagramType.Entity, "direction", "erDiagram\ndirection ¦\nA ||--o{ B : has"),
-        (DiagramType.Requirement, "direction", "requirementDiagram\ndirection ¦\nrequirement a {\nid: 1\n}\nelement b {\ntype: x\n}\nb - satisfies -> a"),
-        (DiagramType.Requirement, "risk", "requirementDiagram\nrequirement a {\nrisk: ¦\n}"),
-        (DiagramType.Requirement, "verifyMethod", "requirementDiagram\nrequirement a {\nverifymethod: ¦\n}"),
-        (DiagramType.State, "direction", "stateDiagram-v2\ndirection ¦\nA --> B"),
-        (DiagramType.Usecase, "direction", "usecase\ndirection ¦\nactor A\nusecase B\nA --> B"),
+        (DiagramType.ClassDiagram, "direction", "classDiagram\ndirection ¦\nA --> B"),
+        (DiagramType.EntityDiagram, "direction", "erDiagram\ndirection ¦\nA ||--o{ B : has"),
+        (DiagramType.Requirements, "direction", "requirementDiagram\ndirection ¦\nrequirement a {\nid: 1\n}\nelement b {\ntype: x\n}\nb - satisfies -> a"),
+        (DiagramType.Requirements, "risk", "requirementDiagram\nrequirement a {\nrisk: ¦\n}"),
+        (DiagramType.Requirements, "verifyMethod", "requirementDiagram\nrequirement a {\nverifymethod: ¦\n}"),
+        (DiagramType.StateDiagram, "direction", "stateDiagram-v2\ndirection ¦\nA --> B"),
+        (DiagramType.UseCase, "direction", "usecase\ndirection ¦\nactor A\nusecase B\nA --> B"),
         (DiagramType.Timeline, "timeline", "timeline ¦\n2020 : a\n2021 : b"),
         (DiagramType.XyChart, "xychart", "xychart ¦\nbar [1, 2]"),
         (DiagramType.XyChart, "xychart-beta", "xychart-beta ¦\nbar [1, 2]"),
@@ -36,10 +36,10 @@ public sealed class MermaidNamesTests {
         (DiagramType.Gantt, "weekend", "gantt\ndateFormat YYYY-MM-DD\nexcludes weekends\nweekend ¦\nA : 2026-01-01, 10d"),
         (DiagramType.Gantt, "excludes", "gantt\ndateFormat YYYY-MM-DD\nexcludes ¦\nA : 2026-01-01, 10d"),
         (DiagramType.Gantt, "todayMarker", "gantt\ndateFormat YYYY-MM-DD\ntodayMarker ¦\nA : 2026-01-01, 10d"),
-        (DiagramType.Git, "gitGraph", "gitGraph ¦\ncommit\nbranch b\ncommit"),
-        (DiagramType.Git, "type", "gitGraph\ncommit type: ¦"),
+        (DiagramType.GitGraph, "gitGraph", "gitGraph ¦\ncommit\nbranch b\ncommit"),
+        (DiagramType.GitGraph, "type", "gitGraph\ncommit type: ¦"),
         (DiagramType.Kanban, "priority", "kanban\nA\n  b@{ priority: ¦ }"),
-        (DiagramType.Pie, "pie", "pie ¦\n\"a\" : 1"),
+        (DiagramType.PieChart, "pie", "pie ¦\n\"a\" : 1"),
         (DiagramType.Radar, "graticule", "radar-beta\naxis a, b, c\ncurve x{1, 2, 3}\ngraticule ¦"),
         (DiagramType.Radar, "showLegend", "radar-beta\naxis a, b, c\ncurve x{1, 2, 3}\nshowLegend ¦"),
     ];
@@ -131,7 +131,7 @@ public sealed class MermaidNamesTests {
     [InlineData(DiagramType.Mindmap, "tree", "layered tidy-tree grid compass swimlane tree dagre")]
     [InlineData(DiagramType.Architecture, "compass", "layered tidy-tree grid compass swimlane dagre")]
     [InlineData(DiagramType.EventModeling, null, "swimlane")]
-    [InlineData(DiagramType.Pie, null, "")]
+    [InlineData(DiagramType.PieChart, null, "")]
     public void GetSettings_HasTheLayoutsOfTheType(DiagramType type, string? usual, string layouts) {
         IReadOnlyList<MermaidSetting> settings = MermaidNames.GetSettings(type);
         MermaidSetting? layout = settings.FirstOrDefault(static setting => setting.Key == "layout");

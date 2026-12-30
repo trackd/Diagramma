@@ -17,7 +17,7 @@ internal sealed class RequirementParser : IDiagramParser, IConfiguredDiagram, IS
     DiagramProfile IConfiguredDiagram.Profile(MermaidDocument document) => ConfigurationProfile;
 
     /// <inheritdoc/>
-    public DiagramType Type => DiagramType.Requirement;
+    public DiagramType Type => DiagramType.Requirements;
 
     string[] IDiagramParser.Headers => ["requirementDiagram"];
     string[] IDiagramParser.Keywords => ["requirement", "functionalRequirement", "interfaceRequirement", "performanceRequirement", "physicalRequirement", "designConstraint", "element", "text", "risk", "verifyMethod", "type", "docRef", "direction", "classDef", "class", "style"];

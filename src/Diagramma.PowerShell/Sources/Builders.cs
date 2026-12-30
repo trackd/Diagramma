@@ -9,8 +9,8 @@ internal static class Builders {
 
     /// <summary>The types that flow in a direction.</summary>
     private static readonly DiagramType[] s_directed = [
-        DiagramType.Flowchart, DiagramType.Swimlane, DiagramType.Class, DiagramType.State, DiagramType.Git, DiagramType.Requirement, DiagramType.C4,
-        DiagramType.Agentflow, DiagramType.Json, DiagramType.Timeline, DiagramType.Usecase,
+        DiagramType.Flowchart, DiagramType.Swimlane, DiagramType.ClassDiagram, DiagramType.StateDiagram, DiagramType.GitGraph, DiagramType.Requirements, DiagramType.C4,
+        DiagramType.Agentflow, DiagramType.Json, DiagramType.Timeline, DiagramType.UseCase,
     ];
 
     /// <param name="type">The type.</param>
@@ -25,11 +25,11 @@ internal static class Builders {
             DiagramType.Flowchart => MermaidDiagram.Flowchart(direction ?? Down),
             DiagramType.Swimlane => MermaidDiagram.Swimlane(direction ?? Down),
             DiagramType.Sequence => MermaidDiagram.Sequence(),
-            DiagramType.Class => MermaidDiagram.ClassDiagram(direction ?? Down),
-            DiagramType.State => MermaidDiagram.StateDiagram(direction ?? Down),
-            DiagramType.Entity => MermaidDiagram.EntityDiagram(),
+            DiagramType.ClassDiagram => MermaidDiagram.ClassDiagram(direction ?? Down),
+            DiagramType.StateDiagram => MermaidDiagram.StateDiagram(direction ?? Down),
+            DiagramType.EntityDiagram => MermaidDiagram.EntityDiagram(),
             DiagramType.Gantt => MermaidDiagram.Gantt(),
-            DiagramType.Pie => MermaidDiagram.PieChart(),
+            DiagramType.PieChart => MermaidDiagram.PieChart(),
             DiagramType.XyChart => MermaidDiagram.XyChart(),
             DiagramType.Quadrant => MermaidDiagram.Quadrant(),
             DiagramType.Radar => MermaidDiagram.Radar(),
@@ -39,8 +39,8 @@ internal static class Builders {
             DiagramType.Journey => MermaidDiagram.Journey(),
             DiagramType.Kanban => MermaidDiagram.Kanban(),
             DiagramType.Mindmap => MermaidDiagram.Mindmap(title ?? throw NoTitle("A mindmap", "is the text in its middle")),
-            DiagramType.Git => MermaidDiagram.GitGraph(direction ?? Right),
-            DiagramType.Requirement => MermaidDiagram.Requirements(direction ?? Down),
+            DiagramType.GitGraph => MermaidDiagram.GitGraph(direction ?? Right),
+            DiagramType.Requirements => MermaidDiagram.Requirements(direction ?? Down),
             DiagramType.Architecture => MermaidDiagram.Architecture(),
             DiagramType.Block => MermaidDiagram.Block(),
             DiagramType.C4 => MermaidDiagram.C4(direction: direction ?? Down),
@@ -52,7 +52,7 @@ internal static class Builders {
             DiagramType.Json => MermaidDiagram.Json(json ?? "{}", direction ?? Right),
             DiagramType.Railroad => MermaidDiagram.Railroad(),
             DiagramType.TreeView => MermaidDiagram.TreeView(),
-            DiagramType.Usecase => MermaidDiagram.UseCase(direction ?? Right),
+            DiagramType.UseCase => MermaidDiagram.UseCase(direction ?? Right),
             DiagramType.Venn => MermaidDiagram.Venn(),
             DiagramType.Wardley => MermaidDiagram.Wardley(),
             DiagramType.ZenUml => MermaidDiagram.ZenUml(),
