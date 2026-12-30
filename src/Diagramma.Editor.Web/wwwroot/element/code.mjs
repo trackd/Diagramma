@@ -113,7 +113,7 @@ export class CodePane extends EventTarget {
     }
 
     #now() { return { text: this.#area.value, start: this.#area.selectionStart, end: this.#area.selectionEnd }; }
-    #keep(kind) { this.#last = this.#now(); this.#lastKind = kind; this.#lastTime = performance.now(); }
+    #keep(kind) { this.#suggestions.close(); this.#last = this.#now(); this.#lastKind = kind; this.#lastTime = performance.now(); }
     #remember() { this.#last = this.#now(); }
 
     #push(state) {
@@ -197,6 +197,7 @@ export class CodePane extends EventTarget {
     #before = null;
 
     #insert(text) {
+        this.#suggestions.close();
         this.#remember();
         this.#area.setRangeText(text, this.#area.selectionStart, this.#area.selectionEnd, 'end');
         this.#typed(text === indent ? 'tab' : 'newline');
@@ -212,6 +213,7 @@ export class CodePane extends EventTarget {
         const written = change(old.split('\n')).join('\n');
         if (written === old) return;
         this.#remember();
+        this.#suggestions.close();
         this.#area.setRangeText(written, from, to, 'preserve');
         if (end > start) this.#area.setSelectionRange(from, from + written.length);
         this.#typed('lines');
