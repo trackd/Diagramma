@@ -18,7 +18,8 @@ namespace Diagramma.Editor;
 /// <param name="Lines">The ways to write it.</param>
 internal sealed record Offer(string Id, string Name, string Kind, string In, params string[] Lines) {
     public bool NeedsParent => In is ['!', ..];
-    public bool FitsIn(string kind) => In.AsSpan().TrimStart('!') is var kinds && kinds.Length > 0 && Array.IndexOf(kinds.ToString().Split(' '), kind) >= 0;
+    public bool FitsIn(string kind) => Array.IndexOf(_in, kind) >= 0;
+    private readonly string[] _in = In.TrimStart('!').Split(' ', StringSplitOptions.RemoveEmptyEntries);
     /// <summary>What <c>{one}</c> and <c>{two}</c> are.</summary>
     public string Names { get; init; } = "";
     /// <summary>Whether its id is what it is called, so that the id is made of the text.</summary>
