@@ -19,13 +19,13 @@ namespace Diagramma.Mermaid;
 /// }
 /// </code></example>
 public sealed class MermaidException : Exception {
-    /// <summary>A failure with the code <c>INTERNAL</c> and no position.</summary>
+    /// <summary>Makes an exception with the code <c>INTERNAL</c>, a standard message and no position.</summary>
     public MermaidException() : this("Diagramma cannot draw this diagram.") { }
 
-    /// <summary>A failure with the code <c>INTERNAL</c>, <paramref name="message"/>, and no position.</summary>
+    /// <summary>Makes an exception with the code <c>INTERNAL</c>, a message and no position.</summary>
     public MermaidException(string message) : this(message, null) { }
 
-    /// <summary>A failure with the code <c>INTERNAL</c>, <paramref name="message"/>, a cause, and no position.</summary>
+    /// <summary>Makes an exception with the code <c>INTERNAL</c>, a message, a cause and no position.</summary>
     public MermaidException(string message, Exception? innerException) : base(message, innerException) {
         Code = "INTERNAL";
         ShortMessage = FirstLine(message);

@@ -15,12 +15,13 @@ public enum LabelFontKind : byte {
 }
 
 /// <summary>
-/// Measures label text in pixels using an optional host face, or deterministic embedded-font metrics by default:
-/// for <see cref="LabelFontKind.Sans"/>, Arial advance widths for ASCII and Latin-1 (Arimo's bold ones for bold text), embedded advances for other available
-/// glyphs, and a fallback for the rest; for Trebuchet MS, Verdana and Recursive, Mermaid 13's tables for ASCII and Latin-1
-/// and, as in Mermaid, the mean a–z advance for other one-cell characters.
-/// <see cref="Family"/> names the face for SVG output. Embedded-font measurement allocates nothing.
+/// The font of the labels: its size, and how wide its letters are. The library measures with tables of its own and not with the fonts of the
+/// machine, so a drawing is the same everywhere. Give a <see cref="Face"/> to use a font of your own.
 /// </summary>
+/// <remarks>
+/// An SVG names <see cref="Family"/>, which the browser draws with. The tables know the widths of the letters of western Europe, for
+/// <see cref="LabelFontKind.Sans"/> also those of other letters in the built-in font. Any other character has an average width.
+/// </remarks>
 public readonly record struct LabelFont {
     /// <summary>
     /// The CSS family for <see cref="LabelFontKind.Sans"/>: Mermaid 13's default stack, Arimo and the fonts that share

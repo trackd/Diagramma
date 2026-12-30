@@ -3,8 +3,8 @@ using System.Numerics;
 namespace Diagramma.Text;
 
 /// <summary>
-/// An immutable host font face used for label measurement, SVG identity and rasterization.
-/// Implementations must be safe to use for the lifetime of any scene that retains the face.
+/// A font of your own: it measures labels, draws them in PNG and terminal images, and gives an SVG the name of its family. It must not change, and
+/// must stay usable for as long as a scene uses it.
 /// </summary>
 public interface ILabelFontFace {
     /// <summary>A CSS font-family identifying this face for SVG output.</summary>
@@ -24,16 +24,17 @@ public interface ILabelFontFace {
     /// <param name="text">The character, of one or more code points.</param>
     bool HasGlyph(ReadOnlySpan<char> text) => true;
 
-    /// <summary>Returns bounds enclosing all raster ink, including decoration and rotation, in scene coordinates.</summary>
-    /// <param name="label">The scaled label to be rasterized.</param>
-    /// <returns>Finite minimum and maximum corners.</returns>
+    /// <summary>Returns the rectangle that holds everything <see cref="Rasterize"/> draws for a label, its decoration and rotation too.</summary>
+    /// <param name="label">The label, at the size it is drawn in.</param>
+    /// <returns>The top left and bottom right corners, both finite.</returns>
     LabelInkBounds GetInkBounds(in GeometryLabel label);
 
-    /// <summary>Writes one byte of alpha coverage per pixel to a zeroed row-major mask.</summary>
-    /// <param name="label">The label translated into mask coordinates; respect its size, weight, decoration and rotation.</param>
-    /// <param name="coverage">The width by height mask; each byte is coverage from 0 to 255.</param>
-    /// <param name="width">Mask width in pixels.</param>
-    /// <param name="height">Mask height in pixels.</param>
+    /// <summary>Draws a label into a mask: one byte for each pixel, row by row, which is 0 before the call.</summary>
+    /// <param name="label">The label, placed in the mask. Draw it in its size, weight, decoration and rotation.</param>
+    /// <param name="coverage">The mask, <paramref name="width"/> times <paramref name="height"/> bytes. Each says how much
+    /// of the pixel is ink, from 0 to 255.</param>
+    /// <param name="width">The width of the mask in pixels.</param>
+    /// <param name="height">The height of the mask in pixels.</param>
     void Rasterize(in GeometryLabel label, Span<byte> coverage, int width, int height);
 }
 
@@ -47,11 +48,11 @@ public readonly struct LabelInkBounds(Vector2 min, Vector2 max) {
     public Vector2 Max { get; } = max;
 }
 
-/// <summary>Resolves a source CSS font-family list to a host face, or returns null to use the configured fallback.</summary>
+/// <summary>Finds a font of your own for a font family that a source names.</summary>
 public interface ILabelFontResolver {
-    /// <summary>Resolves the requested font family.</summary>
-    /// <param name="family">The source CSS font-family list.</param>
-    /// <param name="fallbackKind">The configured embedded fallback kind.</param>
-    /// <returns>A face that measures and rasterizes the font, or null when unavailable.</returns>
+    /// <summary>Finds the font for a list of font families.</summary>
+    /// <param name="family">The list as the source has it, in the form of CSS.</param>
+    /// <param name="fallbackKind">The built-in font that is used when there is none.</param>
+    /// <returns>The font, or null when there is none.</returns>
     ILabelFontFace? Resolve(string family, LabelFontKind fallbackKind);
 }

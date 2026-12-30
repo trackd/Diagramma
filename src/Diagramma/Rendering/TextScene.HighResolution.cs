@@ -3,12 +3,9 @@ using System.Numerics;
 namespace Diagramma.Rendering;
 
 public sealed partial class TextScene {
-    /// <summary>
-    /// Rasterizes into a caller-owned RGBA target in the chosen <see cref="RasterOptions.Mode"/>. Cell mode runs
-    /// the cell rasterizer and expands its palette; high-resolution mode draws real
-    /// geometry, anti-aliased. Once the target has grown to the largest size
-    /// drawn, repeated calls allocate nothing.
-    /// </summary>
+    /// <summary>Draws the scene as pixels.</summary>
+    /// <param name="target">Where to draw. It gets the size of the drawing, and can be used again for the next one without new memory.</param>
+    /// <param name="options">How the scene becomes pixels; the defaults when null.</param>
     public void Rasterize(RgbaRaster target, RasterOptions? options = null) => Paint(options, target);
 
     internal void Paint(in RasterSettings options, RgbaRaster target) {

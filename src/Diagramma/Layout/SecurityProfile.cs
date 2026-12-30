@@ -120,16 +120,17 @@ public sealed partial record SecurityProfile {
     public LinkPolicy Links { get; init; }
     /// <summary>
     /// Input and output: the hosts that a link or an image may name, such as <c>contoso.com</c>, or <c>*.contoso.com</c> for its sub-domains
-    /// without itself; null, the default, for every host. It takes away from <see cref="Links"/> and <see cref="References"/> and adds nothing.
-    /// A URL that it does not allow is in no output, is dropped from <see cref="ScenePart.Link"/> whatever <see cref="KeepUncheckedLinks"/>
-    /// says, and reaches no image resolver.
+    /// without itself. Null, the default, allows every host. It allows nothing that <see cref="Links"/> or <see cref="References"/> forbids.
     /// </summary>
     /// <remarks>
-    /// Relative URLs and pictures written into the diagram (<c>data:image</c>) name no host and stay; <c>mailto</c> links are dropped unless
-    /// the list has <c>mailto:</c>. Case, a port and one dot at the end do not matter. Dropped whatever the list says is a URL that readers may take
-    /// for different hosts: with a user name, a backslash, an escape or a letter outside ASCII in the host (list and write such a name in its
-    /// <c>xn--</c> form), an IPv6 address, an empty host, or without the two slashes. The list is copied. Two profiles on one drawing allow
-    /// what both allow.
+    /// <para>A URL of another host is in no output and in no <see cref="ScenePart.Link"/>, whatever <see cref="KeepUncheckedLinks"/> says, and no
+    /// image resolver gets it.</para>
+    /// <para>Relative URLs, and pictures written into the diagram (<c>data:image</c>), name no host and stay. A <c>mailto</c> link stays only when the
+    /// list has <c>mailto:</c>. Case, a port and one dot at the end do not matter.</para>
+    /// <para>A URL that readers may take for another host is dropped whatever the list says: one with a user name, a backslash, an escape or a letter
+    /// outside ASCII in the host, an IPv6 address, an empty host, or without the two slashes. Write a name with other letters in its
+    /// <c>xn--</c> form, in the list and in the diagram.</para>
+    /// <para>The list is copied. When a drawing has two profiles, a host must be allowed by both.</para>
     /// </remarks>
     /// <exception cref="ArgumentException">An entry is no host, such as <c>http://contoso.com</c>, <c>contoso.com:80</c>, <c>*</c> or an empty text.</exception>
     public IReadOnlyList<string>? AllowedHosts {
@@ -175,16 +176,16 @@ public sealed partial record SecurityProfile {
     /// </summary>
     public bool UseSourceConfig { get; init; } = true;
     /// <summary>
-    /// Input: how long a drawing may take to lay out. A layout that takes longer is stopped, within about a tenth of a second for the largest
-    /// diagrams, and refused with <see cref="Mermaid.Syntax.DiagnosticCode.DeadlineExceeded"/>. It is no limit for the reading before it or
-    /// the writing after it: a <see cref="CancellationToken"/> stops the writing too. Null for none. With one, text and every other cell layout
-    /// (<see cref="LayoutMode.Cells"/>) take at most 4,000,000 steps to route their links; a profile of your own without a deadline
-    /// gets the normal 13,000,000. A layout that finds no drawing within them is
-    /// <see cref="Mermaid.Syntax.DiagnosticCode.DrawingTooLarge"/>.
-    /// A layout in lanes also takes 4/13 of its steps to route its links and tidy the routes, by the drawing's size: up to
-    /// 40,000,000, not 130,000,000. Past them the links that are left are drawn on plain routes, with a
-    /// <see cref="Mermaid.Syntax.DiagnosticCode.StraightRoutes"/> warning.
+    /// Input: how long the layout of a drawing may take. One that takes longer is stopped, for the largest diagrams about a tenth of a second late,
+    /// and refused with <see cref="Mermaid.Syntax.DiagnosticCode.DeadlineExceeded"/>. Null for no deadline.
     /// </summary>
+    /// <remarks>
+    /// <para>It is no limit for reading the source before it or writing the drawing after it. A <see cref="CancellationToken"/> stops the writing too.</para>
+    /// <para>With a deadline, the search for the paths of links also gets fewer steps. In text and in the cell grid (<see cref="LayoutMode.Cells"/>) it
+    /// gets 4,000,000 and not 13,000,000; a drawing that needs more is refused with <see cref="Mermaid.Syntax.DiagnosticCode.DrawingTooLarge"/>. In a
+    /// layout with lanes it gets at most 40,000,000 and not 130,000,000; the links that are left then get plain paths, with a
+    /// <see cref="Mermaid.Syntax.DiagnosticCode.StraightRoutes"/> warning.</para>
+    /// </remarks>
     public TimeSpan? Deadline { get; init; }
 
     internal void Validate() {

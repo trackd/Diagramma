@@ -28,37 +28,44 @@ public sealed record PixelLayoutOptions {
     public LayoutMode Mode { get; init; } = LayoutMode.Pixels;
     /// <summary>The font labels are measured with and SVG asks for.</summary>
     public LabelFont Font { get; init; } = new();
-    /// <summary>Optional host resolver for source font-family settings, C4 role families, Journey task/title families and Eventmodeling label/data families.</summary>
+    /// <summary>
+    /// Finds the font for a font family that the source names, also in the settings of C4, journey and event modeling diagrams. </summary>
     public ILabelFontResolver? FontResolver { get; init; }
     /// <summary>
-    /// Optional host class registry or CSS context for external Mindmap/Kanban node classes and TreeView name labels.
-    /// Resolved paint properties override the built-in palette. Unresolved classes retain the diagram
-    /// and report <c>NotRendered</c> at the class name. Cell layouts do not call this resolver.
+    /// Finds the style of a class that a mindmap, Kanban board or tree view names but does not define, such as one of your page's style sheet.
     /// </summary>
+    /// <remarks>
+    /// What it gives wins over the built-in colors. A class that it does not know is reported as <see cref="Mermaid.Syntax.DiagnosticCode.NotRendered"/>, and
+    /// the diagram is drawn without it. The cell grid does not ask it.
+    /// </remarks>
     public IDiagramClassResolver? ClassResolver { get; init; }
     /// <summary>
-    /// Optional host icon-font registry for Flowchart/Swimlane/Agentflow icon metadata, Mindmap/Kanban decorations,
-    /// Architecture references and TreeView icons/maps.
-    /// Glyphs are measured separately from text and painted by the same face in SVG and CPU output.
-    /// Unavailable icons use a supported portable glyph or retain the diagram with <c>NotRendered</c>.
-    /// Flowchart-family metadata supports no frame or square/circle/rounded frames, top/bottom labels,
-    /// and icon heights from 48 to 256 pixels; unsupported heights warn at the source value.
-    /// Image URLs, SVG assets, inline Font Awesome text and icon-pack loading remain host concerns or separate work.
-    /// Cell layouts do not call this resolver.
+    /// Finds the icons that a source names, as glyphs of an icon font. An icon that it does not have is drawn as a built-in one where there is
+    /// one, or left out with a <see cref="Mermaid.Syntax.DiagnosticCode.NotRendered"/> warning.
     /// </summary>
+    /// <remarks>
+    /// Asked for the icons of flowcharts, swimlanes, agentflows, mindmaps, Kanban boards, architecture diagrams and tree views. In the first three an
+    /// icon can have a square, a circle, a rounded frame or none, a label above or below, and a height from 48 to 256 pixels. Icons can't
+    /// come from a URL or an SVG file. The cell grid does not ask it.
+    /// </remarks>
     public IDiagramIconResolver? IconResolver { get; init; }
-    /// <summary>Optional host image lookup for Flowchart and Swimlane metadata, and for label images under <see cref="ImageLabels"/>. Pixels are borrowed; references are never fetched by the library.</summary>
+    /// <summary>
+    /// Finds the pixels of the images that flowcharts and swimlanes name, and of those in labels when <see cref="ImageLabels"/> is on. The library
+    /// itself never fetches an image. Leave the pixels as they are for as long as a scene uses them.
+    /// </summary>
     public IDiagramImageResolver? ImageResolver { get; init; }
     /// <summary>
-    /// Mermaid 13's integrator-only <c>imageLabels</c>: whether labels may show images (<c>&lt;img src&gt;</c>, and
-    /// <c>![alt](url)</c> in markdown). Off by default, and diagram text cannot turn it on. When it is off, an
-    /// <c>&lt;img&gt;</c> tag is shown as written with <see cref="Mermaid.Syntax.DiagnosticCode.HtmlNotRendered"/>, as in Mermaid.
-    /// When it is on, labels show images as Mermaid 13 does: an inline box sized by <c>width</c> and <c>height</c> (else a 5 em
-    /// square, at most 4000), an SVG <c>&lt;image href&gt;</c>, in PNG the pixels <see cref="ImageResolver"/> returns for the URL
-    /// (nothing without them), and in text output the alt text. URLs are http, https, relative or a <c>data:image</c> png, jpeg,
-    /// gif or webp; another draws the alt text and warns <see cref="Mermaid.Syntax.DiagnosticCode.UrlRefused"/>, and never
-    /// reaches the resolver. A markdown image in a plain label counts toward <see cref="Mermaid.Syntax.DiagnosticCode.MarkdownNotRead"/>.
+    /// Whether labels may show images: <c>&lt;img src&gt;</c>, and <c>![alt](url)</c> in markdown. Off by default, and the text of a diagram can't
+    /// turn it on.
     /// </summary>
+    /// <remarks>
+    /// <para>When off, an <c>&lt;img&gt;</c> tag is shown as written, with a <see cref="Mermaid.Syntax.DiagnosticCode.HtmlNotRendered"/> warning.</para>
+    /// <para>When on, an image has the size of its <c>width</c> and <c>height</c>, at most 4000, or else is a square of 5 em. An SVG refers to
+    /// its URL, a PNG has the pixels that <see cref="ImageResolver"/> gives for it, and text shows the alt text.</para>
+    /// <para>A URL is http, https, relative, or a <c>data:image</c> of type png, jpeg, gif or webp. Any other is not given to the resolver: its alt
+    /// text is drawn, with a <see cref="Mermaid.Syntax.DiagnosticCode.UrlRefused"/> warning. A markdown image in a label that is not markdown gives
+    /// <see cref="Mermaid.Syntax.DiagnosticCode.MarkdownNotRead"/>.</para>
+    /// </remarks>
     public bool ImageLabels { get; init; }
     /// <summary>
     /// The id of the SVG, and what the ids inside it start with, as <see cref="Imaging.SvgOptions.IdPrefix"/>, which wins when both are set: a letter
@@ -73,14 +80,13 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public bool ForPicture { get; init; }
     /// <summary>
-    /// Gives the parts of the drawing Mermaid 13's <c>data-ast</c> ids, which an SVG of it then writes on a transparent region per
-    /// part, mapping what is drawn to the source, as Mermaid's <c>output.dataAst</c> does. Each diagram type has its own: a
-    /// flowchart's node <c>A</c> is <c>n:A</c>, its group <c>one</c> <c>s:one</c> and its edges <c>e:A&gt;B</c> and
-    /// <c>e:A&gt;B#2</c>; a sequence diagram's participant is <c>p:A</c> and its message <c>m:A&gt;B</c>; a pie's slice is
-    /// <c>slice:Dogs</c>. What is no part of its own (<see cref="Rendering.PixelScene.Parts"/>), such as a title, an axis or a
-    /// class's member, has none. Off by default, when the drawing costs nothing for them. Mermaid writes them by default and calls
-    /// them experimental.
+    /// Whether an SVG says which part of the source each part of the drawing is, in <c>data-ast</c> attributes with the ids of Mermaid 13. Off by default.
     /// </summary>
+    /// <remarks>
+    /// Each type of diagram has its own ids. A flowchart's node <c>A</c> is <c>n:A</c>, its group <c>one</c> is <c>s:one</c>, and its edges are
+    /// <c>e:A&gt;B</c> and <c>e:A&gt;B#2</c>. A sequence diagram's participant is <c>p:A</c> and its message <c>m:A&gt;B</c>. A pie's slice is
+    /// <c>slice:Dogs</c>. What is not in <see cref="Rendering.PixelScene.Parts"/>, such as a title or an axis, has none.
+    /// </remarks>
     public bool DataAst { get; init; }
     /// <summary>
     /// Writes the Mermaid source into the SVG or PNG of the diagram, so that the picture can be opened and changed again:
@@ -90,8 +96,8 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public bool IncludeSource { get; init; } = true;
     /// <summary>
-    /// What arrange trusts of the source: links and callbacks kept on parts, BiDi controls in labels, source length, references
-    /// passed to the resolvers, the source's configuration and a deadline. Null is <see cref="SecurityProfile.Standard"/>.
+    /// How much the source is trusted: its links, callbacks, images and settings, its length, and how long the layout may take. Null is
+    /// <see cref="SecurityProfile.Standard"/>.
     /// </summary>
     public SecurityProfile? Security { get; init; }
     /// <summary>Space between neighboring boxes of one rank, 0–1000.</summary>
@@ -104,13 +110,12 @@ public sealed record PixelLayoutOptions {
     public float Padding { get; init; } = 10;
     /// <summary>Space around the drawing, 8–1000. Null is the type's own, 8 for most.</summary>
     public float? Margin { get; init; }
-    /// <summary>Node labels wrap at spaces beyond this width; at least 1. Null is the type's own, 200 for most.
-    /// As in Mermaid 13, class text (names, members and notes) and block labels are not wrapped; only class headers, member
-    /// rows and notes above 512 characters use this width, preferring comma boundaries and splitting oversized words at
-    /// grapheme boundaries. <see cref="Width"/> still narrows class text to fit the host. Until the host sets it, a state
-    /// diagram wraps its labels, and an ER diagram the name of an entity without attributes, at Mermaid 13's 120 (or the source's
-    /// <c>state.wrappingWidth</c> or <c>er.wrappingWidth</c>).
-    /// </summary>
+    /// <summary>The width at which the label of a node wraps, at a space; at least 1. Null is the type's own, 200 for most.</summary>
+    /// <remarks>
+    /// State diagrams, and the names of entities without attributes, wrap at 120, or at the source's <c>state.wrappingWidth</c> or
+    /// <c>er.wrappingWidth</c>. As in Mermaid 13, the labels of a block diagram do not wrap, and those of a class diagram only when a header,
+    /// member or note has more than 512 characters. <see cref="Width"/> can still narrow the texts of a class diagram.
+    /// </remarks>
     public float? WrapWidth { get; init; }
     /// <summary>
     /// The width in pixels, before raster scaling, that the drawing should fit into. It is a wish and no guarantee: a type that knows it
@@ -119,60 +124,63 @@ public sealed record PixelLayoutOptions {
     /// does with it, in docs/guide/diagram-types.md. The cell grid takes <see cref="CellColumns"/> instead.
     /// </summary>
     public float? Width { get; init; }
-    /// <summary>Maximum nodes, as Mermaid 13 counts them: a flowchart's or agentflow's nodes, a class diagram's classes, a state
-    /// diagram's states and an ER diagram's entities. Their groups and notes, each kind apart, may be as many again.
-    /// Other graph types count their groups and notes with their nodes.
-    /// Flowchart, C4, State, Class, JSON, XY, Architecture, Block, Mindmap, Kanban, Git, Journey, Timeline, Treemap and Gantt
-    /// report <c>TooManyNodes</c>; JSON counts tables and their rows.
-    /// XY charts count authored series, data values and category labels, including subsequently replaced or clipped items.
-    /// Git counts the implicit main branch and every commit/branch command, including replaced commits.
-    /// Timeline counts sections, periods and event boxes; Block also counts layout spacers.
-    /// Class also bounds each class's member list separately by this budget, reporting <c>TooManyStatements</c>.
-    /// Other lowerings may retain smaller internal limits.
-    /// Null, a type whose largest diagrams draw within about two seconds takes Mermaid 13's 10,000 (docs/guide/limits-and-security.md says which);
-    /// every other type takes 2,000. A value set here applies to every type.
+    /// <summary>
+    /// The most nodes that a diagram may have; one with more is refused with <see cref="Mermaid.Syntax.DiagnosticCode.TooManyNodes"/>. Null is the
+    /// type's own: Mermaid 13's 10,000 for most types and 2,000 for the others, as docs/guide/limits-and-security.md says. A number set here is for every type.
     /// </summary>
+    /// <remarks>
+    /// <para>As in Mermaid 13, these are the nodes of a flowchart or agentflow, the classes of a class diagram, the states of a state diagram and the
+    /// entities of an ER diagram. There may be as many groups again, and as many notes. Other types count groups and notes as nodes.</para>
+    /// <para>Some types count more than their boxes: JSON its tables and their rows, a chart its series, values and category names, a git graph
+    /// its commits and branches, a timeline its sections, periods and events, and a block diagram its spaces. In a class diagram, one class
+    /// may also have this many members (<see cref="Mermaid.Syntax.DiagnosticCode.TooManyStatements"/>).</para>
+    /// <para>Some types also have a smaller limit of their own, which this does not raise.</para>
+    /// </remarks>
     public int? MaxNodes { get; init; }
-    /// <summary>Maximum graph edges. The line to a note counts, but not in class and state diagrams, as in Mermaid 13.
-    /// Flowchart, C4, State, Class, JSON, Architecture, Block, Mindmap, Git and Timeline report <c>TooManyEdges</c>;
-    /// other lowerings may retain smaller internal limits.
-    /// Null, a type whose largest diagrams draw within about two seconds takes Mermaid 13's 5,000 (docs/guide/limits-and-security.md says which);
-    /// every other type takes 4,000. A value set here applies to every type.
+    /// <summary>
+    /// The most edges that a diagram may have; one with more is refused with <see cref="Mermaid.Syntax.DiagnosticCode.TooManyEdges"/>. Null is the
+    /// type's own: Mermaid 13's 5,000 for most types and 4,000 for the others, as docs/guide/limits-and-security.md says. A number set here is for every type.
     /// </summary>
+    /// <remarks>
+    /// The line to a note counts, but not in class and state diagrams, as in Mermaid 13. Some types also have a smaller limit of their own, which
+    /// this does not raise.
+    /// </remarks>
     public int? MaxEdges { get; init; }
-    /// <summary>Maximum decoded UTF-16 code units per node, group or edge label in flowchart, swimlane, Agentflow, Block, c4-beta and State pixels.
-    /// Block also applies this budget to block arrows and metadata labels; cell limits remain unchanged.
-    /// Class applies it separately to displayed headers (including generics and annotations), namespace captions,
-    /// member rows, notes, relationship text and endpoint multiplicity labels, including retained line breaks. Its cell limits remain unchanged.
-    /// State also applies this budget to note text and joined descriptions, including their line breaks.
-    /// c4-beta also bounds individual authored fields before markup processing.
-    /// JSON applies it to keys, displayed values and path headers. XY charts apply it to titles, category labels and series names.
-    /// Timeline applies it separately to body titles, section captions, periods and events; cell limits remain unchanged.
-    /// ZenUML participant, group, reference and guard captions count decoded source escapes before rich markup processing.
-    /// Its comment labels count retained lines without comment markers or their surrounding indentation.
-    /// Other lowerings retain their own limits.
+    /// <summary>
+    /// The most characters that one label may have; a diagram with a longer one is refused with <see cref="Mermaid.Syntax.DiagnosticCode.TextTooLong"/>.
     /// </summary>
+    /// <remarks>
+    /// Characters are counted as in <see cref="string.Length"/>, after codes such as <c>#quot;</c> are read, with line breaks. Each text counts by
+    /// itself: the label of a node, group or edge, a note, a member of a class, a key or value of JSON, a title or category of a chart, an
+    /// event of a timeline. Some types, and the cell grid, have a limit of their own, which this does not raise.
+    /// </remarks>
     public int MaxLabelLength { get; init; } = 16_384;
-    /// <summary>Entry budget for each source style table and each assigned-class list, the same in every type that takes <c>classDef</c>,
-    /// <c>class</c> and <c>style</c>.
-    /// Existing entries may be updated without consuming another table entry.
-    /// Mindmap and Kanban count external class-name references across the diagram.
+    /// <summary>
+    /// The most styles that a source may set with <c>classDef</c> and <c>style</c>, and the most classes that it may give to nodes. A diagram with more
+    /// is refused with <see cref="Mermaid.Syntax.DiagnosticCode.StyleLimitExceeded"/>.
     /// </summary>
+    /// <remarks>Setting the same style again does not count again. In mindmaps and Kanban boards every use of a class counts.</remarks>
     public int MaxStyleEntries { get; init; } = Mermaid.Diagrams.MermaidLimits.MaxStyleEntries;
     /// <summary>
-    /// Graph-layout budget for boxes, the places where edges cross group borders, and edge bends (a long edge bends once per rank
-    /// it passes). Past it the layered layout still draws within it: edges end at the groups around them, and the longest go
-    /// straight, with a <c>StraightRoutes</c> warning. Only when the boxes alone are more, or in another engine, is it <c>TooManyVertices</c>. Custom layouts such as Eventmodeling do not use this budget.
+    /// How much work the layout of a graph may be: its boxes, the places where edges cross the border of a group, and one bend of an edge for
+    /// each rank that it passes.
     /// </summary>
+    /// <remarks>
+    /// Past it the diagram is still drawn, but plainer: edges end at the groups around their nodes, and the longest go straight, with a
+    /// <see cref="Mermaid.Syntax.DiagnosticCode.StraightRoutes"/> warning. It is refused with <see cref="Mermaid.Syntax.DiagnosticCode.TooManyVertices"/> only
+    /// when the boxes alone are more, or when it asks for another layout than the usual one. Types that are not laid out as a graph, such as
+    /// event models, do not use it.
+    /// </remarks>
     public int MaxVertices { get; init; } = 200_000;
-    /// <summary>Maximum nested group levels; leaves inside the last permitted group do not consume another level.
-    /// Flowcharts and State report <c>SubgraphTooDeep</c>, C4, Class and JSON report <c>NestingTooDeep</c> and the other graph types report <c>NestingTooDeep</c>.
-    /// JSON counts nested collection levels, including collection-only arrays without their own table.
-    /// Treemap also reports <c>NestingTooDeep</c> for groups beyond this budget.
-    /// Some diagram lowerings retain smaller internal limits.
-    /// Null, a type whose largest diagrams draw within about two seconds takes Mermaid 13's 100 (docs/guide/limits-and-security.md says which);
-    /// every other type takes 32. A value set here applies to every type.
+    /// <summary>
+    /// How many groups may stand inside each other. A diagram with more is refused with <see cref="Mermaid.Syntax.DiagnosticCode.NestingTooDeep"/>, a
+    /// flowchart or state diagram with <see cref="Mermaid.Syntax.DiagnosticCode.SubgraphTooDeep"/>. Null is the type's own: Mermaid 13's 100 for most types
+    /// and 32 for the others, as docs/guide/limits-and-security.md says. A number set here is for every type.
     /// </summary>
+    /// <remarks>
+    /// What stands in the innermost group does not count as a level. JSON counts objects and arrays inside each other. Some types also have a
+    /// smaller limit of their own, which this does not raise.
+    /// </remarks>
     public int? MaxDepth { get; init; }
     /// <summary>
     /// The colors and the look to draw with. It wins over a theme in the source (<c>%%{init: {"theme": "dark"}}%%</c>, or <c>config</c> in front matter),
@@ -193,25 +201,29 @@ public sealed record PixelLayoutOptions {
     /// </summary>
     public RgbaColor? Background { get; init; }
     /// <summary>
-    /// Optional host CSS context for source <c>themeVariables</c> and the top-level <c>fontFamily</c>.
-    /// Called once per effective value on pixel layout when <see cref="Theme"/> is null.
-    /// Unresolved values retain the usual behavior and diagnostics; resolved values must be supported
-    /// by the corresponding renderer. This does not resolve other source CSS or diagram options.
+    /// Finds the value of a theme variable or <c>fontFamily</c> that the source writes as CSS, such as <c>var(--brand)</c>. Not asked when
+    /// <see cref="Theme"/> is set.
     /// </summary>
+    /// <remarks>
+    /// It is asked once for each value. One that it does not know is read as without a resolver, with the same warnings. The value it gives must
+    /// be one that the diagram can use, such as a color. Other CSS in the source is not resolved.
+    /// </remarks>
     public IThemeValueResolver? ThemeValueResolver { get; init; }
     /// <summary>Width in cells for the cell grid, at least 8.</summary>
     public int CellColumns { get; init; } = 80;
     /// <summary>
-    /// Current wall-clock time for a Gantt today marker and the date fallback for wholly unknown dependency lists,
-    /// without time-zone conversion. Null uses the local clock when arranging. Dependency fallbacks use midnight.
+    /// The time that a Gantt chart takes as now, for its today marker and for the parts of a date that the chart's date format leaves
+    /// out. A task that waits only for tasks that don't exist starts at midnight of that day. The time is used as it is, in no time zone. Null reads
+    /// the local clock.
     /// </summary>
     public DateTime? Now { get; init; }
     /// <summary>
-    /// The culture the drawing writes dates and numbers in: Gantt axis dates (month and day names, <c>%x</c>, <c>%X</c>,
-    /// <c>%c</c>, <c>%p</c>, and a typed <c>/</c> or <c>:</c> as the culture's separators), and the values, ticks, percentages
-    /// and data labels of the chart types, with the culture's decimal and grouping marks. Null, the default, is
-    /// what Mermaid 13 writes on every machine: English names, d3's en-US forms, separators as typed. The machine's culture is
-    /// never read, and reading source, configuration and data never depends on this one.
+    /// The culture that the drawing writes dates and numbers in. Null, the default, writes them as Mermaid 13 does, in English and the same on every
+    /// machine: the culture of the machine is never used.
     /// </summary>
+    /// <remarks>
+    /// It is for the dates on a Gantt chart's axis (names of months and days, <c>%x</c>, <c>%X</c>, <c>%c</c> and <c>%p</c>, and a written <c>/</c>
+    /// or <c>:</c>), and for the values, ticks, percentages and data labels of charts. It never changes how the source is read.
+    /// </remarks>
     public CultureInfo? Culture { get; init; }
 }

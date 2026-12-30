@@ -3,20 +3,14 @@ using System.Diagnostics.CodeAnalysis;
 namespace Diagramma.Layout;
 
 /// <summary>
-/// Resolves source theme values against a host's CSS context before layout.
-/// The host may resolve values such as <c>var(--accent)</c> or <c>currentColor</c>
-/// to concrete values understood by Diagramma.
+/// Finds the values of theme variables that a source writes as CSS, such as <c>var(--accent)</c> or <c>currentColor</c>, before the diagram is laid out.
 /// </summary>
 public interface IThemeValueResolver {
-    /// <summary>
-    /// Tries to resolve an effective source value. Return false to leave it unchanged.
-    /// The span identifies the original value, including quotes when present.
-    /// Implementations must return a non-null value when returning true.
-    /// </summary>
-    /// <param name="name">The theme variable name, or <c>fontFamily</c> for the top-level setting.</param>
-    /// <param name="value">The parsed source value, without enclosing scalar quotes; list values retain their syntax.</param>
-    /// <param name="span">The value's range in the original Mermaid source.</param>
-    /// <param name="resolved">The resolved value when successful, or null.</param>
-    /// <returns>True when the host resolved the value; false to use the original.</returns>
+    /// <summary>Finds one value.</summary>
+    /// <param name="name">The name of the theme variable, or <c>fontFamily</c> for that setting.</param>
+    /// <param name="value">The value as the source has it, without the quotes around it.</param>
+    /// <param name="span">Where the value stands in the source, with its quotes.</param>
+    /// <param name="resolved">The value to use, such as <c>#336699</c>; not null when this returns true.</param>
+    /// <returns>True to use <paramref name="resolved"/>; false to use the value in the source.</returns>
     bool TryResolve(string name, string value, SourceSpan span, [NotNullWhen(true)] out string? resolved);
 }

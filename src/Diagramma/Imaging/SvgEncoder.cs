@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Diagramma.Imaging;
 
-/// <summary>SVG-specific settings; geometry, colors and labels come from <see cref="RasterOptions"/>.</summary>
+/// <summary>Settings that only an SVG has. Its size, colors and labels come from <see cref="RasterOptions"/>.</summary>
 public readonly record struct SvgOptions {
     /// <summary>The default label font: <c>ui-monospace, Consolas, monospace</c>.</summary>
     public static string DefaultFontFamily => "ui-monospace, Consolas, monospace";
@@ -13,27 +13,30 @@ public readonly record struct SvgOptions {
 
     /// <summary>CSS font-family list for labels. Labels sit on monospace cells, so a monospace family fits best. Null or empty means <see cref="DefaultFontFamily"/>.</summary>
     public string? FontFamily { get; init; } = DefaultFontFamily;
-    /// <summary>Omits SVG links and hover tooltips. Pixel scenes retain their interaction metadata.</summary>
+    /// <summary>Whether to leave the links and tooltips of the diagram out of the SVG.</summary>
     public bool DisableInteractions { get; init; }
     /// <summary>Allows only relative SVG links; the default also permits HTTP, HTTPS and mail links.</summary>
     public bool RelativeLinksOnly { get; init; }
     /// <summary>
-    /// The id of the root <c>&lt;svg&gt;</c>, which also prefixes every other id the SVG writes (the label mask and the
-    /// gradients), as Mermaid 13's <c>render(id)</c> does; give each SVG inlined in one HTML page its own. An id that is not a
-    /// letter or <c>_</c> followed by up to 63 letters, digits, <c>_</c> and <c>-</c> prefixes the other ids as
-    /// <c>p-</c> and its FNV-1a hash in base 36, as Mermaid's does. Null or empty takes <see cref="Layout.PixelLayoutOptions.IdPrefix"/>; without that
-    /// the root has no id, and the others start with <c>diagramma-</c> and name what they hold, so that two drawings share only what is the same.
+    /// The id of the <c>&lt;svg&gt;</c>, which the other ids in it start with. Give each SVG in one HTML page its own. Null or empty takes
+    /// <see cref="Layout.PixelLayoutOptions.IdPrefix"/>.
     /// </summary>
+    /// <remarks>
+    /// A good id is a letter or <c>_</c>, then up to 63 letters, digits, <c>_</c> and <c>-</c>. With any other, the ids inside start with <c>p-</c>
+    /// and a hash of it, as in Mermaid 13. Without an id here and in the layout, the <c>&lt;svg&gt;</c> has none, and the others start with
+    /// <c>diagramma-</c> and are the same in two drawings only for what is the same in both.
+    /// </remarks>
     public string? IdPrefix { get; init; }
     /// <summary>
-    /// Writes a pixel scene the way Mermaid 13's default <c>output.cssVariables</c> does, for a host page to re-theme it: a
-    /// colour that is one of the scene's <see cref="PixelScene.Theme"/> variables is written <c>var(--mermaid-&lt;name&gt;,#rrggbb)</c> (<c>mainBkg</c>,
-    /// <c>nodeBorder</c>, <c>nodeTextColor</c>, <c>lineColor</c>, <c>pie1</c>, <c>cScale0</c>, …), the root has Mermaid's
-    /// <c>mermaid mermaid-&lt;type&gt;</c> classes and each part's region its kept class (<c>node</c>, <c>cluster</c>,
-    /// <c>edge flowchart-link</c>, <c>statediagram-state</c>, …). Off, colours are static, as Mermaid's
-    /// <c>cssVariables: false</c> writes them for rasterizers. A colour two variables share follows the first; a colour Mermaid
-    /// derives from a variable is written as computed.
+    /// Whether the SVG writes its colors as CSS variables, so that the page around it can change them, as Mermaid 13 does by default. Off by default.
     /// </summary>
+    /// <remarks>
+    /// <para>A color of the scene's <see cref="PixelScene.Theme"/> is written as <c>var(--mermaid-&lt;name&gt;,#rrggbb)</c>, with the name of the theme
+    /// variable: <c>mainBkg</c>, <c>nodeBorder</c>, <c>lineColor</c>, <c>pie1</c> and so on. When two variables have the same color, the first is used.
+    /// A color that Mermaid works out from a variable is written as a color.</para>
+    /// <para>The SVG also gets Mermaid's class names, for style sheets: <c>mermaid mermaid-&lt;type&gt;</c> on the root, and names such as <c>node</c>,
+    /// <c>cluster</c> and <c>edge flowchart-link</c> on its parts.</para>
+    /// </remarks>
     public bool CssVariables { get; init; }
     /// <summary>What text does with BiDi controls: the stricter of the scene's profile and the writer's (<see cref="SecurityProfile.Apply"/>).</summary>
     internal BidiPolicy Bidi { get; init; }

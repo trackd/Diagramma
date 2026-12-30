@@ -4,9 +4,8 @@ using System.Runtime.InteropServices;
 namespace Diagramma.Rendering;
 
 /// <summary>
-/// Owned straight-alpha RGBA pixels (bytes R, G, B, A per pixel, rows top to bottom). Reusable as a
-/// <see cref="TextScene.Rasterize(RgbaRaster, RasterOptions?)"/> target: once it has grown to the largest
-/// size drawn, repeated calls allocate nothing.
+/// The pixels of an image: four bytes each for red, green, blue and opacity, row by row from the top. Use one again for the next drawing: it
+/// takes new memory only for a larger one.
 /// </summary>
 public sealed class RgbaRaster {
     private byte[] _pixels = [];

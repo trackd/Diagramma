@@ -3,9 +3,9 @@ using System.Numerics;
 namespace Diagramma.Rendering;
 
 /// <summary>
-/// A diagram arranged for pixel outputs, from <c>MermaidDiagram.Arrange</c>: either pixel layout's retained drawing
-/// commands, or the cell scene when the options ask for cells. Drawing it changes nothing in it and lays nothing out again,
-/// so keep it and redraw at any scale or colors. Terminal text still comes from <see cref="TextScene"/>.
+/// A diagram arranged for pixel outputs, from <c>MermaidDiagram.Arrange</c>: ready to be drawn as
+/// SVG, PNG or a terminal image. Drawing changes nothing in it and lays nothing out again, so keep it to draw it in another size or other
+/// colors. For a drawing in text, use a <see cref="TextScene"/>.
 /// </summary>
 /// <remarks>
 /// Any number of threads may draw a scene and ask it things at the same time, each with a renderer or raster of its own. Only
@@ -188,14 +188,17 @@ public sealed partial class PixelScene {
     public static long MaxRasterPixels => 16_777_216;
 
     /// <summary>
-    /// Whether the scene rasterizes under <paramref name="options"/>: its size in pixels, and false when that is over
-    /// <see cref="MaxRasterPixels"/> or past what an <see cref="int"/> holds, or when its shapes, as those with very wide lines,
-    /// would paint over the image too many times, where <see cref="Rasterize"/> and
-    /// <see cref="Imaging.ImageRenderer.RenderPng(PixelScene, Imaging.ImageOptions?, CancellationToken)"/> throw. It never throws, so a host
-    /// asks it, or calls <see cref="Imaging.ImageRenderer.TryRenderPng(PixelScene, out byte[], Imaging.ImageOptions?, CancellationToken)"/>,
-    /// before it rasterizes a diagram from text it does not trust: 120 bytes of configuration can ask for gigapixels. A size
-    /// that is not finite is refused too.
+    /// Whether the scene can be drawn as pixels with <paramref name="options"/>, and how large the image is. It never throws, so ask it before you
+    /// draw a diagram from text that you don't trust: a few settings in a diagram can ask for an enormous picture.
     /// </summary>
+    /// <remarks>
+    /// It is false when the image has more pixels than <see cref="MaxRasterPixels"/>, or when shapes such as very wide lines would paint over it too many
+    /// times. <see cref="Rasterize"/> and <see cref="Imaging.ImageRenderer.RenderPng(PixelScene, Imaging.ImageOptions?, CancellationToken)"/> throw then, and
+    /// <see cref="Imaging.ImageRenderer.TryRenderPng(PixelScene, out byte[], Imaging.ImageOptions?, CancellationToken)"/> returns false.
+    /// </remarks>
+    /// <param name="width">The width of the image in pixels.</param>
+    /// <param name="height">The height of the image in pixels.</param>
+    /// <param name="options">How the scene becomes pixels; the defaults when null.</param>
     public bool CanRasterize(out int width, out int height, RasterOptions? options = null) => CanRasterize((RasterSettings)options, out width, out height);
 
     internal bool CanRasterize(in RasterSettings options, out int width, out int height) {

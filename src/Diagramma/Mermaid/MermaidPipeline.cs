@@ -225,7 +225,7 @@ public sealed class MermaidParserContext : IDisposable {
         return Parse(source.AsSpan(), source.AsMemory(), out _);
     }
 
-    /// <summary>Parses source held only for the duration of this call; the document retains its own source copy.</summary>
+    /// <summary>Parses a source that may change after the call: the document has a copy of its own.</summary>
     public MermaidDocument Parse(ReadOnlySpan<char> source) => Parse(source, default, out _);
 
     /// <summary>Parses source and returns the parser that claimed the header.</summary>
@@ -289,7 +289,7 @@ public sealed class MermaidParserContext : IDisposable {
         ThemeReader.ReportConfigKeys(document);
     }
 
-    /// <summary>Returns the pooled storage. The document and its handles stop working, and the context parses no more.</summary>
+    /// <summary>Gives the memory back. The context can't parse any more, and its document and what was taken from it stop working.</summary>
     public void Dispose() {
         _disposed = true;
         _document.Dispose();

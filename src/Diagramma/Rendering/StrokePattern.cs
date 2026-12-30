@@ -191,7 +191,7 @@ public readonly struct StrokePattern : IEquatable<StrokePattern> {
     /// <summary>Whether the two differ in a length or the offset.</summary>
     public static bool operator !=(StrokePattern left, StrokePattern right) => !left.Equals(right);
 
-    /// <inheritdoc/>
+    /// <summary>The lengths with blanks between them, and the offset after an <c>@</c> when it is not 0.</summary>
     public override string ToString() {
         var text = new System.Text.StringBuilder();
         for (int i = 0; i < Count; i++)

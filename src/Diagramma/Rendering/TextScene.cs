@@ -32,7 +32,7 @@ internal readonly record struct SceneLabel(int X, int Y, string Text, SceneStyle
 /// <summary>An arrowhead or edge end drawn at a cell; <see cref="Direction"/> is the glyph, in the Unicode charset.</summary>
 internal readonly record struct Arrow(int X, int Y, char Direction, bool AtTip = false);
 
-/// <summary>Retained cell geometry, native text labels and portable fallback. No UI framework is required.</summary>
+/// <summary>A diagram laid out as text, from <c>MermaidDiagram.ArrangeText</c>: write it with <see cref="ToText()"/>, as often as you like.</summary>
 public sealed partial class TextScene {
     private ReadOnlyMemory<char> _source;
     private string? _sourceText;

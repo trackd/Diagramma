@@ -7,8 +7,8 @@ namespace Diagramma.Mermaid;
 
 /// <summary>
 /// Mermaid's text rules for labels, shared by every diagram type: delimiters, entity codes (<c>#35;</c>, <c>#quot;</c>,
-/// <c>&amp;amp;</c>) and <c>&lt;br&gt;</c> line breaks. Syntax-tree spans hold the raw text; hosts call this to display it.
-/// Icon references (<c>fa:fa-car</c>) are found but never mapped to glyphs; that is up to the renderer.
+/// <c>&amp;amp;</c>) and <c>&lt;br&gt;</c> line breaks. Use it to show
+/// a text that you took from a source. The names of icons (<c>fa:fa-car</c>) are found, but not turned into icons.
 /// </summary>
 public static class MermaidText {
     /// <summary>
@@ -155,14 +155,16 @@ public static class MermaidText {
     }
 
     /// <summary>
-    /// Turns authored <c>&lt;br&gt;</c>, <c>&lt;br/&gt;</c> and <c>&lt;br /&gt;</c>, and a written <c>\n</c> (a backslash and an
-    /// <c>n</c> or <c>N</c>) outside <c>$$…$$</c> math, into line feeds, except written ones at the end, then decodes character references
-    /// once, as Mermaid 13 does: <c>#name;</c> and <c>#123;</c> codes, and <c>&amp;name;</c>, <c>&amp;#123;</c> and <c>&amp;#x7B;</c>
-    /// references, where a numeric reference or one of HTML's legacy names needs no <c>;</c>. A name Mermaid does not know stays
-    /// as written, and NUL or an invalid code point is U+FFFD. Entity-encoded tags remain literal text. As in Mermaid's SVG
-    /// text, a tab, vertical tab, form feed, carriage return or NEL is a space (a carriage return before a line feed is dropped),
-    /// and other control characters (BEL, ESC …) are drawn as nothing, so they are dropped.
+    /// Turns a label as the source has it into the text that is shown: line breaks for <c>&lt;br&gt;</c> and a written <c>\n</c>, and characters for
+    /// codes such as <c>#quot;</c>, <c>#123;</c> and <c>&amp;amp;</c>.
     /// </summary>
+    /// <remarks>
+    /// <para>As in Mermaid 13, a written <c>\n</c> stays in math (<c>$$…$$</c>) and is dropped at the end of the text. Codes are read once, so a tag that is written
+    /// in codes stays text. A name that Mermaid does not know stays as it is, and a number that is no character becomes U+FFFD.</para>
+    /// <para>A tab, a form feed and a lone carriage return become a blank. Other control characters are dropped.</para>
+    /// </remarks>
+    /// <param name="text">The text in the source, without the quotes around it.</param>
+    /// <returns>The text to show.</returns>
     public static string Decode(ReadOnlySpan<char> text) {
         if (!text.ContainsAny(s_decoded))
             return text.ToString();
@@ -242,7 +244,7 @@ public static class MermaidText {
         return text;
     }
 
-    /// <summary>Writes the decoded form of <paramref name="text"/> (see <see cref="Decode(ReadOnlySpan{char})"/>) to <paramref name="destination"/>, without allocating.</summary>
+    /// <summary>Does what <see cref="Decode(ReadOnlySpan{char})"/> does and writes the text to a buffer, without a string.</summary>
     public static void Decode(ReadOnlySpan<char> text, IBufferWriter<char> destination) {
         ArgumentNullException.ThrowIfNull(destination);
         if (!text.ContainsAny(s_decoded))

@@ -1,8 +1,7 @@
 namespace Diagramma.Mermaid.Syntax;
 
 /// <summary>
-/// How a text value was delimited in the source. The value's span always excludes the delimiters; this records which
-/// ones were there. <see cref="Markdown"/> marks backticks inside quotes, such as <c>"`text`"</c>; each grammar controls which quote forms permit it.
+/// What stood around a text in the source, such as quotes. The place that a text has in the source is without them.
 /// </summary>
 [Flags]
 public enum TextForm : byte {

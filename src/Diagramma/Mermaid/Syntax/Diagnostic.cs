@@ -214,9 +214,9 @@ public enum DiagnosticCode : ushort {
     // 3xx: Diagramma renderer limits. These describe what Diagramma's own lowering, layout and cell renderer can draw, not
     // Mermaid syntax: the tree is complete when only 3xx codes are reported, and a host that draws the tree itself can
     // ignore them. Lowering reports them on the document it lowers.
-    /// <summary>Attribute is not supported by the renderer.</summary>
+    /// <summary>An attribute that Diagramma does not draw.</summary>
     UnsupportedAttribute = 300,
-    /// <summary>Label contains characters the renderer does not allow.</summary>
+    /// <summary>A label has characters that are not allowed.</summary>
     InvalidLabelText = 301,
     /// <summary>Too many edges for layout (Mermaid 13's <c>EDGE_LIMIT</c>).</summary>
     TooManyEdges = 302,
@@ -244,13 +244,13 @@ public enum DiagnosticCode : ushort {
     InactiveParticipant = 312,
     /// <summary>Front matter over 64 lines, or accessibility text over 4096 characters, is too long to render.</summary>
     MetadataTooLong = 313,
-    /// <summary>Identifier exceeds the renderer's 512 characters.</summary>
+    /// <summary>An identifier has more than 512 characters.</summary>
     IdentifierTooLong = 314,
-    /// <summary>Label exceeds the renderer's text budget.</summary>
+    /// <summary>A label has more characters than <see cref="Layout.PixelLayoutOptions.MaxLabelLength"/>, or a limit of its own, allows.</summary>
     TextTooLong = 315,
     /// <summary>Value is outside the range the renderer draws (block columns and widths 1-64, radar ticks 1-16, packet bits 0-4095, quadrant points 0-1, configuration lengths ±16,384 and font sizes ±1,024).</summary>
     ValueOutOfRange = 316,
-    /// <summary>Macro call has more than the renderer's 12 arguments.</summary>
+    /// <summary>A macro call has more than 12 arguments.</summary>
     TooManyArguments = 317,
     /// <summary>An Agentflow configuration value cannot be honored; its default is used (Mermaid 13's <c>AGENTFLOW_CONFIG_INVALID</c>).</summary>
     AgentflowConfigInvalid = 318,
@@ -259,7 +259,7 @@ public enum DiagnosticCode : ushort {
     MathNotRendered = 320,
     /// <summary>Icon syntax is shown as literal text (Mermaid 13's <c>ICON_NOT_RENDERED</c>).</summary>
     IconNotRendered = 321,
-    /// <summary>Source style tables or assigned classes exceed the host's rendering budget.</summary>
+    /// <summary>The source sets more styles, or gives more classes, than <see cref="Layout.PixelLayoutOptions.MaxStyleEntries"/> allows.</summary>
     StyleLimitExceeded = 322,
     /// <summary>Final group membership contains a cycle that cannot be laid out.</summary>
     CyclicContainment = 323,

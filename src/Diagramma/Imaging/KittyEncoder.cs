@@ -38,7 +38,7 @@ public readonly record struct KittyOptions {
     public int ZIndex { get; init; }
     /// <summary>Pixel format (<c>f=</c>).</summary>
     public KittyFormat Format { get; init; }
-    /// <summary>Deflate the pixels (<c>o=z</c>). Allocates the compressor's state per image.</summary>
+    /// <summary>Whether to compress the pixels (<c>o=z</c>).</summary>
     public bool Compress { get; init; }
     /// <summary>Let the terminal answer with OK or error replies; by default <c>q=2</c> silences them.</summary>
     public bool Responses { get; init; }

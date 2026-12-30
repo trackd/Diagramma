@@ -1,9 +1,7 @@
 namespace Diagramma.Mermaid.Syntax;
 
 /// <summary>
-/// Formats a diagnostic as Mermaid 13 shows it in an error message: a header with the 1-based line and column, the source
-/// line, and a caret under the span, then each related location the same way (Mermaid's <c>formatDiagnostic</c>,
-/// core/src/parser-kit/format.ts). Lines are joined with <c>\n</c> and there is no trailing line break.
+/// Writes an error or warning with the line of the source that it is about, as Mermaid 13 shows it. Lines end in <c>\n</c>, except the last.
 /// </summary>
 /// <remarks>
 /// <code>
@@ -14,9 +12,8 @@ namespace Diagramma.Mermaid.Syntax;
 /// 5 | end
 ///   | ^
 /// </code>
-/// Positions count UTF-16 code units; <c>\r\n</c>, <c>\n</c> and a lone <c>\r</c> each end a line. Only the line the span
-/// starts on is shown, every tab in it as one space, and the caret run stops at the line's end; it is at least one caret
-/// wide. A zero-width span at the end of a text that ends in a line break moves to the end of the last line with text.
+/// Lines and columns count from 1, and columns count characters as <see cref="string.Length"/> does. Only the line that the mistake starts
+/// on is shown, with each tab as one space and at least one caret. A mistake at the end of the text is shown on the last line with text.
 /// </remarks>
 public static class DiagnosticFormatter {
     /// <summary>Writes the code frame of <paramref name="diagnostic"/>, whose spans point into <paramref name="source"/>.</summary>

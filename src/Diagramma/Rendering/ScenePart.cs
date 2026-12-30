@@ -17,7 +17,7 @@ public enum ScenePartKind : byte {
 }
 
 /// <summary>
-/// A declarative link retained as written for a host. SVG export checks its URL without changing this value.
+/// A link on a part of a diagram, as the source has it. An SVG checks the URL before it writes it.
 /// </summary>
 /// <remarks>
 /// <see cref="Url"/> comes from the diagram text unchecked and can be <c>javascript:…</c>. A host that puts it in HTML, an OSC 8
@@ -31,17 +31,18 @@ public sealed record SceneLink {
     public string Url { get; }
     /// <summary>The requested window name, or null when omitted.</summary>
     public string? Target { get; }
-    /// <summary>The originating interaction statement or link-bearing metadata value's range in the Mermaid source.</summary>
+    /// <summary>Where the link stands in the Mermaid source.</summary>
     public SourceSpan? SourceSpan { get; internal init; }
 
-    /// <summary>
-    /// The URL as the SVG export writes it, or false when that drops it: Mermaid 13's link checks (core svg/url.ts) allow http,
-    /// https, mailto and relative URLs only, after HTML entities, percent escapes and Mermaid's <c>#…;</c> codes are decoded and
-    /// controls and invisible characters removed; they refuse <c>//host</c>, <c>\\host</c>, <c>&lt;</c> and <c>&gt;</c>. Unicode format
-    /// characters (BiDi overrides and the like) are percent-encoded, which a browser reads as the same URL.
-    /// </summary>
-    /// <param name="relativeOnly">Allow relative URLs only, as <see cref="Imaging.SvgOptions.RelativeLinksOnly"/> (Mermaid's <c>stricter</c>).</param>
+    /// <summary>The URL as an SVG writes it, or false when an SVG leaves it out because it isn't safe.</summary>
+    /// <remarks>
+    /// As in Mermaid 13, only http, https, mailto and relative URLs are safe. They are checked after HTML entities, percent escapes and Mermaid's
+    /// <c>#…;</c> codes are read and invisible characters are removed. <c>//host</c>, <c>\\host</c>, <c>&lt;</c> and <c>&gt;</c> are refused. Characters
+    /// that change the direction of text are percent-encoded, which is the same URL for a browser.
+    /// </remarks>
+    /// <param name="relativeOnly">Whether to allow relative URLs only, as <see cref="Imaging.SvgOptions.RelativeLinksOnly"/> does.</param>
     /// <param name="url">The URL to use, or null.</param>
+    /// <returns>Whether there is a URL to use.</returns>
     public bool TryGetSafeUrl(bool relativeOnly, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? url) {
         url = Imaging.SvgLinks.Check(Url, relativeOnly);
         return url is not null;
@@ -62,7 +63,7 @@ public sealed class SceneCallback {
     public string Name { get; }
     /// <summary>The raw nonempty argument text, or null when omitted or empty.</summary>
     public string? Arguments { get; }
-    /// <summary>The originating interaction statement's range in the Mermaid source.</summary>
+    /// <summary>Where the callback stands in the Mermaid source.</summary>
     public SourceSpan? SourceSpan { get; internal init; }
 }
 
@@ -146,8 +147,7 @@ public sealed record ScenePart {
     /// <summary>What is written on it.</summary>
     public string Text { get; internal init; }
     /// <summary>
-    /// The originating syntax node's UTF-16 range in the Mermaid source, or null for generated parts and parts whose
-    /// lowering does not yet provide a mapping. The range is relative to the source used to arrange this scene.
+    /// Where the part stands in the Mermaid source that the scene was arranged from; null for a part that the source does not write itself.
     /// </summary>
     public SourceSpan? SourceSpan { get; internal init; }
     /// <summary>An edge's start, a note's subject or a detail field's owning part, as an index of <see cref="PixelScene.Parts"/>; or -1.</summary>
@@ -156,7 +156,7 @@ public sealed record ScenePart {
     public int To { get; internal init; } = -1;
     /// <summary>Whether an edge points from <see cref="From"/> to <see cref="To"/>, rather than only joining them.</summary>
     public bool Directed { get; internal init; }
-    /// <summary>The effective link, when the lowering provides one; the host decides how to handle it.</summary>
+    /// <summary>The link on the part, if it has one. What a click does is up to you.</summary>
     public SceneLink? Link { get; internal init; }
     /// <summary>Callback declarations for this visible part, in source order. The host decides whether to dispatch them.</summary>
     public IReadOnlyList<SceneCallback> Callbacks { get; internal init; } = Array.Empty<SceneCallback>();
@@ -602,7 +602,7 @@ public sealed partial class PixelScene {
     }
 
     /// <summary>
-    /// What of the diagram can be pointed at. Empty for a cell scene, and for charts, whose points <see cref="Chart"/> finds.
+    /// What of the diagram can be pointed at. Empty for a cell scene, and for charts, whose points <see cref="Charts.ChartView.HitTest"/> finds.
     /// <see cref="DescribeAt"/> and <see cref="MarkAt"/> are for both.
     /// </summary>
     public IReadOnlyList<ScenePart> Parts => _parts;

@@ -1,11 +1,13 @@
 namespace Diagramma.Layout;
 
-/// <summary>Resolves Flowchart and Swimlane image metadata, and label images under <see cref="PixelLayoutOptions.ImageLabels"/>, using host-owned RGBA pixels.</summary>
+/// <summary>
+/// Gives the pixels of the images that flowcharts and swimlanes name, and of those in labels under <see cref="PixelLayoutOptions.ImageLabels"/>.
+/// </summary>
 public interface IDiagramImageResolver {
-    /// <summary>Tries to resolve an image without copying its source reference or pixel buffer.</summary>
-    /// <param name="reference">The decoded, trimmed image reference. The library does not fetch it.</param>
-    /// <param name="span">The value's UTF-16 range in the original source, retaining authored escapes; empty for a label image, whose reference is its checked URL.</param>
-    /// <param name="image">Immutable pixels that remain usable for the lifetime of every scene using them.</param>
-    /// <returns>True when available; false or a default image keeps the readable missing-image fallback.</returns>
+    /// <summary>Finds one image.</summary>
+    /// <param name="reference">The URL or name of the image as the source has it, without blanks around it. The library does not fetch it.</param>
+    /// <param name="span">Where it stands in the source; empty for an image in a label.</param>
+    /// <param name="image">The pixels. Don't change them while a scene uses them.</param>
+    /// <returns>True when there is an image; false to draw what stands for a missing one.</returns>
     bool TryResolve(ReadOnlySpan<char> reference, SourceSpan span, out GeometryImage image);
 }

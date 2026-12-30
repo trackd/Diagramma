@@ -12,7 +12,9 @@ public enum ITerm2Unit : byte {
     Percent,
 }
 
-/// <summary>An iTerm2 inline-image width or height. The default is <c>auto</c>.</summary>
+/// <summary>The width or height of an iTerm2 inline image. The default is <c>auto</c>.</summary>
+/// <param name="Value">The number; not used for <c>auto</c>.</param>
+/// <param name="Unit">What the number counts.</param>
 public readonly record struct ITerm2Size(int Value, ITerm2Unit Unit) {
     /// <summary>The image's own size.</summary>
     public static ITerm2Size Auto => default;

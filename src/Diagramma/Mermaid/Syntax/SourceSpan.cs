@@ -1,6 +1,8 @@
 namespace Diagramma.Mermaid.Syntax;
 
-/// <summary>A UTF-16 range into the source a document was parsed from. Syntax trees store spans, never substrings.</summary>
+/// <summary>A place in a Mermaid source: where it starts and how long it is, counted in characters as <see cref="string.Length"/> does.</summary>
+/// <param name="Start">The offset of the first character, from 0.</param>
+/// <param name="Length">The number of characters.</param>
 public readonly record struct SourceSpan(int Start, int Length) {
     /// <summary>The empty span at offset 0.</summary>
     public static SourceSpan Empty => default;

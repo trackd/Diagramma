@@ -41,7 +41,7 @@ public sealed partial class MermaidDocument : IDisposable {
 
     internal MermaidDocument() => Reset(ReadOnlySpan<char>.Empty);
 
-    /// <summary>The source as a string, materialized on first access; syntax and layout processing use the retained source view.</summary>
+    /// <summary>The Mermaid text that was read.</summary>
     public string Source => Alive()._sourceText ??= _source.ToString();
 
     /// <summary>The source view used by parsers and source-span lookups: the source, with any <c>;</c> that Mermaid drops from a style line written as a space, and the directives inside the header word cut from it (blanks stand before the word). The view of a flowchart, a wardley map, a railroad diagram or a cynefin has every directive and comment line cut.</summary>
@@ -607,7 +607,7 @@ public sealed partial class MermaidDocument : IDisposable {
     [DoesNotReturn]
     private static void ThrowStale() => throw new ObjectDisposedException(nameof(MermaidDocument), "The syntax handle belongs to a document that was disposed or reparsed.");
 
-    /// <summary>Returns the pooled storage. The document and its handles stop working, until its context parses again.</summary>
+    /// <summary>Gives the memory back. The document and what was taken from it stop working, until its context parses again.</summary>
     public void Dispose() {
         _disposed = true;
         _version++;

@@ -54,7 +54,8 @@ public sealed class DiagramHttpResult : IResult, IEndpointMetadataProvider {
         _layout = layout.Security is null ? layout with { Security = isBuilt ? s_built : s_text } : layout;
     }
 
-    /// <inheritdoc/>
+    /// <summary>Writes the response. ASP.NET Core calls it.</summary>
+    /// <param name="httpContext">The request to answer.</param>
     public async Task ExecuteAsync(HttpContext httpContext) {
         ArgumentNullException.ThrowIfNull(httpContext);
         HttpRequest request = httpContext.Request;
