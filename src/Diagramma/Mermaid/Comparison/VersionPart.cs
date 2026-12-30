@@ -9,10 +9,12 @@ internal struct VersionPart {
     public SyntaxKind Syntax;
     /// <summary>The statement, or the first mention of what has none.</summary>
     public SourceSpan Span;
+    /// <summary>All of its statement, as the parts of a drawing have it; <see cref="Span"/> can be more or less for the eye.</summary>
+    public SourceSpan Statement;
     public SourceSpan Id;
     /// <summary>The text shown, without quotes; empty when that is the id.</summary>
     public SourceSpan Label;
-    /// <summary>The names of a link's ends.</summary>
+    /// <summary>The names of a link's ends; of a note, what it is about; of a service, the group after its <c>in</c> as <see cref="To"/>.</summary>
     public SourceSpan From, To;
     /// <summary>The syntax row it was read from.</summary>
     public int Row;
@@ -20,6 +22,10 @@ internal struct VersionPart {
     public int Group;
     /// <summary>The parts a link joins, or -1 when only a name is known.</summary>
     public int FromPart, ToPart;
+    /// <summary>The arrow of a flowchart's link.</summary>
+    public SourceSpan Operator;
+    /// <summary>The shape of a flowchart's box, or the kind of a state or a use case.</summary>
+    public byte Form;
     public ulong IdHash, LabelHash, FromHash, ToHash;
     /// <summary>All else that it says: its shape, members, values, arrow.</summary>
     public ulong Content;
@@ -29,4 +35,12 @@ internal struct VersionPart {
     public bool Declared;
     /// <summary>Whether its place among its neighbours is a part of the diagram.</summary>
     public bool Ordered;
+}
+
+/// <summary>One of the two versions: its source and what is in it.</summary>
+/// <param name="Source">The source.</param>
+/// <param name="Parts">The parts, in the order of the tree.</param>
+/// <param name="Members">The members of classes and the fields of entities, each with its part, in their order.</param>
+internal sealed record DiagramVersion(string Source, VersionPart[] Parts, (int Part, SourceSpan Text, SyntaxKind Syntax)[] Members) {
+    public ReadOnlySpan<char> Text(SourceSpan span) => span.Of(Source);
 }

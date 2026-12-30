@@ -22,16 +22,17 @@ internal sealed class VersionMatcher {
     /// <summary>For each part of the newer version, whether it was moved.</summary>
     public bool[] Moved { get; }
 
-    private VersionMatcher(VersionPart[] old, string oldSource, VersionPart[] @new, string newSource) {
-        (_old, _new, _oldSource, _newSource) = (old, @new, oldSource, newSource);
+    private VersionMatcher(DiagramVersion older, DiagramVersion newer) {
+        (VersionPart[] old, VersionPart[] @new) = (older.Parts, newer.Parts);
+        (_old, _new, _oldSource, _newSource) = (old, @new, older.Source, newer.Source);
         (_oldKeys, _newKeys, _next, _run) = (new ulong[old.Length], new ulong[@new.Length], new int[old.Length], new int[@new.Length]);
         (ToNew, ToOld, Moved) = (new int[old.Length], new int[@new.Length], new bool[@new.Length]);
         ToNew.AsSpan().Fill(-1);
         ToOld.AsSpan().Fill(-1);
     }
 
-    public static VersionMatcher Match(VersionPart[] old, string oldSource, VersionPart[] @new, string newSource) {
-        var matcher = new VersionMatcher(old, oldSource, @new, newSource);
+    public static VersionMatcher Match(DiagramVersion old, DiagramVersion @new) {
+        var matcher = new VersionMatcher(old, @new);
         matcher.MatchBoxes();
         matcher.MatchLinks();
         matcher.FindMoved();

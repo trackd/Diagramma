@@ -392,7 +392,7 @@ public static class MermaidDiagram {
     /// <summary>Compares two versions of a diagram: which elements, groups and links were added, removed, changed or moved.</summary>
     /// <param name="before">The Mermaid source of the older version.</param>
     /// <param name="after">The Mermaid source of the newer version, of the same type.</param>
-    /// <param name="security">What both sources may be, when they are not trusted.</param>
+    /// <param name="security">What both sources may be, when they are not trusted. It holds for the drawings of the comparison too, unless their options name another.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">One of the sources has an error or breaks a limit; the message has the line it is about.</exception>
     /// <exception cref="ArgumentException">The sources are of two types.</exception>

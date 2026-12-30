@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diagramma.Mermaid.Diagrams.Agentflow;
@@ -54,6 +55,7 @@ internal sealed class VersionReader {
     /// <summary>The first element of each id, then of each group; and the one mention that stands for a use case or a ZenUML participant.</summary>
     private readonly Dictionary<ulong, int> _elements = [];
     private readonly Dictionary<ulong, int> _groups = [];
+    private readonly List<(int Row, SourceSpan Text, SyntaxKind Syntax)> _members = [];
     private readonly List<SourceSpan> _holes = [];
     /// <summary>The number of the region of a state that is being read, and the branch that commits go to.</summary>
     private int _region, _branch = -1;
@@ -67,11 +69,13 @@ internal sealed class VersionReader {
     }
 
     /// <exception cref="InsufficientExecutionStackException">The source nests too deeply.</exception>
-    public static VersionPart[] Read(MermaidDocument document) {
+    public static DiagramVersion Read(MermaidDocument document, string source) {
         var reader = new VersionReader(document);
         try {
             reader.Walk(document.Root, -1);
-            return reader.Finish();
+            VersionPart[] parts = reader.Finish();
+            reader._members.RemoveAll(member => reader._partOfRow[member.Row] < 0);
+            return new(source, parts, [.. reader._members.Select(member => (reader._partOfRow[member.Row], member.Text, member.Syntax))]);
         }
         finally {
             ArrayPool<ulong>.Shared.Return(reader._folds);
@@ -130,8 +134,6 @@ internal sealed class VersionReader {
                 part.Content = TextHash.Add(part.Content, more);
                 part.Telling = true;
             }
-            if (part.Kind != DiagramPartKind.Link)
-                continue;
             part.FromPart = part.FromPart < -1 ? Resolve(part.FromPart) : Find(part.FromHash);
             part.ToPart = part.ToPart < -1 ? Resolve(part.ToPart) : Find(part.ToHash);
         }
@@ -154,8 +156,8 @@ internal sealed class VersionReader {
                     // Its text can also be a number in its metadata.
                     content = TextHash.Add(content, TextHash.Of(node.As<AgentflowNode>().GetLabelText()));
                 }
-                return Add(node, box.IsSubgraph ? DiagramPartKind.Group : DiagramPartKind.Element, inside, box.IdSpan, box.HasLabel ? box.LabelSpan : default,
-                    content);
+                return Formed(Add(node, box.IsSubgraph ? DiagramPartKind.Group : DiagramPartKind.Element, inside, box.IdSpan, box.HasLabel ? box.LabelSpan : default,
+                    content), (byte)box.Shape);
             }
             case SyntaxKind.FlowchartNodeProperty when node.As<FlowchartNodeProperty>() is var property && property.Node.Parent.Kind != SyntaxKind.FlowchartEdge:
                 if (_document.Text(property.KeySpan) is not ("label" or "shape"))
@@ -163,11 +165,12 @@ internal sealed class VersionReader {
                 return -1;
             case SyntaxKind.FlowchartEdge: {
                 var edge = node.As<FlowchartEdge>();
-                int part = Join(node, inside, Row(edge.From.Node.Index), Row(edge.To.Node.Index), edge.HasLabel ? edge.LabelSpan : default,
+                int part = Join(node, inside, (Row(edge.From.Node.Index), edge.FromSpan), (Row(edge.To.Node.Index), edge.ToSpan), edge.HasLabel ? edge.LabelSpan : default,
                     1 + (ulong)edge.Line + ((ulong)edge.FromEnd << 8) + ((ulong)edge.ToEnd << 16));
                 // Its node starts behind the first name.
                 if (!edge.FromSpan.IsEmpty && edge.FromSpan.Start < edge.ToSpan.Start)
                     CollectionsMarshal.AsSpan(_parts)[part].Span = SourceSpan.FromBounds(edge.FromSpan.Start, edge.ToSpan.End);
+                CollectionsMarshal.AsSpan(_parts)[part].Operator = edge.OperatorSpan;
                 return part;
             }
             case SyntaxKind.EmbeddedDiagram:
@@ -184,12 +187,12 @@ internal sealed class VersionReader {
             }
             case SyntaxKind.SequenceMessage: {
                 var message = node.As<SequenceMessage>();
-                return Join(node, inside, Row(message.From.Node.Index), Row(message.To.Node.Index), message.TextSpan,
+                return Join(node, inside, (Row(message.From.Node.Index), message.FromSpan), (Row(message.To.Node.Index), message.ToSpan), message.TextSpan,
                     TextHash.AddText(1 + (ulong)message.Activation, message.Operator), ordered: true);
             }
             case SyntaxKind.SequenceNote: {
                 var note = node.As<SequenceNote>();
-                return Add(node, DiagramPartKind.Element, inside, default, note.TextSpan, TextHash.Add(Hash(note.FirstSpan, note.SecondSpan), (ulong)note.Placement), ordered: true);
+                return About(Add(node, DiagramPartKind.Element, inside, default, note.TextSpan, TextHash.Add(Hash(note.FirstSpan, note.SecondSpan), (ulong)note.Placement), ordered: true), note.FirstSpan, note.SecondSpan);
             }
             case SyntaxKind.SequenceBlock:
                 return Add(node, DiagramPartKind.Group, inside, default, node.As<SequenceBlock>().LabelSpan, 1 + (ulong)node.As<SequenceBlock>().Kind, ordered: true);
@@ -215,25 +218,27 @@ internal sealed class VersionReader {
                     Fold(declared.Owner.Node.Index, Hash(declared.GenericsSpan, default));
                 return -1;
             case SyntaxKind.ClassAnnotation:
+                _members.Add((node.As<ClassAnnotation>().Owner.Node.Index, node.As<ClassAnnotation>().NameSpan, node.Kind));
                 Fold(node.As<ClassAnnotation>().Owner.Node.Index, Hash(node.As<ClassAnnotation>().NameSpan, default));
                 return -1;
             case SyntaxKind.ClassMember:
+                _members.Add((node.As<ClassMember>().Owner.Node.Index, node.As<ClassMember>().TextSpan, node.Kind));
                 Fold(node.As<ClassMember>().Owner.Node.Index, Hash(node.As<ClassMember>().TextSpan, default));
                 return -1;
             case SyntaxKind.ClassRelation: {
                 var relation = node.As<ClassRelation>();
-                return Join(node, inside, Row(relation.From.Node.Index), Row(relation.To.Node.Index), relation.LabelSpan,
+                return Join(node, inside, (Row(relation.From.Node.Index), relation.FromSpan), (Row(relation.To.Node.Index), relation.ToSpan), relation.LabelSpan,
                     TextHash.AddText(Hash(relation.HasFromCardinality ? relation.FromCardinalitySpan : default, relation.HasToCardinality ? relation.ToCardinalitySpan : default), relation.Operator));
             }
             case SyntaxKind.ClassNote:
-                return Add(node, DiagramPartKind.Element, inside, default, node.As<ClassNote>().TextSpan, Hash(node.As<ClassNote>().TargetSpan, default));
+                return About(Add(node, DiagramPartKind.Element, inside, default, node.As<ClassNote>().TextSpan, Hash(node.As<ClassNote>().TargetSpan, default)), node.As<ClassNote>().TargetSpan, default);
 
             case SyntaxKind.StateNode: {
                 var state = node.As<StateNode>();
                 int part = Add(node, DiagramPartKind.Element, inside, state.IsMarker ? default : state.IdSpan, state.HasLabel && !state.IsMarker ? state.LabelSpan : default, 1 + (ulong)state.Kind);
                 if (state.IsMarker)
                     CollectionsMarshal.AsSpan(_parts)[part].IdHash = TextHash.Add(TextHash.Add((ulong)state.Kind, inside < 0 ? 1 : _parts[inside].IdHash), (ulong)Math.Max(_region, 1));
-                return part;
+                return Formed(part, (byte)state.Kind);
             }
             case SyntaxKind.StateComposite: {
                 StateNode state = node.As<StateComposite>().State;
@@ -244,11 +249,11 @@ internal sealed class VersionReader {
                 return -1;
             case SyntaxKind.StateTransition: {
                 var transition = node.As<StateTransition>();
-                return Join(node, inside, Row(transition.From.Node.Index), Row(transition.To.Node.Index), transition.LabelSpan, 1);
+                return Join(node, inside, (Row(transition.From.Node.Index), transition.FromSpan), (Row(transition.To.Node.Index), transition.ToSpan), transition.LabelSpan, 1);
             }
             case SyntaxKind.StateNote: {
                 var note = node.As<StateNote>();
-                return Add(node, DiagramPartKind.Element, inside, note.IdSpan, note.TextSpan, TextHash.Add(Hash(note.TargetSpan, default), note.IsLeft ? 1ul : 0));
+                return About(Add(node, DiagramPartKind.Element, inside, note.IdSpan, note.TextSpan, TextHash.Add(Hash(note.TargetSpan, default), note.IsLeft ? 1ul : 0)), note.TargetSpan, default);
             }
 
             case SyntaxKind.EntitySubgraph: {
@@ -261,19 +266,20 @@ internal sealed class VersionReader {
                 _labels.Add((declared.Entity.Node.Index, declared.AliasSpan));
                 return -1;
             case SyntaxKind.EntityField:
+                _members.Add((node.As<EntityField>().Owner.Node.Index, node.Span, node.Kind));
                 Fold(node.As<EntityField>().Owner.Node.Index, Hash(node.Span, default));
                 return -1;
             case SyntaxKind.EntityRelationship: {
                 var relation = node.As<EntityRelationship>();
-                return Join(node, inside, Row(relation.FromTarget.Index), Row(relation.ToTarget.Index), relation.LabelSpan, TextHash.AddText(1, relation.Operator));
+                return Join(node, inside, (Row(relation.FromTarget.Index), relation.FromSpan), (Row(relation.ToTarget.Index), relation.ToSpan), relation.LabelSpan, TextHash.AddText(1, relation.Operator));
             }
 
             case SyntaxKind.ArchitectureGroup:
-                return Add(node, DiagramPartKind.Group, inside, node.As<ArchitectureGroup>().IdSpan, node.As<ArchitectureGroup>().TitleSpan, Hash(node.As<ArchitectureGroup>().IconSpan, default));
+                return About(Add(node, DiagramPartKind.Group, inside, node.As<ArchitectureGroup>().IdSpan, node.As<ArchitectureGroup>().TitleSpan, Hash(node.As<ArchitectureGroup>().IconSpan, default)), default, node.As<ArchitectureGroup>().ParentSpan);
             case SyntaxKind.ArchitectureService:
-                return Add(node, DiagramPartKind.Element, inside, node.As<ArchitectureService>().IdSpan, node.As<ArchitectureService>().TitleSpan, Hash(node.As<ArchitectureService>().IconSpan, default));
+                return About(Add(node, DiagramPartKind.Element, inside, node.As<ArchitectureService>().IdSpan, node.As<ArchitectureService>().TitleSpan, Hash(node.As<ArchitectureService>().IconSpan, default)), default, node.As<ArchitectureService>().ParentSpan);
             case SyntaxKind.ArchitectureJunction:
-                return Add(node, DiagramPartKind.Element, inside, node.As<ArchitectureJunction>().IdSpan, default, 1);
+                return About(Add(node, DiagramPartKind.Element, inside, node.As<ArchitectureJunction>().IdSpan, default, 1), default, node.As<ArchitectureJunction>().ParentSpan);
             case SyntaxKind.ArchitectureEdge: {
                 var edge = node.As<ArchitectureEdge>();
                 return Join(node, inside, edge.FromSpan, edge.ToSpan, edge.TitleSpan);
@@ -281,7 +287,7 @@ internal sealed class VersionReader {
 
             case SyntaxKind.BlockNode: {
                 var block = node.As<BlockNode>();
-                return Add(node, DiagramPartKind.Element, inside, block.IdSpan, block.FirstMention.HasLabel ? block.FirstMention.LabelSpan : default, ordered: true);
+                return Add(node, DiagramPartKind.Element, inside, block.IdSpan, !block.FirstMention.ArrowLabelSpan.IsEmpty ? block.FirstMention.ArrowLabelSpan : block.FirstMention.HasLabel ? block.FirstMention.LabelSpan : default, ordered: true);
             }
             case SyntaxKind.BlockComposite:
                 return Add(node, DiagramPartKind.Group, inside, node.As<BlockComposite>().IdSpan, node.As<BlockComposite>().LabelSpan, 1 + (ulong)node.As<BlockComposite>().Columns, ordered: true);
@@ -413,7 +419,7 @@ internal sealed class VersionReader {
                 return Add(node, DiagramPartKind.Element, inside, node.As<SankeyNode>().NameSpan, default, 1);
             case SyntaxKind.SankeyLink: {
                 var link = node.As<SankeyLink>();
-                return Join(node, inside, Row(link.From.Node.Index), Row(link.To.Node.Index), link.ValueSpan, 1);
+                return Join(node, inside, (Row(link.From.Node.Index), link.FromSpan), (Row(link.To.Node.Index), link.ToSpan), link.ValueSpan, 1);
             }
 
             case SyntaxKind.TimelineSection:
@@ -429,8 +435,8 @@ internal sealed class VersionReader {
 
             case SyntaxKind.UsecaseElement: {
                 var element = node.As<UsecaseElement>();
-                return Mention(node, inside, element.IdSpan, element.HasLabel ? element.LabelSpan : default,
-                    TextHash.Add(1 + (ulong)element.Kind, element.HasStereotype ? TextHash.Of(element.Stereotype) : 0), declared: node.Parent.Kind != SyntaxKind.UsecaseRelation);
+                return Formed(Mention(node, inside, element.IdSpan, element.HasLabel ? element.LabelSpan : default,
+                    TextHash.Add(1 + (ulong)element.Kind, element.HasStereotype ? TextHash.Of(element.Stereotype) : 0), declared: node.Parent.Kind != SyntaxKind.UsecaseRelation), (byte)element.Kind);
             }
             case SyntaxKind.UsecaseBoundary when node.As<UsecaseBoundary>() is var boundary:
                 return Add(node, DiagramPartKind.Group, inside, boundary.IdSpan, boundary.HasTitle ? boundary.TitleSpan : default, 1);
@@ -440,7 +446,7 @@ internal sealed class VersionReader {
                 return Join(node, inside, from, to, relation.LabelSpan, 1 + (ulong)relation.Kind + ((ulong)relation.FromEnd << 8) + ((ulong)relation.ToEnd << 16));
             }
             case SyntaxKind.UsecaseNote:
-                return Add(node, DiagramPartKind.Element, inside, default, node.As<UsecaseNote>().TextSpan, Hash(node.As<UsecaseNote>().TargetSpan, default));
+                return About(Add(node, DiagramPartKind.Element, inside, default, node.As<UsecaseNote>().TextSpan, Hash(node.As<UsecaseNote>().TargetSpan, default)), node.As<UsecaseNote>().TargetSpan, default);
             case SyntaxKind.UsecaseJson:
                 return Add(node, DiagramPartKind.Element, inside, node.As<UsecaseJson>().IdSpan, default);
 
@@ -548,10 +554,10 @@ internal sealed class VersionReader {
         return known;
     }
 
-    private int Join(SyntaxNode node, int inside, int from, int to, SourceSpan label, ulong content, bool ordered = false) {
+    private int Join(SyntaxNode node, int inside, (int Part, SourceSpan Name) from, (int Part, SourceSpan Name) to, SourceSpan label, ulong content, bool ordered = false) {
         int at = Add(node, DiagramPartKind.Link, inside, default, label, content, ordered);
         ref VersionPart part = ref CollectionsMarshal.AsSpan(_parts)[at];
-        (part.FromPart, part.ToPart) = (from, to);
+        (part.FromPart, part.ToPart, part.From, part.To) = (from.Part, to.Part, Bare(from.Name), Bare(to.Name));
         return at;
     }
 
@@ -559,6 +565,21 @@ internal sealed class VersionReader {
         int at = Add(node, DiagramPartKind.Link, inside, default, label, content, ordered);
         ref VersionPart part = ref CollectionsMarshal.AsSpan(_parts)[at];
         (part.From, part.To) = (Bare(from), Bare(to));
+        (part.FromHash, part.ToHash) = (TextHash.Of(_document.Text(part.From)), TextHash.Of(_document.Text(part.To)));
+        return at;
+    }
+
+    private int Formed(int at, byte form) {
+        // A name in a relation says nothing of the form that its declaration gave.
+        if (form != 0)
+            CollectionsMarshal.AsSpan(_parts)[at].Form = form;
+        return at;
+    }
+
+    /// <summary>Keeps the names that the statement of a part says beside its own.</summary>
+    private int About(int at, SourceSpan first, SourceSpan second) {
+        ref VersionPart part = ref CollectionsMarshal.AsSpan(_parts)[at];
+        (part.From, part.To) = (Bare(first), Bare(second));
         (part.FromHash, part.ToHash) = (TextHash.Of(_document.Text(part.From)), TextHash.Of(_document.Text(part.To)));
         return at;
     }
@@ -573,7 +594,7 @@ internal sealed class VersionReader {
     private int Add(SyntaxNode node, DiagramPartKind kind, int inside, SourceSpan id, SourceSpan label, ulong content = 0, bool ordered = false) {
         int at = _parts.Count;
         var part = new VersionPart {
-            Kind = kind, Syntax = node.Kind, Span = node.Span, Row = node.Index, Group = inside, Id = Bare(id), FromPart = -1, ToPart = -1, Content = content, Ordered = ordered,
+            Kind = kind, Syntax = node.Kind, Span = node.Span, Statement = node.Span, Row = node.Index, Group = inside, Id = Bare(id), FromPart = -1, ToPart = -1, Content = content, Ordered = ordered,
         };
         part.IdHash = TextHash.Of(_document.Text(part.Id));
         SetLabel(ref part, label);

@@ -303,7 +303,7 @@ public sealed class FlowchartBuilder : MermaidBuilder {
     };
 
     /// <summary>The name of a shape that has no brackets of its own; null for one that has.</summary>
-    private static string? ShapeName(FlowchartNodeShape shape) => shape switch {
+    internal static string? ShapeName(FlowchartNodeShape shape) => shape switch {
         <= FlowchartNodeShape.Asymmetric or FlowchartNodeShape.Ellipse => null,
         FlowchartNodeShape.Text => "text",
         FlowchartNodeShape.Start => "f-circ",

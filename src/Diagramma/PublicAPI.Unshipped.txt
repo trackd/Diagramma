@@ -79,6 +79,11 @@ static Diagramma.Mermaid.DiagramChange.operator !=(Diagramma.Mermaid.DiagramChan
 static Diagramma.Mermaid.DiagramChange.operator ==(Diagramma.Mermaid.DiagramChange left, Diagramma.Mermaid.DiagramChange right) -> bool
 static Diagramma.Mermaid.MermaidDiagram.Compare(string! before, string! after, Diagramma.Layout.SecurityProfile? security = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Mermaid.DiagramComparison!
 ~override Diagramma.Mermaid.DiagramChange.Equals(object obj) -> bool
+Diagramma.Mermaid.DiagramComparison.Arrange(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Diagramma.Rendering.PixelScene!
+Diagramma.Mermaid.DiagramComparison.ToPng(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> byte[]!
+Diagramma.Mermaid.DiagramComparison.ToSvg(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Mermaid.DiagramComparison.ToTerminal(Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Imaging.ImageProtocol protocol = Diagramma.Imaging.ImageProtocol.Sixel, Diagramma.Layout.PixelLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+Diagramma.Mermaid.DiagramComparison.ToText(int? width = null, Diagramma.Rendering.CellCharset? charset = null, Diagramma.Layout.TextLayoutOptions? layout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
 Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
 Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Chaotic = 3 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
 Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind.Clear = 2 -> Diagramma.Mermaid.Diagrams.Cynefin.CynefinDomainKind
