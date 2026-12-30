@@ -96,10 +96,10 @@ layout. A narrow host that shrinks text is the host's decision.
   - [x] `Diagramma.Markdig`: `src/Diagramma.Markdig` ([guide](../guide/markdown.md)).
   - [x] `Diagramma.EntityFrameworkCore`, an ER diagram from an EF Core model: `src/Diagramma.EntityFrameworkCore` ([guide](../guide/entity-framework.md)).
   - [x] `Diagramma.Blazor`, the component `<Diagram>`: `src/Diagramma.Blazor` ([guide](../guide/blazor.md)).
-  - [ ] An ASP.NET helper, `Diagramma.AspNetCore`, as a package of its own (`lane/packages`).
+  - [x] `Diagramma.AspNetCore`, a diagram as the answer to a request: `src/Diagramma.AspNetCore` ([guide](../guide/aspnet-core.md)).
   - [ ] By the owner, before the first `publish`: nuget.org's trusted publishing policy covers every package that `nuget.yml` packs, which are
-        `Diagramma`, `Diagramma.Editor`, `Diagramma.Markdig`, `Diagramma.EntityFrameworkCore`, `Diagramma.Blazor`
-        and `Diagramma.Cli`.
+        `Diagramma`, `Diagramma.Editor`, `Diagramma.Markdig`, `Diagramma.EntityFrameworkCore`, `Diagramma.Blazor`,
+        `Diagramma.AspNetCore` and `Diagramma.Cli`.
 - [ ] The PowerShell module, in 0.1 (owner, 2026-12-29: "add a binary PowerShell module under src/ as well with full functionality of the library"):
       `src/Diagramma.PowerShell` ([guide](../guide/powershell.md)).
   - [x] Nine commands, on the library's public API alone, with help and Pester tests against the built module.

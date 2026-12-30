@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <!-- As in Diagramma.Tests: xUnit's analyzer style conflicts with library rules. An action of a controller is never static. -->
+    <NoWarn>$(NoWarn);CA1515;CA1707;CA1716;CA1822;CA1861;CA2007</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
+    <ProjectReference Include="../../src/Diagramma.AspNetCore/Diagramma.AspNetCore.csproj" />
+    <!-- The page's examples stand with those of the other pages, where the test of all pages finds them. -->
+    <Compile Include="../Diagramma.Tests/Guide/GuideExamples.AspNetCore.cs" LinkBase="Guide" />
+    <Compile Include="../Diagramma.Tests/Guide/GuidePageTests.cs" LinkBase="Guide" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

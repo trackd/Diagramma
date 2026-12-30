@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Results.Extensions.Diagram for ASP.NET Core: docs/guide/aspnet-core.md. It sees the public API of the library alone, and needs no package beside
+       the framework. -->
+  <PropertyGroup>
+    <RootNamespace>Diagramma.AspNetCore</RootNamespace>
+    <PackageId>Diagramma.AspNetCore</PackageId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <Description>Answers a request with a Mermaid diagram as SVG or PNG, from minimal APIs and controllers of ASP.NET Core, with limits for text from outside, an ETag and safe headers.</Description>
+    <PackageTags>mermaid;diagram;aspnetcore;minimal-api;svg;png</PackageTags>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\icon.png" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <ProjectReference Include="../Diagramma/Diagramma.csproj" />
+  </ItemGroup>
+  <!-- As in src/Diagramma: the public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+</Project>

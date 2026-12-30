@@ -1,0 +1,9 @@
+#nullable enable
+Diagramma.AspNetCore.DiagramFormat
+Diagramma.AspNetCore.DiagramFormat.Png = 1 -> Diagramma.AspNetCore.DiagramFormat
+Diagramma.AspNetCore.DiagramFormat.Svg = 0 -> Diagramma.AspNetCore.DiagramFormat
+Diagramma.AspNetCore.DiagramHttpResult
+Diagramma.AspNetCore.DiagramHttpResult.ExecuteAsync(Microsoft.AspNetCore.Http.HttpContext! httpContext) -> System.Threading.Tasks.Task!
+Diagramma.AspNetCore.DiagramResultExtensions
+static Diagramma.AspNetCore.DiagramResultExtensions.Diagram(this Microsoft.AspNetCore.Http.IResultExtensions! results, Diagramma.Mermaid.MermaidBuilder! diagram, Diagramma.AspNetCore.DiagramFormat? format = null, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null) -> Diagramma.AspNetCore.DiagramHttpResult!
+static Diagramma.AspNetCore.DiagramResultExtensions.Diagram(this Microsoft.AspNetCore.Http.IResultExtensions! results, string! source, Diagramma.AspNetCore.DiagramFormat? format = null, Diagramma.Layout.DiagramTheme? theme = null, float? width = null, Diagramma.Layout.PixelLayoutOptions? layout = null) -> Diagramma.AspNetCore.DiagramHttpResult!

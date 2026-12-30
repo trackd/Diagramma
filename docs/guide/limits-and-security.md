@@ -184,7 +184,7 @@ your own buffer, throw that away.
 
 ## The headers of a web response
 
-An SVG at an address of its own is a document that a visitor can open, so send these with it:
+An SVG at an address of its own is a document that a visitor can open, so send these with it. [`Diagramma.AspNetCore`](aspnet-core.md) does:
 
 | Header | Value | Why |
 |---|---|---|
