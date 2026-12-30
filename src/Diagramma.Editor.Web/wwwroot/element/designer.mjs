@@ -119,6 +119,7 @@ export class Designer extends EventTarget {
         this.#next = null;
         this.#paused = false;
         this.#model = model;
+        this.#source = source;
         this.#parts = parts;
         this.#shapeOf = new Map();
         this.#inTheWay = null;
@@ -537,14 +538,14 @@ export class Designer extends EventTarget {
 
     // A number, a date, a length or a text, which alone may be empty: Enter or leaving the field writes it, the arrow keys change it by a step.
     #valueInput(thing, value, key, name) {
-        const isDay = !key.startsWith('cell') && value.kind === 'date' && /^\d{4}-\d\d-\d\d$/.test(value.text);
+        const of = { thing, source: this.#source }, isDay = !key.startsWith('cell') && value.kind === 'date' && /^\d{4}-\d\d-\d\d$/.test(value.text);
         let typed = false;
         const send = () => {
             const text = input.value.trim();
             typed = false;
             if (text === value.text || text === input.dataset.sent || !text && value.kind !== 'text') return;
             input.dataset.sent = text;
-            this.#change({ op: 'values', id: thing.id, values: { [value.name]: text } }).then(ok => { if (!ok) delete input.dataset.sent; });
+            this.#change({ op: 'values', id: thing.id, values: { [value.name]: text } }, null, false, of).then(ok => { if (!ok) delete input.dataset.sent; });
         };
         const input = h('input', { type: isDay ? 'date' : 'text', 'data-key': key, inputmode: value.kind === 'number' ? 'decimal' : null, autocomplete: 'off', spellcheck: 'false', 'aria-label': name, placeholder: ['number', 'text'].includes(value.kind) ? 'None' : null,
             // A date field says each digit of a year that is typed.
@@ -886,10 +887,14 @@ export class Designer extends EventTarget {
 
     // ---- Changes ----
 
-    async #change(change, next = null, joined = false) {
+    // What the model was read from.
+    #source = '';
+
+    /** `of` is `{thing, source}` for a text that was typed for a thing: it may be sent when the source is another one already. */
+    async #change(change, next = null, joined = false, of = null) {
         this.#next = next;
         this.#lastNudge = joined ? this.#lastNudge : null;
-        const answer = await this.#edit(change, select => { if (next && select) { next.at = select.start; next.length = select.length; } }, joined);
+        const answer = await this.#edit(change, select => { if (next && select) { next.at = select.start; next.length = select.length; } }, joined, of);
         if (answer?.error) {
             this.#next = null;
             this.#shell.toast(answer.error, true);
@@ -1033,7 +1038,7 @@ export class Designer extends EventTarget {
             else if (event.key === 'Tab') { event.preventDefault(); this.#endRename(true); this.#stage.focus({ preventScroll: true }); }
         });
         field.addEventListener('blur', () => this.#endRename(true));
-        this.#renaming = { thing, field };
+        this.#renaming = { thing, field, source: this.#source };
         this.#stage.append(field);
         this.#tools.hidden = true;
         this.#paint();
@@ -1062,7 +1067,7 @@ export class Designer extends EventTarget {
         renaming.field.remove();
         this.#showTools();
         this.#placeHandles();
-        if (keep && value !== (renaming.thing.label ?? '')) this.#renamed = this.#rename(renaming.thing, value);
+        if (keep && value !== (renaming.thing.label ?? '')) this.#renamed = this.#rename(renaming, value);
     }
     #renamed = null;
 
@@ -1072,10 +1077,11 @@ export class Designer extends EventTarget {
         await this.#renamed;
     }
 
-    #rename(thing, label) {
+    #rename(of, label) {
+        const { thing } = of;
         const link = this.#linkOf(thing);
-        if (link) return this.#send({ op: 'linkLabel', index: link.index, label });
-        if (label) return this.#change({ op: 'rename', id: thing.id, label }, this.items ? { item: {} } : null);
+        if (link) return this.#change({ op: 'linkLabel', index: link.index, label }, null, false, of);
+        if (label) return this.#change({ op: 'rename', id: thing.id, label }, this.items ? { item: {} } : null, false, of);
     }
 
     // ---- The palette ----
@@ -1345,9 +1351,17 @@ export class Designer extends EventTarget {
             keep();
             return;
         }
-        const { type } = this.#model;
+        const { type } = this.#model, of = { thing, source: this.#source };
+        // Enter sends the text, and the browser says once more that it changed when the field goes: by then another thing may have this place.
+        let sent = null;
+        const send = () => {
+            const label = text.value.trim();
+            if (label === (thing.label ?? '') || label === sent) return;
+            sent = label;
+            void this.#rename(of, label)?.then(ok => { if (!ok) sent = null; });
+        };
         const nodes = [h('div', { class: 'details-head' }, h('strong', {}, this.#isLink(thing) ? this.#linkWord() : this.#isGroup(thing) ? 'Group' : this.#kindName(thing.kind)), button('close', 'Close', () => { this.select(null); this.#stage.focus({ preventScroll: true }); }))];
-        const text = h('textarea', { rows: String(Math.min(6, (thing.label ?? '').split('\n').length)), 'data-key': 'label', autocomplete: 'off', spellcheck: 'false', value: thing.label ?? '', onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); text.dispatchEvent(new Event('change')); } }, onchange: () => { if (text.value.trim() !== thing.label) this.#rename(thing, text.value.trim()); } });
+        const text = h('textarea', { rows: String(Math.min(6, (thing.label ?? '').split('\n').length)), 'data-key': 'label', autocomplete: 'off', spellcheck: 'false', value: thing.label ?? '', onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } }, onchange: send });
         const fixed = ['start', 'end'].includes(thing.kind) || type === 'state' && thing.kind !== 'state' && !this.#isLink(thing) && !this.#isGroup(thing);
         if (this.items ? this.#can('rename') : !fixed) nodes.push(field(this.items && isNumber(type, thing.kind) ? 'Value' : this.#linkOf(thing) ? 'Label' : this.items ? 'Text' : 'Name', text));
         if (this.items) nodes.push(...this.#valueRows(thing), ...this.#itemRows(thing), ...this.#valueTable());

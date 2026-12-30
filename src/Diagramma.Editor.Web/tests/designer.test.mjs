@@ -688,6 +688,51 @@ for (const [type, [source, name, leaf, twig]] of Object.entries(grown)) {
     });
 }
 
+it('a name that is sent late never lands on a neighbour', async () => {
+    const source = 'journey\n  section Alpha\n    One: 3: Me\n  section Beta\n    Two: 3: Me\n', at = await site.open({ source }), { page } = at;
+    // The drawing is held back, so that the panel still shows what the text no longer has.
+    const hold = () => page.evaluate(() => {
+        const { engine } = document.querySelector('diagramma-editor'), { render } = engine;
+        const wait = new Promise(resolve => { window.release = () => { engine.render = render; resolve(); }; });
+        engine.render = async (...args) => { await wait; return render.apply(engine, args); };
+    });
+    const begin = async () => {
+        await at.click('Alpha');
+        await page.waitForFunction(() => inside.querySelector('[data-key=label]')?.value === 'Alpha');
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => inside.activeElement?.matches('[data-key=label]') && /^New/.test(inside.activeElement.value));
+        await at.drawn();
+        await page.keyboard.press('Control+a');
+        await page.keyboard.type('Twig');
+        await hold();
+    };
+    const end = async () => {
+        await page.evaluate(() => { inside.getElementById('stage').focus(); window.release(); });
+        await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 300)));
+        await at.drawn();
+        assert.equal(await at.source(), source);
+    };
+    // Sent with Enter, undone twice, and then the browser says that the field changed.
+    await begin();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => inside.getElementById('source').value.includes('section Twig'));
+    await page.evaluate(() => { const editor = document.querySelector('diagramma-editor'); editor.undo(); editor.undo(); });
+    assert.equal(await at.source(), source);
+    await end();
+    // Typed, and its section undone before it is sent.
+    await begin();
+    await page.evaluate(() => document.querySelector('diagramma-editor').undo());
+    assert.equal(await at.source(), source);
+    await end();
+    assert.match(await page.locator('#toast').innerText(), /has changed meanwhile/);
+    // A change elsewhere moves the place, and the name still finds it.
+    await begin();
+    await page.evaluate(() => { const editor = document.querySelector('diagramma-editor'); editor.value = editor.value.replace('journey\n', 'journey\n  title Longer\n'); inside.getElementById('stage').focus(); window.release(); });
+    await page.waitForFunction(() => inside.getElementById('source').value.includes('section Twig\n  section Beta'));
+    assert.match(await at.source(), /title Longer\n {2}section Alpha\n/);
+    await at.close();
+});
+
 it('the tag of a commit is a field: written, changed and taken out', async () => {
     const source = 'gitGraph\n  commit id: "Alpha"\n  commit id: "Beta"\n', at = await site.open({ source }), { page } = at;
     const now = text => page.waitForFunction(text => inside.getElementById('source').value === text, text);

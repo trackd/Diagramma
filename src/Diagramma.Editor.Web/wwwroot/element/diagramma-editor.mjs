@@ -503,13 +503,17 @@ export class DiagrammaEditor extends HTMLElement {
     // ---- Changes by mouse ----
 
     // One after the other: each is made in the text that the one before left.
-    #applyEdit(change, onSelect = () => { }, joined = false) {
+    #applyEdit(change, onSelect = () => { }, joined = false, of = null) {
         const run = async () => {
             if (this.readOnly) return { error: 'This diagram can only be read.' };
             for (let tries = 0; tries < 3; tries++) {
                 const source = this.value;
                 let answer;
-                try { answer = await this.engine.edit(source, change); } catch (error) { return { error: `This change did not work: ${error.message}` }; }
+                try {
+                    const place = of && of.source !== source ? await this.#findAgain(change, of, source) : {};
+                    if (!place) return { error: 'What this text was for has changed meanwhile, so it was not written.' };
+                    answer = await this.engine.edit(source, { ...change, ...place });
+                } catch (error) { return { error: `This change did not work: ${error.message}` }; }
                 if (answer.error) return answer;
                 if (this.value !== source) continue;
                 onSelect(answer.select);
@@ -523,6 +527,19 @@ export class DiagrammaEditor extends HTMLElement {
             return { error: 'The code changed meanwhile. Try again.' };
         };
         return this.#editing = this.#editing.then(run, run);
+    }
+
+    // Many ids and the numbers of links only say which one of its kind a thing is: after an undo the same id can be its neighbour's. So the thing is looked for
+    // at its place in the text. Null when that place is gone.
+    async #findAgain(change, { thing, source: old }, source) {
+        const isLink = change.op === 'linkLabel', model = await this.engine.model(source, { urgency: Urgent });
+        if (!isLink && !model.items) return {};
+        const { start, length, text } = difference(old, source), from = thing.span.start, to = from + thing.span.length;
+        // What changed is within the thing, or beside it.
+        if (start < from ? start + length > from : start < to && start + length > to) return null;
+        const at = start < from ? from + text.length - length : from;
+        const found = (isLink ? model.links : model.elements).find(other => other.span.start === at && other.kind === thing.kind);
+        return found ? isLink ? { index: found.index } : { id: found.id } : null;
     }
 
     // The drawing that a change would make, for a drag that is still going on.
