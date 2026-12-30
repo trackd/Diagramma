@@ -37,7 +37,7 @@ internal static partial class SceneParser {
         var document = new MermaidDocument();
         document.Reset(source, owner);
         Preamble.Parse(document);
-        IDiagramParser? parser = (pipeline ?? MermaidPipeline.Default).Find(source);
+        IDiagramParser? parser = (pipeline ?? MermaidPipeline.Default).Find(document);
         if (parser is null)
             MermaidPipeline.ReportUnknownHeader(document, source);
         else {

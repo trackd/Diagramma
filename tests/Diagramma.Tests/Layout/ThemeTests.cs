@@ -716,10 +716,23 @@ public sealed partial class ThemeTests {
         }
     }
 
+    [Theory]
+    [InlineData("Dark", "dark")]
+    [InlineData("REDUX-dark", "redux-dark")]
+    [InlineData("Auto", "auto")]
+    public void ATheme_IsReadInAnyCase(string name, string meant) {
+        using var context = new MermaidParserContext();
+        string source = $"---\nconfig:\n  theme: {name}\n---\nflowchart LR\nA --> B";
+        MermaidDocument document = context.Parse(source);
+        Assert.NotNull(MermaidDiagram.Arrange(document, new PixelLayoutOptions()));
+        Diagnostic warning = Assert.Single(document.GetDiagnostics());
+        Assert.Equal(DiagnosticCode.NotInMermaid, warning.Code);
+        Assert.StartsWith($"This is drawn with the theme \"{meant}\".", warning.Message, StringComparison.Ordinal);
+        Assert.Equal(source.Replace(name, meant, StringComparison.Ordinal), Assert.Single(MermaidDiagram.GetFixes(document)).Apply(source));
+    }
+
     /// <summary>The warning has the name as it is written, what is drawn, the name that was probably meant and all there are.</summary>
     [Theory]
-    [InlineData("Dark", "Theme \"Dark\" is not available; using default. Did you mean \"dark\"? Large and small letters count. There are: ")]
-    [InlineData("REDUX-dark", "Theme \"REDUX-dark\" is not available; using default. Did you mean \"redux-dark\"? Large and small letters count. There are: ")]
     [InlineData("forrest", "Theme \"forrest\" is not available; using default. Did you mean \"forest\"? There are: ")]
     [InlineData("solarized", "Theme \"solarized\" is not available; using default. There are: ")]
     [InlineData("\"null\"", "Theme \"null\" is not available; using base. There are: ")]

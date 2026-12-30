@@ -180,7 +180,7 @@ ever gets one. A new code needs a row here.
 | 374 | InvalidMenuData | none | Only the author knows what is meant; the message has the form. | |
 | 375 | NestedLink | none | Nothing is wrong in the text: the drawing leaves something out, and the message says what. | |
 | 376 | LinkTargetDropped | none | Only the author knows what is meant; the message has the form. | |
-| 377 | NotInMermaid | none | Nothing is wrong in the text: the drawing leaves something out, and the message says what. | |
+| 377 | NotInMermaid | one | Change to 'flowchart' | `Flowchart LR\nA --> B` |
 | 378 | DiagramTypeNotAllowed | none | Refused on purpose: a way around it is not offered. | |
 | 390 | StylePropertyDropped | none | Only the author knows what is meant; the message has the form. | |
 | 391 | StyleValueDropped | none | Only the author knows what is meant; the message has the form. | |

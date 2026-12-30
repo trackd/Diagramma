@@ -600,6 +600,11 @@
           "mermaid": "reads such a value as no value: a treemap leaf is drawn with no area and no label, a section past the range loses its total, and a radar point is drawn at the rim"
         },
         {
+          "output": "type or theme in other large and small letters",
+          "ruling": "`Flowchart`, `gitgraph` and `theme: Dark` are read as `flowchart`, `gitGraph` and `dark`, with one warning, `NotInMermaid` (MD377), and a correction: the names are a fixed few, so the meaning is plain. Ids, class names, keywords and directions keep Mermaid's rules.",
+          "mermaid": "refuses such a type, except `requirementDiagram` and `ishikawa-beta`, and draws its default theme for such a theme"
+        },
+        {
           "output": "sankey name with a letter or sign outside English",
           "ruling": "`Göteborg,b,1` and `Review,Ready 東京,8` are drawn, quoted or not, with one warning, `NotInMermaid` (MD377), at the first such name: the meaning is plain, and the warning says that other Mermaid tools will refuse the diagram. A tab, a control character, an entity code and a value in other digits stay errors, with a message that says so.",
           "mermaid": "takes printable ASCII only, also in quotes, and refuses the diagram at the first other character"

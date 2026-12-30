@@ -9,10 +9,6 @@ namespace Diagramma.Tests.Mermaid;
 public sealed class DiagnosticFixTests(ITestOutputHelper output) {
     /// <summary>The message about a header names the one that was probably meant, the same as the first correction.</summary>
     [Theory]
-    [InlineData("Flowchart LR\nA --> B", " Did you mean 'flowchart'? Large and small letters count.")]
-    [InlineData("sequencediagram\nA->>B: hi", " Did you mean 'sequenceDiagram'? Large and small letters count.")]
-    [InlineData("gitgraph\ncommit", " Did you mean 'gitGraph'? Large and small letters count.")]
-    [InlineData("Pie\n\"a\": 1", " Did you mean 'pie'? Large and small letters count.")]
     [InlineData("flowchrt LR\nA --> B", " Did you mean 'flowchart'?")]
     [InlineData("---\ntitle: T\n---\n%% a comment\n  sequence\nA->>B: hi", " Did you mean 'sequenceDiagram'?")]
     [InlineData("%%{init: {}}%%\ngant\nT :2026-01-01, 3d", " Did you mean 'gantt'?")]
@@ -22,6 +18,46 @@ public sealed class DiagnosticFixTests(ITestOutputHelper output) {
         Assert.Equal("Expected a diagram header such as 'flowchart TD'." + meant, Assert.Single(document.GetDiagnostics()).Message);
         string word = meant.Split('\'')[1];
         Assert.Equal($"Change to '{word}'", MermaidDiagram.GetFixes(document)[0].Title);
+    }
+
+    /// <summary>Every header is read in any case: the drawing is the same, the source stays as written, and one warning has the correction.</summary>
+    [Theory, MemberData(nameof(Headers))]
+    public void AHeader_IsReadInAnyCase(string header) {
+        string upper = header.ToUpperInvariant(), source = "---\ntitle: T\n---\n" + header + "\n", written = "---\ntitle: T\n---\n" + upper + "\n";
+        using MermaidParserContext first = new(), second = new();
+        MermaidDocument expected = first.Parse(source), actual = second.Parse(written);
+        Assert.Equal((expected.Type, written), (actual.Type, actual.Source));
+        Diagnostic[] warnings = actual.GetDiagnostics();
+        // Mermaid too reads these two in any case.
+        if (expected.Type is not (DiagramType.Requirements or DiagramType.Ishikawa)) {
+            Diagnostic warning = Assert.Single(warnings, static found => found.Code == DiagnosticCode.NotInMermaid);
+            Assert.Equal((DiagnosticSeverity.Warning, upper), (warning.Severity, warning.Span.Of(written).ToString()));
+            Assert.Equal(source, Assert.Single(MermaidDiagram.GetFixes(actual), static fix => fix.Diagnostic.Code == DiagnosticCode.NotInMermaid).Apply(written));
+        }
+        Assert.Equal(expected.GetDiagnostics().Select(static found => (found.Code, found.Span)),
+            warnings.Where(static found => found.Code != DiagnosticCode.NotInMermaid).Select(static found => (found.Code, found.Span)));
+    }
+
+    public static TheoryData<string> Headers => [.. MermaidNames.Headers.Where(static header => header.Any(char.IsAsciiLetter))];
+
+    [Theory]
+    [InlineData("flowchart LR\nA --> B\nstyle A fill:#f00;\n%% note\nB --> C", "FlowChart LR\nA --> B\nstyle A fill:#f00;\n%% note\nB --> C")]
+    [InlineData("sequenceDiagram\nA->>B: hi", "SequenceDiagram\nA->>B: hi")]
+    [InlineData("gitGraph\ncommit id: \"a\"", "gitgraph\ncommit id: \"a\"")]
+    [InlineData("pie title Pets\n\"a\": 1", "Pie title Pets\n\"a\": 1")]
+    [InlineData("C4Context\nPerson(a, \"A\")", "c4context\nPerson(a, \"A\")")]
+    [InlineData("%%{init: {\"theme\": \"forest\"}}%%\nerDiagram\nA ||--o{ B : has", "%%{init: {\"theme\": \"Forest\"}}%%\nErDiagram\nA ||--o{ B : has")]
+    [InlineData("---\nconfig:\n  theme: redux-dark\n---\nstateDiagram-v2\nA --> B", "---\nconfig:\n  theme: Redux-Dark\n---\nStateDiagram-V2\nA --> B")]
+    public void AHeaderAndATheme_AreDrawnInAnyCase(string source, string written) {
+        PixelLayoutOptions options = new() { IncludeSource = false, IdPrefix = "x" };
+        Assert.Equal(MermaidDiagram.ToSvg(source, layout: options), MermaidDiagram.ToSvg(written, layout: options));
+    }
+
+    [Fact]
+    public void AnEmbeddedHeader_IsReadInAnyCase() {
+        using var context = new MermaidParserContext();
+        MermaidDocument document = context.Parse("flowchart LR\n  a --> pets\n  mermaid pets[\"Pets\"] {\n    Pie\n      \"a\": 1\n  }\n");
+        Assert.Equal(DiagnosticCode.NotInMermaid, Assert.Single(document.GetDiagnostics()).Code);
     }
 
     [Theory]

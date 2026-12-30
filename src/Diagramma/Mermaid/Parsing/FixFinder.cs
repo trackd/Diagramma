@@ -79,7 +79,7 @@ internal sealed class FixFinder : IDisposable {
         or DiagnosticCode.UnclosedEmbeddedDiagram or DiagnosticCode.ConfigUnknownKey or DiagnosticCode.ConfigRemovedKey or DiagnosticCode.LookRemoved
         or DiagnosticCode.LayoutUnknown or DiagnosticCode.CurveUnknown or DiagnosticCode.UnclosedFrontMatter or DiagnosticCode.ReservedIdentifier
         or DiagnosticCode.InvalidDirective or DiagnosticCode.UnmatchedEnd or DiagnosticCode.UnclosedDescription or DiagnosticCode.ControlCharacter
-        or DiagnosticCode.InvalidValue;
+        or DiagnosticCode.InvalidValue or DiagnosticCode.NotInMermaid;
 
     internal static DiagnosticFix[] Find(MermaidDocument document) {
         if (document.Diagnostics.IsEmpty)
@@ -105,7 +105,7 @@ internal sealed class FixFinder : IDisposable {
         _draws = !_read.Contains(mistake);
         if (!_draws)
             return true;
-        if (_mistake.Code is not (DiagnosticCode.LayoutUnknown or DiagnosticCode.CurveUnknown))
+        if (_mistake.Code is not (DiagnosticCode.LayoutUnknown or DiagnosticCode.CurveUnknown or DiagnosticCode.NotInMermaid))
             return false;
         if (_drawn is null)
             Collect(Read(_source, draw: true), _drawn = []);
@@ -116,6 +116,13 @@ internal sealed class FixFinder : IDisposable {
         switch (_mistake.Code) {
             case DiagnosticCode.ExpectedHeader:
                 Words(FirstWord(LineAt(_mistake.Span.Start)), [.. MermaidNames.Headers]);
+                return;
+            case DiagnosticCode.NotInMermaid when _draws:
+                Words(ThemeName(), ThemeReader.ThemeNames);
+                return;
+            case DiagnosticCode.NotInMermaid:
+                if (MermaidPipeline.Miscased(_source, out SourceSpan header) is { } name && header.Start == _mistake.Span.Start)
+                    _ = Try($"Change to '{name}'", At(header, name));
                 return;
             case DiagnosticCode.InvalidDirection:
                 Words(WordAt(_mistake.Span), Directions);
@@ -188,6 +195,20 @@ internal sealed class FixFinder : IDisposable {
             if (entry.Kind != ConfigKeyKind.Removed)
                 keys.Add(entry.Key);
         return [.. keys];
+    }
+
+    /// <summary>The name behind <c>theme:</c> in the line or the directive with the mistake.</summary>
+    private SourceSpan ThemeName() {
+        const string Key = "theme";
+        for (int at = _mistake.Span.Start; _source.AsSpan(at, _mistake.Span.End - at).IndexOf(Key) is >= 0 and var found;) {
+            at += found + Key.Length;
+            int name = at;
+            while (name < _mistake.Span.End && _source[name] is '"' or '\'' or ' ' or ':' or '\t')
+                name++;
+            if (name > at)
+                return WordAt(new(name, 0));
+        }
+        return default;
     }
 
     // ---- The guesses ----

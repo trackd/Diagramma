@@ -104,6 +104,44 @@ internal sealed class MermaidPipeline {
         return Find(source, Trim(line));
     }
 
+    /// <summary>The parser of a document's header, read in any case: <c>Flowchart</c> is corrected in the document's source view, with a warning that Mermaid 13 refuses it.</summary>
+    internal IDiagramParser? Find(MermaidDocument document) {
+        ReadOnlySpan<char> source = document.SourceText;
+        if (Find(source) is { } parser)
+            return parser;
+        if (Miscased(source, out SourceSpan at) is not { } header)
+            return null;
+        char[] corrected = source.ToArray();
+        header.CopyTo(corrected.AsSpan(at.Start));
+        parser = Find(corrected);
+        if (parser is not null) {
+            document.CorrectHeader(corrected);
+            document.Report(DiagnosticSeverity.Warning, at, DiagnosticCode.NotInMermaid,
+                $"This is drawn as '{header}'. Mermaid 13 tells large and small letters apart here, so other Mermaid tools will not draw this diagram.", default);
+        }
+        return parser;
+    }
+
+    /// <summary>The header that a source has in other large and small letters than Mermaid; null when it has none, or has it as Mermaid writes it.</summary>
+    internal static string? Miscased(ReadOnlySpan<char> source, out SourceSpan at) {
+        at = HeaderWord(source, HeaderStart(source));
+        ReadOnlySpan<char> written = at.Of(source);
+        if (!written.IsEmpty) {
+            foreach (string header in MermaidNames.Headers)
+                if (written.Equals(header, StringComparison.OrdinalIgnoreCase))
+                    return written.SequenceEqual(header) ? null : header;
+        }
+        return null;
+    }
+
+    /// <summary>The word at <paramref name="start"/>; empty for one that is too long, or that is no word of its own, as in <c>flow.mmd</c>.</summary>
+    private static SourceSpan HeaderWord(ReadOnlySpan<char> source, int start) {
+        int end = start;
+        while (end < source.Length && end - start <= NearWords.MaxLength && (char.IsAsciiLetterOrDigit(source[end]) || source[end] is '-' or '_'))
+            end++;
+        return new(start, end < source.Length && !(JavaScriptWhitespace.IsSpace(source[end]) || source[end] is ':' or ';') ? 0 : end - start);
+    }
+
     /// <summary>
     /// Where Mermaid 13 reports a header no parser takes: after a <c>flowchart</c>, <c>graph</c>, <c>swimlane-beta</c>,
     /// <c>block-beta</c> or <c>block</c> it begins with as a whole word (those types are detected by the prefix and fail at what follows), else where the
@@ -146,17 +184,9 @@ internal sealed class MermaidPipeline {
             document.Error(at, DiagnosticCode.ExpectedHeader);
     }
 
-    /// <summary>The question whether a known header was meant by the word at <paramref name="start"/>; null for a word that is near none, or that is no word of its own, as in <c>flow.mmd</c>.</summary>
-    private static string? Meant(ReadOnlySpan<char> source, int start) {
-        int end = start;
-        while (end < source.Length && end - start <= NearWords.MaxLength && (char.IsAsciiLetterOrDigit(source[end]) || source[end] is '-' or '_'))
-            end++;
-        if (end < source.Length && !(JavaScriptWhitespace.IsSpace(source[end]) || source[end] is ':' or ';'))
-            return null;
-        ReadOnlySpan<char> written = source[start..end];
-        return NearWords.Nearest(written, [.. MermaidNames.Headers]) is not { } near ? null
-            : written.Equals(near, StringComparison.OrdinalIgnoreCase) ? $" Did you mean '{near}'? Large and small letters count." : $" Did you mean '{near}'?";
-    }
+    /// <summary>The question whether a known header was meant by the word at <paramref name="start"/>; null for a word that is near none.</summary>
+    private static string? Meant(ReadOnlySpan<char> source, int start) =>
+        NearWords.Nearest(HeaderWord(source, start).Of(source), [.. MermaidNames.Headers]) is { } near ? $" Did you mean '{near}'?" : null;
 
     private IDiagramParser? Find(ReadOnlySpan<char> source, ReadOnlySpan<char> header) {
         for (int i = 0; i < _parsers.Length; i++) {
@@ -250,7 +280,7 @@ public sealed class MermaidParserContext : IDisposable {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _document.Reset(source, owner);
         Preamble.Parse(_document);
-        parser = _pipeline.Find(source);
+        parser = _pipeline.Find(_document);
         if (parser is null)
             MermaidPipeline.ReportUnknownHeader(_document, source);
         else if (types is null || Reads(parser, types))

@@ -38,7 +38,6 @@ public sealed class WardleySyntaxTests {
     // A label after ";" is not empty.
     [InlineData("wardley-beta\nA -> B;", DiagnosticCode.UnexpectedToken)]
     // Detected without case, parsed with it.
-    [InlineData("Wardley\ncomponent A [0.5, 0.5]", DiagnosticCode.ExpectedHeader)]
     // A "\" before a line separator escapes nothing.
     [InlineData("wardley-beta\nnote \"a\\\u2028b\" [0.5, 0.5]", DiagnosticCode.UnterminatedString)]
     public void OutsideMermaidsGrammar_IsAnError(string source, DiagnosticCode code) {

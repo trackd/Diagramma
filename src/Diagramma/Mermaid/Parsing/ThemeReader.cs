@@ -26,11 +26,16 @@ internal static partial class ThemeReader {
     private static bool HasTheme(string name) => name is "default" or "dark" or "forest" or "neutral" or "base" or "classic" or "classic-dark"
         or "redux" or "redux-color" or "redux-dark" or "redux-dark-color" or "neo" or "neo-dark";
 
+    /// <summary>The names of all themes, <c>auto</c> too.</summary>
+    internal static string[] ThemeNames => ConfigKeySchema.Rule(ConfigKeySchema.Find(ConfigKeySchema.Root, "theme")).Choices;
+
+    /// <summary>The theme that a source names in other large and small letters than Mermaid; null when there is none.</summary>
+    private static string? Miscased(string name) => Array.Find(ThemeNames, known => known.Equals(name, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>What to say of a theme that there is none of: the name as it is written, what is drawn, which was probably meant, and all there are.</summary>
     private static string NoTheme(string name, string drawn) {
-        string[] known = ConfigKeySchema.Rule(ConfigKeySchema.Find(ConfigKeySchema.Root, "theme")).Choices;
-        string meant = NearWords.Nearest(name, known) is not { } near ? ""
-            : near.Equals(name, StringComparison.OrdinalIgnoreCase) ? $" Did you mean \"{near}\"? Large and small letters count." : $" Did you mean \"{near}\"?";
+        string[] known = ThemeNames;
+        string meant = NearWords.Nearest(name, known) is { } near ? $" Did you mean \"{near}\"?" : "";
         // Mermaid 13 too says no more than 40 letters of it.
         return $"Theme \"{name.AsSpan(0, Math.Min(name.Length, 40))}\" is not available; using {drawn}.{meant} There are: {string.Join(", ", known)}.";
     }
@@ -127,6 +132,8 @@ internal static partial class ThemeReader {
         LayoutSettings resolvedOptions = options;
         if (found.InvalidTheme is { } invalid)
             SequenceWarning(document, invalid);
+        if (found.MiscasedTheme is { } miscased)
+            SequenceWarning(document, found.Span, $"This is drawn with the theme \"{miscased}\". Mermaid 13 tells large and small letters apart here, so other Mermaid tools will draw their default theme.", DiagnosticCode.NotInMermaid);
         if (found.UnavailableTheme is { } unavailable)
             SequenceWarning(document, found.Span, NoTheme(unavailable, found.Theme!));
         if (options.ThemeValueResolver is { } resolver) {
@@ -1012,14 +1019,14 @@ internal static partial class ThemeReader {
         return false;
     }
 
-    internal static void SequenceWarning(MermaidDocument document, SourceSpan span, string? message = null) {
+    internal static void SequenceWarning(MermaidDocument document, SourceSpan span, string? message = null, DiagnosticCode code = DiagnosticCode.NotRendered) {
         foreach (Diagnostic diagnostic in document.Diagnostics)
-            if (diagnostic.Code is DiagnosticCode.NotRendered or DiagnosticCode.ThemeVariableDropped && diagnostic.Span == span)
+            if ((diagnostic.Code == code || diagnostic.Code is DiagnosticCode.NotRendered or DiagnosticCode.ThemeVariableDropped) && diagnostic.Span == span)
                 return;
         if (message is null)
             document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered);
         else
-            document.Report(DiagnosticSeverity.Warning, span, DiagnosticCode.NotRendered, message.AsSpan(), default);
+            document.Report(DiagnosticSeverity.Warning, span, code, message.AsSpan(), default);
     }
 
     /// <summary>Warns at the source of theme variable <paramref name="key"/>, whose value does not read; a host's own value has none.</summary>

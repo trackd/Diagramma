@@ -44,7 +44,7 @@ public sealed partial class MermaidDocument : IDisposable {
     /// <summary>The Mermaid text that was read.</summary>
     public string Source => Alive()._sourceText ??= _source.ToString();
 
-    /// <summary>The source view used by parsers and source-span lookups: the source, with any <c>;</c> that Mermaid drops from a style line written as a space, and the directives inside the header word cut from it (blanks stand before the word). The view of a flowchart, a wardley map, a railroad diagram or a cynefin has every directive and comment line cut.</summary>
+    /// <summary>The source view used by parsers and source-span lookups: the source, with a header in other large and small letters corrected, any <c>;</c> that Mermaid drops from a style line written as a space, and the directives inside the header word cut from it (blanks stand before the word). The view of a flowchart, a wardley map, a railroad diagram or a cynefin has every directive and comment line cut.</summary>
     internal ReadOnlySpan<char> SourceText => _source.Span;
 
     /// <summary>The source as authored where <see cref="SourceText"/> is Mermaid's view of it, else <see cref="SourceText"/>.</summary>
@@ -591,6 +591,15 @@ public sealed partial class MermaidDocument : IDisposable {
         foreach (SideTable? table in _tables)
             table?.Clear();
         AddRow(SyntaxKind.Document, new(0, source.Length), -1);
+    }
+
+    /// <summary>Makes <paramref name="view"/>, the source with its header as Mermaid writes it, what the parsers read; <see cref="Source"/> stays as authored.</summary>
+    internal void CorrectHeader(char[] view) {
+        if (!_hasSourceView)
+            _sourceText ??= _source.ToString();
+        // The styles of some types lose a last `;`, which was not looked for under the header as it was.
+        _source = Parsing.StyleSemicolons.View(view) ?? view;
+        _hasSourceView = true;
     }
 
     /// <summary>This document; throws once it is disposed, when it holds nothing and would look like an empty diagram without errors.</summary>

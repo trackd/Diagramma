@@ -32,12 +32,16 @@ In PowerShell, `Test-Diagram -Detailed` lists the messages of a text. On the com
 
 The text doesn't start with a type of diagram that Mermaid has.
 
-- **Large and small letters count.** It is `flowchart` and not `Flowchart`, `sequenceDiagram` and not `sequencediagram`, `gitGraph`
-  and not `gitgraph`, `pie` and not `Pie`. When the first word is near one that Mermaid has, the message names that:
-  `Expected a diagram header such as 'flowchart TD'. Did you mean 'flowchart'? Large and small letters count.`
+- When the first word is near one that Mermaid has, the message names that:
+  `Expected a diagram header such as 'flowchart TD'. Did you mean 'flowchart'?`
 - The text is still in its Markdown fence. Leave out the lines with ```` ``` ````. The command line reads a whole Markdown file by itself.
 - The text is empty, or a file name was given in place of the text that is in the file.
 - In PowerShell, `Get-Content flow.mmd` gives each line as a text of its own. Use `Import-Diagram flow.mmd` or `Get-Content -Raw flow.mmd`.
+
+### `This is drawn as 'flowchart'. Mermaid 13 tells large and small letters apart here, so other Mermaid tools will not draw this diagram.`
+
+A warning. Large and small letters don't matter to Diagramma in the type of a diagram or the name of a theme, so `Flowchart`, `gitgraph` and
+`theme: Dark` work. Write them as Mermaid does if the text is for other tools too; `MermaidDiagram.GetFixes` has the correction.
 
 ### `Direction must be TD, TB, BT, LR or RL.`
 
@@ -62,8 +66,8 @@ The names of a pie stand in quotes: `"Open": 2`.
 
 ### A setting does nothing
 
-Names of settings and themes are in small letters or `camelCase`, as Mermaid writes them: `theme: dark` and not `theme: Dark`. A name that isn't known gives
-a warning, such as `Unknown config key "flowchart.rankSpacng"; ignored.` or `Theme "Dark" is not available; using default.`, which goes on with the
+Names of settings and themes are in small letters or `camelCase`, as Mermaid writes them. A name that isn't known gives
+a warning, such as `Unknown config key "flowchart.rankSpacng"; ignored.` or `Theme "drak" is not available; using default.`, which goes on with the
 name that was probably meant and all there are. Names of classes have to be the same as well: `class A Red` doesn't
 find `classDef red`, and nothing tells you.
 

@@ -469,7 +469,7 @@ public enum DiagnosticCode : ushort {
     LinkTargetDropped = 376,
     /// <summary>
     /// A warning: Mermaid 13 refuses this, though its meaning is plain, so the diagram is drawn here and other Mermaid tools refuse it,
-    /// such as a sankey name with a letter outside English.
+    /// such as <c>Flowchart</c> for <c>flowchart</c>, or a sankey name with a letter outside English.
     /// </summary>
     NotInMermaid = 377,
     /// <summary>

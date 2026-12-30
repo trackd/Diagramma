@@ -146,6 +146,8 @@ internal static partial class ThemeReader {
             found.Theme = inherited.Value;
             found.Span = inherited.Span;
         }
+        if (found.Theme is { Length: > 0 } written && written is not ("auto" or "null") && !HasTheme(written))
+            found.Theme = (found.MiscasedTheme = Miscased(written)) ?? written;
         if (found.Theme is "auto" or "") {
             found.Auto = found.Theme == "auto";
             found.Theme = "default";
@@ -193,6 +195,8 @@ internal static partial class ThemeReader {
     [ThreadStatic] private static Setting[]? t_settingScratch;
 
     internal sealed class Found {
+        /// <summary>The theme that the source names in other large and small letters than Mermaid.</summary>
+        internal string? MiscasedTheme;
         /// <summary>The name in the source that Mermaid 13 has no theme for; <c>Theme</c> is the one that stands in for it.</summary>
         internal string? UnavailableTheme;
 

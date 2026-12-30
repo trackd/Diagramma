@@ -112,12 +112,12 @@ internal ref struct WardleySyntaxParser {
     }
 
     /// <summary>
-    /// Mermaid's detector, ignoring case: <c>wardley-beta</c>, or <c>wardley</c> before no word character or <c>-</c>. The grammar
-    /// does not ignore case, so <c>Wardley</c> is detected and then rejected.
+    /// <c>wardley-beta</c>, or <c>wardley</c> before no word character or <c>-</c>. Mermaid's detector ignores the case and its grammar then
+    /// refuses <c>Wardley</c>; here that is corrected as in every type (<see cref="MermaidPipeline.Miscased"/>).
     /// </summary>
     internal static bool IsHeader(ReadOnlySpan<char> header) =>
-        header.StartsWith("wardley-beta", StringComparison.OrdinalIgnoreCase)
-        || (header.StartsWith("wardley", StringComparison.OrdinalIgnoreCase) && (header.Length == 7 || !(LangiumTokens.IsWord(header[7]) || header[7] == '-')));
+        header.StartsWith("wardley-beta", StringComparison.Ordinal)
+        || (header.StartsWith("wardley", StringComparison.Ordinal) && (header.Length == 7 || !(LangiumTokens.IsWord(header[7]) || header[7] == '-')));
 
     internal static void Parse(MermaidDocument document) {
         // Mermaid 13's lexer reads the source view, every directive and comment line cut: `ab%%{…}%%cd` is the name `abcd`.

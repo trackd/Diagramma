@@ -238,8 +238,6 @@ public sealed class RailroadWardleyTests {
     [InlineData("railroad\na = terminal('x');", true)]
     [InlineData("railroad-abnf\na = b;", true)]
     [InlineData("railroad-peg\na <- b ;", true)]
-    [InlineData("Railroad-beta\na = terminal('x');", false)]
-    [InlineData("RAILROAD-EBNF-BETA\na = b ;", false)]
     [InlineData("railroad-betax\na = terminal('x');", false)]
     [InlineData("railroad-ebnf-beta:\na = b ;", false)]
     [InlineData("railroad-bnf-beta\na = b ;", false)]

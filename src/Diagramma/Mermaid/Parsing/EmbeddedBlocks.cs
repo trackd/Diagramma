@@ -141,7 +141,9 @@ internal static class EmbeddedBlocks {
         while (end < text.Length && !s_wordEnds.Contains(text[end]) && !char.IsWhiteSpace(text[end]))
             end++;
         ReadOnlySpan<char> word = text[..end];
-        if (MermaidPipeline.Default.Find(text) is null)
+        if (MermaidPipeline.Miscased(text, out _) is { } header)
+            word = header;
+        else if (MermaidPipeline.Default.Find(text) is null)
             return word.ToString();
         return word switch {
             "graph" or "flowchart-elk" or "swimlane" or "swimlane-beta" => "flowchart",
@@ -212,7 +214,7 @@ internal static class EmbeddedBlocks {
             MermaidDocument inner = host.Embed(data.Body, out int index);
             table.Items[i].Inner = index;
             Preamble.Parse(inner);
-            if (pipeline.Find(inner.SourceText) is { } parser) {
+            if (pipeline.Find(inner) is { } parser) {
                 if (types is not null && !MermaidParserContext.Reads(parser, types)) {
                     inner.Parser = parser;
                     continue;

@@ -35,7 +35,8 @@ public sealed class TroubleshootingExamples {
     }
 
     [Theory]
-    [InlineData("Flowchart LR\nA --> B", "Expected a diagram header such as 'flowchart TD'. Did you mean 'flowchart'? Large and small letters count.")]
+    [InlineData("flowchrt LR\nA --> B", "Expected a diagram header such as 'flowchart TD'. Did you mean 'flowchart'?")]
+    [InlineData("Flowchart LR\nA --> B", "This is drawn as 'flowchart'. Mermaid 13 tells large and small letters apart here, so other Mermaid tools will not draw this diagram.")]
     [InlineData("```mermaid\nflowchart LR\nA --> B\n```", "Expected a diagram header such as 'flowchart TD'.")]
     [InlineData("", "Expected a diagram header such as 'flowchart TD'.")]
     [InlineData("flow.mmd", "Expected a diagram header such as 'flowchart TD'.")]
@@ -72,9 +73,9 @@ public sealed class TroubleshootingExamples {
 
     [Fact]
     public void AnUnknownTheme_IsQuotedAsTheMessageStarts() {
-        const string Start = "Theme \"Dark\" is not available; using default.";
+        const string Start = "Theme \"drak\" is not available; using default.";
         using var context = new MermaidParserContext();
-        MermaidDocument document = context.Parse("---\nconfig:\n  theme: Dark\n---\nflowchart LR\nA --> B");
+        MermaidDocument document = context.Parse("---\nconfig:\n  theme: drak\n---\nflowchart LR\nA --> B");
         Assert.True(MermaidDiagram.TryArrange(document, out _));
         Assert.StartsWith(Start, Assert.Single(document.Diagnostics.ToArray()).Message);
         Assert.Contains("`" + Start + "`", GuidePageTests.Page(PageName));
