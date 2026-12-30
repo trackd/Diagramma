@@ -47,6 +47,9 @@ internal static class LayoutEngines {
     /// <summary>The names that <see cref="Resolve"/> knows; <c>tree</c> only for a mindmap.</summary>
     internal static string[] Names => ["layered", "tidy-tree", "grid", "compass", "swimlane", "tree", "dagre"];
 
+    /// <summary>What <see cref="Orientation"/> reads.</summary>
+    internal static string[] TidyTreeOrientations => ["auto", "two-sided", "TB", "BT", "LR", "RL"];
+
     /// <summary>Resolves the engine name <paramref name="asked"/> for a <paramref name="kind"/> diagram.</summary>
     internal static Resolution Resolve(string asked, Kind kind) {
         // layoutName: the diagram's aliases; mindmap maps v12's `cose-bilkent` to its tree.

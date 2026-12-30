@@ -45,10 +45,13 @@ public static class MermaidNames {
 
     /// <summary>
     /// The settings that a diagram of a type can have in its own <c>config:</c>: those of every type first, and then its own. Settings that Mermaid 13
-    /// ignores, and those that only a host sets, are left out. The <c>themeVariables</c> have the names of <see cref="DiagramTheme.VariableNames"/>.
+    /// or Diagramma ignores, and those that only a host sets, are left out. The <c>themeVariables</c> have the names of <see cref="DiagramTheme.VariableNames"/>.
     /// </summary>
     /// <param name="type">The type; null for the settings of all.</param>
-    public static IReadOnlyList<MermaidSetting> GetSettings(DiagramType? type) {
+    public static IReadOnlyList<MermaidSetting> GetSettings(DiagramType? type) => Settings(type, false);
+
+    /// <summary>The settings of a type; with <paramref name="all"/> those as well that Mermaid reads and Diagramma does not.</summary>
+    internal static List<MermaidSetting> Settings(DiagramType? type, bool all) {
         var settings = new List<MermaidSetting>();
         foreach (ConfigKeySchema.Entry entry in ConfigKeySchema.Branch(ConfigKeySchema.Root)) {
             if (entry.Kind != ConfigKeyKind.Branch && !ConfigKeySchema.IsSecure(entry.Key))
@@ -67,13 +70,16 @@ public static class MermaidNames {
             }
             else if (entry.Kind == ConfigKeyKind.Open)
                 settings.Add(new(path, MermaidSettingType.List, [], double.NegativeInfinity, double.PositiveInfinity, null));
-            else if (entry.Kind == ConfigKeyKind.Leaf && ConfigKeySchema.Rule(entry) is { IsRead: true } rule) {
+            else if (entry.Kind == ConfigKeyKind.Leaf && ConfigKeySchema.Rule(entry) is { IsRead: true } rule && (all || IsUsed(type, path))) {
                 string[] values = rule.Choices.Length > 0 ? rule.Choices : entry.Key switch {
                     "layout" => type is null or DiagramType.Mindmap ? LayoutEngines.Names : Array.FindAll(LayoutEngines.Names, static name => name != "tree"),
                     "curve" => ThemeReader.CurveNames,
+                    "horizontalAlign" => ["left", "center", "right"],
+                    "verticalAlign" => ["top", "center", "bottom"],
+                    "orientation" => LayoutEngines.TidyTreeOrientations,
                     _ => [],
                 };
-                settings.Add(new(path, rule.Type, values, rule.Min, rule.Max, entry.Default));
+                settings.Add(new(path, rule.Type == MermaidSettingType.Any && values.Length > 0 ? MermaidSettingType.Choice : rule.Type, values, rule.Min, rule.Max, entry.Default));
             }
         }
     }
@@ -88,6 +94,39 @@ public static class MermaidNames {
         DiagramType.Swimlane => section is "swimlane" or "flowchart",
         _ => section.Equals(type.ToString(), StringComparison.OrdinalIgnoreCase),
     };
+
+    /// <summary>
+    /// Whether a drawing of ours can change with a setting that Mermaid reads. <c>MermaidSettingsTests</c> draws with every setting of
+    /// every type, and fails for one that stands here and has an effect as well as for one without that is missing.
+    /// </summary>
+    private static bool IsUsed(DiagramType? type, ReadOnlySpan<char> path) {
+        if (path is "darkMode" or "deterministicIds" or "deterministicIDSeed" or "flowchart.useWidth" or "flowchart.stepDuration" or "er.useWidth"
+            or "sequence.useWidth" or "sequence.forceMenus" or "swimlane.useWidth" or "swimlane.markdownAlwaysOn" or "swimlane.optimizeRanksByCrossings"
+            or "eventmodeling.layout" or "eventmodeling.markdownAlwaysOn" or "gitGraph.markdownAlwaysOn" or "xyChart.yAxis.labelRotation" or "grid.titleGap")
+            return false;
+        if (type is not { } own)
+            return true;
+        bool isFlowchart = own is DiagramType.Flowchart or DiagramType.Swimlane;
+        bool isGraph = isFlowchart || own is DiagramType.Agentflow or DiagramType.Class or DiagramType.State;
+        bool hasLayout = isGraph || own is DiagramType.Entity or DiagramType.Requirement or DiagramType.Usecase or DiagramType.Architecture or DiagramType.Json or DiagramType.Mindmap;
+        return path switch {
+            "flowchart.inheritDir" => own != DiagramType.Swimlane,
+            "layout" => hasLayout || own == DiagramType.EventModeling,
+            "curve" => isGraph || own is DiagramType.Requirement or DiagramType.Usecase or DiagramType.EventModeling,
+            "lineHops" => isGraph || own is DiagramType.Entity or DiagramType.Requirement,
+            "groupTitlePosition" => isGraph || own == DiagramType.Entity,
+            "wrap" => own is DiagramType.Sequence or DiagramType.C4,
+            "fontSize" => own == DiagramType.Sequence,
+            "markdownAutoWrap" => isFlowchart,
+            "markdownAlwaysOn" => own is not (DiagramType.EventModeling or DiagramType.Git or DiagramType.Info or DiagramType.Json),
+            "ascii.charset" => own != DiagramType.Info,
+            "ascii.padding" => hasLayout && own != DiagramType.State || own is DiagramType.C4 or DiagramType.EventModeling or DiagramType.TreeView,
+            "ascii.maxWidth" => own is not (DiagramType.Architecture or DiagramType.EventModeling or DiagramType.Git or DiagramType.Info or DiagramType.Ishikawa
+                or DiagramType.Railroad or DiagramType.TreeView or DiagramType.Venn),
+            "grid.curve" or "grid.edgeCornerRadius" => hasLayout && own is not (DiagramType.Architecture or DiagramType.Json),
+            _ => path.StartsWith("grid.") || path.StartsWith("tidyTree.") || path.EndsWith(".layout") ? hasLayout : true,
+        };
+    }
 
     private static IDiagramParser? Parser(DiagramType type) {
         type = type == DiagramType.Swimlane ? DiagramType.Flowchart : type;

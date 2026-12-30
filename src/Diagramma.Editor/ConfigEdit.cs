@@ -58,7 +58,7 @@ internal sealed class ConfigEdit : TextChange {
     public void Set(string key, string? value) {
         string[] path = Path(key);
         foreach (string name in path) {
-            if (!IsPlainId(name))
+            if (name != "wardley-beta" && !IsPlainId(name))
                 throw new EditException("There is no such setting.");
         }
         bool own = path[0] != "config";

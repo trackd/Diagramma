@@ -126,6 +126,11 @@ public sealed class DiagramEdit {
     /// <param name="value">The value, on one line; null or empty takes the setting out.</param>
     public static DiagramEdit SetConfig(string key, string? value) => new(new("config") { Key = key, Value = value });
 
+    /// <summary>Changes one of the settings of <see cref="DiagramEditor.GetSettings"/>, as <see cref="SetConfig"/> does, but only to a value that it takes.</summary>
+    /// <param name="key">The setting's key.</param>
+    /// <param name="value">The value; null or empty takes the setting out, so that it has its default again.</param>
+    public static DiagramEdit ChangeSetting(string key, string? value) => new(new("setting") { Key = key, Value = value });
+
     /// <summary>
     /// Adds settings that the diagram does not have itself, as a site or a tool gives them to every diagram. They go into the front matter,
     /// whose <c>config:</c> is then one line. It works for every type of diagram.

@@ -39,6 +39,8 @@ export class Engine {
     /** The corrections for the mistakes that `render` gives, each `{code, start, length, title, changes}`. */
     complete(source, position, options) { return this.#json('complete', [source, position], options); }
     findId(source, position, options) { return this.#json('findId', [source, position], options); }
+    /** The settings of the diagram's type, each `{key, type, values, minimum, maximum, usual, value}`. */
+    async settings(source, options) { return (await this.#json('settings', [source], options)).settings; }
     async fixes(source, options) { return (await this.#json('fixes', [source], options)).fixes; }
     csharp(source, options) { return this.#json('csharp', [source], options); }
 

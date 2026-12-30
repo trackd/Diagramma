@@ -51,6 +51,7 @@ static object? Answer(EditorEngine engine, string call, JsonElement a) => call s
     "readSource" => engine.ReadSource([.. a[0].EnumerateArray().Select(value => value.GetByte())]),
     "fixes" => engine.Fixes(a[0].GetString()!),
     "complete" => engine.Complete(a[0].GetString()!, a[1].GetInt32()),
+    "settings" => engine.Settings(a[0].GetString()!),
     "findId" => engine.FindId(a[0].GetString()!, a[1].GetInt32()),
     "csharp" => engine.CSharp(a[0].GetString()!),
     _ => null,

@@ -35,6 +35,9 @@ public static partial class Program {
     [JSExport("complete")]
     public static byte[] Complete(string source, int position) => Engine.Complete(source, position);
 
+    [JSExport("settings")]
+    public static byte[] Settings(string source) => Engine.Settings(source);
+
     [JSExport("findId")]
     public static byte[] FindId(string source, int position) => Engine.FindId(source, position);
 

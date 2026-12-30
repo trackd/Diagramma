@@ -106,6 +106,31 @@ public sealed class DiagramEditor : IDisposable {
     }
 
     /// <summary>
+    /// The settings that the type of a diagram has, with the values that the source gives them. Lists and the theme's variables are left out; the title and
+    /// the direction are no settings. None for a source that is too long. <see cref="DiagramEdit.ChangeSetting"/> changes one.
+    /// </summary>
+    /// <param name="source">The Mermaid source.</param>
+    public IReadOnlyList<DiagramSetting> GetSettings(string source) {
+        ArgumentNullException.ThrowIfNull(source);
+        try {
+            Limit(source);
+            MermaidDocument document = _reader.Parse(source);
+            if (document.Type is not { } type)
+                return [];
+            var written = new ConfigEdit(document);
+            var settings = new List<DiagramSetting>();
+            foreach (MermaidSetting setting in MermaidNames.GetSettings(type)) {
+                if (setting.Type != MermaidSettingType.List)
+                    settings.Add(new(setting, written.Read(setting.Key)));
+            }
+            return settings;
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException) {
+            return [];
+        }
+    }
+
+    /// <summary>
     /// Writes a C# program that builds the same diagram. A type without a builder gets one that draws the source.
     /// </summary>
     /// <param name="source">The Mermaid source.</param>
@@ -132,6 +157,18 @@ public sealed class DiagramEditor : IDisposable {
             var config = new ConfigEdit(document);
             config.Set(request.Key ?? "", request.Value);
             return config.Finish();
+        }
+        if (request.Op == "setting") {
+            string key = request.Key ?? "", value = request.Value?.Trim() ?? "";
+            if (value.Length > 0)
+                DiagramSetting.Check(document.Type, key, value);
+            int remarks = document.Diagnostics.Length;
+            var config = new ConfigEdit(document);
+            config.Set(key, value);
+            (string made, SourceSpan at) = config.Finish();
+            if (value.Length > 0 && _reader.Parse(made).Diagnostics.Length > remarks)
+                throw new EditException($"“{key}” does not take this value.");
+            return (made, at);
         }
         if (request.Op == "configs") {
             var config = new ConfigEdit(document);

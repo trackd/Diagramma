@@ -313,6 +313,7 @@ public sealed partial class EditorEngine : IDisposable {
             "moveDown" => DiagramEdit.MoveDown(id),
             "deleteLink" => DiagramEdit.DeleteLink(index),
             "direction" => Direction(Text("direction")) is { } direction ? DiagramEdit.SetDirection(direction) : null,
+            "setting" => DiagramEdit.ChangeSetting(Text("key") ?? "", Scalar("value")),
             "config" => DiagramEdit.SetConfig(Text("key") ?? "", Scalar("value")),
             _ => null,
         };
@@ -455,6 +456,39 @@ public sealed partial class EditorEngine : IDisposable {
                 json.Text("name", item.Name);
             if (item.Insert != item.Text)
                 json.Text("insert", item.Insert);
+            json.EndObject();
+        }
+        json.EndArray();
+        return json.Finish();
+    }
+
+    /// <summary>The settings of the diagram's type: <c>{settings: [{key, type, values?, minimum?, maximum?, usual?, value?}]}</c>.</summary>
+    public byte[] Settings(string source) {
+        JsonOutput json = _json;
+        IReadOnlyList<DiagramSetting> settings = _editor.GetSettings(source);
+        json.Start();
+        json.StartArray("settings");
+        foreach (DiagramSetting written in settings) {
+            MermaidSetting setting = written.Setting;
+            json.StartObject();
+            json.Text("key", setting.Key);
+            json.Text("type", setting.Type switch {
+                MermaidSettingType.Number => "number", MermaidSettingType.Boolean => "boolean", MermaidSettingType.Choice => "choice", _ => "text",
+            });
+            if (setting.Values.Count > 0) {
+                json.StartArray("values");
+                foreach (string value in setting.Values)
+                    json.Text(value);
+                json.EndArray();
+            }
+            if (double.IsFinite(setting.Minimum))
+                json.Text("minimum", setting.Minimum.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (double.IsFinite(setting.Maximum))
+                json.Text("maximum", setting.Maximum.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (setting.Default is { Length: > 0 } usual)
+                json.Text("usual", usual);
+            if (written.Value.Length > 0)
+                json.Text("value", written.Value);
             json.EndObject();
         }
         json.EndArray();

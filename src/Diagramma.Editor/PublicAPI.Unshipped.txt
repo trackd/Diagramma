@@ -127,3 +127,8 @@ Diagramma.Editor.DiagramId.Id.get -> string!
 Diagramma.Editor.DiagramId.Span.get -> Diagramma.Mermaid.Syntax.SourceSpan
 Diagramma.Editor.DiagramId.Uses.get -> System.Collections.Generic.IReadOnlyList<Diagramma.Mermaid.Syntax.SourceSpan>!
 static Diagramma.Editor.DiagramEdit.RenameId(int position, string! id) -> Diagramma.Editor.DiagramEdit!
+Diagramma.Editor.DiagramEditor.GetSettings(string! source) -> System.Collections.Generic.IReadOnlyList<Diagramma.Editor.DiagramSetting!>!
+Diagramma.Editor.DiagramSetting
+Diagramma.Editor.DiagramSetting.Setting.get -> Diagramma.Mermaid.MermaidSetting!
+Diagramma.Editor.DiagramSetting.Value.get -> string!
+static Diagramma.Editor.DiagramEdit.ChangeSetting(string! key, string? value) -> Diagramma.Editor.DiagramEdit!
