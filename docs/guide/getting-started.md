@@ -171,3 +171,5 @@ end
 Each correction was tried: with it that mistake is gone and no new one has come. Several with the same `Diagnostic` are a choice, the
 likeliest first. Many mistakes have none, because only you know what was meant. A correction is for the text it was found in, so after one
 is made, parse the new text and ask again.
+
+Something else went wrong? See [Troubleshooting](troubleshooting.md).

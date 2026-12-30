@@ -36,6 +36,7 @@ Not supported yet: math in labels, and the hand-drawn look.
 
 - [Gallery](gallery.md): a picture of every type of diagram and every kind of chart.
 - [Getting started](getting-started.md): draw your first diagram and read its errors.
+- [Troubleshooting](troubleshooting.md): common messages and mistakes, and what to do.
 - [The C# API](csharp-api.md): the calls, their settings, and messages.
 - [Build diagrams in C#](builders.md): make a diagram from your own code and data.
 - [A short example of each type](builder-examples.md): copy a few lines of C# and go on from there.

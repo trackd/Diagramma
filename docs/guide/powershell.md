@@ -391,6 +391,8 @@ Use a [security profile](limits-and-security.md) when the text comes from outsid
 'flowchart LR; A --> B' | Export-Diagram -Path ./small.svg -Security @{ Base = 'Strict'; MaxSourceLength = 10000; AllowedTypes = 'Flowchart', 'Sequence' }
 ```
 
+Something doesn't work? See [Troubleshooting](troubleshooting.md).
+
 ## More than the commands
 
 The module loads the library too, so a script can also call it directly: see [the library in PowerShell](powershell-library.md).
