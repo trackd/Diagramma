@@ -347,6 +347,7 @@ profile that the scene was laid out under.
 | `MermaidDiagram.ToPng` | 1 | `layout.Security` | reading, resources, `MaxRasterPixels` |
 | `MermaidDiagram.ToTerminal` | 1 | `layout.Security` | reading, resources, `MaxRasterPixels` |
 | `MermaidDiagram.ToText` | 1 | `layout.Security` | reading; throws |
+| `DiagramComparison.Arrange` | 1 | `layout.Security`, else that given to `Compare` | reading of each of the two sources, and resources; the length is that of each, not of the two in one; throws |
 | `MermaidBuilder.Arrange` | 1 | `layout.Security` | reading and resources; throws |
 | `MermaidBuilder.ToSvg` | 1 | `layout.Security` | reading, resources, `Links`, `MaxOutputLength` |
 | `MermaidBuilder.ToPng` | 1 | `layout.Security` | reading, resources, `MaxRasterPixels` |
