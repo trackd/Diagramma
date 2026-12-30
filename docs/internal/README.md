@@ -12,6 +12,7 @@ Notes for the people who work on Diagramma. What a user needs is in [the guide](
 - [csharp-fallbacks.md](csharp-fallbacks.md): what "Copy as C#" has no builder call for, per type.
 - [reviews](reviews): the architecture, the look against Mermaid 13, and terminal text.
 - [benchmarks](benchmarks): measured runs, by date.
+- [recordings](recordings): the scripts for the website's terminal recordings, and how to use them.
 - [history](history): finished plans, and every change before the first preview.
 
 Outside this folder: `bench/` (older timings), `artifacts/evaluation/` (saved comparisons) and `tools/security/` (the security
