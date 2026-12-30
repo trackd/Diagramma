@@ -2,7 +2,7 @@
 // docs/internal/live-editor.md has the calls.
 const { MessageChannel, receiveMessageOnPort, Worker } = require('node:worker_threads');
 
-const calls = new Set(['render', 'model', 'edit', 'text', 'terminal', 'png', 'csharp']);
+const calls = new Set(['render', 'model', 'edit', 'text', 'terminal', 'png', 'readSource', 'csharp']);
 
 /** The answer to `render` is the SVG as it is, and the JSON on the last line. */
 const drawingOf = answer => {

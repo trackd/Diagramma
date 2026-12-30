@@ -31,7 +31,8 @@
         "diagramma.markdown.hover": { "type": "boolean", "default": true, "order": 1, "description": "Show the drawing when the mouse is over a mermaid block in a Markdown file." },
         "diagramma.markdown.theme": { "type": "string", "enum": ["auto", "light", "dark"], "enumDescriptions": ["Light or dark, as VS Code is.", "Always light.", "Always dark."], "default": "auto", "order": 2, "description": "The colours of diagrams in the Markdown preview. A diagram that names a theme of its own keeps it." },
         "diagramma.markdown.defaultSize": { "type": "string", "enum": ["fit", "natural"], "enumDescriptions": ["Never wider than the page.", "The diagram's own size, with a scroll bar when it is wider than the page."], "default": "fit", "order": 3, "description": "How large a diagram is in the Markdown preview at first." },
-        "diagramma.markdown.clickToOpen": { "type": "boolean", "default": true, "order": 4, "description": "Open a diagram large over the Markdown preview with a click on it." }
+        "diagramma.markdown.clickToOpen": { "type": "boolean", "default": true, "order": 4, "description": "Open a diagram large over the Markdown preview with a click on it." },
+        "diagramma.export.includeSource": { "type": "boolean", "default": true, "order": 5, "description": "Keep the Mermaid text in exported SVG and PNG pictures, so that the live editor can open them again. Whoever gets the picture can read the text, comments included." }
       }
     },
     "languages": [{

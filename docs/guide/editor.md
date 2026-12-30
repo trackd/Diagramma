@@ -90,6 +90,22 @@ By keyboard in the drawing, V goes to the handle of what is selected, and the ar
 Some values have only a field: a Gantt task that starts after another has no start of its own, and a length in months has no fixed size. The size of a union
 in a Venn diagram, the ends of an axis and the target of `evolve` in a Wardley map are not dragged either. A pie with more than 12 slices has fields only.
 
+## Open a file or a picture
+
+Press **Open**, or drop files on the editor: `.mmd`, `.mermaid`, `.txt` and `.md` files, and `.svg` and `.png` pictures that hold their Mermaid text. The browser
+reads them itself; nothing is sent. A Markdown file with several diagrams gives a list to choose from.
+
+The export window has the box **Keep the Mermaid text in the picture** for SVG and PNG. It is on at first. A picture that you saved with it opens again as the
+diagram it was drawn from. Whoever gets the picture can read the text, comments included, so take the tick away when that should not be. Then, and for any other
+picture, the editor says that it holds no Mermaid text: it does not guess a diagram from what it sees.
+
+| How the picture travels | Is the text still in it? |
+|---|---|
+| Saved as SVG or PNG | Yes |
+| **Copy the markup** (SVG), pasted here or into a file | Yes |
+| **Copy the picture** (PNG) | No. The browser writes a copied picture anew and leaves the text out (tested in Chromium). Send the saved file instead |
+| Uploaded to a website or a chat | Often not: many of them make pictures smaller and remove it |
+
 ## See the diagram as C#
 
 Above the code, choose **C#** to see the program that builds the diagram with the [builders](builders.md), or **Both** for Mermaid above and C# below.
@@ -159,6 +175,7 @@ Only as properties:
 - `engine`: an `Engine` to share between several editors on one page, so that WebAssembly starts only once. Make it with
   `new Engine()`; `diagramma-editor.mjs` exports it. Call its `close()` when you no longer need it.
 - `openCSharp`: your function that takes the C# program, to open it in an editor of your own. With it the C# view has a button for that.
+- `includeSource`: whether the box **Keep the Mermaid text in the picture** in the export window is ticked. It is `true` at first.
 - `canUndo` and `canRedo`, to read.
 
 ### Events
@@ -169,7 +186,7 @@ Only as properties:
 | `diagnostics` | The text was read | `value`, and `diagnostics`: a list with `severity`, `code` (a name), `id` (its number, such as `MD102`), `message`, `start`, `length`, `line` and `column` |
 | `elementselect` | The reader selected something in the drawing | `kind` (`element`, `group` or `link`), `id`, `start` and `length` in the text; null when nothing is selected |
 | `template` | The reader picked a template | `title`, `type` and `value`. After `preventDefault()` the editor leaves its text as it is |
-| `open` | The reader opened a file, or a Mermaid Live link | `name`, `value` and `leftOut`, the names of the link's settings that were not taken over. After `preventDefault()` the editor leaves its text as it is |
+| `open` | The reader opened a file or a picture, or a Mermaid Live link | `name`, `value` and `leftOut`, the names of the link's settings that were not taken over. After `preventDefault()` the editor leaves its text as it is |
 | `save` | The reader saves an exported file | `name`, `type` and `data`. After `preventDefault()` there is no download |
 | `codewidth` | The reader moved the border between code and drawing | The width in percent |
 | `codeview` | The reader changed between Mermaid and C# | `mermaid`, `csharp` or `both` |
@@ -184,15 +201,16 @@ Only as properties:
 | `load(text)` | Opens another diagram, with a new undo list |
 | `undo()`, `redo()` | As the buttons |
 | `showPosition(start, length)` | Selects this place in the text, and what it draws, without taking the focus |
-| `open(file, …)`, `open(link)` | Opens files, or a Mermaid Live link (`#pako:…` or `#base64:…`, with or without what stands before it), as if the reader had; a promise that says whether a diagram was opened |
+| `open(file, …)`, `open(link)` | Opens files, pictures that hold their Mermaid text, or a Mermaid Live link (`#pako:…` or `#base64:…`, with or without what stands before it), as if the reader had; a promise that says whether a diagram was opened |
 | `show(panel)` | Goes to `code` or `drawing`, or opens `templates` or `export` |
 | `export(kind, options)` | Gives the diagram: `svg`, `text`, `terminal` or `mermaid` as a string, `png` as bytes, `csharp` as `code` and `notes` |
 | `settled()` | Waits until the drawing is of the text as it is now |
 | `finish()` | Takes the name that is being typed in the drawing, as before you save; a promise that resolves when `value` has it |
 | `handleKey(event)` | Takes a key that was pressed outside the editor, such as Ctrl K |
 
-The options of `export` are `scale` (1 to 4) and `background` (`theme`, `transparent` or a colour as `#rrggbb`) for `png`, `width` and
-`ascii` for `text`, and `protocol` (`sixel`, `kitty` or `iterm2`) for `terminal`.
+The options of `export` are `scale` (1 to 4) and `background` (`theme`, `transparent` or a colour as `#rrggbb`) for `png`, `includeSource` for `svg`
+and `png` (`true` keeps the Mermaid text in the picture; `false` when you leave it out), `width` and `ascii` for `text`, and `protocol` (`sixel`, `kitty`
+or `iterm2`) for `terminal`.
 
 ### When your page has the text in an editor of its own
 

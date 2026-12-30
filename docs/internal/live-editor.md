@@ -38,7 +38,7 @@ the library itself, compiled to WebAssembly; nothing is sent anywhere. It lives 
   where the type has links, connect them the same way. A statement is dragged into another one (`landing.mjs` finds the place, `PlaceEdit.cs` writes it). Values are dragged in the drawing, or changed in the panel's fields and its table.
 - **Templates**: several per type for all 34 types, with pictures, searchable, from a small start to a full example.
 - **Look**: theme, look, layout, direction. They are written into the source's own front matter, so that the diagram looks the same in Mermaid.
-- **Open**: a button, or a drop on the editor, for `.mmd`, `.mermaid`, `.txt` and `.md` files, of all 35 types (`open.mjs`). The browser reads them; nothing is sent. Of several diagrams
+- **Open**: a button, or a drop on the editor, for `.mmd`, `.mermaid`, `.txt` and `.md` files, of all 35 types (`open.mjs`), and for `.svg` and `.png` that hold their source: C# reads it, the page never looks into a picture. The browser reads them; nothing is sent. Of several diagrams
   the reader picks one from a list. The element raises `open`, and our page makes a draft of it. The panel `open` turns it off, as in VS Code.
 - **Mermaid Live links** (`live.mjs`), of all types: `#pako:` and `#base64:`, pasted alone in the code or on the drawing, or behind our page's address. The link is read here and never
   visited. Whoever made it is a stranger: at most 2,000,000 bytes unpacked, own properties only, and the settings go to C# as text. `DiagramEditor.AddSettings` tries each in a
@@ -59,7 +59,8 @@ Every call takes and gives strings (JSON) or bytes. Offsets are UTF-16, as in Ja
 | `edit(source, editJson)` | `{source, select: {start, length}}`, or `{error}` when the edit cannot be made |
 | `text(source, width, ascii)` | the terminal text |
 | `terminal(source, protocol)` | the sixel, kitty or iTerm2 sequence |
-| `png(source, scale, background)` | the PNG's bytes |
+| `png(source, scale, background, includeSource)` | the PNG's bytes |
+| `readSource(bytes)` | `{source}`, the Mermaid text inside an SVG or PNG file, or `{}` |
 | `csharp(source)` | `{code, notes}`: the program, and what the builders have no call for |
 
 The edit `{op: 'settings', settings: {…}}` takes over the settings of a Mermaid Live link; its answer has `leftOut`, the names of those that were not.
@@ -99,7 +100,7 @@ and `[*]end` at the top, `[*]start@G` and `[*]end@G` in the state `G`, and `[*]s
 one that is not there yet. `model` has `theme`, `look` and `layout` as well, empty when the source does not say. A sequence diagram's box has the id
 `box@` and its place in the source, so it is good for this source only. The types are `flowchart`, `swimlane`, `sequence`, `class`, `state`, `er`, `gantt`,
 `pie`, `xychart` and so on: `src/Diagramma.Editor/DiagramTypes.cs`. `render` takes `mermaid13`, `mermaid13-dark` and Mermaid's own names as its theme;
-`png` takes `#rrggbb`, `theme` or `transparent` as the background; `terminal` takes `sixel`, `kitty` or `iterm2`.
+`png` takes `#rrggbb`, `theme` or `transparent` as the background; `includeSource` in the options of `render` keeps the source in the SVG; `terminal` takes `sixel`, `kitty` or `iterm2`.
 
 `connect` takes `sides` in an architecture: the side it leaves and the one it enters, as `RL`; the page chooses those that face each other.
 

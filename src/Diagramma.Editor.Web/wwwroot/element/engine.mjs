@@ -33,7 +33,9 @@ export class Engine {
     edit(source, change) { return this.#json('edit', [source, JSON.stringify(change)], { urgency: Urgent }); }
     text(source, width, ascii, options) { return this.#ask('text', [source, width, ascii], options); }
     terminal(source, protocol) { return this.#ask('terminal', [source, protocol]); }
-    png(source, scale, background) { return this.#ask('png', [source, scale, background]); }
+    png(source, scale, background, includeSource = false) { return this.#ask('png', [source, scale, background, includeSource]); }
+    /** The Mermaid text inside the bytes of an SVG or PNG file, or null when it holds none. */
+    async readSource(picture) { return (await this.#json('readSource', [picture])).source ?? null; }
     csharp(source, options) { return this.#json('csharp', [source], options); }
 
     /** Stops the module and gives its memory back; what waits fails with a StaleError. The next call starts it again. */

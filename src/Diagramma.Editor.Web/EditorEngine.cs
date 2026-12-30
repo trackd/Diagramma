@@ -32,7 +32,7 @@ public sealed partial class EditorEngine : IDisposable {
     }
 
     /// <summary>
-    /// Draws the source. <paramref name="options"/> is <c>{theme?, width?, security?}</c>, or empty. The answer is the SVG as it is,
+    /// Draws the source. <paramref name="options"/> is <c>{theme?, width?, security?, includeSource?}</c>, or empty. The answer is the SVG as it is,
     /// or nothing, and on the line after it the JSON: nobody need write or read the SVG as a JSON string, with all its quotes.
     /// </summary>
     public byte[] Render(string source, string options) {
@@ -45,7 +45,7 @@ public sealed partial class EditorEngine : IDisposable {
         Diagnostic? refused = null;
         string? failure = null;
         try {
-            (DiagramTheme theme, float? width, SecurityProfile security) = ReadOptions(options);
+            (DiagramTheme theme, float? width, SecurityProfile security, bool includeSource) = ReadOptions(options);
             if (security.MaxSourceLength > 0 && source.Length > security.MaxSourceLength)
                 refused = new Diagnostic(DiagnosticSeverity.Error, SourceSpan.Empty, DiagnosticCode.SourceTooLarge);
             else {
@@ -53,7 +53,7 @@ public sealed partial class EditorEngine : IDisposable {
                 document = _reader.Parse(source);
                 (_drawnSource, _drawn) = (source, document);
                 type = Name(document.Type);
-                scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = width, Security = security });
+                scene = MermaidDiagram.Arrange(document, new PixelLayoutOptions { Theme = theme, AvailableWidth = width, Security = security, IncludeSource = includeSource });
                 if (scene is not null)
                     _images.WriteSvg(scene, json, new ImageOptions { Security = security });
             }
@@ -381,11 +381,11 @@ public sealed partial class EditorEngine : IDisposable {
 
     /// <summary>
     /// The drawing as PNG, or no bytes when there is none. <paramref name="background"/> is <c>#rrggbb</c>, <c>theme</c>, or
-    /// <c>transparent</c>, as is anything else.
+    /// <c>transparent</c>, as is anything else. With <paramref name="includeSource"/> the file holds the Mermaid source too.
     /// </summary>
-    public byte[] Png(string source, int scale, string background) {
+    public byte[] Png(string source, int scale, string background, bool includeSource = false) {
         try {
-            if (Arrange(source) is not { } scene)
+            if (Arrange(source, includeSource) is not { } scene)
                 return [];
             var options = new ImageOptions {
                 Security = SecurityProfile.Strict,
@@ -396,6 +396,15 @@ public sealed partial class EditorEngine : IDisposable {
         catch (Exception exception) when (exception is not OutOfMemoryException) {
             return [];
         }
+    }
+
+    /// <summary>The Mermaid source inside an SVG or PNG file: <c>{source}</c>, or <c>{}</c> when it holds none. The file may be a stranger's.</summary>
+    public byte[] ReadSource(byte[] picture) {
+        JsonOutput json = _json;
+        json.Start();
+        if (MermaidDiagram.TryReadSource(picture, out string? source))
+            json.Text("source", source);
+        return json.Finish();
     }
 
     /// <summary>The C# program that builds the diagram, with notes on what the builders have no call for: <c>{code, notes}</c>.</summary>
@@ -411,8 +420,8 @@ public sealed partial class EditorEngine : IDisposable {
         return json.Finish();
     }
 
-    private static PixelScene? Arrange(string source) =>
-        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Security = SecurityProfile.Strict, ForPicture = true });
+    private static PixelScene? Arrange(string source, bool includeSource = false) =>
+        MermaidDiagram.Arrange(source, new PixelLayoutOptions { Theme = DiagramTheme.Mermaid13, Security = SecurityProfile.Strict, ForPicture = true, IncludeSource = includeSource });
 
     private static int? Background(PixelScene scene, string name) => name switch {
         "theme" => scene.Theme?.Background ?? 0xffffff,
@@ -420,15 +429,15 @@ public sealed partial class EditorEngine : IDisposable {
         _ => null,
     };
 
-    private static (DiagramTheme Theme, float? Width, SecurityProfile Security) ReadOptions(string options) {
+    private static (DiagramTheme Theme, float? Width, SecurityProfile Security, bool IncludeSource) ReadOptions(string options) {
         DiagramTheme theme = DiagramTheme.Mermaid13;
         float? width = null;
         SecurityProfile security = SecurityProfile.Strict;
         if (string.IsNullOrWhiteSpace(options))
-            return (theme, width, security);
+            return (theme, width, security, false);
         using var json = JsonDocument.Parse(options);
         if (json.RootElement.ValueKind != JsonValueKind.Object)
-            return (theme, width, security);
+            return (theme, width, security, false);
         if (json.RootElement.TryGetProperty("theme", out JsonElement name) && name.ValueKind == JsonValueKind.String) {
             theme = name.GetString() switch {
                 null or "" or "mermaid13" => theme,
@@ -442,7 +451,7 @@ public sealed partial class EditorEngine : IDisposable {
         // Anything but the exact word stays strict.
         if (json.RootElement.TryGetProperty("security", out JsonElement level) && level.ValueKind == JsonValueKind.String && level.ValueEquals("standard"))
             security = SecurityProfile.Standard;
-        return (theme, width, security);
+        return (theme, width, security, json.RootElement.TryGetProperty("includeSource", out JsonElement include) && include.ValueKind == JsonValueKind.True);
     }
 
     private static void WriteDiagnostic(JsonOutput json, DiagnosticSeverity severity, DiagnosticCode? code, SourceSpan span, int line, int column, string message) {

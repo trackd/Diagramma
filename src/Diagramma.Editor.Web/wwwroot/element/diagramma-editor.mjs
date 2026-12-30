@@ -11,7 +11,7 @@ import { configured } from './highlight.mjs';
 import { fillIcons } from './icons.mjs';
 import { markup } from './markup.mjs';
 import { isLiveLink } from './live.mjs';
-import { Opener } from './open.mjs';
+import { isSvg, Opener } from './open.mjs';
 import { DrawingView, readSvg } from './view.mjs';
 
 export { Engine };
@@ -71,9 +71,9 @@ export class DiagrammaEditor extends HTMLElement {
         this.#designer = new Designer(this.#shell, this.#view, (...change) => this.#applyEdit(...change), change => this.#attempt(change));
         const editor = this;
         this.#gallery = new Gallery(this.#shell, { get engine() { return editor.engine; }, address: path => this.#address(path) }, entry => this.#useTemplate(entry));
-        this.#opener = new Opener(this.#shell, found => this.#useOpened(found), (source, change) => this.engine.edit(source, change));
+        this.#opener = new Opener(this.#shell, found => this.#useOpened(found), () => this.engine);
         this.#exporting = new ExportDialog(this.#shell, () => ({
-            source: this.value, svg: this.#current ? this.#drawn.svg : '', name: this.name, broken: !this.#current, engine: this.engine, toLink: this.#link,
+            source: this.value, name: this.name, broken: !this.#current, engine: this.engine, toLink: this.#link,
         }));
         this.#csharp = new CSharpPane(this.#shell, () => this.#writeCSharp(), () => this.name);
         closeButtons(this.#$('keys'));
@@ -154,6 +154,10 @@ export class DiagrammaEditor extends HTMLElement {
     get openCSharp() { return this.#csharp.open; }
     set openCSharp(value) { this.#csharp.open = value ?? null; }
 
+    /** Whether pictures from the export window hold the Mermaid text: the box there, which the reader can change. */
+    get includeSource() { return this.#exporting.includeSource; }
+    set includeSource(value) { this.#exporting.includeSource = Boolean(value); }
+
     /** The menu, the messages and the clipboard, for a page's own buttons in the editor's bar. Not a promise to others: it may change. */
     get shell() { return this.#shell; }
 
@@ -198,16 +202,16 @@ export class DiagrammaEditor extends HTMLElement {
     /**
      * The diagram as `svg`, `mermaid` or `text` (a string; `width` and `ascii` for `text`), `png` (bytes; `scale` 1 to 4, `background` `theme`,
      * `transparent` or `#rrggbb`), `terminal` (a string; `protocol` `sixel`, `kitty` or `iterm2`) or `csharp` (`{code, notes}`).
-     * Throws for a source with mistakes, but for `mermaid`.
+     * `includeSource` keeps the Mermaid text in an `svg` or `png`; here it is off unless it is asked for. Throws for a source with mistakes, but for `mermaid`.
      */
-    async export(kind, { scale = 2, background = 'theme', width = 100, ascii = false, protocol = 'sixel' } = {}) {
+    async export(kind, { scale = 2, background = 'theme', width = 100, ascii = false, protocol = 'sixel', includeSource = false } = {}) {
         const source = this.value, { engine } = this;
         if (kind === 'mermaid') return source;
         const calls = {
-            svg: () => svg, png: () => engine.png(source, scale, background), text: () => engine.text(source, width, ascii), terminal: () => engine.terminal(source, protocol), csharp: () => engine.csharp(source),
+            svg: () => svg, png: () => engine.png(source, scale, background, includeSource), text: () => engine.text(source, width, ascii), terminal: () => engine.terminal(source, protocol), csharp: () => engine.csharp(source),
         };
         if (!Object.hasOwn(calls, kind)) throw new TypeError(`There is no export '${kind}'.`);
-        const { svg, diagnostics } = await engine.render(source);
+        const { svg, diagnostics } = await engine.render(source, { includeSource });
         if (!svg) throw new Error(diagnostics.find(d => d.severity === 'error')?.message ?? 'There is nothing to draw.');
         const answer = await calls[kind]();
         if (!answer.length && kind !== 'csharp') throw new Error('The picture would be too large.');
@@ -668,13 +672,14 @@ export class DiagrammaEditor extends HTMLElement {
         on('templates', 'click', () => this.#gallery.open());
         on('open', 'click', () => this.#opener.ask());
         this.#listenDrop(root);
-        // A link of Mermaid Live is no Mermaid: pasted alone, it means its diagram.
+        // A link of Mermaid Live, a picture and the markup of one are no Mermaid: pasted alone, they mean their diagram.
         root.addEventListener('paste', event => {
             if (!this.#opens || root.querySelector('dialog[open]') || event.target !== $('source') && event.target.matches?.('input, textarea')) return;
             const text = event.clipboardData?.getData('text/plain') ?? '';
-            if (!isLiveLink(text)) return;
+            const pictures = isLiveLink(text) ? [] : text ? isSvg(text) ? [new File([text], 'Pasted picture.svg')] : [] : [...event.clipboardData?.files ?? []];
+            if (!isLiveLink(text) && !pictures.length) return;
             event.preventDefault();
-            void this.#opener.link(text);
+            void (pictures.length ? this.#opener.files(pictures) : this.#opener.link(text));
         }, true);
         on('export', 'click', () => this.#openExport());
         on('share', 'click', () => this.#copyLink());

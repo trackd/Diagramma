@@ -18,7 +18,7 @@ editor.toLink = toLink;
 if (new URLSearchParams(location.search).has('dev')) editor.engine = new Engine({ call: askServer });
 
 async function askServer(name, args) {
-    const answer = await fetch(`./engine/${name}`, { method: 'POST', body: JSON.stringify(args) });
+    const answer = await fetch(`./engine/${name}`, { method: 'POST', body: JSON.stringify(args.map(arg => arg instanceof Uint8Array ? [...arg] : arg)) });
     if (!answer.ok) throw new Error(`${name}: ${answer.status} ${await answer.text()}`);
     return name === 'png' ? new Uint8Array(await answer.arrayBuffer()) : answer.text();
 }

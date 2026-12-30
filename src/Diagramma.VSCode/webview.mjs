@@ -131,6 +131,7 @@ const does = {
         shown = key;
         if (position !== undefined) editor.showPosition(position);
     },
+    settings({ includeSource }) { editor.includeSource = includeSource; },
     position({ position }) { editor.showPosition(position); },
 };
 

@@ -54,6 +54,25 @@ public sealed class DrawingTests {
         static int Width(byte[] png) => BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16));
     }
 
+    [Fact]
+    public void PicturesHoldTheirSource_WhenAsked() {
+        const string source = "%% ours: \"<b>\" & 🧀\nflowchart LR\nA --> B";
+        using var engine = new EditorEngine();
+        foreach (byte[] picture in new[] { Svg("{\"includeSource\":true}"), engine.Png(source, 1, "theme", includeSource: true) })
+            Assert.Equal(source, Read(picture));
+        foreach (byte[] picture in new[] { Svg(""), Svg("{\"includeSource\":\"true\"}"), engine.Png(source, 1, "theme"), [], "flowchart LR"u8.ToArray() })
+            Assert.Null(Read(picture));
+
+        byte[] Svg(string options) {
+            byte[] answer = engine.Render(source, options);
+            return answer[..answer.AsSpan().LastIndexOf((byte)'\n')];
+        }
+        string? Read(byte[] picture) {
+            using var answer = System.Text.Json.JsonDocument.Parse(engine.ReadSource(picture));
+            return answer.RootElement.TryGetProperty("source", out System.Text.Json.JsonElement found) ? found.GetString() : null;
+        }
+    }
+
     [Theory]
     [InlineData("flowchart LR\nA --> B", "flowchart", true)]
     [InlineData("swimlane-beta\nA --> B", "swimlane", true)]

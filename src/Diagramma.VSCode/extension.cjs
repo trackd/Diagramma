@@ -291,8 +291,10 @@ class Designer {
             return webview.postMessage({ kind: 'accepted', version: document.version });
         };
 
+        const sendSettings = () => webview.postMessage({ kind: 'settings', includeSource: includesSource() });
+        const settings = vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration('diagramma.export')) void sendSettings(); });
         const messages = openPage(webview, this.#assets, this.#engine, 'designer', message => {
-            if (message.kind === 'ready') return send();
+            if (message.kind === 'ready') { void sendSettings(); return send(); }
             if (message.kind === 'edit') return edit(message);
             if (message.kind === 'saveDocument') return document.save();
             if (message.kind === 'undo' || message.kind === 'redo') return vscode.commands.executeCommand(message.kind);
@@ -310,6 +312,7 @@ class Designer {
             clearTimeout(timer);
             if (this.#places.get(documentKey) === place) this.#places.delete(documentKey);
             messages.dispose();
+            settings.dispose();
             changes.dispose();
         });
     }
@@ -392,10 +395,13 @@ async function findDiagram(preview, designer, { uri, line } = {}) {
 const said = message => { vscode.window.setStatusBarMessage(`Diagramma: ${message}`, 4000); };
 
 /** The commands that make something of a diagram: `{command: does}`, each given what findDiagram found. */
+/** Whether exported pictures hold their Mermaid text. */
+const includesSource = () => vscode.workspace.getConfiguration('diagramma.export').get('includeSource', true);
+
 const exportsOf = engine => {
     /** The drawing, or what is wrong. */
     const draw = async source => {
-        const { svg, diagnostics } = await engine.render(source);
+        const { svg, diagnostics } = await engine.render(source, { includeSource: includesSource() });
         const mistake = diagnostics.find(({ severity }) => severity === 'error');
         if (!svg) throw new Error(mistake ? `Line ${mistake.line} of the diagram has a mistake: ${mistake.message}` : 'There is nothing to draw.');
         return svg;
@@ -416,7 +422,7 @@ const exportsOf = engine => {
             const picked = await vscode.window.showQuickPick([1, 2, 3, 4].map(scale => ({ label: `${scale}x`, description: { 1: 'the size on the screen', 2: 'for sharp screens and documents', 4: 'for print' }[scale], scale })),
                 { title: 'Export as PNG', placeHolder: 'How large?' });
             if (!picked) return;
-            const png = await engine.call('png', [source, picked.scale, 'theme']);
+            const png = await engine.call('png', [source, picked.scale, 'theme', includesSource()]);
             if (!png.length) throw new Error('The picture would be too large. Pick a smaller scale.');
             await save(document, `${name}.png`, png);
         },

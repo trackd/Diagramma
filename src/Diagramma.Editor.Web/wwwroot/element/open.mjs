@@ -5,9 +5,12 @@ import { readLiveLink } from './live.mjs';
 /** The most characters that are drawn (SecurityProfile.Strict); a file may have more around its diagrams. */
 const maxDiagram = 50_000;
 const maxFile = 5_000_000, maxFiles = 20, maxListed = 200;
-const markdown = /\.(?:md|markdown)$/i, plain = /\.(?:mmd|mermaid|txt)$/i;
+const markdown = /\.(?:md|markdown)$/i, plain = /\.(?:mmd|mermaid|txt)$/i, picture = /\.(?:svg|png)$/i;
 
-export const fileTypes = '.mmd,.mermaid,.txt,.md,.markdown';
+export const fileTypes = '.mmd,.mermaid,.txt,.md,.markdown,.svg,.png';
+
+/** Whether a text is an SVG's markup, from its start alone. */
+export const isSvg = text => /^\s*<(?:svg|\?xml)[\s>]/.test(text.slice(0, 200));
 
 // The same rules as the extension's (Diagramma.VSCode/diagrams.cjs), which needs each line's place too; a test holds the two together.
 const opening = /^((?:[ \t]|>|[-*+][ \t]|\d{1,9}[.)][ \t])*)(`{3,}|~{3,}|:{3,})[ \t]*(.*)$/s;
@@ -54,11 +57,19 @@ function decode(bytes) {
     return text;
 }
 
-/** The diagrams of one file: `{name, value, line, title}`. Throws with a message for the reader when it has none. */
-async function readFile(file) {
-    const isMarkdown = markdown.test(file.name);
-    if (!isMarkdown && !plain.test(file.name)) throw new Error(`“${file.name}” can’t be opened here: choose a .mmd, .mermaid, .txt or .md file.`);
+/**
+ * The diagrams of one file: `{name, value, line, title}`. Throws with a message for the reader when it has none.
+ * `readSource(bytes)` is the engine's: only C# looks into a picture.
+ */
+async function readFile(file, readSource) {
+    const isMarkdown = markdown.test(file.name), isPicture = picture.test(file.name);
+    if (!isMarkdown && !isPicture && !plain.test(file.name)) throw new Error(`“${file.name}” can’t be opened here: choose a .mmd, .mermaid, .txt, .md, .svg or .png file.`);
     if (file.size > maxFile) throw new Error(`“${file.name}” is too large: a file can have up to ${maxFile / 1e6} MB.`);
+    if (isPicture) {
+        const value = await readSource(new Uint8Array(await file.arrayBuffer()));
+        if (value === null) throw new Error(`“${file.name}” holds no Mermaid text. Only pictures saved with “Keep the Mermaid text in the picture” can be opened.`);
+        return [{ name: file.name.replace(/\.[^.]+$/, ''), value, line: 0, title: '' }];
+    }
     let text;
     try { text = decode(new Uint8Array(await file.arrayBuffer())); } catch (error) { throw new Error(`“${file.name}” can’t be read as text.`, { cause: error }); }
     // Notes in a .txt often are Markdown; one without a block is the diagram itself.
@@ -71,13 +82,13 @@ async function readFile(file) {
 const kindOf = value => /^[ \t]*(?!%%|---)([A-Za-z][\w-]*)/m.exec(value.replace(/^\s*---[ \t]*\r?\n[\s\S]*?\n[ \t]*---[ \t]*(?:\r?\n|$)/, ''))?.[1] ?? '';
 
 export class Opener {
-    #shell; #use; #edit; #turn = 0;
+    #shell; #use; #engine; #turn = 0;
 
-    /** `use({name, value, leftOut})` puts a diagram in the editor; `edit(source, change)` is the engine's. */
-    constructor(shell, use, edit) {
+    /** `use({name, value, leftOut})` puts a diagram in the editor; `engine()` gives the engine. */
+    constructor(shell, use, engine) {
         this.#shell = shell;
         this.#use = use;
-        this.#edit = edit;
+        this.#engine = engine;
     }
 
     /** Asks for a file. The browser shows its own dialog, and only after a click or a key. */
@@ -93,7 +104,7 @@ export class Opener {
             // Of a few files, one that cannot be read does not hide the others.
             let wrong = null;
             for (const file of [...files].slice(0, maxFiles)) {
-                try { found.push(...await readFile(file)); } catch (error) { wrong ??= error; }
+                try { found.push(...await readFile(file, bytes => this.#engine().readSource(bytes))); } catch (error) { wrong ??= error; }
             }
             if (turn !== this.#turn) return false;
             if (wrong && (!found.length || files.length > 1)) this.#shell.toast(wrong.message, true);
@@ -116,7 +127,7 @@ export class Opener {
                 try { all = JSON.parse(settings); } catch { leftOut.push('all settings, which can’t be read'); }
                 if (all !== null && typeof all === 'object') {
                     // What another page made is passed on as text, never merged into an object here.
-                    const answer = await this.#edit(code, { op: 'settings', settings: all });
+                    const answer = await this.#engine().edit(code, { op: 'settings', settings: all });
                     if (answer.error) leftOut.push('all settings'); else { value = answer.source; leftOut.push(...answer.leftOut ?? []); }
                 }
                 if (handDrawn) leftOut.push('the hand-drawn look');

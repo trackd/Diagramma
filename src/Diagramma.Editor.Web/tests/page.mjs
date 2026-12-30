@@ -83,7 +83,7 @@ export async function start() {
             await page.route('**/host.css', route => route.fulfill({ contentType: 'text/css', body: css }));
             await page.route('**/host.mjs', route => route.fulfill({
                 contentType: 'text/javascript', body: `import { Engine } from './element/diagramma-editor.mjs';
-const call = ${process.env.EDITOR_WASM ? 'null' : "async (name, args) => { const answer = await fetch(`./engine/${name}`, { method: 'POST', body: JSON.stringify(args) }); return name === 'png' ? new Uint8Array(await answer.arrayBuffer()) : answer.text(); }"};
+const call = ${process.env.EDITOR_WASM ? 'null' : "async (name, args) => { const answer = await fetch(`./engine/${name}`, { method: 'POST', body: JSON.stringify(args.map(arg => arg instanceof Uint8Array ? [...arg] : arg)) }); return name === 'png' ? new Uint8Array(await answer.arrayBuffer()) : answer.text(); }"};
 window.prepare = editor => { if (call) editor.engine = new Engine({ call }); return editor; };
 window.events = [];
 for (const editor of document.querySelectorAll('diagramma-editor')) {

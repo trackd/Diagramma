@@ -17,6 +17,8 @@ export function fenced(source) {
 
 export class ExportDialog {
     #shell; #$; #dialog; #kinds = kinds; #kind = 'svg'; #state; #turn = 0; #urls = [];
+    /** Whether pictures hold the Mermaid text they were drawn from. */
+    includeSource = true;
     #png = { scale: 2, background: 'theme' }; #text = { width: 100, ascii: false }; #protocol = 'sixel';
 
     /** `state()` gives {source, svg, name, broken, engine, toLink}; without `toLink` there is no link to take. */
@@ -97,9 +99,30 @@ export class ExportDialog {
         }
     }
 
+    /** The box that keeps the Mermaid text in a picture, and what that means for whoever gets it. */
+    #keeping(draw, more = '') {
+        return h('div', { class: 'keeping' }, h('label', {}, h('input', { type: 'checkbox', checked: this.includeSource, 'aria-describedby': 'keeping-about', onchange: event => { this.includeSource = event.target.checked; draw(); } }), 'Keep the Mermaid text in the picture'),
+            h('p', { class: 'faint', id: 'keeping-about' }, `Diagramma’s live editor can open the picture again as this diagram. Whoever gets the picture can read the text, comments included.${more}`));
+    }
+    #ready(data, action) { if (data) return action(data); this.#shell.toast('One moment, the picture is not ready yet.'); }
+
     _svg(panel, state) {
-        panel.replaceChildren(h('div', { class: 'preview' }, this.#picture(state.svg, 'image/svg+xml')),
-            this.#actions(this.#button('download', 'Save SVG', () => this.#shell.save(this.#file(state, 'svg'), state.svg, 'image/svg+xml'), true), this.#button('copy', 'Copy the markup', () => this.#shell.copy(state.svg, 'SVG copied'))));
+        const preview = h('div', { class: 'preview' });
+        let svg = '';
+        const draw = () => {
+            svg = '';
+            const turn = ++this.#turn;
+            this.#fill(preview, turn, async () => {
+                const answer = await state.engine.render(state.source, { includeSource: this.includeSource });
+                if (!answer.svg) throw new Error('there is no drawing.');
+                if (turn === this.#turn) { ({ svg } = answer); this.#free(); }
+                return this.#picture(answer.svg, 'image/svg+xml');
+            });
+        };
+        panel.replaceChildren(preview, this.#keeping(draw),
+            this.#actions(this.#button('download', 'Save SVG', () => this.#ready(svg, data => this.#shell.save(this.#file(state, 'svg'), data, 'image/svg+xml')), true),
+                this.#button('copy', 'Copy the markup', () => this.#ready(svg, data => this.#shell.copy(data, 'SVG copied')))));
+        draw();
     }
 
     _png(panel, state) {
@@ -109,7 +132,7 @@ export class ExportDialog {
             const turn = ++this.#turn;
             bytes = null;
             this.#fill(preview, turn, async () => {
-                const got = await state.engine.png(state.source, this.#png.scale, this.#png.background);
+                const got = await state.engine.png(state.source, this.#png.scale, this.#png.background, this.includeSource);
                 if (!got.length) throw new Error('the picture would be too large. Choose a smaller size.');
                 if (turn === this.#turn) {
                     bytes = got;
@@ -121,11 +144,10 @@ export class ExportDialog {
                 return this.#picture(got, 'image/png');
             });
         };
-        const ready = async action => { if (bytes) await action(bytes); else this.#shell.toast('One moment, the picture is not ready yet.'); };
         panel.replaceChildren(h('div', { class: 'options' }, this.#choice('Size', [[1, '1x'], [2, '2x'], [3, '3x'], [4, '4x']], this.#png.scale, value => { this.#png.scale = value; draw(); }),
-            this.#choice('Background', [['theme', 'Page'], ['transparent', 'None']], this.#png.background, value => { this.#png.background = value; draw(); }), size), preview,
-        this.#actions(this.#button('download', 'Save PNG', () => ready(data => this.#shell.save(this.#file(state, 'png'), data, 'image/png')), true),
-            this.#button('copy', 'Copy the picture', () => ready(async data => {
+            this.#choice('Background', [['theme', 'Page'], ['transparent', 'None']], this.#png.background, value => { this.#png.background = value; draw(); }), size), preview, this.#keeping(draw, ' A copied PNG does not have it: browsers take it out.'),
+        this.#actions(this.#button('download', 'Save PNG', () => this.#ready(bytes, data => this.#shell.save(this.#file(state, 'png'), data, 'image/png')), true),
+            this.#button('copy', 'Copy the picture', () => this.#ready(bytes, async data => {
                 try {
                     await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([data], { type: 'image/png' }) })]);
                     this.#shell.toast('Picture copied');

@@ -205,6 +205,10 @@ it('saves what the designer exports through VS Code, and only reads a file that 
     const png = await until(() => at.written.get('file:///work/out.png'), 'The picture');
     assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4E, 0x47]);
     assert.equal(at.lastSave.defaultUri.path, '/work/plan.png');
+    // The box follows the setting, also while the designer is open.
+    assert.equal(Buffer.from(png).includes('iTXt'), true);
+    at.set('diagramma.export.includeSource', false);
+    await until(() => inside(page, '!editor.includeSource'), 'The setting');
 
     const old = at.open('old.mmd', 'flowchart LR\n  a[Old]\n', { scheme: 'git' }), other = await (await design(old)).draw();
     await shows(other, 'Old');

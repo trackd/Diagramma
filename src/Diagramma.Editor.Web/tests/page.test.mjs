@@ -133,6 +133,7 @@ it('every export gives a file', async () => {
         const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-panel').getByRole('button', { name: button }).click()]);
         return { name: download.suggestedFilename(), data: await readFile(await download.path()) };
     };
+    await page.waitForSelector('#export-panel img');
     const svg = await file('SVG');
     assert.match(svg.name, /\.svg$/);
     assert.match(String(svg.data), /<svg[^]*Alpha/);

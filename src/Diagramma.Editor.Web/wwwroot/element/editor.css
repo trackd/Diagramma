@@ -314,6 +314,9 @@ pre.preview { display: block; font: 12.5px/1.5 var(--mono); white-space: pre; ta
 .range input { accent-color: var(--accent); }
 .range output { min-width: 80px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.keeping label { display: flex; align-items: center; gap: 8px; }
+.keeping input { margin: 0; accent-color: var(--accent); }
+.keeping p { margin: 3px 0 0 21px; font-size: 12.5px; }
 .notice { padding: 9px 13px; border-left: 3px solid var(--warn); background: var(--panel2); border-radius: 0 6px 6px 0; }
 .notice ul { margin: 4px 0 0; padding-left: 18px; }
 .link-text, .copy-by-hand { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); color: var(--code-ink); font: 12px/1.5 var(--mono); overflow-wrap: anywhere; resize: vertical; }

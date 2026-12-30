@@ -1,5 +1,6 @@
 // Opening what others made: files with diagrams, and links of Mermaid Live.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
 import { deflateSync, inflateSync } from 'node:zlib';
@@ -83,7 +84,10 @@ it('files are dropped on the editor', async () => {
 it('what cannot be opened is said, and changes nothing', async () => {
     const at = await site.open({ source: flow }), { page } = at;
     for (const [wrong, says] of [
-        [file('picture.png', 'x'), /can’t be opened here: choose a \.mmd/],
+        [file('picture.gif', 'x'), /can’t be opened here: choose a \.mmd/],
+        [file('picture.png', 'x'), /“picture\.png” holds no Mermaid text\. Only pictures saved with “Keep the Mermaid text in the picture”/],
+        [file('other.svg', '<svg xmlns="http://www.w3.org/2000/svg"><text>flowchart LR</text></svg>'), /holds no Mermaid text/],
+        [file('huge.png', Buffer.alloc(5_000_001)), /too large/],
         [file('raw.txt', Buffer.from([0xC3, 0x28, 0, 1])), /can’t be read as text/],
         [file('empty.mmd', ' \n'), /empty/],
         [file('words.md', '# No diagram\n```js\n1\n```'), /has no Mermaid diagram/],
@@ -95,6 +99,78 @@ it('what cannot be opened is said, and changes nothing', async () => {
         assert.match(await toast(page), says);
         assert.equal(await at.source(), flow);
     }
+    await at.close();
+});
+
+const secret = `%% for our eyes: <b> & ]]> 🧀\n${flow}`;
+async function saved(page, kind) {
+    await page.locator('#export-kinds').getByRole('tab', { name: kind, exact: false }).first().click();
+    await page.waitForSelector('#export-panel .preview:not([aria-busy]) img');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: `Save ${kind}` }).click()]);
+    return { name: download.suggestedFilename(), mimeType: '', buffer: await readFile(await download.path()) };
+}
+
+it('a saved picture holds its diagram and opens again, unless the reader says no', async () => {
+    const at = await site.open({ source: secret }), { page } = at, box = page.getByRole('checkbox', { name: 'Keep the Mermaid text in the picture' });
+    await page.keyboard.press('Control+e');
+    const kept = [];
+    for (const kind of ['SVG', 'PNG']) {
+        kept.push(await saved(page, kind));
+        assert.equal(await box.isChecked(), true);
+        assert.match(await page.locator('.keeping').innerText(), /can read the text, comments included/);
+    }
+    // The choice holds for the other kind too, and when the window opens again.
+    await box.uncheck();
+    const bare = [await saved(page, 'PNG')];
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Control+e');
+    bare.push(await saved(page, 'SVG'));
+    assert.equal(await box.isChecked(), false);
+    await page.keyboard.press('Escape');
+    assert.ok(kept[0].buffer.includes('for our eyes') && !bare[1].buffer.includes('for our eyes') && kept[1].buffer.length > bare[0].buffer.length);
+    for (const picture of kept) {
+        await page.fill('#source', 'pie\n"A" : 1');
+        await choose(page, { ...picture, name: `again-${picture.name}` });
+        await page.waitForFunction(text => inside.getElementById('source').value === text, secret);
+        await at.drawn();
+    }
+    for (const picture of bare) {
+        await page.evaluate(() => { inside.getElementById('toast').hidden = true; });
+        await choose(page, picture);
+        assert.match(await toast(page), /holds no Mermaid text/);
+        assert.equal(await at.source(), secret);
+    }
+    await at.close();
+});
+
+it('a copied SVG opens where it is pasted; a copied PNG has lost its text on the way', async () => {
+    const at = await site.open({ source: secret, permissions: ['clipboard-read', 'clipboard-write'] }), { page } = at;
+    await page.keyboard.press('Control+e');
+    await page.waitForSelector('#export-panel .preview:not([aria-busy]) img');
+    await page.getByRole('button', { name: 'Copy the markup' }).click();
+    assert.match(await toast(page), /SVG copied/);
+    await page.keyboard.press('Escape');
+    await page.fill('#source', 'pie\n"A" : 1');
+    await page.focus('#source');
+    await page.keyboard.press('Control+v');
+    await page.waitForFunction(text => inside.getElementById('source').value === text, secret);
+    await page.keyboard.press('Control+e');
+    await page.locator('#export-png').click();
+    await page.waitForSelector('#export-panel .preview:not([aria-busy]) img');
+    await page.evaluate(() => { inside.getElementById('toast').hidden = true; });
+    await page.getByRole('button', { name: 'Copy the picture' }).click();
+    assert.match(await toast(page), /Picture copied/);
+    // Chromium writes the picture anew. When this fails, it no longer does: then the line under the box and the guide can go.
+    assert.equal(await page.evaluate(async () => {
+        const [item] = await navigator.clipboard.read();
+        return new TextDecoder('latin1').decode(await (await item.getType('image/png')).arrayBuffer()).includes('iTXt');
+    }), false);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { inside.getElementById('toast').hidden = true; });
+    await page.focus('#source');
+    await page.keyboard.press('Control+v');
+    assert.match(await toast(page), /holds no Mermaid text/);
+    assert.equal(await at.source(), secret);
     await at.close();
 });
 

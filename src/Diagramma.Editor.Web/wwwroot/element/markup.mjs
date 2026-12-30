@@ -4,7 +4,7 @@ export const markup = `
     <header class="bar">
       <slot name="start"></slot>
       <button id="templates" class="quiet" title="Templates"><svg data-icon="grid"></svg><span class="word">Templates</span></button>
-      <button id="open" class="quiet" title="Open a file (.mmd, .mermaid, .txt, .md), or drop it on the editor. A Mermaid Live link opens when it is pasted."><svg data-icon="folder"></svg><span class="word">Open</span></button>
+      <button id="open" class="quiet" title="Open a file (.mmd, .mermaid, .txt, .md) or a picture with its Mermaid text (.svg, .png), or drop it on the editor. A Mermaid Live link opens when it is pasted."><svg data-icon="folder"></svg><span class="word">Open</span></button>
       <span class="space"></span>
       <button id="style-open" class="quiet" aria-expanded="false" aria-controls="style" title="Theme, look, layout"><svg data-icon="palette"></svg><span class="word">Style</span></button>
       <div id="style" class="style" role="group" aria-label="Style of the diagram">

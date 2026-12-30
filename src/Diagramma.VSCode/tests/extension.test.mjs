@@ -105,7 +105,7 @@ it('exports and copies the diagram at the cursor, in the designer, or in the pre
     const notes = at.open('notes.md', '```mermaid\npie\n"Pears" : 1\n```\n```mermaid\nflowchart LR\nA --> B\n```\n'), editor = at.show(notes);
     at.saveAs = Uri.joinPath(notes.uri, '../x.svg');
     await at.run('exportSvg');
-    assert.match(at.written.get('file:///work/x.svg').toString(), /^<svg [\s\S]*Pears/);
+    assert.match(at.written.get('file:///work/x.svg').toString(), /^<svg [\s\S]*<metadata><source [\s\S]*Pears/);
     assert.equal(at.lastSave.defaultUri.path, '/work/notes-1.svg');
 
     // The preview is in front, with the other block.
@@ -124,14 +124,20 @@ it('exports and copies the diagram at the cursor, in the designer, or in the pre
     window.activeTextEditor = editor;
     editor.selection = new Selection(6, 0, 6, 0);
     window.tabGroups.activeTabGroup.activeTab = { input: new TabInputCustom(plan.uri, 'diagramma.designer') };
-    const sizes = [];
+    const sizes = [], hold = [];
     for (const scale of ['1x', '3x']) {
         at.picks.push(scale);
+        // The setting is read at each export.
+        at.settings['diagramma.export.includeSource'] = scale === '1x';
         await at.run('exportPng');
         const png = at.written.get('file:///work/x.svg');
         assert.equal(Buffer.from(png.subarray(1, 4)).toString(), 'PNG');
         sizes.push(Buffer.from(png).readUInt32BE(16));
+        hold.push(Buffer.from(png).includes('iTXt'));
     }
+    assert.deepEqual(hold, [true, false]);
+    await at.run('copySvg');
+    assert.doesNotMatch(at.clipboard, /<metadata>/);
     assert.ok(Math.abs(sizes[1] / sizes[0] - 3) < 0.02, sizes.join());
     assert.equal(at.lastSave.defaultUri.path, '/work/plan.png');
 

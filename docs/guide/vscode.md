@@ -80,6 +80,14 @@ These commands take the diagram at your cursor, or the one in the designer or th
 | **Copy Diagram as C#** | A program that builds the same diagram with Diagramma's [builders](builders.md). Save it and run it: `dotnet run --file diagram.cs`, with the .NET 10 SDK |
 | **Open Diagram as C#** | The same program in a new C# editor. The designer's C# view has a button for it |
 
+An SVG or PNG that you export or copy as SVG holds the Mermaid text it was drawn from, comments included, and whoever gets it can read that. [The live
+editor](editor.md#open-a-file-or-a-picture) and the [command line](command-line.md) open such a picture as its diagram. The designer's export window has a box for it;
+for these commands, and for the box at first, there is a setting:
+
+```json
+"diagramma.export.includeSource": false
+```
+
 **New Diagram from a Template…** starts a new text from one of about a hundred examples, for every type of diagram.
 
 ## Good to know

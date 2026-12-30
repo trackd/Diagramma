@@ -24,7 +24,10 @@ public static partial class Program {
     public static string Terminal(string source, string protocol) => Engine.Terminal(source, protocol);
 
     [JSExport("png")]
-    public static byte[] Png(string source, int scale, string background) => Engine.Png(source, scale, background);
+    public static byte[] Png(string source, int scale, string background, bool includeSource) => Engine.Png(source, scale, background, includeSource);
+
+    [JSExport("readSource")]
+    public static byte[] ReadSource(byte[] picture) => Engine.ReadSource(picture);
 
     [JSExport("csharp")]
     public static byte[] CSharp(string source) => Engine.CSharp(source);

@@ -101,7 +101,8 @@ flowchart LR
 A[Read me] --> B
 ```
 
-- **All of the text goes along, comments too.** Whoever gets the picture can read it. That is why the option is off until you set it.
+- **All of the text goes along, comments too.** Whoever gets the picture can read it. That is why the option is off until you set it. In the export of
+  [the editor](editor.md#open-a-file-or-a-picture) and of VS Code it is on, with a box or a setting to turn it off.
 - `TryReadSource` gives `false` for a picture without a source, for a damaged one and for any other file. It never throws an exception.
 - The text is in the `<metadata>` of an SVG and in an `iTXt` chunk of a PNG. Programs that make pictures smaller, and many websites
   that take uploads, remove both.
