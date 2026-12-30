@@ -17,6 +17,9 @@ internal sealed partial class EventModelingParser : IDiagramParser, IConfiguredD
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.EventModeling;
 
+    string[] IDiagramParser.Headers => ["eventmodeling"];
+    string[] IDiagramParser.Keywords => ["timeframe", "resetframe", "data", "entity", "note", "gwt", "style", "classDef"];
+
     public bool CanParse(ReadOnlySpan<char> header) {
         ReadOnlySpan<char> expected = "eventmodeling";
         int at = 0;

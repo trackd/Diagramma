@@ -18,6 +18,8 @@ internal sealed class IshikawaParser : IDiagramParser, IConfiguredDiagram, IScen
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Ishikawa;
 
+    string[] IDiagramParser.Headers => ["ishikawa", "ishikawa-beta"];
+
     public bool CanParse(ReadOnlySpan<char> header) => IshikawaSyntaxParser.IsHeader(header);
 
     void IDiagramParser.Parse(MermaidDocument document) {

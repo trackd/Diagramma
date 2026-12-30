@@ -18,6 +18,8 @@ internal sealed class KanbanParser : IDiagramParser, IConfiguredDiagram, ISceneL
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Kanban;
 
+    string[] IDiagramParser.Headers => ["kanban"];
+
     /// <remarks>v12's <c>/^\s*kanban/</c>: case-sensitive and with no word boundary; the parser rejects <c>kanbanx</c>.</remarks>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("kanban", StringComparison.Ordinal);
 

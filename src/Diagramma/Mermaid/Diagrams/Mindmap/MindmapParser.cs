@@ -21,6 +21,8 @@ internal sealed class MindmapParser : IDiagramParser, IConfiguredDiagram, IScene
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Mindmap;
 
+    string[] IDiagramParser.Headers => ["mindmap"];
+
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("mindmap");
 
     void IDiagramParser.Parse(MermaidDocument document) {

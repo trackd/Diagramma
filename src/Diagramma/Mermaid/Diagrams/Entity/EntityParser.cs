@@ -20,6 +20,9 @@ internal sealed class EntityParser : IDiagramParser, IConfiguredDiagram, ISceneL
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Entity;
 
+    string[] IDiagramParser.Headers => ["erDiagram"];
+    string[] IDiagramParser.Keywords => ["direction", "subgraph", "end", "style", "classDef", "class"];
+
     /// <summary>
     /// Mermaid 13 detects any text that starts with <c>erDiagram</c> (diagram-er parser/detect.ts); its lexer then reads
     /// the keyword and whatever follows it on the line, so <c>erDiagram-beta</c> declares an entity <c>-beta</c>.

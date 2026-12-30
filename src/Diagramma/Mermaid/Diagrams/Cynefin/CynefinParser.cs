@@ -18,6 +18,9 @@ internal sealed class CynefinParser : IDiagramParser, IConfiguredDiagram, IScene
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Cynefin;
 
+    string[] IDiagramParser.Headers => ["cynefin", "cynefin-beta"];
+    string[] IDiagramParser.Keywords => ["complex", "complicated", "clear", "chaotic", "confusion"];
+
     public bool CanParse(ReadOnlySpan<char> header) => CynefinSyntaxParser.IsHeader(header);
 
     void IDiagramParser.Parse(MermaidDocument document) {

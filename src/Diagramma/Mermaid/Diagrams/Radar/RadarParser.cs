@@ -18,6 +18,9 @@ internal sealed class RadarParser : IDiagramParser, IConfiguredDiagram, ISceneLo
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Radar;
 
+    string[] IDiagramParser.Headers => ["radar", "radar-beta"];
+    string[] IDiagramParser.Keywords => ["title", "axis", "curve", "max", "min", "ticks", "graticule", "showLegend"];
+
     /// <summary><c>radar-beta</c> or <c>radar</c>, then a blank, a colon or a comment (Mermaid 13 lexes the keyword on its own), or nothing.</summary>
     public bool CanParse(ReadOnlySpan<char> header) {
         int length = header.StartsWith("radar-beta") ? 10 : header.StartsWith("radar") ? 5 : 0;

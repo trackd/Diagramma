@@ -13,6 +13,12 @@ internal interface IDiagramParser {
     /// <summary>True when <paramref name="header"/> (the first non-comment line, trimmed) starts this diagram type.</summary>
     bool CanParse(ReadOnlySpan<char> header);
 
+    /// <summary>The words that <see cref="CanParse"/> takes, as Mermaid writes them, for a correction to offer (<see cref="FixFinder"/>).</summary>
+    string[] Headers { get; }
+
+    /// <summary>The words that a line of this type may start with, as Mermaid writes them; those that every type has are left out.</summary>
+    string[] Keywords => [];
+
     /// <summary>Adds the diagram's rows under <see cref="MermaidDocument.Root"/> and reports diagnostics; never throws for bad input.</summary>
     void Parse(MermaidDocument document);
 }

@@ -18,6 +18,9 @@ internal sealed class RailroadParser : IDiagramParser, IConfiguredDiagram, IScen
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Railroad;
 
+    string[] IDiagramParser.Headers => ["railroad-beta", "railroad-ebnf-beta", "railroad-abnf-beta", "railroad-peg-beta"];
+    string[] IDiagramParser.Keywords => ["title"];
+
     public bool CanParse(ReadOnlySpan<char> header) => RailroadSyntaxParser.IsHeader(header);
 
     void IDiagramParser.Parse(MermaidDocument document) {

@@ -18,6 +18,9 @@ internal sealed class WardleyParser : IDiagramParser, IConfiguredDiagram, IScene
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Wardley;
 
+    string[] IDiagramParser.Headers => ["wardley", "wardley-beta"];
+    string[] IDiagramParser.Keywords => ["title", "size", "evolution", "anchor", "component", "market", "note", "annotation", "annotations", "evolve", "pipeline", "accelerator", "deaccelerator"];
+
     public bool CanParse(ReadOnlySpan<char> header) => WardleySyntaxParser.IsHeader(header);
 
     void IDiagramParser.Parse(MermaidDocument document) {

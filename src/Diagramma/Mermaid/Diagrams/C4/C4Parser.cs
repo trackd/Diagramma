@@ -28,6 +28,14 @@ internal sealed class C4Parser : IDiagramParser, IConfiguredDiagram, ISceneLower
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.C4;
 
+    string[] IDiagramParser.Headers => ["C4Context", "C4Container", "C4Component", "C4Dynamic", "C4Deployment", "c4-beta"];
+    string[] IDiagramParser.Keywords => [
+        "title", "Person", "Person_Ext", "System", "System_Ext", "SystemDb", "SystemDb_Ext", "SystemQueue", "SystemQueue_Ext", "Container", "Container_Ext", "ContainerDb",
+        "ContainerDb_Ext", "ContainerQueue", "ContainerQueue_Ext", "Component", "Component_Ext", "ComponentDb", "ComponentDb_Ext", "ComponentQueue", "ComponentQueue_Ext", "Boundary", "Enterprise_Boundary", "System_Boundary",
+        "Container_Boundary", "Deployment_Node", "Node", "Node_L", "Node_R", "Rel", "BiRel", "Rel_Up", "Rel_Down", "Rel_Left", "Rel_Right", "Rel_Back",
+        "RelIndex", "UpdateElementStyle", "UpdateRelStyle", "UpdateLayoutConfig", "direction",
+    ];
+
     public bool CanParse(ReadOnlySpan<char> header) => C4BetaSyntaxParser.IsHeader(header) || C4SyntaxParser.IsHeader(header);
 
     void IDiagramParser.Parse(MermaidDocument document) {

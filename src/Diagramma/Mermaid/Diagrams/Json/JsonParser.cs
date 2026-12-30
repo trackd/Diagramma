@@ -19,6 +19,8 @@ internal sealed class JsonParser : IDiagramParser, IConfiguredDiagram, ISceneLow
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Json;
 
+    string[] IDiagramParser.Headers => ["json", "json-beta", "yaml", "yaml-beta"];
+
     /// <summary>
     /// Mermaid 13's <c>/^\s*json(?:-beta)?(?![\w-])/</c> and its YAML twin (diagram-json parser/detect.ts): the keyword
     /// may run into other text, as in <c>json:</c>, which the parser then rejects after the keyword.

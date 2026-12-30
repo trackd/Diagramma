@@ -16,6 +16,7 @@ internal sealed class GridRun {
     /// <summary>The curve <c>grid.curve</c> names (<see cref="GridLayout.CurveOf"/>), and its value as shown when it names none.</summary>
     internal EdgeCurve Curve { get; init; } = EdgeCurve.RoundedStep;
     internal string? UnknownCurve { get; init; }
+    internal SourceSpan CurveSpan { get; init; }
     internal float CornerRadius { get; init; } = (float)GridLayout.DefaultCornerRadius;
 
     /// <summary>
@@ -47,11 +48,12 @@ internal sealed class GridRun {
 
     /// <summary>Reports a diagnostic once: a layout tried again (a tighter candidate) warns as the first did.</summary>
     internal void Report(DiagnosticSeverity severity, DiagnosticCode code, string message) {
+        SourceSpan span = code == DiagnosticCode.CurveUnknown ? CurveSpan : Span;
         foreach (Diagnostic diagnostic in Document.Diagnostics) {
-            if (diagnostic.Code == code && diagnostic.Span == Span && diagnostic.SpecificMessage == message)
+            if (diagnostic.Code == code && diagnostic.Span == span && diagnostic.SpecificMessage == message)
                 return;
         }
-        Document.Report(severity, Span, code, message, default);
+        Document.Report(severity, span, code, message, default);
     }
 }
 

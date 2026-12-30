@@ -19,6 +19,9 @@ internal sealed class RequirementParser : IDiagramParser, IConfiguredDiagram, IS
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Requirement;
 
+    string[] IDiagramParser.Headers => ["requirementDiagram"];
+    string[] IDiagramParser.Keywords => ["requirement", "functionalRequirement", "interfaceRequirement", "performanceRequirement", "physicalRequirement", "designConstraint", "element", "text", "risk", "verifyMethod", "type", "docRef", "direction", "classDef", "class", "style"];
+
     /// <summary>
     /// Mermaid 13 detects any text that starts with <c>requirement</c> (diagram-requirement parser/detect.ts), then wants
     /// <c>requirementDiagram</c> and a line break.

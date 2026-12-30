@@ -20,6 +20,9 @@ internal sealed class TreeViewParser : IDiagramParser, IConfiguredDiagram, IScen
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.TreeView;
 
+    string[] IDiagramParser.Headers => ["treeView", "treeView-beta"];
+    string[] IDiagramParser.Keywords => ["title"];
+
     public bool CanParse(ReadOnlySpan<char> header) => TreeViewSyntaxParser.IsHeader(header);
 
     void IDiagramParser.Parse(MermaidDocument document) {

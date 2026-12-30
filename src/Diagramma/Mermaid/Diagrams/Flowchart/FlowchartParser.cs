@@ -35,6 +35,9 @@ internal sealed class FlowchartParser : IDiagramParser, IConfiguredDiagram, ISce
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Flowchart;
 
+    string[] IDiagramParser.Headers => ["flowchart", "graph", "swimlane", "swimlane-beta", "flowchart-elk"];
+    string[] IDiagramParser.Keywords => ["subgraph", "end", "direction", "classDef", "class", "style", "linkStyle", "click"];
+
     public bool CanParse(ReadOnlySpan<char> header) {
         // The word ends at any blank, U+2028 and U+2029 included.
         int word = 0;

@@ -473,6 +473,9 @@ internal static partial class ThemeReader {
 
     internal static EdgeCurve? ParseCurve(ReadOnlySpan<char> name) => new CurveSetting(CurveName(name), default).Curve;
 
+    /// <summary>The names that <see cref="ParseCurve"/> knows.</summary>
+    internal static string[] CurveNames => ["linear", "basis", "rounded", "step", "stepBefore", "stepAfter", "natural", "cardinal", "catmullRom", "monotoneX", "monotoneY", "bumpX", "bumpY"];
+
     // Mermaid 13's curve names (shared/src/svg/route.ts `curveKind`): the d3 curves without a step are drawn as S-curves,
     // which basis stands for, and `stepBefore` and `stepAfter` as steps.
     private static CurveKind CurveName(ReadOnlySpan<char> name) => name switch {

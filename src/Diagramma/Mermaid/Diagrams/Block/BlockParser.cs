@@ -19,6 +19,9 @@ internal sealed class BlockParser : IDiagramParser, IConfiguredDiagram, ISceneLo
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Block;
 
+    string[] IDiagramParser.Headers => ["block", "block-beta"];
+    string[] IDiagramParser.Keywords => ["columns", "space", "block", "end", "classDef", "class", "style", "linkStyle"];
+
     public bool CanParse(ReadOnlySpan<char> header) {
         // Any JavaScript blank ends the word, a line separator included (`block\u2028a`).
         int word = 0;

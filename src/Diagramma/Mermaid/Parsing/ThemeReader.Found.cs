@@ -697,7 +697,7 @@ internal static partial class ThemeReader {
                 return false;
             }
             if (GridConfig.Owns(path)) {
-                (Grid ??= new()).Take(path, value, isString);
+                (Grid ??= new()).Take(path, value, valueSpan ?? Span, isString);
                 return false;
             }
             if (path is ["tidyTree", "orientation"]) {

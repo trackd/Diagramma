@@ -10,6 +10,7 @@ namespace Diagramma.Mermaid.Parsing;
 /// </summary>
 internal sealed class GridConfig {
     private readonly Dictionary<string, (string Value, bool IsString)> _scalars = new(StringComparer.Ordinal);
+    private SourceSpan _curve;
     private readonly List<(string Key, List<GridRawPlacement> Entries, bool IsList)> _placements = [];
 
     /// <summary>Whether <paramref name="path"/> is in the <c>grid</c> section.</summary>
@@ -33,10 +34,12 @@ internal sealed class GridConfig {
     }
 
     /// <summary>A scalar at <paramref name="path"/>, which <see cref="Owns"/>.</summary>
-    internal void Take(List<string> path, ReadOnlySpan<char> value, bool isString) {
+    internal void Take(List<string> path, ReadOnlySpan<char> value, SourceSpan span, bool isString) {
         if (path[1] != "placements") {
             if (path.Count == 2)
                 _scalars[path[1]] = (value.ToString(), isString);
+            if (path is [_, "curve"])
+                _curve = span;
             return;
         }
         // `grid.placements.id: 5` is one placement with nothing in it.
@@ -87,7 +90,7 @@ internal sealed class GridConfig {
         foreach ((string key, List<GridRawPlacement> entries, bool isList) in _placements)
             (placements ??= []).Add(new GridPlacementEntry(key, [.. entries], isList));
         return new GridRun {
-            Document = document, Span = span, Settings = settings, Placements = placements, Curve = curve, UnknownCurve = unknown,
+            Document = document, Span = span, Settings = settings, Placements = placements, Curve = curve, UnknownCurve = unknown, CurveSpan = _curve,
             CornerRadius = (float)GridLayout.CornerRadiusOf(Number("edgeCornerRadius")),
         };
     }

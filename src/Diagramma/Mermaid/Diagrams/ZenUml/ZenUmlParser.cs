@@ -18,6 +18,9 @@ internal sealed class ZenUmlParser : IDiagramParser, IConfiguredDiagram, ISceneL
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.ZenUml;
 
+    string[] IDiagramParser.Headers => ["zenuml"];
+    string[] IDiagramParser.Keywords => ["title", "if", "while", "for", "loop", "try", "catch", "finally", "return", "new", "par", "opt", "critical", "section", "group"];
+
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("zenuml", StringComparison.Ordinal)
         && (header.Length == 6 || !char.IsLetterOrDigit(header[6]) && header[6] is not ('_' or '-'));
     void IDiagramParser.Parse(MermaidDocument document) => ZenUmlSyntaxParser.Parse(document);

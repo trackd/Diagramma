@@ -18,6 +18,9 @@ internal sealed class TreemapParser : IDiagramParser, IConfiguredDiagram, IScene
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Treemap;
 
+    string[] IDiagramParser.Headers => ["treemap", "treemap-beta"];
+    string[] IDiagramParser.Keywords => ["title", "classDef"];
+
     /// <remarks>Mermaid 13 detects treemap by prefix (<c>/^\s*treemap/</c>); the parser then reads what follows as tokens.</remarks>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("treemap", StringComparison.Ordinal);
 

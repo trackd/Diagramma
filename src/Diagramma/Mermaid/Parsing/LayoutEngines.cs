@@ -44,6 +44,9 @@ internal static class LayoutEngines {
         _ => (null, null),
     };
 
+    /// <summary>The names that <see cref="Resolve"/> knows; <c>tree</c> only for a mindmap.</summary>
+    internal static string[] Names => ["layered", "tidy-tree", "grid", "compass", "swimlane", "tree", "dagre"];
+
     /// <summary>Resolves the engine name <paramref name="asked"/> for a <paramref name="kind"/> diagram.</summary>
     internal static Resolution Resolve(string asked, Kind kind) {
         // layoutName: the diagram's aliases; mindmap maps v12's `cose-bilkent` to its tree.

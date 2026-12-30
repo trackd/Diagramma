@@ -207,7 +207,7 @@ public sealed partial class SourceConventionTests {
     [GeneratedRegex(@"\bSystem\.Linq\b|\bEnumerable\.|\bIEnumerable<")]
     private static partial Regex Enumeration();
 
-    private static string Root() {
+    internal static string Root() {
         for (DirectoryInfo? directory = new(AppContext.BaseDirectory); directory is not null; directory = directory.Parent) {
             if (File.Exists(Path.Combine(directory.FullName, "Diagramma.slnx")))
                 return directory.FullName;

@@ -18,6 +18,9 @@ internal sealed class VennParser : IDiagramParser, IConfiguredDiagram, ISceneLow
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Venn;
 
+    string[] IDiagramParser.Headers => ["venn", "venn-beta"];
+    string[] IDiagramParser.Keywords => ["title", "set", "union", "text", "style"];
+
     public bool CanParse(ReadOnlySpan<char> header) => VennSyntaxParser.IsHeader(header);
 
     void IDiagramParser.Parse(MermaidDocument document) {

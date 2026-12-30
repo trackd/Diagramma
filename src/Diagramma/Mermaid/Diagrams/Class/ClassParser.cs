@@ -21,6 +21,9 @@ internal sealed class ClassParser : IDiagramParser, IConfiguredDiagram, ISceneLo
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Class;
 
+    string[] IDiagramParser.Headers => ["classDiagram", "classDiagram-v2"];
+    string[] IDiagramParser.Keywords => ["class", "namespace", "direction", "note", "classDef", "style", "click", "link", "callback", "cssClass"];
+
     /// <summary>
     /// Mermaid 13 detects any text that starts with <c>classDiagram</c> (diagram-class parser/detect.ts), so
     /// <c>classDiagram-beta</c> is a class diagram whose header is followed by an unexpected token.

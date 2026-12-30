@@ -18,6 +18,8 @@ internal sealed class PacketParser : IDiagramParser, IConfiguredDiagram, ISceneL
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Packet;
 
+    string[] IDiagramParser.Headers => ["packet", "packet-beta"];
+
     /// <remarks>Mermaid 13 detects packet by prefix (<c>/^\s*packet(-beta)?/</c>); the parser then checks the keyword's boundary.</remarks>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("packet", StringComparison.Ordinal);
 

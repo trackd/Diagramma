@@ -21,6 +21,9 @@ internal sealed class StateParser : IDiagramParser, IConfiguredDiagram, ISceneLo
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.State;
 
+    string[] IDiagramParser.Headers => ["stateDiagram-v2", "stateDiagram"];
+    string[] IDiagramParser.Keywords => ["state", "direction", "note", "classDef", "class", "style", "click", "end", "scale"];
+
     public bool CanParse(ReadOnlySpan<char> header) {
         int word = header.IndexOfAny(' ', '\t');
         return (word < 0 ? header : header[..word]) is "stateDiagram" or "stateDiagram-v2";

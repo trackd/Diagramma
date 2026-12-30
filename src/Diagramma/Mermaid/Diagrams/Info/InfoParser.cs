@@ -10,6 +10,8 @@ internal sealed class InfoParser : IDiagramParser, ISceneLowering, ICaptionedSce
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Info;
 
+    string[] IDiagramParser.Headers => ["info"];
+
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("info", StringComparison.Ordinal);
 
     void IDiagramParser.Parse(MermaidDocument document) {

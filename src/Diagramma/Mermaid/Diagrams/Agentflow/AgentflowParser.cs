@@ -20,6 +20,9 @@ internal sealed class AgentflowParser : IDiagramParser, IConfiguredDiagram, ISce
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Agentflow;
 
+    string[] IDiagramParser.Headers => ["agentflow", "agentflow-beta"];
+    string[] IDiagramParser.Keywords => ["flow", "end", "direction", "classDef", "class", "style", "linkStyle", "click"];
+
     public bool CanParse(ReadOnlySpan<char> header) {
         // The word ends at a blank, a `;`, a directive that is never closed or the end of the text.
         int word = 0;

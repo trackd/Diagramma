@@ -20,6 +20,9 @@ internal sealed class JourneyParser : IDiagramParser, IConfiguredDiagram, IScene
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Journey;
 
+    string[] IDiagramParser.Headers => ["journey"];
+    string[] IDiagramParser.Keywords => ["title", "section"];
+
     /// <summary>Mermaid 13 detects any text that starts with <c>journey</c> (diagram-journey parser/detect.ts); the lexer reads the rest.</summary>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("journey", StringComparison.Ordinal);
 

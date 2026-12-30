@@ -19,6 +19,9 @@ internal sealed class ArchitectureParser : IDiagramParser, IConfiguredDiagram, I
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Architecture;
 
+    string[] IDiagramParser.Headers => ["architecture", "architecture-beta"];
+    string[] IDiagramParser.Keywords => ["service", "group", "junction", "align"];
+
     public bool CanParse(ReadOnlySpan<char> header) => ArchitectureSyntaxParser.IsHeader(header);
 
     void IDiagramParser.Parse(MermaidDocument document) {

@@ -19,6 +19,9 @@ internal sealed class UsecaseParser : IDiagramParser, IConfiguredDiagram, IScene
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Usecase;
 
+    string[] IDiagramParser.Headers => ["usecase", "usecase-beta"];
+    string[] IDiagramParser.Keywords => ["actor", "usecase", "package", "rectangle", "systemBoundary", "note", "direction", "classDef", "class", "style", "end"];
+
     public bool CanParse(ReadOnlySpan<char> header) {
         int word = header.IndexOfAny(' ', '\t');
         return UsecaseSyntaxParser.IsKeyword(word < 0 ? header : header[..word]);

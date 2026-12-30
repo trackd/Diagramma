@@ -18,6 +18,8 @@ internal sealed class SankeyParser : IDiagramParser, IConfiguredDiagram, ISceneL
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Sankey;
 
+    string[] IDiagramParser.Headers => ["sankey", "sankey-beta"];
+
     /// <remarks>v12's <c>/^\s*sankey(-beta)?/</c>: case-sensitive and with no word boundary; the parser reads the keyword without regard to case.</remarks>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("sankey", StringComparison.Ordinal);
 

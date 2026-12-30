@@ -18,6 +18,13 @@ internal sealed class SequenceParser : IDiagramParser, IConfiguredDiagram, IScen
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Sequence;
 
+    string[] IDiagramParser.Headers => ["sequenceDiagram"];
+    string[] IDiagramParser.Keywords => [
+        "participant", "actor", "create", "destroy", "box", "loop", "alt", "else", "opt", "par", "and", "critical",
+        "option", "break", "rect", "note", "activate", "deactivate", "autonumber", "end", "title", "links", "link", "properties",
+        "details",
+    ];
+
     /// <summary>Mermaid 13 looks for the word alone; what may follow it is for the parser to say.</summary>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("sequenceDiagram", StringComparison.Ordinal);
 

@@ -18,6 +18,9 @@ internal sealed class QuadrantParser : IDiagramParser, IConfiguredDiagram, IScen
     /// <inheritdoc/>
     public DiagramType Type => DiagramType.Quadrant;
 
+    string[] IDiagramParser.Headers => ["quadrantChart"];
+    string[] IDiagramParser.Keywords => ["title", "x-axis", "y-axis", "quadrant-1", "quadrant-2", "quadrant-3", "quadrant-4", "classDef"];
+
     /// <summary>Mermaid's detector, <c>/^\s*quadrantChart/</c>: case-sensitive and with no word boundary, though the lexer is neither.</summary>
     public bool CanParse(ReadOnlySpan<char> header) => header.StartsWith("quadrantChart");
 

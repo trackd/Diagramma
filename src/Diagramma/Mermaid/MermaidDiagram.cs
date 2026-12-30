@@ -394,7 +394,10 @@ public static class MermaidDiagram {
     /// one has come. Several with the same <see cref="DiagnosticFix.Diagnostic"/> are a choice. Many mistakes have none. Nothing is looked for until this is called,
     /// which then reads the text again for every guess: at most the first 50 mistakes and 4,000,000 characters in all.
     /// </summary>
-    /// <param name="document">What a <see cref="MermaidParserContext"/> read.</param>
+    /// <param name="document">
+    /// What a <see cref="MermaidParserContext"/> read. What only a drawing finds, as a layout that nobody knows, is among its diagnostics after
+    /// <see cref="Arrange(MermaidDocument, PixelLayoutOptions?, CancellationToken)"/>.
+    /// </param>
     public static IReadOnlyList<DiagnosticFix> GetFixes(MermaidDocument document) {
         ArgumentNullException.ThrowIfNull(document);
         return FixFinder.Find(document);
