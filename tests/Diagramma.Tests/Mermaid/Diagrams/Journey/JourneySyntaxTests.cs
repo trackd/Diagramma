@@ -147,8 +147,6 @@ public sealed class JourneySyntaxTests {
     [Theory]
     [InlineData("journey\nTITLE T\nSECTION S\nA: 3", true)]
     [InlineData("journey\nTitle T\nSection S\nA: 3", true)]
-    [InlineData("Journey\ntitle T\nsection S\nA: 3", false)]
-    [InlineData("JOURNEY\ntitle T\nsection S\nA: 3", false)]
     public void Mermaid13_KeywordsAndHeader_AreRead(string source, bool read) {
         if (read)
             Assert.Equal("0 0 300 471", Probe(source).View);

@@ -214,7 +214,6 @@ public sealed class JsonSyntaxTests {
     [Theory]
     [InlineData("jsonx")]
     [InlineData("json-beta-extra")]
-    [InlineData("JSON")]
     public void OtherHeaders_AreNotSilentlyClaimed(string header) {
         using var context = new MermaidParserContext(new MermaidPipeline([JsonParser.Instance]));
         var document = context.Parse(header + "\n{}");

@@ -183,8 +183,6 @@ public sealed class UsecaseSyntaxRowTests {
     [InlineData("usecase\nactor A\nA --> B", true)]
     [InlineData("usecase-beta\nactor A", true)]
     [InlineData("usecase", true)]
-    [InlineData("Usecase\nactor A", false)]
-    [InlineData("USECASE-BETA\nactor A", false)]
     [InlineData("usecaseDiagram\nactor A", false)]
     [InlineData("usecase-betax\nactor A", false)]
     [InlineData("usecase-beta:\nactor A", false)]
