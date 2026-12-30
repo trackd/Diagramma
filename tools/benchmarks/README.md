@@ -101,7 +101,7 @@ The same inputs, measured from Mermaid source to PNG file bytes. Nothing here ch
 | ChartForgeX.Mermaid 5.7.3 | yes | `MermaidRenderer.ToPng(MermaidDocument, MermaidRenderOptions)` in the package's XML documentation, plus one `ToPng` per diagram type. |
 | DemaConsulting.CanvasNet.Mermaid 0.4.2 | yes | Its public API only rasterises: `MermaidDocument.Render` returns a `Surface`, and `DemaConsulting.CanvasNet.Codecs.PngCodec.Save(Surface, Stream, PngColorType)` writes it. |
 | Mermaider 0.20.2 | no | The public renderer has `RenderSvg`, `RenderSvgAsync` and `RenderAscii` only. |
-| Meziantou.Framework.Mermaid 1.0.21 | no | Its diagrams, charts and plots have `ToSvg` only (Meziantou.Framework.VectorGraphics and .Diagrams have no raster method). |
+| Meziantou.Framework.Mermaid 1.0.22 | no | Its diagrams, charts and plots have `ToSvg` only (Meziantou.Framework.VectorGraphics and .Diagrams have no raster method). |
 | mmdr 0.3.1 (Rust) | yes | README: `mmdr -i diagram.mmd -o output.png -e png`; the `png` feature rasterises its SVG with resvg/usvg. |
 | merman 0.14.0 (Rust) | yes | merman-cli README: `merman-cli render diagram.mmd --format png` (also `jpg`, `pdf`). |
 | go-mermaid 0.4.3 (Go) | yes | README: `mermaid -png -scale 2 -o d.png d.mmd`; the `raster` package. The harness passes `-scale 1`. |
