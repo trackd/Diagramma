@@ -206,11 +206,21 @@ What the designer still leaves to the code, on purpose for 0.1:
 
 ## On x64.se
 
-`x64-site.patch` beside this page is the change to trackd/web, not published there: the guide as pages under `/diagramma/`, the editor at
-`/diagramma/editor/`, a card on the home page, search and sitemap. It was made on 44528cb and tried with the whole site. To apply it in a checkout
-of trackd/web: `git apply x64-site.patch`, then `node tools/sync-diagramma.mjs <this checkout>`, which copies `docs/guide`. The site's workflow then needs
-a step that publishes `src/Diagramma.Editor.Web` and sets `DIAGRAMMA_EDITOR_DIST`, like the one for the fullscreen Designer; that can only be done once this
-repository is public. The patch goes away when it is applied.
+trackd/web has the guide as pages under `/diagramma/`, a place for the editor at `/diagramma/editor/`, a card on the home page, search and
+sitemap (not published there). `x64-site.patch` beside this page is what comes next: the API reference at `/diagramma/reference/` with its own
+menu, links that can be seen, the guide's page about the editor at `/diagramma/editor-guide/` (the live editor has the other address), and the
+place of `Editor.wasm`. It was made on 4ccc593, which has the patch before it, and tried with the whole site.
+
+In a checkout of trackd/web:
+
+1. `git apply x64-site.patch`.
+2. `node tools/sync-diagramma.mjs <this checkout>`, also after each later change of the docs. It copies `docs/guide` and makes the reference in
+   `content/diagramma/reference` with `tools/reference/MakeReference.cs`, which needs the .NET 10 SDK. The pages are not kept in this
+   repository: they come from the XML docs in `src`, and `ReferencePageTests` tests them.
+3. `npm test`, `npm run build`, and commit there, `content/diagramma` too.
+
+The site's workflow then needs a step that publishes `src/Diagramma.Editor.Web` and sets `DIAGRAMMA_EDITOR_DIST`, like the one for the
+fullscreen Designer; that can only be done once this repository is public. The patch goes away when it is applied.
 
 ## Tests
 
