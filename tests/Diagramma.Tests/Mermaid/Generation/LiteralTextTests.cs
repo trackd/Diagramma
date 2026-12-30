@@ -97,7 +97,7 @@ public sealed class LiteralTextTests {
         yield return ("lane", MermaidDiagram.Swimlane().Subgraph(text, lane => lane.Node(text + "1")));
         yield return ("block", MermaidDiagram.Block().Block(text));
         yield return ("block arrow", MermaidDiagram.Block().Arrow(text));
-        yield return ("block group", MermaidDiagram.Block().Group("g", group => group.Block("a"), text));
+        yield return ("block group", MermaidDiagram.Block().Group("g", text, group => group.Block("a")));
         yield return ("block edge", MermaidDiagram.Block().Blocks("a", "b").Edge("a", "b", text));
         yield return ("service", MermaidDiagram.Architecture().Service(text));
         yield return ("icon text", MermaidDiagram.Architecture().Service("a", iconText: text));

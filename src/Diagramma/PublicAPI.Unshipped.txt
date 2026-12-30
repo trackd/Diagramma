@@ -168,10 +168,10 @@ Diagramma.Mermaid.BlockBuilder.Blocks(params string![]! names) -> Diagramma.Merm
 Diagramma.Mermaid.BlockBuilder.Blocks<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Func<T, string?>? label = null, System.Func<T, Diagramma.Mermaid.Diagrams.Block.BlockShape>? shape = null, System.Func<T, int>? span = null) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Edge(string! from, string! to, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), Diagramma.Mermaid.FlowchartArrow arrow = default(Diagramma.Mermaid.FlowchartArrow)) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Edges<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! from, System.Func<T, string!>! to, System.Func<T, string?>? label = null, System.Func<T, Diagramma.Mermaid.FlowchartArrow>? arrow = null) -> Diagramma.Mermaid.BlockBuilder!
-Diagramma.Mermaid.BlockBuilder.Group(string! name, System.Action<Diagramma.Mermaid.BlockBuilder!>! content, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int span = 1) -> Diagramma.Mermaid.BlockBuilder!
-Diagramma.Mermaid.BlockBuilder.Group(string! name, int columns, System.Action<Diagramma.Mermaid.BlockBuilder!>! content, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int span = 1) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Group(string! name, System.Action<Diagramma.Mermaid.BlockBuilder!>! content, int span = 1, int columns = 0) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.Group(string! name, Diagramma.Mermaid.MermaidLabel label, System.Action<Diagramma.Mermaid.BlockBuilder!>! content, int span = 1, int columns = 0) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Groups<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.BlockBuilder!, T>! content, int columns = 0, System.Func<T, string?>? label = null) -> Diagramma.Mermaid.BlockBuilder!
-Diagramma.Mermaid.BlockBuilder.InGroup(string! name, int columns = 0, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int span = 1) -> Diagramma.Mermaid.BlockBuilder!
+Diagramma.Mermaid.BlockBuilder.InGroup(string! name, Diagramma.Mermaid.MermaidLabel label = default(Diagramma.Mermaid.MermaidLabel), int span = 1, int columns = 0) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Space(int columns = 1) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params System.ReadOnlySpan<string!> names) -> Diagramma.Mermaid.BlockBuilder!
 Diagramma.Mermaid.BlockBuilder.Style(Diagramma.Mermaid.MermaidStyle style, params string![]! names) -> Diagramma.Mermaid.BlockBuilder!
@@ -1049,8 +1049,8 @@ Diagramma.Mermaid.ClassDiagramBuilder.Class(string! name, string? label = null) 
 Diagramma.Mermaid.ClassDiagramBuilder.Class(string! name, System.Action<Diagramma.Mermaid.ClassBuilder>! members) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Classes<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! name, System.Action<Diagramma.Mermaid.ClassBuilder, T>! members) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Enumeration(string! name, params System.ReadOnlySpan<string!> values) -> Diagramma.Mermaid.ClassDiagramBuilder!
-Diagramma.Mermaid.ClassDiagramBuilder.Implements(string! from, string! to) -> Diagramma.Mermaid.ClassDiagramBuilder!
-Diagramma.Mermaid.ClassDiagramBuilder.Inherits(string! from, string! to) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Implements(string! child, string! parent) -> Diagramma.Mermaid.ClassDiagramBuilder!
+Diagramma.Mermaid.ClassDiagramBuilder.Inherits(string! child, string! parent) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.InNamespace(string! name) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Interface(string! name, System.Action<Diagramma.Mermaid.ClassBuilder>? members = null) -> Diagramma.Mermaid.ClassDiagramBuilder!
 Diagramma.Mermaid.ClassDiagramBuilder.Link(string! name, string! url, string? tooltip = null, Diagramma.Mermaid.MermaidLinkTarget target = Diagramma.Mermaid.MermaidLinkTarget.Default) -> Diagramma.Mermaid.ClassDiagramBuilder!
@@ -3149,7 +3149,7 @@ Diagramma.Mermaid.EntityDiagramBuilder.ManyToOne(string! from, string! to, strin
 Diagramma.Mermaid.EntityDiagramBuilder.OneToMany(string! from, string! to, string! label) -> Diagramma.Mermaid.EntityDiagramBuilder!
 Diagramma.Mermaid.EntityDiagramBuilder.OneToMany<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! one, System.Func<T, string!>! many, System.Func<T, string!>! label) -> Diagramma.Mermaid.EntityDiagramBuilder!
 Diagramma.Mermaid.EntityDiagramBuilder.OneToOne(string! from, string! to, string! label) -> Diagramma.Mermaid.EntityDiagramBuilder!
-Diagramma.Mermaid.EntityDiagramBuilder.Relationship(string! from, Diagramma.Mermaid.Diagrams.Entity.EntityCardinality fromCardinality, string! to, Diagramma.Mermaid.Diagrams.Entity.EntityCardinality toCardinality, string! label, bool identifying = true) -> Diagramma.Mermaid.EntityDiagramBuilder!
+Diagramma.Mermaid.EntityDiagramBuilder.Relation(string! from, Diagramma.Mermaid.Diagrams.Entity.EntityCardinality fromCardinality, string! to, Diagramma.Mermaid.Diagrams.Entity.EntityCardinality toCardinality, string! label, bool identifying = true) -> Diagramma.Mermaid.EntityDiagramBuilder!
 Diagramma.Mermaid.FlowchartArrow
 Diagramma.Mermaid.FlowchartArrow.End.get -> Diagramma.Mermaid.Diagrams.Flowchart.FlowchartArrowHead
 Diagramma.Mermaid.FlowchartArrow.End.init -> void

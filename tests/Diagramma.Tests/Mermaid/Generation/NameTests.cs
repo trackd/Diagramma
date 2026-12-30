@@ -21,7 +21,9 @@ public sealed class NameTests {
     [InlineData("Orders", "Order", "Orders")]
     [InlineData("paid", "piad", "paid")]
     [InlineData("paid", "pay", null)]
-    [InlineData("a", "b", "a")]
+    [InlineData("a", "b", null)]
+    [InlineData("a", "ab", null)]
+    [InlineData("a", "A", "a")]
     [InlineData("Order API", "Invoice", null)]
     public void AMisspelledName_IsReportedWithTheClosestOne(string added, string used, string? suggestion) {
         string hint = suggestion is null ? "" : $" (did you mean '{suggestion}'?)";

@@ -222,7 +222,7 @@ public sealed class GenerationAllocationTests {
             foreach (MermaidBuilder builder in all)
                 builder.Clear();
             FlowchartBuilder lane = lanes.InSubgraph("group");
-            BlockBuilder group = blocks.InGroup("group", 2, "A group");
+            BlockBuilder group = blocks.InGroup("group", "A group", columns: 2);
             blocks.Group("other", static other => other.Space().Arrow("arrow", "x"), span: 2);
             ArchitectureBuilder cloud = services.InGroup("cloud", "A group", "cloud");
             cloud.Junction("middle");

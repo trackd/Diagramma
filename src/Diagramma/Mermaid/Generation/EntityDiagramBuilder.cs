@@ -52,19 +52,19 @@ public sealed partial class EntityDiagramBuilder : MermaidBuilder {
     /// <param name="from">The name of the first entity.</param>
     /// <param name="to">The name of the other entity.</param>
     /// <param name="label">What the relationship is called, read from the first to the other.</param>
-    public EntityDiagramBuilder OneToOne(string from, string to, string label) => Relationship(from, EntityCardinality.ExactlyOne, to, EntityCardinality.ExactlyOne, label);
+    public EntityDiagramBuilder OneToOne(string from, string to, string label) => Relation(from, EntityCardinality.ExactlyOne, to, EntityCardinality.ExactlyOne, label);
 
     /// <summary>Relates one of an entity to any number of another.</summary>
     /// <inheritdoc cref="OneToOne"/>
-    public EntityDiagramBuilder OneToMany(string from, string to, string label) => Relationship(from, EntityCardinality.ExactlyOne, to, EntityCardinality.ZeroOrMore, label);
+    public EntityDiagramBuilder OneToMany(string from, string to, string label) => Relation(from, EntityCardinality.ExactlyOne, to, EntityCardinality.ZeroOrMore, label);
 
     /// <summary>Relates any number of an entity to one of another.</summary>
     /// <inheritdoc cref="OneToOne"/>
-    public EntityDiagramBuilder ManyToOne(string from, string to, string label) => Relationship(from, EntityCardinality.ZeroOrMore, to, EntityCardinality.ExactlyOne, label);
+    public EntityDiagramBuilder ManyToOne(string from, string to, string label) => Relation(from, EntityCardinality.ZeroOrMore, to, EntityCardinality.ExactlyOne, label);
 
     /// <summary>Relates any number of an entity to any number of another.</summary>
     /// <inheritdoc cref="OneToOne"/>
-    public EntityDiagramBuilder ManyToMany(string from, string to, string label) => Relationship(from, EntityCardinality.ZeroOrMore, to, EntityCardinality.ZeroOrMore, label);
+    public EntityDiagramBuilder ManyToMany(string from, string to, string label) => Relation(from, EntityCardinality.ZeroOrMore, to, EntityCardinality.ZeroOrMore, label);
 
     /// <summary>Adds a one-to-many relationship for each item, for example for each foreign key.</summary>
     /// <param name="items">The items.</param>
@@ -88,7 +88,7 @@ public sealed partial class EntityDiagramBuilder : MermaidBuilder {
     /// <param name="toCardinality">How many there can be of the other.</param>
     /// <param name="label">What the relationship is called, read from the first to the other.</param>
     /// <param name="identifying">Whether one is needed to identify the other. If not, the line is dashed.</param>
-    public EntityDiagramBuilder Relationship(string from, EntityCardinality fromCardinality, string to, EntityCardinality toCardinality, string label, bool identifying = true) {
+    public EntityDiagramBuilder Relation(string from, EntityCardinality fromCardinality, string to, EntityCardinality toCardinality, string label, bool identifying = true) {
         ArgumentNullException.ThrowIfNull(label);
         string left = fromCardinality switch {
             EntityCardinality.ExactlyOne => " ||",

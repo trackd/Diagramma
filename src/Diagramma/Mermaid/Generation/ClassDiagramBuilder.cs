@@ -116,14 +116,14 @@ public sealed partial class ClassDiagramBuilder : MermaidBuilder {
     }
 
     /// <summary>Draws a class as a kind of another.</summary>
-    /// <param name="from">The name of the derived class.</param>
-    /// <param name="to">The name of the class it is derived from.</param>
-    public ClassDiagramBuilder Inherits(string from, string to) => Relation(from, to, null, ClassRelationKind.Inheritance);
+    /// <param name="child">The name of the derived class.</param>
+    /// <param name="parent">The name of the class it is derived from.</param>
+    public ClassDiagramBuilder Inherits(string child, string parent) => Relation(child, parent, null, ClassRelationKind.Inheritance);
 
     /// <summary>Draws a class as an implementation of an interface.</summary>
-    /// <param name="from">The name of the class.</param>
-    /// <param name="to">The name of the interface.</param>
-    public ClassDiagramBuilder Implements(string from, string to) => Relation(from, to, null, ClassRelationKind.Implementation);
+    /// <param name="child">The name of the class.</param>
+    /// <param name="parent">The name of the interface.</param>
+    public ClassDiagramBuilder Implements(string child, string parent) => Relation(child, parent, null, ClassRelationKind.Implementation);
 
     /// <summary>Relates two classes.</summary>
     /// <param name="from">The name of the first class.</param>

@@ -151,6 +151,8 @@ internal sealed class NameTable {
         const int MaxLength = 63;
         if (left.Length > MaxLength || right.Length > MaxLength)
             return int.MaxValue;
+        if (left.Length == 1 || right.Length == 1) // any other letter would be one mistake away
+            return left.Equals(right, StringComparison.OrdinalIgnoreCase) ? 0 : int.MaxValue;
         Span<int> beforeLast = stackalloc int[MaxLength + 1], last = stackalloc int[MaxLength + 1], row = stackalloc int[MaxLength + 1];
         for (int column = 0; column <= right.Length; column++)
             last[column] = column;

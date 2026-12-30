@@ -127,7 +127,7 @@ internal sealed class CSharpEntities(SourceModel model, CSharpCode code) : CShar
         if (call is not null)
             Code.Call(call, Text(Decode(from)), Text(Decode(to)), text);
         else {
-            Code.Call(CSharpNames.Relationship, Text(Decode(from)), Of(relation.FromCardinality), Text(Decode(to)), Of(relation.ToCardinality), text,
+            Code.Call(CSharpNames.Relation, Text(Decode(from)), Of(relation.FromCardinality), Text(Decode(to)), Of(relation.ToCardinality), text,
                 relation.IsIdentifying ? null : Named(CSharpNames.Identifying, "false"));
         }
     }

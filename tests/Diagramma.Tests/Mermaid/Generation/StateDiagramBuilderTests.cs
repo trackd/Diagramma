@@ -113,7 +113,7 @@ public sealed class StateDiagramBuilderTests {
         var diagram = MermaidDiagram.StateDiagram().State("a");
         Assert.Throws<ArgumentException>(() => diagram.Choice("a"));
         Assert.Throws<ArgumentNullException>(() => diagram.NoteLeft("a", null!));
-        Assert.Equal("'b' (did you mean 'a'?) is used but never added. Add it with State, Path, Choice, Fork, Join or Composite.",
+        Assert.Equal("'b' is used but never added. Add it with State, Path, Choice, Fork, Join or Composite.",
             Assert.Throws<InvalidOperationException>(() => diagram.Start("b").ToMermaid()).Message);
         var part = diagram.InComposite("c");
         diagram.Clear();

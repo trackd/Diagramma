@@ -13,7 +13,7 @@ var diagram = MermaidDiagram.Block(columns: 1)
     .Block("lb", "Load balancer", BlockShape.Stadium)
     .Arrow("in", "HTTPS", BlockArrowDirection.Down);
 foreach (var rack in servers.GroupBy(server => server.Rack))
-    diagram.InGroup(rack.Key, columns: 3, label: rack.Key)
+    diagram.InGroup(rack.Key, rack.Key, columns: 3)
         .Blocks(rack, server => server.Name, shape: server => server.IsStore ? BlockShape.Cylinder : BlockShape.Rectangle);
 diagram.Edge("db-1", "db-2", "copies");
 

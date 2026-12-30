@@ -97,11 +97,11 @@ internal sealed class CSharpBlocks(SourceModel model, CSharpCode code) : CSharpD
         int columns = Columns(parts.ConvertAll(part => part.Node));
         if (columns == 0 && !any)
             columns = 1; // a group with nothing in it needs something
-        Code.Open(CSharpNames.Group, "group", Text(name), columns == 0 ? "" : columns.ToString(CultureInfo.InvariantCulture));
+        Code.Open(CSharpNames.Group, "group", Text(name), label);
         foreach (BlockComposite part in parts)
             Items(part.Node);
-        string span = Span(parts[0].Columns);
-        Code.Close(label.Length > 0 && span.Length > 0 ? $"{label}, {span}" : label + span);
+        string span = Span(parts[0].Columns), grid = columns == 0 ? "" : string.Create(CultureInfo.InvariantCulture, $"{CSharpNames.ColumnsArgument}: {columns}");
+        Code.Close(span.Length > 0 && grid.Length > 0 ? $"{span}, {grid}" : span + grid);
     }
 
     private void Block(string id, int columns) {

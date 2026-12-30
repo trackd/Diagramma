@@ -81,15 +81,18 @@ public abstract class MermaidBuilder {
     }
 
     /// <summary>The Mermaid source.</summary>
+    /// <exception cref="InvalidOperationException">An edge, a link or a style names something that was never added, a group is empty, or a block is still open. The message says which.</exception>
     public string ToMermaid() {
         ThrowIfIncomplete();
         return Source.ToText(Missing);
     }
 
     /// <summary>The Mermaid source, as <see cref="ToMermaid"/> gives it.</summary>
+    /// <inheritdoc cref="ToMermaid" path="/exception"/>
     public override string ToString() => ToMermaid();
 
     /// <summary>Writes the Mermaid source to a buffer, without creating a string.</summary>
+    /// <inheritdoc cref="ToMermaid" path="/exception"/>
     public void WriteTo(IBufferWriter<char> destination) {
         ArgumentNullException.ThrowIfNull(destination);
         TextBufferWriter output = Write();
@@ -102,6 +105,7 @@ public abstract class MermaidBuilder {
     }
 
     /// <summary>Writes the Mermaid source to a file, the console or another writer, without creating a string.</summary>
+    /// <inheritdoc cref="ToMermaid" path="/exception"/>
     public void WriteTo(TextWriter destination) {
         ArgumentNullException.ThrowIfNull(destination);
         TextBufferWriter output = Write();
@@ -122,6 +126,7 @@ public abstract class MermaidBuilder {
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">Raw source is invalid, or the diagram exceeds a layout limit. The message quotes the line of the written source.</exception>
+    /// <exception cref="InvalidOperationException">An edge, a link or a style names something that was never added, a group is empty, or a block is still open. The message says which.</exception>
     public PixelScene Arrange(DiagramTheme? theme = null, float? width = null, PixelLayoutOptions? layout = null, CancellationToken cancellationToken = default) =>
         ArrangeWith(Options(theme, width, layout), cancellationToken);
 
@@ -179,6 +184,7 @@ public abstract class MermaidBuilder {
     /// <param name="layout">Everything else about the layout; the defaults when null.</param>
     /// <param name="cancellationToken">Stops the work while it runs, which then throws an <see cref="OperationCanceledException"/>.</param>
     /// <exception cref="MermaidException">Raw source is invalid, over a limit, or Diagramma cannot draw it as cells.</exception>
+    /// <inheritdoc cref="ToMermaid" path="/exception"/>
     public string ToText(int? width = null, CellCharset? charset = null, TextLayoutOptions? layout = null, CancellationToken cancellationToken = default) {
         using Layout.WorkWatch.Scope watch = Layout.WorkWatch.Begin(cancellationToken);
         layout ??= TextLayoutOptions.Default;

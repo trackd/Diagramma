@@ -21,7 +21,7 @@ internal static class ClassDiagram {
             while (parent is not null && !names.ContainsKey(parent))
                 parent = parent.BaseType;
             if (parent is not null)
-                diagram.Relationship(names[type], EntityCardinality.ZeroOrOne, names[parent], EntityCardinality.ExactlyOne, "is a");
+                diagram.Relation(names[type], EntityCardinality.ZeroOrOne, names[parent], EntityCardinality.ExactlyOne, "is a");
         }
         foreach (IEntityType type in types) {
             foreach (IForeignKey key in Levels(type, names).SelectMany(static level => level.GetDeclaredForeignKeys())) {

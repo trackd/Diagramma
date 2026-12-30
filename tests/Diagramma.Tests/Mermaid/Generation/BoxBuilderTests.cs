@@ -32,11 +32,11 @@ public sealed class BoxBuilderTests {
     public void Block_FillsItsGridInOrder() {
         var blocks = MermaidDiagram.Block(columns: 3)
             .Block("a", "Input").Space().Arrow("go", "Next", BlockArrowDirection.Right)
-            .Group("g", 2, inner => inner.Blocks("b", "end"), span: 2)
+            .Group("g", inner => inner.Blocks("b", "end"), span: 2, columns: 2)
             .Block("the store", shape: BlockShape.Cylinder, span: 3).Space(2)
             .Edge("a", "b", "then").Edge("b", "end", arrow: FlowchartArrow.Dotted with { Start = FlowchartArrowHead.Cross }).Edge("a", "g", arrow: FlowchartArrow.Open);
         blocks.InGroup("g").Arrow("up", "", BlockArrowDirection.UpLeftRight);
-        blocks.Group("one row", row => row.Block("c"), "One *row*").Style(new MermaidStyle { Fill = 0xff0000 }, "a", "g");
+        blocks.Group("one row", "One *row*", row => row.Block("c")).Style(new MermaidStyle { Fill = 0xff0000 }, "a", "g");
         Assert.Equal("""
             block
             columns 3
@@ -87,8 +87,8 @@ public sealed class BoxBuilderTests {
         Assert.Throws<ArgumentOutOfRangeException>(() => blocks.Block("c", shape: (BlockShape)99));
         Assert.Throws<ArgumentOutOfRangeException>(() => blocks.Arrow("c", direction: (BlockArrowDirection)99));
         Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.Block(columns: -1));
-        blocks.InGroup("g", 2, "Title", span: 3);
-        Assert.Throws<ArgumentException>(() => blocks.InGroup("g", 3));
+        blocks.InGroup("g", "Title", span: 3, columns: 2);
+        Assert.Throws<ArgumentException>(() => blocks.InGroup("g", columns: 3));
         Assert.Throws<ArgumentException>(() => blocks.InGroup("g", label: "Other"));
         blocks.InGroup("empty");
         Assert.Contains("is empty", Assert.Throws<InvalidOperationException>(blocks.ToMermaid).Message, StringComparison.Ordinal);
@@ -224,7 +224,7 @@ public sealed class BoxBuilderTests {
         Assert.Throws<ArgumentOutOfRangeException>(() => diagram.Requirement("c", verify: (RequirementMethod)99));
         Assert.Throws<ArgumentOutOfRangeException>(() => diagram.Relation("a", "b", (RequirementRelationKind)99));
         diagram.Relation("a", "bb", RequirementRelationKind.Traces);
-        Assert.Contains("did you mean", Assert.Throws<InvalidOperationException>(diagram.ToMermaid).Message, StringComparison.Ordinal);
+        Assert.Contains("is used but never added", Assert.Throws<InvalidOperationException>(diagram.ToMermaid).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -295,7 +295,7 @@ public sealed class BoxBuilderTests {
         Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.C4((C4DiagramKind)9));
         Assert.Throws<ArgumentOutOfRangeException>(() => MermaidDiagram.C4(shapesPerRow: -1));
         diagram.Relation("a", "cc");
-        Assert.Contains("did you mean", Assert.Throws<InvalidOperationException>(diagram.ToMermaid).Message, StringComparison.Ordinal);
+        Assert.Contains("is used but never added", Assert.Throws<InvalidOperationException>(diagram.ToMermaid).Message, StringComparison.Ordinal);
     }
 
     [Fact]

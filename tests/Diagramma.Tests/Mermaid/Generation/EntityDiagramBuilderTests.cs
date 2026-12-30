@@ -8,7 +8,7 @@ public sealed class EntityDiagramBuilderTests {
             .Entity("Order", order => order.PrimaryKey("id", "int").ForeignKey("customer_id", "int").Field("total price", "decimal(10, 2)"))
             .Entity("Product")
             .OneToMany("Customer", "Order", "places")
-            .Relationship("Order", EntityCardinality.ZeroOrMore, "Product", EntityCardinality.OneOrMore, "contains", identifying: false);
+            .Relation("Order", EntityCardinality.ZeroOrMore, "Product", EntityCardinality.OneOrMore, "contains", identifying: false);
         Assert.Equal("""
             erDiagram
             "Customer" {
@@ -34,7 +34,7 @@ public sealed class EntityDiagramBuilderTests {
         var cardinalities = Enum.GetValues<EntityCardinality>().Where(value => value != EntityCardinality.Parent).ToArray();
         foreach (var from in cardinalities)
             foreach (var to in cardinalities) {
-                var parsed = Assert.Single(GeneratedDiagram.All<EntityRelationship>(MermaidDiagram.EntityDiagram().Entity("a").Entity("b").Relationship("a", from, "b", to, "x")));
+                var parsed = Assert.Single(GeneratedDiagram.All<EntityRelationship>(MermaidDiagram.EntityDiagram().Entity("a").Entity("b").Relation("a", from, "b", to, "x")));
                 Assert.Equal((from, to), (parsed.FromCardinality, parsed.ToCardinality));
             }
         Assert.Equal(["||--||", "||--o{", "}o--||", "}o--o{"], MermaidDiagram.EntityDiagram().Entity("a").OneToOne("a", "a", "").OneToMany("a", "a", "").ManyToOne("a", "a", "").ManyToMany("a", "a", "")
@@ -58,7 +58,7 @@ public sealed class EntityDiagramBuilderTests {
         model.Entity("f", f => late = f);
         late.Field("later", "int");
         Assert.EndsWith("\"f\" {\n  int later\n}\n", model.ToMermaid(), StringComparison.Ordinal);
-        Assert.Throws<ArgumentOutOfRangeException>(() => model.Relationship("a", EntityCardinality.Parent, "b", EntityCardinality.ExactlyOne, "x"));
+        Assert.Throws<ArgumentOutOfRangeException>(() => model.Relation("a", EntityCardinality.Parent, "b", EntityCardinality.ExactlyOne, "x"));
         GeneratedDiagram.Parse(model);
         Assert.Throws<InvalidOperationException>(() => model.OneToOne("a", "nobody", "x").ToMermaid());
     }

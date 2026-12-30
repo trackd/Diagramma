@@ -102,7 +102,7 @@ public sealed partial class EntityDiagramBuilder {
             while (parent is not null && Find(known, parent) is null)
                 parent = TypeMembers.Base(parent);
             if (parent is not null)
-                Relationship(names[type], EntityCardinality.ZeroOrOne, names[Find(known, parent)!], EntityCardinality.ExactlyOne, "is a");
+                Relation(names[type], EntityCardinality.ZeroOrOne, names[Find(known, parent)!], EntityCardinality.ExactlyOne, "is a");
         }
         foreach (TypeLink link in links) {
             if (link.IsDrawn || !names.ContainsKey(link.From))
@@ -112,13 +112,13 @@ public sealed partial class EntityDiagramBuilder {
             // From the one to the many, whichever of the two comes first.
             if (back is { IsMany: true } && !link.IsMany) {
                 back.IsDrawn = true;
-                Relationship(names[back.From], End(link), names[back.To], End(back), back.Label);
+                Relation(names[back.From], End(link), names[back.To], End(back), back.Label);
                 continue;
             }
             if (back is not null)
                 back.IsDrawn = true;
             // With no way back, one that is held by a list is taken to be in that list only, and any other to be shared.
-            Relationship(names[link.From], back is not null ? End(back) : link.IsMany ? EntityCardinality.ExactlyOne : EntityCardinality.ZeroOrMore, names[link.To], End(link), link.Label);
+            Relation(names[link.From], back is not null ? End(back) : link.IsMany ? EntityCardinality.ExactlyOne : EntityCardinality.ZeroOrMore, names[link.To], End(link), link.Label);
         }
         return this;
     }

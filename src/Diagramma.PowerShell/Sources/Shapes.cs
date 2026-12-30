@@ -526,7 +526,7 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
             while (parent is not null && Known(parent) is null)
                 parent = TypeMembers.Base(parent);
             if (parent is not null)
-                builder.Relationship(shape.Name, EntityCardinality.ZeroOrOne, Known(parent)!.Name, EntityCardinality.ExactlyOne, "is a");
+                builder.Relation(shape.Name, EntityCardinality.ZeroOrOne, Known(parent)!.Name, EntityCardinality.ExactlyOne, "is a");
         }
         var drawn = new HashSet<(Shape, Member, Link)>();
         foreach (var line in lines) {
@@ -540,10 +540,10 @@ internal sealed class Shapes(ObjectReader reader, bool isEntity, int? depth, int
                 drawn.Add(backs[0]);
                 if (backs[0].Link.IsMany && !link.IsMany)
                     ((from, member, link), backs[0]) = (backs[0], line);
-                builder.Relationship(from.Name, End(backs[0].From, backs[0].Member, backs[0].Link), link.To.Name, End(from, member, link), member.Name);
+                builder.Relation(from.Name, End(backs[0].From, backs[0].Member, backs[0].Link), link.To.Name, End(from, member, link), member.Name);
             }
             else
-                builder.Relationship(from.Name, link.IsMany ? EntityCardinality.ExactlyOne : EntityCardinality.ZeroOrMore, link.To.Name, End(from, member, link), member.Name);
+                builder.Relation(from.Name, link.IsMany ? EntityCardinality.ExactlyOne : EntityCardinality.ZeroOrMore, link.To.Name, End(from, member, link), member.Name);
         }
 
         static EntityCardinality End(Shape from, Member member, Link link) =>

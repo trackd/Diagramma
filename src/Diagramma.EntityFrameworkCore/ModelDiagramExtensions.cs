@@ -41,7 +41,7 @@ public static class ModelDiagramExtensions {
 
     /// <summary>A line from the one that is referred to, which the foreign key's end may do without, to those that refer to it.</summary>
     internal static void Add(this EntityDiagramBuilder diagram, string principal, bool isRequired, string dependent, IForeignKey key, string label, bool isIdentifying) =>
-        diagram.Relationship(principal, isRequired ? EntityCardinality.ExactlyOne : EntityCardinality.ZeroOrOne, dependent,
+        diagram.Relation(principal, isRequired ? EntityCardinality.ExactlyOne : EntityCardinality.ZeroOrOne, dependent,
             !key.IsUnique ? EntityCardinality.ZeroOrMore : key.IsRequiredDependent ? EntityCardinality.ExactlyOne : EntityCardinality.ZeroOrOne, label, isIdentifying);
 }
 

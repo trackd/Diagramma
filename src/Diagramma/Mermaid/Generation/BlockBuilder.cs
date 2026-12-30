@@ -117,24 +117,24 @@ public sealed class BlockBuilder : MermaidBuilder {
         return this;
     }
 
-    /// <summary>Adds a group, a box with a grid of its own in one row, or goes on with the one of this name.</summary>
-    /// <param name="name">The name that edges use. It is not shown.</param>
-    /// <param name="content">Adds what stands in it, with the builder it is given.</param>
-    /// <param name="label">Its title; none when left out.</param>
-    /// <param name="span">How many columns it takes in the grid around it.</param>
-    /// <exception cref="ArgumentException">A block has this name, or the group stands elsewhere or was added in another way.</exception>
-    public BlockBuilder Group(string name, Action<BlockBuilder> content, MermaidLabel label = default, int span = 1) => Group(name, 0, content, label, span);
-
     /// <summary>Adds a group, a box with a grid of its own, or goes on with the one of this name.</summary>
     /// <param name="name">The name that edges use. It is not shown.</param>
-    /// <param name="columns">The columns of its own grid; 0 for a single row.</param>
     /// <param name="content">Adds what stands in it, with the builder it is given.</param>
-    /// <param name="label">Its title; none when left out.</param>
     /// <param name="span">How many columns it takes in the grid around it.</param>
+    /// <param name="columns">The columns of its own grid; 0 for a single row.</param>
     /// <exception cref="ArgumentException">A block has this name, or the group stands elsewhere or was added in another way.</exception>
-    public BlockBuilder Group(string name, int columns, Action<BlockBuilder> content, MermaidLabel label = default, int span = 1) {
+    public BlockBuilder Group(string name, Action<BlockBuilder> content, int span = 1, int columns = 0) => Group(name, default, content, span, columns);
+
+    /// <summary>Adds a group with a title, a box with a grid of its own, or goes on with the one of this name.</summary>
+    /// <param name="name">The name that edges use. It is not shown.</param>
+    /// <param name="label">Its title.</param>
+    /// <param name="content">Adds what stands in it, with the builder it is given.</param>
+    /// <param name="span">How many columns it takes in the grid around it.</param>
+    /// <param name="columns">The columns of its own grid; 0 for a single row.</param>
+    /// <exception cref="ArgumentException">A block has this name, or the group stands elsewhere or was added in another way.</exception>
+    public BlockBuilder Group(string name, MermaidLabel label, Action<BlockBuilder> content, int span = 1, int columns = 0) {
         ArgumentNullException.ThrowIfNull(content);
-        content(InGroup(name, columns, label, span));
+        content(InGroup(name, label, span, columns));
         return this;
     }
 
@@ -149,18 +149,18 @@ public sealed class BlockBuilder : MermaidBuilder {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(content);
         foreach (T item in items)
-            content(InGroup(name(item), columns, label?.Invoke(item)), item);
+            content(InGroup(name(item), label?.Invoke(item), columns: columns), item);
         return this;
     }
 
     /// <summary>The builder of a group, which is added if there is none of this name. It can be kept in a variable and used at any time.</summary>
     /// <param name="name">The name that edges use. It is not shown.</param>
-    /// <param name="columns">The columns of its own grid; 0 for a single row.</param>
     /// <param name="label">Its title; none when left out.</param>
     /// <param name="span">How many columns it takes in the grid around it.</param>
+    /// <param name="columns">The columns of its own grid; 0 for a single row.</param>
     /// <returns>The group's builder, not this one.</returns>
     /// <exception cref="ArgumentException">A block has this name, or the group stands elsewhere or was added in another way.</exception>
-    public BlockBuilder InGroup(string name, int columns = 0, MermaidLabel label = default, int span = 1) {
+    public BlockBuilder InGroup(string name, MermaidLabel label = default, int span = 1, int columns = 0) {
         CheckColumns(columns);
         CheckSpan(span);
         Source.Containers.Check(Container);

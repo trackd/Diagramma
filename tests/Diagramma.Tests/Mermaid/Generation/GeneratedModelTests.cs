@@ -192,7 +192,7 @@ public class GeneratedModelTests {
                     _ = chart.Entity(Name(i), fields => _ = fields.PrimaryKey("id", "int").ForeignKey("other", "int"));
                 for (int i = 1; i < nodes; i++) {
                     (string from, string to) = Line(random.Next(i), i);
-                    _ = chart.Relationship(from, ends[random.Next(ends.Length)], to, ends[random.Next(ends.Length)], $"line {i}", random.Next(2) == 0);
+                    _ = chart.Relation(from, ends[random.Next(ends.Length)], to, ends[random.Next(ends.Length)], $"line {i}", random.Next(2) == 0);
                 }
                 return (chart, parts);
             }
@@ -393,7 +393,7 @@ public class GeneratedModelTests {
                 return (chart.Style(Look(), Name(0)), parts);
             }
             case "block": {
-                BlockBuilder chart = MermaidDiagram.Block(columns: 3), inner = chart.InGroup("Outer", 2, "Outer group", span: 2);
+                BlockBuilder chart = MermaidDiagram.Block(columns: 3), inner = chart.InGroup("Outer", "Outer group", span: 2, columns: 2);
                 BlockShape[] shapes = Enum.GetValues<BlockShape>();
                 BlockArrowDirection[] ways = Enum.GetValues<BlockArrowDirection>();
                 parts.Add("Outer");
@@ -653,7 +653,7 @@ public class GeneratedModelTests {
                 return (MermaidDiagram.Swimlane().Subgraph("lane", Label(), lane => lane.Node(Name(0), Label()).Decision(Name(1), Label())).Edge(Name(0), Name(1), Label()), labels);
             case "block":
                 return (MermaidDiagram.Block().Block(Name(0), "a" + Label()).Block(Name(1), "b" + Label(), BlockShape.Rounded).Arrow(Name(2), "c" + Label())
-                    .Group(Name(3), group => group.Block(Name(4), "d" + Label()), "e" + Label()).Edge(Name(0), Name(1), "f" + Label()), labels);
+                    .Group(Name(3), "e" + Label(), group => group.Block(Name(4), "d" + Label())).Edge(Name(0), Name(1), "f" + Label()), labels);
             case "architecture":
                 return (MermaidDiagram.Architecture().Service(Name(0), "a" + Label()).Service(Name(1), "b" + Label(), "server").Service(Name(2), "c" + Label(), iconText: "d" + Label())
                     .Group(Name(3), "e" + Label(), group => group.Service(Name(4), "f" + Label())).Edge(Name(0), Name(1), "g" + Label()), labels);

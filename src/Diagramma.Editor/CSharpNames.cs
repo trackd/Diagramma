@@ -82,7 +82,7 @@ internal static class CSharpNames {
     // Entity relationship diagrams.
     public const string Entity = nameof(EntityDiagramBuilder.Entity), PrimaryKey = nameof(EntityBuilder.PrimaryKey), ForeignKey = nameof(EntityBuilder.ForeignKey), Field = nameof(EntityBuilder.Field);
     public const string OneToOne = nameof(EntityDiagramBuilder.OneToOne), OneToMany = nameof(EntityDiagramBuilder.OneToMany), ManyToOne = nameof(EntityDiagramBuilder.ManyToOne), ManyToMany = nameof(EntityDiagramBuilder.ManyToMany);
-    public const string Relationship = nameof(EntityDiagramBuilder.Relationship), Cardinality = nameof(EntityCardinality), Keys = nameof(EntityKeys), CommentArgument = "comment", Identifying = "identifying";
+    public const string Cardinality = nameof(EntityCardinality), Keys = nameof(EntityKeys), CommentArgument = "comment", Identifying = "identifying";
 
     // Charts.
     public const string Gantt = nameof(MermaidDiagram.Gantt), PieChart = nameof(MermaidDiagram.PieChart), XyChart = nameof(MermaidDiagram.XyChart);
