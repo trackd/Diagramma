@@ -1,0 +1,10 @@
+@using Diagramma.Blazor
+
+<Diagram Source="@text" />
+
+@code {
+    private string text = """
+        flowchart LR
+        Cart --> Order --> Invoice
+        """;
+}

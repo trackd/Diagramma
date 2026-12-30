@@ -1,0 +1,13 @@
+@using Diagramma.Blazor
+
+<textarea @bind="text" @bind:event="oninput"></textarea>
+
+<Diagram Source="@text">
+    <ErrorContent Context="mistake">
+        <p>Line @mistake.Line: @mistake.ShortMessage</p>
+    </ErrorContent>
+</Diagram>
+
+@code {
+    private string text = "flowchart LR\nCart --> Order";
+}

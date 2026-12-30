@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- <Diagram> for Blazor: docs/guide/blazor.md. It sees the public API of the library alone, and takes the package of the components rather than
+       the framework of ASP.NET Core, which WebAssembly doesn't have. -->
+  <PropertyGroup>
+    <RootNamespace>Diagramma.Blazor</RootNamespace>
+    <PackageId>Diagramma.Blazor</PackageId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <Description>A Blazor component that draws Mermaid diagrams as SVG in the page, on the server and in WebAssembly, without JavaScript.</Description>
+    <PackageTags>mermaid;diagram;blazor;component;razor;svg</PackageTags>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\icon.png" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <ProjectReference Include="../Diagramma/Diagramma.csproj" />
+  </ItemGroup>
+  <!-- As in src/Diagramma: the public surface is tracked in PublicAPI.*.txt; an unlisted change is a build error. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+</Project>

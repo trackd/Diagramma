@@ -24,6 +24,7 @@ src/Diagramma.Editor.Web/                     the live editor: Diagramma.Editor 
   DevServer/ tests/ wwwroot/                  the page's calls on ordinary .NET, the tests in Chromium, and the page itself
 src/Diagramma.Cli/                            the command line, the .NET tool Diagramma.Cli: docs/guide/command-line.md. Projects/ reads solutions, Mcp/ is the server, Docs/ finds the pictures of Markdown
 src/Diagramma.Markdig/                        Mermaid blocks in Markdig's HTML, on the public API alone; the one package that depends on Markdig: docs/guide/markdown.md
+src/Diagramma.Blazor/                         the component <Diagram> for Blazor, on the public API alone; without the ASP.NET Core framework, for WebAssembly: docs/guide/blazor.md
 src/Diagramma.EntityFrameworkCore/            entity relationship diagrams of an EF Core model, on the public API alone; the one package that depends on EF Core: docs/guide/entity-framework.md
 src/Shared/                                   what the command line and the PowerShell module both compile in: Markdown's diagrams, names, colours, what the terminal shows
 src/Diagramma.VSCode/                         the extension for VS Code around the element: docs/guide/vscode.md is its README; Build-Vsix.ps1 packs it, tests/ run the package

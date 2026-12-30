@@ -12,7 +12,7 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   In an SVG, a run of shapes or labels with the same paint or font has it from the `<g>` around them, so read inherited (computed) values, not an element's own attributes.
 - An SVG or PNG holds the Mermaid text it was drawn from, comments too, and `MermaidDiagram.TryReadSource` reads it back.
   `PixelLayoutOptions.IncludeSource = false` leaves it out, on the command line `--no-source`, in the editor's export a box and in VS Code a setting.
-  The command line and the editor open such a picture as its diagram. Terminal pictures, charts and `Diagramma.Markdig` never write it.
+  The command line and the editor open such a picture as its diagram. Terminal pictures, charts, `Diagramma.Markdig` and `Diagramma.Blazor` never write it.
   [A picture that holds its diagram](docs/guide/output-formats.md#a-picture-that-holds-its-diagram)
 - `PixelLayoutOptions.IdPrefix` names an SVG in a web page. Without it, several drawings in one page share an id only for what is the same in them.
   A drawing keeps its size where a page's policy drops inline styles, and every SVG says `role="img"`.
@@ -42,6 +42,8 @@ The first release: a .NET 10 library that reads Mermaid diagrams and draws them,
   light and dark. A diagram with a mistake shows its message and never costs the page. [Diagrams in Markdown](docs/guide/markdown.md)
 - `Diagramma.EntityFrameworkCore`, a package of its own: `context.Model.ToEntityDiagram()` makes an entity relationship diagram of an EF Core model,
   of its classes or its tables, all or those that a filter takes. [A diagram of your EF Core model](docs/guide/entity-framework.md)
+- `Diagramma.Blazor`, a package of its own: the component `<Diagram Source="@text" />` draws Mermaid text or a builder as SVG in the page, on the server and
+  in WebAssembly, without JavaScript. [Diagrams in Blazor](docs/guide/blazor.md)
 - A PowerShell module, `Diagramma`: nine commands that draw diagrams in the terminal and to files, make them from any objects, types, files and
   processes, and read, check and change them. [PowerShell](docs/guide/powershell.md)
 

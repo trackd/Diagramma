@@ -24,6 +24,8 @@
   <ItemGroup>
     <!-- Runs in Diagramma.Markdig.Tests, which has Markdig. -->
     <Compile Remove="Guide/GuideExamples.Markdig.cs" />
+    <!-- Runs in Diagramma.Blazor.Tests, which has Blazor. -->
+    <Compile Remove="Guide/GuideExamples.Blazor.cs" />
     <!-- Runs in Diagramma.EntityFrameworkCore.Tests, which has EF Core. -->
     <Compile Remove="Guide/GuideExamples.EntityFrameworkCore.cs" />
   </ItemGroup>
