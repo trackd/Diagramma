@@ -18,6 +18,8 @@
     <Compile Include="../Diagramma.Tests/Guide/GuideExamples.EntityFrameworkCore.cs" LinkBase="Guide" />
     <Compile Include="../Diagramma.Tests/Guide/GuidePageTests.cs" LinkBase="Guide" />
     <Compile Include="../Diagramma.Tests/Guide/XmlDocExampleTests.cs" LinkBase="Guide" />
+    <Compile Include="../Diagramma.Tests/Guide/ReferencePageTests.cs" LinkBase="Guide" />
+    <Compile Include="../../tools/reference/ApiReference.cs" LinkBase="Guide" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

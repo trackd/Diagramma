@@ -1,0 +1,6 @@
+<Project>
+  <!-- A file-based program is one file; what a test calls too is in the other one. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ApiReference.cs" />
+  </ItemGroup>
+</Project>

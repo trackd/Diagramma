@@ -32,6 +32,10 @@
     <Compile Remove="Guide/GuideExamples.EntityFrameworkCore.cs" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Makes the API reference for the website. -->
+    <Compile Include="../../tools/reference/ApiReference.cs" LinkBase="Guide" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- ArrayPool drops its arrays at every collection when memory is about 80% full, which the 0-byte tests would see. -->
     <RuntimeHostConfigurationOption Include="System.GC.HighMemoryPercent" Value="99" />
   </ItemGroup>

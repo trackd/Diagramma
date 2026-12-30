@@ -49,6 +49,11 @@ public sealed class XmlDocExampleTests {
     public static TheoryData<string> Packages() => typeof(XmlDocExampleTests).Assembly.GetName().Name is "Diagramma.Tests"
         ? ["Diagramma", "Diagramma.Editor"] : [typeof(XmlDocExampleTests).Assembly.GetName().Name![..^".Tests".Length]];
 
+    /// <summary>What users start from in a package. Each builder that <see cref="MermaidDiagram"/> starts is an entry point, a new one too.</summary>
+    internal static string[] Starts(string package) => package != "Diagramma" ? EntryPoints[package]
+        : [.. EntryPoints[package], .. typeof(MermaidDiagram).GetMethods().Select(static method => method.ReturnType)
+            .Where(static type => type.IsSubclassOf(typeof(MermaidBuilder))).Distinct().Select(static type => "T:" + type.FullName)];
+
     /// <summary>The members of a package's XML file, and their example.</summary>
     private static List<(string Name, string? Example)> Members(string package) =>
         [.. XDocument.Load(Path.Combine(AppContext.BaseDirectory, package + ".xml"), LoadOptions.PreserveWhitespace).Descendants("member")
@@ -65,15 +70,9 @@ public sealed class XmlDocExampleTests {
     [MemberData(nameof(Packages))]
     public void EveryEntryPoint_HasAnExample(string package) {
         List<(string Name, string? Example)> members = Members(package);
-        string[] starts = EntryPoints[package];
-        if (package == "Diagramma") {
-            // Each builder that MermaidDiagram starts is an entry point, a new one too.
-            starts = [.. starts, .. typeof(MermaidDiagram).GetMethods().Select(static method => method.ReturnType)
-                .Where(static type => type.IsSubclassOf(typeof(MermaidBuilder))).Distinct().Select(static type => "T:" + type.FullName)];
-        }
         var problems = new List<string>();
         var seen = new Dictionary<string, string>();
-        foreach (string start in starts) {
+        foreach (string start in Starts(package)) {
             var found = members.Where(member => start[^1] is '(' or ',' ? member.Name.StartsWith(start, StringComparison.Ordinal) : member.Name == start).ToList();
             if (found is not [(_, { } example)])
                 problems.Add($"{start}: {(found.Count == 1 ? "no example" : $"{found.Count} members")}");
