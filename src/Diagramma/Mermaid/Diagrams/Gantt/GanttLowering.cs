@@ -22,8 +22,24 @@ namespace Diagramma.Mermaid.Diagrams.Gantt;
 /// <c>YYYY-MM-DD</c> (whatever the <c>dateFormat</c>) is never pushed.
 /// </remarks>
 internal static partial class GanttLowering {
-    [System.Text.RegularExpressions.GeneratedRegex(@"</br\s*/?>", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
-    private static partial System.Text.RegularExpressions.Regex CloseBreak();
+    /// <summary>The text with each <c>&lt;/br&gt;</c>, in any case, with blanks and a slash before its end, as <c>&lt;br&gt;</c>.</summary>
+    internal static string OpenBreaks(ReadOnlySpan<char> text) {
+        var result = new System.Text.StringBuilder(text.Length);
+        while (text.IndexOf("</br", StringComparison.OrdinalIgnoreCase) is >= 0 and var at) {
+            ReadOnlySpan<char> rest = text[(at + 4)..].TrimStart();
+            if (rest is ['/', ..])
+                rest = rest[1..];
+            if (rest is ['>', ..]) {
+                result.Append(text[..at]).Append("<br>");
+                text = rest[1..];
+            }
+            else {
+                result.Append(text[..(at + 4)]);
+                text = text[(at + 4)..];
+            }
+        }
+        return result.Append(text).ToString();
+    }
 
     internal const int MaxTasks = 64;
     /// <summary>Mermaid 13 fails a task whose end excluded days push further than this.</summary>
@@ -120,7 +136,7 @@ internal static partial class GanttLowering {
                         // v12 broke a section name on `</br>` too, and Mermaid 13 keeps that break (layout/env.ts RE_V12_CLOSE_BREAK).
                         ReadOnlySpan<char> written = MermaidText.WithoutComments(document.Text(text));
                         if (written.Contains("</br", StringComparison.OrdinalIgnoreCase))
-                            written = CloseBreak().Replace(written.ToString(), "<br>");
+                            written = OpenBreaks(written);
                         (value, runs) = MermaidLabelText.ReadText(document, text, written, markdown);
                     }
                     else if (chart is not null)

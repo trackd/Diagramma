@@ -1,5 +1,4 @@
 using System.Linq;
-using System.Text.RegularExpressions;
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
 
@@ -9,12 +8,9 @@ namespace Diagramma.Mermaid.Diagrams.Flowchart;
 internal sealed partial class AgentflowLabelDiagnostics(MermaidDocument document) {
     private readonly Dictionary<DiagnosticCode, List<SourceSpan>> _locations = [];
 
-    [GeneratedRegex(@"\$\$[\s\S]*?\$\$")]
-    private static partial Regex MathSpans();
-
     internal bool TryRead(string source, bool markdown, SourceSpan span, out List<PixelTextLine> lines, out string plain) {
         source = AgentflowLabelLines.Read(source);
-        if (MathSpans().IsMatch(source))
+        if (source.IndexOf("$$", StringComparison.Ordinal) is >= 0 and var math && source.IndexOf("$$", math + 2, StringComparison.Ordinal) >= 0)
             Add(DiagnosticCode.MathNotRendered, span);
         // Reported with every place that has one, so not by the check below.
         if (MermaidText.HasIcon(source))

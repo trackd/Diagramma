@@ -1,14 +1,7 @@
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 
 /// <summary>Decodes the YAML quoted scalars accepted in Agentflow metadata.</summary>
-internal static partial class AgentflowQuotedScalar {
-    [System.Text.RegularExpressions.GeneratedRegex("[ \\t]*\\n[ \\t]*")]
-    private static partial System.Text.RegularExpressions.Regex SingleBreak();
-    [System.Text.RegularExpressions.GeneratedRegex("\\n+")]
-    private static partial System.Text.RegularExpressions.Regex BreakRun();
-    [System.Text.RegularExpressions.GeneratedRegex("\\n\\s*")]
-    private static partial System.Text.RegularExpressions.Regex DoubleBreak();
-
+internal static class AgentflowQuotedScalar {
     internal static bool TryDecode(ReadOnlySpan<char> source, bool single, out string value) {
         string text = source.ToString().Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
         if (single) {
@@ -23,7 +16,7 @@ internal static partial class AgentflowQuotedScalar {
             return true;
         }
         // The reference metadata wrapper converts physical double-quoted line breaks before YAML decoding.
-        text = DoubleBreak().Replace(text, "<br/>");
+        text = JoinLines(text);
         if (!text.Contains('\\') && !text.Contains('"')) {
             value = text;
             return true;
@@ -50,7 +43,32 @@ internal static partial class AgentflowQuotedScalar {
 
     internal static string FoldLines(string text) {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
-        text = SingleBreak().Replace(text, "\n");
-        return BreakRun().Replace(text, match => match.Length == 1 ? " " : new string('\n', match.Length - 1));
+        if (!text.Contains('\n'))
+            return text;
+        var folded = new System.Text.StringBuilder(text.Length);
+        ReadOnlySpan<char> rest = text;
+        while (rest.IndexOf('\n') is >= 0 and var at) {
+            folded.Append(rest[..at].TrimEnd(" \t"));
+            int breaks = 0;
+            for (; at < rest.Length && rest[at] is '\n' or ' ' or '\t'; at++)
+                breaks += rest[at] == '\n' ? 1 : 0;
+            // One break is a blank, and of more the first is left out.
+            folded.Append(breaks == 1 ? ' ' : '\n', Math.Max(1, breaks - 1));
+            rest = rest[at..];
+        }
+        return folded.Append(rest).ToString();
+    }
+
+    /// <summary>Each line break, with all blanks and breaks after it, as <c>&lt;br/&gt;</c>.</summary>
+    private static string JoinLines(string text) {
+        if (!text.Contains('\n'))
+            return text;
+        var joined = new System.Text.StringBuilder(text.Length + 8);
+        ReadOnlySpan<char> rest = text;
+        while (rest.IndexOf('\n') is >= 0 and var at) {
+            joined.Append(rest[..at]).Append("<br/>");
+            rest = rest[at..].TrimStart();
+        }
+        return joined.Append(rest).ToString();
     }
 }

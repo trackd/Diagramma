@@ -1,17 +1,82 @@
 using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Diagramma.Imaging;
 
 /// <summary>Mermaid 13's bounded raw/deep link checks, independent of the retained host URL.</summary>
 // Rules from @mermaid-js/core/src/svg/url.ts (MIT), which reimplements Braintree sanitize-url (MIT).
 internal static class SvgLinks {
-    private const RegexOptions Options = RegexOptions.CultureInvariant | RegexOptions.NonBacktracking;
-    private static readonly Regex Numeric = new(@"&#(?:[xX]([0-9a-fA-F]{1,8})|([0-9]{1,10}));?", Options);
-    private static readonly Regex Named = new(@"&([a-zA-Z]{2,8});", Options);
-    private static readonly Regex Mermaid = new(@"#(?:([a-zA-Z]{2,8})|([0-9]{1,10}));", Options);
-    private static readonly Regex EscapedSpace = new(@"(?:\\|%5[cC])(?:%(?:6[eE]|72|74)|[nrt])", Options);
+    /// <summary>What the code at the start of <paramref name="text"/> stands for, and how long it is; null when there is none, or none that is known.</summary>
+    internal delegate string? CodeReader(ReadOnlySpan<char> text, out int length);
+
+    // By hand and not with Regex, which would be the only one of the library and as large as a diagram type in the editor's WebAssembly module.
+    // &#(?:[xX]([0-9a-fA-F]{1,8})|([0-9]{1,10}));?
+    internal static string? Numeric(ReadOnlySpan<char> text, out int length) {
+        length = 0;
+        if (!text.StartsWith("&#"))
+            return null;
+        bool hex = text.Length > 2 && text[2] is 'x' or 'X';
+        int start = hex ? 3 : 2;
+        int digits = Count(text[start..], hex ? 8 : 10, hex ? char.IsAsciiHexDigit : char.IsAsciiDigit);
+        if (digits == 0)
+            return null;
+        length = start + digits;
+        if (length < text.Length && text[length] == ';')
+            length++;
+        return Point(text.Slice(start, digits), hex);
+    }
+
+    // &([a-zA-Z]{2,8});
+    internal static string? Named(ReadOnlySpan<char> text, out int length) => Word(text, out length);
+
+    // #(?:([a-zA-Z]{2,8})|([0-9]{1,10}));
+    internal static string? Mermaid(ReadOnlySpan<char> text, out int length) {
+        int digits = Count(text[1..], 10, char.IsAsciiDigit);
+        length = digits + 2;
+        return digits == 0 ? Word(text, out length) : length <= text.Length && text[digits + 1] == ';' ? Point(text.Slice(1, digits), false) : null;
+    }
+
+    private static string? Word(ReadOnlySpan<char> text, out int length) {
+        int letters = Count(text[1..], 8, char.IsAsciiLetter);
+        length = letters + 2;
+        return letters >= 2 && length <= text.Length && text[letters + 1] == ';' ? Name(text.Slice(1, letters)) : null;
+    }
+
+    // (?:\\|%5[cC])(?:%(?:6[eE]|72|74)|[nrt])
+    internal static string? EscapedSpace(ReadOnlySpan<char> text, out int length) {
+        length = text[0] == '\\' ? 1 : 3;
+        if (text[0] == '%' && !text.StartsWith("%5c", StringComparison.OrdinalIgnoreCase))
+            return null;
+        text = text[length..];
+        bool written = text.StartsWith("%6e", StringComparison.OrdinalIgnoreCase) || text.StartsWith("%72") || text.StartsWith("%74");
+        if (!written && text is not ['n' or 'r' or 't', ..])
+            return null;
+        length += written ? 3 : 1;
+        return "";
+    }
+
+    private static int Count(ReadOnlySpan<char> text, int most, Func<char, bool> isOne) {
+        int count = 0;
+        while (count < most && count < text.Length && isOne(text[count]))
+            count++;
+        return count;
+    }
+
+    /// <summary>The text with each code that <paramref name="read"/> knows, which begins with <paramref name="mark"/> or <paramref name="other"/>, replaced once.</summary>
+    internal static string Replace(string text, char mark, char other, CodeReader read) {
+        StringBuilder? result = null;
+        int kept = 0, at = 0;
+        while (text.AsSpan(at).IndexOfAny(mark, other) is >= 0 and var next) {
+            at += next;
+            if (read(text.AsSpan(at), out int length) is not { } meant) {
+                at++;
+                continue;
+            }
+            (result ??= new StringBuilder(text.Length)).Append(text, kept, at - kept).Append(meant);
+            kept = at += length;
+        }
+        return result?.Append(text, kept, text.Length - kept).ToString() ?? text;
+    }
 
     internal static string? Check(string url, bool relativeOnly, Layout.HostList? hosts = null) {
         string? kept = Unwrap(url, false), decoded = Unwrap(url, true);
@@ -89,11 +154,11 @@ internal static class SvgLinks {
     private static string? Unwrap(string text, bool deep) {
         text = Controls(deep ? Percent(text) : text).Trim();
         for (int round = 0; round < 32; round++) {
-            string next = Numeric.Replace(text, match => Point(match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value, match.Groups[1].Success));
-            next = Named.Replace(next, match => Name(match.Groups[1].Value) ?? match.Value);
+            string next = Replace(text, '&', '&', Numeric);
+            next = Replace(next, '&', '&', Named);
             if (deep)
-                next = Mermaid.Replace(next, match => match.Groups[1].Success ? Name(match.Groups[1].Value) ?? match.Value : Point(match.Groups[2].Value, false));
-            next = EscapedSpace.Replace(Controls(next), string.Empty).Trim();
+                next = Replace(next, '#', '#', Mermaid);
+            next = Replace(Controls(next), '\\', '%', EscapedSpace).Trim();
             if (deep)
                 next = Percent(next);
             if (next == text)
@@ -127,11 +192,11 @@ internal static class SvgLinks {
         return result.ToString();
     }
 
-    private static string Point(string text, bool hex) => uint.TryParse(text, hex ? NumberStyles.HexNumber : NumberStyles.None,
+    internal static string Point(ReadOnlySpan<char> text, bool hex) => uint.TryParse(text, hex ? NumberStyles.HexNumber : NumberStyles.None,
         CultureInfo.InvariantCulture, out uint value) && value is > 0 and <= 0x10ffff && !(value is >= 0xd800 and <= 0xdfff)
         ? char.ConvertFromUtf32((int)value) : string.Empty;
 
-    private static string? Name(string name) => name switch {
+    internal static string? Name(ReadOnlySpan<char> name) => name switch {
         "colon" => ":",
         "Tab" => "\t",
         "NewLine" => "\n",

@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Collections.Frozen;
+using System.Globalization;
 using System.Text;
 
 namespace Diagramma.Mermaid;
@@ -112,6 +113,28 @@ public static class MermaidText {
         while (end < text.Length && (char.IsAsciiLetterOrDigit(text[end]) || text[end] == '_'))
             end++;
         return end > start && end < text.Length && text[end] == ';' ? end + 1 : 0;
+    }
+
+    /// <summary>The text with each code <c>#\w+;</c>, letters of any script, as <paramref name="replace"/> gives it.</summary>
+    internal static string ReplaceCodes(string text, Func<string, string> replace) {
+        StringBuilder? result = null;
+        int kept = 0, at = 0;
+        while (text.AsSpan(at).IndexOf('#') is >= 0 and var next) {
+            int start = at + next, end = start + 1;
+            while (end < text.Length && IsWord(text[end]))
+                end++;
+            at = end;
+            if (end == start + 1 || end == text.Length || text[end] != ';')
+                continue;
+            at++;
+            (result ??= new(text.Length)).Append(text, kept, start - kept).Append(replace(text[start..at]));
+            kept = at;
+        }
+        return result?.Append(text, kept, text.Length - kept).ToString() ?? text;
+
+        // \w of .NET.
+        static bool IsWord(char character) => char.IsLetterOrDigit(character)
+            || char.GetUnicodeCategory(character) is UnicodeCategory.NonSpacingMark or UnicodeCategory.ConnectorPunctuation;
     }
 
     /// <summary>The text inside one pair of double quotes, single quotes or backticks, and which pair it was.</summary>

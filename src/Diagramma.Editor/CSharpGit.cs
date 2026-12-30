@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+using System.Buffers;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Git;
 using Diagramma.Mermaid.Syntax;
@@ -25,7 +25,7 @@ internal sealed partial class CSharpGit(SourceModel model, CSharpCode code) : CS
         if (setting is not { Key: "gitGraph", Children: { } inner })
             return false;
         int found = inner.FindIndex(entry => entry.Key == "mainBranchName");
-        if (found >= 0 && PlainName().IsMatch(inner[found].Text)) {
+        if (found >= 0 && IsPlainName(inner[found].Text)) {
             _main = inner[found].Text;
             inner.RemoveAt(found);
         }
@@ -116,6 +116,9 @@ internal sealed partial class CSharpGit(SourceModel model, CSharpCode code) : CS
     /// <summary>A text in quotes, where only entity codes and backslashes are read: a tag stays, and a line break is a blank.</summary>
     private string Value(SourceSpan span) => Escaped(span.Of(Model.Document.Source), readsTags: false);
 
-    [GeneratedRegex("^[A-Za-z_]([-./A-Za-z0-9_]*[-A-Za-z0-9_])?$")]
-    private static partial Regex PlainName();
+    // ^[A-Za-z_]([-./A-Za-z0-9_]*[-A-Za-z0-9_])?$
+    private static bool IsPlainName(ReadOnlySpan<char> name) =>
+        name is [not ('.' or '/' or '-' or (>= '0' and <= '9')), .., not ('.' or '/')] or [(>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or '_'] && !name.ContainsAnyExcept(s_nameCharacters);
+
+    private static readonly SearchValues<char> s_nameCharacters = SearchValues.Create("-./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz");
 }

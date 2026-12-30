@@ -2,7 +2,6 @@ using System.Buffers;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Text.RegularExpressions;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Parsing;
 using Diagramma.Rendering;
@@ -137,14 +136,11 @@ internal static partial class SvgAstIds {
         if (!name.AsSpan().ContainsAny('#', '%', '='))
             return name;
         string text = MermaidLabelText.TagQuotes(MermaidText.WithoutComments(name)).ToString();
-        return text.Contains('#') ? Reference().Replace(text, static match => {
-            string reference = "&" + (char.IsAsciiDigit(match.Value[1]) ? match.Value : match.Value[1..]);
-            return MermaidText.DecodeReferences(reference) == reference ? match.Value : reference;
+        return text.Contains('#') ? MermaidText.ReplaceCodes(text, static code => {
+            string reference = "&" + (char.IsAsciiDigit(code[1]) ? code : code[1..]);
+            return MermaidText.DecodeReferences(reference) == reference ? code : reference;
         }) : text;
     }
-
-    [GeneratedRegex(@"#\w+;")]
-    private static partial Regex Reference();
 
     /// <summary>
     /// <see cref="Read"/>'s name with each character of <paramref name="set"/>, and each that XML cannot hold, as <c>%XX</c>, from U+0080 on

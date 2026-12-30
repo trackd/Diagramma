@@ -1,6 +1,6 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 using Diagramma.Mermaid.Diagrams.Usecase;
@@ -191,16 +191,31 @@ internal sealed partial class CSharpUseCases(SourceModel model, CSharpCode code)
             item.Metadata[part.Key.ToString()] = part.Value.ToString();
     }
 
+    /// <summary>The text with each code <c>#\w+;</c> decoded, and the rest as it is.</summary>
+    private static string WithoutCodes(ReadOnlySpan<char> text) {
+        var result = new StringBuilder(text.Length);
+        while (text.IndexOf('#') is >= 0 and var start) {
+            int end = start + 1;
+            while (end < text.Length && (char.IsLetterOrDigit(text[end]) || char.GetUnicodeCategory(text[end]) is UnicodeCategory.NonSpacingMark or UnicodeCategory.ConnectorPunctuation))
+                end++;
+            bool isCode = end > start + 1 && end < text.Length && text[end] == ';';
+            if (isCode)
+                result.Append(text[..start]).Append(Decode(text[start..++end]));
+            else
+                result.Append(text[..end]);
+            text = text[end..];
+        }
+        return result.Append(text).ToString();
+    }
+
     /// <summary>A label as an argument. Mermaid reads the entity codes of this type before it looks for tags and breaks.</summary>
     private string Shown(ReadOnlySpan<char> written, TextForm form) {
-        string label = EntityCode().Replace(written.ToString(), code => Decode(code.Value)).Replace("#", "#35;", StringComparison.Ordinal).Replace("&#35;", "&#", StringComparison.Ordinal);
+        string label = WithoutCodes(written).Replace("#", "#35;", StringComparison.Ordinal).Replace("&#35;", "&#", StringComparison.Ordinal);
         if (IsMarkup(label))
             Code.Lost("A label has tags, an icon or a formula, which the builder writes as text.");
         return Label(label, form);
     }
 
-    [GeneratedRegex(@"#\w+;")]
-    private static partial Regex EntityCode();
 
     private void Add(string id, int at) {
         Item item = _items[id];
