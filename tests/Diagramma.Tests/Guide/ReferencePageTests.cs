@@ -113,6 +113,23 @@ public sealed partial class ReferencePageTests {
             || page.Contains("Clone>$", StringComparison.Ordinal) || page.Contains("### Equals\n", StringComparison.Ordinal));
     }
 
+    /// <summary>What is not published has no reference, and what is published has one. The command line is a program, without an API.</summary>
+    [Fact]
+    public void TheReference_IsOfThePublishedPackages() {
+        string root = Path.Combine(GuidePageTests.Folder, "..", "..");
+        string[] packed = [.. Packed().Matches(File.ReadAllText(Path.Combine(root, ".github", "workflows", "nuget.yml"))).Select(static match => match.Groups[1].Value)
+            .Where(name => File.ReadAllText(Path.Combine(root, "src", name, name + ".csproj")).Contains("<GenerateDocumentationFile>true", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+        string[] described = [.. Described().Matches(File.ReadAllText(Path.Combine(root, "tools", "reference", "MakeReference.cs"))).Select(static match => match.Groups[1].Value).Order(StringComparer.Ordinal)];
+        Assert.Contains("Diagramma", packed);
+        Assert.Equal(packed, described);
+    }
+
+    [GeneratedRegex(@"dotnet pack src/([\w.]+)")]
+    private static partial Regex Packed();
+
+    [GeneratedRegex(@"^#:project ../../src/([\w.]+)/", RegexOptions.Multiline)]
+    private static partial Regex Described();
+
     /// <summary>The syntax trees too, in a group of their own and marked as experimental.</summary>
     [Fact]
     public void EveryPublicType_HasAPage() {

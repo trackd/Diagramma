@@ -2,10 +2,9 @@
 #:project ../../src/Diagramma.Editor/Diagramma.Editor.csproj
 #:project ../../src/Diagramma.Markdig/Diagramma.Markdig.csproj
 #:project ../../src/Diagramma.Blazor/Diagramma.Blazor.csproj
-#:project ../../src/Diagramma.AspNetCore/Diagramma.AspNetCore.csproj
 #:project ../../src/Diagramma.EntityFrameworkCore/Diagramma.EntityFrameworkCore.csproj
 #:property PublishAot=false
-// Writes the API reference as Markdown: an index by task, and a page for each public type of the packages, from their assemblies and XML docs:
+// Writes the API reference as Markdown: an index by task, and a page for each public type of the packages that nuget.yml publishes, from their assemblies and XML docs:
 //   dotnet run --no-cache --file tools/reference/MakeReference.cs -- <new or empty folder>
 // Without --no-cache it runs what it built last, also after a change in src or in ApiReference.cs.
 // ApiReference.cs beside this file makes the pages; tests/Diagramma.Tests/Guide/ReferencePageTests.cs tests them.
@@ -25,7 +24,6 @@ var reference = new ApiReference([
     typeof(Diagramma.Editor.DiagramEditor).Assembly,
     typeof(Diagramma.Markdig.DiagrammaMarkdownOptions).Assembly,
     typeof(Diagramma.Blazor.Diagram).Assembly,
-    typeof(Diagramma.AspNetCore.DiagramHttpResult).Assembly,
     typeof(Diagramma.EntityFrameworkCore.ModelDiagramOptions).Assembly,
 ]);
 _ = Directory.CreateDirectory(folder);

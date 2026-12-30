@@ -53,7 +53,7 @@ Not supported yet: math in labels, and the hand-drawn look.
 - [Limits and security](limits-and-security.md): how large a diagram may get, and diagrams from strangers.
 - [Diagrams in Markdown](markdown.md): draw the diagrams of a Markdown text with Markdig, also on a web site.
 - [Diagrams in Blazor](blazor.md): the component `<Diagram>`, on the server and in WebAssembly.
-- [Diagrams from ASP.NET Core](aspnet-core.md): answer a request with an SVG or PNG.
+- [Diagrams from ASP.NET Core](aspnet-core.md): answer a request with an SVG or PNG, also of a text from outside.
 - [A diagram of your EF Core model](entity-framework.md): the entities or tables of a `DbContext`, with their keys and relationships.
 - [The command line](command-line.md): draw files, keep the pictures of your documents up to date, and draw your projects.
 - [PowerShell](powershell.md): the commands of the module.

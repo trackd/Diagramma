@@ -15,7 +15,7 @@ namespace Diagramma.Tests.AspNetCore;
 public sealed class DiagramResultTests {
     private const string Flow = "flowchart LR\nCart --> Order";
 
-    private static readonly JsonSerializerOptions s_asOnThePage = new() { WriteIndented = true, NewLine = "\n", Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private static readonly JsonSerializerOptions s_indented = new() { WriteIndented = true, NewLine = "\n", Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>One answer to one request.</summary>
     private sealed record Answer(HttpStatusCode Status, Dictionary<string, string> Headers, byte[] Body) {
@@ -173,11 +173,20 @@ public sealed class DiagramResultTests {
         static services => services.ConfigureHttpJsonOptions(static options => options.SerializerOptions.TypeInfoResolver = System.Text.Json.Serialization.Metadata.JsonTypeInfoResolver.Combine()));
 
     [Fact]
-    public async Task ThePageShowsTheProblemAsItIs() {
+    public async Task AProblem_SaysWhatAndWhere() {
         Answer answer = await Get(static () => Results.Extensions.Diagram("flowchart LR\nA -->"));
-        string json = JsonSerializer.Serialize(JsonSerializer.Deserialize<JsonElement>(answer.Body),
-            s_asOnThePage);
-        Assert.Contains($"```json\n{json}\n```", Guide.GuidePageTests.Page("aspnet-core.md"));
+        string json = JsonSerializer.Serialize(JsonSerializer.Deserialize<JsonElement>(answer.Body), s_indented);
+        Assert.Equal("""
+            {
+              "type": "https://tools.ietf.org/html/rfc4918#section-11.2",
+              "title": "Unprocessable Entity",
+              "status": 422,
+              "detail": "Expected an identifier of 1-512 letters, digits, '_' or '-'.",
+              "code": "SYNTAX",
+              "line": 2,
+              "column": 6
+            }
+            """.ReplaceLineEndings("\n"), json);
     }
 
     [Fact]

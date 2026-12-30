@@ -1,11 +1,10 @@
 using System.Net;
-using Diagramma.AspNetCore;
+using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Diagramma.Tests.Guide {
@@ -14,7 +13,7 @@ namespace Diagramma.Tests.Guide {
     /// as their test asks them something.
     /// </summary>
     public sealed class AspNetCoreExamples {
-        private const string Page = "aspnet-core.md", Pie = "/diagram?source=pie%0A%22Open%22:2";
+        private const string Page = "aspnet-core.md";
 
         /// <summary>Runs a program of the page, which ends when its app is stopped.</summary>
         private static async Task Ask(Action<string[]> program, Func<HttpClient, Task> ask) {
@@ -45,60 +44,11 @@ namespace Diagramma.Tests.Guide {
         [Fact]
         public async Task DiagramFromAnAddress() {
             GuidePageTests.Matches(Page, nameof(DiagramFromAnAddress), "");
-            await Ask(Program, static async client => Assert.StartsWith("<svg ", await client.GetStringAsync(new Uri(Pie, UriKind.Relative))));
+            await Ask(Program, static async client => Assert.Contains("Invoice", await client.GetStringAsync(new Uri("/order", UriKind.Relative))));
             static void Program(string[] args) {
                 // example: DiagramFromAnAddress
                 WebApplication app = WebApplication.Create(args);
-                app.MapGet("/diagram", (string source) => Results.Extensions.Diagram(source));
-                app.Run();
-                // end
-            }
-        }
-
-        [Fact]
-        public async Task DiagramsWithALimitOnRequests() {
-            GuidePageTests.Matches(Page, nameof(DiagramsWithALimitOnRequests), "");
-            await Ask(Program, static async client => Assert.StartsWith("<svg ", await client.GetStringAsync(new Uri(Pie, UriKind.Relative))));
-            static void Program(string[] args) {
-                // example: DiagramsWithALimitOnRequests
-                WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-                builder.Services.AddRateLimiter(limiter => {
-                    limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-                    limiter.AddConcurrencyLimiter("drawing", drawing => drawing.PermitLimit = Environment.ProcessorCount);
-                });
-
-                WebApplication app = builder.Build();
-                app.UseRateLimiter();
-                app.MapGet("/diagram", (string source) => Results.Extensions.Diagram(source)).RequireRateLimiting("drawing");
-                app.Run();
-                // end
-            }
-        }
-
-        [Fact]
-        public async Task DiagramsFromTheOutputCache() {
-            GuidePageTests.Matches(Page, nameof(DiagramsFromTheOutputCache), "");
-            await Ask(Program, static async client => {
-                using HttpResponseMessage first = await client.GetAsync(new Uri(Pie, UriKind.Relative)), second = await client.GetAsync(new Uri(Pie, UriKind.Relative));
-                Assert.Null(first.Headers.Age);
-                // Only an answer from the cache has an age.
-                Assert.NotNull(second.Headers.Age);
-                using var asPng = new HttpRequestMessage(HttpMethod.Get, new Uri(Pie, UriKind.Relative)) { Headers = { { "Accept", "image/png" } } };
-                using HttpResponseMessage png = await client.SendAsync(asPng);
-                Assert.Equal("image/png", png.Content.Headers.ContentType?.MediaType);
-                using var again = new HttpRequestMessage(HttpMethod.Get, new Uri(Pie, UriKind.Relative)) { Headers = { { "If-None-Match", first.Headers.ETag!.Tag } } };
-                using HttpResponseMessage same = await client.SendAsync(again);
-                Assert.Equal(HttpStatusCode.NotModified, same.StatusCode);
-            });
-            static void Program(string[] args) {
-                // example: DiagramsFromTheOutputCache
-                WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-                builder.Services.AddOutputCache();
-
-                WebApplication app = builder.Build();
-                app.UseOutputCache();
-                app.MapGet("/diagram", (string source) => Results.Extensions.Diagram(source))
-                    .CacheOutput(cache => cache.Expire(TimeSpan.FromMinutes(10)).SetVaryByHeader("Accept"));
+                app.MapGet("/order", () => Results.Text(MermaidDiagram.ToSvg("flowchart LR\nCart --> Order --> Invoice"), "image/svg+xml"));
                 app.Run();
                 // end
             }
@@ -112,26 +62,8 @@ namespace Diagramma.Tests.Guide {
                 // example: DiagramOfABuilder
                 app.MapGet("/tickets.png", () => {
                     PieChartBuilder tickets = MermaidDiagram.PieChart().Title("Tickets").Slice("Open", 2).Slice("Done", 5);
-                    return Results.Extensions.Diagram(tickets, DiagramFormat.Png);
+                    return Results.Bytes(tickets.ToPng(scale: 2), "image/png");
                 });
-                // end
-            }
-        }
-
-        [Fact]
-        public async Task DiagramFromTheBody() {
-            GuidePageTests.Matches(Page, nameof(DiagramFromTheBody), "");
-            await AspNetCore.Server.Ask(Map, static async client => {
-                using var text = new StringContent("flowchart LR\nCart --> Order");
-                using HttpResponseMessage answer = await client.PostAsync(new Uri("/diagram", UriKind.Relative), text);
-                Assert.Contains("Cart", await answer.Content.ReadAsStringAsync());
-            });
-            static void Map(WebApplication app) {
-                // example: DiagramFromTheBody
-                app.MapPost("/diagram", async (HttpRequest request) => {
-                    using var body = new StreamReader(request.Body);
-                    return Results.Extensions.Diagram(await body.ReadToEndAsync());
-                }).WithMetadata(new RequestSizeLimitAttribute(200_000));
                 // end
             }
         }
@@ -143,6 +75,69 @@ namespace Diagramma.Tests.Guide {
                 Assert.Contains("Invoice", await client.GetStringAsync(new Uri("/orders/diagram", UriKind.Relative))),
                 static services => services.AddControllers().AddApplicationPart(typeof(Shop.OrdersController).Assembly));
         }
+
+        [Fact]
+        public async Task DiagramsFromStrangers() {
+            GuidePageTests.Matches(Page, nameof(DiagramsFromStrangers), "");
+            await Ask(Program, static async client => {
+                using HttpResponseMessage drawn = await client.GetAsync(new Uri("/diagram?source=pie%0A%22Open%22:2", UriKind.Relative));
+                Assert.StartsWith("<svg ", await drawn.Content.ReadAsStringAsync());
+                Assert.Equal("image/svg+xml", drawn.Content.Headers.ContentType?.MediaType);
+                Assert.Contains("default-src 'none'", Assert.Single(drawn.Headers.GetValues("Content-Security-Policy")));
+                using HttpResponseMessage refused = await client.GetAsync(new Uri("/diagram?source=flowchart%0AA--%3E", UriKind.Relative));
+                Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+                Assert.Equal("application/problem+json", refused.Content.Headers.ContentType?.MediaType);
+            });
+            static void Program(string[] args) {
+                // example: DiagramsFromStrangers
+                WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+                builder.Services.AddRateLimiter(limiter => {
+                    limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                    limiter.AddConcurrencyLimiter("drawing", drawing => drawing.PermitLimit = Environment.ProcessorCount);
+                });
+
+                WebApplication app = builder.Build();
+                app.UseRateLimiter();
+
+                var strict = new PixelLayoutOptions { Security = SecurityProfile.Strict };
+                app.MapGet("/diagram", (string source, HttpResponse response, CancellationToken stop) => {
+                    try {
+                        string svg = MermaidDiagram.ToSvg(source, layout: strict, cancellationToken: stop);
+                        response.Headers.XContentTypeOptions = "nosniff";
+                        response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
+                        return Results.Text(svg, "image/svg+xml");
+                    }
+                    catch (MermaidException mistake) {
+                        return Results.Problem(mistake.ShortMessage, statusCode: StatusCodes.Status422UnprocessableEntity);
+                    }
+                }).RequireRateLimiting("drawing");
+                app.Run();
+                // end
+            }
+        }
+
+        [Fact]
+        public async Task DiagramFromTheOutputCache() {
+            GuidePageTests.Matches(Page, nameof(DiagramFromTheOutputCache), "");
+            await Ask(Program, static async client => {
+                using HttpResponseMessage first = await client.GetAsync(new Uri("/order", UriKind.Relative)), second = await client.GetAsync(new Uri("/order", UriKind.Relative));
+                Assert.Null(first.Headers.Age);
+                // Only an answer from the cache has an age.
+                Assert.NotNull(second.Headers.Age);
+            });
+            static void Program(string[] args) {
+                // example: DiagramFromTheOutputCache
+                WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+                builder.Services.AddOutputCache();
+
+                WebApplication app = builder.Build();
+                app.UseOutputCache();
+                app.MapGet("/order", () => Results.Text(MermaidDiagram.ToSvg("flowchart LR\nCart --> Order --> Invoice"), "image/svg+xml"))
+                    .CacheOutput(cache => cache.Expire(TimeSpan.FromMinutes(10)));
+                app.Run();
+                // end
+            }
+        }
     }
 }
 
@@ -152,7 +147,7 @@ namespace Diagramma.Tests.Guide.Shop {
     [Route("orders")]
     public sealed class OrdersController : ControllerBase {
         [HttpGet("diagram")]
-        public IResult Diagram() => Results.Extensions.Diagram("flowchart LR\nCart --> Order --> Invoice");
+        public ContentResult Diagram() => Content(MermaidDiagram.ToSvg("flowchart LR\nCart --> Order --> Invoice"), "image/svg+xml");
     }
     // end
 }

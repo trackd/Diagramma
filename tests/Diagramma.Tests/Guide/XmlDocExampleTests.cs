@@ -36,10 +36,6 @@ public sealed class XmlDocExampleTests {
         ],
         ["Diagramma.Markdig"] = ["M:Markdig.DiagrammaMarkdigExtensions.UseDiagramma(", "T:Diagramma.Markdig.DiagrammaMarkdownOptions"],
         ["Diagramma.Blazor"] = ["T:Diagramma.Blazor.Diagram"],
-        ["Diagramma.AspNetCore"] = [
-            "M:Diagramma.AspNetCore.DiagramResultExtensions.Diagram(Microsoft.AspNetCore.Http.IResultExtensions,System.String,",
-            "M:Diagramma.AspNetCore.DiagramResultExtensions.Diagram(Microsoft.AspNetCore.Http.IResultExtensions,Diagramma.Mermaid.MermaidBuilder,",
-        ],
         ["Diagramma.EntityFrameworkCore"] = [
             "M:Diagramma.EntityFrameworkCore.ModelDiagramExtensions.ToEntityDiagram(", "T:Diagramma.EntityFrameworkCore.ModelDiagramOptions",
         ],

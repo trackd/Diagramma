@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Results.Extensions.Diagram for ASP.NET Core: docs/guide/aspnet-core.md. It sees the public API of the library alone, and needs no package beside
+  <!-- Results.Extensions.Diagram for ASP.NET Core. Not published in 0.1 (owner, 2026-12-30): most apps need one line, which docs/guide/aspnet-core.md shows. It sees the public API of the library alone, and needs no package beside
        the framework. -->
   <PropertyGroup>
     <RootNamespace>Diagramma.AspNetCore</RootNamespace>
     <PackageId>Diagramma.AspNetCore</PackageId>
+    <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>

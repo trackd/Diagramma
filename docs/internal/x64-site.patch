@@ -164,10 +164,10 @@ index 5558b70..60cda5c 100644
        'astro:build:done':({dir})=>{
 diff --git a/content/libraries/diagramma.json b/content/libraries/diagramma.json
 new file mode 100644
-index 0000000..afa2429
+index 0000000..8529c9d
 --- /dev/null
 +++ b/content/libraries/diagramma.json
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,38 @@
 +{
 +  "slug": "diagramma",
 +  "name": "Diagramma",
@@ -195,7 +195,6 @@ index 0000000..afa2429
 +    { "name": "Diagramma.Editor", "page": "editor", "text": "Reads and changes the text of a diagram, for editors and tools." },
 +    { "name": "Diagramma.Markdig", "page": "markdown", "text": "Draws the diagrams of a Markdown text." },
 +    { "name": "Diagramma.Blazor", "page": "blazor", "text": "The component <Diagram>, on the server and in WebAssembly." },
-+    { "name": "Diagramma.AspNetCore", "page": "aspnet-core", "text": "Answers a request with an SVG or PNG." },
 +    { "name": "Diagramma.EntityFrameworkCore", "page": "entity-framework", "text": "Draws the model of a DbContext." },
 +    { "name": "Diagramma.Cli", "page": "command-line", "text": "Draws files, documents and projects from the command line." }
 +  ],
@@ -203,13 +202,13 @@ index 0000000..afa2429
 +    { "title": "Start", "pages": ["getting-started", "csharp-api", "builders", "builder-examples", "charts", "troubleshooting"] },
 +    { "title": "Drawings", "pages": ["diagram-types", "options", "themes", "output-formats", "compare", "limits-and-security"] },
 +    { "title": "Gallery", "pages": ["gallery", "gallery-steps", "gallery-software", "gallery-plans", "gallery-charts"] },
-+    { "title": "Packages", "pages": ["markdown", "blazor", "aspnet-core", "entity-framework", "editor"] },
++    { "title": "In your app", "pages": ["markdown", "blazor", "aspnet-core", "entity-framework", "editor"] },
 +    { "title": "Tools", "pages": ["command-line", "vscode", "powershell", "powershell-library"] }
 +  ]
 +}
 diff --git a/docs/add-library.md b/docs/add-library.md
 new file mode 100644
-index 0000000..8aeb1f0
+index 0000000..f721d5d
 --- /dev/null
 +++ b/docs/add-library.md
 @@ -0,0 +1,34 @@
@@ -220,7 +219,7 @@ index 0000000..8aeb1f0
 +1. In the library's repository:
 +
 +   - A folder with the guide: one Markdown file per page, and `index.md` with a line for each page, `- [Title](file.md): What it tells.` Pictures are in `images/`.
-+   - Optionally a C# script that writes the API reference as Markdown into the folder it is given. `index.md` has a `##` heading per task, with its types as links; those to start from are in a list. A type's page begins with `# Name`, ``Package `P`, namespace `N` ``, what the type is, and its declaration in a `csharp` block. Members are `###` headings under `##` groups. Copy `tools/reference` of Diagramma, which makes this from the assemblies and their XML docs.
++   - Optionally a C# script that writes the API reference as Markdown into the folder it is given. `index.md` has a `##` heading per task, with its types as links; those to start from are in a list. Give it only the packages that are published. A type's page begins with `# Name`, ``Package `P`, namespace `N` ``, what the type is, and its declaration in a `csharp` block. Members are `###` headings under `##` groups. Copy `tools/reference` of Diagramma, which makes this from the assemblies and their XML docs.
 +
 +2. Create `content/libraries/<name>.json` after [Diagramma's](../content/libraries/diagramma.json). `<name>` is the address of the library, in lower case, and must differ from every module's.
 +

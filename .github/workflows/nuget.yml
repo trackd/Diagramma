@@ -52,13 +52,12 @@ jobs:
       - run: dotnet pack src/Diagramma.Markdig -c Release -o package
       - run: dotnet pack src/Diagramma.EntityFrameworkCore -c Release -o package
       - run: dotnet pack src/Diagramma.Blazor -c Release -o package
-      - run: dotnet pack src/Diagramma.AspNetCore -c Release -o package
       - run: dotnet pack src/Diagramma.Cli -c Release -o package
       - name: The version is the one that was asked for, and the XML docs are in
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          for name in Diagramma Diagramma.Editor Diagramma.Markdig Diagramma.EntityFrameworkCore Diagramma.Blazor Diagramma.AspNetCore; do
+          for name in Diagramma Diagramma.Editor Diagramma.Markdig Diagramma.EntityFrameworkCore Diagramma.Blazor; do
             test -f "package/$name.$VERSION.nupkg" && test -f "package/$name.$VERSION.snupkg"
             unzip -l "package/$name.$VERSION.nupkg" "lib/net10.0/$name.xml"
           done
@@ -69,7 +68,6 @@ jobs:
       - run: dotnet test tests/Diagramma.Markdig.Tests
       - run: dotnet test tests/Diagramma.EntityFrameworkCore.Tests
       - run: dotnet test tests/Diagramma.Blazor.Tests
-      - run: dotnet test tests/Diagramma.AspNetCore.Tests
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: package

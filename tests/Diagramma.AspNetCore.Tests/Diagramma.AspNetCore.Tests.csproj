@@ -17,9 +17,6 @@
     <!-- The page's examples stand with those of the other pages, where the test of all pages finds them. -->
     <Compile Include="../Diagramma.Tests/Guide/GuideExamples.AspNetCore.cs" LinkBase="Guide" />
     <Compile Include="../Diagramma.Tests/Guide/GuidePageTests.cs" LinkBase="Guide" />
-    <Compile Include="../Diagramma.Tests/Guide/XmlDocExampleTests.cs" LinkBase="Guide" />
-    <Compile Include="../Diagramma.Tests/Guide/ReferencePageTests.cs" LinkBase="Guide" />
-    <Compile Include="../../tools/reference/ApiReference.cs" LinkBase="Guide" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>
