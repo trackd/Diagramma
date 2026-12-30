@@ -20,6 +20,10 @@ internal sealed class WorkWatch {
     private readonly CancellationToken _token;
     private readonly long _end;
     private readonly Action? _probe;
+    // The clock is read at the first look and then at each _every-th, _wait looks from now.
+    private const int MostLooks = 64;
+    private int _wait = 1, _every = 1;
+    private long _read;
 
     private WorkWatch(long end, Action? probe, CancellationToken token) => (_outer, _end, _probe, _token) = (t_watch, end, probe, token);
 
@@ -56,10 +60,23 @@ internal sealed class WorkWatch {
     private void Look() {
         for (WorkWatch? watch = this; watch is not null; watch = watch._outer) {
             watch._token.ThrowIfCancellationRequested();
-            if (watch._end != long.MaxValue && Stopwatch.GetTimestamp() > watch._end)
-                throw new Late();
+            if (watch._end != long.MaxValue && --watch._wait == 0)
+                watch.ReadClock();
             watch._probe?.Invoke();
         }
+    }
+
+    /// <summary>
+    /// Stops the work after the deadline. The clock costs more than most looks are apart: in a browser each read is a call into JavaScript of a
+    /// microsecond and more, which was a seventh of a drawing's time. So it is read about twice in a millisecond, and at each look where looks are far apart.
+    /// </summary>
+    private void ReadClock() {
+        long now = Stopwatch.GetTimestamp();
+        if (now > _end)
+            throw new Late();
+        long wanted = Stopwatch.Frequency / 2000, took = now - _read;
+        _every = took < wanted ? Math.Min(_every * 2, MostLooks) : (int)Math.Max(_every * wanted / took, 1);
+        (_read, _wait) = (now, _every);
     }
 
     /// <summary>Puts back what was watched before.</summary>
