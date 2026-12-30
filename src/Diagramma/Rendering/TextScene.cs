@@ -36,8 +36,11 @@ internal readonly record struct Arrow(int X, int Y, char Direction, bool AtTip =
 public sealed partial class TextScene {
     private ReadOnlyMemory<char> _source;
     private string? _sourceText;
+    /// <summary>The number of columns that the drawing takes.</summary>
     public int Width { get; }
+    /// <summary>The number of rows that the drawing takes.</summary>
     public int Height { get; }
+    /// <summary>The Mermaid text that was drawn.</summary>
     public string Source => _sourceText ??= _source.ToString();
     internal ReadOnlyMemory<char> SourceMemory => _source;
     private readonly string _drawing;

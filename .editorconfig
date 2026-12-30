@@ -185,12 +185,3 @@ csharp_indent_labels = one_less_than_current
 
 # Using directive placement
 csharp_using_directive_placement = outside_namespace
-
-############################################################
-# Public API documentation (CS1591)
-############################################################
-
-# Every public member of the Mermaid AST and entry points is documented (warnings are errors). Rendering, Text, Sixel and
-# Layout are not documented yet; remove this section once they are.
-[src/Diagramma/{Rendering,Text,Sixel,Layout}/**.cs]
-dotnet_diagnostic.CS1591.severity = none

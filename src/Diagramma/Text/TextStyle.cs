@@ -1,16 +1,27 @@
 namespace Diagramma.Text;
 
+/// <summary>How a run of text is decorated; the values combine. SVG and PNG draw bold, italic and the lines; the rest is for a terminal.</summary>
 [Flags]
 public enum LabelDecoration : ushort {
+    /// <summary>Plain text.</summary>
     None = 0,
+    /// <summary>Slanted text.</summary>
     Italic = 1,
+    /// <summary>Bold text.</summary>
     Bold = 2,
+    /// <summary>A line below the text.</summary>
     Underline = 4,
+    /// <summary>A line through the text.</summary>
     Strikethrough = 8,
+    /// <summary>Fainter text.</summary>
     Dim = 16,
+    /// <summary>Text that blinks slowly.</summary>
     SlowBlink = 32,
+    /// <summary>Text with its foreground and background swapped.</summary>
     Invert = 64,
+    /// <summary>Text that takes its room but is not shown.</summary>
     Conceal = 128,
+    /// <summary>Text that blinks fast.</summary>
     RapidBlink = 256,
     /// <summary>A line above the text, which SVG and raster output draw; a terminal cell has none.</summary>
     Overline = 512
@@ -49,8 +60,14 @@ public readonly record struct TextStyle {
         }
     }
 
+    /// <summary>The same style with another colour of the text.</summary>
+    /// <param name="color">The new colour.</param>
     public TextStyle WithForeground(TextColor color) => this with { Foreground = color };
+    /// <summary>The same style with another colour behind the text.</summary>
+    /// <param name="color">The new colour.</param>
     public TextStyle WithBackground(TextColor color) => this with { Background = color };
+    /// <summary>The same style with another decoration, which replaces the one it had.</summary>
+    /// <param name="decoration">The new decoration, or several joined with <c>|</c>.</param>
     public TextStyle WithDecoration(LabelDecoration decoration) => this with { Decoration = decoration };
     /// <summary>An OSC 8 hyperlink. Control characters are refused; the scheme is not checked, so a URL from diagram text goes through <see cref="Rendering.SceneLink.TryGetSafeUrl"/> first.</summary>
     public TextStyle WithHyperlink(string? uri) => this with { Hyperlink = uri };
