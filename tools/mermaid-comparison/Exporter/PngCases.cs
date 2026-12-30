@@ -47,7 +47,7 @@ static class PngCases {
                     (int width, int height) = scene.GetSize(options.Raster);
                     writer.WriteNumber("width"u8, width);
                     writer.WriteNumber("height"u8, height);
-                    writer.WriteNumber("background"u8, scene.Theme?.Background ?? options.Raster.Background ?? -1);
+                    writer.WriteNumber("background"u8, scene.Theme?.Background ?? options.Raster.Background?.Rgb ?? -1);
                     writer.WriteNumber("svgBytes"u8, System.Text.Encoding.UTF8.GetByteCount(svg));
                     writer.WriteNumber("pngBytes"u8, png.Length);
                 }
