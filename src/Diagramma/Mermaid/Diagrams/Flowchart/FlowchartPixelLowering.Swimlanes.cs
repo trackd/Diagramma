@@ -27,11 +27,11 @@ internal sealed partial class FlowchartPixelLowering {
             // drawLane: `order`, v12's declarationIndex in pre-order).
             if (PaletteSlots) {
                 Box box = _boxes[i];
-                box.Style = _options.Theme!.ClusterSlot(PaletteSlot(box.Row), _options.Theme.Style(ShapeKind.Cluster), out _).Merge(PixelClusters.TitleInk(box.SourceStyle, _options.Theme));
+                box.SharedStyle = new(_options.Theme!.ClusterSlot(PaletteSlot(box.Row), _options.Theme.Style(ShapeKind.Cluster), out _).Merge(PixelClusters.TitleInk(box.SourceStyle, _options.Theme)));
             }
             // A lane without a slot is outlined in clusterBorder, never in the theme's gradient (diagram-flowchart render/render.ts laneStroke).
             else if (_boxes[i] is { Stroke: PixelScene.GradientOutline } plain)
-                plain.Style = plain.Style with { Stroke = TextColor.Of(_options.Theme!.ClusterStroke) };
+                plain.SharedStyle = new(plain.Style with { Stroke = TextColor.Of(_options.Theme!.ClusterStroke) });
         }
         LaneDrawing lanes = ArrangeLanes(tuning);
         for (int e = 0; e < _lines.Count; e++)

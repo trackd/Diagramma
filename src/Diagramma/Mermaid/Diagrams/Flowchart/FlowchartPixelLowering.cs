@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Diagramma.Imaging;
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
@@ -25,13 +26,13 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     private readonly AgentflowLabelDiagnostics? _agentflowLabels;
     private readonly StyleRegistry _styles;
     private readonly List<Box> _boxes = [];
-    private readonly List<(PixelText? Text, FlowchartEdgeStroke Stroke, EdgeMarker Start, EdgeMarker End, string Id, string Label)> _lines = [];
+    private readonly List<Line> _lines = [];
     private readonly List<int> _edgeRows = [];
     private readonly List<int> _drawnEdgeOfSource = [];
     /// <summary>The box of each row of the document, -1 for one without.</summary>
     private int[] _boxOf = [];
     /// <summary>The last shape of a box with no style of its own, with the style and font of all such boxes of it.</summary>
-    private (ShapeKind Shape, SceneStyle Style, LabelFont Font)? _plain;
+    private BoxLook? _plain;
     private FlowDirection _direction = FlowDirection.Down;
     private SourceSpan _directionSpan;
     private float? _wrappingWidth, _minimumNodeWidth, _flowchartPadding;
@@ -62,6 +63,24 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     private float Pad(PaddingToken token) => token.Of(FlowPadding, _options.Padding);
     private float FlowPadding => _flowchartPadding ?? _options.Padding * 1.5f;
 
+    /// <summary>What an edge is drawn with; its index is its edge in <see cref="Graph"/>.</summary>
+    internal sealed class Line(PixelText? text, FlowchartEdgeStroke stroke, EdgeMarker start, EdgeMarker end, string id, string label) {
+        internal PixelText? Text => text;
+        internal FlowchartEdgeStroke Stroke => stroke;
+        internal EdgeMarker Start => start;
+        internal EdgeMarker End => end;
+        internal string Id => id;
+        internal string Label => label;
+    }
+
+    /// <summary>The style and font of a box, or of all boxes of a shape that have no style of their own.</summary>
+    private sealed class BoxLook(ShapeKind shape, StrongBox<SceneStyle> style, in LabelFont font) {
+        internal readonly ShapeKind Shape = shape;
+        internal readonly StrongBox<SceneStyle> Style = style;
+        internal readonly LabelFont Font = font;
+    }
+    private static readonly StrongBox<SceneStyle> Unstyled = new();
+
     /// <summary>A node or subgraph; its index is its item in <see cref="Graph"/>.</summary>
     internal sealed class Box : IDrawnBox {
         internal required int Row { get; init; }
@@ -69,8 +88,12 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         internal required string Label { get; init; }
         internal required PixelText Text { get; set; }
         internal required ShapeKind Shape { get; init; }
-        internal required SceneStyle Style { get; set; }
-        internal SceneStyle SourceStyle { get; init; }
+        // Boxes without a style of their own share theirs: a style is a large value to copy.
+        internal required StrongBox<SceneStyle> SharedStyle { private get; set; }
+        internal ref readonly SceneStyle Style => ref SharedStyle.Value;
+        internal required StrongBox<SceneStyle> SharedSourceStyle { private get; init; }
+        /// <summary>The author's style, without the theme's.</summary>
+        internal ref readonly SceneStyle SourceStyle => ref SharedSourceStyle.Value;
         public int Depth { get; set; }
         public Vector2[] Outline { get; set; } = [];
         internal Vector2 LabelCenter { get; set; }
@@ -145,7 +168,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     internal IReadOnlyList<Box> Boxes => _boxes;
     /// <summary>Per edge: the clipped route and the curve drawn, both empty for an edge that is not drawn.</summary>
     internal List<(Vector2[] Route, Vector2[] Curve)> Drawn { get; } = [];
-    internal IReadOnlyList<(PixelText? Text, FlowchartEdgeStroke Stroke, EdgeMarker Start, EdgeMarker End, string Id, string Label)> Lines => _lines;
+    internal IReadOnlyList<Line> Lines => _lines;
 
     internal static bool Lower(MermaidDocument document, in LayoutSettings options, string? caption, out PixelSceneBuilder scene, out Vector2 size) {
         bool drawn = Lower(document, options, caption, false, out scene, out size, out FlowchartPixelLowering lowering);
@@ -514,7 +537,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
     /// set one; SVG moves it, every other output draws it still. Null for a solid line.
     /// </summary>
     private StrokePattern? EdgePattern(int e) {
-        SceneStyle style = _linkStyles[e].Style;
+        ref readonly SceneStyle style = ref _linkStyles[e].Style;
         bool dotted = _lines[e].Stroke == FlowchartEdgeStroke.Dotted;
         return _animation.Length > e && _animation[e] != 0 ? StrokePattern.Animated(_animation[e], style.LineCap)
             : style.Dashes(dotted ? DottedEdge : null, dotted ? StrokeCap.Butt : StrokeCap.Round);
@@ -771,10 +794,6 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
                     styles.Parse(_document.Text(syntax.Span));
             }
         }
-        // `classDef default` styles every vertex but no subgraph or flow, open or folded (diagram-flowchart render/prepare.ts nodeViews: a subgraph's style
-        // is its own classes only, a vertex's starts from NODE_CLASSES).
-        SceneStyle style = styles.Resolve(id, classes, includeAssignments: _agentflowSettings is null, includeDefault: !cluster && !collapsed);
-        SceneStyle sourceStyle = style;
         ShapeKind shape = cluster ? ShapeKind.Cluster : collapsed ? ShapeKind.RoundedRectangle
             : NodeShapes.Pixels(data.Shape, ellipse: true, mermaid13Document: true, mermaid13Hexagon: Tokens.HexagonSlant == ThemeTokens.Redux.HexagonSlant);
         bool embedded = data.Embedded > 0 && !cluster && !collapsed;
@@ -798,16 +817,20 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         // Boxes without a style of their own share one for each shape, and most are of the shape before.
         bool plain = !cluster && !collapsed && !embedded && !assetNode && _agentflowSettings is null && styles.IsEmpty && classes is null;
         int? cardRule = null;
-        if (!plain || _plain is not { } last || last.Shape != shape) {
-            style = BoxStyle(row, shape, style, cluster, collapsed, !assetNode || asset.Form != IconForm.None, out cardRule);
-            LabelFont own = style.Font(TextFont, _options.Font.Size / 16);
-            last = (shape, style, own);
+        StrongBox<SceneStyle> source = Unstyled;
+        BoxLook? look = plain && _plain?.Shape == shape ? _plain : null;
+        if (look is null) {
+            // `classDef default` styles every vertex but no subgraph or flow, open or folded (diagram-flowchart render/prepare.ts nodeViews: a subgraph's
+            // style is its own classes only, a vertex's starts from NODE_CLASSES).
+            if (!plain)
+                source = new(styles.Resolve(id, classes, includeAssignments: _agentflowSettings is null, includeDefault: !cluster && !collapsed));
+            SceneStyle style = BoxStyle(row, shape, source.Value, cluster, collapsed, !assetNode || asset.Form != IconForm.None, out cardRule);
+            look = new(shape, new(style), style.Font(TextFont, _options.Font.Size / 16));
             if (plain)
-                _plain = last;
+                _plain = look;
         }
-        style = last.Style;
-        LabelFont font = last.Font;
-        bool bold = ((style.Decoration ?? LabelDecoration.None) & LabelDecoration.Bold) != 0;
+        ref readonly LabelFont font = ref look.Font;
+        bool bold = ((look.Style.Value.Decoration ?? LabelDecoration.None) & LabelDecoration.Bold) != 0;
         float referenceWrap = _wrappingWidth == 0 ? 200 : _wrappingWidth ?? 120;
         float wrap = cluster || (markdown && _markdownUnwrapped) ? float.PositiveInfinity : _options.HasWrapWidth ? MathF.Min(_options.WrapWidth, referenceWrap) : referenceWrap;
         // A symbol's label is not drawn, but hosts still find it in the node's part.
@@ -827,9 +850,10 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
             text = picture.IsFolded || title is null ? new PixelText(ReadOnlyMemory<char>.Empty, font, wrap, false) : title;
             // An authored flowchartEmbedFrameBkg fills the frame in any theme; the default and dark themes give it the panel's colour
             // (render.ts themeOwn, D909). A style still wins.
-            if (sourceStyle.Fill.IsDefault && _options.Theme?.FlowchartEmbedFrame is int authoredFrame)
+            ref SceneStyle style = ref look.Style.Value;
+            if (source.Value.Fill.IsDefault && _options.Theme?.FlowchartEmbedFrame is int authoredFrame)
                 style = style with { Fill = TextColor.Of(authoredFrame) };
-            else if (_embedFrame && sourceStyle.Fill.IsDefault && _options.Theme is { } frame)
+            else if (_embedFrame && source.Value.Fill.IsDefault && _options.Theme is { } frame)
                 style = style with { Fill = TextColor.Of(frame.Background) };
             if (picture.IsFolded)
                 style = style with { Fill = default };
@@ -837,7 +861,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         _boxOf[row] = _boxes.Count;
         if (assetNode)
             (_metadataAssets ??= [])[row] = asset;
-        _boxes.Add(new Box { Row = row, Id = id, Label = label, Text = text, Shape = shape, Style = style, SourceStyle = sourceStyle,
+        _boxes.Add(new Box { Row = row, Id = id, Label = label, Text = text, Shape = shape, SharedStyle = look.Style, SharedSourceStyle = source,
             IsCollapsed = collapsed, CardRule = cardRule, IsRefdoc = data.AgentflowRefdoc, Embedded = picture, TitlePlace = cluster ? TitlePlace(row) : GroupTitlePlace.Unset,
             ThemeStrokeWidth = cluster ? IsAgentflow ? AgentflowFrameWidth : null : _agentflowSettings is { } agentflow ? agentflow.StrokeWidth : Tokens.StrokeWidth,
             CornerRadius = collapsed ? IsAgentflow ? 10 : Tokens.Radius : picture is not null ? picture.IsFolded ? 2 : EmbeddedRadius : cluster && IsAgentflow ? AgentflowFrameRadius
@@ -1069,7 +1093,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
         byte heads = IsAgentflow ? (byte)1 : (byte)((data.Head != FlowchartArrowHead.None ? 1 : 0) | (data.StartHead != FlowchartArrowHead.None ? 2 : 0));
         Graph.AddEdge(from, to, size.X, size.Y, Math.Clamp(data.Length, 1, 32), heads: heads);
         _drawnEdgeOfSource.Add(_lines.Count);
-        _lines.Add((text, data.Stroke, Marker(data.StartHead), Marker(data.Head), data.AgentflowGeneratedId ?? (data.Id.IsEmpty ? string.Empty : _document.Text(data.Id).ToString()), label));
+        _lines.Add(new(text, data.Stroke, Marker(data.StartHead), Marker(data.Head), data.AgentflowGeneratedId ?? (data.Id.IsEmpty ? string.Empty : _document.Text(data.Id).ToString()), label));
         _edgeRows.Add(row);
         return true;
     }
@@ -1432,7 +1456,7 @@ internal sealed partial class FlowchartPixelLowering : IBoxPainter, ITitledDrawi
 
     private void DrawShape(PixelSceneBuilder scene, int index, Vector2 shift) {
         Box box = _boxes[index];
-        LayeredGraph.Item item = Graph.Items[index];
+        ref readonly LayeredGraph.Item item = ref Graph.Items[index];
         if (DrawAsset(scene, box, item.Center + shift))
             return;
         if (DrawEmbedded(scene, box, item.Center + shift))
