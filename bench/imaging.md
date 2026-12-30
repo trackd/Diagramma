@@ -6,7 +6,7 @@ Benchmark `ImagingBenchmarks` (BenchmarkDotNet 0.15.2 ShortRun, 3 iterations, .N
 - **RasterizeHighResolution:** `Scene.Rasterize(RasterOptions, RgbaRaster)`, anti-aliased geometry into RGBA.
 - **SixelCells:** the existing indexed path. **SixelHighResolution:** `ColorQuantizer` and then sixel, with a matte.
 - **Kitty:** uncompressed RGBA, base64-chunked. **KittyCompressed:** `o=z`.
-- **PngStored / PngFastest / PngOptimal:** RGBA PNG (color type 6). **PngIndexedCells:** the cell raster as color type 3, optimal.
+- **PngStored / PngFastest / PngOptimal:** PNG of colors (color type 6, or 2 when opaque and not stored). **PngIndexedCells:** the cell raster as color type 3, optimal.
 - **ITerm2:** optimal PNG wrapped in OSC 1337.
 
 ## Results

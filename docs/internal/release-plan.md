@@ -252,8 +252,8 @@ Asked for by the owner on 2026-12-30, to start when the public calls are final (
       Windows paths of `png.mjs` have not run; the guard on SVG labels covers the speed inputs alone. (h 3864)
 - [x] PNG correctness: `png-check` at scale 2 and on the dark theme (`--scale 2`, `--theme dark`): lines and areas are the same in every case but
       a dot that the PNG drew for a dashed line of no length, now gone.
-- [ ] PNG speed, parked: the leads (deflate level, filters, colour type 2, checksums on ARM64, buffer sizes, `FillEdges`, tall narrow
-      rasters) and what was measured are there. The pixels must not change. (h 4226)
+- [ ] PNG speed: deflate level, filters and colour type 2 are done (a third less time, files 14 % smaller together, 21 of 524 larger, the worst
+      by 29 %). Parked: the other leads (checksums on ARM64, buffer sizes, `FillEdges`, tall narrow rasters) and what was measured are there. The pixels must not change. (h 4226)
 - [ ] `state-large`, about 4 times Mermaider's time when last measured: the layout's node and box per state, the recorded commands, the
       parser's text buffers and the 5.6 MB SVG string. After Lay, `SortTotal`, `AlignLayer`, `Count` and `Sweep` lead in
       `gen/state/random`. (h 3902, h 3994, h 4123)

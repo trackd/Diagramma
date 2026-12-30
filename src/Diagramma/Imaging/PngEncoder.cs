@@ -43,8 +43,8 @@ internal readonly record struct PngOptions {
 }
 
 /// <summary>
-/// Minimal PNG writer for Diagramma rasters: color type 3 (8-bit indexed with PLTE and tRNS) and color type 6
-/// (8-bit straight RGBA). Chunks are IHDR, PLTE, tRNS, iTXt (the source, when asked for), IDAT, IEND; RGBA rows get adaptive filters (<see cref="PngFilter"/>), and CRCs
+/// Minimal PNG writer for Diagramma rasters: color type 3 (8-bit indexed with PLTE and tRNS), color type 6
+/// (8-bit straight RGBA) and color type 2 (the same without alpha, for an opaque raster). Chunks are IHDR, PLTE, tRNS, iTXt (the source, when asked for), IDAT, IEND; rows of colors get adaptive filters (<see cref="PngFilter"/>), and CRCs
 /// come from a hand-rolled table. Not a general codec: no reading, interlacing, other depths or other chunks.
 /// </summary>
 internal static class PngEncoder {
@@ -59,7 +59,7 @@ internal static class PngEncoder {
         return output.ToArray();
     }
 
-    /// <summary>Encodes an RGBA raster as color type 6 into a new array.</summary>
+    /// <summary>Encodes an RGBA raster as color type 6, or as type 2 when it is opaque, into a new array.</summary>
     public static byte[] Encode(RgbaRaster raster, in PngOptions options = default) {
         var output = new ByteBuffer(1024);
         Encode(output, raster, options);
