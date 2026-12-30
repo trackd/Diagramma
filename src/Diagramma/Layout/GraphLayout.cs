@@ -23,7 +23,6 @@ internal static partial class GraphLayout {
         internal int X;
         internal int Y;
         internal int Parent = -1;
-        internal string? Direction;
         internal int HeaderLines;
         /// <summary>The source lines <see cref="HeaderLines"/> held before the first cell layout wrapped them, or -1 before it.</summary>
         internal short HeaderSource = -1;
@@ -46,7 +45,6 @@ internal static partial class GraphLayout {
                     _style = new(value);
             }
         }
-        internal List<string>? Classes;
         private List<string>? _lines;
         /// <summary>Wrapped cell text; pixel layout does not need this storage.</summary>
         internal List<string> Lines => _lines ??= [];
@@ -63,6 +61,9 @@ internal static partial class GraphLayout {
         private int _ast;
         /// <summary>The id <c>grid.placements</c> names the node by, where it is not <see cref="Id"/> (a mindmap node written without one).</summary>
         internal string? GridKey { get => _extras?.GridKey; set { if (value is not null || _extras is not null) Extras.GridKey = value; } }
+        /// <summary>A cluster's own direction.</summary>
+        internal string? Direction { get => _extras?.Direction; set { if (value is not null || _extras is not null) Extras.Direction = value; } }
+        internal List<string>? Classes { get => _extras?.Classes; set { if (value is not null || _extras is not null) Extras.Classes = value; } }
         /// <summary>The name style and class statements reach the node by, where another node has its <see cref="Id"/> (a requirement diagram's element).</summary>
         internal string? StyleKey { get => _extras?.StyleKey; set { if (value is not null || _extras is not null) Extras.StyleKey = value; } }
         internal string? IconGlyph { get => _extras?.IconGlyph; set { if (value is not null || _extras is not null) Extras.IconGlyph = value; } }
@@ -133,7 +134,8 @@ internal static partial class GraphLayout {
 
     /// <summary>A <see cref="Node"/>'s rarely set fields.</summary>
     private sealed class NodeExtras {
-        internal string? GridKey, IconGlyph, StyleKey;
+        internal string? Direction, GridKey, IconGlyph, StyleKey;
+        internal List<string>? Classes;
         internal ILabelFontFace? IconFace;
         internal bool IconFallback, LeftText;
         internal TextScene? Content;
