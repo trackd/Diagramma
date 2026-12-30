@@ -28,7 +28,7 @@ public class MermaidBenchmarks {
     [GlobalSetup]
     public void Setup() {
         _source = Samples.Blocks[Family];
-        _scene = MermaidDiagram.ArrangeText(_source) ?? throw new InvalidOperationException($"{Family} did not parse");
+        _scene = MermaidDiagram.ArrangeText(_source);
         _raster = _scene.Rasterize(4, 8);
         SixelRenderer.WriteSixel(_writer, _raster);
     }

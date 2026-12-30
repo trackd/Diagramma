@@ -87,9 +87,7 @@ public sealed class DiagrammaEngine : Engine {
     public override string Package => "Diagramma (project reference)";
     public override RenderOutput Render(string source) {
         using var document = _context.Parse(source);
-        if (document.HasErrors) throw Fail(document);
-        var scene = Diagramma.Mermaid.MermaidDiagram.Arrange(document, Options);
-        if (scene is null || document.HasErrors) throw Fail(document);
+        if (!Diagramma.Mermaid.MermaidDiagram.TryArrange(document, out var scene, Options) || document.HasErrors) throw Fail(document);
         return new RenderOutput(_renderer.RenderSvg(scene), 0, null, []);
     }
     public override string? RenderMarked(string source) => _renderer.RenderSvg(Arrange(source, Options with { DataAst = true }));
@@ -98,9 +96,7 @@ public sealed class DiagrammaEngine : Engine {
     /// <summary>Source to the arranged scene: parse and layout, shared by the SVG and the PNG.</summary>
     public Diagramma.Rendering.PixelScene Arrange(string source, Diagramma.Layout.PixelLayoutOptions? options = null) {
         using var document = _context.Parse(source);
-        if (document.HasErrors) throw Fail(document);
-        var scene = Diagramma.Mermaid.MermaidDiagram.Arrange(document, options ?? Options);
-        if (scene is null || document.HasErrors) throw Fail(document);
+        if (!Diagramma.Mermaid.MermaidDiagram.TryArrange(document, out var scene, options ?? Options) || document.HasErrors) throw Fail(document);
         return scene;
     }
     /// <summary>Scene to PNG: rasterise at scale 1 with baked labels, then encode with the default compression.</summary>

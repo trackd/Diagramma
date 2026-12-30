@@ -27,14 +27,15 @@ Fuzzer.LibFuzzer.Run(bytes => {
     string source = Encoding.UTF8.GetString(bytes);
     using var context = new MermaidParserContext();
     var document = context.Parse(source);
-    _ = MermaidDiagram.ArrangeText(document)?.ToText();
-    Draw(MermaidDiagram.Arrange(document, layout));
+    if (MermaidDiagram.TryArrangeText(document, out TextScene? text))
+        _ = text.ToText();
+    Draw(document, layout);
     if (source.Contains("<img", StringComparison.OrdinalIgnoreCase) || source.Contains("![", StringComparison.Ordinal))
-        Draw(MermaidDiagram.Arrange(document, imageOptions));
+        Draw(document, imageOptions);
 });
 
-void Draw(PixelScene? scene) {
-    if (scene is null)
+void Draw(MermaidDocument document, PixelLayoutOptions? layout) {
+    if (!MermaidDiagram.TryArrange(document, out PixelScene? scene, layout))
         return;
     _ = renderer!.RenderSvg(scene, options);
     if (scene.CanRasterize(out int width, out int height, options!.Raster) && (long)width * height <= 4_194_304)

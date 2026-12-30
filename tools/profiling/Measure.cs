@@ -78,21 +78,20 @@ internal static class Measure {
             });
             // Cells at 160 columns (timed) and 80 (hashed).
             Stage("cells160", () => {
-                var cells = Best(runs, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.ArrangeText((Mermaid.Syntax.MermaidDocument)doc!, new TextLayoutOptions { Width = 160 })));
+                var cells = Best(runs, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.TryArrangeText((Mermaid.Syntax.MermaidDocument)doc!, out TextScene? cells, new TextLayoutOptions { Width = 160 }) ? cells : null));
                 if (cells.Result.Item2 is not { } scene) {
                     r["cells160"] = Why((Mermaid.Syntax.MermaidDocument)cells.Result.doc!);
                     return;
                 }
                 r["cellUs"] = cells.Us; r["cellBytes"] = cells.Bytes; r["cells160"] = Hash(scene.ToText());
-                var narrow = MermaidDiagram.ArrangeText(context.Parse(item.Source));
-                r["cells80"] = narrow is null ? "none" : Hash(narrow.ToText());
+                r["cells80"] = MermaidDiagram.TryArrangeText(context.Parse(item.Source), out TextScene? narrow) ? Hash(narrow.ToText()) : "none";
             });
             foreach (var (theme, name) in new[] { (DiagramTheme.Default, "m13"), (DiagramTheme.Classic, "default") }) {
                 bool time = name == "m13";
                 var options = Options(theme, item.Hostile);
                 PixelScene? pixels = null;
                 Stage("px-" + name, () => {
-                    var px = Best(time ? runs : 1, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.Arrange((Mermaid.Syntax.MermaidDocument)doc!, options)));
+                    var px = Best(time ? runs : 1, () => context.Parse(item.Source), doc => (doc, MermaidDiagram.TryArrange((Mermaid.Syntax.MermaidDocument)doc!, out PixelScene? drawn, options) ? drawn : null));
                     pixels = px.Result.Item2;
                     if (pixels is null)
                         r["px-" + name] = Why((Mermaid.Syntax.MermaidDocument)px.Result.doc!);

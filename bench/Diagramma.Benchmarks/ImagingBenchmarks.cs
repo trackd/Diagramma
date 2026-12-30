@@ -34,7 +34,7 @@ public class ImagingBenchmarks {
 
     [GlobalSetup]
     public void Setup() {
-        _scene = MermaidDiagram.ArrangeText(Samples.Blocks[Family]) ?? throw new InvalidOperationException($"{Family} did not parse");
+        _scene = MermaidDiagram.ArrangeText(Samples.Blocks[Family]);
         _scene.Rasterize(CellWidth, CellHeight, _cells);
         _scene.Rasterize(_drawn, HighResolution);
     }
@@ -137,7 +137,7 @@ public class ImagingBenchmarks {
         var raster = new RgbaRaster();
         var bytes = new ArrayBufferWriter<byte>();
         foreach (string family in (string[])["flowchart", "pie", "xychart", "flowchart-200"]) {
-            TextScene scene = MermaidDiagram.ArrangeText(Samples.Blocks[family])!;
+            TextScene scene = MermaidDiagram.ArrangeText(Samples.Blocks[family]);
             scene.Rasterize(raster, HighResolution);
             Console.Write($"{family} {raster.Width}x{raster.Height}:");
             foreach (PngCompression compression in Enum.GetValues<PngCompression>()) {

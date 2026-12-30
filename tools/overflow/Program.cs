@@ -10,6 +10,7 @@ using System.Diagnostics;
 using Diagramma.Imaging;
 using Diagramma.Layout;
 using Diagramma.Mermaid;
+using Diagramma.Rendering;
 
 string N(int n, Func<int, string> f) => string.Concat(Enumerable.Range(0, n).Select(f));
 string W(int n) => new('w', n);
@@ -83,9 +84,9 @@ static bool Draw(string source, int width) {
 
 static bool Drawn(Diagramma.Mermaid.Syntax.MermaidDocument document, int width) {
     if (width >= 0)
-        return MermaidDiagram.ArrangeText(document, new TextLayoutOptions { Width = width }) is not null;
+        return MermaidDiagram.TryArrangeText(document, out _, new TextLayoutOptions { Width = width });
     var options = new PixelLayoutOptions { MaxDepth = 1_000, MaxNodes = 10_000, MaxEdges = 10_000 };
-    if (MermaidDiagram.Arrange(document, options) is not { } scene)
+    if (!MermaidDiagram.TryArrange(document, out PixelScene? scene, options))
         return false;
     if (width == -3) {
         try {
