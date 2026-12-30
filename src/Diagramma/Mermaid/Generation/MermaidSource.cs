@@ -1,7 +1,7 @@
 using Diagramma.Mermaid.Diagrams.Sequence;
 using Diagramma.Text;
 
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>
 /// The source of a diagram while it is built. Each call of a builder writes its own line at once, so nothing is kept but text

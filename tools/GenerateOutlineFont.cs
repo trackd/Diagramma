@@ -1,7 +1,7 @@
 #:property TreatWarningsAsErrors=false
 #:property CodeAnalysisTreatWarningsAsErrors=false
 #:property PublishAot=false
-// Writes src/Diagramma/Rendering/OutlineFont.bin, the glyph outlines OutlineFont draws, from two TrueType fonts:
+// Writes src/Diagramma/Rendering/Painting/OutlineFont.bin, the glyph outlines OutlineFont draws, from two TrueType fonts:
 //   dotnet run tools/GenerateOutlineFont.cs -- <LiberationSans-Regular.ttf> <LiberationMono-Regular.ttf> <output>
 // Format (little endian): per face u16 count, u32 length of the glyph data, then count entries sorted by code
 // (u16 code, u16 advance in 1/1000 em, u32 offset into the data), then the data. A glyph is a varint contour count;

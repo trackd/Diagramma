@@ -1,5 +1,6 @@
 using Diagramma.Layout;
 
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Numerics;
 using Diagramma.Charts;
 

@@ -1,4 +1,4 @@
-// Writes src/Diagramma/Mermaid/Parsing/ConfigKeySchema.Generated.cs: Mermaid 13's config key tree, the keys only
+// Writes src/Diagramma/Mermaid/Parsing/Configuration/ConfigKeySchema.Generated.cs: Mermaid 13's config key tree, the keys only
 // the integrator sets, and the notes of the removed keys, from a Mermaid 13 checkout.
 //
 //   node config-key-schema.mjs --source-root DIR
@@ -144,6 +144,6 @@ lines.push('    ];');
 lines.push('}');
 lines.push('');
 
-const output = new URL('../../src/Diagramma/Mermaid/Parsing/ConfigKeySchema.Generated.cs', import.meta.url);
+const output = new URL('../../src/Diagramma/Mermaid/Parsing/Configuration/ConfigKeySchema.Generated.cs', import.meta.url);
 await writeFile(output, lines.join('\n'));
 console.log(`${branches.length} branches, ${bodies.reduce((n, b) => n + b.length, 0)} keys, ${secure.length} secure, ${notes.length} removed`);

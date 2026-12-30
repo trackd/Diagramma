@@ -1,12 +1,12 @@
 using System.Buffers;
 using System.Net;
 using System.Text;
-using static Diagramma.Rendering.SceneComposer;
-using static Diagramma.Layout.GraphLayout;
+using static Diagramma.Rendering.Scenes.SceneComposer;
+using static Diagramma.Layout.Cells.GraphLayout;
 using static Diagramma.Rendering.Palette;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
-using Canvas = Diagramma.Rendering.CellCanvas;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
+using Canvas = Diagramma.Rendering.Cells.CellCanvas;
 
 namespace Diagramma.Rendering;
 

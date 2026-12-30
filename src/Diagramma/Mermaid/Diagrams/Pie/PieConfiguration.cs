@@ -1,8 +1,8 @@
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.ConfigurationNumbers;
-using static Diagramma.Mermaid.Parsing.ThemeReader;
-using Setting = Diagramma.Mermaid.Parsing.ConfigurationNumbers.Setting;
+using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
+using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
+using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
 namespace Diagramma.Mermaid.Diagrams.Pie;
 
@@ -87,12 +87,12 @@ internal static class PieConfiguration {
     /// The author's <c>pieStroke1</c>…<c>pieStroke12</c>, <c>pieEmptyStrokeColor</c> and <c>pieLegendStrokeWidth</c>;
     /// an unreadable value warns and leaves its entry to the theme family.
     /// </summary>
-    internal static Charts.PiePaint PiePaint(MermaidDocument document, in LayoutSettings options) {
+    internal static Charts.Drawing.PiePaint PiePaint(MermaidDocument document, in LayoutSettings options) {
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
-            return Charts.PiePaint.None;
+            return Charts.Drawing.PiePaint.None;
         Found found = Read(document);
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
-        Charts.PiePaint? paint = null;
+        Charts.Drawing.PiePaint? paint = null;
         foreach ((string key, string value) in variables) {
             if (!key.StartsWith("pie", StringComparison.Ordinal))
                 continue;
@@ -125,7 +125,7 @@ internal static class PieConfiguration {
                     (paint ??= new()).LegendStrokeWidth = width;
             }
             else if (name.StartsWith("Stroke") && int.TryParse(name[6..], NumberStyles.None, CultureInfo.InvariantCulture, out int slot)
-                && slot is >= 1 and <= Charts.PiePaint.Slots) {
+                && slot is >= 1 and <= Charts.Drawing.PiePaint.Slots) {
                 read = ThemeVariables.TryColorComponents(value, out int rgb, out double alpha);
                 if (read)
                     (paint ??= new()).SetStroke(slot - 1, Ink(rgb, alpha));
@@ -135,7 +135,7 @@ internal static class PieConfiguration {
             if (!read)
                 VariableWarning(document, found, key);
         }
-        return paint ?? Charts.PiePaint.None;
+        return paint ?? Charts.Drawing.PiePaint.None;
 
         static Rendering.RgbaColor Ink(int rgb, double alpha) => new(rgb, (byte)Math.Round(Math.Clamp(alpha, 0, 1) * 255));
     }

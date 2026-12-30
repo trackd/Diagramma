@@ -1,7 +1,7 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
 using Diagramma.Text;
-using static Diagramma.Layout.GraphLayout;
+using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.Architecture;
 
@@ -48,7 +48,7 @@ internal static partial class ArchitectureLayout {
         }
         if (nodes.Count == 0) {
             // Mermaid 13 writes nothing for a diagram with no services, groups or junctions, whatever its title.
-            var empty = new Rendering.CellCanvas(0, 0);
+            var empty = new Rendering.Cells.CellCanvas(0, 0);
             empty.TryBuild(out string text);
             scene = empty.Scene(document.SourceMemory, text, outlineGlyphs: false).WithAscii(text);
             return true;

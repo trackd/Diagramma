@@ -2,7 +2,7 @@ using System.Collections;
 using System.Globalization;
 using Diagramma.Mermaid;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>What is in objects, as a tree: a property with its value, and below it what a value holds.</summary>
 /// <param name="reader">Says which properties count.</param>

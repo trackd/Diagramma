@@ -140,7 +140,7 @@ An edit is `{op, …}`, with these fields:
 can only restore once that version of `Diagramma` is on nuget.org; until then `dotnet run --file tools/RunCSharp.cs -- <empty folder>` proves it with a package of
 its own: it runs one program of every type and compares the pictures. A type without a builder gets one that draws the source. What a builder has no call for stands in `Raw` with the
 builder's ids; what `Raw` cannot hold either is a comment at the top. `code` is empty for a source with errors. All names of the library that the programs
-use are in `src/Diagramma.Editor/CSharpNames.cs`. `CSharpTests` compiles and runs the programs of the corpus; what differs is listed there with its reason.
+use are in `src/Diagramma.Editor/CSharp/CSharpNames.cs`. `CSharpTests` compiles and runs the programs of the corpus; what differs is listed there with its reason.
 
 The names that `complete` offers come from the parsers, the shape and icon tables and Mermaid's config schema, through `MermaidNames` in the library; `Completer.cs` only
 knows where each may stand. `{op: 'renameId', index, id}` gives the id at the place `index` another name wherever it is used: `IdEdit.cs` finds the uses by their letters, outside texts and
@@ -160,14 +160,14 @@ Mermaid writes every start and end of a state diagram as `[*]`; in `model`, in t
 and `[*]end` at the top, `[*]start@G` and `[*]end@G` in the state `G`, and `[*]start@G#2` in its second region (`#3` and so on). `connect` also takes
 one that is not there yet. `model` has `theme`, `look` and `layout` as well, empty when the source does not say. A sequence diagram's box has the id
 `box@` and its place in the source, so it is good for this source only. The types are `flowchart`, `swimlane`, `sequence`, `class`, `state`, `er`, `gantt`,
-`pie`, `xychart` and so on: `src/Diagramma.Editor/DiagramTypes.cs`. `render` takes `mermaid13`, `mermaid13-dark` and Mermaid's own names as its theme;
+`pie`, `xychart` and so on: `src/Diagramma.Editor/Model/DiagramTypes.cs`. `render` takes `mermaid13`, `mermaid13-dark` and Mermaid's own names as its theme;
 `png` takes `#rrggbb`, `theme` or `transparent` as the background; `includeSource` in the options of `render` keeps the source in the SVG; `terminal` takes `sixel`, `kitty` or `iterm2`.
 
 `connect` takes `sides` in an architecture: the side it leaves and the one it enters, as `RL`; the page chooses those that face each other.
 
 The types with `items: true` have no edit class of their own: their `elements` are the statements, each with `actions` (1 rename, 2 delete, 4 add after, 8 move up,
 16 move down) and an id of its kind, `@` and its place, good for this source only. Edits: `rename`, `delete`, `addAfter`, `moveUp` and `moveDown`, with `id` and `label`.
-`src/Diagramma.Editor/Items.cs` is the one table of what is a statement and what it takes, `Offers.cs` the one of what the bar offers and how elements are linked (`linkKinds`, and 32 in `actions`). `ItemEdit.cs` writes an edit in each way the type may read, and takes the
+`src/Diagramma.Editor/Model/Items.cs` is the one table of what is a statement and what it takes, `Offers.cs` the one of what the bar offers and how elements are linked (`linkKinds`, and 32 in `actions`). `ItemEdit.cs` writes an edit in each way the type may read, and takes the
 first in which all else reads as it did. `ItemEditTests` lists every edit of the corpus that is refused.
 
 A statement's `values` are its numbers, dates and lengths (`Values.cs` is the table), changed by `{op: 'values', id, values: {Start: '2026-01-31', Length: '86400s'}}`: dates

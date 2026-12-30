@@ -1,5 +1,5 @@
 using System.Numerics;
-using static Diagramma.Layout.GraphLayout;
+using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.Architecture;
 

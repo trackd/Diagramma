@@ -1,7 +1,7 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Layout.GraphLayout;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Layout.Cells.GraphLayout;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 
 namespace Diagramma.Mermaid.Diagrams.Git;

@@ -1,4 +1,4 @@
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Drawing;
 
 /// <summary>Makes file names of names from data: usable on every system, and never a way out of the folder.</summary>
 internal static class FileNames {

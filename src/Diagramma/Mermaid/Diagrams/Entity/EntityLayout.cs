@@ -3,9 +3,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Diagramma.Layout.Pixels;
 using Diagramma.Text;
-using static Diagramma.Layout.GraphLayout;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Layout.Cells.GraphLayout;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Entity;
 
@@ -554,7 +554,7 @@ internal static class EntityLayout {
             layout = layout with {
                 Padding = geometry.Padding ?? layout.Padding, Margin = geometry.Margin ?? layout.Margin,
                 NodeSpacing = geometry.NodeSpacing ?? layout.NodeSpacing, RankSpacing = geometry.RankSpacing ?? layout.RankSpacing,
-                GroupTitlePlace = Flowchart.FlowchartConfiguration.GroupTitlePosition(document, Parsing.ThemeReader.Found.ErGroupTitlePosition, topOnly: false),
+                GroupTitlePlace = Flowchart.FlowchartConfiguration.GroupTitlePosition(document, Parsing.Configuration.ThemeReader.Found.ErGroupTitlePosition, topOnly: false),
                 TitleShift = ThemeReader.TitleShift(document),
                 RootTitlePad = 8,
             };

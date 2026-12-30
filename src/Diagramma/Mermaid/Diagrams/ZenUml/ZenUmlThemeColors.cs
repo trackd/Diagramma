@@ -3,7 +3,7 @@ namespace Diagramma.Mermaid.Diagrams.ZenUml;
 /// <summary>
 /// The source's own <c>zenuml*</c> colour variables (diagram-zenuml theme/generated/variables.ts), read with their spans so an
 /// unreadable one is reported. The per-render value stays inline and never owns a palette array; what is unset falls back to
-/// the theme's resolved <see cref="Layout.ZenUmlThemeRoles"/>.
+/// the theme's resolved <see cref="Layout.Themes.ZenUmlThemeRoles"/>.
 /// </summary>
 internal struct ZenUmlThemeColors {
     internal enum Role : byte {

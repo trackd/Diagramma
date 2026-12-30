@@ -1,4 +1,5 @@
 using Diagramma.Layout;
+using Diagramma.Tests.Mermaid.Parsing.Configuration;
 using System.Numerics;
 using System.Xml.Linq;
 using Diagramma.Imaging;

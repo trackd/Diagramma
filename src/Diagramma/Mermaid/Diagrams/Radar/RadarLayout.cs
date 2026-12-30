@@ -1,7 +1,7 @@
 using System.Numerics;
 using Diagramma.Charts;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 
 namespace Diagramma.Mermaid.Diagrams.Radar;
@@ -105,7 +105,7 @@ internal static partial class RadarLayout {
         }
 
         if (axes.Count == 0 && chart is null)
-            return Rendering.SceneComposer.TitleAlone(document, title, keyword, width, out scene);
+            return Rendering.Scenes.SceneComposer.TitleAlone(document, title, keyword, width, out scene);
         var series = new List<Series>();
         // Mermaid's default max is the largest value written, whatever min is.
         double highest = double.NegativeInfinity;

@@ -1,21 +1,21 @@
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.ConfigurationNumbers;
-using static Diagramma.Mermaid.Parsing.ThemeReader;
-using QuadrantAxisPosition = Diagramma.Charts.QuadrantAxisPosition;
-using Setting = Diagramma.Mermaid.Parsing.ConfigurationNumbers.Setting;
+using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
+using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
+using QuadrantAxisPosition = Diagramma.Charts.Content.QuadrantAxisPosition;
+using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
 namespace Diagramma.Mermaid.Diagrams.Quadrant;
 
 /// <summary>Quadrant chart geometry.</summary>
 internal static class QuadrantConfiguration {
-    internal static Diagramma.Charts.QuadrantMetrics? QuadrantGeometry(MermaidDocument document) {
+    internal static Diagramma.Charts.Content.QuadrantMetrics? QuadrantGeometry(MermaidDocument document) {
         if (!HasConfiguration(document))
             return null;
         Span<Setting> values = stackalloc Setting[(int)Key.Count];
         values.Clear();
         ReadNumbers(document, values);
-        var metrics = new Diagramma.Charts.QuadrantMetrics {
+        var metrics = new Diagramma.Charts.Content.QuadrantMetrics {
             Width = Held(document, values, Key.ChartWidth), Height = Held(document, values, Key.ChartHeight),
             TitleFontSize = Held(document, values, Key.TitleFontSize), TitlePadding = Held(document, values, Key.TitlePadding), Padding = Held(document, values, Key.QuadrantPadding),
             XAxisPadding = Held(document, values, Key.XAxisPadding), YAxisPadding = Held(document, values, Key.YAxisPadding),

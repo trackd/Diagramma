@@ -11,7 +11,7 @@ internal static class TextDrops {
     /// One <see cref="DiagnosticCode.AsciiDropped"/> warning with Mermaid 13's message, <c>Text output has no …; dropped.</c>, at
     /// <paramref name="span"/>; a second with the same message is not added.
     /// </summary>
-    internal static void Warn(MermaidDocument document, SourceSpan span, string what) => Rendering.CellText.Dropped(document, span, what);
+    internal static void Warn(MermaidDocument document, SourceSpan span, string what) => Rendering.Cells.CellText.Dropped(document, span, what);
 
     /// <summary>An <c>ASCII_DROPPED</c> warning of <paramref name="message"/>, once a document.</summary>
     internal static void Report(MermaidDocument document, SourceSpan span, string message) {

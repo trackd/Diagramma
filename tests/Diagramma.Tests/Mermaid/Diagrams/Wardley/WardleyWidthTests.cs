@@ -1,3 +1,4 @@
+using Diagramma.Tests.Mermaid.Diagrams.Railroad;
 using System.Numerics;
 using Diagramma.Imaging;
 using Diagramma.Layout.Pixels;
@@ -118,7 +119,7 @@ public sealed class WardleyWidthTests {
         string source = "%%{init: {\"wardley-beta\":{\"axisFontSize\":24,\"labelFontSize\":18,\"showGrid\":true}}}%%\nwardley-beta\ntitle Read this longer strategy title without losing visibility or evolution\n" + stages + "component Service [0.5, 0.5]";
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
-        var options = Diagramma.Mermaid.Parsing.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
+        var options = Diagramma.Mermaid.Parsing.Configuration.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Width = width });
         Assert.True(WardleyLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, 200, width + 0.1f);

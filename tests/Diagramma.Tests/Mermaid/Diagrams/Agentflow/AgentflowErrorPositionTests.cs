@@ -1,4 +1,4 @@
-using static Diagramma.Tests.Mermaid.MarkedErrorPosition;
+using static Diagramma.Tests.Mermaid.Diagnostics.MarkedErrorPosition;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 

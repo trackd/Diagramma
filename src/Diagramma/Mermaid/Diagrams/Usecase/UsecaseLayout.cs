@@ -2,9 +2,9 @@ using Diagramma.Mermaid.Diagrams.Flowchart;
 using System.Numerics;
 using System.Text.Json;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Layout.GraphLayout;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Layout.Cells.GraphLayout;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Usecase;
 
@@ -117,7 +117,7 @@ internal sealed class UsecaseLayout {
             return false;
         return (groups
             ? ArrangeCompound(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
-            : Diagramma.Layout.GraphLayout.Arrange(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)) || layout.Fail(keyword, DiagnosticCode.LayoutFailed);
+            : Diagramma.Layout.Cells.GraphLayout.Arrange(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)) || layout.Fail(keyword, DiagnosticCode.LayoutFailed);
     }
 
     private bool Fail(SourceSpan span, DiagnosticCode code, in Cap cap = default) {

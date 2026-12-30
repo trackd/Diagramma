@@ -1,6 +1,6 @@
 using System.Collections.Frozen;
 
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>What the source of a diagram type needs beyond its lines.</summary>
 /// <param name="foot">The line that ends a container.</param>

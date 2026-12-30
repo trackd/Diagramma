@@ -10,7 +10,7 @@ namespace Diagramma.Layout;
 /// </summary>
 /// <remarks>
 /// A call sets the watch for as long as it runs, and a call inside it (a diagram embedded in another, a host's resolver) adds its own
-/// to it. What stops the work is an exception: like the one of <see cref="Pixels.LaneWork.Exhausted"/>, it passes the
+/// to it. What stops the work is an exception: like the one of <see cref="Pixels.Swimlanes.LaneWork.Exhausted"/>, it passes the
 /// <see langword="finally"/> blocks that give buffers back and reset what a thread keeps between drawings.
 /// </remarks>
 internal sealed class WorkWatch {

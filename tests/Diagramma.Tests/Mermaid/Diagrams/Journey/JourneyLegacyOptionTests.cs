@@ -1,3 +1,4 @@
+using Diagramma.Tests.Mermaid.Parsing.Configuration;
 using System.Security.Cryptography;
 using System.Xml.Linq;
 using Diagramma.Imaging;

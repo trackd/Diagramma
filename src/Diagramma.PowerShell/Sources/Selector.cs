@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Globalization;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>Takes a value from each object: a property by its name, or what a script block outputs with the object as <c>$_</c>.</summary>
 internal sealed class Selector {

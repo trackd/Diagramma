@@ -2,7 +2,7 @@ namespace Diagramma.Mermaid.Diagrams.Json;
 
 /// <summary>Strict UTF-16 recursive descent. Ordered rows and decoded-key hashes live in pooled document tables.</summary>
 internal ref struct JsonSyntaxParser {
-    internal const int MaxDepth = Parsing.ConfigurationNumbers.JsonMaxDepth;
+    internal const int MaxDepth = Parsing.Configuration.ConfigurationNumbers.JsonMaxDepth;
     private readonly MermaidDocument _document;
     private readonly ReadOnlySpan<char> _source;
     private readonly SideTable<JsonMemberData> _members;

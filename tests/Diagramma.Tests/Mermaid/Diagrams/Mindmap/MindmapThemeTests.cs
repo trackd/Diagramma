@@ -114,7 +114,7 @@ public sealed class MindmapThemeTests {
         using var context = new MermaidParserContext();
         MermaidDocument document = context.Parse($"---\nconfig:\n  theme: {theme}\n---\nmindmap\n  root((Center))\n    A\n    B\n    C\n");
         string? caption = null;
-        PixelGraph graph = MindmapLayout.Arrange(document, Diagramma.Mermaid.Parsing.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), ref caption)!;
+        PixelGraph graph = MindmapLayout.Arrange(document, Diagramma.Mermaid.Parsing.Configuration.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }), ref caption)!;
         Assert.Equal((root, ring, first, third, rule, link), (graph.Boxes[0].Color, graph.Boxes[0].Stroke, graph.Boxes[1].Color, graph.Boxes[3].Color, graph.Boxes[1].Stroke, graph.Lines[0].Stroke));
     }
 

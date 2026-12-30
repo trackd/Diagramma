@@ -1,7 +1,7 @@
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>Starts the builder of a type of diagram.</summary>
 internal static class Builders {

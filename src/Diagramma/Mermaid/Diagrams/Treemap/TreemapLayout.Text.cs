@@ -1,9 +1,9 @@
 using System.Text;
 using Diagramma.Charts;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
-using Node = Diagramma.Layout.GraphLayout.Node;
+using Node = Diagramma.Layout.Cells.GraphLayout.Node;
 
 namespace Diagramma.Mermaid.Diagrams.Treemap;
 
@@ -81,7 +81,7 @@ internal static partial class TreemapLayout {
             canvas.Label(0, rows + i, text[..number], style);
             canvas.Label(number, rows + i, text[number..]);
         }
-        return canvas.TryBuild(out string built) && Rendering.SceneComposer.Caption(canvas.Scene(document.SourceMemory, built), title, width, out scene);
+        return canvas.TryBuild(out string built) && Rendering.Scenes.SceneComposer.Caption(canvas.Scene(document.SourceMemory, built), title, width, out scene);
 
         // Tiles a run of siblings in pixels, then puts what they cover together in these cells.
         bool Group(int from, int written, TreemapTiling.Cell room, int x, int y, int wide, int high) {

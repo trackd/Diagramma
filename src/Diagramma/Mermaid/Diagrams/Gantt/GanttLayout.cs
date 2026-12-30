@@ -1,9 +1,9 @@
 using System.Linq;
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
-using static Diagramma.Rendering.SceneComposer;
-using Node = Diagramma.Layout.GraphLayout.Node;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
+using static Diagramma.Rendering.Scenes.SceneComposer;
+using Node = Diagramma.Layout.Cells.GraphLayout.Node;
 
 namespace Diagramma.Mermaid.Diagrams.Gantt;
 
@@ -103,7 +103,7 @@ internal static partial class GanttLayout {
             TodayColor = chart?.Options.Theme?.GanttToday ?? 0xff0000,
             Compact = configuration.Compact == true,
             Top = configuration.TopAxis == true,
-            Metrics = configuration.Metrics ?? Charts.GanttMetrics.Default,
+            Metrics = configuration.Metrics ?? Charts.Content.GanttMetrics.Default,
             UseWidth = configuration.UseWidth,
         };
         bool weekends = false, axisWritten = false, dayOfMonth = false;
@@ -269,11 +269,11 @@ internal static partial class GanttLayout {
         if (hasExcludes && minimum <= maximum)
             FindExcludedIntervals();
         // The statement, then `%d` for `dateFormat D`, then `gantt.axisFormat` (layout/parts.ts `axisFormatOf`).
-        if (!axisWritten && (dayOfMonth ? "%d" : Parsing.ThemeReader.GanttAxisFormat(document)) is { } configured)
+        if (!axisWritten && (dayOfMonth ? "%d" : Parsing.Configuration.ThemeReader.GanttAxisFormat(document)) is { } configured)
             axisFormat = configured;
         if (chart is not null) {
             // `gantt.tickInterval` and `gantt.weekday` stand in for statements there are none of (layout/parts.ts `ticksFor`).
-            if (!axis.IntervalWritten && configuration.TickInterval is (int every, Charts.ScheduleUnit unit))
+            if (!axis.IntervalWritten && configuration.TickInterval is (int every, Charts.Content.ScheduleUnit unit))
                 (axis.Every, axis.Unit) = (every, unit);
             if (!axis.WeekdayWritten && configuration.Weekday is DayOfWeek weekday)
                 axis.WeekStart = weekday;
@@ -503,7 +503,7 @@ internal static partial class GanttLayout {
         internal SourceSpan ExclusionsSpan;
         internal bool Inclusive, Top, FridayWeekend, Compact;
         /// <summary>The bar, padding, font and section metrics of <c>gantt.*</c>.</summary>
-        internal Charts.GanttMetrics Metrics = Charts.GanttMetrics.Default;
+        internal Charts.Content.GanttMetrics Metrics = Charts.Content.GanttMetrics.Default;
         /// <summary><c>gantt.useWidth</c>: the width when the host sets none.</summary>
         internal float? UseWidth;
         internal bool Today = true;
@@ -514,7 +514,7 @@ internal static partial class GanttLayout {
         internal DayOfWeek WeekStart = DayOfWeek.Sunday;
         /// <summary><c>tickInterval</c>: how many of the unit; 0 for ticks that fit.</summary>
         internal int Every;
-        internal Charts.ScheduleUnit Unit = Charts.ScheduleUnit.Day;
+        internal Charts.Content.ScheduleUnit Unit = Charts.Content.ScheduleUnit.Day;
         /// <summary>Whether a statement set them, which <c>gantt.tickInterval</c> and <c>gantt.weekday</c> then do not.</summary>
         internal bool IntervalWritten, WeekdayWritten;
     }

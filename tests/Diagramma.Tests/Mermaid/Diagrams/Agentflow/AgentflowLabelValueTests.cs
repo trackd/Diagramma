@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
-namespace Diagramma.Tests.Mermaid;
+namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 public sealed class AgentflowLabelValueTests {
     [Fact]

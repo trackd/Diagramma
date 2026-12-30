@@ -4,7 +4,7 @@ using Diagramma.Charts;
 using Diagramma.Imaging;
 using Diagramma.Layout;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Settings;
 
 /// <summary>What <c>-Option</c> means: the library's settings for the layout, the picture, the text and charts, by their names or as an object.</summary>
 internal sealed class OptionArgument {

@@ -2,7 +2,7 @@ using System.Numerics;
 using Diagramma.Imaging;
 using Diagramma.Mermaid.Parsing;
 
-namespace Diagramma.Tests.Mermaid;
+namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 /// <summary>
 /// Agentflow edges as Mermaid 13's layered engine routes its <c>rounded</c> curve: at right angles, with ends spread along a

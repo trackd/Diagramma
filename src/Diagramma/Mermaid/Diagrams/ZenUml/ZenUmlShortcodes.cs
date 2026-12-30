@@ -89,7 +89,7 @@ internal static class ZenUmlShortcodes {
     }
 
     private static bool Draws(in LabelFont font, string glyph) =>
-        font.Face is { } face ? face.HasGlyph(glyph) : Rendering.OutlineFont.Sans.FindCluster(glyph) >= 0;
+        font.Face is { } face ? face.HasGlyph(glyph) : Rendering.Painting.OutlineFont.Sans.FindCluster(glyph) >= 0;
 
     /// <summary>ZenUML's built-in shortcode table (<c>@zenuml/core</c> 4.17.0, as Mermaid 13 ships it in emoji.ts).</summary>
     private static string? Glyph(ReadOnlySpan<char> name) => name switch {

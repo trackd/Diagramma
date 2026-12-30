@@ -1,7 +1,7 @@
 using Diagramma.Imaging;
 using Diagramma.Layout.Pixels;
 using System.Numerics;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Class;
 

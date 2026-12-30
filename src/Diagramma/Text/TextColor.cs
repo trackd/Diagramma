@@ -23,7 +23,7 @@ public readonly record struct TextColor {
     internal static TextColor FromInk(Rendering.RgbaColor ink) =>
         new(ink.Alpha == 0 ? unchecked((int)0xff000000) : ((255 - ink.Alpha) << 24) | ink.Rgb);
     /// <summary>The opaque color seen where this one is drawn over <paramref name="ground"/>, white when that is not known.</summary>
-    internal int Over(int ground) => Alpha == 255 ? Rgb : Layout.ThemeVariables.Mix(Rgb, ground < 0 ? 0xffffff : ground, Alpha / 255.0);
+    internal int Over(int ground) => Alpha == 255 ? Rgb : Layout.Themes.ThemeVariables.Mix(Rgb, ground < 0 ? 0xffffff : ground, Alpha / 255.0);
 
     /// <summary>An outline in the theme's gradient, <see cref="Rendering.PixelScene.GradientOutline"/>: for a pixel layout's strokes only.</summary>
     internal static TextColor GradientOutline => new(Rendering.PixelScene.GradientOutline);

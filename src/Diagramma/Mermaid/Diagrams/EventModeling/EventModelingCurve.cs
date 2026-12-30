@@ -1,5 +1,5 @@
 using System.Numerics;
-using static Diagramma.Mermaid.Parsing.ThemeReader;
+using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
 
 namespace Diagramma.Mermaid.Diagrams.EventModeling;
 

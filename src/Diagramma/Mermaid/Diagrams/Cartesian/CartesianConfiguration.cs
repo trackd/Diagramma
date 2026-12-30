@@ -1,8 +1,8 @@
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.ConfigurationNumbers;
-using static Diagramma.Mermaid.Parsing.ThemeReader;
-using Setting = Diagramma.Mermaid.Parsing.ConfigurationNumbers.Setting;
+using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
+using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
+using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
 namespace Diagramma.Mermaid.Diagrams.Cartesian;
 
@@ -31,13 +31,13 @@ internal static class CartesianConfiguration {
             CartesianTypography(document, values), ThemeReader.Boolean(document, values[(int)Key.CartesianShowDataLabel]),
             ThemeReader.Boolean(document, values[(int)Key.CartesianOutsideDataLabel]), values[(int)Key.CartesianShowDataLabel].Span,
             Length(document, values, Key.CartesianPlotReservedSpacePercent, 100));
-    private static Charts.CartesianTypography? CartesianTypography(MermaidDocument document, ReadOnlySpan<Setting> values) {
+    private static Charts.Drawing.CartesianTypography? CartesianTypography(MermaidDocument document, ReadOnlySpan<Setting> values) {
         float? title = Metric(Key.CartesianTitleFontSize, values), titlePadding = Metric(Key.CartesianTitlePadding, values, true);
         float? legend = Metric(Key.CartesianLegendFontSize, values), legendPadding = Metric(Key.CartesianLegendPadding, values, true);
-        var x = new Charts.CartesianAxisTypography(Metric(Key.CartesianXLabelFontSize, values), Metric(Key.CartesianXLabelPadding, values, true),
+        var x = new Charts.Drawing.CartesianAxisTypography(Metric(Key.CartesianXLabelFontSize, values), Metric(Key.CartesianXLabelPadding, values, true),
             Metric(Key.CartesianXTitleFontSize, values), Metric(Key.CartesianXTitlePadding, values, true), Angle(Key.CartesianXLabelRotation, values),
             Metric(Key.CartesianXTickLength, values, true), Metric(Key.CartesianXTickWidth, values, stroke: true), Metric(Key.CartesianXAxisLineWidth, values, stroke: true));
-        var y = new Charts.CartesianAxisTypography(Metric(Key.CartesianYLabelFontSize, values), Metric(Key.CartesianYLabelPadding, values, true),
+        var y = new Charts.Drawing.CartesianAxisTypography(Metric(Key.CartesianYLabelFontSize, values), Metric(Key.CartesianYLabelPadding, values, true),
             Metric(Key.CartesianYTitleFontSize, values), Metric(Key.CartesianYTitlePadding, values, true), Angle(Key.CartesianYLabelRotation, values),
             Metric(Key.CartesianYTickLength, values, true), Metric(Key.CartesianYTickWidth, values, stroke: true), Metric(Key.CartesianYAxisLineWidth, values, stroke: true));
         return title.HasValue || titlePadding.HasValue || legend.HasValue || legendPadding.HasValue || x != default || y != default

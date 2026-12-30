@@ -201,8 +201,8 @@ public sealed class RadarCanvasConfigurationTests {
         foreach (var theme in Themes) {
             var small = Arrange(Init("\"width\":320,\"height\":320"), theme);
             var large = Arrange(Init("\"width\":600,\"height\":600"), theme);
-            var first = small.Builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - Diagramma.Charts.RadarPaint.Stroke(2)) < 0.01f));
-            var second = large.Builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - Diagramma.Charts.RadarPaint.Stroke(2)) < 0.01f));
+            var first = small.Builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - Diagramma.Charts.Drawing.RadarPaint.Stroke(2)) < 0.01f));
+            var second = large.Builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - Diagramma.Charts.Drawing.RadarPaint.Stroke(2)) < 0.01f));
             Assert.Equal(first.Count, second.Count);
             var points = small.Builder.Points.Skip(first.First).Take(first.Count).Select(point => (point - small.Center) / small.Radius).ToArray();
             for (int i = 0; i < first.Count; i++)

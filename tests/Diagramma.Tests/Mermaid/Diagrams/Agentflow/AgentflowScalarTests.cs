@@ -2,7 +2,7 @@ using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 using Diagramma.Mermaid.Diagrams.Flowchart;
 
-namespace Diagramma.Tests.Mermaid;
+namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 public sealed class AgentflowScalarTests {
     private static readonly JsonDocument Corpus = JsonDocument.Parse(File.ReadAllText(

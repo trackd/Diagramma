@@ -13,9 +13,9 @@ Names below are as they were when each file was copied. The 2026-11-27 restructu
 | `src/Diagramma/Sixel/DiagramSixel*.cs` | TextMate `src/PSTextMate/Terminal/VT.Sixel*.cs` (class `VT` → `DiagramSixel`) |
 | `src/Diagramma/Sixel/SixelEncoder.cs`, `SixelPayload.cs`, `SixelBuilderExtensions.cs` | fullscreen `src/fullscreen/Charts/Presentation/Sixel/` (XenoAtom `Color` → `SixelColor`; `EncodePlot` removed until the charts move) |
 | `LICENSE.Unicode.txt` | TextMate `src/PSTextMate/` (rewritten 2026-12-21 with a section per source; see Licenses) |
-| `src/Diagramma/Rendering/OutlineFont.bin`, `LICENSE.Liberation.txt` | Liberation fonts 2.1.5 (glyph outlines and license) |
+| `src/Diagramma/Rendering/Painting/OutlineFont.bin`, `LICENSE.Liberation.txt` | Liberation fonts 2.1.5 (glyph outlines and license) |
 
-`src/Diagramma/Layout/Pixels/PixelText.cs` adapts Eventmodeling data-label
+`src/Diagramma/Layout/Pixels/Drawing/PixelText.cs` adapts Eventmodeling data-label
 wrapping behavior from `@mermaid-js/core` 13.0.0-alpha.4
 (`dist/text/label.js`), distributed under `LICENSE.Mermaid.txt`.
 `src/Diagramma/Mermaid/Diagrams/Agentflow/AgentflowRichLabel.cs` adapts its inline
@@ -51,7 +51,7 @@ generated ones, written by `tools/mermaid-comparison/lane-recordings.mjs`.
 `src/Diagramma/Mermaid/Diagrams/Usecase/UsecaseNotes.cs` follows
 `@mermaid-js/diagram-usecase` 13.0.0 (`src/layout/notes.ts`), distributed under
 `LICENSE.Mermaid.txt`; that source names no other origin.
-The actor figures and business marks in `src/Diagramma/Layout/Pixels/PixelShapes.cs` (`Figure`, `Slash`) have the coordinates of
+The actor figures and business marks in `src/Diagramma/Layout/Pixels/Drawing/PixelShapes.cs` (`Figure`, `Slash`) have the coordinates of
 `src/render/glyphs.ts`, `assets.ts` and `nodes.ts` of the same package, which name no other origin either.
 
 The layered and compass engines follow `@mermaid-js/core` 13.0.0, which ported them
@@ -62,11 +62,11 @@ header of `src/layout/layered/index.ts`). Both notices travel with the package i
 | Here | Follows |
 |---|---|
 | `src/Diagramma/Layout/Pixels/LayeredGraph*.cs`, `OrthogonalRoutes.cs` | `src/layout/layered/layered.ts`, `compound*.ts`, `crossings.ts` |
-| `src/Diagramma/Layout/LayeredLayout.cs`, `GraphLayout.Order.cs`, `GraphLayout.Tracks.cs` | `src/layout/layered/layered.ts`, `grid-layout.ts` |
-| `src/Diagramma/Layout/Pixels/CompassEngine.cs`, `CompassPlacer.cs`, `CompassRoutes.cs` | `src/layout/compass/compass.ts`, `grid.ts`, `route.ts` |
+| `src/Diagramma/Layout/Cells/LayeredLayout.cs`, `GraphLayout.Order.cs`, `GraphLayout.Tracks.cs` | `src/layout/layered/layered.ts`, `grid-layout.ts` |
+| `src/Diagramma/Layout/Pixels/Compass/CompassEngine.cs`, `CompassPlacer.cs`, `CompassRoutes.cs` | `src/layout/compass/compass.ts`, `grid.ts`, `route.ts` |
 
 The boxes and references of JSON and YAML (`src/Diagramma/Mermaid/Diagrams/Json/JsonLayout.Rows.cs`, `ReferenceGrid.cs`,
-`src/Diagramma/Layout/Pixels/LayeredGraph.Align.cs`) follow `packages/diagram-json/src/layout/` of Mermaid 13.0.0:
+`src/Diagramma/Layout/Pixels/Layered/LayeredGraph.Align.cs`) follow `packages/diagram-json/src/layout/` of Mermaid 13.0.0:
 `layout.ts`, `align.ts`, `alias-ports.ts` and `alias-route.ts`, distributed under `LICENSE.Mermaid.txt`. None of them
 names another origin; the last two cite only Mermaid's own issues (#1626 and #1632) and decision D870, and the
 package has no notices of its own.
@@ -81,12 +81,12 @@ projects' notices travel with the package in `LICENSE.ThirdParty.txt`, beside
 
 | Here | Follows | Origin |
 |---|---|---|
-| `src/Diagramma/Charts/D3SankeyLayout.cs`, `FlowContent.cs` | `diagram-sankey/src/layout/d3-sankey.ts` | d3-sankey (BSD 3-Clause) |
-| `src/Diagramma/Charts/TreemapTiling.cs` | `diagram-treemap/src/layout/tiles.ts` | d3-hierarchy (ISC) |
-| `src/Diagramma/Charts/TreemapValueFormat.cs` | `diagram-treemap/src/format/d3-format.ts` | d3-format (ISC) |
-| `src/Diagramma/Charts/TimeTicks.cs` | `diagram-gantt/src/dates/axis.ts` | d3-time, d3-time-format (ISC) |
+| `src/Diagramma/Charts/Content/D3SankeyLayout.cs`, `FlowContent.cs` | `diagram-sankey/src/layout/d3-sankey.ts` | d3-sankey (BSD 3-Clause) |
+| `src/Diagramma/Charts/Content/TreemapTiling.cs` | `diagram-treemap/src/layout/tiles.ts` | d3-hierarchy (ISC) |
+| `src/Diagramma/Charts/Drawing/TreemapValueFormat.cs` | `diagram-treemap/src/format/d3-format.ts` | d3-format (ISC) |
+| `src/Diagramma/Charts/Scales/TimeTicks.cs` | `diagram-gantt/src/dates/axis.ts` | d3-time, d3-time-format (ISC) |
 | `src/Diagramma/Layout/Pixels/TidyTree*.cs` | `layout-tidy-tree` | non-layered-tidy-tree-layout (MIT) |
-| `src/Diagramma/Rendering/CellSketch.cs`, `CellGlyphs.cs`, and `DrawCardinality` in `CellCanvas.cs` | `core/src/ascii/canvas.ts`, `glyphs.ts`, `draw.ts` | mermaid-ascii (MIT) |
+| `src/Diagramma/Rendering/Cells/CellSketch.cs`, `CellGlyphs.cs`, and `DrawCardinality` in `CellCanvas.cs` | `core/src/ascii/canvas.ts`, `glyphs.ts`, `draw.ts` | mermaid-ascii (MIT) |
 | `src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlPixelLayout*.cs`, `ZenUmlColumnSpacing.cs` | `diagram-zenuml/src/layout`, `src/render` and its fragment icons (`render/icons/fragment.ts`) | ZenUML Core (MIT) |
 | `src/Diagramma/Mermaid/Diagrams/ZenUml/ZenUmlShortcodes.cs`, `tools/mermaid-comparison/zenuml-emoji.mjs` | `diagram-zenuml/src/emoji.ts` | ZenUML Core (MIT) |
 | `src/Diagramma/Mermaid/Diagrams/Venn/VennSolver.cs` | `diagram-venn/src/solver` | venn.js (MIT) and fmin (BSD 3-Clause) |
@@ -97,7 +97,7 @@ Verdana and Recursive advance tables of `mermaid` 13.0.0
 by `tools/mermaid-comparison/font-tables.mjs` and distributed under
 `LICENSE.Mermaid.txt`.
 
-`src/Diagramma/Imaging/SvgLinks.cs` adapts the bounded URL checks in
+`src/Diagramma/Imaging/Svg/SvgLinks.cs` adapts the bounded URL checks in
 `@mermaid-js/core` 13.0.0 (`src/svg/url.ts`). That source credits
 [Braintree sanitize-url](https://github.com/braintree/sanitize-url), which it
 reimplements. Attribution travels with the package
@@ -132,10 +132,10 @@ every third-party notice below at its root.
 
 | File | Covers |
 |---|---|
-| `LICENSE.Liberation.txt` | the glyph outlines in `src/Diagramma/Rendering/OutlineFont.bin` (Liberation fonts 2.1.5, SIL OFL 1.1) |
+| `LICENSE.Liberation.txt` | the glyph outlines in `src/Diagramma/Rendering/Painting/OutlineFont.bin` (Liberation fonts 2.1.5, SIL OFL 1.1) |
 | `LICENSE.Mermaid.txt` | code adapted from `@mermaid-js/core` (MIT): `PixelText.cs`, `AgentflowRichLabel.cs` and `SvgLinks.cs`, above |
 | `LICENSE.Pele.txt` | the layered and compass layouts, above, which Mermaid ported from Pele (MIT) |
-| `LICENSE.SvgLinks.txt` | the URL checks in `src/Diagramma/Imaging/SvgLinks.cs`, with the Braintree sanitize-url credit Mermaid gives |
+| `LICENSE.SvgLinks.txt` | the URL checks in `src/Diagramma/Imaging/Svg/SvgLinks.cs`, with the Braintree sanitize-url credit Mermaid gives |
 | `LICENSE.ThirdParty.txt` | the parts, above, that Mermaid ported from d3, non-layered-tidy-tree-layout, mermaid-ascii, ZenUML Core, venn.js and fmin (BSD 3-Clause, ISC, MIT) |
 | `LICENSE.Unicode.txt` | the grapheme rules and Unicode 17.0.0 tables in `src/Diagramma/Text/Unicode/`: Statusline (MIT), Windows Terminal (MIT) and the Unicode Character Database (Unicode License v3), above |
 
@@ -521,7 +521,7 @@ Front matter, directives and accessibility statements are now part of `MermaidDo
 - **Deferred:** `%%` comments as `Comment` rows (the audit makes them optional behind a parse option, and none exists yet).
 
 ## Shared style statements (2026-11-27, audit batch 2)
-`classDef`, `class`/`cssClass`, `style`, `:::name`, `linkStyle` and `click` share one parser, `Parsing/StyleStatements.cs`, and one set of kinds, which continue the shared `0x0010` block: `StyleClassDefinition`, `StyleClassAssignment`, `StyleStatement`, `StyleClassReference`, `StyleDeclaration`, `LinkStyle`, `LinkStyleTarget` and `Click`.
+`classDef`, `class`/`cssClass`, `style`, `:::name`, `linkStyle` and `click` share one parser, `Parsing/Styles/StyleStatements.cs`, and one set of kinds, which continue the shared `0x0010` block: `StyleClassDefinition`, `StyleClassAssignment`, `StyleStatement`, `StyleClassReference`, `StyleDeclaration`, `LinkStyle`, `LinkStyleTarget` and `Click`.
 - **Handles (public, `Diagramma.Mermaid.Syntax`):**
   - `MermaidClassDef`: `Names` (a `MermaidNameList`, a struct enumerator of trimmed comma-separated spans), `IsDefault`, `ValueSpan` and `Declarations`.
   - `MermaidClassAssignment`: `Targets`, `Classes` and `IsCssClass`. A quoted `cssClass` target list excludes the quotes.

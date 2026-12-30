@@ -1,6 +1,6 @@
 using Diagramma.Charts;
 using Diagramma.Layout.Pixels;
-using Node = Diagramma.Layout.GraphLayout.Node;
+using Node = Diagramma.Layout.Cells.GraphLayout.Node;
 
 namespace Diagramma.Mermaid.Diagrams.Treemap;
 

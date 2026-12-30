@@ -19,7 +19,7 @@ public sealed class ArchitectureCaptionPlacementTests {
                     continue;
                 var bounds = scene.PartBounds(part);
                 for (int i = 1; i < area.Points!.Length; i++)
-                    Assert.False(Diagramma.Layout.Pixels.PixelRoutes.Crosses(area.Points[i - 1], area.Points[i], bounds.Min, bounds.Max));
+                    Assert.False(Diagramma.Layout.Pixels.Routing.PixelRoutes.Crosses(area.Points[i - 1], area.Points[i], bounds.Min, bounds.Max));
             }
         }
     }
@@ -39,7 +39,7 @@ public sealed class ArchitectureCaptionPlacementTests {
             if (!area.Line)
                 continue;
             for (int i = 1; i < area.Points!.Length; i++)
-                Assert.False(Diagramma.Layout.Pixels.PixelRoutes.Crosses(area.Points[i - 1], area.Points[i], min, max));
+                Assert.False(Diagramma.Layout.Pixels.Routing.PixelRoutes.Crosses(area.Points[i - 1], area.Points[i], min, max));
         }
         Assert.Empty(document.Diagnostics.ToArray());
     }

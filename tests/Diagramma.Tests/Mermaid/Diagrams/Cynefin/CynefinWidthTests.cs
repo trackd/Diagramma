@@ -134,7 +134,7 @@ public sealed class CynefinWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var font = new LabelFont { Kind = monospace ? LabelFontKind.Monospace : LabelFontKind.Sans, Size = monospace ? 20 : 16 };
-        var options = Diagramma.Mermaid.Parsing.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = font, Width = 300 });
+        var options = Diagramma.Mermaid.Parsing.Configuration.ThemeReader.Apply(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default, Font = font, Width = 300 });
         Assert.True(CynefinLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.Empty(document.Diagnostics.ToArray());
         Assert.InRange(size.X, 250, monospace ? 450 : 300.1f);

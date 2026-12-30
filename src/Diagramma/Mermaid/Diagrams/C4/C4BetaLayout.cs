@@ -1,7 +1,7 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Layout.GraphLayout;
+using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.C4;
 
@@ -312,7 +312,7 @@ internal static class C4BetaLayout {
         TextDrops.Accessibility(document);
         bool arranged = (groups
             ? ArrangeCompound(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
-            : Diagramma.Layout.GraphLayout.Arrange(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene))
+            : Diagramma.Layout.Cells.GraphLayout.Arrange(nodes, edges, direction.AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene))
             && SceneComposer.Caption(scene!, title, width, out scene);
         return arranged || document.FailOnce(keyword, DiagnosticCode.LayoutFailed);
     }

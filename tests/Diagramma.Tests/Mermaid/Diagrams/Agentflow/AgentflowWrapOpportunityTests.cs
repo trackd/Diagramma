@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Diagramma.Tests.Mermaid;
+namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 public sealed class AgentflowWrapOpportunityTests {
     private static readonly JsonDocument Corpus = JsonDocument.Parse(File.ReadAllText(
@@ -11,8 +11,8 @@ public sealed class AgentflowWrapOpportunityTests {
     public void SoftBreak_DoesNotWrapAnOtherwiseFittingWord() {
         var font = new LabelFont();
         float width = font.Measure("AA ai", bold: true) + 0.01f;
-        var text = new Diagramma.Layout.Pixels.PixelText(
-            new[] { new Diagramma.Layout.Pixels.PixelTextLine([new("AA a\u00adi", LabelDecoration.Bold)]) }, font, width, false);
+        var text = new Diagramma.Layout.Pixels.Drawing.PixelText(
+            new[] { new Diagramma.Layout.Pixels.Drawing.PixelTextLine([new("AA a\u00adi", LabelDecoration.Bold)]) }, font, width, false);
         Assert.Equal("AA ai", Assert.Single(text.Lines.ToArray()).Text);
         Assert.True(text.Size.X <= width);
     }

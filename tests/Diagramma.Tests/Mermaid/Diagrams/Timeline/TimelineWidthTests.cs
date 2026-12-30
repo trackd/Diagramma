@@ -41,7 +41,7 @@ public sealed class TimelineWidthTests {
         using var context = new MermaidParserContext();
         var document = context.Parse(source);
         var font = new LabelFont { Kind = monospace ? LabelFontKind.Monospace : LabelFontKind.Sans, Size = monospace ? 20 : 16 };
-        var options = Diagramma.Mermaid.Parsing.ThemeReader.Apply(document,
+        var options = Diagramma.Mermaid.Parsing.Configuration.ThemeReader.Apply(document,
             new PixelLayoutOptions { DefaultTheme = modern ? DiagramTheme.Default : DiagramTheme.Classic, Font = font, Width = 300 });
         Assert.True(TimelineLayout.Arrange(document, options, null, out var builder, out var size));
         Assert.InRange(size.X, 200, 300.1f);

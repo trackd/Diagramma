@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>
 /// The memory a diagram is built in. Each thread keeps one for the next builder, so that building, writing and forgetting a diagram

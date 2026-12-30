@@ -2,9 +2,9 @@ using Diagramma.Mermaid.Diagrams.Flowchart;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Layout.GraphLayout;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Layout.Cells.GraphLayout;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Block;
 

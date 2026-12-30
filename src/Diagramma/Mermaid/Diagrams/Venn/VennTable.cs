@@ -1,5 +1,5 @@
 using System.Linq;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Venn;
 

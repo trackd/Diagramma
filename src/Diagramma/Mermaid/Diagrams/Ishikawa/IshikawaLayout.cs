@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Ishikawa;
 

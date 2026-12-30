@@ -4,7 +4,7 @@ using Diagramma.Mermaid;
 using Diagramma.Mermaid.Diagrams.Class;
 using Diagramma.Mermaid.Diagrams.Entity;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>
 /// How objects look, all of them together: a class for each kind of object, with its properties and their types. An object of a class says that

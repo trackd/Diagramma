@@ -1,3 +1,4 @@
+using Diagramma.Tests.Mermaid.Limits;
 using System.Globalization;
 using System.Diagnostics;
 using System.Text;
@@ -106,7 +107,7 @@ public sealed class CorpusMutationFuzzTests {
         if (Directory.Exists(repros))
             foreach (string file in Directory.GetFiles(repros, "*.mmd"))
                 seeds.Add(File.ReadAllText(file));
-        foreach (object[] advisory in Imaging.AdvisoryTests.Injections)
+        foreach (object[] advisory in Imaging.Security.AdvisoryTests.Injections)
             seeds.Add((string)advisory[1]);
         return [.. seeds];
     }

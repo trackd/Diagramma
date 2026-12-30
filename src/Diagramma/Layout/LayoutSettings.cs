@@ -113,10 +113,10 @@ internal readonly record struct LayoutSettings {
     internal bool JsonThemeResolved { get; init; }
     /// <summary>Set while a diagram with embedded diagrams is arranged.</summary>
     internal Mermaid.Parsing.EmbeddingContext? Embedding { get; init; }
-    /// <summary>The engine the source's <c>layout</c> asks for (<see cref="Mermaid.Parsing.LayoutEngines"/>); the type's own by default.</summary>
+    /// <summary>The engine the source's <c>layout</c> asks for (<see cref="Mermaid.Parsing.Configuration.LayoutEngines"/>); the type's own by default.</summary>
     internal Pixels.GraphEngine Engine { get; init; }
     /// <summary>What the source's <c>swimlane</c> section changes, where <see cref="Engine"/> is the lanes engine.</summary>
-    internal Pixels.LaneTuning LaneTuning { get; init; }
+    internal Pixels.Swimlanes.LaneTuning LaneTuning { get; init; }
     /// <summary>Where a class namespace's, ER group's or state composite's title sits (<c>groupTitlePosition</c>); unset keeps the type's place.</summary>
     internal Mermaid.Diagrams.Flowchart.GroupTitlePlace GroupTitlePlace { get; init; }
     /// <summary>Extra room between a graph's title and its drawing: a type's <c>titleTopMargin</c> less Mermaid 13's default 25.</summary>
@@ -127,13 +127,13 @@ internal readonly record struct LayoutSettings {
     /// </summary>
     internal float? RootTitlePad { get; init; }
     /// <summary>The drawing's front matter title, whose runs a layout's title takes (<see cref="CaptionRuns"/>).</summary>
-    internal Mermaid.Parsing.MermaidLabelText Caption { get; init; }
+    internal Mermaid.Parsing.Labels.MermaidLabelText Caption { get; init; }
     /// <summary>The styled runs of <paramref name="title"/> where it is the front matter title a layout was given, else null.</summary>
-    internal List<Pixels.PixelTextLine>? CaptionRuns(string? title) => title is not null && ReferenceEquals(title, Caption.Text) ? Caption.Runs : null;
+    internal List<Pixels.Drawing.PixelTextLine>? CaptionRuns(string? title) => title is not null && ReferenceEquals(title, Caption.Text) ? Caption.Runs : null;
     /// <summary>The source's <c>tidyTree.orientation</c>, for <see cref="Pixels.GraphEngine.TidyTree"/>.</summary>
-    internal Pixels.TidyTreeOrientation TidyTreeOrientation { get; init; }
+    internal Pixels.Tree.TidyTreeOrientation TidyTreeOrientation { get; init; }
     /// <summary>The source's <c>grid</c> section and where its diagnostics go, for <see cref="Pixels.GraphEngine.Grid"/>.</summary>
-    internal Pixels.GridRun? Grid { get; init; }
+    internal Pixels.Grid.GridRun? Grid { get; init; }
     public int CellColumns { get; init; } = 80;
     public DateTime? Now { get; init; }
     public CultureInfo? Culture { get; init; }

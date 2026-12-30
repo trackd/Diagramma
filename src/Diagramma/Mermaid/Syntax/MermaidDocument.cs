@@ -31,9 +31,9 @@ public sealed partial class MermaidDocument : IDisposable {
     /// <summary>The row of the recorded directive a lexer last read again, or 0.</summary>
     internal int DirectiveRow;
     /// <summary>The directive closes in <see cref="SourceText"/>.</summary>
-    internal Parsing.DirectiveCloses ViewCloses;
+    internal Parsing.Tokens.DirectiveCloses ViewCloses;
     /// <summary>The directive closes in <see cref="AuthoredText"/>.</summary>
-    internal Parsing.DirectiveCloses AuthoredCloses;
+    internal Parsing.Tokens.DirectiveCloses AuthoredCloses;
     /// <summary>In a comparison, what is said behind the members of classes and entities, by where each starts; null in any other drawing.</summary>
     internal Dictionary<int, Comparison.MemberNote>? MemberNotes;
     private int _version;
@@ -57,7 +57,7 @@ public sealed partial class MermaidDocument : IDisposable {
         }
     }
 
-    /// <summary>Where the written header word ends when directives were cut from it (see <see cref="Parsing.HeaderSplice"/>), else 0.</summary>
+    /// <summary>Where the written header word ends when directives were cut from it (see <see cref="Parsing.Tokens.HeaderSplice"/>), else 0.</summary>
     internal int HeaderWordEnd { get; private set; }
 
     /// <summary>The source view as an array of this document's own, for a parser that cuts more from it; <see cref="Source"/> stays as authored.</summary>
@@ -189,14 +189,14 @@ public sealed partial class MermaidDocument : IDisposable {
     internal IDiagramParser? Parser { get; set; }
 
     /// <summary>
-    /// The source's configuration as <see cref="Parsing.ThemeReader.Read"/> finds it, kept once the diagram's parser has run (the
+    /// The source's configuration as <see cref="Parsing.Configuration.ThemeReader.Read"/> finds it, kept once the diagram's parser has run (the
     /// front matter and directives are final then) so each reader of one parse shares one read. Every parse clears it.
     /// </summary>
-    internal Parsing.ThemeReader.Found? Configuration {
+    internal Parsing.Configuration.ThemeReader.Found? Configuration {
         get => Volatile.Read(ref _configuration);
         set => Volatile.Write(ref _configuration, value);
     }
-    private Parsing.ThemeReader.Found? _configuration;
+    private Parsing.Configuration.ThemeReader.Found? _configuration;
 
     /// <summary>Whether the diagram's parser has run on this parse, so <see cref="Configuration"/> may be kept.</summary>
     internal bool Parsed { get; set; }
@@ -566,7 +566,7 @@ public sealed partial class MermaidDocument : IDisposable {
         // Parsers read Mermaid's source view, in which a style line's last `;` may be dropped and directives inside the header
         // word are cut; Source stays as authored.
         _hasSourceView = false;
-        char[]? view = Parsing.HeaderSplice.View(source, Parsing.StyleSemicolons.View(source), out int headerWordEnd);
+        char[]? view = Parsing.Tokens.HeaderSplice.View(source, Parsing.Styles.StyleSemicolons.View(source), out int headerWordEnd);
         HeaderWordEnd = headerWordEnd;
         ViewCloses = AuthoredCloses = default;
         _separators = default;
@@ -598,7 +598,7 @@ public sealed partial class MermaidDocument : IDisposable {
         if (!_hasSourceView)
             _sourceText ??= _source.ToString();
         // The styles of some types lose a last `;`, which was not looked for under the header as it was.
-        _source = Parsing.StyleSemicolons.View(view) ?? view;
+        _source = Parsing.Styles.StyleSemicolons.View(view) ?? view;
         _hasSourceView = true;
     }
 

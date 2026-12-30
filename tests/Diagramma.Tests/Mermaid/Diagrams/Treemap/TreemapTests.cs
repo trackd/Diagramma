@@ -1,4 +1,5 @@
 using Diagramma.Layout;
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.Treemap;
 
@@ -126,7 +127,7 @@ public sealed class TreemapTests {
         PixelCommand[] strokes = Commands(forest, PixelCommandKind.StrokeRectangle);
         Assert.Equal(102, strokes[0].Ink.Alpha);
         Assert.Equal([1.6f, 2.4f], strokes.Select(command => MathF.Round(command.Width, 3)));
-        Assert.True(Diagramma.Layout.Pixels.PixelChart.Luminance(strokes[0].Ink.Rgb) < Diagramma.Layout.Pixels.PixelChart.Luminance(strokes[1].Ink.Rgb));
+        Assert.True(Diagramma.Layout.Pixels.Drawing.PixelChart.Luminance(strokes[0].Ink.Rgb) < Diagramma.Layout.Pixels.Drawing.PixelChart.Luminance(strokes[1].Ink.Rgb));
     }
 
     [Theory]

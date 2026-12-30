@@ -9,7 +9,7 @@
     <PackageTags>mermaid;diagram;diagrams;flowchart;sequence-diagram;gantt;chart;svg;png;markdown;terminal;sixel;aot</PackageTags>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Rendering\OutlineFont.bin" LogicalName="Diagramma.OutlineFont.bin" />
+    <EmbeddedResource Include="Rendering\Painting\OutlineFont.bin" LogicalName="Diagramma.OutlineFont.bin" />
     <!-- The project license and the third-party notices travel with the package (see SOURCES.md). -->
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
     <None Include="..\icon.png" Pack="true" PackagePath="\" />

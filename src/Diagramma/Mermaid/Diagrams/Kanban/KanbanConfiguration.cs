@@ -1,7 +1,7 @@
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.ConfigurationNumbers;
-using static Diagramma.Mermaid.Parsing.ThemeReader;
+using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
+using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
 
 namespace Diagramma.Mermaid.Diagrams.Kanban;
 
@@ -18,10 +18,10 @@ internal static class KanbanConfiguration {
             return false;
         bool dark = theme.IsDark == true;
         int background = theme.Background;
-        for (int i = 0; i < Charts.TreemapPaint.Slots; i++) {
-            int outline = Charts.TreemapPaint.Outlines[i];
+        for (int i = 0; i < Charts.Drawing.TreemapPaint.Slots; i++) {
+            int outline = Charts.Drawing.TreemapPaint.Outlines[i];
             // `slotTint`: the light theme's own pale fill; the dark theme has none, so the outline at 16 % over the page.
-            fills[i] = dark ? ThemeVariables.Mix(outline, background, 0.16) : Charts.TreemapPaint.Tints[i];
+            fills[i] = dark ? ThemeVariables.Mix(outline, background, 0.16) : Charts.Drawing.TreemapPaint.Tints[i];
             strokes[i] = outline;
         }
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
@@ -30,14 +30,14 @@ internal static class KanbanConfiguration {
         if (found.Theme is not (null or "default" or "dark"))
             return false;
         Buffer16<int> scaleBuffer = default;
-        Span<int> scale = scaleBuffer[..Charts.TreemapPaint.Slots];
+        Span<int> scale = scaleBuffer[..Charts.Drawing.TreemapPaint.Slots];
         scale.Fill(-1);
         foreach ((string key, string value) in options.ResolvedThemeVariables ?? found.Variables) {
             int? color = null;
             if (VariableSlot(key, "cScale", out int slot) && VariableColor(value, background, ref color))
                 scale[slot] = color!.Value;
         }
-        for (int i = 0; i < Charts.TreemapPaint.Slots; i++) {
+        for (int i = 0; i < Charts.Drawing.TreemapPaint.Slots; i++) {
             if (scale[i] >= 0)
                 fills[i] = strokes[i] = scale[i];
         }
@@ -62,7 +62,7 @@ internal static class KanbanConfiguration {
         if (options.ReadsSourceTheme && HasConfiguration(document)) {
             Found found = Read(document);
             Buffer16<int> columnBuffer = default, strokeBuffer = default;
-            Span<int> column = columnBuffer[..Charts.TreemapPaint.Slots], stroke = strokeBuffer[..Charts.TreemapPaint.Slots];
+            Span<int> column = columnBuffer[..Charts.Drawing.TreemapPaint.Slots], stroke = strokeBuffer[..Charts.Drawing.TreemapPaint.Slots];
             column.Fill(-1);
             stroke.Fill(-1);
             labels.Fill(-1);
@@ -88,7 +88,7 @@ internal static class KanbanConfiguration {
                 else if (key == "kanbanLowPriorityColor" && VariableColor(value, theme.Background, ref color))
                     low = color;
             }
-            for (int i = 0; i < Charts.TreemapPaint.Slots; i++) {
+            for (int i = 0; i < Charts.Drawing.TreemapPaint.Slots; i++) {
                 if (column[i] >= 0)
                     fills[i] = strokes[i] = column[i];
                 if (stroke[i] >= 0)
@@ -97,7 +97,7 @@ internal static class KanbanConfiguration {
         }
         else
             labels.Fill(-1);
-        for (int i = 0; i < Charts.TreemapPaint.Slots; i++) {
+        for (int i = 0; i < Charts.Drawing.TreemapPaint.Slots; i++) {
             if (labels[i] < 0)
                 labels[i] = ReadableOn(fills[i], theme.Text);
         }

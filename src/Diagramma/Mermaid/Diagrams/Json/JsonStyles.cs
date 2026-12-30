@@ -1,4 +1,4 @@
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 
 namespace Diagramma.Mermaid.Diagrams.Json;
 

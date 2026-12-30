@@ -172,10 +172,42 @@ public sealed partial class SourceConventionTests {
     /// diagnostics, once a document; a list that is itself enumerable; a schedule's ticks, an iterator.
     /// </summary>
     private static readonly HashSet<string> s_drawingExceptions = new(StringComparer.Ordinal) {
-        "Layout/DiagramTheme.cs", "Layout/ThemeVariables.cs", "Layout/ThemeList.cs", "Rendering/RecordBuffer.cs", "Charts/ScheduleContent.cs",
+        "Layout/Themes/DiagramTheme.cs", "Layout/Themes/ThemeVariables.cs", "Layout/Themes/ThemeList.cs", "Rendering/Painting/RecordBuffer.cs", "Charts/Content/ScheduleContent.cs",
         "Mermaid/Diagrams/State/StateSyntaxParser.cs", "Mermaid/Diagrams/Flowchart/AgentflowConfiguration.cs",
         "Mermaid/Diagrams/Flowchart/AgentflowLabelDiagnostics.cs",
     };
+
+    /// <summary>A file's namespace is its folder. Public types stay in the namespace above their folder, so that a program needs few usings.</summary>
+    [Theory]
+    [InlineData("src", "Diagramma", true)]
+    [InlineData("src", "Diagramma.Editor", true)]
+    [InlineData("src", "Diagramma.PowerShell", true)]
+    [InlineData("tests", "Diagramma.Tests", false)]
+    [InlineData("tests", "Diagramma.Editor.Tests", false)]
+    public void Namespace_IsTheFolder(string parent, string project, bool library) {
+        string root = Path.Combine(Root(), parent, project);
+        var wrong = new List<string>();
+        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)) {
+            string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
+            if (relative.StartsWith("bin/", StringComparison.Ordinal) || relative.StartsWith("obj/", StringComparison.Ordinal))
+                continue;
+            string source = File.ReadAllText(file);
+            // An example that a program would hold as it is has namespaces of its own.
+            if (NamespaceOf().Match(source) is not { Success: true } found || relative.StartsWith("Guide/", StringComparison.Ordinal))
+                continue;
+            string folder = relative.Contains('/') ? "." + relative[..relative.LastIndexOf('/')].Replace('/', '.') : "", name = found.Groups[1].Value;
+            bool above = library && PublicType().IsMatch(source) && (project + folder + ".").StartsWith(name + ".", StringComparison.Ordinal);
+            if (name != project + folder && !above)
+                wrong.Add($"{relative}: {name}");
+        }
+        Assert.True(wrong.Count == 0, string.Join('\n', wrong));
+    }
+
+    [GeneratedRegex(@"^namespace ([\w.]+)", RegexOptions.Multiline)]
+    private static partial Regex NamespaceOf();
+
+    [GeneratedRegex(@"^public (?:\w+ )*?(?:class|struct|interface|enum|record|delegate) ", RegexOptions.Multiline)]
+    private static partial Regex PublicType();
 
     /// <summary>
     /// Layout and drawing use no LINQ and take no IEnumerable: Enumerable.Sum or Max with a selector, or a foreach over a list typed

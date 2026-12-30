@@ -1,4 +1,4 @@
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.TreeView;
 
@@ -97,7 +97,7 @@ internal static class TreeViewCells {
         column += DescriptionGap;
         List<CellText.Item> items = CellText.Begin();
         // `ascii.padding: roomy` puts a line between two rows, with the branches that go on.
-        int step = Layout.GraphLayout.t_roomy ? 2 : 1;
+        int step = Layout.Cells.GraphLayout.t_roomy ? 2 : 1;
         for (int index = 0; index < rows.Count; index++) {
             Row row = rows[index];
             int y = index * step;

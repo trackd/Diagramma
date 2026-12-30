@@ -1,8 +1,8 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
-using Node = Diagramma.Layout.GraphLayout.Node;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
+using Node = Diagramma.Layout.Cells.GraphLayout.Node;
 
 namespace Diagramma.Mermaid.Diagrams.Treemap;
 
@@ -142,7 +142,7 @@ internal static partial class TreemapLayout {
         }
 
         if (entries.Count == 0 && chart is null)
-            return Rendering.SceneComposer.TitleAlone(document, title, keyword, width, out scene);
+            return Rendering.Scenes.SceneComposer.TitleAlone(document, title, keyword, width, out scene);
         for (int i = entries.Count - 1; i >= 0; i--) {
             Entry entry = entries[i];
             if (entry.Value is { } value) {

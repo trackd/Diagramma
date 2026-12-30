@@ -1,8 +1,8 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Layout.GraphLayout;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Layout.Cells.GraphLayout;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Requirement;
 
@@ -106,9 +106,9 @@ internal static class RequirementLayout {
 
     /// <summary>The requirement theme variables the author set (diagram-requirement render/render.ts paints); an unreadable one is reported and dropped.</summary>
     private static Paints Read(MermaidDocument document, in LayoutSettings options, DiagramTheme theme) {
-        if (!options.ReadsSourceTheme || !Parsing.ThemeReader.HasConfiguration(document))
+        if (!options.ReadsSourceTheme || !Parsing.Configuration.ThemeReader.HasConfiguration(document))
             return default;
-        Parsing.ThemeReader.Found found = Parsing.ThemeReader.Read(document);
+        Parsing.Configuration.ThemeReader.Found found = Parsing.Configuration.ThemeReader.Read(document);
         IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
         if (variables.Count == 0)
             return default;
@@ -148,8 +148,8 @@ internal static class RequirementLayout {
     /// author's, else the family's 2). Null where the source's theme is not read and the family has no token.
     /// </summary>
     private static float? BorderSize(MermaidDocument document, in LayoutSettings options, DiagramTheme theme) {
-        if (options.ReadsSourceTheme && Parsing.ThemeReader.HasConfiguration(document)) {
-            Parsing.ThemeReader.Found found = Parsing.ThemeReader.Read(document);
+        if (options.ReadsSourceTheme && Parsing.Configuration.ThemeReader.HasConfiguration(document)) {
+            Parsing.Configuration.ThemeReader.Found found = Parsing.Configuration.ThemeReader.Read(document);
             IReadOnlyDictionary<string, string> variables = options.ResolvedThemeVariables ?? found.Variables;
             if (Length("requirementBorderSize") is float own)
                 return own;
@@ -319,7 +319,7 @@ internal static class RequirementLayout {
                     // Without markdownAlwaysOn a name is a plain label: tags draw and entities decode, and a quoted markdown string
                     // ("`…`") is still markdown (core text/label-source.ts `labelSource`, D797, D927).
                     MermaidLabelText named = markdown ? Markdown(document, data.Name)
-                        : id.AsSpan().ContainsAny("#&\\<`") ? Parsing.MermaidLabelText.ReadText(document, data.Name, data.IsQuoted ? $"\"{id}\"" : id, markdown: false, unquote: true) : new(id, null);
+                        : id.AsSpan().ContainsAny("#&\\<`") ? Parsing.Labels.MermaidLabelText.ReadText(document, data.Name, data.IsQuoted ? $"\"{id}\"" : id, markdown: false, unquote: true) : new(id, null);
                     string name = named.Text;
                     var node = new Node(id) { Label = stereotype + "\n" + name, Shape = ShapeKind.Class, HeaderLines = 2 + name.AsSpan().Count('\n'), SourceSpan = current.Span };
                     if (AstNames.On && data.Kind == RequirementKind.Element)

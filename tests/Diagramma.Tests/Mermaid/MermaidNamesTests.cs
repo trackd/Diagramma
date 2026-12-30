@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid.Tests;
+namespace Diagramma.Tests.Mermaid;
 
 /// <summary>The words that <see cref="MermaidNames"/> gives stand by hand beside the parsers. Here each parser is asked.</summary>
 public sealed class MermaidNamesTests {

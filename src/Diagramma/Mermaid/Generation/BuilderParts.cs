@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>The builders of a diagram's containers.</summary>
 internal static class BuilderParts {

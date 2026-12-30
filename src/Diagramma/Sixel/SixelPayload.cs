@@ -5,7 +5,7 @@ namespace Diagramma.Sixel;
 /// (it is an <see cref="IBufferWriter{T}"/>); <see cref="Clear"/> keeps the capacity.
 /// </summary>
 internal sealed class SixelPayload : IBufferWriter<char> {
-    private Imaging.GrowableBuffer<char> _characters = new(0);
+    private Imaging.Buffers.GrowableBuffer<char> _characters = new(0);
     public int Length => _characters.Length;
     /// <summary>The span as written.</summary>
     public ReadOnlySpan<char> Span => _characters.Span;

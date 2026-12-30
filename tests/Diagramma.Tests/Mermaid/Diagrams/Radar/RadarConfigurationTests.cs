@@ -63,7 +63,7 @@ public sealed class RadarConfigurationTests {
         return rows.ToArray();
     }
     private static Vector2[] Curve(PixelSceneBuilder builder) {
-        var path = builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - Diagramma.Charts.RadarPaint.Stroke(2)) < 0.01f));
+        var path = builder.Commands.Last(command => command.Kind == PixelCommandKind.StrokePolygon && (command.Width == 2 || MathF.Abs(command.Width - Diagramma.Charts.Drawing.RadarPaint.Stroke(2)) < 0.01f));
         return builder.Points.Skip(path.First).Take(path.Count).ToArray();
     }
     [Theory]

@@ -454,7 +454,7 @@ internal ref struct AgentflowYaml {
                 continue;
             }
             // It is written no longer than it was read.
-            if (!Parsing.YamlQuoted.TryEscape(_buffer.AsSpan(read + 1, _length - read - 1), out char first, out char second, out int length))
+            if (!Parsing.Tokens.YamlQuoted.TryEscape(_buffer.AsSpan(read + 1, _length - read - 1), out char first, out char second, out int length))
                 return Fail(at);
             _buffer[write++] = first;
             if (second != '\0')

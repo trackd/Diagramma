@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using Diagramma.Imaging;
 using Diagramma.Mermaid.Parsing;
 
-namespace Diagramma.Tests.Mermaid;
+namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 [Collection(SerialImaging.Name)]
 public sealed class AgentflowRichLabelTests {

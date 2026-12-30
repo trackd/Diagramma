@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Diagramma.Mermaid.Diagrams.Class;
 
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>Writes the members of a C# type into a class, and what kind of type it is.</summary>
 internal static class ClassMembers {

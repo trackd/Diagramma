@@ -248,7 +248,7 @@ public sealed class ClassFieldBudgetTests {
         string method = "+run(" + parameters + ") Result";
         using var context = new MermaidParserContext();
         var document = context.Parse(Source("member", "field\n" + method));
-        var graph = Assert.IsType<Diagramma.Layout.Pixels.PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
+        var graph = Assert.IsType<Diagramma.Layout.Pixels.Drawing.PixelGraph>(ClassLayout.Arrange(document, new PixelLayoutOptions { DefaultTheme = DiagramTheme.Default }));
         var box = Assert.Single(graph.Boxes);
         Assert.Equal(2, box.Sections.Count);
         Assert.Equal("field", Assert.Single(Assert.Single(box.Sections[0])));
@@ -262,11 +262,11 @@ public sealed class ClassFieldBudgetTests {
         const string text = "A\U0001F600,B\U0001F600,C\U0001F600";
         var font = new PixelLayoutOptions().Font;
         float width = font.Measure("A\U0001F600,B", false) + 0.1f;
-        var wrapped = new Diagramma.Layout.Pixels.PixelText(text.AsMemory(), font, width, false, breakLongWords: true, breakAtCommas: true);
+        var wrapped = new Diagramma.Layout.Pixels.Drawing.PixelText(text.AsMemory(), font, width, false, breakLongWords: true, breakAtCommas: true);
         Assert.Equal(new[] { "A\U0001F600,", "B\U0001F600,", "C\U0001F600" }, wrapped.Lines.ToArray().Select(line => line.Text));
         Assert.Equal(text, string.Concat(wrapped.Lines.ToArray().Select(line => line.Text)));
         Assert.All(wrapped.Lines.ToArray(), line => Assert.InRange(line.Width, 0, width));
-        var ordinary = new Diagramma.Layout.Pixels.PixelText(text.AsMemory(), font, width, false, breakLongWords: true);
+        var ordinary = new Diagramma.Layout.Pixels.Drawing.PixelText(text.AsMemory(), font, width, false, breakLongWords: true);
         Assert.NotEqual(wrapped.Lines[0].Text, ordinary.Lines[0].Text);
     }
 

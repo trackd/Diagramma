@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Globalization;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>
 /// How objects belong together when nobody said it: by the services or modules that they need, or by the number of the one above. Nothing else is guessed.

@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Diagramma.Imaging;
 
-namespace Diagramma.Tests.Mermaid;
+namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 /// <summary>
 /// What Mermaid 13.0.0 draws of each source: accepted or refused, its warnings, the view, every box with its paints and every

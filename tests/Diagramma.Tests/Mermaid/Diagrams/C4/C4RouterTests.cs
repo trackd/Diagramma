@@ -7,7 +7,7 @@ namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 
 /// <summary>C4 relation routes keep off the elements and titles they do not join, within the router's work budget.</summary>
 /// <remarks>Runs alone with the other wall-clock tests: the big grid's time limit failed under the parallel suite.</remarks>
-[Collection(Diagramma.Tests.Mermaid.HostileInput.Name)]
+[Collection(Diagramma.Tests.Mermaid.Limits.HostileInput.Name)]
 public sealed class C4RouterTests {
     [Theory]
     [InlineData("Rel(b, s6, \"uses\")")]

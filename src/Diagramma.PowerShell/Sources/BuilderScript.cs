@@ -1,7 +1,7 @@
 using System.Collections;
 using Diagramma.Mermaid;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>Runs -Begin, -Process and -End: they share their variables, have the builder as <c>$diagram</c>, and leave nothing behind.</summary>
 internal static class BuilderScript {

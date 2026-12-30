@@ -1,7 +1,7 @@
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>Builds a diagram of objects as rows: what each parameter means depends on the type of diagram.</summary>
 internal sealed class Rows {

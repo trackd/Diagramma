@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using Diagramma.Imaging;
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
 
 namespace Diagramma.Mermaid.Diagrams.Flowchart;
 
@@ -425,7 +425,7 @@ internal sealed partial class FlowchartPixelLayout : IBoxPainter, ITitledDrawing
         EdgeCurve? diagramCurve = _linkStyles.Length > 0 ? _linkStyles[0].Curve : curveSetting.Present ? curveSetting.Curve : null;
         // The d3 curve names (basis, bumpX, …, natural) are all Mermaid 13's one `curved` drawing (shared/src/svg/route.ts
         // D3_CURVES): each crossing of a gap is one S along the flow, or runs along a level of its own.
-        _routing = diagramCurve is null or EdgeCurve.RoundedOrthogonal ? EdgeRouting.Stepped : Parsing.ThemeReader.Routing(diagramCurve.Value);
+        _routing = diagramCurve is null or EdgeCurve.RoundedOrthogonal ? EdgeRouting.Stepped : Parsing.Configuration.ThemeReader.Routing(diagramCurve.Value);
         foreach (int row in links)
             ApplyLinks(row, defaults: false);
         _animation = new byte[_lines.Count];

@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using Diagramma.Mermaid;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>Processes, each with a line from the one that started it, if that one was given too. Deserialized ones say it by ParentProcessId.</summary>
 internal static class ProcessTree {

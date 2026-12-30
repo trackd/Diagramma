@@ -1,15 +1,15 @@
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.ConfigurationNumbers;
-using static Diagramma.Mermaid.Parsing.ThemeReader;
-using Setting = Diagramma.Mermaid.Parsing.ConfigurationNumbers.Setting;
+using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
+using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
+using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
 namespace Diagramma.Mermaid.Diagrams.Treemap;
 
 /// <summary>Treemap geometry and paint.</summary>
 internal static class TreemapConfiguration {
     internal readonly record struct TreemapMetrics(float? Padding, float? Margin, float? NodeWidth, float? NodeHeight, bool? ShowValues,
-        Charts.TreemapValueFormat? ValueFormat = null);
+        Charts.Drawing.TreemapValueFormat? ValueFormat = null);
     internal static TreemapMetrics TreemapGeometry(MermaidDocument document) {
         if (!HasConfiguration(document))
             return default;
@@ -28,11 +28,11 @@ internal static class TreemapConfiguration {
     /// the indigo family's tints, every other family v12's translucent rects; without a theme, the default theme's. An unreadable
     /// value warns once and leaves its entry to the theme.
     /// </summary>
-    internal static Charts.TreemapPaint TreemapPaint(MermaidDocument document, in LayoutSettings options) {
+    internal static Charts.Drawing.TreemapPaint TreemapPaint(MermaidDocument document, in LayoutSettings options) {
         DiagramTheme theme = options.Theme ?? DiagramTheme.Mermaid12;
-        var authored = new Charts.TreemapAuthored();
+        var authored = new Charts.Drawing.TreemapAuthored();
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
-            return Charts.TreemapPaint.Resolve(theme, theme.Tokens.Family == ThemeFamily.Indigo, authored);
+            return Charts.Drawing.TreemapPaint.Resolve(theme, theme.Tokens.Family == ThemeFamily.Indigo, authored);
         Found found = Read(document);
         foreach ((string key, string value) in options.ResolvedThemeVariables ?? found.Variables)
             if (!TreemapVariable(key, value, theme.Background, ref authored))
@@ -43,10 +43,10 @@ internal static class TreemapConfiguration {
         // The text colour of the light default theme is its primaryTextColor; the dark one writes it.
         if (indigo && theme.IsDark != true && (options.ResolvedThemeVariables ?? found.Variables).ContainsKey("primaryTextColor"))
             authored.Text ??= theme.Text;
-        return Charts.TreemapPaint.Resolve(indigo ? theme.ModernDefaults : theme, indigo, authored);
+        return Charts.Drawing.TreemapPaint.Resolve(indigo ? theme.ModernDefaults : theme, indigo, authored);
     }
     /// <summary>Reads one theme variable the treemap draws with; <see langword="false"/> when it is one but its value is unreadable.</summary>
-    private static bool TreemapVariable(ReadOnlySpan<char> key, ReadOnlySpan<char> value, int background, ref Charts.TreemapAuthored authored) {
+    private static bool TreemapVariable(ReadOnlySpan<char> key, ReadOnlySpan<char> value, int background, ref Charts.Drawing.TreemapAuthored authored) {
         if (key.StartsWith("treemap.")) {
             // themeVariables.treemap.* sets the same entries; the flat name wins.
             return key["treemap.".Length..] switch {

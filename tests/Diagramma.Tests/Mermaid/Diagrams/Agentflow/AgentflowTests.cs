@@ -3,7 +3,7 @@ using System.Xml.Linq;
 using Diagramma.Imaging;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
-namespace Diagramma.Tests.Mermaid;
+namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 [Collection(SerialImaging.Name)]
 public sealed class AgentflowTests {

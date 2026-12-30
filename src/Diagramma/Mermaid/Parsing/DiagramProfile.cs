@@ -1,4 +1,4 @@
-using Setting = Diagramma.Mermaid.Parsing.ConfigurationNumbers.Setting;
+using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
 namespace Diagramma.Mermaid.Parsing;
 

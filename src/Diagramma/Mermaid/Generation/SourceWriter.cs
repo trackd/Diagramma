@@ -4,7 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Diagramma.Text;
 
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>Where a text stands, for the few rules that differ between the diagram types.</summary>
 internal enum TextPlace : byte {

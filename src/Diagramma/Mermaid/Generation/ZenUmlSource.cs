@@ -1,6 +1,6 @@
 using System.Collections.Frozen;
 
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>
 /// Writes text for a ZenUML diagram, which reads no entity codes. Names and labels stand in quotes, where a backslash takes the meaning

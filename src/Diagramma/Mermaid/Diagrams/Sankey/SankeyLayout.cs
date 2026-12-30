@@ -1,12 +1,12 @@
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 
 namespace Diagramma.Mermaid.Diagrams.Sankey;
 
 /// <summary>
-/// Sankey scene path: parse into a <see cref="MermaidDocument"/>, rank the nodes by their depth (<see cref="Diagramma.Charts.FlowContent.Depths"/>), then draw each
+/// Sankey scene path: parse into a <see cref="MermaidDocument"/>, rank the nodes by their depth (<see cref="Diagramma.Charts.Content.FlowContent.Depths"/>), then draw each
 /// node as an <see cref="Area"/> and each link as a filled <see cref="ScenePath"/>, with a numbered legend. Names are literal (no
 /// entity decoding). Renderer limits are 3xx diagnostics.
 /// </summary>
@@ -106,7 +106,7 @@ internal static partial class SankeyLayout {
         var connections = new GraphConnection[flows.Count];
         for (int i = 0; i < flows.Count; i++)
             connections[i] = new(flows[i].From, flows[i].To);
-        if (Diagramma.Charts.FlowContent.Depths(nodes.Count, connections) is not int[] ranks)
+        if (Diagramma.Charts.Content.FlowContent.Depths(nodes.Count, connections) is not int[] ranks)
             return false;
         int layers = 1;
         foreach (Flow flow in flows) {
@@ -153,7 +153,7 @@ internal static partial class SankeyLayout {
             node.Input = node.Y + ((node.Total - node.Incoming) / maximum * scale / 2);
             node.Output = node.Y + ((node.Total - node.Outgoing) / maximum * scale / 2);
             string text = showValues ?? true
-                ? string.Create(culture, $"{i + 1}. {Shown(node)}: {prefix}{Diagramma.Charts.FlowContent.SankeyTotal(node.Total, culture)}{suffix}")
+                ? string.Create(culture, $"{i + 1}. {Shown(node)}: {prefix}{Diagramma.Charts.Content.FlowContent.SankeyTotal(node.Total, culture)}{suffix}")
                 : string.Create(culture, $"{i + 1}. {Shown(node)}");
             if (!List(text, i))
                 return false;

@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>The members of a type that are shown: those that a caller chose, and also the ones that are not public if it asked for them.</summary>
 internal readonly record struct TypeMembers(Func<MemberInfo, bool>? Chosen, bool NonPublic) {

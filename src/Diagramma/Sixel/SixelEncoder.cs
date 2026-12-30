@@ -71,8 +71,8 @@ internal static class SixelEncoder {
         int colors = mode == SixelPixels.Mask ? 2 : palette.Length;
         WriteCanvas(output, width, height);
         if (colors < 2) {
-            Imaging.TerminalText.Write(output, '?');
-            Imaging.TerminalText.Write(output, StringTerminator);
+            Imaging.Terminal.TerminalText.Write(output, '?');
+            Imaging.Terminal.TerminalText.Write(output, StringTerminator);
             return;
         }
 
@@ -132,7 +132,7 @@ internal static class SixelEncoder {
                         emittedBand = band;
                     }
                     else {
-                        Imaging.TerminalText.Write(output, '$');
+                        Imaging.Terminal.TerminalText.Write(output, '$');
                     }
                     painted = true;
                     if (!defined[color]) {
@@ -141,8 +141,8 @@ internal static class SixelEncoder {
                         selected = color;
                     }
                     else if (selected != color) {
-                        Imaging.TerminalText.Write(output, '#');
-                        Imaging.TerminalText.Write(output, color);
+                        Imaging.Terminal.TerminalText.Write(output, '#');
+                        Imaging.Terminal.TerminalText.Write(output, color);
                         selected = color;
                     }
 
@@ -154,8 +154,8 @@ internal static class SixelEncoder {
             }
 
             if (!painted)
-                Imaging.TerminalText.Write(output, '?');
-            Imaging.TerminalText.Write(output, StringTerminator);
+                Imaging.Terminal.TerminalText.Write(output, '?');
+            Imaging.Terminal.TerminalText.Write(output, StringTerminator);
         }
         finally {
             ArrayPool<byte>.Shared.Return(rented);
@@ -188,7 +188,7 @@ internal static class SixelEncoder {
             // "!<n><c>" is 2 + digits long, which is shorter than a literal run only past 3.
             if (count > 3) {
                 buffer[written++] = '!';
-                written += Imaging.TerminalText.Digits(buffer[written..], count);
+                written += Imaging.Terminal.TerminalText.Digits(buffer[written..], count);
                 buffer[written++] = value;
                 continue;
             }
@@ -199,21 +199,21 @@ internal static class SixelEncoder {
     }
 
     private static void WriteCanvas<TWriter>(TWriter output, int width, int height) where TWriter : IBufferWriter<char> {
-        Imaging.TerminalText.Write(output, Start + "\"1;1;");
-        Imaging.TerminalText.Write(output, width);
-        Imaging.TerminalText.Write(output, ';');
-        Imaging.TerminalText.Write(output, height);
+        Imaging.Terminal.TerminalText.Write(output, Start + "\"1;1;");
+        Imaging.Terminal.TerminalText.Write(output, width);
+        Imaging.Terminal.TerminalText.Write(output, ';');
+        Imaging.Terminal.TerminalText.Write(output, height);
     }
 
     private static void WriteColor<TWriter>(TWriter output, int register, SixelColor color) where TWriter : IBufferWriter<char> {
-        Imaging.TerminalText.Write(output, '#');
-        Imaging.TerminalText.Write(output, register);
-        Imaging.TerminalText.Write(output, ";2;");
-        Imaging.TerminalText.Write(output, Percent(color.R));
-        Imaging.TerminalText.Write(output, ';');
-        Imaging.TerminalText.Write(output, Percent(color.G));
-        Imaging.TerminalText.Write(output, ';');
-        Imaging.TerminalText.Write(output, Percent(color.B));
+        Imaging.Terminal.TerminalText.Write(output, '#');
+        Imaging.Terminal.TerminalText.Write(output, register);
+        Imaging.Terminal.TerminalText.Write(output, ";2;");
+        Imaging.Terminal.TerminalText.Write(output, Percent(color.R));
+        Imaging.Terminal.TerminalText.Write(output, ';');
+        Imaging.Terminal.TerminalText.Write(output, Percent(color.G));
+        Imaging.Terminal.TerminalText.Write(output, ';');
+        Imaging.Terminal.TerminalText.Write(output, Percent(color.B));
     }
 
     /// <summary>Sixel RGB channels are 0–100; round to nearest.</summary>

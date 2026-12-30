@@ -42,7 +42,7 @@ public sealed class TreemapWidthTests {
         Assert.True(float.IsFinite(size.X) && float.IsFinite(size.Y) && size.X > 0 && size.Y > 0);
         var scene = builder.Build(size.X, size.Y);
         Assert.Equal(["Budget", "Zero", "Nothing"], scene.Parts.Select(part => part.Text));
-        Assert.Equal([0d, 0d, 0d], Assert.IsType<Diagramma.Charts.TreeContent>(scene.Chart!.Model.Content).Items.Select(item => item.Value));
+        Assert.Equal([0d, 0d, 0d], Assert.IsType<Diagramma.Charts.Content.TreeContent>(scene.Chart!.Model.Content).Items.Select(item => item.Value));
         Assert.DoesNotContain(builder.Commands, command => command.Kind == PixelCommandKind.FillRectangle);
         for (int i = 0; i < scene.Parts.Count; i++) {
             var span = Assert.IsType<SourceSpan>(scene.Parts[i].SourceSpan);

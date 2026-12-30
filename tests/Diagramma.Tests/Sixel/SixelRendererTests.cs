@@ -1,4 +1,5 @@
 using Diagramma.Layout;
+using Diagramma.Tests.Mermaid.Parsing.Styles;
 using System.Runtime.CompilerServices;
 
 namespace Diagramma.Tests.Sixel;

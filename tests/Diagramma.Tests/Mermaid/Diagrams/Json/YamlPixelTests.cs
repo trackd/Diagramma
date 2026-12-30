@@ -112,7 +112,7 @@ public sealed class YamlPixelTests {
             for (int i = 1; i < points.Length; i++)
                 foreach (var box in boxes)
                     // A line ends on the border, to the last bit or so.
-                    Assert.False(Diagramma.Layout.Pixels.PixelRoutes.Crosses(points[i - 1], points[i], box.Min + new Vector2(0.01f), box.Max - new Vector2(0.01f)));
+                    Assert.False(Diagramma.Layout.Pixels.Routing.PixelRoutes.Crosses(points[i - 1], points[i], box.Min + new Vector2(0.01f), box.Max - new Vector2(0.01f)));
         }
     }
 

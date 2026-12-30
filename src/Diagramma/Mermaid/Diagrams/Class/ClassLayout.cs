@@ -2,9 +2,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Layout.GraphLayout;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Layout.Cells.GraphLayout;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.Class;
 
@@ -1025,7 +1025,7 @@ internal static class ClassLayout {
             }
             // Mermaid 13 writes the drawing from its first drawn row and column (finish and trimmed in shared/ascii/diagram.ts); a
             // namespace's top level keeps a margin to route in, which goes where nothing is drawn.
-            scene = Rendering.CellCanvas.Cropped(scene!);
+            scene = Rendering.Cells.CellCanvas.Cropped(scene!);
             // The key goes under the drawing once the scene parser has put the title over it.
             ClassKey.t_drawn = ClassKey.Of(_edges, _notes.Count);
             return true;
@@ -1048,7 +1048,7 @@ internal static class ClassLayout {
                 NodeSpacing = geometry.NodeSpacing ?? options.NodeSpacing, RankSpacing = geometry.RankSpacing ?? options.RankSpacing,
                 TitleShift = ThemeReader.TitleShift(document),
                 RootTitlePad = 8,
-                GroupTitlePlace = Flowchart.FlowchartConfiguration.GroupTitlePosition(document, Parsing.ThemeReader.Found.ClassGroupTitlePosition, topOnly: false) };
+                GroupTitlePlace = Flowchart.FlowchartConfiguration.GroupTitlePosition(document, Parsing.Configuration.ThemeReader.Found.ClassGroupTitlePosition, topOnly: false) };
             // Mermaid 13's class ink is one rule for every family (diagram-class theme/table.ts classText: primaryTextColor in
             // the classic family, textColor in redux); palette slots only where the theme writes a palette
             // (shared/src/svg/document.ts paletteSlots).

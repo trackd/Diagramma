@@ -1,9 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Layout.GraphLayout;
-using static Diagramma.Mermaid.Parsing.StyleDirectives;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Layout.Cells.GraphLayout;
+using static Diagramma.Mermaid.Parsing.Styles.StyleDirectives;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 
 namespace Diagramma.Mermaid.Diagrams.State;
 
@@ -639,15 +639,15 @@ internal static class StateLayout {
             var resolvedOptions = themed with {
                 NodeSpacing = geometry.NodeSpacing ?? options.NodeSpacing,
                 RankSpacing = geometry.RankSpacing ?? options.RankSpacing,
-                GroupTitlePlace = Flowchart.FlowchartConfiguration.GroupTitlePosition(document, Parsing.ThemeReader.Found.StateGroupTitlePosition, topOnly: true),
-                TitleShift = Parsing.ThemeReader.TitleShift(document),
+                GroupTitlePlace = Flowchart.FlowchartConfiguration.GroupTitlePosition(document, Parsing.Configuration.ThemeReader.Found.StateGroupTitlePosition, topOnly: true),
+                TitleShift = Parsing.Configuration.ThemeReader.TitleShift(document),
                 RootTitlePad = 8,
             };
             // The graph takes the labels of the nodes and then those of the edges.
             if (_richEdges is not null)
                 (_richLabels ??= []).AddRange(_richEdges);
             PixelGraph? graph = PixelGraph.Arrange(_nodes, _edges, _notes, DirectionText(_direction), resolvedOptions, responsiveLayout: true, stateDiagram: true, stateWrappingWidth: geometry.WrappingWidth ?? (resolvedOptions.HasWrapWidth ? null : DefaultWrappingWidth), richLabels: _richLabels,
-                routing: geometry.Curve.Curve is { } curve ? Parsing.ThemeReader.Routing(curve) : EdgeRouting.Stepped);
+                routing: geometry.Curve.Curve is { } curve ? Parsing.Configuration.ThemeReader.Routing(curve) : EdgeRouting.Stepped);
             if (graph is null)
                 MermaidLimits.FailLayout(document, _keyword);
             else {

@@ -1,6 +1,6 @@
 using Diagramma.Mermaid;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>Files and folders as a tree or a treemap: those that were given, and what is in the folders down to a depth.</summary>
 internal sealed class FileTree {

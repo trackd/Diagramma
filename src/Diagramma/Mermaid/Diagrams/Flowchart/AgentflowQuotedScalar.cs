@@ -30,7 +30,7 @@ internal static class AgentflowQuotedScalar {
                 decoded.Append(text[index]);
                 continue;
             }
-            if (!Parsing.YamlQuoted.TryEscape(text.AsSpan(index + 1), out char first, out char second, out int read))
+            if (!Parsing.Tokens.YamlQuoted.TryEscape(text.AsSpan(index + 1), out char first, out char second, out int read))
                 return false;
             decoded.Append(first);
             if (second != '\0')

@@ -1,7 +1,7 @@
 using System.Buffers;
 using System.Text;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Layout.GraphLayout;
+using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.Class;
 

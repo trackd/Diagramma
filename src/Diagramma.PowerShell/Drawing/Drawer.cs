@@ -6,7 +6,7 @@ using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 using Diagramma.Rendering;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Drawing;
 
 /// <summary>Draws diagrams and charts, all with the same settings.</summary>
 internal sealed class Drawer : IDisposable {

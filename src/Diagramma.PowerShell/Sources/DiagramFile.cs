@@ -3,7 +3,7 @@ using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Mermaid.Syntax;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>Reads the diagrams of a file: its text, its Markdown blocks, or the text that a picture holds.</summary>
 internal static class DiagramFile {

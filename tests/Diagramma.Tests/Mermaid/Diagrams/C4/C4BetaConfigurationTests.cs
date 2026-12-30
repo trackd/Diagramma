@@ -1,6 +1,7 @@
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Diagrams.C4;
 using Diagramma.Mermaid.Parsing;
+using Diagramma.Tests.Mermaid.Parsing.Configuration;
 
 namespace Diagramma.Tests.Mermaid.Diagrams.C4;
 

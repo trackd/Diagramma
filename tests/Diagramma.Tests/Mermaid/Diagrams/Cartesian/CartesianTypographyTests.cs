@@ -151,7 +151,7 @@ public sealed class CartesianTypographyTests {
         var document = context.Parse(Source(Fonts));
         var first = CartesianConfiguration.CartesianVisibility(document).Typography;
         Assert.NotNull(first);
-        Diagramma.Charts.CartesianTypography? current = null;
+        Diagramma.Charts.Drawing.CartesianTypography? current = null;
         void Read() {
             current = CartesianConfiguration.CartesianVisibility(document).Typography;
         }

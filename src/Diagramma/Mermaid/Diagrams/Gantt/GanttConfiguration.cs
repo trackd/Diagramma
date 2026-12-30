@@ -1,8 +1,8 @@
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.ConfigurationNumbers;
-using static Diagramma.Mermaid.Parsing.ThemeReader;
-using Setting = Diagramma.Mermaid.Parsing.ConfigurationNumbers.Setting;
+using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
+using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
+using Setting = Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers.Setting;
 
 namespace Diagramma.Mermaid.Diagrams.Gantt;
 
@@ -14,19 +14,19 @@ internal static class GanttConfiguration {
     /// <param name="Weekday">The first day of a week of <c>gantt.tickInterval</c> ticks.</param>
     /// <param name="Metrics">The bar, padding, font and section metrics, each Mermaid 13's default unless the source sets it.</param>
     /// <param name="UseWidth">A <c>gantt.useWidth</c>: the chart's width when the host sets none.</param>
-    internal readonly record struct GanttSettings(bool? Compact, bool? TopAxis, (int Every, Charts.ScheduleUnit Unit)? TickInterval = null, DayOfWeek? Weekday = null,
-        Charts.GanttMetrics? Metrics = null, float? UseWidth = null);
+    internal readonly record struct GanttSettings(bool? Compact, bool? TopAxis, (int Every, Charts.Content.ScheduleUnit Unit)? TickInterval = null, DayOfWeek? Weekday = null,
+        Charts.Content.GanttMetrics? Metrics = null, float? UseWidth = null);
     /// <summary>
     /// <c>gantt.displayMode</c>, <c>gantt.topAxis</c>, <c>gantt.tickInterval</c>, <c>gantt.weekday</c>, <c>gantt.useWidth</c> and the
-    /// metrics of <see cref="Charts.GanttMetrics"/> (diagram-gantt layout/env.ts:115-180). A front matter's
+    /// metrics of <see cref="Charts.Content.GanttMetrics"/> (diagram-gantt layout/env.ts:115-180). A front matter's
     /// top-level <c>displayMode</c>, when it is not empty, replaces <c>gantt.displayMode</c>, as Mermaid 13's front matter reader
     /// moves it there.
     /// </summary>
     internal static GanttSettings GanttOptions(MermaidDocument document, float fontBasis = 16) {
         bool? compact = null, top = null;
-        (int, Charts.ScheduleUnit)? interval = null;
+        (int, Charts.Content.ScheduleUnit)? interval = null;
         DayOfWeek? weekday = null;
-        Charts.GanttMetrics metrics = Charts.GanttMetrics.Default;
+        Charts.Content.GanttMetrics metrics = Charts.Content.GanttMetrics.Default;
         float? useWidth = null;
         if (HasConfiguration(document)) {
             Span<Setting> values = stackalloc Setting[(int)Key.Count];
@@ -34,7 +34,7 @@ internal static class GanttConfiguration {
             ReadNumbers(document, values);
             (compact, top) = (ThemeReader.Boolean(document, values[(int)Key.GanttDisplayMode]), ThemeReader.Boolean(document, values[(int)Key.GanttTopAxis]));
             if (values[(int)Key.GanttTickInterval] is { Kind: not Kind.Missing } every)
-                interval = ((int)every.Value, (Charts.ScheduleUnit)values[(int)Key.GanttTickUnit].Value);
+                interval = ((int)every.Value, (Charts.Content.ScheduleUnit)values[(int)Key.GanttTickUnit].Value);
             if (values[(int)Key.GanttWeekday] is { Kind: Kind.Number } day)
                 weekday = (DayOfWeek)(int)day.Value;
             metrics = new(Length(document, values, Key.GanttBarHeight, metrics.BarHeight), Length(document, values, Key.GanttBarGap, metrics.BarGap), Length(document, values, Key.GanttTopPadding, metrics.TopPadding),

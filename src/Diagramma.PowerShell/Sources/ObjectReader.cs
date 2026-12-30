@@ -2,7 +2,7 @@ using System.Collections;
 using System.Reflection;
 using Diagramma.Mermaid;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Sources;
 
 /// <summary>One property of an object or one entry of a hashtable. Nothing is read before <see cref="Read"/>.</summary>
 internal readonly struct ObjectMember(string name, PSPropertyInfo? property, object? entry) {

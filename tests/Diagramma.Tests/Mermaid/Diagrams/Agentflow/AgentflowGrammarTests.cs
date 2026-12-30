@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Diagramma.Mermaid.Diagrams.Agentflow;
 
-namespace Diagramma.Tests.Mermaid;
+namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 /// <summary>Whole sources, accepted or refused, and read into the same nodes, flows and edges, as Mermaid 13.0.0 does.</summary>
 public sealed class AgentflowGrammarTests {

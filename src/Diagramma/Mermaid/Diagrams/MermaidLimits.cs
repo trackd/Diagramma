@@ -31,7 +31,7 @@ internal static class MermaidLimits {
     /// </summary>
     internal const int MaxStyleEntries = 4096;
     /// <summary>
-    /// Boxes the layered cell layout places (<see cref="Layout.LayeredLayout.Rank"/> takes 1,024): the tighter cap of the graph
+    /// Boxes the layered cell layout places (<see cref="Layout.Cells.LayeredLayout.Rank"/> takes 1,024): the tighter cap of the graph
     /// types (flowchart, class, state, ER, C4, architecture, requirement) on the cell path only.
     /// </summary>
     internal const int MaxLayeredNodes = 1024;
@@ -62,7 +62,7 @@ internal static class MermaidLimits {
     [ThreadStatic] internal static (int Columns, int Rows) t_refusedText;
 
     /// <summary>Whether the graph drawn now may take <see cref="MaxGraphColumns"/>: a render under a deadline may not, as it has fewer search steps.</summary>
-    private static bool LargeText => t_largeText && Layout.GraphLayout.Router.t_renderSteps == 0;
+    private static bool LargeText => t_largeText && Layout.Cells.GraphLayout.Router.t_renderSteps == 0;
 
     /// <summary>The most columns, rows and cells of the text drawing laid out now.</summary>
     internal static (int Columns, int Rows, int Cells) TextLimits => LargeText ? (MaxGraphColumns, MaxLongTextRows, MaxLongTextCells) : (Parsing.SceneParser.MaxCellColumns, MaxTextRows, MaxTextCells);
@@ -180,7 +180,7 @@ internal static class MermaidLimits {
     }
 
     /// <summary>
-    /// Reports that a layout in lanes ran out of its work budget (<see cref="Layout.Pixels.LaneWork.Budget"/>): too many edges for
+    /// Reports that a layout in lanes ran out of its work budget (<see cref="Layout.Pixels.Swimlanes.LaneWork.Budget"/>): too many edges for
     /// the swimlane layout, which orders, spreads and crosses every edge against the others.
     /// </summary>
     internal static void OverLaneWork(MermaidDocument document) {
@@ -217,7 +217,7 @@ internal static class MermaidLimits {
             : string.Create(CultureInfo.InvariantCulture, $"The routes of {links.Untidied} links are not tidied to the end and may cross more than they need to: the swimlane layout spent its work budget."), default);
     }
 
-    /// <summary>Warns once where a graph layout past its vertex limit drew edges straight (<see cref="Layout.Pixels.LayeredGraph.Simplified"/>).</summary>
+    /// <summary>Warns once where a graph layout past its vertex limit drew edges straight (<see cref="Layout.Pixels.Layered.LayeredGraph.Simplified"/>).</summary>
     internal static void ReportSimplified(MermaidDocument document, int edges) {
         if (edges > 0) {
             document.Report(DiagnosticSeverity.Warning, new SourceSpan(0, document.SourceText.Length), DiagnosticCode.StraightRoutes,

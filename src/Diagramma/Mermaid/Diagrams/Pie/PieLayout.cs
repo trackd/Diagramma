@@ -3,9 +3,9 @@ using System.Linq;
 using System.Numerics;
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
-using static Diagramma.Rendering.SceneComposer;
+using static Diagramma.Rendering.Scenes.SceneComposer;
 
 namespace Diagramma.Mermaid.Diagrams.Pie;
 

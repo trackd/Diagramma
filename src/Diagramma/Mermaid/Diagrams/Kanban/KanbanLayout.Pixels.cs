@@ -39,7 +39,7 @@ internal static partial class KanbanLayout {
         bool underlined = !string.IsNullOrEmpty(ticketUrl) && new SceneLink(ticketUrl).TryGetSafeUrl(relativeOnly: false, out _);
         DiagramTheme theme = chart.Options.Theme ?? DiagramTheme.Mermaid12;
         Buffer16<int> tintBuffer = default, outlineBuffer = default;
-        Span<int> tints = tintBuffer[..Charts.TreemapPaint.Slots], outlines = outlineBuffer[..Charts.TreemapPaint.Slots];
+        Span<int> tints = tintBuffer[..Charts.Drawing.TreemapPaint.Slots], outlines = outlineBuffer[..Charts.Drawing.TreemapPaint.Slots];
         bool tinted = KanbanConfiguration.KanbanTints(document, chart.Options, tints, outlines);
         if (!tinted) {
             // Every other family fills a column with `kanbanColumn<n>` (v12's cScale lightened by 10) and strokes it in its fill.
@@ -48,7 +48,7 @@ internal static partial class KanbanLayout {
                     : ThemeVariables.Adjust(theme.Scale[slot % theme.Scale.Count], 0, 0, 10);
         }
         Buffer16<int> labelsBuffer = default;
-        Span<int> labels = labelsBuffer[..Charts.TreemapPaint.Slots];
+        Span<int> labels = labelsBuffer[..Charts.Drawing.TreemapPaint.Slots];
         KanbanConfiguration.KanbanOutline outline = KanbanConfiguration.KanbanColumns(document, chart.Options, theme, tinted, tints, outlines, labels);
         LabelFont font = theme.Tokens.Font(chart.Font);
         float line = font.LineHeight;

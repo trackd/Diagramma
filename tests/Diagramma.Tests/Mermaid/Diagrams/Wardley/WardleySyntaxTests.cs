@@ -1,3 +1,5 @@
+using Diagramma.Tests.Mermaid.Diagrams.Railroad;
+
 namespace Diagramma.Tests.Mermaid.Diagrams.Wardley;
 
 public sealed class WardleySyntaxTests {

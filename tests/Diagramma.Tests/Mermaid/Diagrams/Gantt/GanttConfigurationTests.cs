@@ -1,3 +1,4 @@
+using Diagramma.Tests.Mermaid.Parsing.Configuration;
 using System.Xml.Linq;
 using Diagramma.Imaging;
 using Diagramma.Mermaid.Diagrams.Gantt;

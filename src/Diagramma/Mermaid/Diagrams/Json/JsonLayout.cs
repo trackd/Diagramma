@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Diagramma.Layout.Pixels;
-using static Diagramma.Layout.GraphLayout;
+using static Diagramma.Layout.Cells.GraphLayout;
 
 namespace Diagramma.Mermaid.Diagrams.Json;
 
@@ -131,7 +131,7 @@ internal sealed partial class JsonLayout : IDisposable {
         }
         if (!MermaidLimits.FitsCellLayout(document, nodes.Count))
             return false;
-        return Diagramma.Layout.GraphLayout.Arrange(nodes, edges, DiagramDirections.Keyword(direction).AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
+        return Diagramma.Layout.Cells.GraphLayout.Arrange(nodes, edges, DiagramDirections.Keyword(direction).AsMemory(), document.SourceMemory, MermaidLimits.TextColumns(width), out scene)
             || document.Fail(renderer._boxes[0].Value.Node.Span, DiagnosticCode.LayoutFailed);
     }
 

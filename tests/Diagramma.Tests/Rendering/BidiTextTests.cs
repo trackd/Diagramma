@@ -1,6 +1,7 @@
 using Diagramma.Imaging;
 using Diagramma.Layout;
 using Diagramma.Rendering;
+using Diagramma.Tests.Imaging.Security;
 using Diagramma.Tests.Imaging;
 using Diagramma.Text;
 
@@ -148,7 +149,7 @@ public sealed class BidiTextTests {
     /// a single pass takes milliseconds, so the deadline tells the two apart on any machine.
     /// </summary>
     [Fact]
-    public void ManyPopsWithNoIsolateOpen_AreOnePass() => Mermaid.HostileInputTests.Within(static () => {
+    public void ManyPopsWithNoIsolateOpen_AreOnePass() => Mermaid.Limits.HostileInputTests.Within(static () => {
         const int Many = 250_000;
         string text = new string('\u202A', Many) + new string('\u2069', Many);
         Assert.Equal(text + new string('\u202C', Many), BidiText.CloseRows(text));

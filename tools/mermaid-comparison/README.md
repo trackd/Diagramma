@@ -1183,7 +1183,7 @@ is looked at.
 ## Config key warnings
 
 `node config-key-schema.mjs --source-root CHECKOUT` writes
-`src/Diagramma/Mermaid/Parsing/ConfigKeySchema.Generated.cs` from Mermaid 13's
+`src/Diagramma/Mermaid/Parsing/Configuration/ConfigKeySchema.Generated.cs` from Mermaid 13's
 key tree (`packages/core/src/config/generated/keys.ts`), its integrator-only
 keys (`secure.ts` and the default `secure` list) and the layout-grid and
 layout-tidy-tree config fragments, which Diagramma builds in. `node

@@ -2,7 +2,7 @@ using System.Collections;
 using Diagramma.Layout;
 using Diagramma.Mermaid;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Settings;
 
 /// <summary>What <c>-Theme</c> means: a name, a hashtable of Mermaid's variables over a theme (<c>Base</c>), or a theme.</summary>
 /// <param name="Theme">The colours; null for none.</param>

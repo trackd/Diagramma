@@ -214,7 +214,7 @@ public sealed class ChartModel {
     /// <summary>The heading, or null for none.</summary>
     public string? Title { get; set => field = Text(value); }
     /// <summary>The heading's styled runs, when the source styles it.</summary>
-    internal IReadOnlyList<Layout.Pixels.PixelTextLine>? TitleRuns { get; set; }
+    internal IReadOnlyList<Layout.Pixels.Drawing.PixelTextLine>? TitleRuns { get; set; }
     /// <summary>What the chart shows instead of series: a hierarchy, flows, a schedule, a quadrant or a graph.</summary>
     internal ChartContent? Content { get; set; }
     /// <summary>The series, in the order they were added. Areas are drawn first, then bars, then the others.</summary>

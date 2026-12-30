@@ -161,11 +161,11 @@ public readonly record struct LabelFont {
             if (cells >= 2)
                 thousandths += WideAdvance;
             else if (cells == 1) {
-                int glyph = Rendering.OutlineFont.Sans.FindCluster(text[..length]);
+                int glyph = Rendering.Painting.OutlineFont.Sans.FindCluster(text[..length]);
                 if (glyph < 0)
                     thousandths += bold ? FallbackAdvanceBold : FallbackAdvance;
                 else
-                    embedded += Rendering.OutlineFont.Sans.Advance(glyph);
+                    embedded += Rendering.Painting.OutlineFont.Sans.Advance(glyph);
             }
             text = text[length..];
         }

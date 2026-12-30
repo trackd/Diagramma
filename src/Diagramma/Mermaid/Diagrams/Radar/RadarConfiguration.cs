@@ -1,7 +1,7 @@
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.ConfigurationNumbers;
-using static Diagramma.Mermaid.Parsing.ThemeReader;
+using static Diagramma.Mermaid.Parsing.Configuration.ConfigurationNumbers;
+using static Diagramma.Mermaid.Parsing.Configuration.ThemeReader;
 
 namespace Diagramma.Mermaid.Diagrams.Radar;
 
@@ -29,7 +29,7 @@ internal static class RadarConfiguration {
             return null;
         }
     }
-    internal static Layout.Pixels.RadarCanvas? RadarCanvas(MermaidDocument document) {
+    internal static Layout.Pixels.Drawing.RadarCanvas? RadarCanvas(MermaidDocument document) {
         Found found = Read(document);
         bool configured = false;
         float width = Length("width", 600, 1), height = Length("height", 600, 1);
@@ -56,8 +56,8 @@ internal static class RadarConfiguration {
     /// The radar tokens with the author's <c>radar*</c> theme variables over Mermaid 13's defaults; an
     /// unreadable value (not a number, a negative size, an opacity past 1) warns and keeps the default.
     /// </summary>
-    internal static Charts.RadarPaint RadarPaint(MermaidDocument document, in LayoutSettings options) {
-        Charts.RadarPaint paint = Charts.RadarPaint.Default;
+    internal static Charts.Drawing.RadarPaint RadarPaint(MermaidDocument document, in LayoutSettings options) {
+        Charts.Drawing.RadarPaint paint = Charts.Drawing.RadarPaint.Default;
         if (!options.ReadsSourceTheme || !HasConfiguration(document))
             return paint;
         Found found = Read(document);

@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>What C# calls a type: <c>int?</c>, <c>List&lt;Order&gt;</c>, <c>(int, string)[]</c>.</summary>
 internal static class TypeNames {

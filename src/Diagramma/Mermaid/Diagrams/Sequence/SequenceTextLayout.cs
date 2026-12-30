@@ -1,6 +1,6 @@
-using static Diagramma.Layout.GraphLayout;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
-using Canvas = Diagramma.Rendering.CellCanvas;
+using static Diagramma.Layout.Cells.GraphLayout;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
+using Canvas = Diagramma.Rendering.Cells.CellCanvas;
 
 namespace Diagramma.Mermaid.Diagrams.Sequence;
 

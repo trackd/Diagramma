@@ -1,4 +1,4 @@
-namespace Diagramma.Mermaid;
+namespace Diagramma.Mermaid.Generation;
 
 /// <summary>Growing text of a <see cref="MermaidSource"/>.</summary>
 /// <remarks>

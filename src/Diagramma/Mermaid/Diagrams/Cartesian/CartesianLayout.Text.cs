@@ -1,5 +1,5 @@
 using Diagramma.Mermaid.Diagrams.Radar;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
 
 namespace Diagramma.Mermaid.Diagrams.Cartesian;

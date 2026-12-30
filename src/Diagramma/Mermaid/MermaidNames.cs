@@ -15,7 +15,7 @@ namespace Diagramma.Mermaid;
 /// </code></example>
 public static class MermaidNames {
     private static class Built {
-        internal static readonly IReadOnlyList<string> Headers = Array.AsReadOnly(AllHeaders()), Icons = Array.AsReadOnly(Parsing.Icons.Names);
+        internal static readonly IReadOnlyList<string> Headers = Array.AsReadOnly(AllHeaders()), Icons = Array.AsReadOnly(Parsing.Labels.Icons.Names);
     }
 
     /// <summary>The words that start a diagram, of every type: <c>flowchart</c>, <c>sequenceDiagram</c>, …</summary>

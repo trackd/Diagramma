@@ -2,7 +2,7 @@ using System.Collections;
 using System.Globalization;
 using System.Reflection;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Settings;
 
 /// <summary>Copies the library's settings with the values of a hashtable. The original is never changed.</summary>
 internal static class Records {

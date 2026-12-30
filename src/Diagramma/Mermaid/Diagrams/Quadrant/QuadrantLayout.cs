@@ -2,10 +2,10 @@ using System.Linq;
 using System.Numerics;
 using Diagramma.Layout.Pixels;
 using Diagramma.Mermaid.Parsing;
-using static Diagramma.Mermaid.Parsing.SyntaxReader;
+using static Diagramma.Mermaid.Parsing.Tokens.SyntaxReader;
 using static Diagramma.Rendering.Palette;
-using static Diagramma.Rendering.SceneComposer;
-using Node = Diagramma.Layout.GraphLayout.Node;
+using static Diagramma.Rendering.Scenes.SceneComposer;
+using Node = Diagramma.Layout.Cells.GraphLayout.Node;
 
 namespace Diagramma.Mermaid.Diagrams.Quadrant;
 

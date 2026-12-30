@@ -62,6 +62,6 @@ internal sealed partial class UnionSource {
     private string OldText(in VersionMember member) {
         string text = MermaidText.OneSpace(MermaidText.Decode(_old.Text(member.Text)).ReplaceLineEndings(" "));
         // The first may be the visibility of a package.
-        return text.Length < 2 ? text : text[..1] + Parsing.GenericTypes.Format(text[1..]);
+        return text.Length < 2 ? text : text[..1] + Parsing.Labels.GenericTypes.Format(text[1..]);
     }
 }

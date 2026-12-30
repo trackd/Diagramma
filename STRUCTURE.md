@@ -5,19 +5,33 @@ The library and its NuGet package are named `Diagramma`.
 ```
 src/Diagramma/
   Text/                 Diagramma.Text                styled text, LabelFont (pixel text metrics), cell width, Unicode graphemes, ITextSink
-  Rendering/            Diagramma.Rendering           TextScene (the retained geometry model), TextScene.Draw and IGeometrySink (the geometry layer, internal), Raster (indexed cells), RgbaRaster, PixelScene (a diagram arranged for pixels) and its ScenePart (what can be pointed at), RasterOptions and PixelSink (high resolution), CellCanvas, drawing helpers, the embedded outline font (OutlineFont)
-  Layout/               Diagramma.Layout              GraphLayout (layered and compound graphs), LayeredLayout, NoteLayout, LayoutMode, PixelLayoutOptions, TextLayoutOptions and LayoutSettings (the options inside the library)
-    Pixels/             Diagramma.Layout.Pixels       pixel layout (internal): LayeredGraph (layered, compound, in pixels), PixelShapes, PixelEdges, PixelText
+  Rendering/            Diagramma.Rendering           what every drawing shares: RgbaColor, Palette, StackBuffers
+    Scenes/                                           TextScene (the retained geometry model), PixelScene (a diagram arranged for pixels) and its ScenePart (what can be pointed at), what changed between two scenes
+    Cells/                                            CellCanvas, CellSketch and the glyphs of text drawings
+    Geometry/                                         IGeometrySink (the geometry layer), its commands, and the arithmetic of outlines, strokes and angles
+    Painting/                                         PixelSink and PixelPainter (high resolution), RgbaRaster, RasterOptions, the embedded outline font (OutlineFont)
+  Layout/               Diagramma.Layout              PixelLayoutOptions, TextLayoutOptions, SecurityProfile, the resolvers of a host, and LayoutSettings (the options inside the library)
+    Themes/                                           DiagramTheme, ThemeVariables, and each type's theme colors
+    Cells/                                            text drawings: GraphLayout (layered and compound graphs), LayeredLayout, NoteLayout
+    Pixels/                                           pictures: GraphEngines (which layout a graph takes), LayoutBudget
+      Layered/ Swimlanes/ Grid/ Tree/ Compass/ C4/    a folder for each layout
+      Routing/                                        lines around boxes: PixelRouter, OrthogonalRoutes, LinkLabels, LineHops
+      Drawing/                                        PixelGraph, PixelShapes, PixelEdges, PixelText, PixelChart
   Styling/              Diagramma.Styling             CssColor (the shared CSS Color 4 parser for themes, configuration and diagram styles)
-  Charts/               Diagramma.Charts              charts of data, public: ChartModel with its ChartSeries and ChartAxis, ChartOptions, ChartView (updates, hit-testing), TimeSeries; and the engine behind them, internal: PlotKind (every kind), ChartSettings, ChartData, ChartContent, the looks. Mermaid's charts become ChartModels
+  Charts/               Diagramma.Charts              charts of data, public: ChartModel with its ChartSeries and ChartAxis, ChartOptions, ChartView (updates, hit-testing), TimeSeries. Mermaid's charts become ChartModels
+    Content/ Scales/ Drawing/                         internal: what a flow, tree or schedule holds and where it goes; axes and ticks; the parts of ChartView that draw, and the looks
   Sixel/                Diagramma.Sixel               SixelEncoder (indexed rasters), SixelRenderer (Raster or quantized RgbaRaster to sixel); all internal
-  Imaging/              Diagramma.Imaging             ImageRenderer (the one public way from a scene to an image), KittyEncoder (Place and Delete are public), FrameRenderer (only what changed), and internal PngEncoder, ITerm2Encoder, SvgEncoder (SvgWriter, a geometry sink), ColorQuantizer, ByteBuffer
+  Imaging/              Diagramma.Imaging             ImageRenderer (the one public way from a scene to an image), PictureSource (the Mermaid text in a picture)
+    Svg/ Png/ Terminal/ Buffers/                      SvgWriter (a geometry sink); PngEncoder; KittyEncoder, ITerm2Encoder, FrameRenderer (only what changed), ColorQuantizer; what they write into
   Mermaid/              Diagramma.Mermaid             entry points: MermaidDiagram, MermaidParserContext, MermaidText (label decoding)
-    Generation/         Diagramma.Mermaid             fluent builders that write Mermaid source: MermaidBuilder (shared outputs) with one builder per type, MermaidLabel/MermaidStyle/FlowchartArrow/SequenceArrow/GanttStart (values), SourceWriter (literal text), MermaidSource/SourceContainers/NameTable (internal: lines, containers, names); see docs/internal/fluent-api-design.md
+    Generation/                                       fluent builders that write Mermaid source: MermaidBuilder (shared outputs) with one builder per type, MermaidLabel/MermaidStyle/FlowchartArrow/SequenceArrow/GanttStart (values), SourceWriter (literal text), MermaidSource/SourceContainers/NameTable (internal: lines, containers, names); see docs/internal/fluent-api-design.md
+    Comparison/                                       internal: the parts of two versions, matched, and the drawing of both
     Syntax/             Diagramma.Mermaid.Syntax      MermaidDocument, SyntaxNode, SyntaxKind, SourceSpan, Diagnostic, pooled tables, TextForm, DiagramDirection, shared preamble handles (FrontMatter, Directive, AccessibleTitle/Description, Title) and style handles (ClassDef, ClassAssignment, StyleStatement, ClassRef, LinkStyle, Click)
-    Parsing/            Diagramma.Mermaid.Parsing     shared parsing: Preamble (front matter, directives, accTitle/accDescr in place), StyleStatements (classDef, class, style, :::, linkStyle, click), SourceLines, SceneParser (internal: scene dispatch and scene limits), SyntaxReader, StyleDirectives
+    Parsing/                                          internal: Preamble (front matter, directives, accTitle/accDescr in place), SceneParser (from a source to its layout, and the limits of a scene), FixFinder, embedded diagrams
+      Configuration/ Labels/ Styles/ Tokens/          config keys and ThemeReader; label text, markup and images; classDef, class, style, :::, linkStyle, click; SourceLines, SyntaxReader and the lexers that types share
     Diagrams/<Type>/    Diagramma.Mermaid.Diagrams.<Type>   one folder per diagram type: handles, parser, layout
 src/Diagramma.Editor/                         Diagramma.Editor: reads and changes a source for an editor, and writes the C# for it; no browser (docs/internal/live-editor.md)
+  Model/ Edits/ Suggestions/ CSharp/          what is in a diagram; changes to its source; completion, values and forms; a file for each type's C#
 src/Diagramma.Editor.Web/                     the live editor: Diagramma.Editor on WebAssembly (not in the solution)
   wwwroot/element/                            <diagramma-editor>, for any page: docs/guide/editor.md; the publish puts the WebAssembly in its browser/
   wwwroot/                                    our own page around it: drafts, links, the site's colours
@@ -71,7 +85,7 @@ The diagram types under `Mermaid/Diagrams/` each use the singular Mermaid name:
 | `Wardley` | `wardley-beta` |
 | `ZenUml` | `zenuml` |
 
-The data flow is source → `MermaidDocument` (AST) → layout → `TextScene` → either `Raster` (cells) and `CellCanvas`, or the geometry layer (`TextScene.Draw` into an `IGeometrySink`): `RgbaRaster` (high resolution) or SVG. Types with a pixel layout (flowchart) can skip cells: `MermaidDiagram.Arrange` lowers the AST to a `PixelScene`, which feeds the same sinks. Images then go out as sixel, kitty, iTerm2, PNG or SVG through `Diagramma.Imaging`. Charts are `ChartModel`s (`Diagramma.Charts`), from a host's data or from Mermaid's, and become a `PixelScene` too.
+The data flow is source → `MermaidDocument` (AST) → layout → `TextScene` → either `Raster` (cells) and `CellCanvas`, or the geometry layer (`TextScene.Draw` into an `IGeometrySink`): `RgbaRaster` (high resolution) or SVG. Types with a pixel layout (flowchart) can skip cells: `MermaidDiagram.Arrange` turns the AST into a `PixelScene`, which feeds the same sinks. Images then go out as sixel, kitty, iTerm2, PNG or SVG through `Diagramma.Imaging`. Charts are `ChartModel`s (`Diagramma.Charts`), from a host's data or from Mermaid's, and become a `PixelScene` too.
 
 For editor navigation, use `PixelScene.HitTest` to index `PixelScene.Parts` and read `ScenePart.SourceSpan`. It is a nullable `SourceSpan` in UTF-16 offsets into the exact source passed to `Arrange`, and remains valid after reusing or disposing the parser context. It points to the originating syntax node, not necessarily its full declaration: flowchart nodes use their first identifier, and grouped links can share a span. Generated parts and types not yet mapped return null. Mappings cover flowchart, swimlane, sequence, state, class, entity, requirement, mindmap, C4, architecture, kanban, packet, tree view and ishikawa; cell scenes have no parts, and chart points use `ChartView` hit-testing instead. Class and entity members are not separate parts.
 
@@ -79,7 +93,13 @@ For editor navigation, use `PixelScene.HitTest` to index `PixelScene.Parts` and 
 
 Windows Desktop hosts can reference `Diagramma.Fonts.Windows` and pass `new WindowsFontResolver()` as `PixelLayoutOptions.FontResolver`. It resolves installed families and CSS generic family names, uses WPF for text shaping, measurement and raster coverage, and reports the available family list for SVG. Unavailable families fall back to the core's embedded font; SVG viewers need the selected fonts installed. This opt-in provider requires Windows Desktop, is not Native AOT compatible, and is separate from the host-neutral core and solution. WPF and browser font fallback and metrics may differ; the current font-face measurement API does not include italic style. Run its Windows-only tests separately with `dotnet test tests/Diagramma.Fonts.Windows.Tests/Diagramma.Fonts.Windows.Tests.csproj`.
 
-Tests mirror this layout under `tests/Diagramma.Tests/`: `Mermaid/`, `Mermaid/Diagrams/<Type>/`, `Rendering/`, `Sixel/` and `Imaging/`. Each type's folder holds both its syntax tests (`<Type>SyntaxTests`) and its render tests (`<Type>Tests`). Tests covering several types (shapes, edges, styles, metadata, published examples) stay in `Mermaid/`.
+Tests mirror this layout under `tests/Diagramma.Tests/`. Each type's folder holds both its syntax tests (`<Type>SyntaxTests`) and its render tests (`<Type>Tests`). Tests covering several types are in `Mermaid/Families/`, `Mermaid/Limits/`, `Mermaid/Diagnostics/`, `Mermaid/Themes/` and `Mermaid/Conformance/`, or in `Mermaid/` itself.
+
+## Folders and namespaces
+- **The namespace is the folder:** `Layout/Pixels/Routing/PixelRouter.cs` is in `Diagramma.Layout.Pixels.Routing`. `SourceConventionTests.Namespace_IsTheFolder` checks it, in the tests too.
+- **Public types stay above:** a file with a public type may have the namespace of a folder above, so that a program needs few usings. `Layout/Themes/DiagramTheme.cs` is in `Diagramma.Layout`.
+- **Usings:** a new internal namespace goes into `GlobalUsings.cs`, of the library and of its tests.
+- **A layout is where a type is arranged:** `<Type>Layout`, with `.Text.cs` and `.Pixels.cs` where one class does both. Flowchart, sequence and ZenUML have a class for each, such as `FlowchartTextLayout` and `FlowchartPixelLayout`.
 
 ## Naming rules
 1. **The namespace carries the context, so type names don't repeat it.** It's `RgbaRaster`, not `DiagramRaster`, and `PieParser`, not `MermaidPieParser`.

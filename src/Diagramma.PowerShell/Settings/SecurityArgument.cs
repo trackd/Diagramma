@@ -1,7 +1,7 @@
 using System.Collections;
 using Diagramma.Layout;
 
-namespace Diagramma.PowerShell;
+namespace Diagramma.PowerShell.Settings;
 
 /// <summary>What <c>-Security</c> means: a name, a hashtable over a named profile (<c>Base</c>), or a profile.</summary>
 internal static class SecurityArgument {

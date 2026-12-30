@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Diagramma.Imaging;
 
-namespace Diagramma.Tests.Mermaid;
+namespace Diagramma.Tests.Mermaid.Diagrams.Agentflow;
 
 [Collection(SerialImaging.Name)]
 public sealed class AgentflowInteractionTests {

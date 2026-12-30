@@ -48,7 +48,7 @@ void Draw(MermaidDocument document, PixelLayoutOptions? layout) {
 /// </summary>
 sealed class CheckingResolver : IDiagramImageResolver {
     // SvgLinks.CheckImage(url, relativeOnly, hosts): the library's own type of a host list has no name here.
-    private static readonly MethodInfo s_checkImage = typeof(PixelScene).Assembly.GetType("Diagramma.Imaging.SvgLinks", true)!
+    private static readonly MethodInfo s_checkImage = typeof(PixelScene).Assembly.GetType("Diagramma.Imaging.Svg.SvgLinks", true)!
         .GetMethod("CheckImage", BindingFlags.NonPublic | BindingFlags.Static)!;
     private static readonly byte[] s_pixel = [0x20, 0x40, 0x80, 0xFF];
     private int _count;

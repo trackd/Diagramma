@@ -94,13 +94,13 @@ internal struct C4BetaThemeColors {
     internal readonly int ElementInk(TextColor chosen, int fill) {
         TextColor own = this[Role.ElementText], alt = this[Role.ElementAltText];
         if (own.IsDefault && (alt.IsDefault || chosen.IsDefault))
-            return Layout.Pixels.PixelChart.ReadableContrast(chosen.IsDefault ? fill : chosen.Over(0xffffff));
+            return Layout.Pixels.Drawing.PixelChart.ReadableContrast(chosen.IsDefault ? fill : chosen.Over(0xffffff));
         int below = chosen.IsDefault ? fill : chosen.Over(0xffffff), ownRgb = own.IsDefault ? 0xffffff : own.Over(below), altRgb = alt.IsDefault ? 0xffffff : alt.Over(below);
         if (chosen.IsDefault)
             return ownRgb;
         int ground = chosen.Over(0xffffff);
-        double ownContrast = Layout.Pixels.PixelChart.ContrastRatio(ownRgb, ground);
-        return ownContrast >= 4.5 || ownContrast >= Layout.Pixels.PixelChart.ContrastRatio(altRgb, ground) ? ownRgb : altRgb;
+        double ownContrast = Layout.Pixels.Drawing.PixelChart.ContrastRatio(ownRgb, ground);
+        return ownContrast >= 4.5 || ownContrast >= Layout.Pixels.Drawing.PixelChart.ContrastRatio(altRgb, ground) ? ownRgb : altRgb;
     }
 
     /// <summary>
@@ -108,7 +108,7 @@ internal struct C4BetaThemeColors {
     /// where it reaches AA on <paramref name="tag"/> or reads at least as well as black or white, else the better of those.
     /// </summary>
     internal void SetLabelInk(DiagramTheme theme, int tag) {
-        double black = Layout.Pixels.PixelChart.ContrastRatio(0x000000, tag), white = Layout.Pixels.PixelChart.ContrastRatio(0xffffff, tag), text = Layout.Pixels.PixelChart.ContrastRatio(theme.Text, tag);
+        double black = Layout.Pixels.Drawing.PixelChart.ContrastRatio(0x000000, tag), white = Layout.Pixels.Drawing.PixelChart.ContrastRatio(0xffffff, tag), text = Layout.Pixels.Drawing.PixelChart.ContrastRatio(theme.Text, tag);
         int fallback = black >= 4.5 || black >= white ? 0x000000 : 0xffffff;
         this[Role.EdgeLabel] = TextColor.Of(text >= 4.5 || text >= Math.Max(black, white) ? theme.Text : fallback);
     }

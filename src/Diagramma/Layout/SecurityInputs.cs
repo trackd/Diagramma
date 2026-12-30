@@ -29,12 +29,12 @@ internal static class SecurityInputs {
         bool relativeOnly = security.Links == LinkPolicy.RelativeOnly;
         // Label links were checked as they were read, so only a narrower policy drops more of them.
         if (!security.KeepUncheckedLinks && security.Links is LinkPolicy.None or LinkPolicy.RelativeOnly)
-            scene.MapLabelLinks(security.Links, static (_, links, label) => links == LinkPolicy.None || Imaging.SvgLinks.Check(label.Link!.Url, relativeOnly: true) is null ? null : label.Link);
+            scene.MapLabelLinks(security.Links, static (_, links, label) => links == LinkPolicy.None || Imaging.Svg.SvgLinks.Check(label.Link!.Url, relativeOnly: true) is null ? null : label.Link);
         if (security.Hosts is { } allowed)
-            scene.MapLabelLinks(allowed, static (_, hosts, label) => Imaging.SvgLinks.Check(label.Link!.Url, relativeOnly: false, hosts) is null ? null : label.Link);
+            scene.MapLabelLinks(allowed, static (_, hosts, label) => Imaging.Svg.SvgLinks.Check(label.Link!.Url, relativeOnly: false, hosts) is null ? null : label.Link);
         scene.MapParts(part => {
             ScenePart kept = part;
-            if (security.Hosts is { } hosts && part.Link is { } named && Imaging.SvgLinks.Check(named.Url, relativeOnly: false, hosts) is null)
+            if (security.Hosts is { } hosts && part.Link is { } named && Imaging.Svg.SvgLinks.Check(named.Url, relativeOnly: false, hosts) is null)
                 kept = kept with { Link = null };
             if (!security.KeepUncheckedLinks && part.Link is { } link && (security.Links == LinkPolicy.None || !link.TryGetSafeUrl(relativeOnly, out _)))
                 kept = kept with { Link = null };

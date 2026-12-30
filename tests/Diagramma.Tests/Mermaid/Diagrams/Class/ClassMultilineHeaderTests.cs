@@ -102,7 +102,7 @@ public sealed class ClassMultilineHeaderTests {
         using var context = new MermaidParserContext();
         var document = context.Parse("classDiagram\nclass A[\"First<br/>Second\"] {\nfield\n+run()\n}");
         var actual = Assert.IsType<PixelGraph>(ClassLayout.Arrange(document, options));
-        var expectedNode = new Diagramma.Layout.GraphLayout.Node("A") {
+        var expectedNode = new Diagramma.Layout.Cells.GraphLayout.Node("A") {
             Shape = ShapeKind.Class,
             Label = "First\nSecond\nfield\n+run()",
             HeaderLines = 2,
