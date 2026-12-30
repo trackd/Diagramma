@@ -206,10 +206,9 @@ What the designer still leaves to the code, on purpose for 0.1:
 
 ## On x64.se
 
-trackd/web has the guide as pages under `/diagramma/`, a place for the editor at `/diagramma/editor/`, a card on the home page, search and
-sitemap (not published there). `x64-site.patch` beside this page is what comes next: the API reference at `/diagramma/reference/` with its own
-menu, links that can be seen, the guide's page about the editor at `/diagramma/editor-guide/` (the live editor has the other address), and the
-place of `Editor.wasm`. It was made on 4ccc593, which has the patch before it, and tried with the whole site.
+`x64-site.patch` beside this page is the change to trackd/web, not published there: the guide as pages under `/diagramma/`, the API reference at
+`/diagramma/reference/` with its own menu, the editor at `/diagramma/editor/` (the guide's page about it is `/diagramma/editor-guide/`), a card on
+the home page, search and sitemap. It was made on 44528cb and tried with the whole site; it still applies on 4f28443 (2026-12-30).
 
 In a checkout of trackd/web:
 

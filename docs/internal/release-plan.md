@@ -145,8 +145,8 @@ Asked for by the owner on 2026-12-30, to start when the public calls are final (
       call a user starts from. The compiler demands it: the exception for CS1591 in `.editorconfig` (Rendering, Text, Sixel, Layout) goes,
       and it holds for every published project. Examples in XML docs are compiled by a test, like those of the guide.
 - [x] The XML files are in every NuGet package and beside the PowerShell module.
-- [ ] A reference for x64.se made from those XML files, a page per type with links between them, beside the guide. Made by our own script
-      as the guide's copy is; the experimental syntax trees apart from the calls people start from.
+- [x] A reference for x64.se made from those XML files, a page per type with links between them, beside the guide. Made by our own script
+      as the guide's copy is; the experimental syntax trees apart from the calls people start from. 203 pages; `tools/reference/MakeReference.cs`.
 - [x] A gallery: every diagram type and chart with its picture, light and dark, its Mermaid text and its C# (`gallery.md` and four pages; `tools/readme/DrawGuide.cs` draws them).
 - [ ] When the editor is online: links into it from the gallery, `https://x64.se/diagramma/editor/#d=<source, deflate-raw, base64url>`.
 - [x] Options shown, not only listed: themes, layouts, line curves, limits and formats side by side.
