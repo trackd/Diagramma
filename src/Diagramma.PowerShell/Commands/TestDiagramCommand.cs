@@ -17,6 +17,7 @@ public sealed class TestDiagramCommand : DiagramCommand {
     /// <summary>The files; wildcards are allowed.</summary>
     [Parameter(Mandatory = true, ParameterSetName = PathSet)]
     [ValidateNotNullOrEmpty]
+    [SupportsWildcards]
     public string[] Path { get; set; } = [];
 
     /// <summary>The files, with every character as it is.</summary>

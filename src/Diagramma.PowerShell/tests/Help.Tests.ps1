@@ -37,6 +37,13 @@ Describe 'Help of <Name>' -ForEach $commands {
         $help.parameters.parameter.name | Where-Object { $_ -notin $names } | Should -BeNullOrEmpty
     }
 
+    It 'says of the right parameters that they take wildcards' {
+        foreach ($parameter in $help.parameters.parameter | Where-Object name -NotIn $common) {
+            $takes = $command.Parameters[$parameter.name].Attributes.Where({ $_ -is [System.Management.Automation.SupportsWildcardsAttribute] }).Count -gt 0
+            [bool]::Parse($parameter.globbing) | Should -Be $takes -Because "-$($parameter.name)"
+        }
+    }
+
     It 'has three examples or more' {
         @($help.examples.example).Count | Should -BeGreaterOrEqual 3
     }

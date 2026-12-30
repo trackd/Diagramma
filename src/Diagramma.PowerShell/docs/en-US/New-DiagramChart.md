@@ -33,7 +33,7 @@ This cmdlet has no aliases.
 
 Draws the values of objects, or numbers from the pipeline, as lines, areas, bars, steps, points, a histogram or a pie. Show-Diagram, Export-Diagram and Convert-Diagram draw the chart.
 
-A chart is a picture of its own and not Mermaid text, so it can be SVG or PNG but not characters. For bars and pies as Mermaid text, use New-Diagram with -Type XyChart or Pie.
+A chart is a picture of its own and not Mermaid text, so it can be SVG or PNG but not characters. For bars and pies as Mermaid text, use New-Diagram with -Type XyChart or PieChart.
 
 ## EXAMPLES
 

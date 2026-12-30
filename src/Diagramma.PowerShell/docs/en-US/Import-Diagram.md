@@ -107,7 +107,7 @@ The files to read. Wildcards are allowed.
 ```yaml
 Type: System.String[]
 DefaultValue: ''
-SupportsWildcards: false
+SupportsWildcards: true
 Aliases: []
 ParameterSets:
 - Name: Path

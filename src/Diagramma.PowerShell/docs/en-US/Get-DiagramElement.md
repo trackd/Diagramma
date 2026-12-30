@@ -37,9 +37,9 @@ This cmdlet has no aliases.
 
 ## DESCRIPTION
 
-Outputs the boxes, participants, states, classes or entities of a diagram, and its groups; or with -Link, the lines between them. Their ids and indexes are what Edit-Diagram takes.
+Outputs the parts of a diagram, such as boxes, participants, classes, tasks or the slices of a pie, and its groups; or with -Link, the lines between them. Their ids and indexes are what Edit-Diagram takes.
 
-Types that have no elements or links, such as a pie, are an error.
+A type whose parts cannot be listed, such as Info, is an error. One without lines, such as a pie, outputs nothing with -Link.
 
 ## EXAMPLES
 

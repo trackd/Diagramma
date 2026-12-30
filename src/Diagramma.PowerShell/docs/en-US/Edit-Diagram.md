@@ -89,16 +89,16 @@ Each command outputs a new diagram, so they can follow each other.
 ### Example 2: Change a label
 
 ```powershell
-'flowchart LR; A[Start] --> B' | Edit-Diagram -Element A -Label 'Begin here'
+'flowchart LR; A[Start] --> B' | Edit-Diagram -Element A -Label 'Begin here' | Convert-Diagram -To Mermaid
 ```
 
-Only the text of that box changes.
+Only the text of that box changes. Convert-Diagram shows the new Mermaid text.
 
 ### Example 3: Take links out
 
 ```powershell
 $diagram = 'flowchart LR; A --> B; B --> A' | Edit-Diagram -Direction LeftToRight
-$diagram | Edit-Diagram -Link ($diagram | Get-DiagramElement -Link -From B) -Remove
+$diagram | Edit-Diagram -Link ($diagram | Get-DiagramElement -Link -From B) -Remove | Convert-Diagram -To Mermaid
 ```
 
 The diagram in the variable still has both links.

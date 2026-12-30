@@ -520,7 +520,7 @@ HelpMessage: ''
 
 ### -Type
 
-The type of diagram, such as Flowchart, Sequence, Pie or Gantt. Files can also be a Treemap of their sizes. Without it, the objects decide.
+The type of diagram, such as Flowchart, Sequence, PieChart or Gantt. Files can also be a Treemap of their sizes. Without it, the objects decide.
 
 ```yaml
 Type: Diagramma.Mermaid.Syntax.DiagramType
