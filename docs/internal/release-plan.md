@@ -119,6 +119,7 @@ layout. A narrow host that shrinks text is the host's decision.
 - [ ] nuget.org's policy for `nuget.yml` (made by the owner 2026-12-29) needs a sign-in within 7 days to become permanent. Nothing runs on
       GitHub while the repository is private (owner), so it will likely lapse on 2027-01-05. Once public: start it again on nuget.org's
       Trusted Publishing page, then run the workflow with `check`, which publishes nothing, or go straight to `publish`.
+- [ ] Final check on Windows, by hand: `dotnet test tests/Diagramma.Fonts.Windows.Tests -c Release` (outside the solution). All 24 passed on 2026-12-30.
 - [ ] At release, by the owner: make the repository public, set the repository variable `CI` to `on`, publish the packages (Actions > NuGet >
       `publish`, with the version; it refuses while the repository is private or on another branch) and the draft release it leaves, then the
       pages. The

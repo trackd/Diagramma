@@ -4,6 +4,7 @@ using Diagramma.Layout;
 using Diagramma.Mermaid;
 using Diagramma.Rendering;
 using Diagramma.Text;
+using System.Globalization;
 using System.Numerics;
 using System.Xml.Linq;
 using Xunit;
@@ -30,7 +31,7 @@ public sealed class WindowsFontResolverTests {
         XElement root = XDocument.Parse(new ImageRenderer().RenderSvg(scene)).Root!;
         var labels = root.Descendants(svg + "text").ToArray();
         Assert.NotEmpty(labels);
-        Assert.All(labels, label => Assert.StartsWith("\"Arial\"", (string?)label.Attribute("font-family"), StringComparison.Ordinal));
+        Assert.All(labels, label => Assert.StartsWith("\"Arial\"", Inherited(label, "font-family"), StringComparison.Ordinal));
         string content = string.Join(' ', labels.Select(label => label.Value));
         Assert.Contains("العربية", content, StringComparison.Ordinal);
         Assert.Contains("request", content, StringComparison.Ordinal);
@@ -39,6 +40,10 @@ public sealed class WindowsFontResolverTests {
         scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
         Assert.True(raster.Pixels.Span.IndexOfAnyExcept(raster.Pixels.Span[0]) >= 0);
     }
+
+    /// <summary>What an SVG viewer uses for a text: its own attribute, or that of the nearest element around it.</summary>
+    private static string? Inherited(XElement text, string attribute) =>
+        text.AncestorsAndSelf().Select(element => (string?)element.Attribute(attribute)).FirstOrDefault(value => value is not null);
 
     private static ILabelFontFace Arial => Assert.IsAssignableFrom<ILabelFontFace>(
         new WindowsFontResolver().Resolve("Arial", LabelFontKind.Sans));
@@ -108,9 +113,9 @@ public sealed class WindowsFontResolverTests {
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(new ImageRenderer().RenderSvg(scene)).Root!;
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "Order" &&
-            (string?)text.Attribute("font-family") == "\"Arial\"");
+            Inherited(text, "font-family") == "\"Arial\"");
         Assert.Contains(root.Descendants(svg + "text"), text => text.Value == "payload" &&
-            (string?)text.Attribute("font-family") == "\"Consolas\"");
+            Inherited(text, "font-family") == "\"Consolas\"");
         var raster = new RgbaRaster();
         scene.Rasterize(raster, new RasterOptions { Scale = 2 });
         Assert.Contains(raster.Pixels.ToArray(), value => value != 0);
@@ -127,10 +132,10 @@ public sealed class WindowsFontResolverTests {
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(new ImageRenderer().RenderSvg(scene)).Root!;
         XElement label = Assert.Single(root.Descendants(svg + "text"), text => text.Value == "A");
-        Assert.Equal((float)size, (float)label.Attribute("font-size")!);
-        Assert.Equal("\"Arial\"", (string?)label.Attribute("font-family"));
+        Assert.Equal((float)size, float.Parse(Inherited(label, "font-size")!, CultureInfo.InvariantCulture));
+        Assert.Equal("\"Arial\"", Inherited(label, "font-family"));
         XElement data = Assert.Single(root.Descendants(svg + "text"), text => text.Value == "B");
-        Assert.Equal((float)size, (float)data.Attribute("font-size")!);
+        Assert.Equal((float)size, float.Parse(Inherited(data, "font-size")!, CultureInfo.InvariantCulture));
         if (size == 300) {
             var raster = new RgbaRaster();
             scene.Rasterize(raster, new RasterOptions { Labels = RasterLabels.Bake });
@@ -182,7 +187,7 @@ public sealed class WindowsFontResolverTests {
         XNamespace svg = "http://www.w3.org/2000/svg";
         XElement root = XDocument.Parse(new ImageRenderer().RenderSvg(scene)).Root!;
         XElement label = Assert.Single(root.Descendants(svg + "text"), text => text.Value == "Order");
-        Assert.StartsWith("\"Arial\"", (string?)label.Attribute("font-family"), StringComparison.Ordinal);
+        Assert.StartsWith("\"Arial\"", Inherited(label, "font-family"), StringComparison.Ordinal);
     }
 
     [Fact]
